@@ -207,8 +207,21 @@ def _real(w: Walk, sid: str) -> None:
         return call(base, "POST", "/api/studio/jobs", {"cmd": cmd, "subject": sid, "step": step, "args": args, "ack_soft": True})
 
     code, out = post_job("reference", "start", {})
-    if code != 501 or out.get("not_wired") != "action:reference":
-        miss(f"reference ingest should be not set up ({code} {out.get('not_wired')})")
+    if code != 200 or out.get("not_wired"):
+        miss(f"reference ingest should start ({code} {out.get('not_wired') or out.get('error')})")
+    jid = out.get("id")
+    if code == 200 and jid:
+        deadline = time.time() + 20
+        status = None
+        while time.time() < deadline:
+            status = call(base, "GET", f"/api/studio/jobs/{jid}")[1].get("status")
+            if status not in ("queued", "running", None):
+                break
+            time.sleep(0.05)
+        else:
+            miss(f"reference did not finish ({status})")
+        if status not in ("done",):
+            miss(f"reference ended {status}")
     code, out = post_job("body", "body", {})
     if code != 409 or out.get("gate") != "steps":
         miss(f"body before earlier steps should 409 gate=steps ({code} {out})")
@@ -321,8 +334,9 @@ def _sim(w: Walk, tmp: Path, sid: str) -> None:
         wang = next((fd for fd in row["fields"] if fd["key"] == "wang"), None)
         if "wang" not in {a["id"] for a in row["actions"]} or not wang or {"kind", "from", "to", "size", "layout"} - {c["key"] for c in wang["columns"]} or row.get("open"):
             miss(f"{t}/{st} should offer Make Wang tileset with kind, materials, size and output, with no open question")
-    if (info.get("registry") or {}).get("setups", {}).get("wang-tiles", {}).get("status") != "missing":
-        miss("a ComfyUI setup entry for Wang tilesets")
+    wang_setup = (info.get("registry") or {}).get("setups", {}).get("wang-tiles") or {}
+    if wang_setup.get("status") != "partial" or "Python packer" not in wang_setup.get("models", ""):
+        miss("Wang tiles use the Python packer; the Qwen look-pass stays out of this command")
     from media.pipeline import store as store_mod
     if any(sk for rows in store_mod.SECTIONS.values() for _, sk in rows):
         miss("filled steps should not be marked as skeletons")

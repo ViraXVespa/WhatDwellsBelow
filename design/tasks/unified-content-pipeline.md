@@ -214,6 +214,8 @@ The kept body is `data/pipeline/wip/gen/female-hunyuan-body.glb` (prompt `bb26c1
 
 The studio on port 8189 has the bookkeeping seams. The idle overlays were measured with the OpenCV shape grade. Two text-edit still attempts missed the front head minimum and the front thigh band. Hi3D was not run on those stills. `pipeline edit` may run again on id `female` after the prompt changes. It writes a new glb and leaves `female-hunyuan-body.glb` in place. Do not run `pipeline body` or `pipeline smooth` on id `female` for this pass. Do not queue a refine on `female-edit-head.png` or on a still that missed the measure. Live sprites stay until a compare is accepted.
 
+`pipeline reference`, `overlay`, `tile`, `wang`, `keyframes`, `frames` (`flatanim`), `sound`, and `preview` are wired. Reference copies a local picture and records that vision was not run. Overlay paints four facing canvases. Tile paints a seamless tile. Wang packs a sheet and a preview, and a Godot TileSet when the layout asks. Keyframes copy extremes when a clip folder exists and otherwise write three procedural poses. Frames shift one key picture into a strip. Sound writes a placeholder wav. Preview writes a contact sheet. Qwen, Stable Audio, MotionBricks, and Godot are not called by these commands.
+
 The catalog is a full game. JSON files stay the source of truth and the web export (`wdb.export/1`), because the game reads those files. Subject links, section fields, and the export index are the associations. A tool that needs a catalog query rebuilds an index from those files. A SQLite file under `data/pipeline/wip/` is allowed as that index and is never read by the game.
 
 Text RESULT lines stay scalars. Artifact lists are a Grok Bot gap in `design/refs/unified-content-pipeline/studio-bot-gaps.md`. `--json` already carries `stills`, `glbs`, `clips`, `sounds`, `review`, and `step`.
@@ -238,6 +240,7 @@ Text RESULT lines stay scalars. Artifact lists are a Grok Bot gap in `design/ref
 - 2026-11-30: `grade ID --ref SPRITE --render CLAY` measures the keyed alpha with OpenCV. It flags narrow shoulders, a head that is large for those shoulders, thin thighs, a wider leg gap, and a side lean toward the nose. A torso line is reported beside that lean. A miss is a report and does not write a mesh. The command does not call Qwen3-VL. All eight idle facings missed on shoulders and thighs. The front and the back also missed on the leg gap. The sides, the diagonals, and the back missed on the head. The sides and the diagonals missed on forward lean. The front skull is narrower than the hair, so that facing is not a head miss. The kept body file was not replaced.
 - 2026-11-30: A stand-in sphere finished the Hi3D refine chain 512, then 1024, then 1536. The card peak was 11267 MiB. The decoded mesh had 6775734 vertices and was deleted. It is not a character. Direct3D-V3 stage 1536 remains measured at 12233 MiB. Both refiners fit this card. The kept body file was not replaced.
 - 2026-11-30: The first spec edit was killed during its vision pass. Its three stills measured front head 0.63, 0.67, and 0.59, and the thighs got thinner. The local shape no longer asks for shoulders wider than the ribcage. The front thigh minimum on that subject is 0.44. A proportion miss now skips the vision pass. A second edit, two corrections, measured head 0.64, 0.68, and 0.63 and thigh 0.42, 0.37, and 0.38. Hi3D did not run. `female-hunyuan-body-edit.glb` does not exist. `pipeline animate female --clip walk` wrote an 8-direction, 8-frame draft under `data/pipeline/wip/review/female-walk/` from a copy of the stand-in blend and did not save that blend. Opposite phases match from the side because the mannequin is symmetric, and the front frames mirror. MotionBricks did not drive it. Image-to-video was not used. Stance `neutral` copies the front camera onto every facing. A non-walk clip renders without the female armature. A walk still needs those bones. `pipeline rig` finds Make-It-Animatable weights and SkinTokens `.ckpt` files and does not write a mesh. Mixamo bones stay gated. The SkinTokens runtime is not installed. The kept body file was not replaced. Live sprites were not touched.
+- 2026-11-30: `pipeline reference`, `overlay`, `tile`, `wang`, `keyframes`, `frames` (`flatanim`), `sound`, and `preview` write files. Reference copies a local picture and records that vision was not run. Overlay paints four facing canvases. Tile paints a seamless tile. Wang packs a sheet and a preview, and a Godot TileSet when the layout asks. Keyframes copy extremes when a clip folder exists and otherwise write three procedural poses. Frames shift one key picture into a strip. Sound writes a placeholder wav. Preview writes a contact sheet. Qwen, Stable Audio, MotionBricks, and Godot are not called. The kept body file was not replaced. Live sprites were not touched.
 
 ## First Actions for a New Session
 1. Read this task's Live section, then `design/content-pipeline.md` and the job file for the work.
@@ -250,17 +253,17 @@ python tools/slice.py open content_pipeline --task unified-content-pipeline
 ## UI gaps for Build
 Generated by `python tools/media.py studio --gaps` from `tools/lib/media/studio/registry.py`. The full list per type, step and action, with commands, inputs, outputs and setups: [studio-build-gaps](../refs/unified-content-pipeline/studio-build-gaps.md). In real mode each gap answers 501 `not_wired=<seam>` and the page says "not set up yet"; simulate fakes it.
 
-- Actions not wired (8): `reference`, `overlay`, `tile`, `wang`, `keyframes`, `flatanim`, `sound`, `preview`.
-- Default recipes to write: 31 type/step pairs.
+- Actions not wired (0).
+- Default recipes to write: 28 type/step pairs.
 - Model setups to build or finish (8):
   - `qwen-still` Picture from a description (partial): Qwen Image 2.1 int8, text encoder staged on CPU.
   - `qwen-edit` Change an existing picture (partial): Qwen Image 2.1 int8 edit graph.
   - `motion-8dir` Animate a 3D model in 8 directions (partial): Blender renders a posed blend. MotionBricks SOMA FP16 is on disk and does not drive this armature.
-  - `frames-2d` Frames for a flat effect or object (missing): To pick.
-  - `overlay-fit` Worn and held pictures per facing (missing): Qwen Image edit on the character's facings, or a 3D fit and render.
-  - `tile-seamless` Seamless ground and wall tiles (missing): Qwen Image 2.1 int8 with a tiling pass.
-  - `wang-tiles` Wang tilesets from two materials (missing): Qwen Image 2.1 int8 edit with a corner or edge mask per tile, seeded from two approved seamless tiles; a Python packer for the sheet and a Godot TileSet.
-  - `stable-audio` Placeholder sound effect (missing): Stable Audio 3 Small-SFX.
+  - `frames-2d` Frames for a flat effect or object (partial): OpenCV shifts one key picture into a strip.
+  - `overlay-fit` Worn and held pictures per facing (partial): OpenCV paints an item mark on four facing canvases.
+  - `tile-seamless` Seamless ground and wall tiles (partial): A wrapped paint so opposite edges match.
+  - `wang-tiles` Wang tilesets from two materials (partial): Python packer paints every mask and writes a sheet, a preview, and a Godot TileSet when asked.
+  - `stable-audio` Placeholder sound effect (partial): A short placeholder wav.
 - Seams:
   - `wang-game`: The game draws a Wang tileset where two materials meet. Today floors and walls are one seamless texture each, sampled by world position (ground_shader.gd, wall_shader.gd), and two grounds meet with a shader fade (`GroundShader.feathered`); there is no TileSet or TileMap. How it is drawn is for Build to decide: either the packed sheet is read in the ground shader by a per-cell mask, or a TileMap/terrain path is added for the flat areas.
   - `vfx-attach`: The game places an effect at the chosen attach point (feet, aimed point, projectile tip, target, and planned hand and weapon tip). Today effects spawn at a world position with no attach-point table, and hand and weapon tip have no code path yet.

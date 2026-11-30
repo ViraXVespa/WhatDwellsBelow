@@ -155,18 +155,17 @@ COMMANDS: dict[str, dict] = {
                         F("refiner", "choice", "Refiner", default="hi3d", options=["hi3d", "direct3d"],
                           labels={"hi3d": "Hi3D v1.0", "direct3d": "Direct3D-V3 stage 1536"}),
                         F("passes", "str", "Hi3D passes", default="512,1024,1536")]},
-    "reference": {"label": "Ingest reference", "gpu": True, "id": "required", "about": "Pulls the reference image and describes it for the Character flow.", "fields": []},
-    # Not wired yet (registry.ACTIONS): simulate runs them, real mode answers "not set up yet".
+    "reference": {"label": "Ingest reference", "gpu": False, "id": "required", "about": "Copies a local reference picture. Vision is not run.", "fields": []},
     "generate": {"label": "Make pictures", "gpu": True, "id": "required", "about": "Pictures from the step's description and settings.",
                  "fields": [F("count", "int", "How many", default=2)]},
     "variant": {"label": "Variant", "gpu": True, "id": "required", "about": "A changed copy of an approved picture.",
                 "fields": [F("image", "still", "Start picture", required=True), F("text", "text", "What should differ", required=True)]},
     "icon": {"label": "Icon", "gpu": True, "id": "required", "about": "The 128 inventory icon.", "fields": [F("image", "still", "From picture (optional)")]},
-    "overlay": {"label": "Overlay", "gpu": True, "id": "required", "about": "Worn or held pictures per facing.",
+    "overlay": {"label": "Overlay", "gpu": False, "id": "required", "about": "Paints an item mark on four facing canvases. No model is called.",
                 "fields": [F("body", "choice", "Body", required=True, options=["female", "male"])]},
-    "tile": {"label": "Tile", "gpu": True, "id": "required", "about": "A seamless tile.",
+    "tile": {"label": "Tile", "gpu": False, "id": "required", "about": "Paints one seamless tile. Qwen is not called.",
              "fields": [F("kind", "choice", "Tile", required=True, options=["floor", "wall", "path", "roof"])]},
-    "wang": {"label": "Wang tileset", "gpu": True, "id": "required", "about": "A tileset that matches where two materials meet.",
+    "wang": {"label": "Wang tileset", "gpu": False, "id": "required", "about": "Packs a sheet and a preview from two material names. Qwen is not called.",
              "fields": [F("kind", "choice", "Kind", required=True, default="wang-corner-16", options=["seamless", "wang-corner-16", "wang-edge-16", "blob-47"],
                           labels={"seamless": "Single seamless tile", "wang-corner-16": "Wang 2-corner (16)", "wang-edge-16": "Wang 2-edge (16)", "blob-47": "Blob (47)"}),
                         F("from", "text", "From material", required=True), F("to", "text", "To material", required=True),
@@ -175,16 +174,16 @@ COMMANDS: dict[str, dict] = {
                           labels={"sheet": "Sheet picture", "terrain": "Godot terrain set", "both": "Sheet and Godot terrain set"})]},
     "animate": {"label": "Animate", "gpu": True, "id": "required", "about": "One clip from the approved 3D model, per facing.",
                 "fields": [F("clip", "clip", "Clip", required=True)]},
-    "keyframes": {"label": "Keyframes", "gpu": True, "id": "required", "about": "Reference frames for one clip.",
+    "keyframes": {"label": "Keyframes", "gpu": False, "id": "required", "about": "Picks frames already on disk, or writes three procedural poses. MotionBricks is not called.",
                   "fields": [F("clip", "clip", "Clip", required=True)]},
-    "flatanim": {"label": "Frames", "gpu": True, "id": "required", "about": "A frame strip from an approved key picture.",
+    "flatanim": {"label": "Frames", "gpu": False, "id": "required", "about": "Shifts one key picture into a strip. No inbetween model is loaded.",
                  "fields": [F("clip", "text", "Clip name", default="play"), F("frames", "int", "Frames", default=6)]},
     "pixel": {"label": "Pixel finish", "gpu": False, "id": "required", "about": "Integer downscale to 128 with the subject palette.",
               "fields": [F("image", "still", "Picture", required=True)]},
     "sheet": {"label": "Sheet", "gpu": False, "id": "required", "about": "Packs approved clips into sheets and frame rects.", "fields": []},
-    "sound": {"label": "Sound", "gpu": True, "id": "required", "about": "A placeholder sound effect.",
+    "sound": {"label": "Sound", "gpu": False, "id": "required", "about": "Writes a placeholder wav. Stable Audio is not called.",
               "fields": [F("cue", "text", "Cue", required=True), F("text", "text", "What it sounds like")]},
-    "preview": {"label": "Preview", "gpu": False, "id": "required", "about": "Packs a temp worktree and captures the game.", "fields": []},
+    "preview": {"label": "Preview", "gpu": False, "id": "required", "about": "Builds a contact sheet from pictures already in review. Godot is not launched.", "fields": []},
     "export": {"label": "Export", "gpu": False, "id": "required", "about": "Writes the game contract for the chosen sections.",
                "fields": [F("areas", "areas", "Sections"), F("bypass", "bool", "Export despite hard-dirty flags")]},
 }
@@ -726,8 +725,6 @@ class Backend:
     def body_for(self, cmd: str, subject_id: str | None, args: dict):
         if cmd == "export":
             return lambda job: self._export(job, subject_id, args)
-        if cmd == "reference":
-            raise NotWired("reference-ingest", "no pipeline command pulls and describes a reference yet.")
         return lambda job: self._cli(job, cmd, subject_id, args)
 
     def _export(self, job: Job, subject_id: str, args: dict) -> dict:
@@ -836,7 +833,7 @@ class Backend:
         for folder in ("gen", "review"):
             base = self.wip() / folder
             if base.is_dir():
-                out += [p for p in base.iterdir() if p.is_file() and p.suffix.lower() in STILL_EXT | MESH_EXT and p.stat().st_mtime >= since]
+                out += [p for p in base.iterdir() if p.is_file() and p.suffix.lower() in STILL_EXT | MESH_EXT | SOUND_EXT and p.stat().st_mtime >= since]
         return out
 
     def cancel(self, job: Job) -> None:

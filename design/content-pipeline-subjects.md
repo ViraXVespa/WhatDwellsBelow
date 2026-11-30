@@ -48,6 +48,6 @@ Report gates pass. Visuals stay unverified until the User confirms.
 
 ## Order
 
-Stills, then proportion, then vision if that measure passes, then the mesh, then motion, then sound. MotionBricks SOMA FP16 is at `data/pipeline/wip/motionbricks/mmm_v6_soma_fp16.onnx` (380327058 bytes). The pipeline does not call it. Zero poses are NaN. Stable Audio was measured and is not the character path. Pixel finish is a post step. Voxelization stays paused. The 32-grid structure path stays paused.
+Stills, then proportion, then vision if that measure passes, then the mesh, then motion, then sound. MotionBricks SOMA FP16 is at `data/pipeline/wip/motionbricks/mmm_v6_soma_fp16.onnx` (380327058 bytes). The pipeline does not call it. Zero poses are NaN. Stable Audio was measured and is not the character path. `pipeline sound` writes a placeholder wav. `pipeline preview` writes a contact sheet and does not launch Godot. Pixel finish is a post step. Voxelization stays paused. The 32-grid structure path stays paused.
 
 Ship frames stay 128. Sub-boss draw scale is 2. Boss draw scale is 4. Proof order is the female 8-direction walk, presented for review, then the X-post character.

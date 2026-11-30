@@ -36,7 +36,7 @@ At the limit it writes report.md with each in-between image. A fail is not a han
 `body ID` builds a Hunyuan3D surface-net mesh from that subject's front plate. The 32-grid path is not used. A connected mesh that misses the subject's measures is not kept.
 `smooth ID` tunes four T-pose stills from that subject's shape, then builds the body from the front if they pass. Idle is a later animation.
 `edit ID --text` draws that change on one whole-body T-pose still, then the chosen refiner builds a new glb from that still and a copy of the kept mesh. `--refiner hi3d` is the default. `--refiner direct3d` is Direct3D-V3 stage 1536. The source file stays. A failed mesh is not a handoff.
-`still ID --step STEP` generates from that step's recipe. `variant`, `icon`, `pixel`, `sheet`, and `compare` finish a plate without a new model. `compare` traces the keyed pixel edge on the overlay only: source frame #FF0000, render #00FF00, and #FFFF00 where both edges land. The side-by-side is unmarked. `grade ID --ref SPRITE --render CLAY` measures the keyed alpha with OpenCV: shoulders, head against those shoulders, thighs, the gap between the legs, and a side lean toward the nose. A miss is a report. It does not write a mesh and it does not call a vision model. `--dry-run` writes a plate and does not call Comfy.
+`still ID --step STEP` generates from that step's recipe. `variant`, `icon`, `pixel`, `sheet`, and `compare` finish a plate without a new model. `compare` traces the keyed pixel edge on the overlay only: source frame #FF0000, render #00FF00, and #FFFF00 where both edges land. The side-by-side is unmarked. `grade ID --ref SPRITE --render CLAY` measures the keyed alpha with OpenCV: shoulders, head against those shoulders, thighs, the gap between the legs, and a side lean toward the nose. A miss is a report. It does not write a mesh and it does not call a vision model. `reference` copies a local picture and records that vision was not run. `overlay` paints four facing canvases. `tile` paints a seamless tile. `wang` packs a sheet and a preview, and a Godot TileSet when the layout asks. `keyframes` and `frames` write pixel frames. MotionBricks is not called. `sound` writes a placeholder wav and does not call Stable Audio. `preview` writes a contact sheet and does not launch Godot. `--dry-run` writes a plate and does not call Comfy.
 `digits ID` adds the thumb, fingers, and toe lobes that subject lists onto its T-pose body mesh. It does not rebuild the body. A missing digits spec fails.
 A fit failure retries one smaller octree. A fragmented mesh stops. The limit writes a progress report. A fail is not a handoff.
 """
@@ -54,7 +54,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # tools/lib
 import boot  # noqa: E402,F401
 
 import agent_log
-from media.pipeline import animate, body, comfy_run, digits, edit, factory, grade, mesh_check, plates, proportion, rig, smooth, store, tune, turnaround, vision_review
+from media.pipeline import animate, body, comfy_run, digits, edit, factory, flows, grade, mesh_check, plates, proportion, rig, smooth, store, tune, turnaround, vision_review
 
 _PROMPTS = Path("data/pipeline/prompts/defaults.json")
 
@@ -236,6 +236,7 @@ def _check(real: Path) -> int:
             + grade.selftest()
             + animate.selftest()
             + rig.selftest()
+            + flows.selftest()
         )
         hero_doc = store.load_subject(repo, hero["id"])
         hero_doc["sections"]["body"]["data"] = {
@@ -1283,6 +1284,120 @@ def _rig(root: Path, args: object, dry: bool) -> int:
     return _emit("FAIL", summary="rigger-blocked")
 
 
+def _reference(root: Path, args: object, dry: bool) -> int:
+    """Copy a stored or given picture. Vision is not run."""
+    subject = _need(getattr(args, "id", None), "id")
+    if dry:
+        print(f"would ingest a reference for {subject}")
+        print("vision was not run")
+        return _emit("INFO", summary="dry-run", id=subject, vision="skipped")
+    doc = flows.reference(root, subject, path=args.path, url=args.url, post=args.post)
+    print("vision was not run")
+    return _emit("PASS", summary="reference", id=subject, vision="skipped", **_machine(stills=[doc["image"]], review=doc))
+
+
+def _overlay(root: Path, args: object, dry: bool) -> int:
+    subject = _need(getattr(args, "id", None), "id")
+    body = _need(getattr(args, "body", None), "--body")
+    if dry:
+        print(f"would paint overlays for {subject} body={body}")
+        return _emit("INFO", summary="dry-run", id=subject, body=body)
+    doc = flows.overlay(root, subject, body)
+    print(f"overlay body={doc['body']} facings={doc['facings']}")
+    return _emit("PASS", summary="overlay", id=subject, body=doc["body"], facings=doc["facings"], **_machine(stills=doc["stills"]))
+
+
+def _tile(root: Path, args: object, dry: bool) -> int:
+    subject = _need(getattr(args, "id", None), "id")
+    kind = _need(getattr(args, "kind", None), "--kind")
+    if dry:
+        print(f"would paint a {kind} tile for {subject}")
+        return _emit("INFO", summary="dry-run", id=subject, kind=kind)
+    doc = flows.tile(root, subject, kind)
+    print(f"tile kind={doc['kind']} size={doc['size']}")
+    return _emit("PASS", summary="tile", id=subject, kind=doc["kind"], **_machine(stills=doc["stills"]))
+
+
+def _wang(root: Path, args: object, dry: bool) -> int:
+    subject = _need(getattr(args, "id", None), "id")
+    kind = _need(getattr(args, "kind", None), "--kind")
+    first = _need(getattr(args, "review_from", None), "--from")
+    second = _need(getattr(args, "to", None), "--to")
+    size = args.size if getattr(args, "size", None) is not None else 128
+    layout = getattr(args, "layout", None) or "sheet"
+    if dry:
+        print(f"would pack {kind} for {subject} from={first} to={second}")
+        return _emit("INFO", summary="dry-run", id=subject, kind=kind)
+    doc = flows.wang(root, subject, kind=kind, first=first, second=second, size=int(size), layout=layout)
+    print(f"wang kind={doc['kind']} tiles={len(doc['tiles'])} layout={doc['layout']}")
+    print("Qwen was not called")
+    return _emit(
+        "PASS", summary="wang", id=subject, kind=doc["kind"], tiles=len(doc["tiles"]), layout=doc["layout"],
+        **_machine(stills=[doc["sheet"], doc["preview"]], review=doc),
+    )
+
+
+def _keyframes(root: Path, args: object, dry: bool) -> int:
+    subject = _need(getattr(args, "id", None), "id")
+    clip = _need(getattr(args, "clip", None), "--clip")
+    if dry:
+        print(f"would pick keyframes for {subject} clip={clip}")
+        print("MotionBricks was not called")
+        return _emit("INFO", summary="dry-run", id=subject, clip=clip)
+    doc = flows.keyframes(root, subject, clip)
+    print(f"keyframes source={doc['source']} frames={len(doc['frames'])} picked={len(doc['picked'])}")
+    print("MotionBricks was not called")
+    return _emit(
+        "PASS", summary="keyframes", id=subject, clip=clip, frames=len(doc["frames"]), picked=len(doc["picked"]), motionbricks="false",
+        **_machine(stills=doc["frames"], review=doc),
+    )
+
+
+def _frames(root: Path, args: object, dry: bool) -> int:
+    subject = _need(getattr(args, "id", None), "id")
+    clip = getattr(args, "clip", None) or "play"
+    count = args.frames if getattr(args, "frames", None) is not None else 6
+    if dry:
+        print(f"would shift {count} frames for {subject} clip={clip}")
+        print("MotionBricks was not called")
+        return _emit("INFO", summary="dry-run", id=subject, clip=clip)
+    doc = flows.frames(root, subject, clip, int(count))
+    print(f"frames clip={doc['clip']} frames={len(doc['frames'])}")
+    print("MotionBricks was not called")
+    return _emit(
+        "PASS", summary="frames", id=subject, clip=doc["clip"], frames=len(doc["frames"]), motionbricks="false",
+        **_machine(stills=doc["frames"] + [doc["strip"]], review=doc),
+    )
+
+
+def _sound(root: Path, args: object, dry: bool) -> int:
+    subject = _need(getattr(args, "id", None), "id")
+    cue = _need(getattr(args, "cue", None), "--cue")
+    if dry:
+        print(f"would write a placeholder wav for {subject} cue={cue}")
+        print("Stable Audio was not called")
+        return _emit("INFO", summary="dry-run", id=subject, cue=cue, placeholder="true")
+    doc = flows.sound(root, subject, cue, args.text)
+    print(f"placeholder wav cue={doc['cue']}")
+    print("Stable Audio was not called")
+    return _emit("PASS", summary="sound", id=subject, cue=doc["cue"], placeholder="true", **_machine(sounds=[doc["sound"]], review=doc))
+
+
+def _preview(root: Path, args: object, dry: bool) -> int:
+    subject = _need(getattr(args, "id", None), "id")
+    if dry:
+        print(f"would build a contact sheet for {subject}")
+        print("Godot was not launched")
+        return _emit("INFO", summary="dry-run", id=subject)
+    doc = flows.preview(root, subject)
+    print(f"preview shots={len(doc['shots'])} empty={doc['empty']}")
+    print("Godot was not launched")
+    return _emit(
+        "PASS", summary="preview", id=subject, shots=len(doc["shots"]), empty="true" if doc["empty"] else "false",
+        **_machine(stills=[doc["contact"]], review=doc),
+    )
+
+
 def _need(value: str | None, flag: str) -> str:
     if not value:
         agent_log.fail(f"{flag} is required")
@@ -1295,7 +1410,7 @@ def main(argv: list[str] | None = None) -> int:
         writes=True,
         verbose=True,
     )
-    ap.add_argument("cmd", help="status, check, list, coverage, prompts, new, show, link, mark, clear, export, lock, step, review-latest, cancel, review, correct, tune, frame, mesh, proportion, body, digits, smooth, edit, still, variant, icon, pixel, sheet, compare, grade, animate, or rig.")
+    ap.add_argument("cmd", help="status, check, list, coverage, prompts, new, show, link, mark, clear, export, lock, step, review-latest, cancel, review, correct, tune, frame, mesh, proportion, body, digits, smooth, edit, still, variant, icon, pixel, sheet, compare, grade, animate, rig, reference, overlay, tile, wang, keyframes, frames, flatanim, sound, or preview.")
     ap.add_argument(
         "id", nargs="?", default=None,
         help="Subject id, or the job id for cancel. Required for show, link, mark, clear, export, step, review-latest, proportion, body, digits, smooth, and edit. "
@@ -1306,7 +1421,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--name", help="Display name for new. The id is the slug unless --id is set.")
     ap.add_argument("--template", default=None, help="For new: copy this subject id. Same type only.")
     ap.add_argument("--rel", default=None, help="Relation name for link, for example wears or talks.")
-    ap.add_argument("--to", default=None, help="Other subject id for link.")
+    ap.add_argument("--to", default=None, help="Other subject id for link, or the to-material for wang.")
     ap.add_argument("--reason", default=None, help="Hard-dirty reason for mark, or the flag to clear.")
     ap.add_argument("--hard", action="store_true", help="Clear a hard flag.")
     ap.add_argument("--soft", action="store_true", help="Clear a soft flag.")
@@ -1330,7 +1445,7 @@ def main(argv: list[str] | None = None) -> int:
         help="Still workflow. Tune and correct patch it. Review and tune also check its prompt and negative, four clauses at a time.",
     )
     ap.add_argument("--out", default=None, help="Patched workflow path for correct.")
-    ap.add_argument("--from", dest="review_from", default=None, help="Existing review JSON. Skips a second model call.")
+    ap.add_argument("--from", dest="review_from", default=None, help="Existing review JSON for correct, or the from-material for wang.")
     ap.add_argument("--turns", type=int, default=None, help="Generation limit for tune. Default 4. The limit writes a progress report.")
     ap.add_argument("--server", default=None, help="Local ComfyUI for tune. Default http://127.0.0.1:8188.")
     ap.add_argument("--glb", default=None, help="Coarse glb for mesh. An empty height band fails.")
@@ -1351,7 +1466,14 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--frames", type=int, default=None, help="Frames in an animate clip. A walk defaults to 8.")
     ap.add_argument("--ref", default=None, help="Reference picture for compare, or the sprite for grade.")
     ap.add_argument("--render", default=None, help="Render to overlay for compare, or the clay plate for grade.")
-    ap.add_argument("--size", type=int, default=None, help="Ship frame size for pixel. Only 128.")
+    ap.add_argument("--size", type=int, default=None, help="Ship frame size for pixel (only 128), or a Wang tile size (64, 128, or 256).")
+    ap.add_argument("--kind", default=None, help="Tile kind (floor, wall, path, roof) or Wang kind.")
+    ap.add_argument("--layout", default=None, help="Wang output: sheet, terrain, or both.")
+    ap.add_argument("--cue", default=None, help="Sound cue name.")
+    ap.add_argument("--path", default=None, help="Local reference picture for reference.")
+    ap.add_argument("--url", default=None, help="http(s) picture for reference. A post link is not a picture.")
+    ap.add_argument("--post", default=None, help="Post link. Reference does not download it.")
+    ap.add_argument("--body", default=None, help="Body for overlay: female or male.")
     args = ap.parse_args(argv)
     root = agent_log.resolve_root(args)
     dry = bool(args.dry_run)
@@ -1438,6 +1560,22 @@ def main(argv: list[str] | None = None) -> int:
             return _animate(root, args, dry)
         if args.cmd == "rig":
             return _rig(root, args, dry)
+        if args.cmd == "reference":
+            return _reference(root, args, dry)
+        if args.cmd == "overlay":
+            return _overlay(root, args, dry)
+        if args.cmd == "tile":
+            return _tile(root, args, dry)
+        if args.cmd == "wang":
+            return _wang(root, args, dry)
+        if args.cmd == "keyframes":
+            return _keyframes(root, args, dry)
+        if args.cmd in ("frames", "flatanim"):
+            return _frames(root, args, dry)
+        if args.cmd == "sound":
+            return _sound(root, args, dry)
+        if args.cmd == "preview":
+            return _preview(root, args, dry)
     except ValueError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return _emit("FAIL", summary=str(exc))
