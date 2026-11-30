@@ -45,7 +45,7 @@ The studio page shows the same list under Coverage, Left to build. In real mode 
 | `sheet` Pack the frames for the game | `pipeline sheet ID --json` | approved clips | `{sheets:[png], frames:{clip:{count, columns, w, h, origin}}}` | - | no | 6 |
 | `sound` Make a placeholder sound | `pipeline sound ID --cue CUE --text TEXT --json` | cue name, description | `{sound, cue, placeholder:true}` | stable-audio | no | 15 |
 | `preview` Preview in the game | `shots.py / release.py capture of a temp worktree` | exported subject | `{shots:[png]}` | - | no | 14 |
-| `export` Send to the game | `pipeline export ID` | every approved step | `data/pipeline/export/TYPE/ID.json` | - | yes | 14 |
+| `export` Send to the game | `pipeline export ID` | every approved step | `{path: data/pipeline/export/<kind>/<id>.json}` | - | yes | 14 |
 
 ## Default recipes to write (37)
 

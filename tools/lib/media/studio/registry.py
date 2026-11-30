@@ -82,7 +82,7 @@ ACTIONS: dict[str, dict] = {
               "inputs": "cue name, description", "outputs": "{sound, cue, placeholder:true}", "setup": "stable-audio", "wired": False, "makes": "sound"},
     "preview": {"label": "Preview in the game", "command": "shots.py / release.py capture of a temp worktree",
                 "inputs": "exported subject", "outputs": "{shots:[png]}", "setup": None, "wired": False, "makes": "still"},
-    "export": {"label": "Send to the game", "command": "pipeline export ID", "inputs": "every approved step", "outputs": "data/pipeline/export/TYPE/ID.json",
+    "export": {"label": "Send to the game", "command": "pipeline export ID", "inputs": "every approved step", "outputs": "{path: data/pipeline/export/<kind>/<id>.json}",
                "setup": None, "wired": True, "makes": "data"},
 }
 
