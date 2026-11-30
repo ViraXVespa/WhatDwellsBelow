@@ -652,6 +652,83 @@ def probe_stage(server: str | None = None, timeout: float = 3600) -> dict:
     }
 
 
+def probe_hi3d(server: str | None = None, timeout: float = 3600) -> dict:
+    """Run the Hi3D chain on a stand-in sphere and return the VRAM peak.
+
+    The stand-in is not a character mesh. The failed finger still is not read.
+    """
+    server = server or comfy_run.SERVER
+    stop = threading.Event()
+    peak = {"baseline": _vram_now(), "peak": _vram_now()}
+
+    def _sample() -> None:
+        while not stop.wait(0.5):
+            used = _vram_now()
+            if used is None:
+                continue
+            current = peak["peak"]
+            if current is None or used > current:
+                peak["peak"] = used
+
+    thread = threading.Thread(target=_sample, name="wdb-vram-hi3d", daemon=True)
+    thread.start()
+    status = "fail"
+    error = ""
+    verts = 0
+    try:
+        subprocess.run(["ollama", "stop", "qwen3-vl:8b"], check=False)
+        comfy_run.free(server)
+        with tempfile.TemporaryDirectory(prefix="wdb-hi3d-probe-") as folder:
+            root = Path(folder)
+            mesh = root / "probe-sphere.obj"
+            image = root / "probe-still.png"
+            _write_probe_obj(mesh)
+            _write_probe_png(image)
+            if _blocked_still(image.name) or "female" in mesh.name:
+                raise ValueError("probe used a blocked source")
+            image_name = comfy_run.upload_image(server, image)
+            mesh_name = comfy_run.upload_file(server, mesh, subfolder="3d")
+            workflow = build_refine(
+                image_name, mesh_name, CHAIN, seed=1, prefix="wdb-gen/probe-hi3d",
+            )
+            print("hi3d probe " + ",".join(CHAIN), flush=True)
+            prompt_id = comfy_run.queue(server, workflow)
+            print(f"hi3d probe prompt {prompt_id}", flush=True)
+            item = comfy_run.wait(server, prompt_id, timeout)
+            glb = root / "probe-hi3d.glb"
+            comfy_run.save_3d(server, item, glb)
+            measured = mesh_check.check_glb(glb)
+            verts = int(measured.get("verts") or 0)
+            if measured["ok"]:
+                status = "pass"
+            else:
+                error = str(measured.get("reason") or "mesh check failed")
+            glb.unlink(missing_ok=True)
+    except (OSError, ValueError, RuntimeError) as exc:
+        error = str(exc)
+    finally:
+        stop.set()
+        thread.join(timeout=2)
+        try:
+            comfy_run.free(server)
+        except ValueError:
+            pass
+    print(
+        f"HI3D_PROBE status={status} peak={peak['peak']} verts={verts}",
+        flush=True,
+    )
+    if error:
+        print(f"HI3D_PROBE error={error}", flush=True)
+    return {
+        "status": status,
+        "baseline_mib": peak["baseline"],
+        "peak_mib": peak["peak"],
+        "error": error,
+        "verts": verts,
+        "passes": list(CHAIN),
+    }
+
+
 def selftest() -> list[str]:
     """The still keeps the subject's pose, and the refine writes a new glb."""
     bad: list[str] = []
