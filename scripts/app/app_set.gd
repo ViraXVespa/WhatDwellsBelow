@@ -15,7 +15,7 @@ static func set_volume(host: Node, which: String, v: float) -> void:
 		"sfx":
 			set_sfx_volume(host, v)
 		_:
-			# Unknown volume type – ignore.
+			return
 
 static func set_master_volume(host: Node, v: float) -> void:
 	# Master volume controls overall engine bus and cascades to other helpers.
