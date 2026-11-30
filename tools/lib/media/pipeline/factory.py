@@ -235,8 +235,107 @@ def _fit(im: Image.Image, size: tuple[int, int]) -> Image.Image:
     return geom.scale_nearest(im, size=size)
 
 
+# Source frame, clay render, and a pixel that belongs to both borders.
+# The stroke stays outside the opaque bounds so it does not cover the figure.
+# A full-bleed plate has no outside, so the stroke falls back to the image edge.
+# Width stays large enough that a vision resize still shows the color.
+SOURCE_BORDER = (255, 0, 0, 255)
+RENDER_BORDER = (0, 255, 0, 255)
+SHARED_BORDER = (255, 255, 0, 255)
+
+
+def _border_width(size: tuple[int, int]) -> int:
+    return max(4, min(size) // 48)
+
+
+def _opaque_box(im: Image.Image) -> tuple[int, int, int, int] | None:
+    mask = im.getchannel("A").point(lambda value: 255 if value >= 128 else 0)
+    return mask.getbbox()
+
+
+def _paint(
+    pixels: object,
+    x: int,
+    y: int,
+    color: tuple[int, int, int, int],
+    occupied: set[tuple[int, int]],
+) -> None:
+    if (x, y) in occupied:
+        pixels[x, y] = SHARED_BORDER
+    else:
+        pixels[x, y] = color
+        occupied.add((x, y))
+
+
+def _paint_ring(
+    target: Image.Image,
+    box: tuple[int, int, int, int],
+    width: int,
+    color: tuple[int, int, int, int],
+    occupied: set[tuple[int, int]],
+) -> int:
+    """Stroke just outside box. box right and bottom are exclusive, as in getbbox."""
+    left, top, right, bottom = box
+    pixels = target.load()
+    x0 = max(0, left - width)
+    y0 = max(0, top - width)
+    x1 = min(target.width, right + width)
+    y1 = min(target.height, bottom + width)
+    painted = 0
+    for y in range(y0, y1):
+        inside_y = top <= y < bottom
+        for x in range(x0, x1):
+            if inside_y and left <= x < right:
+                continue
+            _paint(pixels, x, y, color, occupied)
+            painted += 1
+    return painted
+
+
+def _paint_edge_frame(
+    target: Image.Image,
+    width: int,
+    color: tuple[int, int, int, int],
+    occupied: set[tuple[int, int]],
+) -> None:
+    pixels = target.load()
+    w, h = target.size
+    for y in range(h):
+        for x in range(w):
+            if width <= x < w - width and width <= y < h - width:
+                continue
+            _paint(pixels, x, y, color, occupied)
+
+
+def _stamp_borders(target: Image.Image, ref: Image.Image, render: Image.Image) -> None:
+    width = _border_width(target.size)
+    occupied: set[tuple[int, int]] = set()
+    ref_box = _opaque_box(ref)
+    render_box = _opaque_box(render)
+    if ref_box is not None and _paint_ring(target, ref_box, width, SOURCE_BORDER, occupied) == 0:
+        _paint_edge_frame(target, width, SOURCE_BORDER, occupied)
+    if render_box is not None and _paint_ring(target, render_box, width, RENDER_BORDER, occupied) == 0:
+        _paint_edge_frame(target, width, RENDER_BORDER, occupied)
+
+
+def _with_border(im: Image.Image, color: tuple[int, int, int, int]) -> Image.Image:
+    out = im.copy()
+    box = _opaque_box(out)
+    if box is None:
+        return out
+    occupied: set[tuple[int, int]] = set()
+    width = _border_width(out.size)
+    if _paint_ring(out, box, width, color, occupied) == 0:
+        _paint_edge_frame(out, width, color, occupied)
+    return out
+
+
 def make_compare(root: Path, subject_id: str, ref: Path, render: Path, out: Path) -> tuple[Path, Path]:
-    """50% overlay of the reference on the render, plus a side-by-side."""
+    """50% overlay of the reference on the render, plus a side-by-side.
+
+    The source frame's opaque bounds are bordered #FF0000. The render's are
+    #00FF00. A pixel in both borders is #FFFF00. The borders stay fully opaque.
+    """
     if not ref.is_file() or not render.is_file():
         raise ValueError("compare needs a reference and a render")
     base = Image.open(render).convert("RGBA")
@@ -244,9 +343,10 @@ def make_compare(root: Path, subject_id: str, ref: Path, render: Path, out: Path
     red, green, blue, alpha = fitted.split()
     top = Image.merge("RGBA", (red, green, blue, alpha.point(lambda value: value // 2)))
     overlay = Image.alpha_composite(base, top)
+    _stamp_borders(overlay, fitted, base)
     side = Image.new("RGBA", (base.width * 2, base.height), (0, 0, 0, 0))
-    side.paste(fitted, (0, 0))
-    side.paste(base, (base.width, 0))
+    side.paste(_with_border(fitted, SOURCE_BORDER), (0, 0))
+    side.paste(_with_border(base, RENDER_BORDER), (base.width, 0))
     if not out.is_absolute():
         out = root / out
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -314,4 +414,56 @@ def selftest() -> list[str]:
             source = render.getpixel((64, 64))
             if not isinstance(pixel, tuple) or pixel == source:
                 bad.append("overlay did not mix the reference")
+        bad.extend(_border_cases(root, doc["id"]))
+    return bad
+
+
+def _border_cases(root: Path, subject_id: str) -> list[str]:
+    """Offset bounds must show red, green, and yellow. A full-bleed plate uses the image edge."""
+    bad: list[str] = []
+    ref_path = _gen(root, "border-ref.png")
+    render_path = _gen(root, "border-render.png")
+    ref_im = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
+    render_im = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
+    ref_px = ref_im.load()
+    render_px = render_im.load()
+    for y in range(8, 41):
+        for x in range(8, 41):
+            ref_px[x, y] = (20, 40, 200, 255)
+    for y in range(12, 49):
+        for x in range(18, 51):
+            render_px[x, y] = (200, 180, 160, 255)
+    ref_im.save(ref_path)
+    render_im.save(render_path)
+    over, beside = make_compare(
+        root, subject_id, ref_path, render_path,
+        store.wip_dir(root) / "gen" / f"{subject_id}-border.png",
+    )
+    with Image.open(over) as im, Image.open(beside) as side:
+        colors = set(im.getdata())
+        if SOURCE_BORDER not in colors or RENDER_BORDER not in colors or SHARED_BORDER not in colors:
+            bad.append("overlay borders missing a color")
+        left = set(side.crop((0, 0, 64, 64)).getdata())
+        right = set(side.crop((64, 0, 128, 64)).getdata())
+        if SOURCE_BORDER not in left or RENDER_BORDER in left or SHARED_BORDER in left:
+            bad.append("source panel border")
+        if RENDER_BORDER not in right or SOURCE_BORDER in right or SHARED_BORDER in right:
+            bad.append("render panel border")
+        if im.getpixel((24, 24)) in (SOURCE_BORDER, RENDER_BORDER, SHARED_BORDER):
+            bad.append("border covered the figure")
+    full_ref = _gen(root, "border-full-ref.png")
+    full_render = _gen(root, "border-full-render.png")
+    Image.new("RGBA", (32, 32), (10, 20, 30, 255)).save(full_ref)
+    Image.new("RGBA", (32, 32), (30, 20, 10, 255)).save(full_render)
+    full_over, full_side = make_compare(
+        root, subject_id, full_ref, full_render,
+        store.wip_dir(root) / "gen" / f"{subject_id}-border-full.png",
+    )
+    with Image.open(full_over) as im, Image.open(full_side) as side:
+        if im.getpixel((0, 16)) != SHARED_BORDER:
+            bad.append(f"full-bleed overlay border {im.getpixel((0, 16))}")
+        if side.getpixel((0, 16)) != SOURCE_BORDER:
+            bad.append("full-bleed source border")
+        if side.getpixel((32, 16)) != RENDER_BORDER:
+            bad.append("full-bleed render border")
     return bad

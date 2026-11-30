@@ -36,7 +36,7 @@ At the limit it writes report.md with each in-between image. A fail is not a han
 `body ID` builds a Hunyuan3D surface-net mesh from that subject's front plate. The 32-grid path is not used. A connected mesh that misses the subject's measures is not kept.
 `smooth ID` tunes four T-pose stills from that subject's shape, then builds the body from the front if they pass. Idle is a later animation.
 `edit ID --text` draws that change on one whole-body T-pose still, then the chosen refiner builds a new glb from that still and a copy of the kept mesh. `--refiner hi3d` is the default. `--refiner direct3d` is Direct3D-V3 stage 1536. The source file stays. A failed mesh is not a handoff.
-`still ID --step STEP` generates from that step's recipe. `variant`, `icon`, `pixel`, `sheet`, and `compare` finish a plate without a new model. `--dry-run` writes a plate and does not call Comfy.
+`still ID --step STEP` generates from that step's recipe. `variant`, `icon`, `pixel`, `sheet`, and `compare` finish a plate without a new model. `compare` borders the source frame #FF0000 and the render #00FF00. A pixel in both borders is #FFFF00. `grade` asks Qwen3-VL for stance, silhouette, proportion, parts, and facing, each 0 to 4. Proportion or silhouette at 2 or below marks a rebuild and does not write a mesh. `--dry-run` writes a plate and does not call Comfy.
 `digits ID` adds the thumb, fingers, and toe lobes that subject lists onto its T-pose body mesh. It does not rebuild the body. A missing digits spec fails.
 A fit failure retries one smaller octree. A fragmented mesh stops. The limit writes a progress report. A fail is not a handoff.
 """
@@ -54,7 +54,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # tools/lib
 import boot  # noqa: E402,F401
 
 import agent_log
-from media.pipeline import body, comfy_run, digits, edit, factory, mesh_check, plates, proportion, smooth, store, tune, turnaround, vision_review
+from media.pipeline import body, comfy_run, digits, edit, factory, grade, mesh_check, plates, proportion, smooth, store, tune, turnaround, vision_review
 
 _PROMPTS = Path("data/pipeline/prompts/defaults.json")
 
@@ -233,6 +233,7 @@ def _check(real: Path) -> int:
             + digits.selftest()
             + edit.selftest()
             + turnaround.selftest()
+            + grade.selftest()
         )
         hero_doc = store.load_subject(repo, hero["id"])
         hero_doc["sections"]["body"]["data"] = {
@@ -1197,6 +1198,64 @@ def _compare(root: Path, args: object, dry: bool) -> int:
     return _emit("PASS", summary="compare", id=args.id, step=args.step, still=over_rel, side=side_rel, **_machine(stills=[over_rel, side_rel]))
 
 
+def _grade(root: Path, args: object, dry: bool) -> int:
+    paths = list(getattr(args, "image", None) or [])
+    if not paths:
+        agent_log.fail("--image is required")
+    images = [Path(path) if Path(path).is_absolute() else root / path for path in paths]
+    for image in images:
+        if not image.is_file():
+            raise ValueError(f"no image {image}")
+    if dry:
+        for image in images:
+            print(f"would grade {image}")
+        return _emit("INFO", summary="dry-run", images=len(images))
+    comfy_run.free(getattr(args, "server", None) or comfy_run.SERVER)
+    out_dir = root / "data" / "pipeline" / "wip" / "review"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    failed = 0
+    rebuilds = 0
+    scored = 0
+    mins = {"total": 20, "proportion": 4, "silhouette": 4}
+    try:
+        for image in images:
+            try:
+                doc = grade.grade_image(image)
+            except ValueError as exc:
+                failed += 1
+                print(f"{image.name} FAIL {exc}")
+                continue
+            dest = out_dir / f"{image.stem}-grade.json"
+            dest.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
+            scores = doc["scores"]
+            print(
+                f"{image.name} total={doc['total']} "
+                + " ".join(f"{name}={scores[name]}" for name in grade.AXES)
+                + f" rebuild={int(doc['rebuild'])}"
+            )
+            if doc["notes"]:
+                print(f"  {doc['notes']}")
+            scored += 1
+            if doc["rebuild"]:
+                rebuilds += 1
+            mins["total"] = min(mins["total"], int(doc["total"]))
+            mins["proportion"] = min(mins["proportion"], int(scores["proportion"]))
+            mins["silhouette"] = min(mins["silhouette"], int(scores["silhouette"]))
+    finally:
+        subprocess.run(["ollama", "stop", vision_review.MODEL], check=False)
+    status = "FAIL" if failed else "PASS"
+    return _emit(
+        status,
+        summary=f"{rebuilds} rebuild of {len(images)}",
+        images=len(images),
+        failed=failed,
+        rebuild=rebuilds,
+        min_total=mins["total"] if scored else 0,
+        min_proportion=mins["proportion"] if scored else 0,
+        min_silhouette=mins["silhouette"] if scored else 0,
+    )
+
+
 def _need(value: str | None, flag: str) -> str:
     if not value:
         agent_log.fail(f"{flag} is required")
@@ -1209,7 +1268,7 @@ def main(argv: list[str] | None = None) -> int:
         writes=True,
         verbose=True,
     )
-    ap.add_argument("cmd", help="status, check, list, coverage, prompts, new, show, link, mark, clear, export, lock, step, review-latest, cancel, review, correct, tune, frame, mesh, proportion, body, digits, smooth, edit, still, variant, icon, pixel, sheet, or compare.")
+    ap.add_argument("cmd", help="status, check, list, coverage, prompts, new, show, link, mark, clear, export, lock, step, review-latest, cancel, review, correct, tune, frame, mesh, proportion, body, digits, smooth, edit, still, variant, icon, pixel, sheet, compare, or grade.")
     ap.add_argument(
         "id", nargs="?", default=None,
         help="Subject id, or the job id for cancel. Required for show, link, mark, clear, export, step, review-latest, proportion, body, digits, smooth, and edit. "
@@ -1344,6 +1403,9 @@ def main(argv: list[str] | None = None) -> int:
             return _sheet(root, args, dry)
         if args.cmd == "compare":
             return _compare(root, args, dry)
+        if args.cmd == "grade":
+            with _model(root, "grade", getattr(args, "id", None)):
+                return _grade(root, args, dry)
     except ValueError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return _emit("FAIL", summary=str(exc))

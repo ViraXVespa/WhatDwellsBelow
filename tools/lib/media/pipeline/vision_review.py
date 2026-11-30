@@ -284,8 +284,8 @@ def parse_review(text: str, expected: list[str]) -> dict:
     return {"verdict": "fail" if failed else "pass", "checks": ordered, "failed": failed}
 
 
-def _json_in(text: str) -> str:
-    """Return the last review JSON object in a reply. Trailing words stay out. A fragment returns empty."""
+def _json_in(text: str, key: str = "checks") -> str:
+    """Return the last JSON object that carries key. Trailing words stay out. A fragment returns empty."""
     decoder = json.JSONDecoder()
     start = len(text)
     while True:
@@ -297,20 +297,21 @@ def _json_in(text: str) -> str:
         except json.JSONDecodeError:
             start = found
             continue
-        if isinstance(obj, dict) and isinstance(obj.get("checks"), list):
+        value = obj.get(key) if isinstance(obj, dict) else None
+        if isinstance(value, (list, dict)):
             return text[found:found + end].strip()
         start = found
 
 
-def reply_text(content: str | None, thinking: str | None) -> str:
+def reply_text(content: str | None, thinking: str | None, key: str = "checks") -> str:
     """The review JSON from a reply. Content wins. A think trace is used when content has none."""
-    picked = _json_in(content or "")
+    picked = _json_in(content or "", key)
     if picked:
         return picked
-    return _json_in(thinking or "")
+    return _json_in(thinking or "", key)
 
 
-def _ask(host: str, model: str, image: Path, text: str, timeout: float) -> str:
+def _ask(host: str, model: str, image: Path, text: str, timeout: float, key: str = "checks") -> str:
     payload = {
         "model": model,
         "stream": False,
@@ -354,6 +355,7 @@ def _ask(host: str, model: str, image: Path, text: str, timeout: float) -> str:
         recovered = reply_text(
             content if isinstance(content, str) else None,
             thinking if isinstance(thinking, str) else None,
+            key,
         )
         if recovered:
             return recovered
