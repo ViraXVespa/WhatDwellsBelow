@@ -110,11 +110,13 @@ static func _input(host: Node, event: InputEvent) -> void:
 ## Outside the world (title, splash, fullscreen gate) accept presses the focused button once, on key / button
 ## down. Taking the event here keeps the GUI's own ui_accept from pressing it a second time on release.
 static func _press_focused(host: Node, event: InputEvent) -> void:
-	if host.ui_open or host._in_world() or not (event is InputEventKey or event is InputEventJoypadButton):
+	var is_button_event = event is InputEventKey or event is InputEventJoypadButton
+	var is_interact_or_accept = event.is_action_pressed("interact") or event.is_action_pressed("ui_accept")
+	if host.ui_open or host._in_world() or not is_button_event:
 		return
 	if not event.is_pressed() or event.is_echo():
 		return
-	if not (event.is_action_pressed("interact") or event.is_action_pressed("ui_accept")):
+	if not is_interact_or_accept:
 		return
 	var f := host.get_viewport().gui_get_focus_owner()
 	if f is BaseButton and not (f as BaseButton).disabled and not (f as BaseButton).toggle_mode:
