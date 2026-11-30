@@ -1,0 +1,7 @@
+{
+  "schema": "wdb.recipe/1",
+  "workflow": "qwen-image-2.1-int8",
+  "role": "plan",
+  "prompt": "A top-down plan of one dungeon room, floor and walls of the named materials, connected to a hall, no labels and no text.",
+  "negative": "perspective view, side view, portrait, text, letters, labels, watermark, blurry, pixel art"
+}

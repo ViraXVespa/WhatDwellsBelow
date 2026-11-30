@@ -1,0 +1,7 @@
+{
+  "schema": "wdb.recipe/1",
+  "workflow": "qwen-image-2.1-int8",
+  "role": "isolated",
+  "prompt": "Bust portrait of this creature, head and shoulders, the named expression. One subject, flat magenta background, even light, no text, no border.",
+  "negative": "extra subject, crowd, collage, scenery, white background, text, letters, watermark, border, frame, blurry, pixel art, contact sheet"
+}

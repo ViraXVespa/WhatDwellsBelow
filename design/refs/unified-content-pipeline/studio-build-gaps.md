@@ -7,8 +7,8 @@ The studio page shows the same list under Coverage, Left to build. In real mode 
 
 | Setup | Models | Status | Used by actions | Note |
 |---|---|---|---|---|
-| `qwen-still` Picture from a description | Qwen Image 2.1 int8, text encoder staged on CPU | partial | generate, icon, smooth | Works for the character T-pose. Needs a default recipe (workflow + prompt layer) per type and step; see recipes. |
-| `qwen-edit` Change an existing picture | Qwen Image 2.1 int8 edit graph | partial | variant | Used inside pipeline edit for a whole-body still. Needs a general still-to-still graph for variants and colour swaps. |
+| `qwen-still` Picture from a description | Qwen Image 2.1 int8, text encoder staged on CPU | partial | generate, icon, smooth | Default recipes are on disk for every generate, tune, variant, and icon step. A real still uses this graph. The text encoder stays on CPU. |
+| `qwen-edit` Change an existing picture | Qwen Image 2.1 int8 edit graph | partial | variant | pipeline variant passes the approved picture as image_1 on this graph. pipeline edit uses the same graph for a whole-body still. |
 | `qwen3-vl` Check a picture | Ollama qwen3-vl:8b (not Comfy) | ready | review, tune | pipeline review / tune. |
 | `hunyuan-3d` 3D model from a front picture | Hunyuan3D 2.1 | ready | body | pipeline body / smooth. |
 | `hi3d-refine` Refine a 3D model from a picture | Hi3D v1.0 int8 (default) or Direct3D-V3 stage 1536 | ready | edit | pipeline edit --refiner hi3d\|direct3d. Default is Hi3D. |
@@ -47,38 +47,10 @@ The studio page shows the same list under Coverage, Left to build. In real mode 
 | `preview` Preview in the game | `pipeline preview ID --json` | pictures already in review | `{shots:[png]}` | - | yes | 14 |
 | `export` Send to the game | `pipeline export ID` | every approved step | `{path: data/pipeline/export/<kind>/<id>.json}` | - | yes | 14 |
 
-## Default recipes to write (28)
+## Default recipes to write (0)
 
 A recipe is the workflow and step prompt an action uses for that type and step. Real mode needs one before `generate`, `tune`, `variant`, or `icon` can run there.
 
-- `npc/body`: generate, tune
-- `npc/portrait`: generate, tune, variant
-- `enemy/description`: generate, tune, variant
-- `enemy/model`: generate, tune
-- `enemy/portrait`: generate, tune, variant
-- `enemy/alternates`: variant
-- `enemy/diversity`: variant
-- `enemy/named`: variant
-- `sub-boss/description`: generate, tune, variant
-- `sub-boss/model`: generate, tune
-- `sub-boss/portrait`: generate, tune, variant
-- `boss/description`: generate, tune, variant
-- `boss/model`: generate, tune
-- `boss/portrait`: generate, tune, variant
-- `equipment/skin`: generate, tune, icon
-- `item/art`: generate, tune, icon
-- `projectile/art`: generate, tune
-- `decoration/art`: generate, tune, variant
-- `resource/art`: generate, tune, variant
-- `resource/recipes`: variant
-- `ui/art`: generate, tune
-- `biome/overview`: generate
-- `biome/art`: generate
-- `biome/layout`: generate
-- `biome/rooms`: generate, tune, variant
-- `building/art`: generate, tune
-- `building/interior`: generate, tune, variant
-- `vfx/art`: generate, tune
 
 ## Steps per type
 
@@ -109,8 +81,8 @@ Grounded in: scripts/data/talk_lines.gd, design/hub-guild.md, design/interactabl
 |---|---|---|---|---|
 | start | - | reference | fields | - |
 | details | summary*, role*, where*, stationary | - | fields | - |
-| body | measures*, shape* | generate (no), tune (no), review, frame, proportion, smooth, body, mesh, edit | mesh | - |
-| portrait | expressions*, bust_cut | generate (no), tune (no), review, frame, variant (no), pixel | pictures | - |
+| body | measures*, shape* | generate, tune, review, frame, proportion, smooth, body, mesh, edit | mesh | - |
+| portrait | expressions*, bust_cut | generate, tune, review, frame, variant, pixel | pictures | - |
 | dialog | lines*[key, text, once, when], voice, sounds[cue, describe, recorded] | sound | fields | - |
 | animation | clips*, directions | animate, pixel, sheet, review | clips | - |
 | export | - | export, preview | fields | - |
@@ -123,16 +95,16 @@ Grounded in: scripts/combat/roster.gd, scripts/data/balance/enemies.gd, design/e
 |---|---|---|---|---|
 | start | - | reference | fields | - |
 | details | summary*, family*, floors*, draw_scale | - | fields | - |
-| description | look*, weapon, palette | generate (no), tune (no), review, frame, variant (no), pixel | pictures | - |
-| model | measures*, shape*, bands{front_head_min, front_head_max, front_thigh_max, front_calf_max, side_head_min, side_head_max, side_thigh_max, side_calf_max} | generate (no), tune (no), review, frame, proportion, smooth, body, mesh, edit | mesh | - |
-| portrait | crop, expression | generate (no), tune (no), review, frame, variant (no), pixel | pictures | - |
+| description | look*, weapon, palette | generate, tune, review, frame, variant, pixel | pictures | - |
+| model | measures*, shape*, bands{front_head_min, front_head_max, front_thigh_max, front_calf_max, side_head_min, side_head_max, side_thigh_max, side_calf_max} | generate, tune, review, frame, proportion, smooth, body, mesh, edit | mesh | - |
+| portrait | crop, expression | generate, tune, review, frame, variant, pixel | pictures | - |
 | behavior | role*, move*, temperament, telegraph*, arc, size, attack, sounds[cue, describe, recorded] | sound | fields | - |
 | stats | hp*, dmg*, spd*, range*, def* | - | fields | - |
 | animation | clips*, directions, attacks[attack, clip], rules[when, value, use], direction | keyframes, animate, pixel, sheet, review | clips | - |
 | items | drops* | - | fields | - |
-| alternates | swaps*[where, colours, changes, stat_scale] | variant (no), review | pictures | variants |
-| diversity | hue*, size_min*, size_max*, applies_to | variant (no), review | fields | variants |
-| named | scale*, stronger*, custom_art | variant (no), review | pictures | variants |
+| alternates | swaps*[where, colours, changes, stat_scale] | variant, review | pictures | variants |
+| diversity | hue*, size_min*, size_max*, applies_to | variant, review | fields | variants |
+| named | scale*, stronger*, custom_art | variant, review | pictures | variants |
 | export | - | export, preview | fields | - |
 
 ### sub-boss
@@ -143,9 +115,9 @@ Grounded in: design/enemies.md (Floor Guardians), design/content-pipeline-subjec
 |---|---|---|---|---|
 | start | - | reference | fields | - |
 | details | summary*, family*, floors*, draw_scale, guards | - | fields | - |
-| description | look*, weapon, palette | generate (no), tune (no), review, frame, variant (no), pixel | pictures | - |
-| model | measures*, shape*, bands{front_head_min, front_head_max, front_thigh_max, front_calf_max, side_head_min, side_head_max, side_thigh_max, side_calf_max} | generate (no), tune (no), review, frame, proportion, smooth, body, mesh, edit | mesh | - |
-| portrait | crop, expression | generate (no), tune (no), review, frame, variant (no), pixel | pictures | - |
+| description | look*, weapon, palette | generate, tune, review, frame, variant, pixel | pictures | - |
+| model | measures*, shape*, bands{front_head_min, front_head_max, front_thigh_max, front_calf_max, side_head_min, side_head_max, side_thigh_max, side_calf_max} | generate, tune, review, frame, proportion, smooth, body, mesh, edit | mesh | - |
+| portrait | crop, expression | generate, tune, review, frame, variant, pixel | pictures | - |
 | behavior | role*, move*, temperament, telegraph*, arc, size, attack, phases[when, change], sounds[cue, describe, recorded] | sound | fields | - |
 | stats | hp*, dmg*, spd*, range*, def* | - | fields | - |
 | animation | clips*, directions, attacks[attack, clip], rules[when, value, use], direction | keyframes, animate, pixel, sheet, review | clips | - |
@@ -160,9 +132,9 @@ Grounded in: design/enemies.md (Gate Master), design/content-pipeline-subjects.m
 |---|---|---|---|---|
 | start | - | reference | fields | - |
 | details | summary*, family*, floors*, draw_scale, guards | - | fields | - |
-| description | look*, weapon, palette | generate (no), tune (no), review, frame, variant (no), pixel | pictures | - |
-| model | measures*, shape*, bands{front_head_min, front_head_max, front_thigh_max, front_calf_max, side_head_min, side_head_max, side_thigh_max, side_calf_max} | generate (no), tune (no), review, frame, proportion, smooth, body, mesh, edit | mesh | - |
-| portrait | crop, expression | generate (no), tune (no), review, frame, variant (no), pixel | pictures | - |
+| description | look*, weapon, palette | generate, tune, review, frame, variant, pixel | pictures | - |
+| model | measures*, shape*, bands{front_head_min, front_head_max, front_thigh_max, front_calf_max, side_head_min, side_head_max, side_thigh_max, side_calf_max} | generate, tune, review, frame, proportion, smooth, body, mesh, edit | mesh | - |
+| portrait | crop, expression | generate, tune, review, frame, variant, pixel | pictures | - |
 | behavior | role*, move*, temperament, telegraph*, arc, size, attack, phases[when, change], sounds[cue, describe, recorded] | sound | fields | - |
 | stats | hp*, dmg*, spd*, range*, def* | - | fields | - |
 | animation | clips*, directions, attacks[attack, clip], rules[when, value, use], direction | keyframes, animate, pixel, sheet, review | clips | - |
@@ -177,7 +149,7 @@ Grounded in: scripts/data/gear_roll.gd, affixes.gd, item_names.gd, catalog.gd, d
 |---|---|---|---|---|
 | start | - | reference | fields | - |
 | details | summary*, slot*, kind, set, rarities | - | fields | - |
-| skin | look*, carry | generate (no), tune (no), review, frame, icon (no), overlay, pixel | pictures | - |
+| skin | look*, carry | generate, tune, review, frame, icon, overlay, pixel | pictures | - |
 | skills | xp*, basic, special, clips | - | fields | setup |
 | offsets | offsets*[body, facing, x, y, layer, scale, rotation] | overlay, review | fields | setup |
 | stats | primary*, bonus_pool, charges, heal, seconds, cooldown | - | fields | setup |
@@ -192,7 +164,7 @@ Grounded in: design/tunables-combat.md (consumables), design/inventory-bag.md, a
 |---|---|---|---|---|
 | start | - | reference | fields | - |
 | details | summary*, kind*, stack, price | - | fields | - |
-| art | look*, pickup | generate (no), tune (no), review, frame, icon (no), pixel, sound | pictures | - |
+| art | look*, pickup | generate, tune, review, frame, icon, pixel, sound | pictures | - |
 | stats | heal, mana, seconds, bonus, bonus_amount, sounds[cue, describe, recorded] | sound | fields | - |
 | export | - | export, preview | fields | - |
 
@@ -204,7 +176,7 @@ Grounded in: design/combat.md (Longbow, Lightning Staff), assets/fx/arrow.png.
 |---|---|---|---|---|
 | start | - | reference | fields | - |
 | details | summary*, source*, by* | - | fields | - |
-| art | look*, frames, faces_travel | generate (no), tune (no), review, frame, flatanim, pixel | pictures | - |
+| art | look*, frames, faces_travel | generate, tune, review, frame, flatanim, pixel | pictures | - |
 | motion | speed*, range*, count, spread, pierce, trail, hit, sounds[cue, describe, recorded] | sound | fields | - |
 | export | - | export, preview | fields | - |
 
@@ -216,7 +188,7 @@ Grounded in: design/interactables.md, scripts/world/dungeon_props.gd, assets/spr
 |---|---|---|---|---|
 | start | - | reference | fields | - |
 | details | summary*, where*, use*, size{w, d, h}, states | - | fields | - |
-| art | look*, sounds[cue, describe, recorded] | generate (no), tune (no), review, frame, variant (no), flatanim, pixel, sound | pictures | - |
+| art | look*, sounds[cue, describe, recorded] | generate, tune, review, frame, variant, flatanim, pixel, sound | pictures | - |
 | export | - | export, preview | fields | - |
 
 ### resource
@@ -227,8 +199,8 @@ Grounded in: design/interactables.md, design/tunables-combat.md (Gathering), scr
 |---|---|---|---|---|
 | start | - | reference | fields | - |
 | details | summary*, kind* | - | fields | - |
-| art | look*, height | generate (no), tune (no), review, frame, variant (no), pixel | pictures | - |
-| recipes (Gather node) | tool*, skill*, hits*, interval*, chance*, rewards*[item, min, max, chance], xp*, states*, after_break*, regrow, per_floor*, vein, rooms*, biomes, hit_vfx, break_vfx, sounds[cue, describe, recorded] | variant (no), flatanim, pixel, sound, review | pictures | - |
+| art | look*, height | generate, tune, review, frame, variant, pixel | pictures | - |
+| recipes (Gather node) | tool*, skill*, hits*, interval*, chance*, rewards*[item, min, max, chance], xp*, states*, after_break*, regrow, per_floor*, vein, rooms*, biomes, hit_vfx, break_vfx, sounds[cue, describe, recorded] | variant, flatanim, pixel, sound, review | pictures | - |
 | export | - | export, preview | fields | - |
 
 ### ui
@@ -239,7 +211,7 @@ Grounded in: design/ui-style.md, design/ui-theme.md, assets/ui.
 |---|---|---|---|---|
 | start | - | reference | fields | - |
 | details | summary*, kind*, skin, size{w, h} | - | fields | - |
-| art | look*, stretch{left, top, right, bottom}, sounds[cue, describe, recorded] | generate (no), tune (no), review, frame, pixel, sound | pictures | - |
+| art | look*, stretch{left, top, right, bottom}, sounds[cue, describe, recorded] | generate, tune, review, frame, pixel, sound | pictures | - |
 | export | - | export, preview | fields | - |
 
 ### biome
@@ -250,11 +222,11 @@ Grounded in: design/dungeon.md, design/dungeon-gen.md, design/interactables.md, 
 |---|---|---|---|---|
 | start | - | reference | fields | - |
 | details | summary*, where*, floors | - | fields | - |
-| overview | mood*, light, music | generate (no), review | pictures | - |
+| overview | mood*, light, music | generate, review | pictures | - |
 | features | enemies*, props, resources, traps, ghost_shop | - | fields | - |
-| art | tiles*, palette, wang[name, kind, from, to, size, layout] | tile, wang, generate (no), review, pixel | pictures | - |
-| layout | grid, rooms, room_min, room_max, loops, hall_min, hall_max, open_edges, backdrop | generate (no), review | fields | - |
-| rooms (Dungeon rooms) | tiles*[piece, name, seamless, tint], wang[name, kind, from, to, size, layout], decor[name, decoration, count, destructible, hits, gold_chance, orb_chance, opens_chest], sounds[cue, describe, recorded] | generate (no), tune (no), review, frame, tile, wang, variant (no), pixel, sound | pictures | - |
+| art | tiles*, palette, wang[name, kind, from, to, size, layout] | tile, wang, generate, review, pixel | pictures | - |
+| layout | grid, rooms, room_min, room_max, loops, hall_min, hall_max, open_edges, backdrop | generate, review | fields | - |
+| rooms (Dungeon rooms) | tiles*[piece, name, seamless, tint], wang[name, kind, from, to, size, layout], decor[name, decoration, count, destructible, hits, gold_chance, orb_chance, opens_chest], sounds[cue, describe, recorded] | generate, tune, review, frame, tile, wang, variant, pixel, sound | pictures | - |
 | export | - | export, preview | fields | - |
 
 ### building
@@ -265,9 +237,9 @@ Grounded in: design/hub.md, design/hub-guild.md, scripts/world/camp/layout_spec.
 |---|---|---|---|---|
 | start | - | reference | fields | - |
 | details | summary*, where*, use | - | fields | - |
-| art | look*, faces, wang[name, kind, from, to, size, layout] | generate (no), tune (no), review, frame, tile, wang, pixel | pictures | - |
+| art | look*, faces, wang[name, kind, from, to, size, layout] | generate, tune, review, frame, tile, wang, pixel | pictures | - |
 | dimensions | size*{w, d, h}, roof, door, window_bust | - | fields | - |
-| interior (Interior) | tiles*[piece, name, seamless, tint], wang[name, kind, from, to, size, layout], decor[name, decoration, count, destructible, hits], sounds[cue, describe, recorded] | generate (no), tune (no), review, frame, tile, wang, variant (no), pixel, sound | pictures | - |
+| interior (Interior) | tiles*[piece, name, seamless, tint], wang[name, kind, from, to, size, layout], decor[name, decoration, count, destructible, hits], sounds[cue, describe, recorded] | generate, tune, review, frame, tile, wang, variant, pixel, sound | pictures | - |
 | export | - | export, preview | fields | - |
 
 ### vfx
@@ -278,7 +250,7 @@ Grounded in: design/combat.md (telegraphs, trails, crack), assets/fx.
 |---|---|---|---|---|
 | start | - | reference | fields | - |
 | details | summary*, trigger* | - | fields | - |
-| art | look*, frames, fps, loop, blend, sounds[cue, describe, recorded] | generate (no), tune (no), review, flatanim, pixel, sheet, sound | pictures | - |
+| art | look*, frames, fps, loop, blend, sounds[cue, describe, recorded] | generate, tune, review, flatanim, pixel, sheet, sound | pictures | - |
 | attach (Attach points) | points*[point, flat, size, lift, fade, follows] | - | fields | - |
 | export | - | export, preview | fields | - |
 

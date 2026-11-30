@@ -2,10 +2,11 @@
 
 A recipe is ``data/pipeline/prompts/recipes/<type>/<step>.json``: the workflow,
 the prompt layer, and the checklist role. Character body and model reuse the
-T-pose graph. Other character steps use that same Qwen Image 2.1 int8 graph
-with their own prompt. The text encoder stays on CPU. Pixel finish is nearest
-integer downscale, a palette snap, and hard alpha. Ship size stays 128.
-A sub-boss or boss plate is 2x or 4x before that downscale.
+T-pose graph. Every other generate, tune, variant, and icon step has its own
+prompt on that same Qwen Image 2.1 int8 graph. Those roles are isolated, fill,
+plan, or place, not the mannequin checklist. The text encoder stays on CPU.
+Pixel finish is nearest integer downscale, a palette snap, and hard alpha.
+Ship size stays 128. A sub-boss or boss plate is 2x or 4x before that downscale.
 
 ``--dry-run`` writes a plate and does not call Comfy. A real still fails if
 Comfy is down. This module does not start Comfy.
@@ -352,6 +353,32 @@ def make_compare(root: Path, subject_id: str, ref: Path, render: Path, out: Path
     return out, beside
 
 
+def _recipe_cases() -> list[str]:
+    """Every generate, tune, variant, and icon step has a recipe. Non-character roles are not the mannequin checklist."""
+    bad: list[str] = []
+    from media.studio import registry as reg
+
+    checks = json.loads((_BUNDLED.parent / "vision-checks.json").read_text(encoding="utf-8"))
+    known = set(checks["roles"])
+    root = Path("wdb-missing-recipe-root")
+    for type_name, spec in reg.TYPES.items():
+        for step, st in spec["steps"].items():
+            if not any(reg.ACTIONS[action].get("recipe") for action in st["actions"]):
+                continue
+            key = f"{type_name}/{step}"
+            try:
+                doc = load_recipe(root, type_name, step)
+            except ValueError as exc:
+                bad.append(f"{key}: {exc}")
+                continue
+            role = doc.get("role")
+            if role and role not in known:
+                bad.append(f"{key} role {role} is unknown")
+            if type_name != "character" and str(role).startswith("mannequin"):
+                bad.append(f"{key} uses a mannequin checklist")
+    return bad
+
+
 def selftest() -> list[str]:
     """Pixel, sheet, and compare on a temp subject. No Comfy and no female id."""
     import tempfile
@@ -361,6 +388,7 @@ def selftest() -> list[str]:
     for key in ("character/body", "character/model", "character/portrait", "character/traits", "character/defaults", "character/animation"):
         if key not in keys:
             bad.append(f"missing recipe {key}")
+    bad.extend(_recipe_cases())
     with tempfile.TemporaryDirectory(prefix="wdb-factory-") as tmp:
         root = Path(tmp)
         doc = store.create_subject(root, "character", "Plate")
@@ -374,6 +402,19 @@ def selftest() -> list[str]:
             return bad
         if len(stills) != 1 or not stills[0].is_file():
             bad.append("dry still missing")
+        foe = store.create_subject(root, "enemy", "Gob")
+        spoken = graph_for(
+            root, foe, load_recipe(root, "enemy", "description"), step="description",
+            seed=3, prompt=None, negative=None, steps=None,
+        )["4"]["inputs"]["prompt"]
+        if "magenta" not in spoken:
+            bad.append("enemy description lost its prompt")
+        material = graph_for(
+            root, store.create_subject(root, "biome", "Cave"), load_recipe(root, "biome", "art"),
+            step="art", seed=3, prompt=None, negative=None, steps=None,
+        )["4"]["inputs"]["prompt"]
+        if "magenta" in material.lower():
+            bad.append("a tile material asked for magenta")
         wide = _gen(root, "plate-wide.png")
         _plate(wide, 256, (20, 180, 40))
         try:

@@ -81,6 +81,7 @@ No CLI of their own; new code goes into the owner (`tools.md` rule 6).
 | `lib/media/pipeline/body.py` | Hunyuan3D surface-net body from the passing text-only front still. The 32-grid path and four-view conditioning are not used. |
 | `lib/media/pipeline/smooth.py` | Text-only T-pose mannequin stills. The pose is shared. The body shape comes from the subject. Idle is a later animation. The standing pixel plates are not copied. |
 | `lib/media/pipeline/edit.py` | One text change on a whole-body still, then a Hi3D refine of a copy of the kept mesh. The source glb stays. |
+| `lib/media/pipeline/factory.py` | Still, pixel, sheet, and compare. Default recipes for every generate, tune, variant, and icon step live in `data/pipeline/prompts/recipes`. Character steps keep the mannequin checklist. The other steps use `isolated`, `fill`, `plan`, or `place`. |
 | `lib/media/pipeline/flows.py` | Reference copy, four facing canvases, a seamless tile, a Wang sheet and TileSet, keyframes, a shifted frame strip, a placeholder wav, and a contact sheet. Qwen, Stable Audio, MotionBricks, and Godot are not called. |
 | `lib/media/pipeline/proportion.py` | Measure a silhouette against the measures that subject lists. Head, thigh, calf, and ears are body measures. Aspect is a general one. The numbers live on the subject. A pass is not a look approval. |
 | `lib/media/pipeline/comfy_run.py` | Queue one local Comfy workflow and fetch its saved image. |
