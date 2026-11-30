@@ -24,6 +24,7 @@
     "head_wide": {"add": "Shrink the head until its width is close to the ribcage.", "negative": "oversized head, head wider than the shoulders"},
     "head_narrow": {"add": "Make the head a little larger so it stays just wider than the ribcage.", "negative": "tiny head, pinhead"},
     "thigh_thick": {"add": "Narrow each thigh so it is much slimmer than the chest.", "negative": "bulky thighs, heavy thighs"},
+    "thigh_thin": {"add": "Make each thigh almost half as wide as the chest. Keep the calves slimmer than the thighs.", "negative": "stick legs, pencil thighs"},
     "calf_thick": {"add": "Narrow each calf to a thin column under the knee.", "negative": "bulky calves, heavy calves"},
     "proportion_mismatch": {"add": "Match the head, thigh, and calf widths of the other views of this pose.", "negative": "mismatched proportions, different body scale"},
     "aspect_wide": {"add": "Change the silhouette so it is not this wide for its height.", "negative": "over-wide silhouette"},

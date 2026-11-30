@@ -32,7 +32,7 @@ def still_view(role: str) -> str | None:
 # A new subject picks from this list. A new kind of measure is one entry here.
 _RATIO = {
     "head": {"field": "head_ratio", "high": "head_wide", "low": "head_narrow", "views": ("front", "side")},
-    "thigh": {"field": "thigh_ratio", "high": "thigh_thick", "low": None, "views": ("front", "side")},
+    "thigh": {"field": "thigh_ratio", "high": "thigh_thick", "low": "thigh_thin", "views": ("front", "side")},
     "calf": {"field": "calf_ratio", "high": "calf_thick", "low": None, "views": ("front", "side")},
     "aspect": {"field": "aspect_ratio", "high": "aspect_wide", "low": "aspect_tall", "views": ("front", "side", "any")},
 }
@@ -599,6 +599,16 @@ def with_reference(root: Path, subject_id: str, measure: dict, deltas: dict) -> 
     return out
 
 
+def proportion_review(measure: dict) -> dict | None:
+    """A failing measure is the whole review. A pass returns None so the vision pass still runs."""
+    if measure.get("ok"):
+        return None
+    return merge_review(
+        {"verdict": "fail", "failed": [], "checks": [], "clauses": {}},
+        measure,
+    )
+
+
 def merge_review(doc: dict, measure: dict) -> dict:
     """Add measurement fails to a vision review. An empty fail list leaves the vision verdict."""
     failed = [str(item) for item in doc.get("failed") or []]
@@ -812,6 +822,16 @@ def selftest() -> list[str]:
     slim = measure_mask(_figure(220, 320, head=40, chest=36, thigh=14, calf=10, side=False), 220, 320, gates)
     if not slim["ok"] or slim["view"] != "front":
         bad.append(f"a slim front failed ({slim['reason']})")
+    if proportion_review(slim) is not None:
+        bad.append("a passing measure skipped the vision pass")
+    thin_spec = _female_spec()
+    thin_spec["measures"][1] = {"id": "thigh", "view": "front", "min": 0.44, "max": 0.50}
+    thin = measure_mask(_figure(220, 320, head=40, chest=36, thigh=14, calf=10, side=False), 220, 320, gates_for(thin_spec))
+    if "thigh_thin" not in thin["failed"]:
+        bad.append(f"a thin thigh passed a minimum ({thin['reason']})")
+    early = proportion_review(thin)
+    if early is None or "thigh_thin" not in early["failed"]:
+        bad.append("a thin thigh did not become the review")
     if "no_ears" in slim["failed"]:
         bad.append(f"a smooth head was called ears ({slim['reason']})")
     eared = bytearray(_figure(220, 320, head=40, chest=36, thigh=14, calf=10, side=False))

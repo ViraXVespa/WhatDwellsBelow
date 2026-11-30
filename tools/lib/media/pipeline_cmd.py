@@ -54,7 +54,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # tools/lib
 import boot  # noqa: E402,F401
 
 import agent_log
-from media.pipeline import body, comfy_run, digits, edit, factory, grade, mesh_check, plates, proportion, smooth, store, tune, turnaround, vision_review
+from media.pipeline import animate, body, comfy_run, digits, edit, factory, grade, mesh_check, plates, proportion, rig, smooth, store, tune, turnaround, vision_review
 
 _PROMPTS = Path("data/pipeline/prompts/defaults.json")
 
@@ -234,6 +234,8 @@ def _check(real: Path) -> int:
             + edit.selftest()
             + turnaround.selftest()
             + grade.selftest()
+            + animate.selftest()
+            + rig.selftest()
         )
         hero_doc = store.load_subject(repo, hero["id"])
         hero_doc["sections"]["body"]["data"] = {
@@ -664,12 +666,7 @@ def _tune_run(root: Path, args: object, dry: bool) -> int:
 
     def review(path: Path) -> dict:
         print(f"review {path.name}", flush=True)
-        comfy_run.free(server)
-        sent, banned = vision_review.prompts_from(holder["workflow"])
-        doc = vision_review.review_image(
-            root, path, role, extra=extra or None, prompt=sent, negative=banned,
-        )
-        subprocess.run(["ollama", "stop", vision_review.MODEL], check=False)
+        measured = None
         if gates is not None:
             measured = proportion.with_reference(
                 root, args.id, proportion.measure_image(path, gates, view=forced), gates["deltas"],
@@ -689,6 +686,17 @@ def _tune_run(root: Path, args: object, dry: bool) -> int:
                 f"proportion {measured['reason']}",
                 flush=True,
             )
+            early = proportion.proportion_review(measured)
+            if early is not None:
+                print("proportion miss. Skip the vision pass.", flush=True)
+                return early
+        comfy_run.free(server)
+        sent, banned = vision_review.prompts_from(holder["workflow"])
+        doc = vision_review.review_image(
+            root, path, role, extra=extra or None, prompt=sent, negative=banned,
+        )
+        subprocess.run(["ollama", "stop", vision_review.MODEL], check=False)
+        if gates is not None:
             doc = proportion.merge_review(doc, measured)
         return doc
 
@@ -1240,6 +1248,41 @@ def _grade(root: Path, args: object, dry: bool) -> int:
     )
 
 
+def _animate(root: Path, args: object, dry: bool) -> int:
+    """Render a clip from the posed blend. The blend is not saved."""
+    subject = _need(getattr(args, "id", None), "id")
+    clip = _need(getattr(args, "clip", None), "--clip")
+    dirs = args.dirs if getattr(args, "dirs", None) is not None else 8
+    frames = args.frames if getattr(args, "frames", None) is not None else (8 if clip == "walk" else 1)
+    if dry:
+        print(f"would animate {subject} clip={clip} dirs={dirs} frames={frames}")
+        return _emit("INFO", summary="dry-run", id=subject, clip=clip)
+    report = animate.render_clip(root, subject, clip=clip, dirs=int(dirs), frames=int(frames))
+    print(
+        f"animate {report['stance']} clip={report['clip']} "
+        f"dirs={report['dirs']} frames={report['frames']} source={report['source']}"
+    )
+    return _emit(
+        "PASS",
+        summary="walk-draft" if clip == "walk" else "clip",
+        id=subject,
+        clip=clip,
+        dirs=report["dirs"],
+        frames=report["frames"],
+        stance=report["stance"],
+    )
+
+
+def _rig(root: Path, args: object, dry: bool) -> int:
+    """Report the riggers. A blocked runtime does not write a mesh."""
+    if dry:
+        print("would probe the riggers")
+        return _emit("INFO", summary="dry-run")
+    doc = rig.probe()
+    print(doc["reason"])
+    return _emit("FAIL", summary="rigger-blocked")
+
+
 def _need(value: str | None, flag: str) -> str:
     if not value:
         agent_log.fail(f"{flag} is required")
@@ -1252,7 +1295,7 @@ def main(argv: list[str] | None = None) -> int:
         writes=True,
         verbose=True,
     )
-    ap.add_argument("cmd", help="status, check, list, coverage, prompts, new, show, link, mark, clear, export, lock, step, review-latest, cancel, review, correct, tune, frame, mesh, proportion, body, digits, smooth, edit, still, variant, icon, pixel, sheet, compare, or grade.")
+    ap.add_argument("cmd", help="status, check, list, coverage, prompts, new, show, link, mark, clear, export, lock, step, review-latest, cancel, review, correct, tune, frame, mesh, proportion, body, digits, smooth, edit, still, variant, icon, pixel, sheet, compare, grade, animate, or rig.")
     ap.add_argument(
         "id", nargs="?", default=None,
         help="Subject id, or the job id for cancel. Required for show, link, mark, clear, export, step, review-latest, proportion, body, digits, smooth, and edit. "
@@ -1303,7 +1346,9 @@ def main(argv: list[str] | None = None) -> int:
     )
     ap.add_argument("--step", default=None, help="Section id for still, variant, icon, pixel, sheet, compare, and tune.")
     ap.add_argument("--count", type=int, default=None, help="How many stills. Default 1.")
-    ap.add_argument("--clip", default=None, help="Clip name for sheet. Default idle.")
+    ap.add_argument("--clip", default=None, help="Clip name for sheet or animate.")
+    ap.add_argument("--dirs", type=int, default=None, help="Facing count for animate. 1, 4, or 8. Default 8.")
+    ap.add_argument("--frames", type=int, default=None, help="Frames in an animate clip. A walk defaults to 8.")
     ap.add_argument("--ref", default=None, help="Reference picture for compare, or the sprite for grade.")
     ap.add_argument("--render", default=None, help="Render to overlay for compare, or the clay plate for grade.")
     ap.add_argument("--size", type=int, default=None, help="Ship frame size for pixel. Only 128.")
@@ -1389,6 +1434,10 @@ def main(argv: list[str] | None = None) -> int:
             return _compare(root, args, dry)
         if args.cmd == "grade":
             return _grade(root, args, dry)
+        if args.cmd == "animate":
+            return _animate(root, args, dry)
+        if args.cmd == "rig":
+            return _rig(root, args, dry)
     except ValueError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return _emit("FAIL", summary=str(exc))

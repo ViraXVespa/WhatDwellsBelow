@@ -12,7 +12,7 @@ The studio page shows the same list under Coverage, Left to build. In real mode 
 | `qwen3-vl` Check a picture | Ollama qwen3-vl:8b (not Comfy) | ready | reference, review, tune | pipeline review / tune. |
 | `hunyuan-3d` 3D model from a front picture | Hunyuan3D 2.1 | ready | body | pipeline body / smooth. |
 | `hi3d-refine` Refine a 3D model from a picture | Hi3D v1.0 int8 (default) or Direct3D-V3 stage 1536 | ready | edit | pipeline edit --refiner hi3d\|direct3d. Default is Hi3D. |
-| `motion-8dir` Animate a 3D model in 8 directions | MotionBricks SOMA FP16 (on disk, not wired) + a render pass per facing | missing | animate | Clip by name and direction count, rendered at a larger size, then pixel finish to 128. |
+| `motion-8dir` Animate a 3D model in 8 directions | Blender renders a posed blend. MotionBricks SOMA FP16 is on disk and does not drive this armature | partial | animate | pipeline animate. Neutral stance copies one camera onto every facing. A non-walk clip does not need the female armature. A walk does. Hands are not re-rolled. |
 | `frames-2d` Frames for a flat effect or object | To pick | missing | flatanim | Short frame strips for effects, projectiles and prop states from one key picture. |
 | `overlay-fit` Worn and held pictures per facing | Qwen Image edit on the character's facings, or a 3D fit and render | missing | overlay | One overlay per body type and facing, matched to the paper-doll offsets. |
 | `tile-seamless` Seamless ground and wall tiles | Qwen Image 2.1 int8 with a tiling pass | missing | tile | Floor, wall and path tiles that repeat cleanly. |
@@ -39,7 +39,7 @@ The studio page shows the same list under Coverage, Left to build. In real mode 
 | `tile` Make a seamless tile | `pipeline tile ID --kind floor\|wall\|path --json` | description, tile kind | `{stills:[tile png]}` | tile-seamless | no (needs recipe) | 4 |
 | `wang` Make Wang tileset | `pipeline wang ID --kind seamless\|wang-corner-16\|wang-edge-16\|blob-47 --from A --to B --size 64\|128\|256 --layout sheet\|terrain\|both --json` | two approved seamless tiles (or descriptions) for the two materials, the variant, tile size, layout | `{stills:[sheet png, preview png], tileset: .tres with a terrain set when the layout asks, tiles:[{index, mask}]}` | wang-tiles | no (needs recipe) | 4 |
 | `keyframes` Make reference frames | `pipeline keyframes ID --clip CLIP --json` | clip name, the step prompt | `{clip, frames:[png], picked:[]}` | qwen-still | no (needs recipe) | 4 |
-| `animate` Make the animation | `pipeline animate ID --clip CLIP --dirs N --json` | approved 3D model (or key picture for flat things), clip name, directions, frames | `{clip, dirs, frames:{dir:[png]}, strip}` | motion-8dir | no | 5 |
+| `animate` Make the animation | `pipeline animate ID --clip CLIP --dirs N --json` | a posed blend, clip name, directions | `{clip, dirs, frames:{dir:[png]}, strip}` | motion-8dir | yes | 5 |
 | `flatanim` Make flat frames | `pipeline frames ID --clip CLIP --frames N --json` | approved key picture, clip name, frame count | `{clip, frames:[png], strip}` | frames-2d | no | 4 |
 | `pixel` Turn into pixel art | `pipeline pixel ID --image P --size 128 --json` | picture or frames | `{out, palette}` | - | yes | 25 |
 | `sheet` Pack the frames for the game | `pipeline sheet ID --json` | approved clips | `{sheets:[png], frames:{clip:{count, columns, w, h, origin}}}` | - | yes | 6 |
@@ -101,7 +101,7 @@ Grounded in: design/player.md, design/content-pipeline-subjects.md, assets/sprit
 | traits | categories*[category, control, options, on, x, y], palette | generate, variant, review | pictures | - |
 | defaults | presets*[name, choices], start_weapon*, outfit | generate, review | pictures | - |
 | equipment | paperdoll*[slot, x, y, layer, scale, rotation] | overlay (no), review | fields | - |
-| animation | clips*, directions, rules[when, value, use], direction, avoid, sounds[cue, describe, recorded] | keyframes (no), animate (no), pixel, sheet, review, sound (no) | clips | - |
+| animation | clips*, directions, rules[when, value, use], direction, avoid, sounds[cue, describe, recorded] | keyframes (no), animate, pixel, sheet, review, sound (no) | clips | - |
 | export | - | export, preview (no) | fields | - |
 
 ### npc
@@ -115,7 +115,7 @@ Grounded in: scripts/data/talk_lines.gd, design/hub-guild.md, design/interactabl
 | body | measures*, shape* | generate (no), tune (no), review, frame, proportion, smooth, body, mesh, edit | mesh | - |
 | portrait | expressions*, bust_cut | generate (no), tune (no), review, frame, variant (no), pixel | pictures | - |
 | dialog | lines*[key, text, once, when], voice, sounds[cue, describe, recorded] | sound (no) | fields | - |
-| animation | clips*, directions | animate (no), pixel, sheet, review | clips | - |
+| animation | clips*, directions | animate, pixel, sheet, review | clips | - |
 | export | - | export, preview (no) | fields | - |
 
 ### enemy
@@ -131,7 +131,7 @@ Grounded in: scripts/combat/roster.gd, scripts/data/balance/enemies.gd, design/e
 | portrait | crop, expression | generate (no), tune (no), review, frame, variant (no), pixel | pictures | - |
 | behavior | role*, move*, temperament, telegraph*, arc, size, attack, sounds[cue, describe, recorded] | sound (no) | fields | - |
 | stats | hp*, dmg*, spd*, range*, def* | - | fields | - |
-| animation | clips*, directions, attacks[attack, clip], rules[when, value, use], direction | keyframes (no), animate (no), pixel, sheet, review | clips | - |
+| animation | clips*, directions, attacks[attack, clip], rules[when, value, use], direction | keyframes (no), animate, pixel, sheet, review | clips | - |
 | items | drops* | - | fields | - |
 | alternates | swaps*[where, colours, changes, stat_scale] | variant (no), review | pictures | variants |
 | diversity | hue*, size_min*, size_max*, applies_to | variant (no), review | fields | variants |
@@ -151,7 +151,7 @@ Grounded in: design/enemies.md (Floor Guardians), design/content-pipeline-subjec
 | portrait | crop, expression | generate (no), tune (no), review, frame, variant (no), pixel | pictures | - |
 | behavior | role*, move*, temperament, telegraph*, arc, size, attack, phases[when, change], sounds[cue, describe, recorded] | sound (no) | fields | - |
 | stats | hp*, dmg*, spd*, range*, def* | - | fields | - |
-| animation | clips*, directions, attacks[attack, clip], rules[when, value, use], direction | keyframes (no), animate (no), pixel, sheet, review | clips | - |
+| animation | clips*, directions, attacks[attack, clip], rules[when, value, use], direction | keyframes (no), animate, pixel, sheet, review | clips | - |
 | items | drops*, special_chest | - | fields | - |
 | export | - | export, preview (no) | fields | - |
 
@@ -168,7 +168,7 @@ Grounded in: design/enemies.md (Gate Master), design/content-pipeline-subjects.m
 | portrait | crop, expression | generate (no), tune (no), review, frame, variant (no), pixel | pictures | - |
 | behavior | role*, move*, temperament, telegraph*, arc, size, attack, phases[when, change], sounds[cue, describe, recorded] | sound (no) | fields | - |
 | stats | hp*, dmg*, spd*, range*, def* | - | fields | - |
-| animation | clips*, directions, attacks[attack, clip], rules[when, value, use], direction | keyframes (no), animate (no), pixel, sheet, review | clips | - |
+| animation | clips*, directions, attacks[attack, clip], rules[when, value, use], direction | keyframes (no), animate, pixel, sheet, review | clips | - |
 | items | drops*, special_chest | - | fields | - |
 | export | - | export, preview (no) | fields | - |
 
