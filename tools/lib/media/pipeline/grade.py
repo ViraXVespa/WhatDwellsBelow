@@ -63,6 +63,8 @@ def parse_grade(text: str) -> dict:
     if not isinstance(notes, str):
         raise ValueError("grade notes are not text")
     notes = " ".join(notes.split())[:400]
+    if notes.lower() == "one sentence":
+        raise ValueError("grade reply copied the example")
     weak = [name for name in ("proportion", "silhouette") if scores[name] <= WEAK]
     return {
         "scores": scores,
@@ -119,6 +121,7 @@ def selftest() -> list[str]:
         '{"scores":{"stance":4,"silhouette":3,"proportion":3,"parts":4}}',
         '{"scores":{"stance":5,"silhouette":3,"proportion":3,"parts":4,"facing":4}}',
         '{"scores":{"stance":true,"silhouette":3,"proportion":3,"parts":4,"facing":4}}',
+        '{"scores":{"stance":0,"silhouette":0,"proportion":0,"parts":0,"facing":0},"notes":"one sentence"}',
         "no json here",
     ):
         try:
