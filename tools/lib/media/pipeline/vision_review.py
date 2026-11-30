@@ -311,7 +311,15 @@ def reply_text(content: str | None, thinking: str | None, key: str = "checks") -
     return _json_in(thinking or "", key)
 
 
-def _ask(host: str, model: str, image: Path, text: str, timeout: float, key: str = "checks") -> str:
+def _ask(
+    host: str,
+    model: str,
+    image: Path,
+    text: str,
+    timeout: float,
+    key: str = "checks",
+    predict: int | None = None,
+) -> str:
     payload = {
         "model": model,
         "stream": False,
@@ -322,7 +330,11 @@ def _ask(host: str, model: str, image: Path, text: str, timeout: float, key: str
             "images": [base64.b64encode(image.read_bytes()).decode("ascii")],
         }],
         "think": False,
-        "options": {"temperature": 0, "num_ctx": REVIEW_CTX, "num_predict": REVIEW_PREDICT},
+        "options": {
+            "temperature": 0,
+            "num_ctx": REVIEW_CTX,
+            "num_predict": REVIEW_PREDICT if predict is None else predict,
+        },
     }
     raw = json.dumps(payload).encode("utf-8")
     last: Exception | None = None

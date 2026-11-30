@@ -36,7 +36,7 @@ At the limit it writes report.md with each in-between image. A fail is not a han
 `body ID` builds a Hunyuan3D surface-net mesh from that subject's front plate. The 32-grid path is not used. A connected mesh that misses the subject's measures is not kept.
 `smooth ID` tunes four T-pose stills from that subject's shape, then builds the body from the front if they pass. Idle is a later animation.
 `edit ID --text` draws that change on one whole-body T-pose still, then the chosen refiner builds a new glb from that still and a copy of the kept mesh. `--refiner hi3d` is the default. `--refiner direct3d` is Direct3D-V3 stage 1536. The source file stays. A failed mesh is not a handoff.
-`still ID --step STEP` generates from that step's recipe. `variant`, `icon`, `pixel`, `sheet`, and `compare` finish a plate without a new model. `compare` traces the keyed pixel edge on the overlay only: source frame #FF0000, render #00FF00, and #FFFF00 where both edges land. The side-by-side is unmarked. `grade` asks Qwen3-VL for stance, silhouette, proportion, parts, and facing, each 0 to 4. Proportion or silhouette at 2 or below marks a rebuild and does not write a mesh. `--dry-run` writes a plate and does not call Comfy.
+`still ID --step STEP` generates from that step's recipe. `variant`, `icon`, `pixel`, `sheet`, and `compare` finish a plate without a new model. `compare` traces the keyed pixel edge on the overlay only: source frame #FF0000, render #00FF00, and #FFFF00 where both edges land. The side-by-side is unmarked. `grade ID --ref SPRITE --render CLAY` measures the keyed alpha with OpenCV: shoulders, head against those shoulders, thighs, the gap between the legs, and a side lean toward the nose. A miss is a report. It does not write a mesh and it does not call a vision model. `--dry-run` writes a plate and does not call Comfy.
 `digits ID` adds the thumb, fingers, and toe lobes that subject lists onto its T-pose body mesh. It does not rebuild the body. A missing digits spec fails.
 A fit failure retries one smaller octree. A fragmented mesh stops. The limit writes a progress report. A fail is not a handoff.
 """
@@ -1199,60 +1199,44 @@ def _compare(root: Path, args: object, dry: bool) -> int:
 
 
 def _grade(root: Path, args: object, dry: bool) -> int:
-    paths = list(getattr(args, "image", None) or [])
-    if not paths:
-        agent_log.fail("--image is required")
-    images = [Path(path) if Path(path).is_absolute() else root / path for path in paths]
-    for image in images:
-        if not image.is_file():
-            raise ValueError(f"no image {image}")
+    if list(getattr(args, "image", None) or []):
+        raise ValueError("shape grade reads --ref and --render")
+    ref = _picture(root, getattr(args, "ref", None), "--ref")
+    render = _picture(root, getattr(args, "render", None), "--render")
+    facing = grade.facing_of(ref.name)
     if dry:
-        for image in images:
-            print(f"would grade {image}")
-        return _emit("INFO", summary="dry-run", images=len(images))
-    comfy_run.free(getattr(args, "server", None) or comfy_run.SERVER)
+        print(f"would measure {ref.name} against {render.name} facing={facing}")
+        return _emit("INFO", summary="dry-run", facing=facing)
+    doc = grade.measure_files(ref, render, facing)
     out_dir = root / "data" / "pipeline" / "wip" / "review"
     out_dir.mkdir(parents=True, exist_ok=True)
-    failed = 0
-    rebuilds = 0
-    scored = 0
-    mins = {"total": 20, "proportion": 4, "silhouette": 4}
-    try:
-        for image in images:
-            try:
-                doc = grade.grade_image(image)
-            except ValueError as exc:
-                failed += 1
-                print(f"{image.name} FAIL {exc}")
-                continue
-            dest = out_dir / f"{image.stem}-grade.json"
-            dest.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
-            scores = doc["scores"]
-            print(
-                f"{image.name} total={doc['total']} "
-                + " ".join(f"{name}={scores[name]}" for name in grade.AXES)
-                + f" rebuild={int(doc['rebuild'])}"
-            )
-            if doc["notes"]:
-                print(f"  {doc['notes']}")
-            scored += 1
-            if doc["rebuild"]:
-                rebuilds += 1
-            mins["total"] = min(mins["total"], int(doc["total"]))
-            mins["proportion"] = min(mins["proportion"], int(scores["proportion"]))
-            mins["silhouette"] = min(mins["silhouette"], int(scores["silhouette"]))
-    finally:
-        subprocess.run(["ollama", "stop", vision_review.MODEL], check=False)
-    status = "FAIL" if failed else "PASS"
+    dest = out_dir / f"{ref.stem}-shape.json"
+    dest.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
+    sprite = doc["sprite"]
+    clay = doc["clay"]
+    names = ",".join(doc["flags"]) if doc["flags"] else "clear"
+    print(
+        f"{ref.name} facing={doc['facing']} "
+        f"shoulders={doc['shoulder_ratio']:.3f} ({clay['shoulder']}/{sprite['shoulder']}) "
+        f"thighs={doc['thigh_ratio']:.3f} ({clay['thigh']}/{sprite['thigh']}) "
+        f"head={clay['head']}/{sprite['head']} share={doc['head_delta']:+.3f} "
+        f"outside={doc['head_outside']:.3f} "
+        f"gap={clay['gap']}/{sprite['gap']} extra={doc['gap_extra']:+.3f} "
+        f"lean={doc['lean_extra']:+.3f} axis={doc['axis_extra']:+.3f} "
+        f"flags={names}"
+    )
+    status = "FAIL" if doc["flags"] else "PASS"
     return _emit(
         status,
-        summary=f"{rebuilds} rebuild of {len(images)}",
-        images=len(images),
-        failed=failed,
-        rebuild=rebuilds,
-        min_total=mins["total"] if scored else 0,
-        min_proportion=mins["proportion"] if scored else 0,
-        min_silhouette=mins["silhouette"] if scored else 0,
+        summary="shape-miss" if doc["flags"] else "shape-ok",
+        facing=facing,
+        flags=len(doc["flags"]),
+        hit=names,
+        shoulders=f"{doc['shoulder_ratio']:.3f}",
+        thighs=f"{doc['thigh_ratio']:.3f}",
+        head=f"{doc['head_delta']:+.3f}",
+        gap=f"{doc['gap_extra']:+.3f}",
+        lean=f"{doc['lean_extra']:+.3f}",
     )
 
 
@@ -1320,8 +1304,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--step", default=None, help="Section id for still, variant, icon, pixel, sheet, compare, and tune.")
     ap.add_argument("--count", type=int, default=None, help="How many stills. Default 1.")
     ap.add_argument("--clip", default=None, help="Clip name for sheet. Default idle.")
-    ap.add_argument("--ref", default=None, help="Reference picture for compare.")
-    ap.add_argument("--render", default=None, help="Render to overlay for compare.")
+    ap.add_argument("--ref", default=None, help="Reference picture for compare, or the sprite for grade.")
+    ap.add_argument("--render", default=None, help="Render to overlay for compare, or the clay plate for grade.")
     ap.add_argument("--size", type=int, default=None, help="Ship frame size for pixel. Only 128.")
     args = ap.parse_args(argv)
     root = agent_log.resolve_root(args)
@@ -1404,8 +1388,7 @@ def main(argv: list[str] | None = None) -> int:
         if args.cmd == "compare":
             return _compare(root, args, dry)
         if args.cmd == "grade":
-            with _model(root, "grade", getattr(args, "id", None)):
-                return _grade(root, args, dry)
+            return _grade(root, args, dry)
     except ValueError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return _emit("FAIL", summary=str(exc))
