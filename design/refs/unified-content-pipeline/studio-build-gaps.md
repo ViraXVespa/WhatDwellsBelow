@@ -11,7 +11,7 @@ The studio page shows the same list under Coverage, Left to build. In real mode 
 | `qwen-edit` Change an existing picture | Qwen Image 2.1 int8 edit graph | partial | variant | Used inside pipeline edit for a whole-body still. Needs a general still-to-still graph for variants and colour swaps. |
 | `qwen3-vl` Check a picture | Ollama qwen3-vl:8b (not Comfy) | ready | reference, review, tune | pipeline review / tune. |
 | `hunyuan-3d` 3D model from a front picture | Hunyuan3D 2.1 | ready | body | pipeline body / smooth. |
-| `hi3d-refine` Refine a 3D model from a picture | Hi3D v1.0 int8, DINOv2 Large, CLIP ViT-L/14 | ready | edit | pipeline edit. |
+| `hi3d-refine` Refine a 3D model from a picture | Hi3D v1.0 int8 (default) or Direct3D-V3 stage 1536 | ready | edit | pipeline edit --refiner hi3d\|direct3d. Default is Hi3D. |
 | `motion-8dir` Animate a 3D model in 8 directions | MotionBricks SOMA FP16 (on disk, not wired) + a render pass per facing | missing | animate | Clip by name and direction count, rendered at a larger size, then pixel finish to 128. |
 | `frames-2d` Frames for a flat effect or object | To pick | missing | flatanim | Short frame strips for effects, projectiles and prop states from one key picture. |
 | `overlay-fit` Worn and held pictures per facing | Qwen Image edit on the character's facings, or a 3D fit and render | missing | overlay | One overlay per body type and facing, matched to the paper-doll offsets. |
@@ -32,7 +32,7 @@ The studio page shows the same list under Coverage, Left to build. In real mode 
 | `smooth` Make the four body pictures | `pipeline smooth ID` | the subject's body measures | `{stills:[front, left, back, right], glb}` | qwen-still | yes | 6 |
 | `body` Build the 3D body | `pipeline body ID` | approved front and side pictures | `{glb, verts}` | hunyuan-3d | yes | 6 |
 | `mesh` Check the 3D model | `pipeline mesh --glb G` | 3D model | `{verdict, pieces, bands}` | - | yes | 6 |
-| `edit` Change something | `pipeline edit ID --text TEXT` | what should change, the kept 3D model | `{still, glb}` | hi3d-refine | yes | 6 |
+| `edit` Change something | `pipeline edit ID --text TEXT --refiner hi3d\|direct3d` | what should change, the kept 3D model | `{still, glb}` | hi3d-refine | yes | 6 |
 | `variant` Make a variant | `pipeline variant ID --from P --text TEXT --json` | approved picture, what should differ | `{stills:[path]}` | qwen-edit | yes (needs recipe) | 17 |
 | `icon` Make the inventory icon | `pipeline icon ID --json` | approved picture or description | `{stills:[icon 128 png]}` | qwen-still | yes (needs recipe) | 2 |
 | `overlay` Make the worn pictures | `pipeline overlay ID --body female\|male --json` | approved item picture, character facings, offsets | `{stills:[one per facing]}` | overlay-fit | no | 3 |

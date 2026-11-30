@@ -211,8 +211,11 @@ class SimBackend(Backend):
         self._step(job, "Drawing the change on a whole-body still", 20)
         still = self._still(job, sid, "front", "edit")
         self._step(job, "Vision and proportion on the still", 45)
-        for i, res in enumerate(str(args.get("passes") or "512,1024,1536").split(",")):
-            self._step(job, f"Hi3D refine {res.strip()}", 55 + i * 12)
+        if str(args.get("refiner") or "hi3d") == "direct3d":
+            self._step(job, "Direct3D-V3 stage 1536", 70)
+        else:
+            for i, res in enumerate(str(args.get("passes") or "512,1024,1536").split(",")):
+                self._step(job, f"Hi3D refine {res.strip()}", 55 + i * 12)
         glb = fakes.tpose_glb(self._gen(f"{sid}-sim-body-edit-{job.id[:6]}.glb"))
         added = self.register(sid, [still, glb], job)
         return {"ok": True, "still": self.rel(still), "glb": self.rel(glb), "text": args.get("text"), "added": added, "simulated": True}

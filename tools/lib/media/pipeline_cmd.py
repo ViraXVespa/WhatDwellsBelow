@@ -35,7 +35,7 @@ At the limit it writes report.md with each in-between image. A fail is not a han
 `proportion ID` measures a still or a glb against the measures that subject lists. A missing list fails. A vision pass does not override it.
 `body ID` builds a Hunyuan3D surface-net mesh from that subject's front plate. The 32-grid path is not used. A connected mesh that misses the subject's measures is not kept.
 `smooth ID` tunes four T-pose stills from that subject's shape, then builds the body from the front if they pass. Idle is a later animation.
-`edit ID --text` draws that change on one whole-body T-pose still, then Hi3D refines a copy of the kept mesh into a new glb. The source file stays. A failed mesh is not a handoff.
+`edit ID --text` draws that change on one whole-body T-pose still, then the chosen refiner builds a new glb from that still and a copy of the kept mesh. `--refiner hi3d` is the default. `--refiner direct3d` is Direct3D-V3 stage 1536. The source file stays. A failed mesh is not a handoff.
 `still ID --step STEP` generates from that step's recipe. `variant`, `icon`, `pixel`, `sheet`, and `compare` finish a plate without a new model. `--dry-run` writes a plate and does not call Comfy.
 `digits ID` adds the thumb, fingers, and toe lobes that subject lists onto its T-pose body mesh. It does not rebuild the body. A missing digits spec fails.
 A fit failure retries one smaller octree. A fragmented mesh stops. The limit writes a progress report. A fail is not a handoff.
@@ -920,12 +920,16 @@ def _smooth_run(root: Path, args: object, dry: bool) -> int:
 
 
 def _edit(root: Path, args: object, dry: bool) -> int:
+    refiner = edit.parse_refiner(getattr(args, "refiner", None))
+    if refiner == "direct3d" and getattr(args, "passes", None) not in (None, "", "1536"):
+        print("Direct3D-V3 on this machine is stage 1536 only. --passes is not used.")
     _echo_adjust(args)
-    with _model(root, "edit", getattr(args, "id", None)):
-        return _edit_run(root, args, dry)
+    family = "direct3d" if refiner == "direct3d" else "edit"
+    with _model(root, family, getattr(args, "id", None)):
+        return _edit_run(root, args, dry, refiner)
 
 
-def _edit_run(root: Path, args: object, dry: bool) -> int:
+def _edit_run(root: Path, args: object, dry: bool, refiner: str = "hi3d") -> int:
     """Draw one text change on a whole-body still, then refine a copy of the kept mesh."""
     record = _record(root, args)
     text = _need(getattr(args, "text", None), "--text")
@@ -951,11 +955,15 @@ def _edit_run(root: Path, args: object, dry: bool) -> int:
             return _emit("FAIL", summary="missing reference")
     if dry:
         ref = f" reference={reference.name}" if reference else ""
+        if refiner == "direct3d":
+            step = "Direct3D-V3 stage 1536"
+        else:
+            step = "Hi3D " + ",".join(passes)
         print(
-            f"would edit {args.id}: Qwen still, then Hi3D {','.join(passes)} "
+            f"would edit {args.id}: Qwen still, then {step} "
             f"on a copy of {source.name} -> {dest.name}{ref}"
         )
-        return _emit("INFO", summary="dry-run", id=args.id)
+        return _emit("INFO", summary="dry-run", id=args.id, refiner=refiner)
     server = args.server or comfy_run.SERVER
     subprocess.run(["ollama", "stop", vision_review.MODEL], check=False)
     gen = root / "data" / "pipeline" / "wip" / "gen"
@@ -1007,6 +1015,7 @@ def _edit_run(root: Path, args: object, dry: bool) -> int:
         gates=gates,
         server=server,
         passes=passes,
+        refiner=refiner,
     )
     print(f"edit {mesh_report['status'].upper()}")
     for step in mesh_report["steps"]:
@@ -1244,6 +1253,10 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--right", default=None, help="Framed right plate for body.")
     ap.add_argument("--text", default=None, help="Change to draw on the whole subject. Edit requires it.")
     ap.add_argument("--passes", default=None, help="Hi3D resolutions, comma-separated. Default 512,1024,1536.")
+    ap.add_argument(
+        "--refiner", default=None, choices=["hi3d", "direct3d"],
+        help="Mesh refiner after the still. Default hi3d. direct3d is Direct3D-V3 stage 1536.",
+    )
     ap.add_argument("--step", default=None, help="Section id for still, variant, icon, pixel, sheet, compare, and tune.")
     ap.add_argument("--count", type=int, default=None, help="How many stills. Default 1.")
     ap.add_argument("--clip", default=None, help="Clip name for sheet. Default idle.")

@@ -152,6 +152,8 @@ COMMANDS: dict[str, dict] = {
              "fields": [F("front", "still", "Front plate"), F("left", "still", "Left plate"), F("back", "still", "Back plate"), F("right", "still", "Right plate")]},
     "edit": {"label": "Text edit", "gpu": True, "id": "required", "about": "Draws the change on a whole-body still, then refines a copy of the kept mesh.",
              "fields": [F("text", "text", "Change", required=True), F("glb", "glb", "Source mesh (optional)"), F("image", "still", "Reference still (optional)"),
+                        F("refiner", "choice", "Refiner", default="hi3d", options=["hi3d", "direct3d"],
+                          labels={"hi3d": "Hi3D v1.0", "direct3d": "Direct3D-V3 stage 1536"}),
                         F("passes", "str", "Hi3D passes", default="512,1024,1536")]},
     "reference": {"label": "Ingest reference", "gpu": True, "id": "required", "about": "Pulls the reference image and describes it for the Character flow.", "fields": []},
     # Not wired yet (registry.ACTIONS): simulate runs them, real mode answers "not set up yet".
@@ -743,11 +745,15 @@ class Backend:
             "exported_at": doc["exported_at"], "bypassed": doc.get("bypassed") or [],
         }
 
-    def take_model(self, cmd: str, holder: str) -> str | None:
+    def take_model(self, cmd: str, holder: str, args: dict | None = None) -> str | None:
         """Hold the shared model slot. None when this command loads no family, or when simulate is on."""
         if self.simulated:
             return None
         family = store.MODEL_FAMILY.get(cmd)
+        if cmd == "edit":
+            from media.pipeline import edit
+            picked = edit.parse_refiner((args or {}).get("refiner"))
+            family = "direct3d" if picked == "direct3d" else "hi3d"
         if not family:
             return None
         try:

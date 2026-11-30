@@ -1,13 +1,22 @@
-"""Text edit of a kept mesh: one whole-body still, then a Hi3D refine of a copy.
+"""Text edit of a kept mesh: one whole-body still, then a refine of a copy.
 
 `pipeline edit ID --text` draws that change on a Qwen still of the whole subject
-in the subject's T-pose, then Hi3D v1.0 refines a copy of the kept mesh from
-that still. The source glb is not overwritten. Hi3D reads the mesh and the
-image. It does not read the prompt. A failed mesh stays in the review report.
+in the subject's T-pose, then the chosen refiner builds a new glb from that
+still and a copy of the kept mesh. The source glb is not overwritten. Neither
+refiner reads the prompt. A failed mesh stays in the review report.
+
+`--refiner hi3d` (the default) is Hi3D v1.0. `--refiner direct3d` is Direct3D-V3
+stage 1536, the only Direct3D stage on this machine.
 """
 from __future__ import annotations
 
 import json
+import math
+import os
+import subprocess
+import tempfile
+import threading
+import time
 from pathlib import Path
 
 from media.pipeline import comfy_run, mesh_check, proportion, smooth
@@ -18,6 +27,15 @@ CLIP = "clip-vit-large-patch14.safetensors"
 BG = "birefnet.safetensors"
 CHAIN = ("512", "1024", "1536")
 STEPS = 25
+REFINERS = ("hi3d", "direct3d")
+DIRECT3D_RESOLUTION = 1536
+DIRECT3D_STEPS = 8
+DIRECT3D_GUIDANCE = 4.0
+DIRECT3D_MAX_TOKENS = 150000
+_COMFY_OUTPUTS = (
+    Path(r"C:\Users\Vira\AppData\Local\Comfy-Desktop\ComfyUI-Installs\ComfyUI\ComfyUI\output"),
+    Path(r"C:\Users\Vira\AppData\Local\Comfy-Desktop\ComfyUI-Shared\output"),
+)
 
 
 def _fits_failure(message: str) -> bool:
@@ -51,6 +69,16 @@ def edit_dest(root: Path, subject_id: str) -> Path:
     if dest in blocked:
         raise ValueError("edit output collides with a kept mesh")
     return dest
+
+
+def parse_refiner(raw: str | None) -> str:
+    """Default is Hi3D. Direct3D-V3 is the other text-edit refiner."""
+    if raw is None or not str(raw).strip():
+        return "hi3d"
+    name = str(raw).strip().lower()
+    if name not in REFINERS:
+        raise ValueError("unknown refiner " + name)
+    return name
 
 
 def parse_passes(raw: str | None) -> tuple[str, ...]:
@@ -266,6 +294,104 @@ def build_refine(
     return graph
 
 
+def build_direct3d(image_name: str, mesh_path: str, *, seed: int, prefix: str) -> dict:
+    """Direct3D-V3, one stage. Stage 512 and 1024 are not on this machine."""
+    if not image_name or not mesh_path:
+        raise ValueError("edit refine needs a still and a mesh")
+    _guard_prefix(prefix)
+    leaf = prefix.replace("\\", "/").rstrip("/").split("/")[-1]
+    return {
+        "1": {"class_type": "LoadImage", "inputs": {"image": image_name}},
+        "2": {
+            "class_type": "Direct3DMeshPathClean",
+            "inputs": {"absolute_or_input_relative_path": mesh_path},
+        },
+        "3": {
+            "class_type": "Direct3DRefineFileClean",
+            "inputs": {
+                "coarse_mesh_path": ["2", 0],
+                "image": ["1", 0],
+                "resolution": DIRECT3D_RESOLUTION,
+                "steps": DIRECT3D_STEPS,
+                "guidance": DIRECT3D_GUIDANCE,
+                "max_tokens": DIRECT3D_MAX_TOKENS,
+                "token_fit": "shrink_to_fit",
+                "seed": seed,
+                "model": "wushuang98/Direct3D-V3",
+                "dtype": "fp16",
+                "offline": True,
+                "use_alpha": True,
+                "output_prefix": leaf,
+                "file_format": "glb",
+                "stage_mode": "single_stage",
+                "start_resolution": str(DIRECT3D_RESOLUTION),
+                "accel_mode": "lossless",
+                "surface_extraction": "marching_cubes",
+            },
+        },
+    }
+
+
+def _as_glb(value: object) -> Path | None:
+    if isinstance(value, str) and value.lower().endswith(".glb"):
+        path = Path(value)
+        if path.is_file():
+            return path
+    if isinstance(value, list):
+        for row in value:
+            found = _as_glb(row)
+            if found is not None:
+                return found
+    if isinstance(value, dict):
+        for key in ("filename", "path", "file_path"):
+            if key in value:
+                found = _as_glb(value[key])
+                if found is not None:
+                    return found
+    return None
+
+
+def _glb_from_history(item: dict) -> Path | None:
+    for node_out in (item.get("outputs") or {}).values():
+        if isinstance(node_out, dict):
+            for value in node_out.values():
+                found = _as_glb(value)
+                if found is not None:
+                    return found
+    return None
+
+
+def _output_roots() -> list[Path]:
+    roots: list[Path] = []
+    named = os.environ.get("WDB_COMFY_OUTPUT", "").strip()
+    if named:
+        roots.append(Path(named))
+    roots.extend(_COMFY_OUTPUTS)
+    return roots
+
+
+def _find_saved_glb(item: dict, prefix: str, started: float) -> Path:
+    """The Direct3D node writes its own glb. History wins; otherwise the newest match."""
+    found = _glb_from_history(item)
+    if found is not None:
+        return found
+    leaf = prefix.replace("\\", "/").rstrip("/").split("/")[-1]
+    newest: tuple[float, Path] | None = None
+    for root in _output_roots():
+        folder = root / "Direct3D-V3"
+        if not folder.is_dir():
+            continue
+        for path in folder.glob(leaf + "_*.glb"):
+            stamp = path.stat().st_mtime
+            if stamp < started - 2:
+                continue
+            if newest is None or stamp > newest[0]:
+                newest = (stamp, path)
+    if newest is None:
+        raise ValueError("Direct3D-V3 saved no mesh")
+    return newest[1]
+
+
 def _write_report(dest: Path, report: dict) -> None:
     lines = [
         "# mesh edit",
@@ -309,14 +435,18 @@ def run_refine(
     passes: tuple[str, ...],
     seed: int = 42,
     timeout: float = 3600,
+    refiner: str = "hi3d",
 ) -> dict:
-    """Upload a copy of the source mesh and refine it. The source file stays put."""
+    """Refine a copy of the source mesh. The source file stays put."""
+    refiner = parse_refiner(refiner)
     if not subject_id:
         raise ValueError("subject id is required")
     if not source.is_file():
         raise ValueError(f"missing mesh {source}")
     if not image.is_file():
         raise ValueError(f"missing still {image}")
+    if _blocked_still(image.name):
+        raise ValueError("that still is not a refine source")
     if source.resolve() == dest.resolve():
         raise ValueError("edit would overwrite the source mesh")
     if dest.name.endswith("-hunyuan-body.glb") or "hunyuan-body-digits" in dest.name:
@@ -324,29 +454,36 @@ def run_refine(
     before = source.stat().st_size
     comfy_run.free(server)
     image_name = comfy_run.upload_image(server, image)
-    mesh_name = comfy_run.upload_file(server, source, subfolder="3d")
-    attempt = passes
+    mesh_name = ""
+    if refiner == "hi3d":
+        mesh_name = comfy_run.upload_file(server, source, subfolder="3d")
+    attempt = ("1536",) if refiner == "direct3d" else passes
     retried = False
     steps: list[dict] = []
     status = "fail"
     kept: Path | None = None
     while True:
-        step: dict = {"passes": list(attempt), "action": "stop", "seed": seed}
-        workflow = build_refine(
-            image_name,
-            mesh_name,
-            attempt,
-            seed=seed,
-            prefix=f"wdb-gen/{subject_id}-edit",
-        )
-        print("refine " + ",".join(attempt), flush=True)
+        step: dict = {"passes": list(attempt), "refiner": refiner, "action": "stop", "seed": seed}
+        if refiner == "direct3d":
+            prefix = f"wdb-{subject_id}-direct3d"
+            workflow = build_direct3d(image_name, str(source.resolve()), seed=seed, prefix=prefix)
+        else:
+            prefix = f"wdb-gen/{subject_id}-edit"
+            workflow = build_refine(image_name, mesh_name, attempt, seed=seed, prefix=prefix)
+        print("refine " + refiner + " " + ",".join(attempt), flush=True)
+        started = time.time()
         try:
             prompt_id = comfy_run.queue(server, workflow)
             step["prompt_id"] = prompt_id
             print(f"refine prompt {prompt_id}", flush=True)
             item = comfy_run.wait(server, prompt_id, timeout)
-            glb = review / ("refine-" + "-".join(attempt) + ".glb")
-            comfy_run.save_3d(server, item, glb)
+            glb = review / ("refine-" + refiner + "-" + "-".join(attempt) + ".glb")
+            if refiner == "direct3d":
+                saved = _find_saved_glb(item, prefix, started)
+                glb.parent.mkdir(parents=True, exist_ok=True)
+                glb.write_bytes(saved.read_bytes())
+            else:
+                comfy_run.save_3d(server, item, glb)
             measured = mesh_check.check_glb(glb)
             step["mesh"] = str(glb)
             step["verts"] = measured["verts"]
@@ -368,7 +505,12 @@ def run_refine(
                 step["error"] = measured["reason"]
         except ValueError as exc:
             step["error"] = str(exc)
-            if _fits_failure(step["error"]) and not retried and attempt != ("512",):
+            if (
+                refiner == "hi3d"
+                and _fits_failure(step["error"])
+                and not retried
+                and attempt != ("512",)
+            ):
                 step["action"] = "smaller"
                 retried = True
                 steps.append(step)
@@ -380,6 +522,7 @@ def run_refine(
         raise ValueError("edit changed the source mesh")
     report = {
         "status": status,
+        "refiner": refiner,
         "source": str(source),
         "glb": str(kept) if kept else "",
         "steps": steps,
@@ -390,6 +533,123 @@ def run_refine(
     except ValueError:
         pass
     return report
+
+
+def _blocked_still(name: str) -> bool:
+    """The failed finger still is not a refine source."""
+    return "female-edit-head" in name
+
+
+def _vram_now() -> int | None:
+    try:
+        proc = subprocess.run(
+            ["nvidia-smi", "--query-gpu=memory.used", "--format=csv,noheader,nounits"],
+            capture_output=True,
+            text=True,
+            timeout=15,
+            check=False,
+        )
+    except OSError:
+        return None
+    if proc.returncode != 0:
+        return None
+    line = (proc.stdout or "").strip().splitlines()
+    if not line:
+        return None
+    try:
+        return int(line[0].strip())
+    except ValueError:
+        return None
+
+
+def _write_probe_obj(path: Path) -> None:
+    """A watertight sphere of about fifty thousand vertices. Not a character."""
+    rings, segs = 160, 320
+    lines: list[str] = []
+    for i in range(rings + 1):
+        theta = (i / rings) * math.pi
+        for j in range(segs):
+            phi = (j / segs) * 2 * math.pi
+            x = math.sin(theta) * math.cos(phi)
+            y = math.cos(theta)
+            z = math.sin(theta) * math.sin(phi)
+            lines.append(f"v {x:.5f} {y:.5f} {z:.5f}")
+    for i in range(rings):
+        for j in range(segs):
+            a = i * segs + j + 1
+            b = i * segs + (j + 1) % segs + 1
+            c = (i + 1) * segs + j + 1
+            d = (i + 1) * segs + (j + 1) % segs + 1
+            lines.append(f"f {a} {c} {d} {b}")
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+def _write_probe_png(path: Path) -> None:
+    from PIL import Image, ImageDraw
+    img = Image.new("RGBA", (512, 512), (0, 0, 0, 0))
+    ImageDraw.Draw(img).ellipse((96, 16, 416, 496), fill=(210, 180, 150, 255))
+    img.save(path)
+
+
+def probe_stage(server: str | None = None, timeout: float = 3600) -> dict:
+    """Run Direct3D-V3 stage 1536 on a stand-in sphere and return the VRAM peak.
+
+    The stand-in is not a character mesh. The failed finger still is not read.
+    """
+    server = server or comfy_run.SERVER
+    stop = threading.Event()
+    peak = {"baseline": _vram_now(), "peak": _vram_now()}
+
+    def _sample() -> None:
+        while not stop.wait(0.5):
+            used = _vram_now()
+            if used is None:
+                continue
+            current = peak["peak"]
+            if current is None or used > current:
+                peak["peak"] = used
+
+    thread = threading.Thread(target=_sample, name="wdb-vram", daemon=True)
+    thread.start()
+    status = "fail"
+    error = ""
+    try:
+        subprocess.run(["ollama", "stop", "qwen3-vl:8b"], check=False)
+        comfy_run.free(server)
+        with tempfile.TemporaryDirectory(prefix="wdb-d3d-probe-") as folder:
+            root = Path(folder)
+            mesh = root / "probe-sphere.obj"
+            image = root / "probe-still.png"
+            _write_probe_obj(mesh)
+            _write_probe_png(image)
+            if _blocked_still(image.name) or "female" in mesh.name:
+                raise ValueError("probe used a blocked source")
+            image_name = comfy_run.upload_image(server, image)
+            workflow = build_direct3d(
+                image_name, str(mesh.resolve()), seed=1, prefix="wdb-probe-direct3d",
+            )
+            started = time.time()
+            prompt_id = comfy_run.queue(server, workflow)
+            item = comfy_run.wait(server, prompt_id, timeout)
+            saved = _find_saved_glb(item, "wdb-probe-direct3d", started)
+            status = "pass"
+            saved.unlink(missing_ok=True)
+    except (OSError, ValueError, RuntimeError) as exc:
+        error = str(exc)
+    finally:
+        stop.set()
+        thread.join(timeout=2)
+        try:
+            comfy_run.free(server)
+        except ValueError:
+            pass
+    return {
+        "status": status,
+        "baseline_mib": peak["baseline"],
+        "peak_mib": peak["peak"],
+        "error": error,
+        "resolution": DIRECT3D_RESOLUTION,
+    }
 
 
 def selftest() -> list[str]:
@@ -483,4 +743,43 @@ def selftest() -> list[str]:
         bad.append("a digits prefix was accepted")
     except ValueError:
         pass
+    if parse_refiner(None) != "hi3d" or parse_refiner("Hi3D") != "hi3d":
+        bad.append("the default refiner is not Hi3D")
+    if parse_refiner("direct3d") != "direct3d":
+        bad.append("direct3d was not accepted")
+    try:
+        parse_refiner("trellis")
+        bad.append("an unknown refiner was accepted")
+    except ValueError:
+        pass
+    if not _blocked_still("female-edit-head.png") or _blocked_still("crate-still.png"):
+        bad.append("the blocked still check moved")
+    direct = build_direct3d("still.png", "C:/meshes/crate.obj", seed=7, prefix="wdb-gen/crate-direct3d")
+    refine_node = direct["3"]["inputs"]
+    if direct["3"]["class_type"] != "Direct3DRefineFileClean":
+        bad.append("direct3d did not use the file refiner")
+    if refine_node["resolution"] != 1536 or refine_node["stage_mode"] != "single_stage":
+        bad.append("direct3d is not a single stage 1536")
+    if refine_node["start_resolution"] != "1536":
+        bad.append("direct3d would look for a lower stage")
+    if refine_node["offline"] is not True:
+        bad.append("direct3d would fetch weights")
+    if direct["2"]["inputs"]["absolute_or_input_relative_path"] != "C:/meshes/crate.obj":
+        bad.append("direct3d dropped the source mesh")
+    if any(node["class_type"].startswith("Hi3D") for node in direct.values()):
+        bad.append("the direct3d graph loaded Hi3D")
+    blob = json.dumps(direct)
+    if "512" in blob or "1024" in blob:
+        bad.append("the direct3d graph names a stage that is not on disk")
+    try:
+        build_direct3d("still.png", "C:/meshes/crate.obj", seed=1, prefix="wdb-gen/crate-hunyuan-body")
+        bad.append("a kept-body direct3d prefix was accepted")
+    except ValueError:
+        pass
+    with tempfile.TemporaryDirectory(prefix="wdb-d3d-hist-") as folder:
+        sample = Path(folder) / "saved.glb"
+        sample.write_bytes(b"glb")
+        found = _glb_from_history({"outputs": {"3": {"text": [str(sample)]}}})
+        if found != sample:
+            bad.append("a saved direct3d path was missed")
     return bad

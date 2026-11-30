@@ -128,7 +128,7 @@ class Api:
                 raise ApiError(409, f"{step_flow.ACTION_LABELS.get(busy.cmd, busy.cmd)} is running. One model job runs at a time; try again when it finishes.", busy=busy.row())
             job = Job(cmd, sid, args, gpu=spec["gpu"], simulated=self.b.simulated)
             job.step = step
-            family = self.b.take_model(cmd, job.id)
+            family = self.b.take_model(cmd, job.id, args)
             try:
                 job = self.jobs.start(job, run)
             except Exception:

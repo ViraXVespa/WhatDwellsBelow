@@ -25,6 +25,7 @@ MODEL_FAMILY = {
     "generate": "qwen",
     "body": "hunyuan",
     "edit": "hi3d",
+    "direct3d": "direct3d",
     "generate": "qwen",
     "still": "qwen",
     "variant": "qwen",
