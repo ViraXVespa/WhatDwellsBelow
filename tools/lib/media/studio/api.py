@@ -108,24 +108,35 @@ class Api:
                 except NotWired as exc:
                     note = exc.message
         inner = self.b.body_for(cmd, sid, args)
+        spec = COMMANDS[cmd]
+        family = None
 
         def run(job: Job) -> dict:
-            if adjusted:
-                keys = [k for k in ("prompt", "negative") if adjusted.get(k)] + sorted((adjusted.get("settings") or {}).keys())
-                job.emit("log", "Using your adjusted settings: " + ", ".join(keys))
-            result = inner(job)
-            if adjusted and isinstance(result, dict):
-                result["adjusted"] = adjusted
-            return result
+            try:
+                if adjusted:
+                    keys = [k for k in ("prompt", "negative") if adjusted.get(k)] + sorted((adjusted.get("settings") or {}).keys())
+                    job.emit("log", "Using your adjusted settings: " + ", ".join(keys))
+                result = inner(job)
+                if adjusted and isinstance(result, dict):
+                    result["adjusted"] = adjusted
+                return result
+            finally:
+                if family:
+                    self.b.give_model(job.id)
 
-        spec = COMMANDS[cmd]
         with self._start_lock:
             busy = self.jobs.busy_gpu()
             if spec["gpu"] and busy is not None:
                 raise ApiError(409, f"{step_flow.ACTION_LABELS.get(busy.cmd, busy.cmd)} is running. One model job runs at a time; try again when it finishes.", busy=busy.row())
             job = Job(cmd, sid, args, gpu=spec["gpu"], simulated=self.b.simulated)
             job.step = step
-            job = self.jobs.start(job, run)
+            family = self.b.take_model(cmd, job.id)
+            try:
+                job = self.jobs.start(job, run)
+            except Exception:
+                if family:
+                    self.b.give_model(job.id)
+                raise
         out = job.row()
         if note:
             out["soft_note"] = note

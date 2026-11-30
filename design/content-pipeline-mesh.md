@@ -10,7 +10,7 @@ Qwen Image 2.1 int8 writes the still. Hunyuan3D 2.1 (`hunyuan_3d_v2.1.safetensor
 
 `pipeline body` uses one front still and the Hunyuan 2.1 blueprint: latent 4096, octree 256, 30 steps, cfg 5, surface net. A fit failure retries latent 3072 and octree 128 once. A fragmented mesh stops. Do not load Hunyuan in the edit graph.
 
-The kept female body is `data/pipeline/wip/gen/female-hunyuan-body.glb`, prompt `bb26c107`, 52936 vertices, one piece, 1915824 bytes, span 1.9659. Front head 1.11, thigh 0.44, calf 0.30. Side head 1.74, thigh 0.74, calf 0.42. Do not overwrite it. A new mesh gets a new file. A pass is not a look approval. A small bump at the back of the jaw can stay until ears are a piece. Do not start Blender. Do not save the open blend. Hidden meshes stay hidden.
+The kept female body is `data/pipeline/wip/gen/female-hunyuan-body.glb`, prompt `bb26c107`, 52936 vertices, one piece, 1915824 bytes, span 1.9659. Front head 1.11, thigh 0.44, calf 0.30. Side head 1.74, thigh 0.74, calf 0.42. It is the first compare candidate. A regen writes a new file and leaves this one in place until the new one wins. A pass is not a look approval. A small bump at the back of the jaw can stay until ears are a piece. Blender is already running for this pipeline. Do not save over a blend this work did not open. Hidden meshes stay hidden.
 
 The subject's front plate is `data/pipeline/wip/gen/female-mannequin-tpose-front-slimcalf.png` (calf factor 0.70). It has mitten hands and one-mass feet. Do not pass it as an edit reference. The backup `female-hunyuan-body-c5f67d50.glb` stays as it is.
 
@@ -37,7 +37,7 @@ Hi3D v1.0 is the refiner on this card. The node is `ComfyUI-Hi3D`. The shared Co
 
 The female edit still in review is `data/pipeline/wip/review/female-edit-head.png`. Proportion is in band: front head 0.736, thigh 0.386, calf 0.243, with the front head minimum at 0.73. The checklist failed the separated-fingers sentence, the head-width sentence, and the lines "Ears are a later piece", "visible ear", "A-pose", and "idle stance". The toes sentence passed. The T-pose role checks passed. Do not queue Hi3D on this still. Do not present it. `female-hunyuan-body-edit.glb` does not exist. The change text on that still is one thumb and four separated fingers with a gap, a toe shape on each foot, and the whole figure in frame, appended to the front T-pose prompt. The workflow is text-only.
 
-Direct3D-V3 INT8 shape weights for stage 1536 are on disk. Its image encoder is Meta DINOv3. Access is awaiting author review. Leave that node unloaded. Do not rerun its setup into the login prompt.
+Direct3D-V3 INT8 shape weights for stage 1536 are on disk. Its image encoder is on disk too: Meta DINOv3 ViT-H+ at that node's `models/Direct3D-V3/image_encoder/model.safetensors` (3362432800 bytes). Access is approved. Direct3D-V3 and Hi3D are both text-edit refiners. `pipeline edit` still runs Hi3D until the refiner choice lands. The stage-1536 VRAM peak is not measured. Do not rerun the node setup into the login prompt.
 
 ## Fit
 

@@ -224,9 +224,21 @@ def _real(w: Walk, sid: str) -> None:
     if code != 501 or out.get("not_wired") != "recipe:character/body":
         miss(f"tune without a default recipe should be not set up yet ({code} {out})")
     call(base, "POST", f"/api/studio/subjects/{sid}/overrides", {"step": "body", "prompt": "taller", "settings": {"seed": 7}})
+    # WDB_PIPELINE_DRY is set for this real server so the child gets --dry-run and does not queue Comfy.
     code, out = post_job("smooth", "body", {})
-    if code != 501 or out.get("not_wired") != "step-overrides":
-        miss(f"adjusted settings should be not wired ({code} {out})")
+    if code != 200 or out.get("not_wired"):
+        miss(f"adjusted settings should start the pipeline ({code} {out.get('not_wired')})")
+    jid = out.get("id")
+    if code == 200 and jid:
+        deadline = time.time() + 20
+        status = None
+        while time.time() < deadline:
+            status = call(base, "GET", f"/api/studio/jobs/{jid}")[1].get("status")
+            if status not in ("queued", "running", None):
+                break
+            time.sleep(0.05)
+        else:
+            miss(f"adjusted smooth did not finish ({status})")
     code, info = call(base, "GET", "/api/studio/info")
     reg = info.get("registry") or {}
     body = next((s for s in reg.get("types", {}).get("character", {}).get("steps", []) if s["id"] == "body"), {})
@@ -418,6 +430,10 @@ def run(real: Path) -> int:
     os.environ["WDB_PIPELINE_SIM_DELAY"] = "0"
     try:
         for sim in (False, True):
+            if sim:
+                os.environ.pop("WDB_PIPELINE_DRY", None)
+            else:
+                os.environ["WDB_PIPELINE_DRY"] = "1"
             srv = server_mod.make_server("127.0.0.1", 0, tmp, simulate=sim)
             threading.Thread(target=srv.serve_forever, daemon=True).start()
             base = f"http://127.0.0.1:{srv.server_address[1]}"
@@ -444,6 +460,7 @@ def run(real: Path) -> int:
                 srv.shutdown()
                 srv.server_close()
     finally:
+        os.environ.pop("WDB_PIPELINE_DRY", None)
         shutil.rmtree(tmp, ignore_errors=True)
     for line in bad:
         print(line)

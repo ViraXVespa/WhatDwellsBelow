@@ -9,7 +9,12 @@
     python tools/media.py pipeline show ID
     python tools/media.py pipeline link ID --rel wears --to OTHER
     python tools/media.py pipeline mark ID --reason locked-front
-    python tools/media.py pipeline export ID [--area body]
+    python tools/media.py pipeline export ID [--area body] [--bypass-hard]
+    python tools/media.py pipeline clear ID --hard|--soft [--reason REASON] [--all]
+    python tools/media.py pipeline lock
+    python tools/media.py pipeline step ID STEP --finish|--reopen
+    python tools/media.py pipeline review-latest ID
+    python tools/media.py pipeline cancel JOB
     python tools/media.py pipeline prompts
     python tools/media.py pipeline review --image path.png --role mannequin-front
     python tools/media.py pipeline review --cycle data/pipeline/wip/review/cycle.json
@@ -36,7 +41,9 @@ A fit failure retries one smaller octree. A fragmented mesh stops. The limit wri
 """
 from __future__ import annotations
 
+import contextvars
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -63,6 +70,63 @@ def _fingerprint(root: Path) -> list[tuple[str, int, int]]:
     return rows
 
 
+_CLI_HELD: contextvars.ContextVar[str] = contextvars.ContextVar("wdb_pipeline_cli_lock", default="")
+_ADJUST = ("prompt", "negative", "seed", "strength", "steps", "width", "height")
+
+
+def _machine(**kv: object) -> dict:
+    """Full documents belong on --json only. The text RESULT line stays a short row of scalars."""
+    if agent_log._REAL_STDOUT is None:
+        return {}
+    return kv
+
+
+def _emit(status: str, summary: str | None = None, **kv: object) -> int:
+    if agent_log._REAL_STDOUT is not None:
+        for key, value in (("stills", []), ("glbs", []), ("clips", []), ("sounds", []), ("review", None), ("step", None)):
+            kv.setdefault(key, value)
+    return agent_log.emit_result(status, summary, **kv)
+
+
+def _echo_adjust(args: object) -> None:
+    parts = []
+    for name in _ADJUST:
+        value = getattr(args, name, None)
+        if value in (None, ""):
+            continue
+        text = str(value).replace(" ", "_") if name in ("prompt", "negative") else str(value)
+        parts.append(f"{name}={text}")
+    if parts:
+        print("adjusted " + " ".join(parts), flush=True)
+
+
+class _model:
+    """Hold the shared model slot for the outermost CLI command. A studio job sets WDB_PIPELINE_LOCK_HELD and already holds it."""
+
+    def __init__(self, root: Path, cmd: str, subject_id: str | None) -> None:
+        self.root = root
+        self.holder = ""
+        if os.environ.get("WDB_PIPELINE_LOCK_HELD") == "1" or _CLI_HELD.get():
+            return
+        family = store.MODEL_FAMILY.get(cmd)
+        if not family:
+            return
+        self.holder = f"cli:{cmd}:{subject_id or 'run'}"
+        store.acquire_lock(root, family, self.holder)
+        _CLI_HELD.set(self.holder)
+
+    def __enter__(self) -> str:
+        return self.holder
+
+    def __exit__(self, *exc: object) -> bool:
+        if not self.holder:
+            return False
+        store.release_lock(self.root, self.holder)
+        if _CLI_HELD.get() == self.holder:
+            _CLI_HELD.set("")
+        return False
+
+
 def _print_subject(doc: dict) -> None:
     print(json.dumps(doc, indent=2))
 
@@ -79,19 +143,23 @@ def _status(root: Path) -> int:
     print(f"wip {len(wip)}")
     print(f"exported {exported}")
     print(f"prompts {'yes' if prompts.is_file() else 'missing'} { _PROMPTS.as_posix()}")
-    return agent_log.emit_result("INFO", wip=len(wip), exported=exported)
+    return _emit(
+        "INFO", wip=len(wip), exported=exported,
+        **_machine(schema=store.SCHEMA, export=store.EXPORT_SCHEMA, prompts=prompts.is_file()),
+    )
 
 
 def _list(root: Path) -> int:
     rows = store.list_subjects(root)
     for row in rows:
         print(f"{row['id']} {row['type']} {row['name']}")
-    return agent_log.emit_result("INFO", subjects=len(rows))
+    return _emit("INFO", subjects=len(rows), **_machine(items=rows))
 
 
 def _show(root: Path, subject_id: str) -> int:
-    _print_subject(store.load_subject(root, subject_id))
-    return agent_log.emit_result("INFO", id=subject_id)
+    doc = store.load_subject(root, subject_id)
+    _print_subject(doc)
+    return _emit("INFO", id=subject_id, **_machine(subject=doc))
 
 
 def _prompts(root: Path) -> int:
@@ -101,7 +169,7 @@ def _prompts(root: Path) -> int:
     print(f"global {len(doc.get('global') or '')} chars")
     print(f"types {len(doc.get('types') or {})}")
     print(f"steps {len(steps)}")
-    return agent_log.emit_result("INFO", steps=len(steps))
+    return _emit("INFO", steps=len(steps))
 
 
 def _check(real: Path) -> int:
@@ -130,29 +198,29 @@ def _check(real: Path) -> int:
             blocked = "hard-dirty" in str(exc)
         if not blocked:
             print("error: hard-dirty export was allowed")
-            return agent_log.emit_result("FAIL", summary="hard-dirty export was allowed")
+            return _emit("FAIL", summary="hard-dirty export was allowed")
         linked = store.link_subjects(repo, hero["id"], "talks", vendor["id"])
         if not any(link["id"] == vendor["id"] for link in linked["links"]):
             print("error: link was not stored")
-            return agent_log.emit_result("FAIL", summary="link was not stored")
+            return _emit("FAIL", summary="link was not stored")
         copied = store.create_subject(repo, "character", "Hero Two", template=hero["id"])
         if copied["template_of"] != hero["id"] or copied["dirty"]["hard"]:
             print("error: template copy kept the lock or lost its source")
-            return agent_log.emit_result("FAIL", summary="template copy")
+            return _emit("FAIL", summary="template copy")
         exported = store.export_subject(repo, vendor["id"])
         if exported["schema"] != store.EXPORT_SCHEMA or exported["canvas"] != store.CANVAS:
             print("error: export contract")
-            return agent_log.emit_result("FAIL", summary="export contract")
+            return _emit("FAIL", summary="export contract")
         store.validate(store.load_subject(repo, hero["id"]))
         cov = store.coverage(repo)
         missing = {slot["id"] for slot in cov["missing"]}
         if cov["schema"] != "wdb.pipeline.coverage/1" or cov["slots"] != 4 or missing != {"hero", "receptionist", "cinder_ember"}:
             print(f"error: coverage slots={cov['slots']} missing={sorted(missing)}")
-            return agent_log.emit_result("FAIL", summary="coverage")
+            return _emit("FAIL", summary="coverage")
         boss = store.create_subject(repo, "boss", "Gate")
         if boss["draw_scale"] != 4:
             print("error: boss draw_scale")
-            return agent_log.emit_result("FAIL", summary="draw_scale")
+            return _emit("FAIL", summary="draw_scale")
         problems = (
             vision_review.selftest()
             + tune.selftest()
@@ -174,12 +242,12 @@ def _check(real: Path) -> int:
         recorded = store.asset_record(store.load_subject(repo, hero["id"]))
         if recorded["measures"][0]["id"] != "aspect":
             print("error: asset record dropped its measures")
-            return agent_log.emit_result("FAIL", summary="asset record")
+            return _emit("FAIL", summary="asset record")
         blank = store.create_subject(repo, "enemy", "Blank")
         try:
             store.asset_record(blank)
             print("error: a subject with no measures was accepted")
-            return agent_log.emit_result("FAIL", summary="missing measures")
+            return _emit("FAIL", summary="missing measures")
         except ValueError:
             pass
         doc = vision_review.load_checks(real)
@@ -205,57 +273,144 @@ def _check(real: Path) -> int:
                         problems.append(f"{role} optional check {cid} has no fix")
         if problems:
             print("error: vision review " + "; ".join(problems))
-            return agent_log.emit_result("FAIL", summary="vision review")
+            return _emit("FAIL", summary="vision review")
+        foe = store.load_subject(repo, blank["id"])
+        foe["sections"]["stats"]["data"] = {"hp": 4, "label": "pack", "tags": ["a"], "block": {"a": 1}}
+        foe["sections"]["behavior"]["data"] = {
+            "sounds": [{"cue": "hit", "describe": "thud"}],
+            "rules": [{"when": "always", "use": "a"}],
+        }
+        foe["sections"]["description"]["data"] = {"sounds": "nope", "rules": "nope"}
+        foe["sections"]["animation"]["data"] = {"frames": {"idle": {"count": 8}}, "sheets": ["idle.png"]}
+        store.save_subject(repo, foe, propagate=False)
+        packed = store.export_subject(repo, blank["id"])
+        if packed["stats"].get("hp") != 4 or "tags" in packed["stats"] or "block" in packed["stats"]:
+            print(f"error: stats contract {packed['stats']}")
+            return _emit("FAIL", summary="stats contract")
+        if packed["audio"] != [{"cue": "hit", "describe": "thud", "section": "behavior"}]:
+            print(f"error: audio contract {packed['audio']}")
+            return _emit("FAIL", summary="audio contract")
+        if packed["rules"] != [{"when": "always", "use": "a"}] or packed["dialog"] != []:
+            print("error: rules or dialog contract")
+            return _emit("FAIL", summary="rules contract")
+        if packed["frames"] != {"idle": {"count": 8}} or packed["sheets"] != ["idle.png"]:
+            print("error: frames contract")
+            return _emit("FAIL", summary="frames contract")
+        talk = store.load_subject(repo, vendor["id"])
+        talk["sections"]["dialog"]["data"] = {"lines": ["hello"], "nope": "x"}
+        store.save_subject(repo, talk, propagate=False)
+        if store.export_subject(repo, vendor["id"])["dialog"] != ["hello"]:
+            print("error: dialog contract")
+            return _emit("FAIL", summary="dialog contract")
+        gear = store.create_subject(repo, "equipment", "Hat")
+        hat = store.load_subject(repo, gear["id"])
+        hat["sections"]["offsets"]["data"] = {"offsets": [{"slot": "head", "x": 1}], "paperdoll": "nope"}
+        store.save_subject(repo, hat, propagate=False)
+        if store.export_subject(repo, gear["id"])["paperdoll"] != [{"slot": "head", "x": 1}]:
+            print("error: paperdoll contract")
+            return _emit("FAIL", summary="paperdoll contract")
+        store.mark_hard(repo, blank["id"], "front")
+        still_blocked = False
+        try:
+            store.export_subject(repo, blank["id"])
+        except ValueError as exc:
+            still_blocked = "hard-dirty" in str(exc)
+        if not still_blocked:
+            print("error: bypass was not required")
+            return _emit("FAIL", summary="bypass required")
+        sent = store.export_subject(repo, blank["id"], bypass_hard=True)
+        if sent.get("bypassed") != ["front"] or "front" not in store.load_subject(repo, blank["id"])["dirty"]["hard"]:
+            print("error: bypass did not keep the hard flag")
+            return _emit("FAIL", summary="bypass")
+        if store.clear_flag(repo, blank["id"], kind="hard", reason="front")["dirty"]["hard"]:
+            print("error: hard flag stayed")
+            return _emit("FAIL", summary="clear hard")
+        store.clear_flag(repo, vendor["id"], kind="soft", all_soft=True)
+        if store.load_subject(repo, vendor["id"])["dirty"]["soft"]:
+            print("error: soft flags stayed")
+            return _emit("FAIL", summary="clear soft")
+        store.acquire_lock(repo, "hunyuan", "cli:body:pack")
+        try:
+            store.acquire_lock(repo, "qwen", "cli:smooth:pack")
+            print("error: a second model family took the lock")
+            return _emit("FAIL", summary="model lock")
+        except ValueError:
+            pass
+        store.release_lock(repo, "cli:body:pack")
+        if store.read_lock(repo) is not None:
+            print("error: model lock stayed")
+            return _emit("FAIL", summary="model lock release")
+        from media.studio.backend import ApiError, Backend
+        try:
+            Backend(repo).set_step(blank["id"], "export", {"action": "finish"})
+            print("error: export step finish was allowed")
+            return _emit("FAIL", summary="export step")
+        except ApiError as exc:
+            if exc.status != 400:
+                print(f"error: export step finish status {exc.status}")
+                return _emit("FAIL", summary="export step")
+        if Backend(repo).reviews(store.load_subject(repo, blank["id"])):
+            print("error: blank subject listed a review")
+            return _emit("FAIL", summary="review-latest")
+        store.request_cancel(repo, "job-1")
+        comfy_run.stop_comfyui("http://127.0.0.1:9")
     after = _fingerprint(real)
     if before != after:
         print("error: check wrote the real pipeline store")
-        return agent_log.emit_result("FAIL", summary="real store changed")
+        return _emit("FAIL", summary="real store changed")
     print("check passed on a temp store")
-    return agent_log.emit_result("PASS", summary="temp store")
+    return _emit("PASS", summary="temp store")
 
 
 def _new(root: Path, args: object, dry: bool) -> int:
     if dry:
         subject_id = args.id or store.slug(args.name)
         print(f"would create {args.type} {subject_id} {args.name}")
-        return agent_log.emit_result("INFO", summary="dry-run", id=subject_id)
+        return _emit("INFO", summary="dry-run", id=subject_id)
     doc = store.create_subject(root, args.type, args.name, args.id, args.template)
     print(f"created {doc['type']} {doc['id']}")
-    return agent_log.emit_result("PASS", summary="created", id=doc["id"], type=doc["type"])
+    return _emit("PASS", summary="created", id=doc["id"], type=doc["type"])
 
 
 def _link(root: Path, args: object, dry: bool) -> int:
     if dry:
         print(f"would link {args.id} {args.rel} -> {args.to}")
-        return agent_log.emit_result("INFO", summary="dry-run", id=args.id)
+        return _emit("INFO", summary="dry-run", id=args.id)
     doc = store.link_subjects(root, args.id, args.rel, args.to)
     print(f"linked {doc['id']} {args.rel} {args.to}")
-    return agent_log.emit_result("PASS", summary="linked", id=doc["id"])
+    return _emit("PASS", summary="linked", id=doc["id"])
 
 
 def _mark(root: Path, args: object, dry: bool) -> int:
     if dry:
         print(f"would mark {args.id} hard {args.reason}")
-        return agent_log.emit_result("INFO", summary="dry-run", id=args.id)
+        return _emit("INFO", summary="dry-run", id=args.id)
     doc = store.mark_hard(root, args.id, args.reason)
     print(f"hard {doc['id']} {args.reason}")
-    return agent_log.emit_result("PASS", summary="marked", id=doc["id"])
+    return _emit("PASS", summary="marked", id=doc["id"])
 
 
 def _export(root: Path, args: object, dry: bool) -> int:
     areas = agent_log.split_list(args.area) or None
     if dry:
         print(f"would export {args.id} areas={areas or 'all'}")
-        return agent_log.emit_result("INFO", summary="dry-run", id=args.id)
-    doc = store.export_subject(root, args.id, areas)
+        return _emit("INFO", summary="dry-run", id=args.id)
+    doc = store.export_subject(root, args.id, areas, bypass_hard=bool(args.bypass_hard))
+    path = store.export_dir(root) / doc["type"] / f"{doc['id']}.json"
+    bypassed = doc.get("bypassed") or []
     print(f"exported {doc['type']} {doc['id']} areas={len(doc['areas'])}")
-    return agent_log.emit_result("PASS", summary="exported", id=doc["id"])
+    if bypassed:
+        print("bypassed " + ", ".join(bypassed))
+    return _emit(
+        "PASS", summary="exported", id=doc["id"],
+        **_machine(path=path.as_posix(), sections=doc["areas"], bypassed=bypassed),
+    )
 
 
 def _coverage(root: Path, dry: bool) -> int:
     if dry:
         print("would scan live sprite slots and write data/pipeline/wip/coverage.json")
-        return agent_log.emit_result("INFO", summary="dry-run")
+        return _emit("INFO", summary="dry-run")
     doc = store.coverage(root)
     print(f"slots {doc['slots']} open {doc['open']}")
     for slot in doc["missing"][:12]:
@@ -263,7 +418,7 @@ def _coverage(root: Path, dry: bool) -> int:
     extra = len(doc["missing"]) - 12
     if extra > 0:
         print(f"... {extra} more open slots")
-    return agent_log.emit_result("INFO", slots=doc["slots"], open=doc["open"])
+    return _emit("INFO", slots=doc["slots"], open=doc["open"], **_machine(coverage=doc))
 
 
 def _record(root: Path, args: object) -> dict:
@@ -302,6 +457,12 @@ def _extras(root: Path, args: object) -> list[str]:
 
 
 def _review(root: Path, args: object, dry: bool) -> int:
+    _echo_adjust(args)
+    with _model(root, "review", getattr(args, "id", None)):
+        return _review_run(root, args, dry)
+
+
+def _review_run(root: Path, args: object, dry: bool) -> int:
     jobs = _review_jobs(root, args)
     extra = _extras(root, args)
     workflow = _load_workflow(root, getattr(args, "workflow", None))
@@ -312,7 +473,7 @@ def _review(root: Path, args: object, dry: bool) -> int:
         if sent or banned:
             count = len(vision_review.clauses_from(sent, banned))
             print(f"would check {count} prompt clauses in batches of {vision_review.BATCH}")
-        return agent_log.emit_result("INFO", summary="dry-run", images=len(jobs))
+        return _emit("INFO", summary="dry-run", images=len(jobs))
     out_dir = root / "data" / "pipeline" / "wip" / "review"
     out_dir.mkdir(parents=True, exist_ok=True)
     failed = 0
@@ -331,7 +492,7 @@ def _review(root: Path, args: object, dry: bool) -> int:
             failed += 1
     subprocess.run(["ollama", "stop", vision_review.MODEL], check=False)
     status = "FAIL" if failed else "PASS"
-    return agent_log.emit_result(status, summary=f"{failed} failed of {len(jobs)}", failed=failed, images=len(jobs))
+    return _emit(status, summary=f"{failed} failed of {len(jobs)}", failed=failed, images=len(jobs))
 
 
 def _review_jobs(root: Path, args: object) -> list[tuple[Path, str]]:
@@ -368,6 +529,12 @@ def _review_jobs(root: Path, args: object) -> list[tuple[Path, str]]:
 
 
 def _correct(root: Path, args: object, dry: bool) -> int:
+    _echo_adjust(args)
+    with _model(root, "correct", getattr(args, "id", None)):
+        return _correct_run(root, args, dry)
+
+
+def _correct_run(root: Path, args: object, dry: bool) -> int:
     role = _need(args.role, "--role")
     extra = _extras(root, args)
     doc = vision_review.load_checks(root)
@@ -386,7 +553,7 @@ def _correct(root: Path, args: object, dry: bool) -> int:
             image_path = root / image
         if dry:
             print(f"would review {image_path} as {role} and correct")
-            return agent_log.emit_result("INFO", summary="dry-run")
+            return _emit("INFO", summary="dry-run")
         sent_doc = _load_workflow(root, args.workflow)
         sent, banned = vision_review.prompts_from(sent_doc) if sent_doc is not None else ("", "")
         review = vision_review.review_image(
@@ -404,7 +571,7 @@ def _correct(root: Path, args: object, dry: bool) -> int:
         if plan["action"] == "rebuild":
             print("rebuild the mesh from a checklist-passing still. Do not present this render.")
         status = "PASS" if plan["action"] == "pass" else "FAIL"
-        return agent_log.emit_result(status, summary=plan["action"], action=plan["action"])
+        return _emit(status, summary=plan["action"], action=plan["action"])
     workflow_path = _need(args.workflow, "--workflow")
     src = Path(workflow_path)
     if not src.is_file():
@@ -412,7 +579,7 @@ def _correct(root: Path, args: object, dry: bool) -> int:
     workflow = json.loads(src.read_text(encoding="utf-8"))
     if dry:
         print(f"would patch {src}")
-        return agent_log.emit_result("INFO", summary="dry-run")
+        return _emit("INFO", summary="dry-run")
     patched = vision_review.patch_workflow(workflow, plan["adds"], plan["negatives"])
     dest = Path(args.out) if args.out else src.with_name(src.stem + "-retry.json")
     if not dest.is_absolute():
@@ -420,10 +587,16 @@ def _correct(root: Path, args: object, dry: bool) -> int:
     dest.parent.mkdir(parents=True, exist_ok=True)
     dest.write_text(json.dumps(patched, indent=2) + "\n", encoding="utf-8")
     print(f"patched {dest}")
-    return agent_log.emit_result("FAIL", summary="prompt retry", action="prompt", out=str(dest))
+    return _emit("FAIL", summary="prompt retry", action="prompt", out=str(dest))
 
 
 def _tune(root: Path, args: object, dry: bool) -> int:
+    _echo_adjust(args)
+    with _model(root, "tune", getattr(args, "id", None)):
+        return _tune_run(root, args, dry)
+
+
+def _tune_run(root: Path, args: object, dry: bool) -> int:
     role = _need(args.role, "--role")
     image = _need((args.image or [None])[0], "--image")
     workflow_path = _need(args.workflow, "--workflow")
@@ -442,7 +615,7 @@ def _tune(root: Path, args: object, dry: bool) -> int:
             sent, banned = vision_review.prompts_from(json.loads(src.read_text(encoding="utf-8")))
             count = len(vision_review.clauses_from(sent, banned))
             print(f"would check {count} prompt clauses in batches of {vision_review.BATCH}")
-        return agent_log.emit_result("INFO", summary="dry-run", turns=turns)
+        return _emit("INFO", summary="dry-run", turns=turns)
     workflow = json.loads(src.read_text(encoding="utf-8"))
     extra = _extras(root, args)
     forced = proportion.still_view(role)
@@ -511,9 +684,9 @@ def _tune(root: Path, args: object, dry: bool) -> int:
     report_path = dest / "report.md"
     if report["status"] == "pass":
         print(f"passed {dest / report['image']}")
-        return agent_log.emit_result("PASS", summary="tune passed", role=role, turns=report["turns"], image=str(dest / report["image"]))
+        return _emit("PASS", summary="tune passed", role=role, turns=report["turns"], image=str(dest / report["image"]))
     print(f"progress report {report_path}")
-    return agent_log.emit_result("FAIL", summary=report["status"], role=role, turns=report["turns"], report=str(report_path))
+    return _emit("FAIL", summary=report["status"], role=role, turns=report["turns"], report=str(report_path))
 
 
 def _frame(root: Path, args: object, dry: bool) -> int:
@@ -527,10 +700,10 @@ def _frame(root: Path, args: object, dry: bool) -> int:
         dest = root / dest
     if dry:
         print(f"would frame {src} -> {dest}")
-        return agent_log.emit_result("INFO", summary="dry-run")
+        return _emit("INFO", summary="dry-run")
     info = plates.frame_file(src, dest)
     print(f"framed {dest} height={info['height']} canvas={info['canvas']}")
-    return agent_log.emit_result("PASS", summary="framed", height=info["height"], out=str(dest))
+    return _emit("PASS", summary="framed", height=info["height"], out=str(dest))
 
 
 def _mesh(root: Path, args: object, dry: bool) -> int:
@@ -540,7 +713,7 @@ def _mesh(root: Path, args: object, dry: bool) -> int:
         path = root / raw
     if dry:
         print(f"would measure {path}")
-        return agent_log.emit_result("INFO", summary="dry-run")
+        return _emit("INFO", summary="dry-run")
     report = mesh_check.check_glb(path)
     print(
         f"verts={report['verts']} span={report['span']} "
@@ -548,9 +721,9 @@ def _mesh(root: Path, args: object, dry: bool) -> int:
     )
     if report["ok"]:
         print("mesh is one piece. This is not a look approval.")
-        return agent_log.emit_result("PASS", summary="connected", verts=report["verts"], span=report["span"])
+        return _emit("PASS", summary="connected", verts=report["verts"], span=report["span"])
     print(f"coarse mesh failed: {report['reason']}. Do not present it.")
-    return agent_log.emit_result("FAIL", summary=report["reason"], verts=report["verts"], span=report["span"])
+    return _emit("FAIL", summary=report["reason"], verts=report["verts"], span=report["span"])
 
 
 def _proportion(root: Path, args: object, dry: bool) -> int:
@@ -563,7 +736,7 @@ def _proportion(root: Path, args: object, dry: bool) -> int:
     if dry:
         target = image or args.glb
         print(f"would measure {target} for {args.id}")
-        return agent_log.emit_result("INFO", summary="dry-run")
+        return _emit("INFO", summary="dry-run")
     if args.glb:
         path = Path(args.glb)
         if not path.is_file():
@@ -571,9 +744,9 @@ def _proportion(root: Path, args: object, dry: bool) -> int:
         sized = proportion.check_glb(path, gates)
         print(sized["reason"])
         if sized["ok"]:
-            return agent_log.emit_result("PASS", summary="in band", glb=str(path))
+            return _emit("PASS", summary="in band", glb=str(path))
         print("proportion failed. Do not present it.")
-        return agent_log.emit_result("FAIL", summary=sized["reason"], glb=str(path))
+        return _emit("FAIL", summary=sized["reason"], glb=str(path))
     path = Path(image)
     if not path.is_file():
         path = root / image
@@ -581,9 +754,9 @@ def _proportion(root: Path, args: object, dry: bool) -> int:
     measured = proportion.measure_image(path, gates, view=forced)
     print(f"head={measured['head_ratio']} thigh={measured['thigh_ratio']} calf={measured['calf_ratio']} {measured['reason']}")
     if measured["ok"]:
-        return agent_log.emit_result("PASS", summary="in band", image=str(path))
+        return _emit("PASS", summary="in band", image=str(path))
     print("proportion failed. Do not present it.")
-    return agent_log.emit_result("FAIL", summary=measured["reason"], image=str(path))
+    return _emit("FAIL", summary=measured["reason"], image=str(path))
 
 
 def _digits(root: Path, args: object, dry: bool) -> int:
@@ -600,7 +773,7 @@ def _digits(root: Path, args: object, dry: bool) -> int:
     dest = root / "data" / "pipeline" / "wip" / "gen" / f"{args.id}-hunyuan-body-digits.glb"
     if dry:
         print(f"would add digits to {src.name} -> {dest.name} fingers={spec['fingers']} toes={spec['toes']}")
-        return agent_log.emit_result("INFO", summary="dry-run", id=args.id)
+        return _emit("INFO", summary="dry-run", id=args.id)
     points, faces = mesh_check.load_primitive(src)
     new_points, new_faces, report = digits.apply(points, faces, spec)
     digits.write_glb(dest, new_points, new_faces)
@@ -613,11 +786,17 @@ def _digits(root: Path, args: object, dry: bool) -> int:
     )
     if not mesh["ok"] or not measured["ok"]:
         print("digits failed the body gates. Do not present the mesh.")
-        return agent_log.emit_result("FAIL", summary="digits missed the body gates", id=args.id)
-    return agent_log.emit_result("PASS", summary="digits added", id=args.id, glb=str(dest))
+        return _emit("FAIL", summary="digits missed the body gates", id=args.id)
+    return _emit("PASS", summary="digits added", id=args.id, glb=str(dest))
 
 
 def _body(root: Path, args: object, dry: bool) -> int:
+    _echo_adjust(args)
+    with _model(root, "body", getattr(args, "id", None)):
+        return _body_run(root, args, dry)
+
+
+def _body_run(root: Path, args: object, dry: bool) -> int:
     record = _record(root, args)
     gates = proportion.gates_for(record)
     plates_map = record.get("plates") if isinstance(record.get("plates"), dict) else {}
@@ -636,14 +815,14 @@ def _body(root: Path, args: object, dry: bool) -> int:
             path = root / raw
         if not path.is_file():
             print(f"error: missing {slot} plate {raw}")
-            return agent_log.emit_result("FAIL", summary=f"missing {slot}")
+            return _emit("FAIL", summary=f"missing {slot}")
         views[slot] = path
     dest = root / "data" / "pipeline" / "wip" / "review" / f"{args.id}-hunyuan-body"
     turns = args.turns if args.turns is not None else len(body.STAGES)
     server = args.server or comfy_run.SERVER
     if dry:
         print(f"would build a surface-net body from {', '.join(views)} turns={turns}")
-        return agent_log.emit_result("INFO", summary="dry-run")
+        return _emit("INFO", summary="dry-run")
     report = body.run_body(
         root, views, dest, subject_id=args.id, gates=gates, server=server, turns=turns,
     )
@@ -653,18 +832,24 @@ def _body(root: Path, args: object, dry: bool) -> int:
         print(f"  turn {step['turn']} octree={step['octree']} action={step['action']} {detail}")
     if report["status"] == "pass":
         print(f"connected {report['glb']}. This is not a look approval.")
-        return agent_log.emit_result("PASS", summary="connected", glb=report["glb"], turns=report["turns"])
+        return _emit("PASS", summary="connected", glb=report["glb"], turns=report["turns"])
     print(f"progress report {dest / 'report.md'}. Do not present the mesh.")
-    return agent_log.emit_result("FAIL", summary="body", turns=report["turns"], report=str(dest / "report.md"))
+    return _emit("FAIL", summary="body", turns=report["turns"], report=str(dest / "report.md"))
 
 
 def _smooth(root: Path, args: object, dry: bool) -> int:
+    _echo_adjust(args)
+    with _model(root, "smooth", getattr(args, "id", None)):
+        return _smooth_run(root, args, dry)
+
+
+def _smooth_run(root: Path, args: object, dry: bool) -> int:
     """Generate four T-pose stills for one subject, tune each, then build a body from the front."""
     record = _record(root, args)
     gen = root / "data" / "pipeline" / "wip" / "gen"
     if dry:
         print(f"would tune four T-pose stills for {args.id}, then build a body from the front")
-        return agent_log.emit_result("INFO", summary="dry-run")
+        return _emit("INFO", summary="dry-run")
     server = args.server or comfy_run.SERVER
     subprocess.run(["ollama", "stop", vision_review.MODEL], check=False)
     still_turns = args.turns if args.turns is not None else tune.DEFAULT_TURNS
@@ -686,14 +871,14 @@ def _smooth(root: Path, args: object, dry: bool) -> int:
         args.workflow = str(workflow_path)
         args.turns = still_turns
         args.review_from = None
-        code = _tune(root, args, False)
+        code = _tune_run(root, args, False)
         if code != 0:
             return code
         dest = root / "data" / "pipeline" / "wip" / "review" / f"{start.stem}-tune"
         report = json.loads((dest / "report.json").read_text(encoding="utf-8"))
         if report.get("status") != "pass":
             print(f"error: {slot} tune exited clean with status {report.get('status')}")
-            return agent_log.emit_result("FAIL", summary="tune status")
+            return _emit("FAIL", summary="tune status")
         passed = dest / str(report.get("image") or "")
         plate = gen / f"{args.id}-mannequin-tpose-{slot}-framed.png"
         plates.frame_file(passed, plate)
@@ -704,10 +889,16 @@ def _smooth(root: Path, args: object, dry: bool) -> int:
     args.back = str(framed["back"])
     args.right = str(framed["right"])
     args.turns = len(body.STAGES)
-    return _body(root, args, False)
+    return _body_run(root, args, False)
 
 
 def _edit(root: Path, args: object, dry: bool) -> int:
+    _echo_adjust(args)
+    with _model(root, "edit", getattr(args, "id", None)):
+        return _edit_run(root, args, dry)
+
+
+def _edit_run(root: Path, args: object, dry: bool) -> int:
     """Draw one text change on a whole-body still, then refine a copy of the kept mesh."""
     record = _record(root, args)
     text = _need(getattr(args, "text", None), "--text")
@@ -730,14 +921,14 @@ def _edit(root: Path, args: object, dry: bool) -> int:
             reference = root / args.image[0]
         if not reference.is_file():
             print(f"error: missing reference {args.image[0]}")
-            return agent_log.emit_result("FAIL", summary="missing reference")
+            return _emit("FAIL", summary="missing reference")
     if dry:
         ref = f" reference={reference.name}" if reference else ""
         print(
             f"would edit {args.id}: Qwen still, then Hi3D {','.join(passes)} "
             f"on a copy of {source.name} -> {dest.name}{ref}"
         )
-        return agent_log.emit_result("INFO", summary="dry-run", id=args.id)
+        return _emit("INFO", summary="dry-run", id=args.id)
     server = args.server or comfy_run.SERVER
     subprocess.run(["ollama", "stop", vision_review.MODEL], check=False)
     gen = root / "data" / "pipeline" / "wip" / "gen"
@@ -765,7 +956,7 @@ def _edit(root: Path, args: object, dry: bool) -> int:
     args.workflow = str(workflow_path)
     args.turns = still_turns
     args.review_from = None
-    code = _tune(root, args, False)
+    code = _tune_run(root, args, False)
     if code != 0:
         print("edit still missed the checklist. Do not refine.")
         return code
@@ -773,7 +964,7 @@ def _edit(root: Path, args: object, dry: bool) -> int:
     report = json.loads((tuned / "report.json").read_text(encoding="utf-8"))
     if report.get("status") != "pass":
         print("edit still missed the checklist. Do not refine.")
-        return agent_log.emit_result("FAIL", summary="tune status")
+        return _emit("FAIL", summary="tune status")
     passed = tuned / str(report.get("image") or "")
     plate = gen / f"{args.id}-edit-still-framed.png"
     plates.frame_file(passed, plate)
@@ -796,9 +987,75 @@ def _edit(root: Path, args: object, dry: bool) -> int:
         print(f"  passes={','.join(step['passes'])} action={step['action']} {detail}")
     if mesh_report["status"] == "pass":
         print(f"gates pass {mesh_report['glb']}. This is not a look approval.")
-        return agent_log.emit_result("PASS", summary="gates pass", glb=mesh_report["glb"])
+        return _emit("PASS", summary="gates pass", glb=mesh_report["glb"])
     print(f"progress report {review / 'report.md'}. Do not present the mesh.")
-    return agent_log.emit_result("FAIL", summary="edit", report=str(review / "report.md"))
+    return _emit("FAIL", summary="edit", report=str(review / "report.md"))
+
+
+def _clear(root: Path, args: object, dry: bool) -> int:
+    if bool(args.hard) == bool(args.soft):
+        agent_log.fail("clear needs one of --hard or --soft")
+    kind = "hard" if args.hard else "soft"
+    if dry:
+        print(f"would clear {kind} on {args.id}")
+        return _emit("INFO", summary="dry-run", id=args.id)
+    doc = store.clear_flag(
+        root, args.id, kind=kind, reason=args.reason or "", all_soft=bool(args.clear_all),
+    )
+    print(f"cleared {kind} on {doc['id']}")
+    return _emit("PASS", summary="cleared", id=doc["id"], **_machine(subject=doc))
+
+
+def _cancel(root: Path, args: object, dry: bool) -> int:
+    if dry:
+        print(f"would cancel {args.id}")
+        return _emit("INFO", summary="dry-run", id=args.id)
+    path = store.request_cancel(root, args.id)
+    comfy_run.stop_comfyui(comfy_run.SERVER)
+    print(f"cancel requested {path.relative_to(root).as_posix()}")
+    return _emit("PASS", summary="cancel requested", id=args.id)
+
+
+def _lock(root: Path) -> int:
+    doc = store.read_lock(root)
+    if doc is None:
+        print("free")
+        return _emit("INFO", summary="free", **_machine(lock=None))
+    print(f"{doc['family']} {doc['holder']} {doc['since']}")
+    return _emit("INFO", summary="held", **_machine(family=doc["family"], holder=doc["holder"], since=doc["since"]))
+
+
+def _step(root: Path, args: object, dry: bool) -> int:
+    if bool(args.finish) == bool(args.reopen):
+        agent_log.fail("step needs one of --finish or --reopen")
+    action = "finish" if args.finish else "reopen"
+    if dry:
+        print(f"would {action} {args.id} {args.step_name}")
+        return _emit("INFO", summary="dry-run", id=args.id, step=args.step_name)
+    from media.studio.backend import ApiError, Backend
+    try:
+        out = Backend(root).set_step(args.id, args.step_name, {"action": action})
+    except ApiError as exc:
+        print(f"error: {exc.message}", file=sys.stderr)
+        return _emit("FAIL", summary=exc.message)
+    print(f"{action} {args.id} {args.step_name}")
+    return _emit("PASS", summary=action, id=args.id, step=args.step_name, **_machine(steps=out.get("steps")))
+
+
+def _review_latest(root: Path, subject_id: str) -> int:
+    from media.studio.backend import Backend
+    doc = store.load_subject(root, subject_id)
+    rows = []
+    for row in Backend(root).reviews(doc):
+        rows.append({
+            "path": row.get("path"),
+            "image": row.get("image"),
+            "role": row.get("role"),
+            "verdict": row.get("verdict"),
+            "checks": row.get("checks"),
+        })
+        print(f"{row.get('verdict')} {row.get('role')} {row.get('path')}")
+    return _emit("INFO", id=subject_id, **_machine(reviews=rows))
 
 
 def _need(value: str | None, flag: str) -> str:
@@ -813,18 +1070,32 @@ def main(argv: list[str] | None = None) -> int:
         writes=True,
         verbose=True,
     )
-    ap.add_argument("cmd", help="status, check, list, coverage, prompts, new, show, link, mark, export, review, correct, tune, frame, mesh, proportion, body, digits, smooth, or edit.")
+    ap.add_argument("cmd", help="status, check, list, coverage, prompts, new, show, link, mark, clear, export, lock, step, review-latest, cancel, review, correct, tune, frame, mesh, proportion, body, digits, smooth, or edit.")
     ap.add_argument(
         "id", nargs="?", default=None,
-        help="Subject id. Required for show, link, mark, export, proportion, body, digits, smooth, and edit. "
+        help="Subject id, or the job id for cancel. Required for show, link, mark, clear, export, step, review-latest, proportion, body, digits, smooth, and edit. "
         "Tune, review, and correct use it for that subject's extra checks and measures.",
     )
+    ap.add_argument("step_name", nargs="?", default=None, help="Step id for step.")
     ap.add_argument("--type", choices=store.TYPES, help="Subject type for new.")
     ap.add_argument("--name", help="Display name for new. The id is the slug unless --id is set.")
     ap.add_argument("--template", default=None, help="For new: copy this subject id. Same type only.")
     ap.add_argument("--rel", default=None, help="Relation name for link, for example wears or talks.")
     ap.add_argument("--to", default=None, help="Other subject id for link.")
-    ap.add_argument("--reason", default=None, help="Hard-dirty reason for mark, for example locked-front.")
+    ap.add_argument("--reason", default=None, help="Hard-dirty reason for mark, or the flag to clear.")
+    ap.add_argument("--hard", action="store_true", help="Clear a hard flag.")
+    ap.add_argument("--soft", action="store_true", help="Clear a soft flag.")
+    ap.add_argument("--all", dest="clear_all", action="store_true", help="With clear --soft, drop every soft flag.")
+    ap.add_argument("--bypass-hard", action="store_true", help="Export while hard flags stay on the subject.")
+    ap.add_argument("--finish", action="store_true", help="Mark a step Done.")
+    ap.add_argument("--reopen", action="store_true", help="Open a Done step again.")
+    ap.add_argument("--prompt", default=None, help="Adjusted prompt for a generation step.")
+    ap.add_argument("--negative", default=None, help="Adjusted negative prompt.")
+    ap.add_argument("--seed", type=int, default=None)
+    ap.add_argument("--strength", type=float, default=None)
+    ap.add_argument("--steps", type=int, default=None)
+    ap.add_argument("--width", type=int, default=None)
+    ap.add_argument("--height", type=int, default=None)
     ap.add_argument("--area", action="append", default=[], help="Section id to export. Repeat for several. Default: every section.")
     ap.add_argument("--image", action="append", default=[], help="Image to review. Repeat to review several with the same --role.")
     ap.add_argument("--role", default=None, help="Vision checklist role, for example mannequin-front.")
@@ -873,9 +1144,24 @@ def main(argv: list[str] | None = None) -> int:
             _need(args.id, "id")
             _need(args.reason, "--reason")
             return _mark(root, args, dry)
+        if args.cmd == "clear":
+            _need(args.id, "id")
+            return _clear(root, args, dry)
         if args.cmd == "export":
             _need(args.id, "id")
             return _export(root, args, dry)
+        if args.cmd == "lock":
+            return _lock(root)
+        if args.cmd == "step":
+            _need(args.id, "id")
+            _need(args.step_name, "STEP")
+            return _step(root, args, dry)
+        if args.cmd == "review-latest":
+            _need(args.id, "id")
+            return _review_latest(root, args.id)
+        if args.cmd == "cancel":
+            _need(args.id, "id")
+            return _cancel(root, args, dry)
         if args.cmd == "review":
             return _review(root, args, dry)
         if args.cmd == "correct":
@@ -899,7 +1185,7 @@ def main(argv: list[str] | None = None) -> int:
             return _edit(root, args, dry)
     except ValueError as exc:
         print(f"error: {exc}", file=sys.stderr)
-        return agent_log.emit_result("FAIL", summary=str(exc))
+        return _emit("FAIL", summary=str(exc))
     agent_log.fail(f"unknown command {args.cmd}")
     return 2
 

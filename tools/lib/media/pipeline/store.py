@@ -16,6 +16,17 @@ INDEX_SCHEMA = "wdb.pipeline.index/1"
 EXPORT_INDEX_SCHEMA = "wdb.export.index/1"
 CANVAS = 128
 
+# One family at a time. The studio and the CLI share data/pipeline/wip/_studio/lock.json.
+MODEL_FAMILY = {
+    "review": "qwen3-vl",
+    "correct": "qwen3-vl",
+    "tune": "qwen3-vl",
+    "smooth": "qwen",
+    "generate": "qwen",
+    "body": "hunyuan",
+    "edit": "hi3d",
+}
+
 TYPES = (
     "character", "npc", "enemy", "sub-boss", "boss", "equipment", "item",
     "projectile", "decoration", "resource", "ui", "biome", "building", "vfx",
@@ -302,10 +313,93 @@ def mark_hard(repo: Path, subject_id: str, reason: str) -> dict:
     return save_subject(repo, doc, propagate=False)
 
 
-def export_subject(repo: Path, subject_id: str, areas: list[str] | None = None) -> dict:
+def clear_flag(repo: Path, subject_id: str, *, kind: str, reason: str = "", all_soft: bool = False) -> dict:
+    """Drop one hard or soft flag. An empty hard reason clears every hard flag. Soft with no reason, or all_soft, clears every soft flag."""
+    if kind not in ("hard", "soft"):
+        raise ValueError("kind is hard or soft")
+    doc = load_subject(repo, subject_id)
+    if kind == "hard":
+        if reason:
+            doc["dirty"]["hard"] = [row for row in doc["dirty"]["hard"] if row != reason]
+        else:
+            doc["dirty"]["hard"] = []
+    elif all_soft or not reason:
+        doc["dirty"]["soft"] = []
+    else:
+        doc["dirty"]["soft"] = [row for row in doc["dirty"]["soft"] if row.get("reason") != reason]
+    return save_subject(repo, doc, propagate=False)
+
+
+def _section_data(doc: dict, name: str, chosen: list[str]) -> dict:
+    if name not in chosen:
+        return {}
+    raw = (doc.get("sections") or {}).get(name) or {}
+    data = raw.get("data") if isinstance(raw, dict) else None
+    return data if isinstance(data, dict) else {}
+
+
+def _pack_contract(doc: dict, exported: dict, chosen: list[str]) -> None:
+    """Copy packed section fields into the game contract. A value of the wrong type stays out, so a dummy string cannot replace a list."""
+    stats = {}
+    for key, value in _section_data(doc, "stats", chosen).items():
+        if isinstance(value, (str, int, float)):
+            stats[key] = value
+    if stats:
+        exported["stats"] = stats
+    lines = _section_data(doc, "dialog", chosen).get("lines")
+    if isinstance(lines, list) and all(isinstance(item, (str, dict)) for item in lines):
+        exported["dialog"] = lines
+    audio: list[dict] = []
+    rules: list[dict] = []
+    for name in chosen:
+        data = _section_data(doc, name, chosen)
+        sounds = data.get("sounds")
+        if isinstance(sounds, list) and all(isinstance(item, dict) for item in sounds):
+            for item in sounds:
+                row = dict(item)
+                row.setdefault("section", name)
+                audio.append(row)
+        found = data.get("rules")
+        if isinstance(found, list) and all(isinstance(item, dict) for item in found):
+            rules.extend(found)
+    if audio:
+        exported["audio"] = audio
+    if rules:
+        exported["rules"] = rules
+    paper: list[dict] = []
+    dolls = _section_data(doc, "equipment", chosen).get("paperdoll")
+    if isinstance(dolls, list) and all(isinstance(item, dict) for item in dolls):
+        paper.extend(dolls)
+    offs = _section_data(doc, "offsets", chosen).get("offsets")
+    if isinstance(offs, list) and all(isinstance(item, dict) for item in offs):
+        paper.extend(offs)
+    if paper:
+        exported["paperdoll"] = paper
+    frames = _section_data(doc, "animation", chosen).get("frames")
+    sheets = _section_data(doc, "animation", chosen).get("sheets")
+    if not isinstance(frames, dict):
+        frames = next((
+            _section_data(doc, name, chosen).get("frames")
+            for name in chosen
+            if isinstance(_section_data(doc, name, chosen).get("frames"), dict)
+        ), None)
+    if not (isinstance(sheets, list) and all(isinstance(item, (str, dict)) for item in sheets)):
+        sheets = next((
+            _section_data(doc, name, chosen).get("sheets")
+            for name in chosen
+            if isinstance(_section_data(doc, name, chosen).get("sheets"), list)
+            and all(isinstance(item, (str, dict)) for item in _section_data(doc, name, chosen).get("sheets"))
+        ), None)
+    if isinstance(frames, dict):
+        exported["frames"] = frames
+    if isinstance(sheets, list):
+        exported["sheets"] = sheets
+
+
+def export_subject(repo: Path, subject_id: str, areas: list[str] | None = None, *, bypass_hard: bool = False) -> dict:
     doc = load_subject(repo, subject_id)
     hard = list(doc["dirty"]["hard"])
-    if hard:
+    if hard and not bypass_hard:
         raise ValueError("hard-dirty, resolve or bypass before export: " + ", ".join(hard))
     known = set(doc["sections"])
     chosen = list(areas) if areas else sorted(known)
@@ -331,6 +425,9 @@ def export_subject(repo: Path, subject_id: str, areas: list[str] | None = None) 
         "stats": {},
         "exported_at": stamp,
     }
+    _pack_contract(doc, exported, chosen)
+    if hard and bypass_hard:
+        exported["bypassed"] = hard
     path = export_dir(repo) / doc["type"] / f"{doc['id']}.json"
     _write(path, exported)
     index_path = _export_index_path(repo)
@@ -426,3 +523,50 @@ def coverage(repo: Path, *, write: bool = True) -> dict:
     if write:
         _write(wip_dir(repo) / "coverage.json", doc)
     return doc
+
+
+def _lock_path(repo: Path) -> Path:
+    return wip_dir(repo) / "_studio" / "lock.json"
+
+
+def read_lock(repo: Path) -> dict | None:
+    path = _lock_path(repo)
+    if not path.is_file():
+        return None
+    doc = _read(path)
+    if not isinstance(doc, dict) or not doc.get("family") or not doc.get("holder"):
+        raise ValueError(f"model lock is unreadable: {path}")
+    return doc
+
+
+def acquire_lock(repo: Path, family: str, holder: str) -> dict:
+    if family not in set(MODEL_FAMILY.values()):
+        raise ValueError(f"unknown model family {family}")
+    if not holder:
+        raise ValueError("lock holder is required")
+    current = read_lock(repo)
+    if current and current["holder"] != holder:
+        raise ValueError(f"model lock held by {current['family']} ({current['holder']})")
+    if current and current["family"] != family:
+        raise ValueError(f"model lock held by {current['family']} ({current['holder']})")
+    doc = {"family": family, "holder": holder, "since": current["since"] if current else _now()}
+    _write(_lock_path(repo), doc)
+    return doc
+
+
+def release_lock(repo: Path, holder: str) -> None:
+    path = _lock_path(repo)
+    if not path.is_file():
+        return
+    current = read_lock(repo)
+    if current and current["holder"] != holder:
+        return
+    path.unlink()
+
+
+def request_cancel(repo: Path, job_id: str) -> Path:
+    if not job_id or job_id in (".", "..") or "/" in job_id or "\\" in job_id:
+        raise ValueError("job id is required")
+    path = wip_dir(repo) / "_studio" / "cancel" / f"{job_id}.json"
+    _write(path, {"job": job_id, "at": _now()})
+    return path

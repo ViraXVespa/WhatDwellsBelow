@@ -1,7 +1,8 @@
 """Queue one workflow on the local ComfyUI and fetch its first saved image.
 
 The server is the one already running on 127.0.0.1:8188. This does not start
-or stop that server. Stop it with stop_comfyui.
+that server. stop_comfyui interrupts the running prompt and unloads weights.
+It does not kill a process.
 """
 from __future__ import annotations
 
@@ -183,6 +184,17 @@ def free(server: str) -> None:
         if "not answering" in str(exc):
             return
         raise
+
+
+def stop_comfyui(server: str | None = None) -> None:
+    """Interrupt the running prompt, then unload weights. A stopped server is a no-op. Does not kill a process."""
+    server = server or SERVER
+    try:
+        _request(server, "/interrupt", {}, timeout=30)
+    except ValueError as exc:
+        if "not answering" in str(exc):
+            return
+    free(server)
 
 
 def _request(server: str, path: str, payload: dict | None = None, timeout: float = 180) -> dict:

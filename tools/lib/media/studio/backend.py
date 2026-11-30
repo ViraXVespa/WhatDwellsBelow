@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import base64
 import json
+import os
 import re
 import subprocess
 import sys
@@ -15,7 +16,7 @@ import time
 from pathlib import Path
 from urllib.parse import urlparse
 
-from media.pipeline import store
+from media.pipeline import comfy_run, store
 
 from . import registry
 from . import steps as step_flow
@@ -393,11 +394,10 @@ class Backend:
         return ((self._load(subject_id).get(UI_KEY) or {}).get("overrides") or {}).get(step) or {}
 
     def check_overrides(self, cmd: str, subject_id: str, step: str) -> dict:
-        """Real mode: the pipeline does not read per-step settings yet."""
-        over = self.overrides_for(subject_id, step) if cmd in step_flow.PROMPT_ACTIONS else {}
-        if over:
-            raise NotWired("step-overrides", "the pipeline does not read adjusted step settings yet. Reset them to run with the standard settings.")
-        return {}
+        """Adjusted prompt and settings for this step. Empty when the command does not read them."""
+        if cmd not in step_flow.PROMPT_ACTIONS:
+            return {}
+        return self.overrides_for(subject_id, step)
 
     def check_step_job(self, cmd: str, subject_id: str, step: str | None) -> str:
         doc = self._load(subject_id)
@@ -468,7 +468,15 @@ class Backend:
         return store.mark_hard(self.root, subject_id, reason)
 
     def clear_flag(self, subject_id: str, body: dict) -> dict:
-        raise NotWired("dirty-clear", "clearing a hard or soft flag needs a pipeline command (pipeline mark --clear).")
+        kind, reason = body.get("kind"), str(body.get("reason") or "")
+        if kind not in ("hard", "soft"):
+            raise ApiError(400, "kind is hard or soft")
+        try:
+            return store.clear_flag(
+                self.root, subject_id, kind=kind, reason=reason, all_soft=bool(body.get("all")),
+            )
+        except ValueError as exc:
+            raise ApiError(400, str(exc)) from None
 
     # ---- reference -----------------------------------------------------------
     def set_reference(self, subject_id: str, body: dict) -> dict:
@@ -652,7 +660,7 @@ class Backend:
             raise ApiError(400, f"{cmd} needs a subject")
 
     def clear_soft(self, subject_id: str) -> None:
-        raise NotWired("soft-dirty-clear", "the store has no call that clears a soft flag after it was shown.")
+        store.clear_flag(self.root, subject_id, kind="soft", all_soft=True)
 
     def _still_view(self, row: dict) -> str | None:
         return normalize_view(row.get("view")) or infer_view(row.get("path") or "", (row.get("args") or {}).get("role") if isinstance(row.get("args"), dict) else None)
@@ -706,8 +714,6 @@ class Backend:
         doc = self._load(subject_id)
         if doc["dirty"]["hard"] and not args.get("bypass"):
             raise ApiError(409, "Something needs a redo. Redo it, or send anyway.", hard=doc["dirty"]["hard"])
-        if doc["dirty"]["hard"] and args.get("bypass") and not self.simulated:
-            raise NotWired("export-bypass", "export has no bypass flag for hard-dirty subjects.")
         # Export opens when every earlier step is Done. The hard-dirty bypass does not skip that.
         open_steps = [s["label"] for s in self.step_states(doc) if s["id"] != "export" and s["status"] != "done"]
         if open_steps:
@@ -725,15 +731,37 @@ class Backend:
         job.emit("stage", "Writing the export", 30)
         areas = [a for a in (args.get("areas") or []) if a] or None
         try:
-            doc = store.export_subject(self.root, subject_id, areas)
+            doc = store.export_subject(self.root, subject_id, areas, bypass_hard=bool(args.get("bypass")))
         except ValueError as exc:
             raise ApiError(400, str(exc)) from None
         path = store.export_dir(self.root) / doc["type"] / f"{doc['id']}.json"
         job.emit("log", f"exported {doc['type']} {doc['id']} areas={len(doc['areas'])}")
         self.mark_exported(subject_id)
-        return {"ok": True, "export": self.rel(path), "areas": doc["areas"], "exported_at": doc["exported_at"]}
+        return {
+            "ok": True, "export": self.rel(path), "areas": doc["areas"],
+            "exported_at": doc["exported_at"], "bypassed": doc.get("bypassed") or [],
+        }
+
+    def take_model(self, cmd: str, holder: str) -> str | None:
+        """Hold the shared model slot. None when this command loads no family, or when simulate is on."""
+        if self.simulated:
+            return None
+        family = store.MODEL_FAMILY.get(cmd)
+        if not family:
+            return None
+        try:
+            store.acquire_lock(self.root, family, holder)
+        except ValueError as exc:
+            raise ApiError(409, str(exc)) from None
+        return family
+
+    def give_model(self, holder: str) -> None:
+        store.release_lock(self.root, holder)
 
     def _cli(self, job: Job, cmd: str, subject_id: str | None, args: dict) -> dict:
+        if job.cancel_requested:
+            from .jobs import Cancelled
+            raise Cancelled()
         argv = [sys.executable, str(self.repo / "tools" / "media.py"), "pipeline", cmd]
         if subject_id:
             argv.append(subject_id)
@@ -743,12 +771,31 @@ class Backend:
             if value in (None, "", False, []):
                 continue
             argv += [f["flag"], str(value)]
+        if os.environ.get("WDB_PIPELINE_DRY") == "1":
+            argv.append("--dry-run")
+        step = getattr(job, "step", None)
+        if subject_id and step and cmd in step_flow.PROMPT_ACTIONS:
+            over = self.overrides_for(subject_id, step)
+            if over.get("prompt"):
+                argv += ["--prompt", str(over["prompt"])]
+            if over.get("negative"):
+                argv += ["--negative", str(over["negative"])]
+            settings = over.get("settings") or {}
+            if isinstance(settings, dict):
+                for key in SETTING_KEYS:
+                    if settings.get(key) not in (None, ""):
+                        argv += [f"--{key}", str(settings[key])]
+        env = os.environ.copy()
+        if not self.simulated and cmd in store.MODEL_FAMILY:
+            env["WDB_PIPELINE_LOCK_HELD"] = "1"
         started = time.time()
         job.emit("stage", f"pipeline {cmd}", 2)
         job.emit("log", "$ " + " ".join(argv[2:]))
-        proc = subprocess.Popen(argv, cwd=self.repo, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1)
+        proc = subprocess.Popen(
+            argv, cwd=self.repo, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1, env=env,
+        )
         if COMMANDS[cmd]["gpu"]:
-            job.cancel_hook = None  # safe Comfy/Ollama cancel is a pipeline gap
+            job.cancel_hook = lambda: comfy_run.stop_comfyui(comfy_run.SERVER)
         else:
             job.cancel_hook = proc.terminate
         last = ""
@@ -781,11 +828,12 @@ class Backend:
         return out
 
     def cancel(self, job: Job) -> None:
-        if job.cancel_hook is None and not self.simulated:
-            raise NotWired("safe-cancel", f"{job.cmd} talks to Comfy or Ollama; stopping it safely needs stop_comfyui from the pipeline.")
+        store.request_cancel(self.root, job.id)
         job.cancel_requested = True
         if job.cancel_hook:
             job.cancel_hook()
+        elif not self.simulated and COMMANDS.get(job.cmd, {}).get("gpu"):
+            comfy_run.stop_comfyui(comfy_run.SERVER)
 
 
 def parse_result(line: str) -> dict:
