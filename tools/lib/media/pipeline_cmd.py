@@ -54,7 +54,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # tools/lib
 import boot  # noqa: E402,F401
 
 import agent_log
-from media.pipeline import body, comfy_run, digits, edit, factory, mesh_check, plates, proportion, smooth, store, tune, vision_review
+from media.pipeline import body, comfy_run, digits, edit, factory, mesh_check, plates, proportion, smooth, store, tune, turnaround, vision_review
 
 _PROMPTS = Path("data/pipeline/prompts/defaults.json")
 
@@ -232,6 +232,7 @@ def _check(real: Path) -> int:
             + proportion.selftest()
             + digits.selftest()
             + edit.selftest()
+            + turnaround.selftest()
         )
         hero_doc = store.load_subject(repo, hero["id"])
         hero_doc["sections"]["body"]["data"] = {
