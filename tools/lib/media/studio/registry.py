@@ -23,7 +23,7 @@ SETUPS: dict[str, dict] = {
     "hi3d-refine": {"label": "Refine a 3D model from a picture", "models": "Hi3D v1.0 int8, DINOv2 Large, CLIP ViT-L/14", "status": "ready", "note": "pipeline edit."},
     "motion-8dir": {"label": "Animate a 3D model in 8 directions", "models": "MotionBricks SOMA FP16 (on disk, not wired) + a render pass per facing", "status": "missing",
                     "note": "Clip by name and direction count, rendered at a larger size, then pixel finish to 128."},
-    "frames-2d": {"label": "Frames for a flat effect or object", "models": "To pick (Wan 2.2 14B stays out)", "status": "missing",
+    "frames-2d": {"label": "Frames for a flat effect or object", "models": "To pick", "status": "missing",
                   "note": "Short frame strips for effects, projectiles and prop states from one key picture."},
     "overlay-fit": {"label": "Worn and held pictures per facing", "models": "Qwen Image edit on the character's facings, or a 3D fit and render", "status": "missing",
                     "note": "One overlay per body type and facing, matched to the paper-doll offsets."},
@@ -39,7 +39,7 @@ ACTIONS: dict[str, dict] = {
     "reference": {"label": "Read the reference picture", "command": "pipeline reference ID --path P|--url U|--post U --json",
                   "inputs": "stored reference on the subject", "outputs": "{image, description, mannequin:[], traits:[], source}", "setup": "qwen3-vl", "wired": False, "makes": "still"},
     "generate": {"label": "Make pictures", "command": "pipeline still ID --step STEP --count N --json",
-                 "inputs": "subject prompt layers, the step's adjusted settings, count", "outputs": "{stills:[path], prompt, seed}", "setup": "qwen-still", "wired": False, "makes": "still", "recipe": True},
+                 "inputs": "subject prompt layers, the step's adjusted settings, count", "outputs": "{stills:[path], prompt, seed}", "setup": "qwen-still", "wired": True, "makes": "still", "recipe": True},
     "tune": {"label": "Auto-tune a picture", "command": "pipeline tune --image P --role R --workflow W --turns N",
              "inputs": "start picture, checklist role, the step's recipe", "outputs": "{verdict, turns, review, stills:[path]}", "setup": "qwen3-vl", "wired": True, "makes": "still", "recipe": True},
     "review": {"label": "Check a picture", "command": "pipeline review --image P --role R",
@@ -57,9 +57,9 @@ ACTIONS: dict[str, dict] = {
     "edit": {"label": "Change something", "command": "pipeline edit ID --text TEXT",
              "inputs": "what should change, the kept 3D model", "outputs": "{still, glb}", "setup": "hi3d-refine", "wired": True, "makes": "mesh"},
     "variant": {"label": "Make a variant", "command": "pipeline variant ID --from P --text TEXT --json",
-                "inputs": "approved picture, what should differ", "outputs": "{stills:[path]}", "setup": "qwen-edit", "wired": False, "makes": "still", "recipe": True},
+                "inputs": "approved picture, what should differ", "outputs": "{stills:[path]}", "setup": "qwen-edit", "wired": True, "makes": "still", "recipe": True},
     "icon": {"label": "Make the inventory icon", "command": "pipeline icon ID --json",
-             "inputs": "approved picture or description", "outputs": "{stills:[icon 128 png]}", "setup": "qwen-still", "wired": False, "makes": "still", "recipe": True},
+             "inputs": "approved picture or description", "outputs": "{stills:[icon 128 png]}", "setup": "qwen-still", "wired": True, "makes": "still", "recipe": True},
     "overlay": {"label": "Make the worn pictures", "command": "pipeline overlay ID --body female|male --json",
                 "inputs": "approved item picture, character facings, offsets", "outputs": "{stills:[one per facing]}", "setup": "overlay-fit", "wired": False, "makes": "still"},
     "tile": {"label": "Make a seamless tile", "command": "pipeline tile ID --kind floor|wall|path --json",
@@ -75,9 +75,9 @@ ACTIONS: dict[str, dict] = {
     "flatanim": {"label": "Make flat frames", "command": "pipeline frames ID --clip CLIP --frames N --json",
                  "inputs": "approved key picture, clip name, frame count", "outputs": "{clip, frames:[png], strip}", "setup": "frames-2d", "wired": False, "makes": "clip"},
     "pixel": {"label": "Turn into pixel art", "command": "pipeline pixel ID --image P --size 128 --json",
-              "inputs": "picture or frames", "outputs": "{out, palette}", "setup": None, "wired": False, "makes": "still"},
+              "inputs": "picture or frames", "outputs": "{out, palette}", "setup": None, "wired": True, "makes": "still"},
     "sheet": {"label": "Pack the frames for the game", "command": "pipeline sheet ID --json",
-              "inputs": "approved clips", "outputs": "{sheets:[png], frames:{clip:{count, columns, w, h, origin}}}", "setup": None, "wired": False, "makes": "data"},
+              "inputs": "approved clips", "outputs": "{sheets:[png], frames:{clip:{count, columns, w, h, origin}}}", "setup": None, "wired": True, "makes": "data"},
     "sound": {"label": "Make a placeholder sound", "command": "pipeline sound ID --cue CUE --text TEXT --json",
               "inputs": "cue name, description", "outputs": "{sound, cue, placeholder:true}", "setup": "stable-audio", "wired": False, "makes": "sound"},
     "preview": {"label": "Preview in the game", "command": "shots.py / release.py capture of a temp worktree",
@@ -86,12 +86,17 @@ ACTIONS: dict[str, dict] = {
                "setup": None, "wired": True, "makes": "data"},
 }
 
-# Default recipes (workflow + step prompt) Build has written, keyed "type/step". None yet.
-RECIPES_READY: set[str] = set()
+# Default recipes on disk, keyed "type/step". The files are the list.
+def _recipe_keys() -> set[str]:
+    from media.pipeline.factory import ready_keys
+    return ready_keys()
+
+
+RECIPES_READY: set[str] = _recipe_keys()
 
 # Seams that are not one action.
+# Artifact lists on the text RESULT line are a Grok Bot gap (studio-bot-gaps.md). --json already has them.
 SEAMS: list[dict] = [
-    {"id": "artifacts", "want": "Every command lists what it wrote in `RESULT`/`--json` with the step: `{stills:[], glbs:[], clips:[], sounds:[], review, step}`.", "seam": "Backend._cli"},
     {"id": "wang-game", "want": "The game draws a Wang tileset where two materials meet. Today floors and walls are one seamless texture each, sampled by world position (ground_shader.gd, wall_shader.gd), and two grounds meet with a shader fade (`GroundShader.feathered`); there is no TileSet or TileMap. How it is drawn is for Build to decide: either the packed sheet is read in the ground shader by a per-cell mask, or a TileMap/terrain path is added for the flat areas.", "seam": "scripts/graphics/ground_shader.gd, scripts/world/dungeon_geo.gd, scripts/world/camp/layout_spec.gd"},
     {"id": "vfx-attach", "want": "The game places an effect at the chosen attach point (feet, aimed point, projectile tip, target, and planned hand and weapon tip). Today effects spawn at a world position with no attach-point table, and hand and weapon tip have no code path yet.", "seam": "scripts/combat/player_hit/hit_atk.gd _spawn_fx"},
 ]

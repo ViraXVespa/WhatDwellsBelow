@@ -13,7 +13,7 @@ The studio page shows the same list under Coverage, Left to build. In real mode 
 | `hunyuan-3d` 3D model from a front picture | Hunyuan3D 2.1 | ready | body | pipeline body / smooth. |
 | `hi3d-refine` Refine a 3D model from a picture | Hi3D v1.0 int8, DINOv2 Large, CLIP ViT-L/14 | ready | edit | pipeline edit. |
 | `motion-8dir` Animate a 3D model in 8 directions | MotionBricks SOMA FP16 (on disk, not wired) + a render pass per facing | missing | animate | Clip by name and direction count, rendered at a larger size, then pixel finish to 128. |
-| `frames-2d` Frames for a flat effect or object | To pick (Wan 2.2 14B stays out) | missing | flatanim | Short frame strips for effects, projectiles and prop states from one key picture. |
+| `frames-2d` Frames for a flat effect or object | To pick | missing | flatanim | Short frame strips for effects, projectiles and prop states from one key picture. |
 | `overlay-fit` Worn and held pictures per facing | Qwen Image edit on the character's facings, or a 3D fit and render | missing | overlay | One overlay per body type and facing, matched to the paper-doll offsets. |
 | `tile-seamless` Seamless ground and wall tiles | Qwen Image 2.1 int8 with a tiling pass | missing | tile | Floor, wall and path tiles that repeat cleanly. |
 | `wang-tiles` Wang tilesets from two materials | Qwen Image 2.1 int8 edit with a corner or edge mask per tile, seeded from two approved seamless tiles; a Python packer for the sheet and a Godot TileSet | missing | wang | Every tile of the variant matches its neighbours on shared corners or edges. Packs a sheet and, when asked, a Godot TileSet .tres with one terrain set. |
@@ -24,7 +24,7 @@ The studio page shows the same list under Coverage, Left to build. In real mode 
 | Action | Command the studio expects | Inputs | Output | Setup | Wired | Steps |
 |---|---|---|---|---|---|---|
 | `reference` Read the reference picture | `pipeline reference ID --path P\|--url U\|--post U --json` | stored reference on the subject | `{image, description, mannequin:[], traits:[], source}` | qwen3-vl | no | 14 |
-| `generate` Make pictures | `pipeline still ID --step STEP --count N --json` | subject prompt layers, the step's adjusted settings, count | `{stills:[path], prompt, seed}` | qwen-still | no (needs recipe) | 29 |
+| `generate` Make pictures | `pipeline still ID --step STEP --count N --json` | subject prompt layers, the step's adjusted settings, count | `{stills:[path], prompt, seed}` | qwen-still | yes (needs recipe) | 29 |
 | `tune` Auto-tune a picture | `pipeline tune --image P --role R --workflow W --turns N` | start picture, checklist role, the step's recipe | `{verdict, turns, review, stills:[path]}` | qwen3-vl | yes (needs recipe) | 24 |
 | `review` Check a picture | `pipeline review --image P --role R` | picture, checklist role | `{verdict, failed:[], review}` | qwen3-vl | yes | 40 |
 | `frame` Center and trim a picture | `pipeline frame --image P --out P` | picture | `{out, height, canvas}` | - | yes | 23 |
@@ -33,30 +33,24 @@ The studio page shows the same list under Coverage, Left to build. In real mode 
 | `body` Build the 3D body | `pipeline body ID` | approved front and side pictures | `{glb, verts}` | hunyuan-3d | yes | 6 |
 | `mesh` Check the 3D model | `pipeline mesh --glb G` | 3D model | `{verdict, pieces, bands}` | - | yes | 6 |
 | `edit` Change something | `pipeline edit ID --text TEXT` | what should change, the kept 3D model | `{still, glb}` | hi3d-refine | yes | 6 |
-| `variant` Make a variant | `pipeline variant ID --from P --text TEXT --json` | approved picture, what should differ | `{stills:[path]}` | qwen-edit | no (needs recipe) | 17 |
-| `icon` Make the inventory icon | `pipeline icon ID --json` | approved picture or description | `{stills:[icon 128 png]}` | qwen-still | no (needs recipe) | 2 |
+| `variant` Make a variant | `pipeline variant ID --from P --text TEXT --json` | approved picture, what should differ | `{stills:[path]}` | qwen-edit | yes (needs recipe) | 17 |
+| `icon` Make the inventory icon | `pipeline icon ID --json` | approved picture or description | `{stills:[icon 128 png]}` | qwen-still | yes (needs recipe) | 2 |
 | `overlay` Make the worn pictures | `pipeline overlay ID --body female\|male --json` | approved item picture, character facings, offsets | `{stills:[one per facing]}` | overlay-fit | no | 3 |
 | `tile` Make a seamless tile | `pipeline tile ID --kind floor\|wall\|path --json` | description, tile kind | `{stills:[tile png]}` | tile-seamless | no (needs recipe) | 4 |
 | `wang` Make Wang tileset | `pipeline wang ID --kind seamless\|wang-corner-16\|wang-edge-16\|blob-47 --from A --to B --size 64\|128\|256 --layout sheet\|terrain\|both --json` | two approved seamless tiles (or descriptions) for the two materials, the variant, tile size, layout | `{stills:[sheet png, preview png], tileset: .tres with a terrain set when the layout asks, tiles:[{index, mask}]}` | wang-tiles | no (needs recipe) | 4 |
 | `keyframes` Make reference frames | `pipeline keyframes ID --clip CLIP --json` | clip name, the step prompt | `{clip, frames:[png], picked:[]}` | qwen-still | no (needs recipe) | 4 |
 | `animate` Make the animation | `pipeline animate ID --clip CLIP --dirs N --json` | approved 3D model (or key picture for flat things), clip name, directions, frames | `{clip, dirs, frames:{dir:[png]}, strip}` | motion-8dir | no | 5 |
 | `flatanim` Make flat frames | `pipeline frames ID --clip CLIP --frames N --json` | approved key picture, clip name, frame count | `{clip, frames:[png], strip}` | frames-2d | no | 4 |
-| `pixel` Turn into pixel art | `pipeline pixel ID --image P --size 128 --json` | picture or frames | `{out, palette}` | - | no | 25 |
-| `sheet` Pack the frames for the game | `pipeline sheet ID --json` | approved clips | `{sheets:[png], frames:{clip:{count, columns, w, h, origin}}}` | - | no | 6 |
+| `pixel` Turn into pixel art | `pipeline pixel ID --image P --size 128 --json` | picture or frames | `{out, palette}` | - | yes | 25 |
+| `sheet` Pack the frames for the game | `pipeline sheet ID --json` | approved clips | `{sheets:[png], frames:{clip:{count, columns, w, h, origin}}}` | - | yes | 6 |
 | `sound` Make a placeholder sound | `pipeline sound ID --cue CUE --text TEXT --json` | cue name, description | `{sound, cue, placeholder:true}` | stable-audio | no | 15 |
 | `preview` Preview in the game | `shots.py / release.py capture of a temp worktree` | exported subject | `{shots:[png]}` | - | no | 14 |
 | `export` Send to the game | `pipeline export ID` | every approved step | `{path: data/pipeline/export/<kind>/<id>.json}` | - | yes | 14 |
 
-## Default recipes to write (37)
+## Default recipes to write (31)
 
 A recipe is the workflow and step prompt an action uses for that type and step. Real mode needs one before `generate`, `tune`, `variant`, `icon`, `tile` or `keyframes` can run there.
 
-- `character/body`: generate, tune
-- `character/model`: generate, tune
-- `character/portrait`: generate, tune, variant
-- `character/traits`: generate, variant
-- `character/defaults`: generate
-- `character/animation`: keyframes
 - `npc/body`: generate, tune
 - `npc/portrait`: generate, tune, variant
 - `enemy/description`: generate, tune, variant
@@ -101,13 +95,13 @@ Grounded in: design/player.md, design/content-pipeline-subjects.md, assets/sprit
 |---|---|---|---|---|
 | start | - | reference (no) | fields | - |
 | details | summary*, body_type*, voice | - | fields | - |
-| body | measures*, shape*, bands{front_head_min, front_head_max, front_thigh_max, front_calf_max, side_head_min, side_head_max, side_thigh_max, side_calf_max}, digits{fingers, thumb, toes}, checks | generate (no), tune (no), review, frame, proportion, smooth, body, mesh, edit | mesh | - |
-| model | pieces, notes | generate (no), tune (no), review, frame, proportion, smooth, body, mesh, edit | mesh | - |
-| portrait | crop*, expression | generate (no), tune (no), review, frame, variant (no), pixel (no) | pictures | - |
-| traits | categories*[category, control, options, on, x, y], palette | generate (no), variant (no), review | pictures | - |
-| defaults | presets*[name, choices], start_weapon*, outfit | generate (no), review | pictures | - |
+| body | measures*, shape*, bands{front_head_min, front_head_max, front_thigh_max, front_calf_max, side_head_min, side_head_max, side_thigh_max, side_calf_max}, digits{fingers, thumb, toes}, checks | generate, tune, review, frame, proportion, smooth, body, mesh, edit | mesh | - |
+| model | pieces, notes | generate, tune, review, frame, proportion, smooth, body, mesh, edit | mesh | - |
+| portrait | crop*, expression | generate, tune, review, frame, variant, pixel | pictures | - |
+| traits | categories*[category, control, options, on, x, y], palette | generate, variant, review | pictures | - |
+| defaults | presets*[name, choices], start_weapon*, outfit | generate, review | pictures | - |
 | equipment | paperdoll*[slot, x, y, layer, scale, rotation] | overlay (no), review | fields | - |
-| animation | clips*, directions, rules[when, value, use], direction, avoid, sounds[cue, describe, recorded] | keyframes (no), animate (no), pixel (no), sheet (no), review, sound (no) | clips | - |
+| animation | clips*, directions, rules[when, value, use], direction, avoid, sounds[cue, describe, recorded] | keyframes (no), animate (no), pixel, sheet, review, sound (no) | clips | - |
 | export | - | export, preview (no) | fields | - |
 
 ### npc
@@ -119,9 +113,9 @@ Grounded in: scripts/data/talk_lines.gd, design/hub-guild.md, design/interactabl
 | start | - | reference (no) | fields | - |
 | details | summary*, role*, where*, stationary | - | fields | - |
 | body | measures*, shape* | generate (no), tune (no), review, frame, proportion, smooth, body, mesh, edit | mesh | - |
-| portrait | expressions*, bust_cut | generate (no), tune (no), review, frame, variant (no), pixel (no) | pictures | - |
+| portrait | expressions*, bust_cut | generate (no), tune (no), review, frame, variant (no), pixel | pictures | - |
 | dialog | lines*[key, text, once, when], voice, sounds[cue, describe, recorded] | sound (no) | fields | - |
-| animation | clips*, directions | animate (no), pixel (no), sheet (no), review | clips | - |
+| animation | clips*, directions | animate (no), pixel, sheet, review | clips | - |
 | export | - | export, preview (no) | fields | - |
 
 ### enemy
@@ -132,12 +126,12 @@ Grounded in: scripts/combat/roster.gd, scripts/data/balance/enemies.gd, design/e
 |---|---|---|---|---|
 | start | - | reference (no) | fields | - |
 | details | summary*, family*, floors*, draw_scale | - | fields | - |
-| description | look*, weapon, palette | generate (no), tune (no), review, frame, variant (no), pixel (no) | pictures | - |
+| description | look*, weapon, palette | generate (no), tune (no), review, frame, variant (no), pixel | pictures | - |
 | model | measures*, shape*, bands{front_head_min, front_head_max, front_thigh_max, front_calf_max, side_head_min, side_head_max, side_thigh_max, side_calf_max} | generate (no), tune (no), review, frame, proportion, smooth, body, mesh, edit | mesh | - |
-| portrait | crop, expression | generate (no), tune (no), review, frame, variant (no), pixel (no) | pictures | - |
+| portrait | crop, expression | generate (no), tune (no), review, frame, variant (no), pixel | pictures | - |
 | behavior | role*, move*, temperament, telegraph*, arc, size, attack, sounds[cue, describe, recorded] | sound (no) | fields | - |
 | stats | hp*, dmg*, spd*, range*, def* | - | fields | - |
-| animation | clips*, directions, attacks[attack, clip], rules[when, value, use], direction | keyframes (no), animate (no), pixel (no), sheet (no), review | clips | - |
+| animation | clips*, directions, attacks[attack, clip], rules[when, value, use], direction | keyframes (no), animate (no), pixel, sheet, review | clips | - |
 | items | drops* | - | fields | - |
 | alternates | swaps*[where, colours, changes, stat_scale] | variant (no), review | pictures | variants |
 | diversity | hue*, size_min*, size_max*, applies_to | variant (no), review | fields | variants |
@@ -152,12 +146,12 @@ Grounded in: design/enemies.md (Floor Guardians), design/content-pipeline-subjec
 |---|---|---|---|---|
 | start | - | reference (no) | fields | - |
 | details | summary*, family*, floors*, draw_scale, guards | - | fields | - |
-| description | look*, weapon, palette | generate (no), tune (no), review, frame, variant (no), pixel (no) | pictures | - |
+| description | look*, weapon, palette | generate (no), tune (no), review, frame, variant (no), pixel | pictures | - |
 | model | measures*, shape*, bands{front_head_min, front_head_max, front_thigh_max, front_calf_max, side_head_min, side_head_max, side_thigh_max, side_calf_max} | generate (no), tune (no), review, frame, proportion, smooth, body, mesh, edit | mesh | - |
-| portrait | crop, expression | generate (no), tune (no), review, frame, variant (no), pixel (no) | pictures | - |
+| portrait | crop, expression | generate (no), tune (no), review, frame, variant (no), pixel | pictures | - |
 | behavior | role*, move*, temperament, telegraph*, arc, size, attack, phases[when, change], sounds[cue, describe, recorded] | sound (no) | fields | - |
 | stats | hp*, dmg*, spd*, range*, def* | - | fields | - |
-| animation | clips*, directions, attacks[attack, clip], rules[when, value, use], direction | keyframes (no), animate (no), pixel (no), sheet (no), review | clips | - |
+| animation | clips*, directions, attacks[attack, clip], rules[when, value, use], direction | keyframes (no), animate (no), pixel, sheet, review | clips | - |
 | items | drops*, special_chest | - | fields | - |
 | export | - | export, preview (no) | fields | - |
 
@@ -169,12 +163,12 @@ Grounded in: design/enemies.md (Gate Master), design/content-pipeline-subjects.m
 |---|---|---|---|---|
 | start | - | reference (no) | fields | - |
 | details | summary*, family*, floors*, draw_scale, guards | - | fields | - |
-| description | look*, weapon, palette | generate (no), tune (no), review, frame, variant (no), pixel (no) | pictures | - |
+| description | look*, weapon, palette | generate (no), tune (no), review, frame, variant (no), pixel | pictures | - |
 | model | measures*, shape*, bands{front_head_min, front_head_max, front_thigh_max, front_calf_max, side_head_min, side_head_max, side_thigh_max, side_calf_max} | generate (no), tune (no), review, frame, proportion, smooth, body, mesh, edit | mesh | - |
-| portrait | crop, expression | generate (no), tune (no), review, frame, variant (no), pixel (no) | pictures | - |
+| portrait | crop, expression | generate (no), tune (no), review, frame, variant (no), pixel | pictures | - |
 | behavior | role*, move*, temperament, telegraph*, arc, size, attack, phases[when, change], sounds[cue, describe, recorded] | sound (no) | fields | - |
 | stats | hp*, dmg*, spd*, range*, def* | - | fields | - |
-| animation | clips*, directions, attacks[attack, clip], rules[when, value, use], direction | keyframes (no), animate (no), pixel (no), sheet (no), review | clips | - |
+| animation | clips*, directions, attacks[attack, clip], rules[when, value, use], direction | keyframes (no), animate (no), pixel, sheet, review | clips | - |
 | items | drops*, special_chest | - | fields | - |
 | export | - | export, preview (no) | fields | - |
 
@@ -186,7 +180,7 @@ Grounded in: scripts/data/gear_roll.gd, affixes.gd, item_names.gd, catalog.gd, d
 |---|---|---|---|---|
 | start | - | reference (no) | fields | - |
 | details | summary*, slot*, kind, set, rarities | - | fields | - |
-| skin | look*, carry | generate (no), tune (no), review, frame, icon (no), overlay (no), pixel (no) | pictures | - |
+| skin | look*, carry | generate (no), tune (no), review, frame, icon (no), overlay (no), pixel | pictures | - |
 | skills | xp*, basic, special, clips | - | fields | setup |
 | offsets | offsets*[body, facing, x, y, layer, scale, rotation] | overlay (no), review | fields | setup |
 | stats | primary*, bonus_pool, charges, heal, seconds, cooldown | - | fields | setup |
@@ -201,7 +195,7 @@ Grounded in: design/tunables-combat.md (consumables), design/inventory-bag.md, a
 |---|---|---|---|---|
 | start | - | reference (no) | fields | - |
 | details | summary*, kind*, stack, price | - | fields | - |
-| art | look*, pickup | generate (no), tune (no), review, frame, icon (no), pixel (no), sound (no) | pictures | - |
+| art | look*, pickup | generate (no), tune (no), review, frame, icon (no), pixel, sound (no) | pictures | - |
 | stats | heal, mana, seconds, bonus, bonus_amount, sounds[cue, describe, recorded] | sound (no) | fields | - |
 | export | - | export, preview (no) | fields | - |
 
@@ -213,7 +207,7 @@ Grounded in: design/combat.md (Longbow, Lightning Staff), assets/fx/arrow.png.
 |---|---|---|---|---|
 | start | - | reference (no) | fields | - |
 | details | summary*, source*, by* | - | fields | - |
-| art | look*, frames, faces_travel | generate (no), tune (no), review, frame, flatanim (no), pixel (no) | pictures | - |
+| art | look*, frames, faces_travel | generate (no), tune (no), review, frame, flatanim (no), pixel | pictures | - |
 | motion | speed*, range*, count, spread, pierce, trail, hit, sounds[cue, describe, recorded] | sound (no) | fields | - |
 | export | - | export, preview (no) | fields | - |
 
@@ -225,7 +219,7 @@ Grounded in: design/interactables.md, scripts/world/dungeon_props.gd, assets/spr
 |---|---|---|---|---|
 | start | - | reference (no) | fields | - |
 | details | summary*, where*, use*, size{w, d, h}, states | - | fields | - |
-| art | look*, sounds[cue, describe, recorded] | generate (no), tune (no), review, frame, variant (no), flatanim (no), pixel (no), sound (no) | pictures | - |
+| art | look*, sounds[cue, describe, recorded] | generate (no), tune (no), review, frame, variant (no), flatanim (no), pixel, sound (no) | pictures | - |
 | export | - | export, preview (no) | fields | - |
 
 ### resource
@@ -236,8 +230,8 @@ Grounded in: design/interactables.md, design/tunables-combat.md (Gathering), scr
 |---|---|---|---|---|
 | start | - | reference (no) | fields | - |
 | details | summary*, kind* | - | fields | - |
-| art | look*, height | generate (no), tune (no), review, frame, variant (no), pixel (no) | pictures | - |
-| recipes (Gather node) | tool*, skill*, hits*, interval*, chance*, rewards*[item, min, max, chance], xp*, states*, after_break*, regrow, per_floor*, vein, rooms*, biomes, hit_vfx, break_vfx, sounds[cue, describe, recorded] | variant (no), flatanim (no), pixel (no), sound (no), review | pictures | - |
+| art | look*, height | generate (no), tune (no), review, frame, variant (no), pixel | pictures | - |
+| recipes (Gather node) | tool*, skill*, hits*, interval*, chance*, rewards*[item, min, max, chance], xp*, states*, after_break*, regrow, per_floor*, vein, rooms*, biomes, hit_vfx, break_vfx, sounds[cue, describe, recorded] | variant (no), flatanim (no), pixel, sound (no), review | pictures | - |
 | export | - | export, preview (no) | fields | - |
 
 ### ui
@@ -248,7 +242,7 @@ Grounded in: design/ui-style.md, design/ui-theme.md, assets/ui.
 |---|---|---|---|---|
 | start | - | reference (no) | fields | - |
 | details | summary*, kind*, skin, size{w, h} | - | fields | - |
-| art | look*, stretch{left, top, right, bottom}, sounds[cue, describe, recorded] | generate (no), tune (no), review, frame, pixel (no), sound (no) | pictures | - |
+| art | look*, stretch{left, top, right, bottom}, sounds[cue, describe, recorded] | generate (no), tune (no), review, frame, pixel, sound (no) | pictures | - |
 | export | - | export, preview (no) | fields | - |
 
 ### biome
@@ -261,9 +255,9 @@ Grounded in: design/dungeon.md, design/dungeon-gen.md, design/interactables.md, 
 | details | summary*, where*, floors | - | fields | - |
 | overview | mood*, light, music | generate (no), review | pictures | - |
 | features | enemies*, props, resources, traps, ghost_shop | - | fields | - |
-| art | tiles*, palette, wang[name, kind, from, to, size, layout] | tile (no), wang (no), generate (no), review, pixel (no) | pictures | - |
+| art | tiles*, palette, wang[name, kind, from, to, size, layout] | tile (no), wang (no), generate (no), review, pixel | pictures | - |
 | layout | grid, rooms, room_min, room_max, loops, hall_min, hall_max, open_edges, backdrop | generate (no), review | fields | - |
-| rooms (Dungeon rooms) | tiles*[piece, name, seamless, tint], wang[name, kind, from, to, size, layout], decor[name, decoration, count, destructible, hits, gold_chance, orb_chance, opens_chest], sounds[cue, describe, recorded] | generate (no), tune (no), review, frame, tile (no), wang (no), variant (no), pixel (no), sound (no) | pictures | - |
+| rooms (Dungeon rooms) | tiles*[piece, name, seamless, tint], wang[name, kind, from, to, size, layout], decor[name, decoration, count, destructible, hits, gold_chance, orb_chance, opens_chest], sounds[cue, describe, recorded] | generate (no), tune (no), review, frame, tile (no), wang (no), variant (no), pixel, sound (no) | pictures | - |
 | export | - | export, preview (no) | fields | - |
 
 ### building
@@ -274,9 +268,9 @@ Grounded in: design/hub.md, design/hub-guild.md, scripts/world/camp/layout_spec.
 |---|---|---|---|---|
 | start | - | reference (no) | fields | - |
 | details | summary*, where*, use | - | fields | - |
-| art | look*, faces, wang[name, kind, from, to, size, layout] | generate (no), tune (no), review, frame, tile (no), wang (no), pixel (no) | pictures | - |
+| art | look*, faces, wang[name, kind, from, to, size, layout] | generate (no), tune (no), review, frame, tile (no), wang (no), pixel | pictures | - |
 | dimensions | size*{w, d, h}, roof, door, window_bust | - | fields | - |
-| interior (Interior) | tiles*[piece, name, seamless, tint], wang[name, kind, from, to, size, layout], decor[name, decoration, count, destructible, hits], sounds[cue, describe, recorded] | generate (no), tune (no), review, frame, tile (no), wang (no), variant (no), pixel (no), sound (no) | pictures | - |
+| interior (Interior) | tiles*[piece, name, seamless, tint], wang[name, kind, from, to, size, layout], decor[name, decoration, count, destructible, hits], sounds[cue, describe, recorded] | generate (no), tune (no), review, frame, tile (no), wang (no), variant (no), pixel, sound (no) | pictures | - |
 | export | - | export, preview (no) | fields | - |
 
 ### vfx
@@ -287,12 +281,11 @@ Grounded in: design/combat.md (telegraphs, trails, crack), assets/fx.
 |---|---|---|---|---|
 | start | - | reference (no) | fields | - |
 | details | summary*, trigger* | - | fields | - |
-| art | look*, frames, fps, loop, blend, sounds[cue, describe, recorded] | generate (no), tune (no), review, flatanim (no), pixel (no), sheet (no), sound (no) | pictures | - |
+| art | look*, frames, fps, loop, blend, sounds[cue, describe, recorded] | generate (no), tune (no), review, flatanim (no), pixel, sheet, sound (no) | pictures | - |
 | attach (Attach points) | points*[point, flat, size, lift, fade, follows] | - | fields | - |
 | export | - | export, preview (no) | fields | - |
 
 ## Other seams
 
-- `artifacts`: Every command lists what it wrote in `RESULT`/`--json` with the step: `{stills:[], glbs:[], clips:[], sounds:[], review, step}`. Seam: `Backend._cli`.
 - `wang-game`: The game draws a Wang tileset where two materials meet. Today floors and walls are one seamless texture each, sampled by world position (ground_shader.gd, wall_shader.gd), and two grounds meet with a shader fade (`GroundShader.feathered`); there is no TileSet or TileMap. How it is drawn is for Build to decide: either the packed sheet is read in the ground shader by a per-cell mask, or a TileMap/terrain path is added for the flat areas. Seam: `scripts/graphics/ground_shader.gd, scripts/world/dungeon_geo.gd, scripts/world/camp/layout_spec.gd`.
 - `vfx-attach`: The game places an effect at the chosen attach point (feet, aimed point, projectile tip, target, and planned hand and weapon tip). Today effects spawn at a world position with no attach-point table, and hand and weapon tip have no code path yet. Seam: `scripts/combat/player_hit/hit_atk.gd _spawn_fx`.

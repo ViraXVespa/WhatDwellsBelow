@@ -16,6 +16,7 @@ import time
 from pathlib import Path
 from urllib.parse import urlparse
 
+import agent_log
 from media.pipeline import comfy_run, store
 
 from . import registry
@@ -138,7 +139,7 @@ COMMANDS: dict[str, dict] = {
                            F("workflow", "path", "Still workflow", required=True), F("out", "path", "Patched workflow out")]},
     "tune": {"label": "Auto-tune", "gpu": True, "id": "optional", "about": "Review, patch and regenerate until the checklist passes or the turn limit.",
              "fields": [F("image", "still", "Start still", required=True), F("role", "role", "Checklist role", required=True),
-                        F("workflow", "path", "Still workflow", required=True), F("turns", "int", "Turns", default=4)]},
+                        F("workflow", "path", "Still workflow (optional). A step recipe is used when this is empty."), F("turns", "int", "Turns", default=4)]},
     "frame": {"label": "Frame", "gpu": False, "id": "optional", "about": "Keeps the largest opaque mass.",
               "fields": [F("image", "still", "Still", required=True), F("out", "path", "Framed still out", required=True)]},
     "proportion": {"label": "Proportion", "gpu": False, "id": "required", "about": "Measures a still or a mesh against this subject's measures.",
@@ -762,7 +763,10 @@ class Backend:
         if job.cancel_requested:
             from .jobs import Cancelled
             raise Cancelled()
-        argv = [sys.executable, str(self.repo / "tools" / "media.py"), "pipeline", cmd]
+        cli = {"generate": "still"}.get(cmd, cmd)
+        # The store root can be a fixture with no tools/. The CLI always comes from this checkout.
+        tool_root = agent_log.repo_root()
+        argv = [sys.executable, str(tool_root / "tools" / "media.py"), "pipeline", cli]
         if subject_id:
             argv.append(subject_id)
         argv += ["--root", str(self.root)]
@@ -774,6 +778,8 @@ class Backend:
         if os.environ.get("WDB_PIPELINE_DRY") == "1":
             argv.append("--dry-run")
         step = getattr(job, "step", None)
+        if step and cmd in ("generate", "tune", "variant", "icon", "pixel", "sheet", "compare"):
+            argv += ["--step", step]
         if subject_id and step and cmd in step_flow.PROMPT_ACTIONS:
             over = self.overrides_for(subject_id, step)
             if over.get("prompt"):
@@ -792,7 +798,7 @@ class Backend:
         job.emit("stage", f"pipeline {cmd}", 2)
         job.emit("log", "$ " + " ".join(argv[2:]))
         proc = subprocess.Popen(
-            argv, cwd=self.repo, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1, env=env,
+            argv, cwd=tool_root, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1, env=env,
         )
         if COMMANDS[cmd]["gpu"]:
             job.cancel_hook = lambda: comfy_run.stop_comfyui(comfy_run.SERVER)

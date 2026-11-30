@@ -1,0 +1,9 @@
+{
+  "schema": "wdb.recipe/1",
+  "workflow": "qwen-image-2.1-int8",
+  "prompt_from": "tpose",
+  "role": "mannequin-smooth",
+  "layers": {
+    "extra": "Smooth continuous skin, like a clean sculpt, not a pixel drawing."
+  }
+}

@@ -1,0 +1,317 @@
+"""Still, pixel, sheet, and compare. One Qwen graph, then deterministic finish.
+
+A recipe is ``data/pipeline/prompts/recipes/<type>/<step>.json``: the workflow,
+the prompt layer, and the checklist role. Character body and model reuse the
+T-pose graph. Other character steps use that same Qwen Image 2.1 int8 graph
+with their own prompt. The text encoder stays on CPU. Pixel finish is nearest
+integer downscale, a palette snap, and hard alpha. Ship size stays 128.
+A sub-boss or boss plate is 2x or 4x before that downscale.
+
+``--dry-run`` writes a plate and does not call Comfy. A real still fails if
+Comfy is down. This module does not start Comfy.
+"""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+from PIL import Image
+
+from imglib import color, geom
+from imglib.key import key_to_alpha
+
+from . import comfy_run, edit, smooth, store
+
+SCHEMA = "wdb.recipe/1"
+_BUNDLED = Path(__file__).resolve().parents[4] / "data" / "pipeline" / "prompts" / "recipes"
+
+
+def recipes_dir(root: Path) -> Path:
+    """Recipes shipped with the tool. A store that has its own copy wins."""
+    local = root / "data" / "pipeline" / "prompts" / "recipes"
+    if local.is_dir() and any(local.glob("*/*.json")):
+        return local
+    return _BUNDLED
+
+
+def ready_keys(root: Path | None = None) -> set[str]:
+    base = recipes_dir(root) if root is not None else _BUNDLED
+    if not base.is_dir():
+        return set()
+    return {f"{path.parent.name}/{path.stem}" for path in base.glob("*/*.json")}
+
+
+def load_recipe(root: Path, type_name: str, step: str) -> dict:
+    path = recipes_dir(root) / type_name / f"{step}.json"
+    if not path.is_file():
+        raise ValueError(f"no recipe for {type_name}/{step}")
+    doc = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(doc, dict) or doc.get("schema") != SCHEMA:
+        raise ValueError(f"recipe {type_name}/{step} is not {SCHEMA}")
+    if doc.get("workflow") != "qwen-image-2.1-int8":
+        raise ValueError(f"recipe {type_name}/{step} needs the Qwen Image 2.1 graph")
+    if doc.get("prompt_from") != "tpose" and not str(doc.get("prompt") or "").strip():
+        raise ValueError(f"recipe {type_name}/{step} needs a prompt")
+    return doc
+
+
+def _gen(root: Path, name: str) -> Path:
+    path = store.wip_dir(root) / "gen" / name
+    path.parent.mkdir(parents=True, exist_ok=True)
+    return path
+
+
+def _plate(path: Path, size: int, rgb: tuple[int, int, int]) -> Path:
+    """A clear plate with one opaque block. Dry-run only. Not a generated still."""
+    im = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    pixels = im.load()
+    x0, x1 = size // 3, (2 * size) // 3
+    y0, y1 = size // 5, (4 * size) // 5
+    for y in range(y0, y1):
+        for x in range(x0, x1):
+            pixels[x, y] = (*rgb, 255)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    im.save(path)
+    return path
+
+
+def _source_edge(doc: dict) -> int:
+    scale = int(doc.get("draw_scale") or 1)
+    if scale not in (1, 2, 4):
+        raise ValueError(f"draw scale {scale} is not 1, 2, or 4")
+    return store.CANVAS * scale
+
+
+def graph_for(root: Path, doc: dict, recipe: dict, *, step: str, seed: int, prompt: str | None, negative: str | None, steps: int | None) -> dict:
+    """The Qwen still graph for this step. Does not run it."""
+    if recipe.get("prompt_from") == "tpose":
+        record = dict(store.asset_record(doc))
+        record["id"] = doc["id"]
+        record.setdefault("label", str(doc.get("name") or doc["id"]))
+        graph = smooth.workflow_for("front", record, seed=seed)
+        extra = (recipe.get("layers") or {}).get("extra")
+        if isinstance(extra, str) and extra.strip():
+            graph["4"]["inputs"]["prompt"] = graph["4"]["inputs"]["prompt"].rstrip() + " " + extra.strip()
+    else:
+        spoken = prompt if prompt else str(recipe["prompt"])
+        banned = negative if negative else str(recipe.get("negative") or "")
+        graph = edit.build_still(spoken, banned, seed=seed, prefix=f"wdb-gen/{doc['id']}-{step}")
+    if prompt and recipe.get("prompt_from") == "tpose":
+        graph["4"]["inputs"]["prompt"] = prompt
+    if negative:
+        graph["4"]["inputs"]["negative_prompt"] = negative
+    if steps is not None:
+        graph["5"]["inputs"]["steps"] = int(steps)
+    return graph
+
+
+def make_still(
+    root: Path, subject_id: str, step: str, *, count: int = 1, dry: bool = False,
+    seed: int | None = None, prompt: str | None = None, negative: str | None = None, steps: int | None = None,
+    server: str | None = None,
+) -> list[Path]:
+    if count < 1 or count > 6:
+        raise ValueError("count must be from 1 to 6")
+    doc = store.load_subject(root, subject_id)
+    recipe = load_recipe(root, doc["type"], step)
+    edge = _source_edge(doc)
+    paths: list[Path] = []
+    for index in range(count):
+        dest = _gen(root, f"{subject_id}-{step}-still-{index + 1}.png")
+        if dry:
+            paths.append(_plate(dest, edge, (180, 140, 110)))
+            continue
+        graph = graph_for(
+            root, doc, recipe, step=step, seed=(seed if seed is not None else 21 + index),
+            prompt=prompt, negative=negative, steps=steps,
+        )
+        graph["7"]["inputs"]["filename_prefix"] = f"wdb-gen/{subject_id}-{step}-{index + 1}"
+        paths.append(comfy_run.run(server or comfy_run.SERVER, graph, dest))
+    return paths
+
+
+def make_variant(root: Path, subject_id: str, source: Path, text: str, *, step: str = "traits", dry: bool = False, seed: int = 21) -> Path:
+    change = " ".join(text.split())
+    if not change:
+        raise ValueError("variant text is required")
+    if not source.is_file():
+        raise ValueError(f"no picture {source}")
+    doc = store.load_subject(root, subject_id)
+    recipe = load_recipe(root, doc["type"], step)
+    dest = _gen(root, f"{subject_id}-{step}-variant.png")
+    if dry:
+        return _plate(dest, _source_edge(doc), (140, 110, 80))
+    prompt = str(recipe.get("prompt") or "The same picture.") + " " + change
+    negative = str(recipe.get("negative") or "")
+    graph = edit.build_still(prompt, negative, seed=seed, prefix=f"wdb-gen/{subject_id}-{step}-variant", reference=str(source))
+    return comfy_run.run(comfy_run.SERVER, graph, dest)
+
+
+def make_pixel(root: Path, subject_id: str, image: Path, *, size: int = store.CANVAS) -> Path:
+    """Integer downscale to the ship size, palette snap, hard alpha."""
+    if size != store.CANVAS:
+        raise ValueError(f"ship size is {store.CANVAS}")
+    if not image.is_file():
+        raise ValueError(f"no picture {image}")
+    im = Image.open(image).convert("RGBA")
+    if im.getextrema()[3][0] == 255:
+        im = key_to_alpha(im)
+    if im.width % size or im.height % size:
+        raise ValueError(f"{im.size[0]}x{im.size[1]} is not an integer multiple of {size}")
+    if im.width // size != im.height // size:
+        raise ValueError(f"{im.size[0]}x{im.size[1]} does not scale to a square of {size}")
+    small = im if im.size == (size, size) else geom.scale_nearest(im, size=(size, size))
+    snapped = color.quantize_palette(small, 16)
+    finished = geom.alpha_policy(snapped, "hard")
+    dest = _gen(root, f"{subject_id}-pixel.png")
+    finished.save(dest)
+    return dest
+
+
+def make_icon(root: Path, subject_id: str, *, step: str = "portrait", dry: bool = False, image: Path | None = None) -> Path:
+    if image is None:
+        made = make_still(root, subject_id, step, count=1, dry=dry)
+        image = made[0]
+    return make_pixel(root, subject_id, image)
+
+
+def pixel_frames(root: Path, subject_id: str) -> list[Path]:
+    """Ship-size pixel frames already written for this subject."""
+    folder = store.wip_dir(root) / "gen"
+    if not folder.is_dir():
+        return []
+    out = []
+    for path in sorted(folder.glob(f"{subject_id}-pixel*.png")):
+        with Image.open(path) as im:
+            if im.size == (store.CANVAS, store.CANVAS):
+                out.append(path)
+    return out
+
+
+def make_sheet(root: Path, subject_id: str, images: list[Path], *, clip: str = "idle") -> tuple[Path, dict]:
+    """One horizontal strip. Frame rects match content_pack.frame_rect."""
+    if not images:
+        raise ValueError("sheet needs at least one frame")
+    frames: list[Image.Image] = []
+    try:
+        frames = [Image.open(path).convert("RGBA") for path in images]
+        size = store.CANVAS
+        for frame in frames:
+            if frame.size != (size, size):
+                raise ValueError(f"sheet frame is {frame.size[0]}x{frame.size[1]}, not {size}")
+        sheet = Image.new("RGBA", (size * len(frames), size), (0, 0, 0, 0))
+        for index, frame in enumerate(frames):
+            sheet.paste(frame, (index * size, 0))
+    finally:
+        for frame in frames:
+            frame.close()
+    dest = _gen(root, f"{subject_id}-{clip}-sheet.png")
+    sheet.save(dest)
+    rel = dest.relative_to(root).as_posix()
+    spec = {"count": len(frames), "columns": len(frames), "w": size, "h": size, "origin": [0, 0]}
+    doc = store.load_subject(root, subject_id)
+    data = doc["sections"]["animation"]["data"]
+    if not isinstance(data, dict):
+        data = {}
+        doc["sections"]["animation"]["data"] = data
+    held = data.get("frames") if isinstance(data.get("frames"), dict) else {}
+    held[clip] = spec
+    sheets = [item for item in (data.get("sheets") or []) if isinstance(item, (str, dict)) and item != rel]
+    sheets.append(rel)
+    data["frames"] = held
+    data["sheets"] = sheets
+    store.save_subject(root, doc, propagate=False)
+    return dest, spec
+
+
+def _fit(im: Image.Image, size: tuple[int, int]) -> Image.Image:
+    if im.size == size:
+        return im
+    if im.width >= size[0]:
+        if not im.width or im.width % size[0] or im.height % size[1] or (im.width // size[0]) != (im.height // size[1]):
+            raise ValueError(f"{im.size[0]}x{im.size[1]} does not fit {size[0]}x{size[1]} on an integer scale")
+    elif not im.width or size[0] % im.width or size[1] % im.height or (size[0] // im.width) != (size[1] // im.height):
+        raise ValueError(f"{im.size[0]}x{im.size[1]} does not fit {size[0]}x{size[1]} on an integer scale")
+    return geom.scale_nearest(im, size=size)
+
+
+def make_compare(root: Path, subject_id: str, ref: Path, render: Path, out: Path) -> tuple[Path, Path]:
+    """50% overlay of the reference on the render, plus a side-by-side."""
+    if not ref.is_file() or not render.is_file():
+        raise ValueError("compare needs a reference and a render")
+    base = Image.open(render).convert("RGBA")
+    fitted = _fit(Image.open(ref).convert("RGBA"), base.size)
+    red, green, blue, alpha = fitted.split()
+    top = Image.merge("RGBA", (red, green, blue, alpha.point(lambda value: value // 2)))
+    overlay = Image.alpha_composite(base, top)
+    side = Image.new("RGBA", (base.width * 2, base.height), (0, 0, 0, 0))
+    side.paste(fitted, (0, 0))
+    side.paste(base, (base.width, 0))
+    if not out.is_absolute():
+        out = root / out
+    out.parent.mkdir(parents=True, exist_ok=True)
+    beside = out.with_name(out.stem + "-side" + out.suffix)
+    overlay.save(out)
+    side.save(beside)
+    return out, beside
+
+
+def selftest() -> list[str]:
+    """Pixel, sheet, and compare on a temp subject. No Comfy and no female id."""
+    import tempfile
+
+    bad: list[str] = []
+    keys = ready_keys()
+    for key in ("character/body", "character/model", "character/portrait", "character/traits", "character/defaults", "character/animation"):
+        if key not in keys:
+            bad.append(f"missing recipe {key}")
+    with tempfile.TemporaryDirectory(prefix="wdb-factory-") as tmp:
+        root = Path(tmp)
+        doc = store.create_subject(root, "character", "Plate")
+        if doc["id"] == "female":
+            bad.append("factory subject used female")
+            return bad
+        try:
+            stills = make_still(root, doc["id"], "body", count=1, dry=True)
+        except ValueError as exc:
+            bad.append(f"still {exc}")
+            return bad
+        if len(stills) != 1 or not stills[0].is_file():
+            bad.append("dry still missing")
+        wide = _gen(root, "plate-wide.png")
+        _plate(wide, 256, (20, 180, 40))
+        try:
+            pix = make_pixel(root, doc["id"], wide)
+        except ValueError as exc:
+            bad.append(f"pixel {exc}")
+            return bad
+        with Image.open(pix) as im:
+            if im.size != (128, 128):
+                bad.append(f"pixel size {im.size}")
+            alpha = set(im.getchannel("A").getdata())
+            if not alpha <= {0, 255}:
+                bad.append(f"pixel alpha {sorted(alpha)[:6]}")
+            if 255 not in alpha:
+                bad.append("pixel dropped the figure")
+        try:
+            _sheet, spec = make_sheet(root, doc["id"], [pix], clip="idle")
+        except ValueError as exc:
+            bad.append(f"sheet {exc}")
+            return bad
+        if spec["count"] != 1 or spec["w"] != 128 or spec["origin"] != [0, 0]:
+            bad.append(f"sheet spec {spec}")
+        other = _gen(root, "plate-other.png")
+        _plate(other, 128, (220, 30, 30))
+        try:
+            over, beside = make_compare(root, doc["id"], other, pix, store.wip_dir(root) / "gen" / f"{doc['id']}-compare.png")
+        except ValueError as exc:
+            bad.append(f"compare {exc}")
+            return bad
+        with Image.open(over) as im, Image.open(beside) as side, Image.open(pix) as render:
+            if im.size != render.size or side.size != (render.width * 2, render.height):
+                bad.append(f"compare sizes {im.size} {side.size}")
+            pixel = im.getpixel((64, 64))
+            source = render.getpixel((64, 64))
+            if not isinstance(pixel, tuple) or pixel == source:
+                bad.append("overlay did not mix the reference")
+    return bad

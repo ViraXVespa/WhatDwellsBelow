@@ -36,6 +36,7 @@ At the limit it writes report.md with each in-between image. A fail is not a han
 `body ID` builds a Hunyuan3D surface-net mesh from that subject's front plate. The 32-grid path is not used. A connected mesh that misses the subject's measures is not kept.
 `smooth ID` tunes four T-pose stills from that subject's shape, then builds the body from the front if they pass. Idle is a later animation.
 `edit ID --text` draws that change on one whole-body T-pose still, then Hi3D refines a copy of the kept mesh into a new glb. The source file stays. A failed mesh is not a handoff.
+`still ID --step STEP` generates from that step's recipe. `variant`, `icon`, `pixel`, `sheet`, and `compare` finish a plate without a new model. `--dry-run` writes a plate and does not call Comfy.
 `digits ID` adds the thumb, fingers, and toe lobes that subject lists onto its T-pose body mesh. It does not rebuild the body. A missing digits spec fails.
 A fit failure retries one smaller octree. A fragmented mesh stops. The limit writes a progress report. A fail is not a handoff.
 """
@@ -53,7 +54,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # tools/lib
 import boot  # noqa: E402,F401
 
 import agent_log
-from media.pipeline import body, comfy_run, digits, edit, mesh_check, plates, proportion, smooth, store, tune, vision_review
+from media.pipeline import body, comfy_run, digits, edit, factory, mesh_check, plates, proportion, smooth, store, tune, vision_review
 
 _PROMPTS = Path("data/pipeline/prompts/defaults.json")
 
@@ -354,6 +355,10 @@ def _check(real: Path) -> int:
             return _emit("FAIL", summary="review-latest")
         store.request_cancel(repo, "job-1")
         comfy_run.stop_comfyui("http://127.0.0.1:9")
+        made = factory.selftest()
+        if made:
+            print("error: factory " + "; ".join(made))
+            return _emit("FAIL", summary="factory")
     after = _fingerprint(real)
     if before != after:
         print("error: check wrote the real pipeline store")
@@ -597,26 +602,48 @@ def _tune(root: Path, args: object, dry: bool) -> int:
 
 
 def _tune_run(root: Path, args: object, dry: bool) -> int:
-    role = _need(args.role, "--role")
     image = _need((args.image or [None])[0], "--image")
-    workflow_path = _need(args.workflow, "--workflow")
+    step = getattr(args, "step", None)
+    recipe = None
+    if args.id and step:
+        try:
+            recipe = factory.load_recipe(root, store.load_subject(root, args.id)["type"], step)
+        except ValueError:
+            recipe = None
+    role = _need(args.role or (recipe or {}).get("role"), "--role")
+    workflow_path = args.workflow
+    if not workflow_path and recipe is None:
+        _need(None, "--workflow")
     turns = args.turns if args.turns is not None else tune.DEFAULT_TURNS
     if turns < 1:
         agent_log.fail("--turns must be at least 1")
     image_path = Path(image)
     if not image_path.is_file():
         image_path = root / image
-    src = Path(workflow_path)
-    if not src.is_file():
-        src = root / workflow_path
+    src = None
+    if workflow_path:
+        src = Path(workflow_path)
+        if not src.is_file():
+            src = root / workflow_path
     if dry:
-        print(f"would tune {image_path} as {role} for {turns} turns from {src}")
-        if src.is_file():
+        origin = workflow_path or f"recipe {step}"
+        print(f"would tune {image_path} as {role} for {turns} turns from {origin}")
+        if src is not None and src.is_file():
             sent, banned = vision_review.prompts_from(json.loads(src.read_text(encoding="utf-8")))
             count = len(vision_review.clauses_from(sent, banned))
             print(f"would check {count} prompt clauses in batches of {vision_review.BATCH}")
-        return _emit("INFO", summary="dry-run", turns=turns)
-    workflow = json.loads(src.read_text(encoding="utf-8"))
+        return _emit("INFO", summary="dry-run", turns=turns, step=step)
+    if workflow_path:
+        if src is None or not src.is_file():
+            agent_log.fail(f"no workflow {workflow_path}")
+        workflow = json.loads(src.read_text(encoding="utf-8"))
+    else:
+        doc = store.load_subject(root, _need(args.id, "id"))
+        workflow = factory.graph_for(
+            root, doc, recipe, step=step or "body",
+            seed=args.seed if args.seed is not None else 21,
+            prompt=args.prompt, negative=args.negative, steps=args.steps,
+        )
     extra = _extras(root, args)
     forced = proportion.still_view(role)
     gates = proportion.gates_for(_record(root, args)) if forced is not None else None
@@ -1058,6 +1085,108 @@ def _review_latest(root: Path, subject_id: str) -> int:
     return _emit("INFO", id=subject_id, **_machine(reviews=rows))
 
 
+def _rel(root: Path, path: Path) -> str:
+    try:
+        return path.relative_to(root).as_posix()
+    except ValueError:
+        return path.as_posix()
+
+
+def _picture(root: Path, raw: str | None, flag: str) -> Path:
+    raw = _need(raw, flag)
+    path = Path(raw)
+    if not path.is_file():
+        path = root / raw
+    if not path.is_file():
+        agent_log.fail(f"no picture {raw}")
+    return path
+
+
+def _still(root: Path, args: object, dry: bool) -> int:
+    _echo_adjust(args)
+    _need(args.id, "id")
+    step = _need(args.step, "--step")
+    with _model(root, "still", args.id):
+        paths = factory.make_still(
+            root, args.id, step, count=args.count or 1, dry=dry, seed=args.seed,
+            prompt=args.prompt, negative=args.negative, steps=args.steps, server=args.server,
+        )
+    rels = [_rel(root, path) for path in paths]
+    print(f"{'would write' if dry else 'wrote'} {rels[0]}")
+    return _emit("INFO" if dry else "PASS", summary="dry-run" if dry else "still", id=args.id, step=step, still=rels[0], **_machine(stills=rels))
+
+
+def _variant(root: Path, args: object, dry: bool) -> int:
+    _echo_adjust(args)
+    _need(args.id, "id")
+    text = _need(args.text, "--text")
+    source = _picture(root, (args.image or [None])[0] or args.review_from, "--image")
+    step = args.step or "traits"
+    with _model(root, "variant", args.id):
+        path = factory.make_variant(root, args.id, source, text, step=step, dry=dry, seed=args.seed if args.seed is not None else 21)
+    rel = _rel(root, path)
+    print(f"{'would write' if dry else 'wrote'} {rel}")
+    return _emit("INFO" if dry else "PASS", summary="dry-run" if dry else "variant", id=args.id, step=step, still=rel, **_machine(stills=[rel]))
+
+
+def _icon(root: Path, args: object, dry: bool) -> int:
+    _echo_adjust(args)
+    _need(args.id, "id")
+    step = args.step or "portrait"
+    image = None
+    if args.image:
+        image = _picture(root, args.image[0], "--image")
+    with _model(root, "icon", args.id):
+        path = factory.make_icon(root, args.id, step=step, dry=dry, image=image)
+    rel = _rel(root, path)
+    print(f"{'would write' if dry else 'wrote'} {rel}")
+    return _emit("INFO" if dry else "PASS", summary="dry-run" if dry else "icon", id=args.id, step=step, still=rel, **_machine(stills=[rel]))
+
+
+def _pixel(root: Path, args: object, dry: bool) -> int:
+    _need(args.id, "id")
+    image = _picture(root, (args.image or [None])[0], "--image")
+    if dry:
+        print(f"would pixel {image}")
+        return _emit("INFO", summary="dry-run", id=args.id, step=args.step)
+    path = factory.make_pixel(root, args.id, image, size=args.size or store.CANVAS)
+    rel = _rel(root, path)
+    print(f"wrote {rel}")
+    return _emit("PASS", summary="pixel", id=args.id, step=args.step, still=rel, **_machine(stills=[rel]))
+
+
+def _sheet(root: Path, args: object, dry: bool) -> int:
+    _need(args.id, "id")
+    images = [_picture(root, raw, "--image") for raw in (args.image or [])]
+    if not images:
+        images = factory.pixel_frames(root, args.id)
+    if not images:
+        agent_log.fail("--image is required")
+    clip = args.clip or "idle"
+    if dry:
+        print(f"would pack {len(images)} frames as {clip}")
+        return _emit("INFO", summary="dry-run", id=args.id, step=args.step)
+    path, spec = factory.make_sheet(root, args.id, images, clip=clip)
+    rel = _rel(root, path)
+    print(f"wrote {rel} frames={spec['count']}")
+    return _emit("PASS", summary="sheet", id=args.id, step=args.step, still=rel, **_machine(sheets=[rel], frames={clip: spec}))
+
+
+def _compare(root: Path, args: object, dry: bool) -> int:
+    _need(args.id, "id")
+    ref = _picture(root, args.ref, "--ref")
+    render = _picture(root, args.render, "--render")
+    out = Path(args.out) if args.out else store.wip_dir(root) / "gen" / f"{args.id}-compare.png"
+    if dry:
+        print(f"would overlay {ref} on {render}")
+        return _emit("INFO", summary="dry-run", id=args.id, step=args.step)
+    overlay, side = factory.make_compare(root, args.id, ref, render, out)
+    over_rel, side_rel = _rel(root, overlay), _rel(root, side)
+    print(f"wrote {over_rel}")
+    print(f"wrote {side_rel}")
+    return _emit("PASS", summary="compare", id=args.id, step=args.step, still=over_rel, side=side_rel, **_machine(stills=[over_rel, side_rel]))
+
+
 def _need(value: str | None, flag: str) -> str:
     if not value:
         agent_log.fail(f"{flag} is required")
@@ -1070,7 +1199,7 @@ def main(argv: list[str] | None = None) -> int:
         writes=True,
         verbose=True,
     )
-    ap.add_argument("cmd", help="status, check, list, coverage, prompts, new, show, link, mark, clear, export, lock, step, review-latest, cancel, review, correct, tune, frame, mesh, proportion, body, digits, smooth, or edit.")
+    ap.add_argument("cmd", help="status, check, list, coverage, prompts, new, show, link, mark, clear, export, lock, step, review-latest, cancel, review, correct, tune, frame, mesh, proportion, body, digits, smooth, edit, still, variant, icon, pixel, sheet, or compare.")
     ap.add_argument(
         "id", nargs="?", default=None,
         help="Subject id, or the job id for cancel. Required for show, link, mark, clear, export, step, review-latest, proportion, body, digits, smooth, and edit. "
@@ -1115,6 +1244,12 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--right", default=None, help="Framed right plate for body.")
     ap.add_argument("--text", default=None, help="Change to draw on the whole subject. Edit requires it.")
     ap.add_argument("--passes", default=None, help="Hi3D resolutions, comma-separated. Default 512,1024,1536.")
+    ap.add_argument("--step", default=None, help="Section id for still, variant, icon, pixel, sheet, compare, and tune.")
+    ap.add_argument("--count", type=int, default=None, help="How many stills. Default 1.")
+    ap.add_argument("--clip", default=None, help="Clip name for sheet. Default idle.")
+    ap.add_argument("--ref", default=None, help="Reference picture for compare.")
+    ap.add_argument("--render", default=None, help="Render to overlay for compare.")
+    ap.add_argument("--size", type=int, default=None, help="Ship frame size for pixel. Only 128.")
     args = ap.parse_args(argv)
     root = agent_log.resolve_root(args)
     dry = bool(args.dry_run)
@@ -1183,6 +1318,18 @@ def main(argv: list[str] | None = None) -> int:
             return _smooth(root, args, dry)
         if args.cmd == "edit":
             return _edit(root, args, dry)
+        if args.cmd == "still":
+            return _still(root, args, dry)
+        if args.cmd == "variant":
+            return _variant(root, args, dry)
+        if args.cmd == "icon":
+            return _icon(root, args, dry)
+        if args.cmd == "pixel":
+            return _pixel(root, args, dry)
+        if args.cmd == "sheet":
+            return _sheet(root, args, dry)
+        if args.cmd == "compare":
+            return _compare(root, args, dry)
     except ValueError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return _emit("FAIL", summary=str(exc))

@@ -91,8 +91,6 @@ class Api:
         if sid and (sid, cmd) in GUARDED:
             raise ApiError(403, f"{step_flow.ACTION_LABELS.get(cmd, cmd)} does not run on this subject from the studio.")
         step = self.b.check_step_job(cmd, sid, body.get("step")) if sid and cmd in COMMANDS else None
-        if step and "workflow" in {f["name"] for f in COMMANDS[cmd]["fields"]}:
-            args.setdefault("workflow", f"data/pipeline/recipes/{self.b._load(sid)['type']}/{step}.json")
         self.b.precheck(cmd, sid, args)
         adjusted = self.b.check_overrides(cmd, sid, step) if sid and step else {}
         if cmd == "export":

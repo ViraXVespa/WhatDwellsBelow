@@ -1,0 +1,13 @@
+# Studio gaps for Grok Bot
+
+Grok Bot owns the mobile studio page. This list is what Build found that the page, or the way the page reads a pipeline result, still has to handle. Build does not grow the page for these.
+
+## Text RESULT lines
+
+`python tools/media.py pipeline` prints one text line, `RESULT PASS k=v`. The studio reads that line in `Backend.parse_result`, which splits on spaces. A list value would break the line, so the text line stays scalars (`still=path`, `glb=path`).
+
+`--json` already includes `stills`, `glbs`, `clips`, `sounds`, `review`, and `step`. Bot should read that object for artifact lists. Do not expect those lists on the text RESULT line, and do not print empty Python lists onto it.
+
+## Later fields
+
+Projectile trajectory (straight, arced, serpentine) and any later field the mobile page does not already show belong here when they land. The testbed may label a trajectory. Live combat flight stays as it is.

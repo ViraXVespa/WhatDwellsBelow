@@ -41,4 +41,4 @@ Direct3D-V3 INT8 shape weights for stage 1536 are on disk. Its image encoder is 
 
 ## Fit
 
-A gray view is not a usable mesh. A real still is the view. One model family at a time. Order on an edit: the still, then vision and proportion, then Hi3D, then `pipeline mesh` and `pipeline proportion`. Wan 2.2 14B stays out.
+A gray view is not a usable mesh. A real still is the view. One model family at a time. Order on an edit: the still, then vision and proportion, then Hi3D, then `pipeline mesh` and `pipeline proportion`.

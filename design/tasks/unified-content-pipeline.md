@@ -19,7 +19,7 @@ This system should also be able to track what files/assets still need to be upda
 ## Context & Constraints from Prior Discussion
 This task is the culmination of an extended design discussion. The following context is required for a clean implementation and is **not** fully discoverable from the repo alone:
 
-- **Target hardware**: The user’s local machine has 16 GB VRAM. All generation paths must stay inside this limit via staging, INT8/GGUF weights, and explicit model unloading. Previous explorations of heavy Wan 2.2 14B animation workflows were rejected for this reason.
+- **Target hardware**: The user’s local machine has 16 GB VRAM. All generation paths must stay inside this limit via staging, INT8/GGUF weights, and explicit model unloading.
 - **Repo anchors** (read these first):
   - The content pipeline door (`design/content-pipeline.md`, then one sibling). Ship frames stay 128×128, nearest-neighbor, clean alpha, 8 directions.
   - `python tools/media.py pipeline` is the CLI. Pack and rekey stay for the strips already in the game. Do not use them for new art.
@@ -29,7 +29,7 @@ This task is the culmination of an extended design discussion. The following con
   - Hunyuan3D 2.1 builds the body from a passing text-only front still. The shape graph is image-only.
   - Pixal3D int8, Pixal3D multiview int8, and TRELLIS.2 int8 (plus both VAEs) are on disk. They copy the plate.
   - A text edit is a Qwen still plus Hi3D v1.0 INT8 refining the kept mesh. Hi3D does not read text. It will not invent detail the still does not show. Its encoders are public DINOv2 Large and CLIP ViT-L/14.
-  - MotionBricks SOMA FP16 is on disk and is not wired. Stable Audio was measured and is not the character path. Wan 2.2 14B stays out.
+  - MotionBricks SOMA FP16 is on disk and is not wired. Stable Audio was measured and is not the character path.
 - **Green-field game systems**: Many features the pipeline must support do not yet exist (full character customization/paperdoll, Enemy Log, multiple biomes, Vylenheim city buildings, conditional dialog, weapon skills, etc.). Gear/inventory and basic enemy systems do exist. “Reconfigure the game” includes making data-driven paths live.
 - **Mannequin vs equipped-first rationale**:
   - Characters use a clean mannequin as the locked source of truth for modularity (paperdoll, 8-dir, animation, 3D). Equipped default-loadout is reference only.
@@ -100,7 +100,7 @@ Character, NPC, Enemy, Sub-boss, Boss, Equipment, Item, Projectile, Decoration, 
 - Text edit: `pipeline edit ID --text` draws the change in a Qwen still of the whole body, then Hi3D v1.0 INT8 refines a copy of the kept mesh from that still. The kept body file stays. Hi3D reads the mesh and the image. It does not read the prompt. It will not invent detail the still does not show. Encoders are public DINOv2 Large and CLIP ViT-L/14. Generated meshes can ship. The weights stay on this machine.
 - Direct3D-V3 INT8 shape weights for stage 1536 are on disk. Its DINOv3 ViT-H+ encoder is on disk (`image_encoder/model.safetensors`, 3362432800 bytes). Direct3D-V3 and Hi3D are both text-edit refiners. `pipeline edit` still runs Hi3D until the refiner choice lands. The stage-1536 VRAM peak is not measured.
 - Pixal3D and TRELLIS.2 are on disk. They rebuild from images and copy the plate.
-- Motion: MotionBricks SOMA FP16 is on disk and is not wired.
+- Motion: one image-to-video clip per action. The user picks frames from that clip. Those frames are the MotionBricks keyframes. MotionBricks SOMA FP16 is on disk and is not wired. A Blender pass renders the directions. The clip is not the shipped sprite. Flat effects stay a separate frames step. Notes that match this path are in [sprite-forge-notes](../refs/unified-content-pipeline/sprite-forge-notes.md).
 - Pixel finish is a post step. Ship frames stay 128. Sub-boss default base generation size 2×, Boss 4× (user-adjustable). Final pixel output remains 128×128.
 - Vision: Qwen3-VL (`qwen3-vl:8b`) checks the sent prompt, four clauses at a time. The review context is 65536. The reply cap is 16384. A vision pass does not override proportion.
 - Tune: `pipeline tune` reviews with Qwen3-VL, restates a miss, and regenerates until the checklist passes or the turn limit.
@@ -214,6 +214,10 @@ The kept body is `data/pipeline/wip/gen/female-hunyuan-body.glb` (prompt `bb26c1
 
 The studio on port 8189 has the bookkeeping seams. Do not run `pipeline edit`, `pipeline body`, or `pipeline smooth` on id `female` until the idle overlay compare. Live sprites stay until that compare is accepted.
 
+The catalog is a full game. JSON files stay the source of truth and the web export (`wdb.export/1`), because the game reads those files. Subject links, section fields, and the export index are the associations. A tool that needs a catalog query rebuilds an index from those files. A SQLite file under `data/pipeline/wip/` is allowed as that index and is never read by the game.
+
+Text RESULT lines stay scalars. Artifact lists are a Grok Bot gap in `design/refs/unified-content-pipeline/studio-bot-gaps.md`. `--json` already carries `stills`, `glbs`, `clips`, `sounds`, `review`, and `step`.
+
 ## Progress
 
 - 2026-11-25: Plan approved. Weights are linked and visible to the headless ComfyUI on `127.0.0.1:8188` (local `comfy-mcp`). `python tools/media.py pipeline` is the store CLI. Measure pass is in `design/content-pipeline-subjects.md`. A Qwen front still of the locked woman is at `data/pipeline/wip/gen/female-front_00001_.png`. Four keyed bible views produced an equipped Pixal3D body (`female-pixal-4view-tex_00001_.glb`). That mesh is the default loadout reference. The character root is a clean mannequin; hair, neckband, armor, and boots stay modular pieces. The neckband has no tail. The locked mannequin front is the blank `data/pipeline/wip/gen/female-mannequin-front.png` (prompt `43a41238`): eyes may stay, and eyebrows, the nose, and the mouth are later pieces. Block feet fail. `pipeline tune` is the turn-limited review and regenerate loop. Both side tunes passed on turn 1. The four-view featureless rebuild (`918e696e`) has an empty neck band and is not the root. Front and back alone connect into one pillar. Widening only the side necks (`004e9412`) opened a larger gap. A 64-grid pass (`ffec9ef8`) still had an empty neck. A speck above the front head had shortened that plate. `pipeline frame` now keeps the largest mass, and `pipeline mesh` fails a coarse glb with an empty height band. The aligned 32-grid mesh (`a89468e1`) passes that check. It is not a look approval. Shape and texture on those plates finished as prompt `1e889747`. The shape is a standing figure. It is not the walk proof. The painted mannequin mesh failed feet and is not the root. The 32-grid structure path is paused. Four-view Hunyuan surface net (`07176358`) is a fragment cloud and is not the root. `pipeline mesh` fails a fragmented mesh. `pipeline body` builds a Hunyuan3D surface-net mesh from the locked front plate. Prompt `ef7de895` is rejected for those notes. Ears are a later piece. `pipeline smooth` passed a smooth still on turn 2 and built prompt `75f81c41`. That mesh is rejected for the bind pose: the upper arms are bent, the thighs and the feet are together, the abdomen is thick, and the hourglass is missing. The bind pose for every character and enemy is a shared T-pose. Idle is a later animation, not the rest pose. `pipeline smooth` tunes four T-pose bible stills and builds the body from the front only. Prompt `c5f67d50` kept the T-pose and was rejected for scale: the head was too large, and the thighs and calves were too thick. `pipeline proportion` is the size gate. Front and back share head/ribcage 0.75 to 1.20, thigh 0.50, calf 0.32. A lower-head lobe fails as ears. A vision pass does not override it. Prompt `bb26c107` passed that gate and replaced the body (`female-hunyuan-body.glb`, 52936 verts, one piece). It is not a look approval and it is not the walk. Her left side still pointed an arm forward and is not the side lock. Pixel-art stays a post step. The live rules are the content_pipeline job files.
@@ -228,6 +232,7 @@ The studio on port 8189 has the bookkeeping seams. Do not run `pipeline edit`, `
 - 2026-11-27: A back still uses the measures listed for the back view. A later-piece sentence is not a visibility check. A review JSON object in the think trace is parsed when the content has none. The female edit still was not regenerated. The kept body file stays.
 - 2026-11-27: The live rules from the session log are in the content_pipeline job files. The open implementation is the pipeline studio (`design/content-pipeline-ui.md`). Weights, the WIP store, Qwen stills, Hunyuan body, the text-edit command, and Qwen3-VL review and tune are in the tool. MotionBricks is on disk and the pipeline does not call it. Capture, pixel finish, the Godot sheet, and the other subject shells are still open. The export index lists no subjects. The finger still stays in review.
 - 2026-11-30: The DINOv3 ViT-H+ encoder is on disk (3362432800 bytes). Direct3D-V3 and Hi3D both stay text-edit refiners. The stage-1536 peak is not measured, and `pipeline edit` still runs Hi3D. Bookkeeping is in: `pipeline clear`, export `--bypass-hard`, `pipeline cancel` via `stop_comfyui` (no pid kill), the shared model lock, `pipeline step`, adjusted step settings on the CLI, `pipeline review-latest`, `--json` payloads for list, show, status, and coverage, and export copies packed stats, dialog, audio, rules, paperdoll, frames, and sheets when the value has the right type. `pipeline check` and `studio --selftest` passed. Female edit, body, and smooth were not run. The kept body file was not replaced.
+- 2026-11-30: The store stays JSON for a full game. A rebuilt index, including a SQLite file under WIP, is a tool index and is not a game database. Text RESULT artifact lists are Bot's gap. Agent Sprite Forge was reviewed for the pixel finish and the measured gates. Its cloud routes and SpriteFrames export are not this pipeline. One image-to-video clip per action stays the reference for MotionBricks keyframes. The clip is not the shipped sprite. Matches from Agent Sprite Forge are in [sprite-forge-notes](../refs/unified-content-pipeline/sprite-forge-notes.md). `pipeline still`, `pixel`, `sheet`, and `compare` are the still factory. Character recipes are on disk. Female edit, body, and smooth stay unrun.
 
 ## First Actions for a New Session
 1. Read this task's Live section, then `design/content-pipeline.md` and the job file for the work.
@@ -240,18 +245,17 @@ python tools/slice.py open content_pipeline --task unified-content-pipeline
 ## UI gaps for Build
 Generated by `python tools/media.py studio --gaps` from `tools/lib/media/studio/registry.py`. The full list per type, step and action, with commands, inputs, outputs and setups: [studio-build-gaps](../refs/unified-content-pipeline/studio-build-gaps.md). In real mode each gap answers 501 `not_wired=<seam>` and the page says "not set up yet"; simulate fakes it.
 
-- Actions not wired (14): `reference`, `generate`, `variant`, `icon`, `overlay`, `tile`, `wang`, `keyframes`, `animate`, `flatanim`, `pixel`, `sheet`, `sound`, `preview`.
-- Default recipes to write: 37 type/step pairs.
+- Actions not wired (9): `reference`, `overlay`, `tile`, `wang`, `keyframes`, `animate`, `flatanim`, `sound`, `preview`.
+- Default recipes to write: 31 type/step pairs.
 - Model setups to build or finish (8):
   - `qwen-still` Picture from a description (partial): Qwen Image 2.1 int8, text encoder staged on CPU.
   - `qwen-edit` Change an existing picture (partial): Qwen Image 2.1 int8 edit graph.
   - `motion-8dir` Animate a 3D model in 8 directions (missing): MotionBricks SOMA FP16 (on disk, not wired) + a render pass per facing.
-  - `frames-2d` Frames for a flat effect or object (missing): To pick (Wan 2.2 14B stays out).
+  - `frames-2d` Frames for a flat effect or object (missing): To pick.
   - `overlay-fit` Worn and held pictures per facing (missing): Qwen Image edit on the character's facings, or a 3D fit and render.
   - `tile-seamless` Seamless ground and wall tiles (missing): Qwen Image 2.1 int8 with a tiling pass.
   - `wang-tiles` Wang tilesets from two materials (missing): Qwen Image 2.1 int8 edit with a corner or edge mask per tile, seeded from two approved seamless tiles; a Python packer for the sheet and a Godot TileSet.
   - `stable-audio` Placeholder sound effect (missing): Stable Audio 3 Small-SFX.
 - Seams:
-  - `artifacts`: Every command lists what it wrote in `RESULT`/`--json` with the step: `{stills:[], glbs:[], clips:[], sounds:[], review, step}`.
   - `wang-game`: The game draws a Wang tileset where two materials meet. Today floors and walls are one seamless texture each, sampled by world position (ground_shader.gd, wall_shader.gd), and two grounds meet with a shader fade (`GroundShader.feathered`); there is no TileSet or TileMap. How it is drawn is for Build to decide: either the packed sheet is read in the ground shader by a per-cell mask, or a TileMap/terrain path is added for the flat areas.
   - `vfx-attach`: The game places an effect at the chosen attach point (feet, aimed point, projectile tip, target, and planned hand and weapon tip). Today effects spawn at a world position with no attach-point table, and hand and weapon tip have no code path yet.

@@ -35,6 +35,8 @@ def _fixture(real: Path) -> Path:
         shutil.copytree(real / rel, tmp / rel)
     (tmp / "data/pipeline/export").mkdir(parents=True)
     (tmp / "data/pipeline/export/index.json").write_text('{"schema": "wdb.export.index/1", "subjects": []}\n', encoding="utf-8")
+    # The pipeline CLI treats --root as a repo. The fixture is the only tree the child may write.
+    (tmp / "project.godot").write_text("; studio selftest stand-in\n", encoding="utf-8")
     (tmp / "assets/sprites/enemies/slime").mkdir(parents=True)
     return tmp
 
@@ -218,11 +220,37 @@ def _real(w: Walk, sid: str) -> None:
     if code != 409 or out.get("gate") != "approvals":
         miss(f"body without approved plates should 409 ({code} {out})")
     code, out = post_job("generate", "body", {})
-    if code != 501 or out.get("not_wired") != "action:generate" or "not set up yet" not in out.get("error", ""):
-        miss(f"generate should be not set up yet ({code} {out})")
+    if code != 200 or out.get("not_wired"):
+        miss(f"generate should start from the character body recipe ({code} {out.get('not_wired')})")
+    jid = out.get("id")
+    if code == 200 and jid:
+        deadline = time.time() + 20
+        status = None
+        while time.time() < deadline:
+            status = call(base, "GET", f"/api/studio/jobs/{jid}")[1].get("status")
+            if status not in ("queued", "running", None):
+                break
+            time.sleep(0.05)
+        else:
+            miss(f"generate did not finish ({status})")
+        if status not in ("done",):
+            miss(f"generate ended {status}")
     code, out = post_job("tune", "body", {"image": "x.png", "role": "mannequin-front"})
-    if code != 501 or out.get("not_wired") != "recipe:character/body":
-        miss(f"tune without a default recipe should be not set up yet ({code} {out})")
+    if code != 200 or out.get("not_wired") == "recipe:character/body":
+        miss(f"character/body recipe should be ready ({code} {out.get('not_wired')})")
+    jid = out.get("id")
+    if code == 200 and jid:
+        deadline = time.time() + 20
+        status = None
+        while time.time() < deadline:
+            status = call(base, "GET", f"/api/studio/jobs/{jid}")[1].get("status")
+            if status not in ("queued", "running", None):
+                break
+            time.sleep(0.05)
+        else:
+            miss(f"tune did not finish ({status})")
+        if status not in ("done",):
+            miss(f"tune ended {status}")
     call(base, "POST", f"/api/studio/subjects/{sid}/overrides", {"step": "body", "prompt": "taller", "settings": {"seed": 7}})
     # WDB_PIPELINE_DRY is set for this real server so the child gets --dry-run and does not queue Comfy.
     code, out = post_job("smooth", "body", {})
@@ -243,8 +271,8 @@ def _real(w: Walk, sid: str) -> None:
     reg = info.get("registry") or {}
     body = next((s for s in reg.get("types", {}).get("character", {}).get("steps", []) if s["id"] == "body"), {})
     gen = next((a for a in body.get("actions", []) if a["id"] == "generate"), {})
-    if gen.get("ok") is not False or not reg.get("setups"):
-        miss(f"registry in info should mark generate not ready ({gen})")
+    if gen.get("ok") is not True or gen.get("seam") or not reg.get("setups"):
+        miss(f"registry in info should mark character body generate ready ({gen})")
 
 
 def _sim(w: Walk, tmp: Path, sid: str) -> None:

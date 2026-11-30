@@ -31,6 +31,8 @@ notes_exempt:
   - design/refs/README.md
   - design/refs/unified-content-pipeline/system-description.md
   - design/refs/unified-content-pipeline/studio-build-gaps.md
+  - design/refs/unified-content-pipeline/studio-bot-gaps.md
+  - design/refs/unified-content-pipeline/sprite-forge-notes.md
   - design/benchmarks/frame-time.md
   - design/benchmarks/menu-open.md
   - design/benchmarks/web-perf.md
