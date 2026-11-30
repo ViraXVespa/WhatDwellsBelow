@@ -5,27 +5,40 @@ extends Object
 const UiText := preload("res://scripts/ui/ui_text.gd")
 
 static func set_volume(host: Node, which: String, v: float) -> void:
+	# Delegate volume handling to specialized helpers.
 	v = clampf(v, 0.0, 1.0)
-	if which == "master":
-		host.vol_master = v
-		AudioServer.set_bus_volume_db(0, linear_to_db(maxf(0.001, v)))
-	elif which == "music":
-		host.vol_music = v
-		if host.music and host.music.has_method("_apply_vol"):
-			host.music._apply_vol()
-	else:
-		host.vol_sfx = v
-		if host.sfx_node and host.sfx_node.has_method("_apply_vol"):
-			host.sfx_node._apply_vol()
-		elif host.sfx_node:
-			for c in host.sfx_node.get_children():
-				if c is AudioStreamPlayer:
-					(c as AudioStreamPlayer).volume_db = linear_to_db(maxf(0.001, host.vol_sfx * host.vol_master))
-	if which == "master":
-		if host.music and host.music.has_method("_apply_vol"):
-			host.music._apply_vol()
-		if host.sfx_node and host.sfx_node.has_method("_apply_vol"):
-			host.sfx_node._apply_vol()
+	match which:
+		"master":
+			set_master_volume(host, v)
+		"music":
+			set_music_volume(host, v)
+		"sfx":
+			set_sfx_volume(host, v)
+		_:
+			# Unknown volume type – ignore.
+
+static func set_master_volume(host: Node, v: float) -> void:
+	# Master volume controls overall engine bus and cascades to other helpers.
+	host.vol_master = v
+	AudioServer.set_bus_volume_db(0, linear_to_db(maxf(0.001, v)))
+	if host.music and host.music.has_method("_apply_vol"):
+		host.music._apply_vol()
+	if host.sfx_node and host.sfx_node.has_method("_apply_vol"):
+		host.sfx_node._apply_vol()
+
+static func set_music_volume(host: Node, v: float) -> void:
+	host.vol_music = v
+	if host.music and host.music.has_method("_apply_vol"):
+		host.music._apply_vol()
+
+static func set_sfx_volume(host: Node, v: float) -> void:
+	host.vol_sfx = v
+	if host.sfx_node and host.sfx_node.has_method("_apply_vol"):
+		host.sfx_node._apply_vol()
+	elif host.sfx_node:
+		for c in host.sfx_node.get_children():
+			if c is AudioStreamPlayer:
+				(c as AudioStreamPlayer).volume_db = linear_to_db(maxf(0.001, host.vol_sfx * host.vol_master))
 
 static func set_zoom(host: Node, z: float) -> void:
 	host.cam_zoom = clampf(z, App.T.ZOOM_MIN, App.T.ZOOM_MAX)
