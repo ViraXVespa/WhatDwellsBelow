@@ -24,9 +24,10 @@ Reply with one JSON object and nothing else:
 Each score is an integer from 0 to 4.
 0 means absent or opposite. 1 means wrong. 2 means partly there. 3 means close. 4 means a match.
 
-#FF0000 red is the border of the source sprite's opaque pixels.
-#00FF00 green is the border of the clay render's opaque pixels.
-#FFFF00 yellow is a pixel where those two borders land together.
+#FF0000 red follows the keyed silhouette of the source sprite.
+#00FF00 green follows the keyed silhouette of the clay render.
+#FFFF00 yellow is a pixel where those two edges land together.
+The border is the outline of the opaque pixels. It is not a rectangle.
 
 stance: pose and weight, including the arms and the legs.
 silhouette: the outer body shape.
