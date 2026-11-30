@@ -28,6 +28,12 @@ def _handle(text: str) -> str:
 def _body(text: str) -> list[str]:
     return text.split("\n\n", 1)[1].splitlines() if "\n\n" in text else []
 
+
+def write_cases(bad: list[str], t) -> None:
+    reply = t.write("ensure_line", "design/tools-mcp.md", dry_run=True, line="<!-- mcp write selftest -->")
+    if not reply.startswith("STATUS: PASS"):
+        bad.append(f"write dry-run failed: {reply[:200]}")
+
 def cases(bad: list[str], state: Path) -> None:
     if mcp_tools.reply_budget("packet", 0, False, None) != core.ALL:
         bad.append("action=packet with no budget is the whole packet")
@@ -62,6 +68,7 @@ def cases(bad: list[str], state: Path) -> None:
     if "handle" in whole or "page:" in whole or len(_body(whole)) <= len(_body(first)):
         bad.append("all=true (whole) returns the whole result in the first reply, with no handle")
     names_cases(bad, t)
+    write_cases(bad, t)
     batch_cases(bad, t)
     for path in ("_logs/x.txt", "notes/a.md", "assets/x.png", "../../../../etc/passwd", "./../x.md", "/etc/passwd"):
         if not t.lookup("lines", path=path).startswith("STATUS: FAIL"):
@@ -195,8 +202,8 @@ def client(bad: list[str], notes: list[str], state: Path) -> None:
     async def go() -> None:
         async with Client(srv) as c:
             names = sorted(t.name for t in (await c.list_tools()).tools)
-            if names != ["check", "lookup", "protocol"]:
-                bad.append(f"server must register exactly lookup, check, protocol: {names}")
+            if names != ["check", "lookup", "protocol", "write"]:
+                bad.append(f"server must register exactly check, lookup, protocol, write: {names}")
             res = await c.call_tool("lookup", {"action": "func", "path": "scripts/app.gd", "name": "_ready"})
             text = res.content[0].text if res.content else ""
             if not text.startswith("STATUS: PASS"):
@@ -214,7 +221,7 @@ def client(bad: list[str], notes: list[str], state: Path) -> None:
                 bad.append("MCP lookup all=true reads=[...] over the client: " + text3[:120])
 
     asyncio.run(go())
-    notes.append("in-process MCP client: 3 tools, call + handle follow-up + all=true batch")
+    notes.append("in-process MCP client: 4 tools, call + handle follow-up + all=true batch")
 
 def call_help(bad: list[str]) -> None:
     """`wdb_mcp.py call --help` lists every tool's arguments, so a shell caller needs no extra round to learn them."""

@@ -30,6 +30,9 @@ outline with line spans, all=true only stops it paging), route (door|job), scene
 CHECK_DOC = """Run a check once; replies STATUS + summary + handle, or with all=true STATUS + summary + the whole output.
 Follow up with handle + action=failures|full|files. targets: tool_cli (stem), tool_docs, script_cap (files), load_graph,
 gd_load (files)."""
+WRITE_DOC = """Apply a doc_patch operation. op=replace_func|upsert_func|replace_once|ensure_line|write_text|replace_file.
+path=relative repo path. dry_run=true to preview. Other args depend on op (name+body, old+new, line, text, body).
+Empty strings are valid replacement values. Silent on success. Apply-by-default."""
 PROTOCOL_DOC = """What to do now. action=now (default): slice, phase, next actions; doc situation=NAME: that doc section
 (action=list names them); suggest query=TEXT: best tools-table rows; packet. all=true: no paging."""
 
@@ -73,6 +76,22 @@ def build_server(root: Path, surface: str, rerun_limit: bool = True):
     def protocol(action: str = "now", situation: str = "", query: str = "", handle: str = "", budget: int = 0,
                  all: bool = False) -> str:
         return tools.protocol(action, situation, query, handle, budget, whole=all)
+
+
+    @srv.tool(description=WRITE_DOC, structured_output=False)
+    def write(op: str, path: str, dry_run: bool = False, name: str = "", body: str = "",
+              old: str = "", new: str = "", line: str = "", text: str = "", after: str = "") -> str:
+        # Always forward every parameter so empty-string replacements are legitimate.
+        kwargs = {
+            "name": name,
+            "body": body,
+            "old": old,
+            "new": new,
+            "line": line,
+            "text": text,
+            "after": after,
+        }
+        return tools.write(op, path, dry_run, **kwargs)
 
     _trim_schemas(srv)
     return srv, tools

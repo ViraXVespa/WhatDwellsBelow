@@ -1,10 +1,10 @@
-"""The three wdb MCP tools, as plain functions over mcp_core.Store: lookup, check, protocol. No CLI of its own.
+"""The four wdb MCP tools, as plain functions over mcp_core.Store: lookup, check, protocol, write. No CLI of its own.
 
 Thin wrappers: each first call runs the real `find.py` / `docs.py` / `session.py` / `slice.py expand` /
 `check.py` / `gate.py gd-load` command once and caches its full result under a handle; follow-ups page or filter that
 cache (`more` sends only the rest) and never re-run it. `whole` (all=true) sends the whole result in the first reply;
 `lookup reads=[...]` answers several independent reads in one reply. File reads live in mcp_read.py. Commands outside the caller's catalog surface (Surf column, `design/tools*.md`) are refused.
-Read-only: nothing here writes repo files (state lives in `_logs/gather/`).
+lookup/check/protocol are read-only (state in `_logs/gather/`). write applies doc_patch ops.
 """
 from __future__ import annotations
 
@@ -14,6 +14,7 @@ from pathlib import Path
 
 import mcp_core as core
 import mcp_read
+import mcp_write
 
 PATH_RE = re.compile(r"(?<![\w/.-])((?:scripts|scenes|tools|design|assets|_out)/[\w./-]+\.\w+)")
 FAIL_RE = re.compile(r"\b(FAIL|ERROR|DRIFT|STALE|MISSING|UNMAPPED|SCRIPT ERROR)\b|^error:", re.M)
@@ -230,6 +231,11 @@ class Tools:
                                      fails=len(failures) or 1))
 
     # protocol
+    def write(self, op: str, path: str, dry_run: bool = False, **kwargs) -> str:
+        """wdb__write: apply a doc_patch op. See mcp_write.write."""
+        self.store.tick()
+        return mcp_write.write(self.root, op, path, dry_run, **kwargs)
+
     def protocol(self, action: str = "now", situation: str = "", query: str = "", handle: str = "", budget: int = 0,
                  whole: bool = False) -> str:
         self.store.tick()

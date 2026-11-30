@@ -9,7 +9,9 @@ Docs are edited by tools, not by hand-rolled scripts. Everything is idempotent: 
 
 If a call does not work intuitively, it is designed wrong. Fix `doc_patch` (or the lib under it), add the missing subcommand, then use it. Do not work around it with a scratch, `sed`, `python -c` or a here-string. Add the fix to the same PR and say so in the rough-edges list (`tools.md`).
 
-## doc_patch CLI
+## doc_patch
+The same callables are also exposed to local agents via the `wdb__write` MCP tool (see `tools-mcp.md`). Empty-string replacements are supported.
+ CLI
 
 `python tools/docs.py patch <cmd>` (`--dry-run` prints "would write" and changes nothing; `--eol keep|crlf|lf`, default keep):
 

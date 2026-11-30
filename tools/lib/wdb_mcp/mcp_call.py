@@ -62,9 +62,9 @@ def tool_help() -> str:
     return "\n".join(out)
 
 def main(argv: list[str] | None = None) -> int:
-    ap = agent_log.std_parser("Run one wdb MCP tool call (lookup, check, protocol) from a shell.")
+    ap = agent_log.std_parser("Run one wdb MCP tool call (lookup, check, protocol, write) from a shell.")
     ap.epilog = tool_help()
-    ap.add_argument("tool", choices=("lookup", "check", "protocol"), help="Which MCP tool.")
+    ap.add_argument("tool", choices=("lookup", "check", "protocol", "write"), help="Which MCP tool.")
     ap.add_argument("kv", nargs="*", help="key=value arguments, as the MCP tool takes them.")
     ap.add_argument("--surface", default="", help="Catalog surface letter for a non-Build caller (D, B); also turns the Build rerun limit off.")
     args = ap.parse_args(argv)
