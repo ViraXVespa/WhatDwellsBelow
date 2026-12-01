@@ -3,7 +3,9 @@
 Each generation is one turn. The starting image is turn 0 and costs no generation.
 A repeated miss drops a bible reference, then lowers sampler guidance. The seed
 changes every turn. At the limit, the report keeps every in-between image.
-A mesh checklist stays a rebuild. This module does not call Ollama or Comfy.
+A mesh checklist stays a rebuild. When a source still is passed, OpenCV has to
+match it inside the tight band, and a sentence that already missed is not sent
+again. This module does not call Ollama or Comfy.
 """
 from __future__ import annotations
 
@@ -12,7 +14,7 @@ import shutil
 import tempfile
 from pathlib import Path
 
-from media.pipeline import vision_review
+from media.pipeline import grade, vision_review
 
 DEFAULT_TURNS = 4
 
@@ -42,12 +44,20 @@ def run_tune(
     *,
     turns: int = DEFAULT_TURNS,
     first_review: dict | None = None,
+    source: Path | None = None,
+    facing: str | None = None,
 ) -> dict:
-    """Drive review and generate until pass, hold, rebuild, error, or the turn limit."""
+    """Drive review and generate until pass, hold, rebuild, rework, error, or the turn limit."""
     if turns < 1:
         raise ValueError("turns must be at least 1")
     if not image.is_file():
         raise ValueError(f"no image {image}")
+    if source is not None:
+        source = Path(source)
+        if not source.is_file():
+            raise ValueError(f"no image {source}")
+        if not facing:
+            facing = grade.facing_of(source.name)
     doc = vision_review.load_checks(root)
     spec = vision_review.role_spec(doc, role)
     dest.mkdir(parents=True, exist_ok=True)
@@ -64,6 +74,7 @@ def run_tune(
     }
     adds: list[str] = []
     negatives: list[str] = []
+    spent_match: list[str] = []
     stage = 0
     previous: list[str] | None = None
     made = 0
@@ -77,6 +88,30 @@ def run_tune(
         report["steps"].append(step)
         report["image"] = current.name
         plan = vision_review.correction_plan(doc, spec, failed, clauses=reviewed.get("clauses"))
+        if source is not None:
+            judged = grade.match_files(source, current, facing)
+            decision = grade.match_step(judged, spent_match)
+            step["match"] = decision["misses"]
+            for name in decision["misses"]:
+                token = "match_" + name
+                if token not in step["failed"]:
+                    step["failed"].append(token)
+            if decision["misses"]:
+                step["verdict"] = "fail"
+            if decision["action"] == "rework" and plan["action"] == "pass":
+                step["action"] = "rework"
+                step["note"] = "That prompt already missed this measure. Do not repeat it."
+                report["status"] = "rework"
+                report["turns"] = made
+                break
+            if decision["action"] == "prompt" and plan["action"] in ("pass", "prompt"):
+                if plan["action"] == "pass":
+                    plan = {"action": "prompt", "adds": [], "negatives": [], "failed": list(failed)}
+                for line in decision["adds"]:
+                    if line not in plan["adds"]:
+                        plan["adds"].append(line)
+                    if line not in spent_match:
+                        spent_match.append(line)
         step["action"] = plan["action"]
         if plan["action"] == "pass":
             report["status"] = "pass"
@@ -247,6 +282,9 @@ def _write_report(dest: Path, report: dict) -> None:
         note = step.get("note") or ""
         if action or note:
             lines.append(f"Action: {action}. {note}".rstrip())
+        if "match" in step:
+            missed = ", ".join(step["match"]) or "clear"
+            lines.append(f"Match: {missed}")
         lines.append("")
     (dest / "report.md").write_text("\n".join(lines), encoding="utf-8")
 
@@ -354,4 +392,54 @@ def selftest() -> list[str]:
         rebuilt = run_tune(root, image, "side", workflow, root / "mesh", always_fail, generate, turns=4)
         if rebuilt["status"] != "rebuild" or made["n"] != 0:
             bad.append("a mesh fail was regenerated")
+        wide = grade._stick(head=18, shoulder=48, thigh=12, gap=8)
+        narrow = grade._stick(head=18, shoulder=43, thigh=12, gap=8)
+        source_png = root / "source.png"
+        start_png = root / "narrow.png"
+        grade._plate(wide).save(source_png)
+        grade._plate(narrow).save(start_png)
+        prompts: list[str] = []
+
+        def review_ok(_path: Path) -> dict:
+            return _fake_review([])
+
+        def keep_narrow(patched: dict, turn: int, dest: Path) -> Path:
+            prompts.append(patched["4"]["inputs"]["prompt"])
+            grade._plate(narrow).save(dest)
+            return dest
+
+        reworked = run_tune(
+            root, start_png, "side", workflow, root / "match", review_ok, keep_narrow,
+            turns=4, source=source_png, facing="down",
+        )
+        report_text = (root / "match" / "report.md").read_text(encoding="utf-8")
+        if reworked["status"] != "rework" or reworked["turns"] != 1:
+            bad.append(f"a repeated match sentence was sent again ({reworked['status']} {reworked['turns']})")
+        if len(prompts) != 1 or prompts[0] == workflow["4"]["inputs"]["prompt"]:
+            bad.append("the match miss did not change the prompt")
+        if any("ribcage" in text.lower() for text in prompts):
+            bad.append("the match sentence asked for a wider ribcage")
+        if "Do not repeat it." not in report_text:
+            bad.append("the rework report hid the repeated sentence")
+
+        def copy_source(_patched: dict, turn: int, dest: Path) -> Path:
+            grade._plate(wide).save(dest)
+            return dest
+
+        passed_match = run_tune(
+            root, start_png, "side", workflow, root / "match-pass", review_ok, copy_source,
+            turns=4, source=source_png, facing="down",
+        )
+        if passed_match["status"] != "pass" or passed_match["turns"] != 1:
+            bad.append("a source match did not pass on the next still")
+
+        def refuse(_patched: dict, turn: int, dest: Path) -> Path:
+            raise ValueError("an exact match was regenerated")
+
+        exact = run_tune(
+            root, source_png, "side", workflow, root / "match-exact", review_ok, refuse,
+            turns=4, source=source_png, facing="down",
+        )
+        if exact["status"] != "pass" or exact["turns"] != 0:
+            bad.append("an exact source match was regenerated")
     return bad

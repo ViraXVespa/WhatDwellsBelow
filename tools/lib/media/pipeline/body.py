@@ -3,11 +3,12 @@
 The locked front plate is the view. Four views at once produced a fragment
 cloud, so this graph is the single-view blueprint. If that setting does not
 fit on the card, one smaller octree is tried. A fragmented mesh stops.
-A fail stays in the report.
+A fail stays in the report. An existing kept body file is not replaced.
 """
 from __future__ import annotations
 
 import json
+import tempfile
 from pathlib import Path
 
 from media.pipeline import comfy_run, mesh_check, proportion
@@ -19,6 +20,20 @@ STAGES = (
     {"latent": 4096, "octree": 256, "steps": 30, "cfg": 5.0, "threshold": 0.6},
     {"latent": 3072, "octree": 128, "steps": 30, "cfg": 5.0, "threshold": 0.6},
 )
+
+
+def output_glb(root: Path, subject_id: str) -> Path:
+    """Where a passing mesh is written. The kept file stays until a later step picks the new one."""
+    if not subject_id:
+        raise ValueError("subject id is required")
+    gen = root / "data" / "pipeline" / "wip" / "gen"
+    kept = gen / f"{subject_id}-hunyuan-body.glb"
+    if not kept.is_file():
+        return kept
+    nxt = gen / f"{subject_id}-hunyuan-body-next.glb"
+    if nxt.is_file():
+        raise ValueError(f"{nxt.name} is already on disk. Leave it until it wins.")
+    return nxt
 
 
 def _fits_failure(message: str) -> bool:
@@ -182,7 +197,7 @@ def run_body(
                 if sized["ok"]:
                     final = dest / "body.glb"
                     final.write_bytes(glb.read_bytes())
-                    gen = root / "data" / "pipeline" / "wip" / "gen" / f"{subject_id}-hunyuan-body.glb"
+                    gen = output_glb(root, subject_id)
                     gen.parent.mkdir(parents=True, exist_ok=True)
                     gen.write_bytes(glb.read_bytes())
                     step["action"] = "kept"
@@ -238,4 +253,20 @@ def selftest() -> list[str]:
         bad.append("a graph with no front plate was accepted")
     except ValueError:
         pass
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        first = output_glb(root, "female")
+        if first.name != "female-hunyuan-body.glb":
+            bad.append("a missing body did not use the kept name")
+        first.parent.mkdir(parents=True)
+        first.write_bytes(b"kept")
+        nxt = output_glb(root, "female")
+        if nxt.name != "female-hunyuan-body-next.glb" or nxt == first:
+            bad.append("a kept body would have been replaced")
+        nxt.write_bytes(b"next")
+        try:
+            output_glb(root, "female")
+            bad.append("a second candidate was allowed to replace the first")
+        except ValueError:
+            pass
     return bad

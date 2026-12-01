@@ -41,6 +41,29 @@ _SLOTS = (
 _SEEDS = {"front": 21, "left": 31, "right": 41, "back": 51}
 
 
+def shape_for(spec: dict, prompt: str | None) -> dict:
+    """Use a new shape sentence for this run. The subject record is not written."""
+    text = " ".join((prompt or "").split())
+    if not text:
+        return spec
+    current = " ".join(str(spec.get("shape") or "").split())
+    if text == current:
+        raise ValueError("that prompt is already the subject shape")
+    if "shoulders wider than the ribcage" in text.lower():
+        raise ValueError("that sentence widened the chest")
+    out = dict(spec)
+    out["shape"] = text
+    return out
+
+
+def match_facing(slot: str) -> str:
+    """Grade facing for one T-pose slot. The name is the direction the nose points on the plate."""
+    facing = {"front": "down", "back": "up", "left": "right", "right": "left"}.get(slot)
+    if facing is None:
+        raise ValueError(f"unknown T-pose slot {slot}")
+    return facing
+
+
 def _text(spec: dict, key: str) -> str:
     value = spec.get(key) if isinstance(spec, dict) else None
     if not isinstance(value, str) or not value.strip():
@@ -215,6 +238,32 @@ def selftest() -> list[str]:
     front = workflow_for("front", female)["4"]["inputs"]["prompt"]
     if "facing the camera" not in front or "clear gap" not in front:
         bad.append("front prompt is not a gapped T-pose")
+    fresh = shape_for(female, "A clean mannequin with a separated neck so a piece can sit there.")
+    if fresh["shape"] == female["shape"] or female["shape"] != (
+        "The head is a rounded oval only a little wider than the ribcage. "
+        "Slim thighs and slim calves. "
+        "The head has no ears. Ears are a later piece. "
+        "The sides of the head are a smooth unbroken oval, with no ear lobes and no ear bumps. "
+        "The widest part of the head is the upper skull, never a lobe beside the jaw. "
+        "A female chest with breasts. A narrow waist and an hourglass figure. "
+        "The abdomen is slim. The hips are wider than the waist. "
+        "Bald. No hair, no circlet, no neckband, no armor, no pants, no boots."
+    ):
+        bad.append("a new shape rewrote the fixture")
+    if "separated neck" not in workflow_for("front", fresh)["4"]["inputs"]["prompt"]:
+        bad.append("a new shape did not reach the still")
+    if shape_for(female, None) is not female:
+        bad.append("an empty override copied the subject")
+    for refused in (female["shape"], "Shoulders wider than the ribcage, and a narrow waist."):
+        try:
+            shape_for(female, refused)
+        except ValueError:
+            continue
+        bad.append("a failed sentence was accepted")
+    if match_facing("front") != "down" or match_facing("back") != "up":
+        bad.append("a front plate was graded as a side")
+    if match_facing("left") != "right" or match_facing("right") != "left":
+        bad.append("a side plate was graded toward the wrong edge")
     if "screen right" not in workflow_for("left", female)["4"]["inputs"]["prompt"]:
         bad.append("left prompt does not face screen right")
     if "toward the camera" not in workflow_for("left", female)["4"]["inputs"]["prompt"]:

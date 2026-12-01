@@ -9,7 +9,7 @@ The role checklist stays. When the caller also passes the prompt that was sent,
 each positive sentence must be visible and each comma-separated negative tag
 must be absent. Those clauses are whatever that prompt said. This module does
 not add a body part the prompt did not name. qwen3-vl:8b drops ids on a long
-list, so every ask is at most BATCH checks. A miss is restated for the tune
+list, so every ask is one check. A miss is restated for the tune
 loop. A restatement is not a new check.
 
     python tools/media.py pipeline review --image path.png --role mannequin-front
@@ -28,8 +28,8 @@ from pathlib import Path
 CHECKS = Path("data/pipeline/prompts/vision-checks.json")
 MODEL = "qwen3-vl:8b"
 HOST = "http://127.0.0.1:11434"
-# qwen3-vl:8b stops answering once the checklist is long. Four is one reply.
-BATCH = 4
+# qwen3-vl:8b drops ids once the checklist is long. One check is one reply.
+BATCH = 1
 # Context 131072 spills this model off the 16 GB GPU. Context 8192 left about 8 GB free.
 # 65536 uses part of that room. The reply cap covers the think trace and every check id.
 REVIEW_CTX = 65536
@@ -94,6 +94,18 @@ def spec_for(doc: dict, role: str, extra_ids: list[str] | None = None) -> dict:
 
 
 def prompt_for(spec: dict) -> str:
+    checks = spec["checks"]
+    # One check stays a short ask. A long list is what the reply drifts on.
+    if len(checks) == 1:
+        row = checks[0]
+        return "\n".join([
+            "Review this one image.",
+            "Reply with one JSON object and no markdown.",
+            '{"verdict":"pass"|"fail","checks":[{"id":"...","pass":true|false,"reason":"..."}]}',
+            "Answer this one check. If you are unsure, set pass to false.",
+            f"- {row['id']}: Fail if: {row['fail_if']}",
+            "/no_think",
+        ])
     lines = [
         "Review this one image for a game art pipeline.",
         "Reply with one JSON object and no markdown.",
@@ -104,7 +116,7 @@ def prompt_for(spec: dict) -> str:
         "Judge only the checks listed below.",
         "Checks:",
     ]
-    for row in spec["checks"]:
+    for row in checks:
         lines.append(f"- {row['id']}: Fail if: {row['fail_if']}")
     # qwen3-vl-thinking recites about/allow until num_predict is gone and content stays empty.
     # Those notes stay on the role. The fail_if lines are the ask. /no_think leaves the JSON in content.
@@ -636,7 +648,7 @@ def selftest() -> list[str]:
         bad.append(f"prompt clauses drifted: {texts}")
     if any(word in row["text"].lower() for row in rows for word in ("head", "thigh", "female", "hourglass")):
         bad.append("a building prompt grew a body check")
-    if len(batches_of(rows, 2)) != 2 or len(batches_of(rows, BATCH)) != 1:
+    if len(batches_of(rows, 2)) != 2 or [len(group) for group in batches_of(rows, BATCH)] != [1, 1, 1, 1]:
         bad.append("clauses did not batch")
     if [row["id"] for row in clauses_from(sent, banned)] != [row["id"] for row in rows]:
         bad.append("clause ids changed between calls")
@@ -708,7 +720,7 @@ def selftest() -> list[str]:
     except ValueError:
         pass
     wide = batches_of([{"id": f"c{i}"} for i in range(5)], BATCH)
-    if [len(group) for group in wide] != [4, 1]:
+    if [len(group) for group in wide] != [1, 1, 1, 1, 1]:
         bad.append("a long checklist was not split")
     asked = prompt_for({
         "about": "Eyes may stay. Eyebrows, the nose, the mouth, and the ears are later pieces.",
@@ -721,6 +733,14 @@ def selftest() -> list[str]:
         bad.append("the review ask recites the role note until the reply budget is gone")
     if "- feet:" not in asked:
         bad.append("the review ask dropped the check")
+    if "every check id" in asked or "last id" in asked:
+        bad.append("a one-check ask still recites the long list")
+    paired = prompt_for({"checks": [
+        {"id": "feet", "fail_if": "blocks"},
+        {"id": "hands", "fail_if": "mittens"},
+    ]})
+    if "every check id" not in paired or "- hands:" not in paired:
+        bad.append("a multi-check ask dropped the list rule")
     if REVIEW_CTX > 65536 or REVIEW_PREDICT >= REVIEW_CTX or REVIEW_PREDICT < 16384:
         bad.append("the vision context spills the 16 GB GPU")
     left, right = _halves(["a", "b", "c", "d"])

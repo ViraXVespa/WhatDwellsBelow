@@ -25,7 +25,7 @@ This task is the culmination of an extended design discussion. The following con
   - `python tools/media.py pipeline` is the CLI. Pack and rekey stay for the strips already in the game. Do not use them for new art.
   - The mobile UI (`tools/lib/media/mobile_ui/` + `tools/lib/media/mobile_ui_server.py`, served on :8189, proxies ComfyUI on :8188). The pipeline studio job is `design/content-pipeline-ui.md`.
 - **Models on this PC** (16 GB, one family at a time):
-  - Qwen Image 2.1 int8 writes stills. Qwen3-VL (`qwen3-vl:8b`) checks the prompt that was sent, four clauses at a time.
+  - Qwen Image 2.1 int8 writes stills. Qwen3-VL (`qwen3-vl:8b`) checks the prompt that was sent, one check at a time.
   - Hunyuan3D 2.1 builds the body from a passing text-only front still. The shape graph is image-only.
   - Pixal3D int8, Pixal3D multiview int8, and TRELLIS.2 int8 (plus both VAEs) are on disk. They copy the plate.
   - A text edit is a Qwen still plus a refiner on a copy of the kept mesh. `--refiner hi3d` is the default (Hi3D v1.0 INT8, DINOv2 Large and CLIP ViT-L/14). `--refiner direct3d` is Direct3D-V3 stage 1536 (DINOv3 ViT-H+). Neither reads the prompt. Neither will invent detail the still does not show.
@@ -102,7 +102,7 @@ Character, NPC, Enemy, Sub-boss, Boss, Equipment, Item, Projectile, Decoration, 
 - Pixal3D and TRELLIS.2 are on disk. They rebuild from images and copy the plate.
 - Motion: one image-to-video clip per action. The user picks frames from that clip. Those frames are the MotionBricks keyframes. MotionBricks SOMA FP16 is on disk and is not wired. A Blender pass renders the directions. The clip is not the shipped sprite. Flat effects stay a separate frames step. Notes that match this path are in [sprite-forge-notes](../refs/unified-content-pipeline/sprite-forge-notes.md).
 - Pixel finish is a post step. Ship frames stay 128. Sub-boss default base generation size 2×, Boss 4× (user-adjustable). Final pixel output remains 128×128.
-- Vision: Qwen3-VL (`qwen3-vl:8b`) checks the sent prompt, four clauses at a time. The review context is 65536. The reply cap is 16384. A vision pass does not override proportion.
+- Vision: Qwen3-VL (`qwen3-vl:8b`) checks the sent prompt, one check at a time. The review context is 65536. The reply cap is 16384. A vision pass does not override proportion or the OpenCV match.
 - Tune: `pipeline tune` reviews with Qwen3-VL, restates a miss, and regenerates until the checklist passes or the turn limit.
 
 ## Audio

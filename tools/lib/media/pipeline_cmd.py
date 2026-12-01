@@ -30,6 +30,7 @@
 WIP under data/pipeline/wip stays off Git. Export under data/pipeline/export is the game contract.
 Qwen3-VL review runs only after Comfy is freed. It writes pass/fail JSON under data/pipeline/wip/review.
 `tune` repeats that review and a local Comfy regeneration until the checklist passes or --turns is hit.
+A source still (`--ref`) also has to match on the OpenCV band, tighter than the 0.85 grade flags, and a sentence that already missed is not sent again.
 At the limit it writes report.md with each in-between image. A fail is not a handoff.
 `mesh` reads a coarse glb. An empty height band fails. A pass only means shape may run.
 `proportion ID` measures a still or a glb against the measures that subject lists. A missing list fails. A vision pass does not override it.
@@ -636,6 +637,8 @@ def _tune_run(root: Path, args: object, dry: bool) -> int:
     if dry:
         origin = workflow_path or f"recipe {step}"
         print(f"would tune {image_path} as {role} for {turns} turns from {origin}")
+        if getattr(args, "ref", None):
+            print(f"would match {args.ref} inside {grade.MATCH_MIN} to {grade.MATCH_MAX}")
         if src is not None and src.is_file():
             sent, banned = vision_review.prompts_from(json.loads(src.read_text(encoding="utf-8")))
             count = len(vision_review.clauses_from(sent, banned))
@@ -714,9 +717,20 @@ def _tune_run(root: Path, args: object, dry: bool) -> int:
             print(f"warn: Comfy did not free ({exc})")
         return saved
 
+    source = None
+    raw_ref = getattr(args, "ref", None)
+    if raw_ref:
+        source = Path(raw_ref)
+        if not source.is_file():
+            source = root / raw_ref
+        if not source.is_file():
+            agent_log.fail(f"no source still {raw_ref}")
+    facing = getattr(args, "match_facing", None)
+    if source is not None and not facing:
+        facing = grade.facing_of(source.name)
     report = tune.run_tune(
         root, image_path, role, workflow, dest, review, generate,
-        turns=turns, first_review=first,
+        turns=turns, first_review=first, source=source, facing=facing,
     )
     print(f"{role} {report['status'].upper()} turns={report['turns']}/{report['limit']}")
     for step in report["steps"]:
@@ -886,7 +900,10 @@ def _smooth(root: Path, args: object, dry: bool) -> int:
 
 def _smooth_run(root: Path, args: object, dry: bool) -> int:
     """Generate four T-pose stills for one subject, tune each, then build a body from the front."""
-    record = _record(root, args)
+    try:
+        record = smooth.shape_for(_record(root, args), getattr(args, "prompt", None))
+    except ValueError as exc:
+        agent_log.fail(str(exc))
     gen = root / "data" / "pipeline" / "wip" / "gen"
     if dry:
         print(f"would tune four T-pose stills for {args.id}, then build a body from the front")
@@ -912,6 +929,18 @@ def _smooth_run(root: Path, args: object, dry: bool) -> int:
         args.workflow = str(workflow_path)
         args.turns = still_turns
         args.review_from = None
+        args.ref = None
+        args.match_facing = None
+        pixel = str(view.get("pixel") or "")
+        if pixel:
+            plate_path = Path(pixel)
+            if not plate_path.is_file():
+                plate_path = root / pixel
+            if not plate_path.is_file():
+                print(f"error: missing {slot} source {pixel}")
+                return _emit("FAIL", summary=f"missing {slot}")
+            args.ref = str(plate_path)
+            args.match_facing = smooth.match_facing(slot)
         code = _tune_run(root, args, False)
         if code != 0:
             return code
@@ -1459,7 +1488,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--cycle", default=None, help="JSON file with an images list of {image, role}.")
     ap.add_argument(
         "--workflow", default=None,
-        help="Still workflow. Tune and correct patch it. Review and tune also check its prompt and negative, four clauses at a time.",
+        help="Still workflow. Tune and correct patch it. Review and tune also check its prompt and negative, one check at a time.",
     )
     ap.add_argument("--out", default=None, help="Patched workflow path for correct.")
     ap.add_argument("--from", dest="review_from", default=None, help="Existing review JSON for correct, or the from-material for wang.")
@@ -1482,7 +1511,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--dirs", type=int, default=None, help="Facing count for animate. 1, 4, or 8. Default 8.")
     ap.add_argument("--frames", type=int, default=None, help="Frames in an animate clip. A walk defaults to 8.")
     ap.add_argument("--piece", default=None, help="Mesh name to capture alone. Other meshes are hidden. The blend is not saved.")
-    ap.add_argument("--ref", default=None, help="Reference picture for compare, or the sprite for grade.")
+    ap.add_argument("--ref", default=None, help="Reference picture for compare, the sprite for grade, or the source still for tune.")
     ap.add_argument("--render", default=None, help="Render to overlay for compare, or the clay plate for grade.")
     ap.add_argument("--size", type=int, default=None, help="Ship frame size for pixel (only 128), or a Wang tile size (64, 128, or 256).")
     ap.add_argument("--kind", default=None, help="Tile kind (floor, wall, path, roof) or Wang kind.")

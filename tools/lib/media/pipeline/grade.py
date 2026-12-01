@@ -33,6 +33,11 @@ SHOULDER_MIN = 0.85
 THIGH_MIN = 0.85
 # Clay head/shoulder minus the sprite's. Above this, the head is large for the shoulders.
 HEAD_OVER = 0.10
+# The regen loop. A ratio inside the grade flags and outside this band is still a miss.
+# 0.85 only catches a narrow clay. This band also catches a clay that is a little wide.
+MATCH_MIN = 0.95
+MATCH_MAX = 1.05
+HEAD_MATCH = 0.05
 # Extra gap, as a fraction of the sprite's own height. Both figures must show two legs.
 GAP_OVER = 0.015
 # Extra forward lean, as a fraction of each figure's own height. Front and back are zero.
@@ -305,6 +310,132 @@ def measure_pair(sprite: Image.Image, clay: Image.Image, facing: str) -> dict:
     return measure_masks(_alpha(fitted), _alpha(clay), facing)
 
 
+def _foreground(im: Image.Image) -> np.ndarray:
+    """Keyed alpha, or the body against a flat border when the plate is opaque."""
+    rgba = im.convert("RGBA")
+    alpha = np.asarray(rgba)[:, :, 3]
+    if float((alpha < 128).mean()) > 0.02:
+        return _alpha(rgba)
+    mask, width, height = proportion._mask(rgba)
+    arr = np.asarray(mask, dtype=np.uint8).reshape(height, width).astype(bool)
+    if not arr.any():
+        raise ValueError("shape plate is empty")
+    if float(arr.mean()) > 0.95:
+        raise ValueError("shape plate has no keyed edge")
+    return arr
+
+
+def _align(sprite: np.ndarray, clay: np.ndarray, height: int = 200) -> tuple[np.ndarray, np.ndarray]:
+    """Put both figures on one height so a larger plate is not a wider body."""
+
+    def norm(mask: np.ndarray) -> np.ndarray:
+        top, _bottom, tall = _bounds(mask)
+        cols = np.flatnonzero(mask.any(axis=0))
+        if cols.size == 0 or tall <= 0:
+            raise ValueError("shape plate is empty")
+        left = int(cols[0])
+        right = int(cols[-1]) + 1
+        crop = mask[top:top + tall, left:right]
+        wide = max(1, int(round(crop.shape[1] * height / tall)))
+        scaled = cv2.resize(crop.astype(np.uint8), (wide, height), interpolation=cv2.INTER_NEAREST)
+        return scaled.astype(bool)
+
+    left = norm(sprite)
+    right = norm(clay)
+    canvas_w = max(left.shape[1], right.shape[1])
+
+    def place(mask: np.ndarray) -> np.ndarray:
+        out = np.zeros((height, canvas_w), dtype=bool)
+        x = (canvas_w - mask.shape[1]) // 2
+        out[:, x:x + mask.shape[1]] = mask
+        return out
+
+    return place(left), place(right)
+
+
+def match_of(measured: dict) -> dict:
+    """Tighter than the grade flags. The grade list is left as it was."""
+    shoulder = float(measured["shoulder_ratio"])
+    thigh = float(measured["thigh_ratio"])
+    head = float(measured["head_delta"])
+    misses: list[str] = []
+    if shoulder < MATCH_MIN or shoulder > MATCH_MAX:
+        misses.append("shoulders")
+    if abs(head) > HEAD_MATCH:
+        misses.append("head")
+    if thigh < MATCH_MIN or thigh > MATCH_MAX:
+        misses.append("thighs")
+    out = dict(measured)
+    out["misses"] = misses
+    out["match"] = not misses
+    return out
+
+
+def match_lines(measured: dict) -> list[str]:
+    """One new sentence per miss. The number is this measure, so the next miss reads differently."""
+    judged = measured if "misses" in measured else match_of(measured)
+    shoulder = float(judged["shoulder_ratio"])
+    thigh = float(judged["thigh_ratio"])
+    head = float(judged["head_delta"])
+    lines: list[str] = []
+    if "shoulders" in judged["misses"]:
+        if shoulder < MATCH_MIN:
+            lines.append(
+                f"The shoulders are {shoulder:.2f} of the source. Widen the shoulders until they match the source."
+            )
+        else:
+            lines.append(
+                f"The shoulders are {shoulder:.2f} of the source. Narrow the shoulders until they match the source."
+            )
+    if "head" in judged["misses"]:
+        if head > 0:
+            lines.append(
+                f"The head is {head:.2f} larger against the shoulders than the source. Shrink the head until it matches the source."
+            )
+        else:
+            lines.append(
+                f"The head is {abs(head):.2f} smaller against the shoulders than the source. Enlarge the head until it matches the source."
+            )
+    if "thighs" in judged["misses"]:
+        if thigh < MATCH_MIN:
+            lines.append(
+                f"The thighs are {thigh:.2f} of the source. Widen each thigh until it matches the source."
+            )
+        else:
+            lines.append(
+                f"The thighs are {thigh:.2f} of the source. Narrow each thigh until it matches the source."
+            )
+    return lines
+
+
+def match_step(measured: dict, spent: list[str]) -> dict:
+    """Pass, ask for a new sentence, or stop when that sentence already missed."""
+    judged = match_of(measured)
+    if judged["match"]:
+        return {"action": "pass", "adds": [], "misses": []}
+    fresh = [line for line in match_lines(judged) if line not in spent]
+    if not fresh:
+        return {"action": "rework", "adds": [], "misses": list(judged["misses"])}
+    return {"action": "prompt", "adds": fresh, "misses": list(judged["misses"])}
+
+
+def match_files(ref: Path, render: Path, facing: str | None = None) -> dict:
+    """Align two plates, then apply the tight band. A magenta still and a keyed still both count."""
+    if not ref.is_file():
+        raise ValueError(f"no image {ref}")
+    if not render.is_file():
+        raise ValueError(f"no image {render}")
+    chosen = facing or facing_of(ref.name)
+    with Image.open(ref) as src, Image.open(render) as plate:
+        left = _foreground(src)
+        right = _foreground(plate)
+    left, right = _align(left, right)
+    doc = measure_masks(left, right, chosen)
+    doc["ref"] = str(ref)
+    doc["render"] = str(render)
+    return match_of(doc)
+
+
 def measure_files(ref: Path, render: Path, facing: str | None = None) -> dict:
     if not ref.is_file():
         raise ValueError(f"no image {ref}")
@@ -434,6 +565,58 @@ def selftest() -> list[str]:
         leaned = _stick(head=18, shoulder=48, thigh=12, gap=8, shift=-8)
         _expect(bad, measure_masks(same, leaned, "left")["flags"], ["lean"], "lean")
         _expect(bad, measure_masks(same, leaned, "down")["flags"], [], "front shift")
+        if not (SHOULDER_MIN < MATCH_MIN < 1 < MATCH_MAX < (2 - SHOULDER_MIN)):
+            bad.append("the match band is not tighter than the grade flags")
+        if HEAD_MATCH >= HEAD_OVER:
+            bad.append("the head match is not tighter than the grade")
+        close = _stick(head=18, shoulder=43, thigh=12, gap=8)
+        close_doc = measure_masks(same, close, "down")
+        _expect(bad, close_doc["flags"], [], "close shoulders grade")
+        close_match = match_of(close_doc)
+        if close_match["misses"] != ["shoulders"] or close_match["match"]:
+            bad.append(f"a shoulder ratio inside 0.85 still matched ({close_match['misses']})")
+        wide_shoulders = _stick(head=18, shoulder=52, thigh=12, gap=8)
+        wide_doc = measure_masks(same, wide_shoulders, "down")
+        _expect(bad, wide_doc["flags"], [], "wide shoulders grade")
+        if match_of(wide_doc)["misses"] != ["shoulders"]:
+            bad.append(f"shoulders over the source matched ({match_of(wide_doc)['misses']})")
+        near_thigh = _stick(head=18, shoulder=48, thigh=11, gap=8)
+        thigh_doc = measure_masks(same, near_thigh, "down")
+        _expect(bad, thigh_doc["flags"], [], "close thighs grade")
+        if match_of(thigh_doc)["misses"] != ["thighs"]:
+            bad.append(f"thighs inside 0.85 still matched ({match_of(thigh_doc)['misses']})")
+        near_head = _stick(head=22, shoulder=48, thigh=12, gap=8)
+        head_doc = measure_masks(same, near_head, "down")
+        _expect(bad, head_doc["flags"], [], "close head grade")
+        if match_of(head_doc)["misses"] != ["head"]:
+            bad.append(f"a head inside 0.10 still matched ({match_of(head_doc)['misses']})")
+        if match_of(measure_masks(same, same, "down"))["match"] is not True:
+            bad.append("an exact pair missed the tight band")
+        for line in match_lines(close_doc):
+            if "ribcage" in line.lower():
+                bad.append("a match sentence asked for a wider ribcage")
+        asked = match_step(close_doc, [])
+        if asked["action"] != "prompt" or not asked["adds"]:
+            bad.append("a close miss did not ask for a tweak")
+        if match_step(close_doc, asked["adds"])["action"] != "rework":
+            bad.append("a failed match sentence was repeated")
+        doubled = cv2.resize(
+            same.astype(np.uint8),
+            (same.shape[1] * 2, same.shape[0] * 2),
+            interpolation=cv2.INTER_NEAREST,
+        ).astype(bool)
+        grown_left, grown_right = _align(same, doubled)
+        if not match_of(measure_masks(grown_left, grown_right, "down"))["match"]:
+            bad.append("a larger copy of the same figure missed")
+        magenta = Image.new("RGBA", (same.shape[1], same.shape[0]), (199, 30, 191, 255))
+        paint = magenta.load()
+        ys, xs = np.nonzero(same)
+        for y, x in zip(ys.tolist(), xs.tolist()):
+            paint[int(x), int(y)] = (235, 200, 180, 255)
+        if not np.array_equal(_foreground(_plate(same)), same):
+            bad.append("a keyed plate lost its mask")
+        if not np.array_equal(_foreground(magenta), same):
+            bad.append("a magenta plate lost its figure")
         solid = Image.new("RGBA", (32, 32), (255, 255, 255, 255))
         blank = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
         for plate, label in ((solid, "solid"), (blank, "blank")):
