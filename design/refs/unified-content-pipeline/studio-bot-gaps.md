@@ -11,3 +11,5 @@ Grok Bot owns the mobile studio page. This list is what Build found that the pag
 ## Later fields
 
 Projectile trajectory (straight, arced, serpentine) and any later field the mobile page does not already show belong here when they land. The testbed may label a trajectory. Live combat flight stays as it is.
+
+`defaults.capture_order` is the order captured sheets restack. `pipeline show` prints it. The traits table already holds the categories. The page has no capture-order field yet. Bulk is a picker of body sheets, not a scale. Skin tone is a colour recolor of the body sheet.

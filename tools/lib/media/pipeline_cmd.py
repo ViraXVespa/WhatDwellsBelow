@@ -129,6 +129,8 @@ class _model:
 
 
 def _print_subject(doc: dict) -> None:
+    for line in layers.summary_lines(doc):
+        print(line)
     print(json.dumps(doc, indent=2))
 
 

@@ -17,6 +17,30 @@ CAPTURE_ORDER = (
     "body", "pants", "boots", "coat", "neckband",
     "eyes", "brows", "nose", "mouth", "ears", "hair",
 )
+# On for the female bible. Bulk is another body sheet. Skin tone recolors the body sheet.
+# A trailing comma is an empty slot. Anchors stay unset: placement is on the model.
+_FEMALE_TRAITS = (
+    ("eyes", "picker", "default,"),
+    ("brows", "picker", "default"),
+    ("nose", "picker", "default"),
+    ("mouth", "picker", "default"),
+    ("ears", "picker", "default"),
+    ("hair", "picker", "female-hair"),
+    ("bulk", "picker", "default,"),
+    ("skin tone", "colour", "default"),
+)
+_FEMALE_CLOTHES = (
+    ("hair", "female-hair"),
+    ("neckband", "female-neckband"),
+    ("coat", "female-coat"),
+    ("pants", "female-pants"),
+    ("boots", "female-boots"),
+)
+_FEMALE_OUTFIT = (
+    "Hair with a thin gold band, a short green neckband with no tail, "
+    "a maroon coat, dark pants, and brown boots."
+)
+_FACE_PIECES = ("eyes", "brows", "nose", "mouth", "ears")
 STAND_IN = ("body", "eyes", "coat")
 _BOB = (0, 4, 8)
 STAND_FRAMES = len(_BOB)
@@ -82,6 +106,73 @@ def combined_frame(frame: int) -> Image.Image:
     finally:
         for sheet in sheets:
             sheet.close()
+
+
+def female_records() -> dict:
+    """Trait rows, the default preset, and the capture order. No art and no mesh."""
+    categories = [
+        {"category": name, "control": control, "options": options, "on": True}
+        for name, control, options in _FEMALE_TRAITS
+    ]
+    choices = ", ".join(
+        [f"{name}:{option}" for name, option in _FEMALE_CLOTHES]
+        + [f"{name}:default" for name in ("eyes", "brows", "nose", "mouth", "ears", "bulk")]
+        + ["skin tone:default"]
+    )
+    return {
+        "categories": categories,
+        "preset": {"name": "default", "choices": choices},
+        "capture_order": list(CAPTURE_ORDER),
+        "pieces": list(_FACE_PIECES),
+        "body_type": "female",
+        "outfit": _FEMALE_OUTFIT,
+    }
+
+
+def apply_female_records(doc: dict) -> None:
+    """Record the bible categories on the female character. Paperdoll offsets stay empty."""
+    if doc.get("id") != "female" or doc.get("type") != "character":
+        raise ValueError("these records belong on the female character")
+    records = female_records()
+    traits = doc["sections"]["traits"]["data"]
+    defaults = doc["sections"]["defaults"]["data"]
+    if not isinstance(traits, dict) or not isinstance(defaults, dict):
+        raise ValueError("traits or defaults data is missing")
+    traits["categories"] = records["categories"]
+    defaults["presets"] = [dict(records["preset"])]
+    defaults["capture_order"] = list(records["capture_order"])
+    defaults["outfit"] = records["outfit"]
+    defaults.pop("start_weapon", None)
+    doc["sections"]["model"]["data"]["pieces"] = list(records["pieces"])
+    doc["sections"]["details"]["data"]["body_type"] = records["body_type"]
+    equipment = doc["sections"]["equipment"]["data"]
+    if isinstance(equipment, dict):
+        equipment.pop("paperdoll", None)
+
+
+def summary_lines(doc: dict) -> list[str]:
+    """Plain lines for pipeline show. Empty when the subject has no customization records."""
+    lines: list[str] = []
+    traits = ((doc.get("sections") or {}).get("traits") or {}).get("data") or {}
+    categories = traits.get("categories") if isinstance(traits, dict) else None
+    if isinstance(categories, list):
+        names = [
+            str(row["category"])
+            for row in categories
+            if isinstance(row, dict) and row.get("on") and row.get("category")
+        ]
+        if names:
+            lines.append("categories " + ", ".join(names))
+    defaults = ((doc.get("sections") or {}).get("defaults") or {}).get("data") or {}
+    if isinstance(defaults, dict):
+        presets = defaults.get("presets")
+        if isinstance(presets, list) and presets and isinstance(presets[0], dict) and presets[0].get("name"):
+            choices = presets[0].get("choices") or ""
+            lines.append(f"preset {presets[0]['name']} {choices}".rstrip())
+        order = defaults.get("capture_order")
+        if isinstance(order, list) and order:
+            lines.append("capture " + ", ".join(str(part) for part in order))
+    return lines
 
 
 def capture_order(pieces: set[str]) -> list[str]:
@@ -156,4 +247,69 @@ def selftest() -> list[str]:
     finally:
         for image in opened:
             image.close()
+    records = female_records()
+    on = [row["category"] for row in records["categories"] if row["on"]]
+    if on != ["eyes", "brows", "nose", "mouth", "ears", "hair", "bulk", "skin tone"]:
+        bad.append("the female categories drifted")
+    bulk = next(row for row in records["categories"] if row["category"] == "bulk")
+    eyes = next(row for row in records["categories"] if row["category"] == "eyes")
+    tone = next(row for row in records["categories"] if row["category"] == "skin tone")
+    if bulk["control"] != "picker" or eyes["options"].split(",")[-1].strip() or bulk["options"].split(",")[-1].strip():
+        bad.append("bulk or the empty eye slot was not a picker of sheets")
+    if tone["control"] != "colour":
+        bad.append("skin tone was not a recolor")
+    if any("x" in row or "y" in row for row in records["categories"]):
+        bad.append("a trait anchor was invented")
+    if records["capture_order"] != list(CAPTURE_ORDER):
+        bad.append("the capture order drifted")
+    choices = records["preset"]["choices"]
+    if records["preset"]["name"] != "default":
+        bad.append("the default preset was renamed")
+    for token in ("female-hair", "female-neckband", "female-coat", "female-pants", "female-boots"):
+        if token not in choices:
+            bad.append("a clothes record left the default preset")
+            break
+    if "hoop" in choices or "female-hoops" in choices:
+        bad.append("hoops were recorded as clothes")
+    if "slider" in {row["control"] for row in records["categories"]}:
+        bad.append("a trait used a scale")
+    sample = {
+        "sections": {
+            "traits": {"data": {"categories": records["categories"]}},
+            "defaults": {"data": {"presets": [records["preset"]], "capture_order": records["capture_order"]}},
+        }
+    }
+    lines = summary_lines(sample)
+    if not lines or not lines[0].startswith("categories eyes, brows") or not any(line.startswith("preset default ") for line in lines):
+        bad.append("show did not list the categories and the preset")
+    if not any(line.startswith("capture body, pants, boots, coat, neckband, eyes") for line in lines):
+        bad.append("show did not list the capture order")
+    if summary_lines({"sections": {}}) :
+        bad.append("an empty subject printed customization lines")
+    held = {
+        "id": "female",
+        "type": "character",
+        "sections": {
+            "traits": {"data": {}},
+            "defaults": {"data": {"outfit": "keep", "start_weapon": "sword"}},
+            "model": {"data": {}},
+            "details": {"data": {}},
+            "equipment": {"data": {"paperdoll": [{"slot": "body", "x": 3}]}},
+            "body": {"data": {"shape": "kept"}},
+        },
+    }
+    apply_female_records(held)
+    if held["sections"]["body"]["data"]["shape"] != "kept":
+        bad.append("the records rewrote the body")
+    if held["sections"]["equipment"]["data"].get("paperdoll"):
+        bad.append("the records invented a paperdoll offset")
+    if "start_weapon" in held["sections"]["defaults"]["data"]:
+        bad.append("the records kept a start weapon")
+    if held["sections"]["defaults"]["data"]["outfit"] != _FEMALE_OUTFIT:
+        bad.append("the outfit text changed")
+    try:
+        apply_female_records({"id": "goblin", "type": "enemy", "sections": {}})
+        bad.append("enemy records used the female table")
+    except ValueError:
+        pass
     return bad
