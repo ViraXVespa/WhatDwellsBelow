@@ -99,6 +99,7 @@ def views_for(spec: dict) -> tuple[dict, ...]:
             "seed": int(seed),
             "prompt": prompt,
             "pixel": str(pixels.get(slot) or plates.get(slot) or ""),
+            "plate": str(plates.get(slot) or ""),
         })
     return tuple(rows)
 
@@ -260,6 +261,12 @@ def selftest() -> list[str]:
         except ValueError:
             continue
         bad.append("a failed sentence was accepted")
+    locked = dict(female)
+    locked["pixels"] = {"front": "stand.png"}
+    locked["plates"] = {"front": "tpose.png"}
+    front_row = views_for(locked)[0]
+    if front_row["pixel"] != "stand.png" or front_row["plate"] != "tpose.png":
+        bad.append("the standing lock was used as the T-pose source")
     if match_facing("front") != "down" or match_facing("back") != "up":
         bad.append("a front plate was graded as a side")
     if match_facing("left") != "right" or match_facing("right") != "left":

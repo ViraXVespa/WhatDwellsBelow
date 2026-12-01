@@ -931,13 +931,13 @@ def _smooth_run(root: Path, args: object, dry: bool) -> int:
         args.review_from = None
         args.ref = None
         args.match_facing = None
-        pixel = str(view.get("pixel") or "")
-        if pixel:
-            plate_path = Path(pixel)
+        plate = str(view.get("plate") or "")
+        if plate:
+            plate_path = Path(plate)
             if not plate_path.is_file():
-                plate_path = root / pixel
+                plate_path = root / plate
             if not plate_path.is_file():
-                print(f"error: missing {slot} source {pixel}")
+                print(f"error: missing {slot} source {plate}")
                 return _emit("FAIL", summary=f"missing {slot}")
             args.ref = str(plate_path)
             args.match_facing = smooth.match_facing(slot)
