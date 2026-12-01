@@ -2,7 +2,8 @@
 
 The bible cells say where each piece sits. The source glb stays. The dressed
 file is a new glb whose meshes use the capture names. Hoops are part of the
-ears. The gold band is part of the hair. A pass is not a look approval.
+ears. The crown braid is part of the hair. There is no gold band. A pass is
+not a look approval.
 """
 from __future__ import annotations
 
@@ -330,11 +331,7 @@ def _pieces(posed: np.ndarray, faces: np.ndarray, arm: np.ndarray, hands: np.nda
     add("coat", _shell(posed, faces, coat_mask, normals, 0.016), _COAT_COLOR, flare=0.05)
     add("neckband", _shell(posed, faces, neck, normals, 0.022), _NECK_COLOR)
     add("hair", _shell(posed, faces, hair_mask, normals, 0.028), _HAIR)
-    # Circlet, back hair, and the side locks belong to the hair piece.
-    band_y = hy1 - 0.16 * (hy1 - hy0)
-    band_r = (half_x + max((hz1 - hz0) / 2, 1e-3)) * 0.55
-    circlet, circlet_f = _ring(np.array([hcx, band_y, hcz]), band_r, max(half_x * 0.06, 0.006), vertical=False)
-    made["hair"].append({"points": circlet, "faces": circlet_f, "color": _GOLD})
+    # Back hair and the side locks belong to the hair piece. The crown braid is hair, not a band.
     tail_drop = hy1 - (y1 - _HAIR_BACK * (y1 - y0))
     tail, tail_f = _taper(
         np.array([hcx, hy1 - 0.12 * (hy1 - hy0), hz0 - 0.03]),
@@ -563,15 +560,15 @@ def selftest() -> list[str]:
         else:
             doc, _blob = mesh_check._chunks(dest)
             gold = [0.78, 0.6, 0.26, 1.0]
-            for piece in ("hair", "ears"):
+            for piece, want in (("hair", False), ("ears", True)):
                 mesh = doc["meshes"][list(CAPTURE_ORDER).index(piece)]
                 found = False
                 for prim in mesh["primitives"]:
                     color = doc["materials"][prim["material"]]["pbrMetallicRoughness"]["baseColorFactor"]
                     if all(abs(color[i] - gold[i]) < 0.02 for i in range(3)):
                         found = True
-                if not found:
-                    bad.append(f"{piece} lost its gold")
+                if found != want:
+                    bad.append("hair grew a gold band" if piece == "hair" else "ears lost their hoops")
         try:
             dress(src, src)
             bad.append("dress wrote onto its source")

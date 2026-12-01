@@ -37,7 +37,7 @@ _FEMALE_CLOTHES = (
     ("boots", "female-boots"),
 )
 _FEMALE_OUTFIT = (
-    "Hair with a thin gold band, a short green neckband with no tail, "
+    "Hair with a crown braid, a short green neckband with no tail, "
     "a maroon coat, dark pants, and brown boots."
 )
 _FACE_PIECES = ("eyes", "brows", "nose", "mouth", "ears")
