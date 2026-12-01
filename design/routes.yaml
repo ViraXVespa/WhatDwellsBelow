@@ -34,6 +34,7 @@ notes_exempt:
   - design/refs/unified-content-pipeline/studio-bot-gaps.md
   - design/refs/unified-content-pipeline/sprite-forge-notes.md
   - design/refs/unified-content-pipeline/gamefactory-notes.md
+  - design/refs/unified-content-pipeline/pipeline-survey-notes.md
   - design/benchmarks/frame-time.md
   - design/benchmarks/menu-open.md
   - design/benchmarks/web-perf.md
