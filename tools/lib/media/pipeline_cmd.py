@@ -54,7 +54,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # tools/lib
 import boot  # noqa: E402,F401
 
 import agent_log
-from media.pipeline import animate, body, comfy_run, digits, dress, edit, factory, flows, grade, layers, mesh_check, plates, proportion, resident, rig, smooth, store, tune, turnaround, vision_review
+from media.pipeline import animate, body, comfy_run, digits, dress, edit, factory, flows, grade, layers, mesh_check, plates, proportion, resident, rig, smooth, stage, store, tune, turnaround, vision_review
 
 _PROMPTS = Path("data/pipeline/prompts/defaults.json")
 
@@ -237,6 +237,7 @@ def _check(real: Path) -> int:
             + edit.selftest()
             + turnaround.selftest()
             + grade.selftest()
+            + stage.selftest()
             + animate.selftest()
             + layers.selftest()
             + rig.selftest()

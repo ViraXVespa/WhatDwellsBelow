@@ -87,6 +87,7 @@ No CLI of their own; new code goes into the owner (`tools.md` rule 6).
 | `lib/media/pipeline/dress.py` | Place the default pieces on a body mesh in a standing pose and write a new glb. The source file stays. Hoops stay on the ears. The crown braid stays on the hair. There is no gold band. A half-mix can line that render up with a bible cell. A pass is not a look approval. |
 | `lib/media/pipeline/comfy_run.py` | Queue one local Comfy workflow and fetch its saved image. Before the queue, ask Comfy and Ollama what is loaded. Stop a model only when this graph needs a different one, and leave it loaded when the run ends. |
 | `lib/media/pipeline/resident.py` | Ask Comfy and Ollama which model is loaded. Stop a model only when the next call needs a different one. The note under `data/pipeline/wip/` is rewritten from the server answer. |
+| `lib/media/pipeline/stage.py` | One camera, one light, and one world scale. Characters, props, tiles, and effects read it. A HUD icon is front-on and does not use that camera. |
 | `lib/media/mobile_ui_server.py` | HTTP server on port 8189. Serves the studio, the old page at `/legacy/`, and the Comfy proxy. |
 | `lib/media/mobile_ui/` | Studio page (`index.html`, `studio.css`, `js/`). `legacy/` is the old character page. |
 | `lib/media/studio_cmd.py` | `media.py studio`: serve, `--selftest`, or `--gaps`. |

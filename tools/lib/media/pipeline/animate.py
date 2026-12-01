@@ -146,11 +146,8 @@ out.mkdir(parents=True, exist_ok=True)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
 scene.render.engine = "BLENDER_WORKBENCH"
-scene.display.shading.light = "FLAT"
 scene.display.shading.color_type = "OBJECT"
 scene.display.shading.show_object_outline = False
-scene.display.render_aa = "OFF"
-scene.render.film_transparent = True
 scene.render.resolution_x = int(spec["size"])
 scene.render.resolution_y = int(spec["size"])
 scene.render.resolution_percentage = 100
@@ -163,13 +160,16 @@ scene.render.use_sequencer = False
 
 cam_data = bpy.data.cameras.new("Camera")
 cam_data.type = "ORTHO"
-cam_data.ortho_scale = 4.0
+cam_data.ortho_scale = float(spec["ortho_scale"])
 cam = bpy.data.objects.new("Camera", cam_data)
 scene.collection.objects.link(cam)
 scene.camera = cam
-cam.location = (0.0, -6.0, 0.9)
+cam.location = (float(spec["cam_x"]), float(spec["cam_y"]), float(spec["cam_z"]))
 cam.rotation_mode = "XYZ"
-cam.rotation_euler = (1.5707963267948966, 0.0, 0.0)
+cam.rotation_euler = (float(spec["cam_rx"]), 0.0, 0.0)
+scene.display.shading.light = spec["light"]
+scene.render.film_transparent = spec["alpha"] == "straight"
+scene.display.render_aa = "OFF" if spec["filter"] == "nearest" else "FXAA"
 
 COLORS = {
     "body": (0.85, 0.15, 0.15, 1.0),
@@ -492,17 +492,16 @@ def render_stand_in(folder: Path) -> dict:
     if folder.exists():
         shutil.rmtree(folder)
     folder.mkdir(parents=True)
+    from . import stage
+
     blender = blender_bin()
     with tempfile.TemporaryDirectory(prefix="wdb-stand-") as tmp:
         spec_path = Path(tmp) / "stand.json"
         script_path = Path(tmp) / "stand.py"
-        spec_path.write_text(json.dumps({
-            "out": str(folder),
-            "size": store.CANVAS,
-            "frames": 3,
-            "lift": 0.2,
-            "probe": "hoop",
-        }), encoding="utf-8")
+        spec_path.write_text(
+            json.dumps(stage.stand_in_spec(str(folder), 3, 0.2, "hoop")),
+            encoding="utf-8",
+        )
         script_path.write_text(_STAND_IN, encoding="utf-8")
         proc = subprocess.run(
             [str(blender), "--background", "--python", str(script_path), "--", str(spec_path)],
@@ -511,7 +510,11 @@ def render_stand_in(folder: Path) -> dict:
     if proc.returncode != 0 or "STAND_RESULT" not in proc.stdout or "MISSING_PIECE" not in proc.stdout:
         tail = (proc.stderr or proc.stdout or "blender failed")[-800:]
         raise ValueError(tail)
-    return {"status": "pass", "frames": 3, "pieces": list(_STAND_PIECES)}
+    named = stage.report("stand-in")
+    named["status"] = "pass"
+    named["shot"] = 3
+    named["pieces"] = list(_STAND_PIECES)
+    return named
 
 
 def _stand_match(folder: Path) -> list[str]:
@@ -596,6 +599,10 @@ def selftest() -> list[str]:
         bad.append("a named piece could render when the mesh is absent")
     if "bpy.ops.wm.save" in _STAND_IN or "female-idle" in _STAND_IN:
         bad.append("the stand-in script saves a blend or names the open one")
+    if "ortho_scale = 4" in _STAND_IN or "-6.0" in _STAND_IN or "1.5707963267948966" in _STAND_IN:
+        bad.append("the stand-in script copied the camera numbers")
+    if 'spec["ortho_scale"]' not in _STAND_IN or 'spec["light"]' not in _STAND_IN:
+        bad.append("the stand-in script copied the camera numbers")
     if 'raise SystemExit("missing piece "' not in _STAND_IN:
         bad.append("the stand-in script renders a missing piece")
     for name in ("female-idle.blend", "female.blend", "female-pixal-4view-tex_00001_.glb"):
@@ -613,8 +620,12 @@ def selftest() -> list[str]:
     try:
         with tempfile.TemporaryDirectory(prefix="wdb-stand-") as tmp:
             folder = Path(tmp) / "frames"
-            render_stand_in(folder)
+            made = render_stand_in(folder)
             bad.extend(_stand_match(folder))
+            from . import stage
+            prop = stage.report("prop")
+            if made["record"] != prop["record"] or made["pixels_per_unit"] != prop["pixels_per_unit"]:
+                bad.append("the stand-in and the prop named different scales")
     except ValueError as exc:
         bad.append(str(exc)[-500:])
     return bad
