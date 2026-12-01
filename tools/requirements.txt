@@ -3,5 +3,3 @@ Pillow>=10
 numpy>=1.24
 # Required: the keyer (imglib.matte) and imglib refuse to run without OpenCV.
 opencv-python-headless>=4.8
-# jscpd for duplicate code checks in tools.
-jscpd>=5.4.3

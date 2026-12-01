@@ -64,9 +64,14 @@ def _platform_asset(assets: list[dict]) -> dict | None:
     else:
         arch = machine
 
-    prefer = []
+    # Prefer the most specific match first
+    prefer: list[str] = []
     if system == "windows":
-        prefer = [f"{arch}-pc-windows", "windows"]
+        if arch == "x86_64":
+            prefer = ["windows-x64", "x64-msvc", "win64"]
+        else:
+            prefer = ["windows-arm64", "arm64-msvc", "win-arm64"]
+        prefer.append("windows")
     elif system == "linux":
         prefer = [f"{arch}-unknown-linux", "linux"]
     elif system == "darwin":
