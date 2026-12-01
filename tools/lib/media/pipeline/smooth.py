@@ -58,6 +58,10 @@ _MISSED_SHAPES = (
     "Each thigh is broad, about half as wide as the chest, and each calf is thinner than that thigh. "
     "Female breasts, a slim belly, a narrow waist, and hips wider than the waist. "
     "Bald. No hair, no circlet, no neckband, no coat, no pants, no boots.",
+    "Heavy wide thighs under the hips, each one a thick column, with calves that taper below them. "
+    "The head is a smooth oval a bit wider than the chest, with a short neck and no ears. "
+    "Female breasts, a slim belly, a narrow waist, and hips wider than the waist. "
+    "Bald. No hair, no circlet, no neckband, no coat, no pants, no boots.",
 )
 
 
@@ -311,8 +315,7 @@ def selftest() -> list[str]:
     for refused in (
         female["shape"],
         "Shoulders wider than the ribcage, and a narrow waist.",
-        _MISSED_SHAPE,
-        _MISSED_SHAPES[1],
+        *_MISSED_SHAPES,
     ):
         try:
             shape_for(female, refused)

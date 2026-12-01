@@ -113,6 +113,45 @@ def gate_names(gates: dict) -> set[str]:
     return names
 
 
+_BOUND = {
+    "head": ("The head is {value:.2f} of the chest.", "Make the head a little larger", "Make the head a little smaller"),
+    "thigh": ("The thighs are {value:.2f} of the chest.", "Make the thighs a little wider", "Make the thighs a little slimmer"),
+    "calf": ("The calves are {value:.2f} of the chest.", "Make the calves a little wider", "Make the calves a little slimmer"),
+}
+
+
+def bound_map(measure: dict, gates: dict) -> dict[str, str]:
+    """One small correction per open ratio. The number is this still, so the next miss reads differently."""
+    failed = {str(item) for item in measure.get("failed") or []}
+    view = str(measure.get("view") or "")
+    out: dict[str, str] = {}
+    for item in gates.get("measures") or []:
+        if not isinstance(item, dict) or item.get("kind") != "ratio":
+            continue
+        if view and item.get("view") not in (view, "any"):
+            continue
+        field = str(item.get("field") or "")
+        if field not in measure:
+            continue
+        value = float(measure[field])
+        low = item.get("low")
+        high = item.get("high")
+        if low and str(low) in failed and "min" in item:
+            out[str(low)] = _bound_sentence(str(item["id"]), value, "at least", float(item["min"]), wider=True)
+        elif high and str(high) in failed and "max" in item:
+            out[str(high)] = _bound_sentence(str(item["id"]), value, "at most", float(item["max"]), wider=False)
+    return out
+
+
+def _bound_sentence(measure_id: str, value: float, word: str, bound: float, *, wider: bool) -> str:
+    lead, grow, shrink = _BOUND.get(
+        measure_id,
+        (f"The {measure_id} is {{value:.2f}}.", f"Make the {measure_id} a little larger", f"Make the {measure_id} a little smaller"),
+    )
+    move = grow if wider else shrink
+    return f"{lead.format(value=value)} That width must be {word} {bound:.2f}. {move} and leave the other widths alone."
+
+
 def _median(values: list[int]) -> int:
     ordered = sorted(values)
     return ordered[len(ordered) // 2]
@@ -842,6 +881,20 @@ def selftest() -> list[str]:
     thin = measure_mask(_figure(220, 320, head=40, chest=36, thigh=14, calf=10, side=False), 220, 320, gates_for(thin_spec))
     if "thigh_thin" not in thin["failed"]:
         bad.append(f"a thin thigh passed a minimum ({thin['reason']})")
+    thick_line = bound_map(
+        {"view": "front", "failed": ["thigh_thick"], "thigh_ratio": 0.51},
+        gates_for({"measures": [{"id": "thigh", "view": "front", "min": 0.44, "max": 0.50}]}),
+    ).get("thigh_thick", "")
+    if "0.51" not in thick_line or "0.50" not in thick_line or "a little slimmer" not in thick_line:
+        bad.append(f"a thigh just over the maximum was not a small slim ({thick_line})")
+    if "ribcage" in thick_line.lower() or "much slimmer" in thick_line:
+        bad.append("a small slim used the old thigh sentence")
+    narrow_line = bound_map(
+        {"view": "front", "failed": ["head_narrow"], "head_ratio": 0.62},
+        gates_for({"measures": [{"id": "head", "view": "front", "min": 0.73, "max": 1.2}]}),
+    ).get("head_narrow", "")
+    if "0.62" not in narrow_line or "0.73" not in narrow_line or "leave the other widths alone" not in narrow_line:
+        bad.append(f"a narrow head was not a small enlarge ({narrow_line})")
     early = proportion_review(thin)
     if early is None or "thigh_thin" not in early["failed"]:
         bad.append("a thin thigh did not become the review")

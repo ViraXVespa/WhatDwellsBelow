@@ -95,7 +95,12 @@ def run_tune(
         step = _step(len(report["steps"]), current.name, reviewed)
         report["steps"].append(step)
         report["image"] = current.name
-        plan = vision_review.correction_plan(doc, spec, failed, clauses=reviewed.get("clauses"))
+        replace = None
+        if gates is not None and isinstance(reviewed.get("proportion"), dict):
+            replace = proportion.bound_map(reviewed["proportion"], gates)
+        plan = vision_review.correction_plan(
+            doc, spec, failed, clauses=reviewed.get("clauses"), replace=replace,
+        )
         if source is not None:
             judged = grade.match_files(source, current, facing)
             decision = grade.match_step(judged, spent_match, skip=skipped)
@@ -333,6 +338,10 @@ def _checks(flow: str) -> dict:
         "fix_library": {
             "no_nose": {"add": "No nose. The nose is a later piece.", "negative": "nose"},
             "thigh_thin": {"add": "Make each thigh almost half as wide as the chest.", "negative": "stick legs"},
+            "thigh_thick": {
+                "add": "Narrow each thigh so it is much slimmer than the chest.",
+                "negative": "heavy thighs",
+            },
         },
     }
 
@@ -572,4 +581,35 @@ def selftest() -> list[str]:
             bad.append("an open proportion gate dropped its own correction")
         if "The source match was not added." not in held_text or held_match["turns"] != 1:
             bad.append("the held match was not recorded")
+        small_prompts: list[str] = []
+        small_negatives: list[str] = []
+
+        def just_over(_path: Path) -> dict:
+            doc = _fake_review(["thigh_thick"])
+            doc["proportion"] = {"view": "front", "failed": ["thigh_thick"], "thigh_ratio": 0.51}
+            return doc
+
+        def record_small(patched: dict, turn: int, dest: Path) -> Path:
+            small_prompts.append(patched["4"]["inputs"]["prompt"])
+            small_negatives.append(patched["4"]["inputs"]["negative_prompt"])
+            shutil.copy2(thick_png, dest)
+            return dest
+
+        window = proportion.gates_for({
+            "measures": [{"id": "thigh", "view": "front", "min": 0.44, "max": 0.50}],
+        })
+        small = run_tune(
+            root, thick_png, "side", workflow, root / "small-slim", just_over, record_small,
+            turns=1, source=thin_png, facing="down", gates=window, measure_view="front",
+        )
+        if (
+            not small_prompts
+            or "0.51" not in small_prompts[0]
+            or "a little slimmer" not in small_prompts[0]
+            or "much slimmer" in small_prompts[0]
+            or any("heavy thighs" in text for text in small_negatives)
+        ):
+            bad.append(f"a thigh just over the maximum reused the old slim ({small_prompts})")
+        if small["turns"] != 1:
+            bad.append("a small slim did not generate")
     return bad

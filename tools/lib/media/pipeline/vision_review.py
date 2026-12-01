@@ -489,7 +489,13 @@ def review_image(
     return parsed
 
 
-def correction_plan(doc: dict, spec: dict, failed: list[str], clauses: dict | None = None) -> dict:
+def correction_plan(
+    doc: dict,
+    spec: dict,
+    failed: list[str],
+    clauses: dict | None = None,
+    replace: dict | None = None,
+) -> dict:
     """Decide how a failed locked-image review is fixed. No fix means hold, not a user handoff."""
     library = doc.get("fix_library") or {}
     flow = spec.get("flow")
@@ -500,13 +506,16 @@ def correction_plan(doc: dict, spec: dict, failed: list[str], clauses: dict | No
     if flow == "rebuild":
         return {"action": "rebuild", "adds": [], "negatives": [], "failed": list(failed)}
     known = clauses or {}
-    missing = [cid for cid in failed if cid not in library and cid not in known]
+    swapped = replace or {}
+    missing = [cid for cid in failed if cid not in library and cid not in known and cid not in swapped]
     if missing:
         return {"action": "hold", "adds": [], "negatives": [], "failed": list(failed), "unfixed": missing}
     adds = []
     negatives = []
     for cid in failed:
-        if cid in known:
+        if cid in swapped:
+            add, neg = str(swapped[cid]), ""
+        elif cid in known:
             add, neg = _emphasize(known[cid])
         else:
             fix = library[cid]
