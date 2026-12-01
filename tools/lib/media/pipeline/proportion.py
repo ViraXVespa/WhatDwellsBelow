@@ -826,6 +826,80 @@ def _skip(view: str) -> dict:
     return {"ok": True, "view": view, "failed": [], "reason": f"{view} not requested", **_blank_ratios()}
 
 
+def _scale_thigh_x(points: list[tuple[float, float, float]], factor: float) -> list[tuple[float, float, float]]:
+    """Scale each front thigh about its own center. Y and Z stay. A merged pair is unchanged."""
+    if abs(factor - 1) < 0.01 or len(points) < 16:
+        return points
+    ys = [point[1] for point in points]
+    y0, y1 = min(ys), max(ys)
+    height = y1 - y0
+    if height <= 1e-6:
+        return points
+    xs = [point[0] for point in points]
+    mid = (min(xs) + max(xs)) / 2
+    left: list[float] = []
+    right: list[float] = []
+    for point in points:
+        along = (y1 - point[1]) / height
+        if 0.62 <= along <= 0.70:
+            (left if point[0] < mid else right).append(point[0])
+    if len(left) < 4 or len(right) < 4:
+        return points
+    left_c = sorted(left)[len(left) // 2]
+    right_c = sorted(right)[len(right) // 2]
+    scaled: list[tuple[float, float, float]] = []
+    for point in points:
+        along = (y1 - point[1]) / height
+        if along < 0.56 or along > 0.76:
+            scaled.append(point)
+            continue
+        if along < 0.62:
+            blend = (along - 0.56) / 0.06
+        elif along > 0.70:
+            blend = (0.76 - along) / 0.06
+        else:
+            blend = 1.0
+        row = 1 + (factor - 1) * blend
+        center = left_c if point[0] < mid else right_c
+        scaled.append((center + (point[0] - center) * row, point[1], point[2]))
+    return scaled
+
+
+def fit_mesh_front_thigh(src: Path, dest: Path, gates: dict, target: float) -> dict:
+    """Scale the front thigh band toward target times the chest. The source glb stays.
+
+    Other attributes stay. A pass is not a look approval.
+    """
+    if not 0.2 <= target <= 1.2:
+        raise ValueError("thigh target is out of range")
+    if not src.is_file():
+        raise ValueError(f"no mesh {src}")
+    if src.resolve() == dest.resolve():
+        raise ValueError("thigh fit would overwrite its source")
+    points, faces = mesh_check.load_primitive(src)
+    if not faces:
+        raise ValueError(f"{src.name} has no triangles")
+    current = points
+    best = points
+    best_gap = 10.0
+    for _turn in range(6):
+        front = measure_mask(_raster(current, faces, 0), 180, 180, gates, view="front")
+        ratio = float(front.get("thigh_ratio") or 0)
+        gap = abs(ratio - target)
+        if gap < best_gap:
+            best_gap = gap
+            best = current
+        if gap <= 0.01 or ratio <= 0.05:
+            break
+        factor = min(1.25, max(0.75, target / ratio))
+        nxt = _scale_thigh_x(current, factor)
+        if nxt is current:
+            break
+        current = nxt
+    mesh_check.rewrite_positions(src, dest, best)
+    return check_glb(dest, gates)
+
+
 def check_glb(path: Path, gates: dict) -> dict:
     """Project a GLB and judge the views this asset listed. A fragment is the mesh check's job."""
     points, faces = mesh_check.load_primitive(path)
@@ -955,6 +1029,26 @@ def _female_spec() -> dict:
         ],
         "deltas": {"head": 0.15, "thigh": 0.12, "calf": 0.10},
     }
+
+
+def _stacked_box(
+    points: list[tuple[float, float, float]],
+    faces: list[tuple[int, int, int]],
+    x0: float, x1: float, y0: float, y1: float, z0: float, z1: float, steps: int,
+) -> None:
+    """A box with vertices along its height, so a thigh band has something to scale."""
+    rings: list[int] = []
+    for step in range(steps + 1):
+        y = y0 + (y1 - y0) * step / steps
+        rings.append(len(points))
+        points.extend(((x0, y, z0), (x1, y, z0), (x1, y, z1), (x0, y, z1)))
+    for ring in range(steps):
+        start = rings[ring]
+        nxt = rings[ring + 1]
+        for corner in range(4):
+            other = (corner + 1) % 4
+            faces.append((start + corner, nxt + corner, nxt + other))
+            faces.append((start + corner, nxt + other, start + other))
 
 
 def selftest() -> list[str]:
@@ -1182,4 +1276,33 @@ def selftest() -> list[str]:
         huge = check_glb(glb, gates)
         if huge["ok"] or not any("head_wide" in item for item in huge["failed"]):
             bad.append(f"a giant-head glb passed ({huge['reason']})")
+        band_points: list[tuple[float, float, float]] = []
+        band_faces: list[tuple[int, int, int]] = []
+        _stacked_box(band_points, band_faces, -0.20, 0.20, 1.55, 1.95, -0.16, 0.16, 4)
+        _stacked_box(band_points, band_faces, -0.18, 0.18, 1.05, 1.50, -0.12, 0.12, 4)
+        _stacked_box(band_points, band_faces, -1.0, 1.0, 1.36, 1.48, -0.03, 0.03, 2)
+        _stacked_box(band_points, band_faces, -0.30, -0.14, 0.45, 1.02, -0.08, 0.08, 8)
+        _stacked_box(band_points, band_faces, 0.14, 0.30, 0.45, 1.02, -0.08, 0.08, 8)
+        _stacked_box(band_points, band_faces, -0.22, -0.12, 0.05, 0.42, -0.06, 0.06, 4)
+        _stacked_box(band_points, band_faces, 0.12, 0.22, 0.05, 0.42, -0.06, 0.06, 4)
+        band_path = root / "band.glb"
+        _write_glb(band_path, band_points, band_faces)
+        thick_points = _scale_thigh_x(band_points, 1.45)
+        if thick_points is band_points:
+            bad.append("a mesh thigh band did not widen")
+        else:
+            thick_path = root / "thick.glb"
+            mesh_check.rewrite_positions(band_path, thick_path, thick_points)
+            before_mesh = check_glb(thick_path, gates)
+            if not any("thigh_thick" in item for item in before_mesh["failed"]):
+                bad.append(f"a widened mesh thigh was not thick ({before_mesh['reason']})")
+            fitted_path = root / "fitted.glb"
+            before_src = mesh_check.load_positions(thick_path)
+            after_mesh = fit_mesh_front_thigh(thick_path, fitted_path, gates, 0.47)
+            if any("thigh" in item for item in after_mesh["failed"]):
+                bad.append(f"a fitted mesh thigh missed ({after_mesh['reason']})")
+            if abs(after_mesh["front"]["head_ratio"] - before_mesh["front"]["head_ratio"]) > 0.02:
+                bad.append(f"a mesh thigh fit moved the head ({after_mesh['reason']})")
+            if mesh_check.load_positions(thick_path) != before_src:
+                bad.append("a mesh thigh fit rewrote its source")
     return bad

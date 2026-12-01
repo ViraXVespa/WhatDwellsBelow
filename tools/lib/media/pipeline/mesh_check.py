@@ -55,6 +55,42 @@ def height_report(points: list[tuple[float, float, float]], *, bands: int = BAND
     }
 
 
+def rewrite_positions(src: Path, dest: Path, points: list[tuple[float, float, float]]) -> None:
+    """Replace POSITION floats. Every other accessor stays. The source file is not opened for write."""
+    doc, blob = _chunks(src)
+    try:
+        primitive = doc["meshes"][0]["primitives"][0]
+        accessor, start, stride = _accessor_bytes(doc, blob, primitive["attributes"]["POSITION"])
+    except (KeyError, IndexError) as exc:
+        raise ValueError(f"{src.name} has no position accessor") from exc
+    if stride not in (0, 12):
+        raise ValueError(f"{src.name} positions are interleaved")
+    if accessor.get("count") != len(points):
+        raise ValueError(f"{src.name} position count changed")
+    raw = bytearray(blob)
+    for index, point in enumerate(points):
+        struct.pack_into("<fff", raw, start + index * 12, point[0], point[1], point[2])
+    if "min" in accessor or "max" in accessor:
+        accessor["min"] = [min(point[axis] for point in points) for axis in range(3)]
+        accessor["max"] = [max(point[axis] for point in points) for axis in range(3)]
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    _write_glb(dest, doc, bytes(raw))
+
+
+def _write_glb(path: Path, doc: dict, blob: bytes) -> None:
+    raw = json.dumps(doc, separators=(",", ":")).encode("utf-8")
+    raw += b" " * ((4 - len(raw) % 4) % 4)
+    pad = b"\x00" * ((4 - len(blob) % 4) % 4)
+    chunks = b"".join((
+        struct.pack("<I4s", len(raw), b"JSON"),
+        raw,
+        struct.pack("<I4s", len(blob) + len(pad), b"BIN\x00"),
+        blob,
+        pad,
+    ))
+    path.write_bytes(b"glTF" + struct.pack("<II", 2, 12 + len(chunks)) + chunks)
+
+
 def _chunks(path: Path) -> tuple[dict, bytes]:
     data = path.read_bytes()
     if data[:4] != b"glTF":
@@ -208,6 +244,14 @@ def selftest() -> list[str]:
         split = check_glb(path)
         if split["ok"] or split["reason"] != "fragmented":
             bad.append(f"two pieces passed ({split['reason']})")
+        shifted = [(point[0] + 0.25, point[1], point[2]) for point in path_points]
+        rewritten = Path(tmp) / "shifted.glb"
+        rewrite_positions(path, rewritten, shifted)
+        loaded_shift = load_positions(rewritten)
+        if len(loaded_shift) != len(shifted) or abs(loaded_shift[0][0] - 0.25) > 1e-5:
+            bad.append("rewritten positions did not round-trip")
+        if load_positions(path)[0][0] != 0.0:
+            bad.append("rewriting positions changed the source mesh")
     return bad
 
 
