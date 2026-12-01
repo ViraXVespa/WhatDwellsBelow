@@ -29,7 +29,7 @@
 
 WIP under data/pipeline/wip stays off Git. Export under data/pipeline/export is the game contract.
 Qwen3-VL review runs only after Comfy is freed. It writes pass/fail JSON under data/pipeline/wip/review.
-`tune` repeats that review and a local Comfy regeneration until the checklist passes or --turns is hit.
+`tune` repeats that review and a local Comfy regeneration until the checklist passes or --turns is hit. The same Comfy weight file stays loaded until a run asks for a different file.
 A source still (`--ref`) also has to match on the OpenCV band, tighter than the 0.85 grade flags, and a sentence that already missed is not sent again.
 At the limit it writes report.md with each in-between image. A fail is not a handoff.
 `mesh` reads a coarse glb. An empty height band fails. A pass only means shape may run.
@@ -241,6 +241,7 @@ def _check(real: Path) -> int:
             + layers.selftest()
             + rig.selftest()
             + flows.selftest()
+            + comfy_run.selftest()
         )
         hero_doc = store.load_subject(repo, hero["id"])
         hero_doc["sections"]["body"]["data"] = {
@@ -710,12 +711,7 @@ def _tune_run(root: Path, args: object, dry: bool) -> int:
     def generate(patched: dict, turn: int, target: Path) -> Path:
         print(f"generate turn {turn}")
         holder["workflow"] = patched
-        saved = comfy_run.run(server, patched, target)
-        try:
-            comfy_run.free(server)
-        except ValueError as exc:
-            print(f"warn: Comfy did not free ({exc})")
-        return saved
+        return comfy_run.run(server, patched, target)
 
     source = None
     raw_ref = getattr(args, "ref", None)
@@ -928,10 +924,6 @@ def _smooth_run(root: Path, args: object, dry: bool) -> int:
         workflow_path.write_text(json.dumps(workflow, indent=2) + "\n", encoding="utf-8")
         print(f"generate {slot} first", flush=True)
         comfy_run.run(server, workflow, start)
-        try:
-            comfy_run.free(server)
-        except ValueError as exc:
-            print(f"warn: Comfy did not free ({exc})")
         args.role = view["role"]
         args.image = [str(start)]
         args.workflow = str(workflow_path)
@@ -1032,10 +1024,6 @@ def _edit_run(root: Path, args: object, dry: bool, refiner: str = "hi3d") -> int
     workflow_path.write_text(json.dumps(workflow, indent=2) + "\n", encoding="utf-8")
     print("generate edit still", flush=True)
     comfy_run.run(server, workflow, start)
-    try:
-        comfy_run.free(server)
-    except ValueError as exc:
-        print(f"warn: Comfy did not free ({exc})")
     still_turns = args.turns if args.turns is not None else tune.DEFAULT_TURNS
     args.role = spoken["role"]
     args.image = [str(start)]
@@ -1531,6 +1519,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--body", default=None, help="Body for overlay: female or male.")
     args = ap.parse_args(argv)
     root = agent_log.resolve_root(args)
+    comfy_run.bind(root)
     dry = bool(args.dry_run)
     try:
         if args.cmd == "status":

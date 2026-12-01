@@ -62,6 +62,10 @@ _MISSED_SHAPES = (
     "The head is a smooth oval a bit wider than the chest, with a short neck and no ears. "
     "Female breasts, a slim belly, a narrow waist, and hips wider than the waist. "
     "Bald. No hair, no circlet, no neckband, no coat, no pants, no boots.",
+    "Each thigh is just under half the chest width, and each calf is slimmer than that thigh. "
+    "The head is a smooth oval wider than the chest, with a short neck and no ears. "
+    "Female breasts, a slim belly, a narrow waist, and hips wider than the waist. "
+    "Bald. No hair, no circlet, no neckband, no coat, no pants, no boots.",
 )
 
 

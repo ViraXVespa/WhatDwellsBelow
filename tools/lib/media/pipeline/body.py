@@ -164,7 +164,6 @@ def run_body(
     if not subject_id:
         raise ValueError("subject id is required")
     limit = max(1, min(turns, len(STAGES)))
-    comfy_run.free(server)
     uploaded = {"front": comfy_run.upload_image(server, views["front"])}
     steps: list[dict] = []
     status = "fail"
@@ -221,10 +220,6 @@ def run_body(
             break
     report = {"status": status, "turns": len(steps), "limit": limit, "steps": steps, "glb": str(kept) if kept else ""}
     _write_report(dest, report)
-    try:
-        comfy_run.free(server)
-    except ValueError:
-        pass
     return report
 
 

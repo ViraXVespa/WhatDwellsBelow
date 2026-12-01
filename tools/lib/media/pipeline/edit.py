@@ -452,7 +452,6 @@ def run_refine(
     if dest.name.endswith("-hunyuan-body.glb") or "hunyuan-body-digits" in dest.name:
         raise ValueError("edit would overwrite a kept mesh")
     before = source.stat().st_size
-    comfy_run.free(server)
     image_name = comfy_run.upload_image(server, image)
     mesh_name = ""
     if refiner == "hi3d":
@@ -528,10 +527,6 @@ def run_refine(
         "steps": steps,
     }
     _write_report(review, report)
-    try:
-        comfy_run.free(server)
-    except ValueError:
-        pass
     return report
 
 

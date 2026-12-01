@@ -2,11 +2,13 @@
 
 The server is the one already running on 127.0.0.1:8188. This does not start
 that server. stop_comfyui interrupts the running prompt and unloads weights.
-It does not kill a process.
+It does not kill a process. A weight file stays loaded until a run asks for
+a different file.
 """
 from __future__ import annotations
 
 import json
+import tempfile
 import time
 import urllib.error
 import urllib.parse
@@ -14,6 +16,8 @@ import urllib.request
 from pathlib import Path
 
 SERVER = "http://127.0.0.1:8188"
+_ROOT: Path | None = None
+_WEIGHT_KEYS = ("unet_name", "ckpt_name")
 
 
 def run(server: str, workflow: dict, dest: Path, timeout: float = 1200) -> Path:
@@ -22,7 +26,72 @@ def run(server: str, workflow: dict, dest: Path, timeout: float = 1200) -> Path:
     return save_first(server, item, dest)
 
 
+def bind(root: Path) -> None:
+    """Remember which checkout holds the resident weight file."""
+    global _ROOT
+    _ROOT = root
+
+
+def weights_of(workflow: dict) -> str:
+    """The weight file this graph loads. Two different files in one graph stay distinct."""
+    found: list[str] = []
+    for node in workflow.values():
+        if not isinstance(node, dict):
+            continue
+        inputs = node.get("inputs")
+        if not isinstance(inputs, dict):
+            continue
+        for key in _WEIGHT_KEYS:
+            value = inputs.get(key)
+            if isinstance(value, str) and value:
+                found.append(value)
+    unique = sorted(set(found))
+    if not unique:
+        return ""
+    if len(unique) == 1:
+        return unique[0]
+    return "|".join(unique)
+
+
+def should_unload(current: str, nxt: str) -> bool:
+    """True only when a weight is already resident and this run asks for a different file."""
+    return bool(current) and bool(nxt) and current != nxt
+
+
+def _resident_file(root: Path) -> Path:
+    return root / "data" / "pipeline" / "wip" / "comfy-resident.txt"
+
+
+def read_resident(root: Path) -> str:
+    path = _resident_file(root)
+    if not path.is_file():
+        return ""
+    return path.read_text(encoding="utf-8").strip()
+
+
+def write_resident(root: Path, family: str) -> None:
+    path = _resident_file(root)
+    if not family:
+        if path.is_file():
+            path.unlink()
+        return
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(family + "\n", encoding="utf-8")
+
+
+def hold(server: str, workflow: dict) -> str:
+    """Unload only when this graph names a different weight file than the resident one."""
+    family = weights_of(workflow)
+    root = _ROOT
+    if not family or root is None:
+        return family
+    if should_unload(read_resident(root), family):
+        free(server)
+    return family
+
+
 def queue(server: str, workflow: dict) -> str:
+    family = hold(server, workflow)
     body = _request(server, "/prompt", {"prompt": workflow})
     if body.get("node_errors") or body.get("error"):
         detail = json.dumps(
@@ -33,6 +102,8 @@ def queue(server: str, workflow: dict) -> str:
     prompt_id = body.get("prompt_id")
     if not isinstance(prompt_id, str) or not prompt_id:
         raise ValueError("Comfy did not return a prompt id")
+    if family and _ROOT is not None:
+        write_resident(_ROOT, family)
     return prompt_id
 
 
@@ -177,13 +248,53 @@ def save_3d(server: str, item: dict, dest: Path) -> Path:
 
 
 def free(server: str) -> None:
-    """Unload Comfy weights so the vision model can fit. A stopped server counts as already free."""
+    """Unload Comfy weights so a different model can fit. A stopped server counts as already free."""
+    cleared = False
     try:
         _request(server, "/free", {"unload_models": True, "free_memory": True}, timeout=60)
+        cleared = True
     except ValueError as exc:
-        if "not answering" in str(exc):
-            return
-        raise
+        if "not answering" not in str(exc):
+            raise
+        cleared = True
+    if cleared and _ROOT is not None:
+        write_resident(_ROOT, "")
+
+
+def selftest() -> list[str]:
+    """The same weight stays. A different file is the only reason to unload. No server is called."""
+    bad: list[str] = []
+    qwen = "qwen_image_2.1_int8_convrot.safetensors"
+    hunyuan = "hunyuan_3d_v2.1.safetensors"
+    if should_unload("", qwen):
+        bad.append("an empty card unloaded")
+    if should_unload(qwen, qwen):
+        bad.append("the same weight unloaded")
+    if not should_unload(qwen, hunyuan):
+        bad.append("a different weight stayed loaded")
+    graph = {"1": {"class_type": "UNETLoader", "inputs": {"unet_name": qwen, "weight_dtype": "default"}}}
+    if weights_of(graph) != qwen:
+        bad.append("a unet weight was missed")
+    checkpoint = {"1": {"class_type": "ImageOnlyCheckpointLoader", "inputs": {"ckpt_name": hunyuan}}}
+    if weights_of(checkpoint) != hunyuan:
+        bad.append("a checkpoint weight was missed")
+    global _ROOT
+    previous = _ROOT
+    try:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            bind(root)
+            write_resident(root, qwen)
+            if read_resident(root) != qwen:
+                bad.append("resident weight was not stored")
+            if not should_unload(read_resident(root), hunyuan):
+                bad.append("a stored weight did not count as resident")
+            write_resident(root, "")
+            if read_resident(root):
+                bad.append("clearing the resident weight left a file")
+    finally:
+        _ROOT = previous
+    return bad
 
 
 def stop_comfyui(server: str | None = None) -> None:
