@@ -353,20 +353,40 @@ def _align(sprite: np.ndarray, clay: np.ndarray, height: int = 200) -> tuple[np.
     return place(left), place(right)
 
 
-def match_of(measured: dict) -> dict:
+_SOURCE_AXIS = {
+    "head_narrow": "head",
+    "head_wide": "head",
+    "thigh_thin": "thighs",
+    "thigh_thick": "thighs",
+}
+
+
+def match_skip(failed: list[str]) -> list[str]:
+    """Axes a source plate already misses. The tune loop must not copy those."""
+    skip: list[str] = []
+    for item in failed:
+        axis = _SOURCE_AXIS.get(str(item))
+        if axis and axis not in skip:
+            skip.append(axis)
+    return skip
+
+
+def match_of(measured: dict, *, skip: list[str] | None = None) -> dict:
     """Tighter than the grade flags. The grade list is left as it was."""
+    ignored = set(skip or ())
     shoulder = float(measured["shoulder_ratio"])
     thigh = float(measured["thigh_ratio"])
     head = float(measured["head_delta"])
     misses: list[str] = []
-    if shoulder < MATCH_MIN or shoulder > MATCH_MAX:
+    if "shoulders" not in ignored and (shoulder < MATCH_MIN or shoulder > MATCH_MAX):
         misses.append("shoulders")
-    if abs(head) > HEAD_MATCH:
+    if "head" not in ignored and abs(head) > HEAD_MATCH:
         misses.append("head")
-    if thigh < MATCH_MIN or thigh > MATCH_MAX:
+    if "thighs" not in ignored and (thigh < MATCH_MIN or thigh > MATCH_MAX):
         misses.append("thighs")
     out = dict(measured)
     out["misses"] = misses
+    out["skipped"] = [name for name in ("shoulders", "head", "thighs") if name in ignored]
     out["match"] = not misses
     return out
 
@@ -408,15 +428,15 @@ def match_lines(measured: dict) -> list[str]:
     return lines
 
 
-def match_step(measured: dict, spent: list[str]) -> dict:
+def match_step(measured: dict, spent: list[str], *, skip: list[str] | None = None) -> dict:
     """Pass, ask for a new sentence, or stop when that sentence already missed."""
-    judged = match_of(measured)
+    judged = match_of(measured, skip=skip)
     if judged["match"]:
-        return {"action": "pass", "adds": [], "misses": []}
+        return {"action": "pass", "adds": [], "misses": [], "skipped": list(judged["skipped"])}
     fresh = [line for line in match_lines(judged) if line not in spent]
     if not fresh:
-        return {"action": "rework", "adds": [], "misses": list(judged["misses"])}
-    return {"action": "prompt", "adds": fresh, "misses": list(judged["misses"])}
+        return {"action": "rework", "adds": [], "misses": list(judged["misses"]), "skipped": list(judged["skipped"])}
+    return {"action": "prompt", "adds": fresh, "misses": list(judged["misses"]), "skipped": list(judged["skipped"])}
 
 
 def match_files(ref: Path, render: Path, facing: str | None = None) -> dict:
@@ -585,6 +605,15 @@ def selftest() -> list[str]:
         _expect(bad, thigh_doc["flags"], [], "close thighs grade")
         if match_of(thigh_doc)["misses"] != ["thighs"]:
             bad.append(f"thighs inside 0.85 still matched ({match_of(thigh_doc)['misses']})")
+        if match_skip(["thigh_thin", "calf_thick", "head_narrow"]) != ["thighs", "head"]:
+            bad.append("a source miss was copied onto the wrong axis")
+        if match_skip(["no_ears", "calf_thick"]):
+            bad.append("an ear or calf miss was treated as a silhouette copy")
+        held = match_of(thigh_doc, skip=["thighs"])
+        if held["misses"] or not held["match"] or held["flags"]:
+            bad.append(f"a source that misses thighs was still copied ({held['misses']})")
+        if match_step(thigh_doc, [], skip=["thighs"])["action"] != "pass":
+            bad.append("a skipped thigh still asked for a tweak")
         near_head = _stick(head=22, shoulder=48, thigh=12, gap=8)
         head_doc = measure_masks(same, near_head, "down")
         _expect(bad, head_doc["flags"], [], "close head grade")

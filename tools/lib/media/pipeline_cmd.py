@@ -728,11 +728,17 @@ def _tune_run(root: Path, args: object, dry: bool) -> int:
     facing = getattr(args, "match_facing", None)
     if source is not None and not facing:
         facing = grade.facing_of(source.name)
-    report = tune.run_tune(
-        root, image_path, role, workflow, dest, review, generate,
-        turns=turns, first_review=first, source=source, facing=facing,
-    )
+    try:
+        report = tune.run_tune(
+            root, image_path, role, workflow, dest, review, generate,
+            turns=turns, first_review=first, source=source, facing=facing,
+            gates=gates, measure_view=forced,
+        )
+    except ValueError as exc:
+        agent_log.fail(str(exc))
     print(f"{role} {report['status'].upper()} turns={report['turns']}/{report['limit']}")
+    if report.get("source_skip"):
+        print("source plate misses " + ", ".join(report["source_skip"]) + ". Those axes were not copied.")
     for step in report["steps"]:
         failed = ",".join(step["failed"]) or "none"
         print(f"  turn {step['turn']} {step['verdict'].upper()} failed={failed} action={step['action']}")
@@ -901,7 +907,9 @@ def _smooth(root: Path, args: object, dry: bool) -> int:
 def _smooth_run(root: Path, args: object, dry: bool) -> int:
     """Generate four T-pose stills for one subject, tune each, then build a body from the front."""
     try:
-        record = smooth.shape_for(_record(root, args), getattr(args, "prompt", None))
+        record = smooth.shape_for(
+            _record(root, args), getattr(args, "prompt", None), getattr(args, "negative", None),
+        )
     except ValueError as exc:
         agent_log.fail(str(exc))
     gen = root / "data" / "pipeline" / "wip" / "gen"

@@ -5,7 +5,8 @@ A repeated miss drops a bible reference, then lowers sampler guidance. The seed
 changes every turn. At the limit, the report keeps every in-between image.
 A mesh checklist stays a rebuild. When a source still is passed, OpenCV has to
 match it inside the tight band, and a sentence that already missed is not sent
-again. This module does not call Ollama or Comfy.
+again. An axis that source already misses on the subject's gates is not copied.
+This module does not call Ollama or Comfy.
 """
 from __future__ import annotations
 
@@ -14,7 +15,9 @@ import shutil
 import tempfile
 from pathlib import Path
 
-from media.pipeline import grade, vision_review
+from PIL import Image
+
+from media.pipeline import grade, proportion, vision_review
 
 DEFAULT_TURNS = 4
 
@@ -46,6 +49,8 @@ def run_tune(
     first_review: dict | None = None,
     source: Path | None = None,
     facing: str | None = None,
+    gates: dict | None = None,
+    measure_view: str | None = None,
 ) -> dict:
     """Drive review and generate until pass, hold, rebuild, rework, error, or the turn limit."""
     if turns < 1:
@@ -58,6 +63,7 @@ def run_tune(
             raise ValueError(f"no image {source}")
         if not facing:
             facing = grade.facing_of(source.name)
+    skipped = _source_skip(source, gates, measure_view)
     doc = vision_review.load_checks(root)
     spec = vision_review.role_spec(doc, role)
     dest.mkdir(parents=True, exist_ok=True)
@@ -72,6 +78,8 @@ def run_tune(
         "image": "turn-0.png",
         "steps": [],
     }
+    if skipped:
+        report["source_skip"] = skipped
     adds: list[str] = []
     negatives: list[str] = []
     spent_match: list[str] = []
@@ -90,8 +98,10 @@ def run_tune(
         plan = vision_review.correction_plan(doc, spec, failed, clauses=reviewed.get("clauses"))
         if source is not None:
             judged = grade.match_files(source, current, facing)
-            decision = grade.match_step(judged, spent_match)
+            decision = grade.match_step(judged, spent_match, skip=skipped)
             step["match"] = decision["misses"]
+            if skipped:
+                step["match_skipped"] = list(skipped)
             for name in decision["misses"]:
                 token = "match_" + name
                 if token not in step["failed"]:
@@ -156,6 +166,20 @@ def run_tune(
         current = target
     _write_report(dest, report)
     return report
+
+
+def _source_skip(source: Path | None, gates: dict | None, view: str | None) -> list[str]:
+    """Axes the source plate fails. An unmeasurable plate is an error, not a free pass."""
+    if source is None or gates is None:
+        return []
+    if not view:
+        raise ValueError("a gated source needs a view")
+    measured = proportion.measure_image(source, gates, view=view)
+    reason = str(measured.get("reason") or "")
+    failed = [str(item) for item in measured.get("failed") or []]
+    if reason in ("no silhouette", "no ribcage to measure") or "unmeasured" in failed:
+        raise ValueError(f"source still cannot be measured ({reason or 'unmeasured'})")
+    return grade.match_skip(failed)
 
 
 def _step(turn: int, image: str, reviewed: dict) -> dict:
@@ -285,6 +309,9 @@ def _write_report(dest: Path, report: dict) -> None:
         if "match" in step:
             missed = ", ".join(step["match"]) or "clear"
             lines.append(f"Match: {missed}")
+        if step.get("match_skipped"):
+            names = ", ".join(step["match_skipped"])
+            lines.append(f"Source plate misses {names}. Those axes were not copied.")
         lines.append("")
     (dest / "report.md").write_text("\n".join(lines), encoding="utf-8")
 
@@ -442,4 +469,77 @@ def selftest() -> list[str]:
         )
         if exact["status"] != "pass" or exact["turns"] != 0:
             bad.append("an exact source match was regenerated")
+
+        def paint(mask: bytearray, path: Path) -> None:
+            plate = Image.new("RGB", (220, 320), (199, 30, 191))
+            pix = plate.load()
+            for index, on in enumerate(mask):
+                if on:
+                    pix[index % 220, index // 220] = (235, 200, 180)
+            plate.save(path)
+
+        thin_png = root / "thin-source.png"
+        thick_png = root / "thick-start.png"
+        paint(proportion._figure(220, 320, head=40, chest=36, thigh=14, calf=10, side=False), thin_png)
+        paint(proportion._figure(220, 320, head=40, chest=36, thigh=22, calf=10, side=False), thick_png)
+        thin_gates = proportion.gates_for({
+            "measures": [
+                {"id": "head", "view": "front", "min": 0.5, "max": 2.0},
+                {"id": "thigh", "view": "front", "min": 0.44, "max": 0.9},
+                {"id": "calf", "view": "front", "max": 0.9},
+            ],
+        })
+        open_gates = proportion.gates_for({
+            "measures": [
+                {"id": "head", "view": "front", "min": 0.5, "max": 2.0},
+                {"id": "thigh", "view": "front", "max": 0.9},
+                {"id": "calf", "view": "front", "max": 0.9},
+            ],
+        })
+
+        def refuse_thigh(_patched: dict, turn: int, dest: Path) -> Path:
+            raise ValueError("a skipped thigh was regenerated")
+
+        kept = run_tune(
+            root, thick_png, "side", workflow, root / "skip-thigh", review_ok, refuse_thigh,
+            turns=4, source=thin_png, facing="down", gates=thin_gates, measure_view="front",
+        )
+        kept_text = (root / "skip-thigh" / "report.md").read_text(encoding="utf-8")
+        if kept["status"] != "pass" or kept["turns"] != 0 or kept.get("source_skip") != ["thighs"]:
+            bad.append(f"a thin source plate was copied onto the thighs ({kept['status']} {kept.get('source_skip')})")
+        if "Those axes were not copied." not in kept_text:
+            bad.append("the report hid a source plate that misses its own gate")
+        thigh_prompts: list[str] = []
+
+        def keep_thick(patched: dict, turn: int, dest: Path) -> Path:
+            thigh_prompts.append(patched["4"]["inputs"]["prompt"])
+            shutil.copy2(thick_png, dest)
+            return dest
+
+        copied = run_tune(
+            root, thick_png, "side", workflow, root / "copy-thigh", review_ok, keep_thick,
+            turns=4, source=thin_png, facing="down", gates=open_gates, measure_view="front",
+        )
+        if copied["status"] != "rework" or not thigh_prompts or "Narrow each thigh" not in thigh_prompts[0]:
+            bad.append("a passing source plate stopped being a thigh target")
+        blank = root / "blank-source.png"
+        Image.new("RGB", (32, 32), (199, 30, 191)).save(blank)
+        try:
+            run_tune(
+                root, thick_png, "side", workflow, root / "blank-source", review_ok, refuse_thigh,
+                turns=1, source=blank, facing="down", gates=thin_gates, measure_view="front",
+            )
+            bad.append("an empty source plate was copied")
+        except ValueError as exc:
+            if "cannot be measured" not in str(exc):
+                bad.append(f"an empty source plate failed for the wrong reason ({exc})")
+        try:
+            run_tune(
+                root, thick_png, "side", workflow, root / "no-view", review_ok, refuse_thigh,
+                turns=1, source=thin_png, facing="down", gates=thin_gates,
+            )
+            bad.append("a gated source ran without a view")
+        except ValueError as exc:
+            if "needs a view" not in str(exc):
+                bad.append(f"a missing view failed for the wrong reason ({exc})")
     return bad

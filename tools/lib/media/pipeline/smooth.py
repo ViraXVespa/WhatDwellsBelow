@@ -41,18 +41,56 @@ _SLOTS = (
 _SEEDS = {"front": 21, "left": 31, "right": 41, "back": 51}
 
 
-def shape_for(spec: dict, prompt: str | None) -> dict:
+_MISSED_SHAPE = (
+    "The skull is a smooth oval and broader than the chest. "
+    "The neck is short and clear under the jaw. "
+    "The sides of the skull stay a smooth oval, with no lobe beside the jaw. "
+    "Ears are a later piece. Each thigh stays near half the chest width. "
+    "The calves are narrower than the thighs. The chest is female, with breasts. "
+    "The waist is narrow and the hips are wider. The belly is slim. "
+    "Bald. No hair, no circlet, no neckband, no coat, no pants, no boots."
+)
+_HEAD_BAN = {"huge head", "giant head"}
+
+
+def _head_minimum(spec: dict) -> bool:
+    rows = spec.get("measures")
+    if not isinstance(rows, list):
+        return False
+    return any(isinstance(row, dict) and row.get("id") == "head" and "min" in row for row in rows)
+
+
+def _relax_head_ban(text: str) -> str:
+    """A listed head minimum already rejects a head that is too wide."""
+    kept = [part.strip() for part in text.split(",") if part.strip() and part.strip().lower() not in _HEAD_BAN]
+    return ", ".join(kept)
+
+
+def shape_for(spec: dict, prompt: str | None, negative: str | None = None) -> dict:
     """Use a new shape sentence for this run. The subject record is not written."""
     text = " ".join((prompt or "").split())
-    if not text:
+    supplied = None if negative is None else " ".join(str(negative).split())
+    if supplied == "":
+        raise ValueError("negative prompt is empty")
+    current_negative = str(spec.get("shape_negative") or "")
+    base_negative = current_negative if supplied is None else supplied
+    relaxed = _relax_head_ban(base_negative) if _head_minimum(spec) else base_negative
+    if not text and supplied is None and relaxed == current_negative:
         return spec
-    current = " ".join(str(spec.get("shape") or "").split())
-    if text == current:
-        raise ValueError("that prompt is already the subject shape")
-    if "shoulders wider than the ribcage" in text.lower():
-        raise ValueError("that sentence widened the chest")
     out = dict(spec)
-    out["shape"] = text
+    if text:
+        current = " ".join(str(spec.get("shape") or "").split())
+        if text == current:
+            raise ValueError("that prompt is already the subject shape")
+        if "shoulders wider than the ribcage" in text.lower():
+            raise ValueError("that sentence widened the chest")
+        if text == " ".join(_MISSED_SHAPE.split()):
+            raise ValueError("that prompt already missed the front gates")
+        out["shape"] = text
+    if supplied is not None or relaxed != current_negative:
+        if not relaxed.strip():
+            raise ValueError("negative prompt is empty")
+        out["shape_negative"] = relaxed
     return out
 
 
@@ -255,12 +293,28 @@ def selftest() -> list[str]:
         bad.append("a new shape did not reach the still")
     if shape_for(female, None) is not female:
         bad.append("an empty override copied the subject")
-    for refused in (female["shape"], "Shoulders wider than the ribcage, and a narrow waist."):
+    for refused in (
+        female["shape"],
+        "Shoulders wider than the ribcage, and a narrow waist.",
+        _MISSED_SHAPE,
+    ):
         try:
             shape_for(female, refused)
         except ValueError:
             continue
         bad.append("a failed sentence was accepted")
+    capped = dict(female)
+    capped["measures"] = [{"id": "head", "view": "front", "min": 0.73, "max": 1.2}]
+    capped["shape_negative"] = female["shape_negative"]
+    relaxed = shape_for(capped, None)
+    if "huge head" in relaxed["shape_negative"] or "giant head" in relaxed["shape_negative"]:
+        bad.append("a head minimum kept a giant-head ban")
+    if "thick calves" not in relaxed["shape_negative"] or "ears" not in relaxed["shape_negative"]:
+        bad.append("a head minimum dropped a real ban")
+    if "huge head" not in capped["shape_negative"]:
+        bad.append("the subject negative was rewritten")
+    if "huge head" in workflow_for("front", relaxed)["4"]["inputs"]["negative_prompt"]:
+        bad.append("a relaxed negative still banned a large head")
     locked = dict(female)
     locked["pixels"] = {"front": "stand.png"}
     locked["plates"] = {"front": "tpose.png"}
