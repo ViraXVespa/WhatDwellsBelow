@@ -6,6 +6,7 @@ import { human } from "./subject_ui.js";
 
 const TYPE_NOTE = {
   character: "Mannequin first, then model, customization, animation",
+  customization: "Eyes, brows, nose, mouth, and ears. Hoops stay on the ears.",
   npc: "Town people, portraits, dialog",
   enemy: "Equipped design, behavior, stats, variants",
   "sub-boss": "Enemy rules at a 2x source", boss: "Enemy rules at a 4x source",

@@ -122,7 +122,7 @@ SKILL_IDS = ["axe", "staff", "bow", "str", "mag", "rng", "def", "hp", "mine", "w
 SKILL_NAMES = {"axe": "Great Axe", "staff": "Staff", "bow": "Longbow", "str": "Strength", "mag": "Magic", "rng": "Ranged", "def": "Defense",
                "hp": "Hitpoints", "mine": "Mining", "wood": "Woodcutting", "smith": "Smithing"}
 # Plain step names where the store section id is not the plain word. Ids stay: they are the store and export contract.
-STEP_LABELS = {"recipes": "Gather node", "interior": "Interior", "attach": "Attach points", "rooms": "Dungeon rooms"}
+STEP_LABELS = {"recipes": "Gather node", "interior": "Interior", "attach": "Attach points", "rooms": "Dungeon rooms", "place": "Placement"}
 AFFIXES = ["dmg", "def", "hp", "crit_chance", "crit_dmg", "move_spd", "atk_spd", "atk_range", "hp_on_hit", "hp_on_kill", "gather_spd", "gather_pow", "yield_chance"]
 ROSTER = ["slime", "goblin", "orc", "skeleton", "bat", "spider", "archer", "shaman", "imp", "wolf", "beetle", "wisp"]
 PROPS = ["anvil", "banner", "barrel", "boss_door", "campfire", "chest", "coins", "crack_wall", "crystal", "dumpster", "extract_gate", "fence", "gate",
@@ -227,14 +227,17 @@ TYPES: dict[str, dict] = {
                       f("voice", "Voice set", "text", "Each body type needs a full voice set.")]),
         "body": S([MEASURES, SHAPE, BANDS, f("digits", "Hands and feet", "group", fields=[f("fingers", "Fingers", "number", min=0, max=5, step=1),
                   f("thumb", "Thumb", "bool"), f("toes", "Toes", "number", min=0, max=5, step=1)]),
-                   f("checks", "Optional checks", "multi", options=["breasts", "hourglass"])], BODY_ACTIONS, ["mesh"]),
+                   f("checks", "Optional checks", "multi", options=["breasts", "hourglass"]),
+                   f("body_shapes", "Body sheets", "table", "Another body sheet, not a scale and not a customization mesh. The sheet files are a later step.",
+                     columns=[f("id", "Id"), f("name", "Name")])], BODY_ACTIONS, ["mesh"]),
         "model": S([f("pieces", "Pieces added on the model", "multi", "Later pieces go on the 3D source.", options=["eyes", "brows", "nose", "mouth", "ears", "fingers", "toes"]), NOTES],
                    BODY_ACTIONS, ["mesh"]),
         "portrait": S([f("crop", "Crop", "choice", "HUD portrait.", options=["head", "bust"], default="bust", required=True), f("expression", "Expression", "text")], ART_ACTIONS, ["pictures"]),
         "traits": S([f("categories", "What the player can change", "table", "Shared categories can be turned on per character type. Anchor is where the piece sits on this body.",
                         columns=[f("category", "Category", "choice", options=["hair", "eyes", "mouth", "nose", "brows", "ears", "head adornment", "skin tone", "bulk", "body slider"]),
                                  f("control", "Control", "choice", options=["picker", "colour", "slider"]), f("options", "Options (comma separated)"),
-                                 f("on", "On for this type", "bool"), f("x", "Anchor X", "number"), f("y", "Anchor Y", "number")], required=True),
+                                 f("on", "On for this type", "bool"), f("subject", "Subject", "text", "Customization or equipment id. Empty for a body sheet or a recolor."),
+                                 f("x", "Anchor X", "number"), f("y", "Anchor Y", "number")], required=True),
                      f("palette", "Palette", "list", "Colours the pixel finish keeps.")], ["generate", "variant", "review"], ["pictures"]),
         "defaults": S([f("presets", "Starting looks", "table", "What the player first sees. The first row is the default.",
                          columns=[f("name", "Name"), f("choices", "Choices (category: option, ...)")], required=True),
@@ -248,6 +251,16 @@ TYPES: dict[str, dict] = {
                           default=["idle", "idle_to_walk", "walk", "walk_to_idle"], required=True, must=["walk"]),
                         DIRS, RULES, f("direction", "Prompt for every clip", "long", "Character-wide details sent with every animation."),
                         f("avoid", "What to avoid in every clip", "long"), SOUNDS], ["keyframes", "animate", "pixel", "sheet", "review", "sound"], ["clips"]),
+    }},
+    "customization": {"source": "design/content-pipeline-subjects.md", "steps": {
+        "details": S([SUMMARY, f("kind", "Kind", "choice", options=["eyes", "brows", "nose", "mouth", "ears"], required=True),
+                      f("hoops", "Hoops", "group", "Only the ears subject. Hoops are not their own subject and not an equipment id.",
+                        fields=[f("on", "Worn", "bool"), f("look", "Look", "text")])]),
+        "place": S([f("mesh", "Mesh file", "text", "Empty until this piece is built."),
+                    f("parent", "Parent socket", "text", "Where this piece attaches. A missing parent is an error once the piece is placed.", required=True),
+                    f("facing", "Facing axis", "choice", "The axis this piece faces. The body mesh faces +Z.", options=["+z", "-z", "+y", "-y", "+x", "-x"], required=True),
+                    f("scale", "Scale", "number", "One scale for the whole piece.", step=0.01, default=1, required=True)],
+                   ["review", "proportion", "mesh"], []),
     }},
     "npc": {"source": "scripts/data/talk_lines.gd, design/hub-guild.md, design/interactables.md", "steps": {
         "details": S([SUMMARY, f("role", "Role", "choice", options=["vendor", "receptionist", "shopkeep", "ghost shop", "quest giver", "townsperson"], required=True),
@@ -268,7 +281,11 @@ TYPES: dict[str, dict] = {
         "details": S([SUMMARY, f("slot", "Slot", "choice", options=["weapon", "tool", "head", "body", "legs", "potion", "food", "artifact"], required=True),
                       f("kind", "Kind", "choice", "Weapon or tool type.", options=WEAPONS + ["pickaxe", "hatchet", "none"]),
                       f("set", "Artifact set", "choice", options=["cinder", "tide", "root", "ash", "spark", "bone", "veil", "iron", "none"]),
-                      f("rarities", "Rarities", "multi", options=["white", "green", "blue"], default=["white", "green", "blue"])]),
+                      f("rarities", "Rarities", "multi", options=["white", "green", "blue"], default=["white", "green", "blue"]),
+                      f("place", "Placement", "group", "One parent socket and one scale for a worn piece. Paperdoll offsets stay on the offsets step.",
+                        fields=[f("mesh", "Mesh file", "text"), f("parent", "Parent socket", "text"),
+                                f("facing", "Facing axis", "choice", options=["+z", "-z", "+y", "-y", "+x", "-x"]),
+                                f("scale", "Scale", "number", step=0.01)])]),
         "skin": S([f("look", "Look", "long", required=True), f("carry", "Shown on the character", "bool", "Carry art over the body clips.", default=True)],
                   ["generate", "tune", "review", "frame", "icon", "overlay", "pixel"], ["pictures"]),
         "skills": S([f("xp", "Skills it trains", "multi", options=SKILL_IDS, labels=SKILL_NAMES, required=True), f("basic", "Basic attack", "long"), f("special", "Special", "long"),

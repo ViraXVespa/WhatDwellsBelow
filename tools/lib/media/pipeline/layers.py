@@ -36,6 +36,44 @@ _FEMALE_CLOTHES = (
     ("pants", "female-pants"),
     ("boots", "female-boots"),
 )
+# Customization subjects. Bulk and skin tone are not subjects.
+_SUBJECT = {
+    "eyes": "female-eyes",
+    "brows": "female-brows",
+    "nose": "female-nose",
+    "mouth": "female-mouth",
+    "ears": "female-ears",
+    "hair": "female-hair",
+}
+# Body sheets linked from the character. The files are a later step.
+BODY_SHAPES = (
+    ("bulk", "bulk"),
+    ("breast-size", "breast size"),
+    ("hip-width", "hip width"),
+    ("head", "head"),
+    ("neck", "neck"),
+    ("thigh", "thigh"),
+    ("calf", "calf"),
+    ("waist", "waist"),
+    ("shoulder", "shoulder"),
+)
+HAIR_SUMMARY = "Long brown waves with a crown braid. The braid is hair. There is no gold band."
+PIECE_FACING = "+z"
+PIECE_SCALE = 1
+_FACE = (
+    ("eyes", "Eyes", "head"),
+    ("brows", "Brows", "head"),
+    ("nose", "Nose", "head"),
+    ("mouth", "Mouth", "head"),
+    ("ears", "Ears", "head"),
+)
+_CLOTHES = (
+    ("female-hair", "head"),
+    ("female-neckband", "neck"),
+    ("female-coat", "torso"),
+    ("female-pants", "hips"),
+    ("female-boots", "feet"),
+)
 _FEMALE_OUTFIT = (
     "Hair with a crown braid, a short green neckband with no tail, "
     "a maroon coat, dark pants, and brown boots."
@@ -110,10 +148,12 @@ def combined_frame(frame: int) -> Image.Image:
 
 def female_records() -> dict:
     """Trait rows, the default preset, and the capture order. No art and no mesh."""
-    categories = [
-        {"category": name, "control": control, "options": options, "on": True}
-        for name, control, options in _FEMALE_TRAITS
-    ]
+    categories = []
+    for name, control, options in _FEMALE_TRAITS:
+        row = {"category": name, "control": control, "options": options, "on": True}
+        if name in _SUBJECT:
+            row["subject"] = _SUBJECT[name]
+        categories.append(row)
     choices = ", ".join(
         [f"{name}:{option}" for name, option in _FEMALE_CLOTHES]
         + [f"{name}:default" for name in ("eyes", "brows", "nose", "mouth", "ears", "bulk")]
@@ -126,6 +166,7 @@ def female_records() -> dict:
         "pieces": list(_FACE_PIECES),
         "body_type": "female",
         "outfit": _FEMALE_OUTFIT,
+        "body_shapes": [{"id": shape_id, "name": label} for shape_id, label in BODY_SHAPES],
     }
 
 
@@ -145,9 +186,72 @@ def apply_female_records(doc: dict) -> None:
     defaults.pop("start_weapon", None)
     doc["sections"]["model"]["data"]["pieces"] = list(records["pieces"])
     doc["sections"]["details"]["data"]["body_type"] = records["body_type"]
+    body = doc["sections"]["body"]["data"]
+    if not isinstance(body, dict):
+        raise ValueError("body data is missing")
+    body["body_shapes"] = [dict(row) for row in records["body_shapes"]]
     equipment = doc["sections"]["equipment"]["data"]
     if isinstance(equipment, dict):
         equipment.pop("paperdoll", None)
+
+
+def _fill_place(place: dict, parent: str) -> None:
+    place.setdefault("mesh", "")
+    if not str(place.get("parent") or "").strip():
+        place["parent"] = parent
+    if not str(place.get("facing") or "").strip():
+        place["facing"] = PIECE_FACING
+    if place.get("scale") in (None, ""):
+        place["scale"] = PIECE_SCALE
+
+
+def _load_or_create(repo: Path, type_name: str, name: str, subject_id: str) -> dict:
+    try:
+        doc = store.load_subject(repo, subject_id)
+    except ValueError:
+        return store.create_subject(repo, type_name, name, subject_id)
+    if doc.get("type") != type_name:
+        raise ValueError(f"{subject_id} is a {doc.get('type')}, not a {type_name}")
+    return doc
+
+
+def bind_female_pieces(repo: Path) -> dict:
+    """Create the face subjects and record placement on every female piece. No mesh is written."""
+    doc = store.load_subject(repo, "female")
+    apply_female_records(doc)
+    store.save_subject(repo, doc)
+    for piece, title, parent in _FACE:
+        made = _load_or_create(repo, "customization", title, f"female-{piece}")
+        details = made["sections"]["details"]["data"]
+        details["kind"] = piece
+        if piece == "ears" and not isinstance(details.get("hoops"), dict):
+            details["hoops"] = {"on": True, "look": "Gold hoops."}
+        _fill_place(made["sections"]["place"]["data"], parent)
+        link = {"rel": "has", "id": "female"}
+        if link not in made["links"]:
+            made["links"].append(link)
+        store.save_subject(repo, made)
+    for subject_id, parent in _CLOTHES:
+        made = store.load_subject(repo, subject_id)
+        if made.get("type") != "equipment":
+            raise ValueError(f"{subject_id} is a {made.get('type')}, not equipment")
+        details = made["sections"]["details"]["data"]
+        if subject_id == "female-hair":
+            if details.get("summary") != HAIR_SUMMARY:
+                details["summary"] = HAIR_SUMMARY
+            skin = made["sections"]["skin"]["data"]
+            if isinstance(skin, dict) and skin.get("look") != HAIR_SUMMARY:
+                skin["look"] = HAIR_SUMMARY
+        place = details.get("place")
+        if not isinstance(place, dict):
+            place = {}
+            details["place"] = place
+        _fill_place(place, parent)
+        link = {"rel": "wears", "id": "female"}
+        if link not in made["links"]:
+            made["links"].append(link)
+        store.save_subject(repo, made)
+    return store.load_subject(repo, "female")
 
 
 def summary_lines(doc: dict) -> list[str]:
@@ -163,6 +267,32 @@ def summary_lines(doc: dict) -> list[str]:
         ]
         if names:
             lines.append("categories " + ", ".join(names))
+        owned = [
+            f"{row['category']}:{row['subject']}"
+            for row in categories
+            if isinstance(row, dict) and row.get("category") and row.get("subject")
+        ]
+        if owned:
+            lines.append("subjects " + ", ".join(owned))
+    body = ((doc.get("sections") or {}).get("body") or {}).get("data") or {}
+    shapes = body.get("body_shapes") if isinstance(body, dict) else None
+    if isinstance(shapes, list) and shapes:
+        labels = [
+            str(row.get("name") or row.get("id"))
+            for row in shapes
+            if isinstance(row, dict) and (row.get("name") or row.get("id"))
+        ]
+        if labels:
+            lines.append("shapes " + ", ".join(labels))
+    links = doc.get("links")
+    if isinstance(links, list) and links:
+        shown = sorted(
+            f"{row['rel']}:{row['id']}"
+            for row in links
+            if isinstance(row, dict) and row.get("rel") and row.get("id")
+        )
+        if shown:
+            lines.append("links " + ", ".join(shown))
     defaults = ((doc.get("sections") or {}).get("defaults") or {}).get("data") or {}
     if isinstance(defaults, dict):
         presets = defaults.get("presets")
@@ -271,12 +401,21 @@ def selftest() -> list[str]:
             break
     if "hoop" in choices or "female-hoops" in choices:
         bad.append("hoops were recorded as clothes")
+    owned = {row["category"]: row.get("subject") for row in records["categories"]}
+    if owned["eyes"] != "female-eyes" or owned["ears"] != "female-ears" or owned["hair"] != "female-hair":
+        bad.append("a category lost its subject id")
+    if owned.get("bulk") or owned.get("skin tone"):
+        bad.append("a body sheet or a recolor was given a subject")
+    shape_names = [row["name"] for row in records["body_shapes"]]
+    if shape_names != ["bulk", "breast size", "hip width", "head", "neck", "thigh", "calf", "waist", "shoulder"]:
+        bad.append("the body-shape names drifted")
     if "slider" in {row["control"] for row in records["categories"]}:
         bad.append("a trait used a scale")
     sample = {
         "sections": {
             "traits": {"data": {"categories": records["categories"]}},
             "defaults": {"data": {"presets": [records["preset"]], "capture_order": records["capture_order"]}},
+            "body": {"data": {"body_shapes": records["body_shapes"]}},
         }
     }
     lines = summary_lines(sample)
@@ -284,6 +423,10 @@ def selftest() -> list[str]:
         bad.append("show did not list the categories and the preset")
     if not any(line.startswith("capture body, pants, boots, coat, neckband, eyes") for line in lines):
         bad.append("show did not list the capture order")
+    if not any(line.startswith("subjects eyes:female-eyes, brows:female-brows") for line in lines):
+        bad.append("show did not list the linked subject ids")
+    if not any(line.startswith("shapes bulk, breast size, hip width, head, neck, thigh, calf, waist, shoulder") for line in lines):
+        bad.append("show did not list the body-shape names")
     if summary_lines({"sections": {}}) :
         bad.append("an empty subject printed customization lines")
     held = {
@@ -312,4 +455,44 @@ def selftest() -> list[str]:
         bad.append("enemy records used the female table")
     except ValueError:
         pass
+    import tempfile
+    with tempfile.TemporaryDirectory() as tmp:
+        repo = Path(tmp)
+        store.create_subject(repo, "character", "Female", "female")
+        for subject_id, _parent in _CLOTHES:
+            store.create_subject(repo, "equipment", subject_id, subject_id)
+        try:
+            store.create_subject(repo, "equipment", "Hoops", "female-hoops")
+            bad.append("female-hoops was accepted as equipment")
+        except ValueError:
+            pass
+        bound = bind_female_pieces(repo)
+        shown = summary_lines(bound)
+        if not any(line.startswith("subjects eyes:female-eyes") for line in shown):
+            bad.append("the bound female did not list its subjects")
+        if not any(line.startswith("shapes bulk, breast size") for line in shown):
+            bad.append("the bound female did not list its body shapes")
+        linked = {row["id"] for row in bound["links"]}
+        if "female-eyes" not in linked or "female-hair" not in linked:
+            bad.append("the character did not link its pieces")
+        ears = store.load_subject(repo, "female-ears")
+        hoops = ears["sections"]["details"]["data"].get("hoops") or {}
+        if hoops.get("on") is not True or ears["sections"]["place"]["data"].get("parent") != "head":
+            bad.append("hoops or the ears parent were not stored")
+        if not any(row.get("id") == "female" for row in ears["links"]):
+            bad.append("ears did not link back to female")
+        hair = store.load_subject(repo, "female-hair")
+        if hair["sections"]["details"]["data"].get("summary") != HAIR_SUMMARY:
+            bad.append("the hair summary changed")
+        if hair["sections"]["details"]["data"].get("place", {}).get("parent") != "head":
+            bad.append("the hair parent was not stored")
+        if hair["sections"]["offsets"]["data"]:
+            bad.append("the hair record grew a paperdoll offset")
+        eyes = store.load_subject(repo, "female-eyes")
+        eyes["sections"]["place"]["data"]["parent"] = ""
+        try:
+            store.save_subject(repo, eyes)
+            bad.append("a missing parent was saved")
+        except ValueError:
+            pass
     return bad

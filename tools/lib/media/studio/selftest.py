@@ -19,6 +19,7 @@ from urllib.request import Request, urlopen
 
 import agent_log
 from media import mobile_ui_server as server_mod
+from media.pipeline import store
 
 from . import gaps, registry
 
@@ -366,7 +367,7 @@ def _sim(w: Walk, tmp: Path, sid: str) -> None:
         miss("a simulated subject reached the real store")
     info = call(base, "GET", "/api/studio/info")[1]
     plans = info.get("steps") or {}
-    if len(plans) != 14 or any(v[0]["id"] != "start" or v[-1]["id"] != "export" for v in plans.values()):
+    if len(plans) != len(store.TYPES) or any(v[0]["id"] != "start" or v[-1]["id"] != "export" for v in plans.values()):
         miss("every type plan is start, sections, export")
     plan = info["steps"]
     names = {t: {s["id"]: s["label"] for s in rows} for t, rows in plan.items()}
@@ -409,8 +410,7 @@ def _sim(w: Walk, tmp: Path, sid: str) -> None:
     wang_setup = (info.get("registry") or {}).get("setups", {}).get("wang-tiles") or {}
     if wang_setup.get("status") != "partial" or "Python packer" not in wang_setup.get("models", ""):
         miss("Wang tiles use the Python packer; the Qwen look-pass stays out of this command")
-    from media.pipeline import store as store_mod
-    if any(sk for rows in store_mod.SECTIONS.values() for _, sk in rows):
+    if any(sk for rows in store.SECTIONS.values() for _, sk in rows):
         miss("filled steps should not be marked as skeletons")
     if call(base, "POST", f"/api/studio/subjects/{sid}/prompts", {"detail": "x"})[0] != 404:
         miss("the old Prompts screen's save route should be gone")
@@ -529,7 +529,7 @@ def _exports_valid(w: Walk, tmp: Path) -> None:
     reg = Registry().with_resources([(d.get("$id", n), Resource.from_contents(d)) for n, d in docs.items()])
     check = jsonschema.Draft202012Validator(docs["export.schema.json"], registry=reg)
     files = sorted((tmp / "data/pipeline/wip/_sim/data/pipeline/export").glob("*/*.json"))
-    if len({f.parent.name for f in files}) != 14:
+    if len({f.parent.name for f in files}) != len(store.TYPES):
         w.miss(f"exports for every type ({sorted({f.parent.name for f in files})})")
     for f in files:
         errs = [e.message for e in check.iter_errors(json.loads(f.read_text(encoding="utf-8")))]
@@ -562,7 +562,7 @@ def run(real: Path) -> int:
             tag = "sim" if sim else "real"
             try:
                 code, info = call(base, "GET", "/api/studio/info")
-                if code != 200 or info.get("simulated") is not sim or len(info.get("types", [])) != 14:
+                if code != 200 or info.get("simulated") is not sim or len(info.get("types", [])) != len(store.TYPES):
                     bad.append(f"{tag}: info")
                 code, made = call(base, "POST", "/api/studio/subjects", {"type": "character", "name": f"Test {tag}"})
                 sid = made.get("subject", {}).get("id")

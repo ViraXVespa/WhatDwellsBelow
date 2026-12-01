@@ -211,7 +211,7 @@ The composite is the nude body plus separate customization and equipment subject
 
 Every generate, tune, variant, and icon step has a default recipe on the Qwen Image 2.1 int8 graph. Non-character recipes use the `isolated`, `fill`, `plan`, or `place` checklist. Those checks are not the mannequin checks. No new still was generated.
 
-Female equipment, trait categories, capture order, the rejected Pixal mesh, and the sheet stack are in `design/content-pipeline-subjects.md`. Customization subjects for eyes, brows, nose, mouth, and ears are not in the store yet. Equipment subjects are. Bulk stays another body sheet. Skin tone stays a recolor of the body sheet.
+Female equipment, trait categories, capture order, the rejected Pixal mesh, and the sheet stack are in `design/content-pipeline-subjects.md`. Customization subjects for eyes, brows, nose, mouth, and ears are linked both ways to `female`. Hoops are fields on the ears subject. Equipment subjects are the five clothes. Body sheets named on the character are bulk, breast size, hip width, head, neck, thigh, calf, waist, and shoulder. Skin tone stays a recolor of the body sheet.
 
 The catalog is a full game. JSON files stay the source of truth and the web export (`wdb.export/1`), because the game reads those files. Subject links, section fields, and the export index are the associations. A tool that needs a catalog query rebuilds an index from those files. A SQLite file under `data/pipeline/wip/` is allowed as that index and is never read by the game.
 
@@ -225,6 +225,7 @@ Closed prompts, rejected meshes, and refiner peaks are in `design/content-pipeli
 - 2026-12-01: Gamedev skills, pixel-art-fixer, WaveFunctionCollapse, MarkovJunior, and SpriteCast are surveyed in [pipeline-survey-notes](../refs/unified-content-pipeline/pipeline-survey-notes.md).
 - 2026-12-01: `studio --selftest` on CI calls the API in process. A dropped HTTP call retries, then records a result line.
 - 2026-12-01: A model call asks Comfy and Ollama what is loaded and leaves that model loaded. A different family is what unloads.
+- 2026-12-01: Eyes, brows, nose, mouth, and ears are customization subjects linked to `female`. Body-shape names are on the character. The sheet files are a later step.
 
 ## First Actions for a New Session
 1. Read this task's Live section, then `design/content-pipeline.md` and the job file for the work.

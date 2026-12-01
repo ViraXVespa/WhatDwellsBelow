@@ -33,7 +33,7 @@ MODEL_FAMILY = {
 }
 
 TYPES = (
-    "character", "npc", "enemy", "sub-boss", "boss", "equipment", "item",
+    "character", "customization", "npc", "enemy", "sub-boss", "boss", "equipment", "item",
     "projectile", "decoration", "resource", "ui", "biome", "building", "vfx",
 )
 
@@ -42,6 +42,9 @@ SECTIONS: dict[str, tuple[tuple[str, bool], ...]] = {
     "character": (
         ("details", False), ("body", False), ("model", False), ("portrait", False),
         ("traits", False), ("defaults", False), ("equipment", False), ("animation", False),
+    ),
+    "customization": (
+        ("details", False), ("place", False),
     ),
     "npc": (
         ("details", False), ("body", False), ("portrait", False), ("dialog", False), ("animation", False),
@@ -170,6 +173,22 @@ def _blank(type_name: str, subject_id: str, name: str, template_of: str | None) 
     }
 
 
+def _require_parent(doc: dict) -> None:
+    """A piece that names a placement and leaves the parent blank is an error. A blank new subject is not placed yet."""
+    if doc.get("type") == "customization":
+        data = ((doc.get("sections") or {}).get("place") or {}).get("data") or {}
+    elif doc.get("type") == "equipment":
+        details = ((doc.get("sections") or {}).get("details") or {}).get("data") or {}
+        data = details.get("place") if isinstance(details, dict) else {}
+    else:
+        return
+    if not isinstance(data, dict) or not data:
+        return
+    parent = data.get("parent")
+    if not isinstance(parent, str) or not parent.strip():
+        raise ValueError(f"{doc.get('id')} is missing a parent")
+
+
 def validate(doc: dict) -> None:
     if not isinstance(doc, dict):
         raise ValueError("subject must be an object")
@@ -177,6 +196,9 @@ def validate(doc: dict) -> None:
         raise ValueError(f"schema must be {SCHEMA}")
     if doc.get("type") not in TYPES:
         raise ValueError(f"unknown type {doc.get('type')!r}")
+    if doc.get("id") == "female-hoops":
+        raise ValueError("hoops stay on the ears subject")
+    _require_parent(doc)
     if not isinstance(doc.get("name"), str) or not doc["name"].strip():
         raise ValueError("name is required")
     if not isinstance(doc.get("id"), str) or not _ID.fullmatch(doc["id"]):
