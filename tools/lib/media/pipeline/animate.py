@@ -4,6 +4,12 @@ Turnaround orbits the camera. Neutral renders one camera and copies that
 picture onto every facing, for a blob or another object that has no front.
 The hands are not re-rolled. MotionBricks is not called. This armature is
 not the SOMA skeleton.
+
+A clothed capture is one layer at a time. Each piece is a transparent 128
+frame on the same camera, pose, and origin, then stacked by z order. Body
+thickness is a new body sheet. Eye shape is its own sheet. A fused mesh is
+not split after the render. This function still shoots the whole stand-in
+until those pieces exist as separate objects.
 """
 from __future__ import annotations
 

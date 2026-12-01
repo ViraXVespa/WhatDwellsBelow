@@ -15,6 +15,6 @@ This file is the door. New art goes through this pipeline until it is complete. 
 
 One command covers a kind of change. Do not add a script per body part, prop, or enemy. Counts and measures live on the subject. A missing list fails. Do not default a subject id.
 
-Ship frames stay 128. Generate larger, then integer-downscale. The game reads an exported pack. No mesh, vision model, or Comfy run belongs in the game.
+Ship frames stay 128. Generate larger, then integer-downscale. A character frame is captured one layer at a time on that grid. Layers share the camera, the pose, and the origin, and they stack. The layout matches the Universal LPC generator's sheet stack. Its art, its 64px frame, and its four-direction sheet stay out. The game reads an exported pack. No mesh, vision model, or Comfy run belongs in the game.
 
 The unified content pipeline (the studio plus `media.py pipeline`, standing task `unified-content-pipeline`) replaces the old art pipeline. The old tools are the legacy job: in use for the art already shipped, closed for new art, each mapped to where it lands. Adoption is subject by subject: `content_pack.gd` has no game caller yet, and each game reader switches to it only when its subject id is in `data/pipeline/export/index.json`; until then it keeps its `assets/sprites/` path. No bulk switch.

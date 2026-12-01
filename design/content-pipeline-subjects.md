@@ -20,7 +20,11 @@ The female record is local WIP, id `female`. Her bands, while that record is the
 
 The character root is a clean mannequin in a shared T-pose: arms out, feet apart, simple eyes. Brows, nose, mouth, and ears are later pieces. Eyes may stay. Feet are feet, not blocks. A square head, a flat plane on the torso, and a lumpy voxel surface fail. Bent elbows, thighs together, feet together, a thick abdomen, and a missing hourglass fail on a subject that opts into those checks. Idle is a later animation. A thumb, fingers, and a toe shape belong on the 3D source.
 
-The clothed look is reference only: `data/pipeline/wip/gen/female-pixal-4view-tex_00001_.glb` (hair, neckband, maroon coat, dark pants, brown boots). Do not pose it as the root. Hair, a short green neckband with no tail, coat, pants, and boots come after the body. A little of the band may show at the nape. Do not call the neckband a scarf. Female Up does not mention it. Do not resume hair job `1cc4698a`.
+The default outfit is hair with a thin gold band, a short green neckband with no tail, a maroon coat, dark pants, and brown boots. A little of the band may show at the nape. Do not call the neckband a scarf. Female Up does not mention it. Do not resume hair job `1cc4698a`. Do not pose a clothed mesh as the root.
+
+`data/pipeline/wip/gen/female-pixal-4view-tex_00001_.glb` is rejected as the clothed look. The front face and chest are melted, and the side face is cut open. An opaque-box overlap does not accept it. Do not refine that file.
+
+Character captures follow the Universal LPC generator's sheet stack. Each piece is one transparent sheet on the shared 128 frame grid, with the same camera, the same pose, and the same origin. Assembly pastes those sheets in z order. Body thickness is a separate body sheet, and any garment that follows that outline is rendered again for that body. Eye shape, brows, nose, mouth, ears, and hair are their own sheets. A fused render cannot be split afterwards. Customization chooses which sheets stack. LPC sprites are not imported. Their 64px frame and four-direction sheet are not the ship format.
 
 The T-pose prompt does not say chibi or short legs. The negative does not ban realistic proportions. The head line stays "only a little wider than the ribcage." The kept mesh was generated before that wording. Do not rebuild it only to drop a word.
 
