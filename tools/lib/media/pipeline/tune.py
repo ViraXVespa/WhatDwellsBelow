@@ -114,7 +114,10 @@ def run_tune(
                 report["status"] = "rework"
                 report["turns"] = made
                 break
-            if decision["action"] == "prompt" and plan["action"] in ("pass", "prompt"):
+            open_gate = bool(gates) and bool(proportion.gate_names(gates) & {str(item) for item in failed})
+            if open_gate:
+                step["match_held"] = True
+            if decision["action"] == "prompt" and plan["action"] in ("pass", "prompt") and not open_gate:
                 if plan["action"] == "pass":
                     plan = {"action": "prompt", "adds": [], "negatives": [], "failed": list(failed)}
                 for line in decision["adds"]:
@@ -312,6 +315,8 @@ def _write_report(dest: Path, report: dict) -> None:
         if step.get("match_skipped"):
             names = ", ".join(step["match_skipped"])
             lines.append(f"Source plate misses {names}. Those axes were not copied.")
+        if step.get("match_held"):
+            lines.append("A proportion gate is still open. The source match was not added.")
         lines.append("")
     (dest / "report.md").write_text("\n".join(lines), encoding="utf-8")
 
@@ -325,7 +330,10 @@ def _checks(flow: str) -> dict:
                 "checks": [{"id": "no_nose", "fail_if": "A nose sticks out."}],
             }
         },
-        "fix_library": {"no_nose": {"add": "No nose. The nose is a later piece.", "negative": "nose"}},
+        "fix_library": {
+            "no_nose": {"add": "No nose. The nose is a later piece.", "negative": "nose"},
+            "thigh_thin": {"add": "Make each thigh almost half as wide as the chest.", "negative": "stick legs"},
+        },
     }
 
 
@@ -542,4 +550,26 @@ def selftest() -> list[str]:
         except ValueError as exc:
             if "needs a view" not in str(exc):
                 bad.append(f"a missing view failed for the wrong reason ({exc})")
+        (checks / "vision-checks.json").write_text(json.dumps(_checks("prompt")), encoding="utf-8")
+        held_prompts: list[str] = []
+
+        def fail_thigh(_path: Path) -> dict:
+            return _fake_review(["thigh_thin"])
+
+        def record_prompt(patched: dict, turn: int, dest: Path) -> Path:
+            held_prompts.append(patched["4"]["inputs"]["prompt"])
+            shutil.copy2(thin_png, dest)
+            return dest
+
+        held_match = run_tune(
+            root, thin_png, "side", workflow, root / "hold-match", fail_thigh, record_prompt,
+            turns=1, source=thick_png, facing="down", gates=thin_gates, measure_view="front",
+        )
+        held_text = (root / "hold-match" / "report.md").read_text(encoding="utf-8")
+        if not held_prompts or "until it matches the source" in held_prompts[0]:
+            bad.append("an open proportion gate still copied the source plate")
+        if "almost half as wide as the chest" not in held_prompts[0]:
+            bad.append("an open proportion gate dropped its own correction")
+        if "The source match was not added." not in held_text or held_match["turns"] != 1:
+            bad.append("the held match was not recorded")
     return bad

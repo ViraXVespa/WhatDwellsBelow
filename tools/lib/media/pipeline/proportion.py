@@ -100,6 +100,19 @@ def gates_for(spec: dict) -> dict:
     return {"measures": measures, "deltas": deltas}
 
 
+def gate_names(gates: dict) -> set[str]:
+    """Fail tokens this asset listed. A match sentence does not replace one of these."""
+    names: set[str] = set()
+    for item in gates.get("measures") or []:
+        if not isinstance(item, dict):
+            continue
+        for key in ("high", "low", "fail"):
+            token = item.get(key)
+            if token:
+                names.add(str(token))
+    return names
+
+
 def _median(values: list[int]) -> int:
     ordered = sorted(values)
     return ordered[len(ordered) // 2]

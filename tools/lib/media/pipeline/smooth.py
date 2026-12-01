@@ -51,18 +51,33 @@ _MISSED_SHAPE = (
     "Bald. No hair, no circlet, no neckband, no coat, no pants, no boots."
 )
 _HEAD_BAN = {"huge head", "giant head"}
+_THIGH_BAN = {"fashion figure", "long legs", "thin thighs", "slim thighs", "skinny legs"}
+_MISSED_SHAPES = (
+    _MISSED_SHAPE,
+    "The head is a large smooth oval, wider than the torso, with a short bare neck and no ear beside the jaw. "
+    "Each thigh is broad, about half as wide as the chest, and each calf is thinner than that thigh. "
+    "Female breasts, a slim belly, a narrow waist, and hips wider than the waist. "
+    "Bald. No hair, no circlet, no neckband, no coat, no pants, no boots.",
+)
 
 
-def _head_minimum(spec: dict) -> bool:
+def _listed_minimum(spec: dict, measure_id: str) -> bool:
     rows = spec.get("measures")
     if not isinstance(rows, list):
         return False
-    return any(isinstance(row, dict) and row.get("id") == "head" and "min" in row for row in rows)
+    return any(isinstance(row, dict) and row.get("id") == measure_id and "min" in row for row in rows)
 
 
-def _relax_head_ban(text: str) -> str:
-    """A listed head minimum already rejects a head that is too wide."""
-    kept = [part.strip() for part in text.split(",") if part.strip() and part.strip().lower() not in _HEAD_BAN]
+def _relax_head_ban(text: str, spec: dict) -> str:
+    """A listed minimum already rejects the body the ban was trying to stop."""
+    banned: set[str] = set()
+    if _listed_minimum(spec, "head"):
+        banned.update(_HEAD_BAN)
+    if _listed_minimum(spec, "thigh"):
+        banned.update(_THIGH_BAN)
+    if not banned:
+        return text
+    kept = [part.strip() for part in text.split(",") if part.strip() and part.strip().lower() not in banned]
     return ", ".join(kept)
 
 
@@ -74,7 +89,7 @@ def shape_for(spec: dict, prompt: str | None, negative: str | None = None) -> di
         raise ValueError("negative prompt is empty")
     current_negative = str(spec.get("shape_negative") or "")
     base_negative = current_negative if supplied is None else supplied
-    relaxed = _relax_head_ban(base_negative) if _head_minimum(spec) else base_negative
+    relaxed = _relax_head_ban(base_negative, spec)
     if not text and supplied is None and relaxed == current_negative:
         return spec
     out = dict(spec)
@@ -84,7 +99,7 @@ def shape_for(spec: dict, prompt: str | None, negative: str | None = None) -> di
             raise ValueError("that prompt is already the subject shape")
         if "shoulders wider than the ribcage" in text.lower():
             raise ValueError("that sentence widened the chest")
-        if text == " ".join(_MISSED_SHAPE.split()):
+        if text in {" ".join(item.split()) for item in _MISSED_SHAPES}:
             raise ValueError("that prompt already missed the front gates")
         out["shape"] = text
     if supplied is not None or relaxed != current_negative:
@@ -297,6 +312,7 @@ def selftest() -> list[str]:
         female["shape"],
         "Shoulders wider than the ribcage, and a narrow waist.",
         _MISSED_SHAPE,
+        _MISSED_SHAPES[1],
     ):
         try:
             shape_for(female, refused)
@@ -315,6 +331,15 @@ def selftest() -> list[str]:
         bad.append("the subject negative was rewritten")
     if "huge head" in workflow_for("front", relaxed)["4"]["inputs"]["negative_prompt"]:
         bad.append("a relaxed negative still banned a large head")
+    legged = dict(capped)
+    legged["measures"] = list(capped["measures"]) + [{"id": "thigh", "view": "front", "min": 0.44, "max": 0.5}]
+    legged_out = shape_for(legged, None)
+    if "fashion figure" in legged_out["shape_negative"] or "long legs" in legged_out["shape_negative"]:
+        bad.append("a thigh minimum kept a thin-leg ban")
+    if "thick calves" not in legged_out["shape_negative"] or "huge head" in legged_out["shape_negative"]:
+        bad.append("a thigh minimum dropped a real ban or kept a giant head")
+    if "fashion figure" not in legged["shape_negative"]:
+        bad.append("the subject negative was rewritten")
     locked = dict(female)
     locked["pixels"] = {"front": "stand.png"}
     locked["plates"] = {"front": "tpose.png"}
