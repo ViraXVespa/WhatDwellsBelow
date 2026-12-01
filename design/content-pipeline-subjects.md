@@ -8,7 +8,7 @@ WIP under `data/pipeline/wip/` stays local until export. Subject JSON, generatio
 
 ## Hardware
 
-RTX 3080 Laptop, 16384 MiB. One model family at a time. Comfy is `127.0.0.1:8188`. Stop it with `stop_comfyui`. Do not kill a pid. A headless start passes `--extra-model-paths-config` for the shared `wdb-model-paths.yaml` beside the Comfy install. Qwen3-VL runs only after Comfy is freed, then `ollama stop qwen3-vl:8b`. One Ollama model at a time. Do not change `OLLAMA_CONTEXT_LENGTH`.
+RTX 3080 Laptop, 16384 MiB. One model family at a time. Comfy is `127.0.0.1:8188`. Stop it with `stop_comfyui`. Do not kill a pid. A headless start passes `--extra-model-paths-config` for the shared `wdb-model-paths.yaml` beside the Comfy install. Before a local model call, ask Comfy and Ollama what is loaded. Stop a loaded model only when the next call needs a different one, and leave it loaded when the call ends. Qwen3-VL and a Comfy weight do not share this card. One Ollama model at a time. Do not change `OLLAMA_CONTEXT_LENGTH`.
 
 Qwen Image int8 and its int8 text encoder do not stay on the GPU together. Stage the encoder on CPU. Measured peaks: Qwen staged still 8024 MiB, Pixal3D 4580, TRELLIS.2 3620, Hunyuan3D 2.1 7494, Direct3D-V3 stage 1536 12233, Qwen3-VL 15261 with Comfy unloaded, Stable Audio 3 1830. A gray two-step mesh is one vertex and is not a usable mesh. Review calls set `num_ctx` 65536 and `num_predict` 16384 on `qwen3-vl:8b` only.
 

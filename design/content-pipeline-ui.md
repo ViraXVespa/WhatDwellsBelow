@@ -24,7 +24,7 @@ A review screen reads a review JSON under `data/pipeline/wip/review/` when one e
 
 Buttons use plain verbs; the command, paths, and ids sit behind Details. Actions are `review`, `tune`, `frame`, `proportion`, `mesh`, `smooth`, `body`, and `edit ID --text TEXT`. Auto-tune is `pipeline tune`. Start-from-reference stores an upload path, an image URL, or a post URL on the subject. It does not ingest a post during the shell, and it does not start the X-post proof. Pictures show on the step that made them. An in-game capture button can wait. The shell does not launch the game.
 
-`pipeline check` round-trips a temp store and is the safe check. A UI trial subject comes from `pipeline new`. One model family at a time. The page does not start a second Comfy. Stop Comfy only with `stop_comfyui`. Do not kill a pid. Free Comfy before a review or a tune, then stop `qwen3-vl:8b` when that call ends.
+`pipeline check` round-trips a temp store and is the safe check. A UI trial subject comes from `pipeline new`. One model family at a time. The page does not start a second Comfy. Stop Comfy only with `stop_comfyui`. Do not kill a pid. Before a review or a tune, ask Comfy and Ollama what is loaded. Stop a model only when that call needs a different one, and leave it loaded when the call ends.
 
 ## Status
 

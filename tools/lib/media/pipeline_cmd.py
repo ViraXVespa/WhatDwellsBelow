@@ -28,8 +28,8 @@
     python tools/media.py pipeline edit ID --text "TEXT"
 
 WIP under data/pipeline/wip stays off Git. Export under data/pipeline/export is the game contract.
-Qwen3-VL review runs only after Comfy is freed. It writes pass/fail JSON under data/pipeline/wip/review.
-`tune` repeats that review and a local Comfy regeneration until the checklist passes or --turns is hit. The same Comfy weight file stays loaded until a run asks for a different file.
+Before a local model call, ask Comfy and Ollama what is loaded. Stop a loaded model only when this call needs a different one, and leave it loaded when the call ends. Qwen3-VL and a Comfy weight do not share this card. Review writes pass/fail JSON under data/pipeline/wip/review.
+`tune` repeats that review and a local Comfy regeneration until the checklist passes or --turns is hit.
 A source still (`--ref`) also has to match on the OpenCV band, tighter than the 0.85 grade flags, and a sentence that already missed is not sent again.
 At the limit it writes report.md with each in-between image. A fail is not a handoff.
 `mesh` reads a coarse glb. An empty height band fails. A pass only means shape may run.
@@ -46,7 +46,6 @@ from __future__ import annotations
 import contextvars
 import json
 import os
-import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -55,7 +54,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # tools/lib
 import boot  # noqa: E402,F401
 
 import agent_log
-from media.pipeline import animate, body, comfy_run, digits, dress, edit, factory, flows, grade, layers, mesh_check, plates, proportion, rig, smooth, store, tune, turnaround, vision_review
+from media.pipeline import animate, body, comfy_run, digits, dress, edit, factory, flows, grade, layers, mesh_check, plates, proportion, resident, rig, smooth, store, tune, turnaround, vision_review
 
 _PROMPTS = Path("data/pipeline/prompts/defaults.json")
 
@@ -243,6 +242,7 @@ def _check(real: Path) -> int:
             + rig.selftest()
             + flows.selftest()
             + comfy_run.selftest()
+            + resident.selftest()
         )
         hero_doc = store.load_subject(repo, hero["id"])
         hero_doc["sections"]["body"]["data"] = {
@@ -492,6 +492,8 @@ def _review_run(root: Path, args: object, dry: bool) -> int:
         return _emit("INFO", summary="dry-run", images=len(jobs))
     out_dir = root / "data" / "pipeline" / "wip" / "review"
     out_dir.mkdir(parents=True, exist_ok=True)
+    if jobs:
+        resident.prepare(root, vision_review.MODEL, "ollama", server=comfy_run.SERVER)
     failed = 0
     for image, role in jobs:
         doc = vision_review.review_image(
@@ -506,7 +508,6 @@ def _review_run(root: Path, args: object, dry: bool) -> int:
             print(f"  {row['id']} {mark}{reason}")
         if doc["verdict"] != "pass":
             failed += 1
-    subprocess.run(["ollama", "stop", vision_review.MODEL], check=False)
     status = "FAIL" if failed else "PASS"
     return _emit(status, summary=f"{failed} failed of {len(jobs)}", failed=failed, images=len(jobs))
 
@@ -572,10 +573,10 @@ def _correct_run(root: Path, args: object, dry: bool) -> int:
             return _emit("INFO", summary="dry-run")
         sent_doc = _load_workflow(root, args.workflow)
         sent, banned = vision_review.prompts_from(sent_doc) if sent_doc is not None else ("", "")
+        resident.prepare(root, vision_review.MODEL, "ollama", server=comfy_run.SERVER)
         review = vision_review.review_image(
             root, image_path, role, extra=extra or None, prompt=sent, negative=banned,
         )
-        subprocess.run(["ollama", "stop", vision_review.MODEL], check=False)
     failed = review.get("failed")
     if not isinstance(failed, list):
         agent_log.fail("review has no failed list")
@@ -660,7 +661,6 @@ def _tune_run(root: Path, args: object, dry: bool) -> int:
     extra = _extras(root, args)
     forced = proportion.still_view(role)
     gates = proportion.gates_for(_record(root, args)) if forced is not None else None
-    subprocess.run(["ollama", "stop", vision_review.MODEL], check=False)
     holder = {"workflow": workflow}
     first = None
     if args.review_from:
@@ -699,12 +699,11 @@ def _tune_run(root: Path, args: object, dry: bool) -> int:
             if early is not None:
                 print("proportion miss. Skip the vision pass.", flush=True)
                 return early
-        comfy_run.free(server)
+        resident.prepare(root, vision_review.MODEL, "ollama", server=server)
         sent, banned = vision_review.prompts_from(holder["workflow"])
         doc = vision_review.review_image(
             root, path, role, extra=extra or None, prompt=sent, negative=banned,
         )
-        subprocess.run(["ollama", "stop", vision_review.MODEL], check=False)
         if gates is not None:
             doc = proportion.merge_review(doc, measured)
         return doc
@@ -914,7 +913,6 @@ def _smooth_run(root: Path, args: object, dry: bool) -> int:
         print(f"would tune four T-pose stills for {args.id}, then build a body from the front")
         return _emit("INFO", summary="dry-run")
     server = args.server or comfy_run.SERVER
-    subprocess.run(["ollama", "stop", vision_review.MODEL], check=False)
     still_turns = args.turns if args.turns is not None else tune.DEFAULT_TURNS
     framed: dict[str, Path] = {}
     for view in smooth.views_for(record):
@@ -1009,7 +1007,6 @@ def _edit_run(root: Path, args: object, dry: bool, refiner: str = "hi3d") -> int
         )
         return _emit("INFO", summary="dry-run", id=args.id, refiner=refiner)
     server = args.server or comfy_run.SERVER
-    subprocess.run(["ollama", "stop", vision_review.MODEL], check=False)
     gen = root / "data" / "pipeline" / "wip" / "gen"
     gen.mkdir(parents=True, exist_ok=True)
     start = gen / f"{args.id}-edit-still.png"

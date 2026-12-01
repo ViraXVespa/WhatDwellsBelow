@@ -609,8 +609,6 @@ def probe_stage(server: str | None = None, timeout: float = 3600) -> dict:
     status = "fail"
     error = ""
     try:
-        subprocess.run(["ollama", "stop", "qwen3-vl:8b"], check=False)
-        comfy_run.free(server)
         with tempfile.TemporaryDirectory(prefix="wdb-d3d-probe-") as folder:
             root = Path(folder)
             mesh = root / "probe-sphere.obj"
@@ -634,10 +632,6 @@ def probe_stage(server: str | None = None, timeout: float = 3600) -> dict:
     finally:
         stop.set()
         thread.join(timeout=2)
-        try:
-            comfy_run.free(server)
-        except ValueError:
-            pass
     return {
         "status": status,
         "baseline_mib": peak["baseline"],
@@ -671,8 +665,6 @@ def probe_hi3d(server: str | None = None, timeout: float = 3600) -> dict:
     error = ""
     verts = 0
     try:
-        subprocess.run(["ollama", "stop", "qwen3-vl:8b"], check=False)
-        comfy_run.free(server)
         with tempfile.TemporaryDirectory(prefix="wdb-hi3d-probe-") as folder:
             root = Path(folder)
             mesh = root / "probe-sphere.obj"
@@ -704,10 +696,6 @@ def probe_hi3d(server: str | None = None, timeout: float = 3600) -> dict:
     finally:
         stop.set()
         thread.join(timeout=2)
-        try:
-            comfy_run.free(server)
-        except ValueError:
-            pass
     print(
         f"HI3D_PROBE status={status} peak={peak['peak']} verts={verts}",
         flush=True,

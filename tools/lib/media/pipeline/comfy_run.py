@@ -2,8 +2,8 @@
 
 The server is the one already running on 127.0.0.1:8188. This does not start
 that server. stop_comfyui interrupts the running prompt and unloads weights.
-It does not kill a process. A weight file stays loaded until a run asks for
-a different file.
+It does not kill a process. Before a queue, ask Comfy and Ollama what is
+loaded and stop a model only when this graph needs a different one.
 """
 from __future__ import annotations
 
@@ -17,7 +17,7 @@ from pathlib import Path
 
 SERVER = "http://127.0.0.1:8188"
 _ROOT: Path | None = None
-_WEIGHT_KEYS = ("unet_name", "ckpt_name")
+_WEIGHT_KEYS = ("unet_name", "ckpt_name", "model")
 
 
 def run(server: str, workflow: dict, dest: Path, timeout: float = 1200) -> Path:
@@ -43,8 +43,11 @@ def weights_of(workflow: dict) -> str:
             continue
         for key in _WEIGHT_KEYS:
             value = inputs.get(key)
-            if isinstance(value, str) and value:
-                found.append(value)
+            if not isinstance(value, str) or not value:
+                continue
+            if key == "model" and "/" not in value and not value.endswith(".safetensors"):
+                continue
+            found.append(value)
     unique = sorted(set(found))
     if not unique:
         return ""
@@ -80,13 +83,13 @@ def write_resident(root: Path, family: str) -> None:
 
 
 def hold(server: str, workflow: dict) -> str:
-    """Unload only when this graph names a different weight file than the resident one."""
+    """Unload only when the running model is not the one this graph needs."""
     family = weights_of(workflow)
     root = _ROOT
     if not family or root is None:
         return family
-    if should_unload(read_resident(root), family):
-        free(server)
+    from . import resident
+    resident.prepare(root, family, "comfy", server=server)
     return family
 
 
@@ -278,6 +281,11 @@ def selftest() -> list[str]:
     checkpoint = {"1": {"class_type": "ImageOnlyCheckpointLoader", "inputs": {"ckpt_name": hunyuan}}}
     if weights_of(checkpoint) != hunyuan:
         bad.append("a checkpoint weight was missed")
+    direct = {"3": {"class_type": "Direct3DRefineFileClean", "inputs": {"model": "wushuang98/Direct3D-V3", "dtype": "fp16"}}}
+    if weights_of(direct) != "wushuang98/Direct3D-V3":
+        bad.append("a repo model id was missed")
+    if weights_of({"1": {"class_type": "X", "inputs": {"model": "fp16"}}}):
+        bad.append("a dtype was treated as a weight")
     global _ROOT
     previous = _ROOT
     try:
