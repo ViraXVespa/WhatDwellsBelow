@@ -161,7 +161,7 @@ COMMANDS: dict[str, dict] = {
     "variant": {"label": "Variant", "gpu": True, "id": "required", "about": "A changed copy of an approved picture.",
                 "fields": [F("image", "still", "Start picture", required=True), F("text", "text", "What should differ", required=True)]},
     "icon": {"label": "Icon", "gpu": True, "id": "required", "about": "The 128 inventory icon.", "fields": [F("image", "still", "From picture (optional)")]},
-    "overlay": {"label": "Overlay", "gpu": False, "id": "required", "about": "Paints an item mark on four facing canvases. No model is called.",
+    "overlay": {"label": "Overlay", "gpu": False, "id": "required", "about": "A character restacks captured piece sheets at 0,0. Anything else paints an item mark on four facing canvases. No model is called.",
                 "fields": [F("body", "choice", "Body", required=True, options=["female", "male"])]},
     "tile": {"label": "Tile", "gpu": False, "id": "required", "about": "Paints one seamless tile. Qwen is not called.",
              "fields": [F("kind", "choice", "Tile", required=True, options=["floor", "wall", "path", "roof"])]},

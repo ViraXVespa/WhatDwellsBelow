@@ -36,7 +36,7 @@ At the limit it writes report.md with each in-between image. A fail is not a han
 `body ID` builds a Hunyuan3D surface-net mesh from that subject's front plate. The 32-grid path is not used. A connected mesh that misses the subject's measures is not kept.
 `smooth ID` tunes four T-pose stills from that subject's shape, then builds the body from the front if they pass. Idle is a later animation.
 `edit ID --text` draws that change on one whole-body T-pose still, then the chosen refiner builds a new glb from that still and a copy of the kept mesh. `--refiner hi3d` is the default. `--refiner direct3d` is Direct3D-V3 stage 1536. The source file stays. A failed mesh is not a handoff.
-`still ID --step STEP` generates from that step's recipe. `variant`, `icon`, `pixel`, `sheet`, and `compare` finish a plate without a new model. `compare` traces the keyed pixel edge on the overlay only: source frame #FF0000, render #00FF00, and #FFFF00 where both edges land. The side-by-side is unmarked. `grade ID --ref SPRITE --render CLAY` measures the keyed alpha with OpenCV: shoulders, head against those shoulders, thighs, the gap between the legs, and a side lean toward the nose. A miss is a report. It does not write a mesh and it does not call a vision model. `reference` copies a local picture and records that vision was not run. `overlay` paints four facing canvases. `tile` paints a seamless tile. `wang` packs a sheet and a preview, and a Godot TileSet when the layout asks. `keyframes` and `frames` write pixel frames. MotionBricks is not called. `sound` writes a placeholder wav and does not call Stable Audio. `preview` writes a contact sheet and does not launch Godot. `--dry-run` writes a plate and does not call Comfy.
+`still ID --step STEP` generates from that step's recipe. `variant`, `icon`, `pixel`, `sheet`, and `compare` finish a plate without a new model. `compare` traces the keyed pixel edge on the overlay only: source frame #FF0000, render #00FF00, and #FFFF00 where both edges land. The side-by-side is unmarked. `grade ID --ref SPRITE --render CLAY` measures the keyed alpha with OpenCV: shoulders, head against those shoulders, thighs, the gap between the legs, and a side lean toward the nose. A miss is a report. It does not write a mesh and it does not call a vision model. `reference` copies a local picture and records that vision was not run. `overlay` restacks a character's piece sheets and paints four facing marks for anything else. `tile` paints a seamless tile. `wang` packs a sheet and a preview, and a Godot TileSet when the layout asks. `keyframes` and `frames` write pixel frames. MotionBricks is not called. `sound` writes a placeholder wav and does not call Stable Audio. `preview` writes a contact sheet and does not launch Godot. `--dry-run` writes a plate and does not call Comfy.
 `digits ID` adds the thumb, fingers, and toe lobes that subject lists onto its T-pose body mesh. It does not rebuild the body. A missing digits spec fails.
 A fit failure retries one smaller octree. A fragmented mesh stops. The limit writes a progress report. A fail is not a handoff.
 """
@@ -54,7 +54,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # tools/lib
 import boot  # noqa: E402,F401
 
 import agent_log
-from media.pipeline import animate, body, comfy_run, digits, edit, factory, flows, grade, mesh_check, plates, proportion, rig, smooth, store, tune, turnaround, vision_review
+from media.pipeline import animate, body, comfy_run, digits, edit, factory, flows, grade, layers, mesh_check, plates, proportion, rig, smooth, store, tune, turnaround, vision_review
 
 _PROMPTS = Path("data/pipeline/prompts/defaults.json")
 
@@ -235,6 +235,7 @@ def _check(real: Path) -> int:
             + turnaround.selftest()
             + grade.selftest()
             + animate.selftest()
+            + layers.selftest()
             + rig.selftest()
             + flows.selftest()
         )
@@ -1255,10 +1256,12 @@ def _animate(root: Path, args: object, dry: bool) -> int:
     clip = _need(getattr(args, "clip", None), "--clip")
     dirs = args.dirs if getattr(args, "dirs", None) is not None else 8
     frames = args.frames if getattr(args, "frames", None) is not None else (8 if clip == "walk" else 1)
+    piece = getattr(args, "piece", None) or None
     if dry:
-        print(f"would animate {subject} clip={clip} dirs={dirs} frames={frames}")
+        extra = f" piece={piece}" if piece else ""
+        print(f"would animate {subject} clip={clip} dirs={dirs} frames={frames}{extra}")
         return _emit("INFO", summary="dry-run", id=subject, clip=clip)
-    report = animate.render_clip(root, subject, clip=clip, dirs=int(dirs), frames=int(frames))
+    report = animate.render_clip(root, subject, clip=clip, dirs=int(dirs), frames=int(frames), piece=piece)
     print(
         f"animate {report['stance']} clip={report['clip']} "
         f"dirs={report['dirs']} frames={report['frames']} source={report['source']}"
@@ -1303,8 +1306,20 @@ def _overlay(root: Path, args: object, dry: bool) -> int:
         print(f"would paint overlays for {subject} body={body}")
         return _emit("INFO", summary="dry-run", id=subject, body=body)
     doc = flows.overlay(root, subject, body)
-    print(f"overlay body={doc['body']} facings={doc['facings']}")
-    return _emit("PASS", summary="overlay", id=subject, body=doc["body"], facings=doc["facings"], **_machine(stills=doc["stills"]))
+    if doc["mode"] == "restack":
+        print(f"overlay body={doc['body']} frames={doc['frames']} pieces={doc['pieces']}")
+    else:
+        print(f"overlay body={doc['body']} facings={doc['facings']}")
+    return _emit(
+        "PASS",
+        summary="overlay",
+        id=subject,
+        body=doc["body"],
+        facings=doc["facings"],
+        frames=doc["frames"],
+        pieces=doc["pieces"],
+        **_machine(stills=doc["stills"]),
+    )
 
 
 def _tile(root: Path, args: object, dry: bool) -> int:
@@ -1464,6 +1479,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--clip", default=None, help="Clip name for sheet or animate.")
     ap.add_argument("--dirs", type=int, default=None, help="Facing count for animate. 1, 4, or 8. Default 8.")
     ap.add_argument("--frames", type=int, default=None, help="Frames in an animate clip. A walk defaults to 8.")
+    ap.add_argument("--piece", default=None, help="Mesh name to capture alone. Other meshes are hidden. The blend is not saved.")
     ap.add_argument("--ref", default=None, help="Reference picture for compare, or the sprite for grade.")
     ap.add_argument("--render", default=None, help="Render to overlay for compare, or the clay plate for grade.")
     ap.add_argument("--size", type=int, default=None, help="Ship frame size for pixel (only 128), or a Wang tile size (64, 128, or 256).")

@@ -5,11 +5,12 @@ picture onto every facing, for a blob or another object that has no front.
 The hands are not re-rolled. MotionBricks is not called. This armature is
 not the SOMA skeleton.
 
-A clothed capture is one layer at a time. Each piece is a transparent 128
-frame on the same camera, pose, and origin, then stacked by z order. Body
-thickness is a new body sheet. Eye shape is its own sheet. A fused mesh is
-not split after the render. This function still shoots the whole stand-in
-until those pieces exist as separate objects.
+A clothed capture animates the whole stack with every piece visible, then
+hides every mesh except one named piece and shoots those same frames. Each
+piece is a transparent 128 frame on the same camera, pose, and origin.
+Restack pastes them at 0,0 in capture order. Body thickness is a new body
+sheet. A fused mesh is not split into layers. With no piece name, every
+visible mesh is shot.
 """
 from __future__ import annotations
 
@@ -70,6 +71,18 @@ scene.render.image_settings.color_mode = "RGBA"
 scene.render.resolution_x = 512
 scene.render.resolution_y = 512
 scene.render.resolution_percentage = 100
+piece = spec.get("piece")
+if piece:
+    found = False
+    for obj in bpy.data.objects:
+        if obj.type != "MESH":
+            continue
+        show = obj.name == piece
+        obj.hide_render = not show
+        if show:
+            found = True
+    if not found:
+        raise SystemExit("missing piece " + str(piece))
 target_z = 0.983
 distance = 6.0
 
@@ -216,10 +229,19 @@ def render_clip(
     dirs: int = 8,
     frames: int = 8,
     stance: str | None = None,
+    piece: str | None = None,
 ) -> dict:
-    """Render the clip, pixel-finish it to 128, and write one strip per facing."""
+    """Render the clip, pixel-finish it to 128, and write one strip per facing.
+
+    A piece name hides every other mesh and writes that piece's frames beside
+    the combined render. The blend file is still not saved.
+    """
     if not clip or any(ch.isspace() for ch in clip):
         raise ValueError("clip name is required")
+    if piece is not None:
+        piece = str(piece).strip()
+        if not piece or any(ch not in "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_" for ch in piece):
+            raise ValueError("piece name is required")
     doc = store.load_subject(root, subject_id)
     stance = stance or stance_of(doc)
     named = facings_for(dirs)
@@ -227,6 +249,8 @@ def render_clip(
     rows = cycle(frames) if clip == "walk" else [{"frame": 0, "thigh_l": 0, "thigh_r": 0, "shin_l": 0, "shin_r": 0, "foot_l": 0, "foot_r": 0, "arm_l": 0, "arm_r": 0}]
     source = blend_for(root, subject_id)
     folder = store.wip_dir(root) / "review" / f"{subject_id}-{clip}"
+    if piece:
+        folder = folder / piece
     raw = folder / "raw"
     if raw.exists():
         shutil.rmtree(raw)
@@ -237,13 +261,16 @@ def render_clip(
         shutil.copy2(source, copy)
         spec_path = Path(tmp) / "walk.json"
         script_path = Path(tmp) / "walk.py"
-        spec_path.write_text(json.dumps({
+        payload = {
             "out": str(raw),
             "cameras": list(cameras),
             "yaws": {name: turnaround.yaw_for(name) for name in cameras},
             "cycle": rows,
             "rest": clip != "walk",
-        }), encoding="utf-8")
+        }
+        if piece:
+            payload["piece"] = piece
+        spec_path.write_text(json.dumps(payload), encoding="utf-8")
         script_path.write_text(_BLENDER, encoding="utf-8")
         proc = subprocess.run(
             [str(blender), "--background", str(copy), "--python", str(script_path), "--", str(spec_path)],
@@ -282,6 +309,8 @@ def render_clip(
         "source": source.name,
         "motionbricks": False,
     }
+    if piece:
+        report["piece"] = piece
     (folder / "report.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     return report
 
@@ -327,4 +356,8 @@ def selftest() -> list[str]:
         bad.append("a rest render still required the female armature")
     if 'if missing and not spec.get("rest")' not in _BLENDER:
         bad.append("a walk could render without bones")
+    if "obj.hide_render = not show" not in _BLENDER:
+        bad.append("a named piece did not hide the other meshes")
+    if 'raise SystemExit("missing piece "' not in _BLENDER:
+        bad.append("a named piece could render when the mesh is absent")
     return bad

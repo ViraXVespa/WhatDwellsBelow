@@ -1,7 +1,7 @@
 """File commands for the studio actions that do not call a model.
 
 `reference` copies a local picture and records that vision was not run.
-`overlay` paints four facing canvases. `tile` paints a seamless tile.
+`overlay` restacks a character's piece sheets. Any other subject gets four facing marks. `tile` paints a seamless tile.
 `wang` packs a sheet and a preview, and a Godot TileSet when the layout asks.
 `keyframes` copies extremes from a clip folder, or writes three procedural poses.
 `frames` shifts one key picture into a strip. `sound` writes a placeholder wav.
@@ -21,7 +21,7 @@ from urllib.parse import urlparse
 
 from PIL import Image, ImageDraw
 
-from . import store
+from . import layers, store
 
 _FACINGS = ("down", "left", "up", "right")
 _FACING_SHIFT = {"down": (0, 16), "up": (0, -16), "left": (-14, 4), "right": (14, 4)}
@@ -189,11 +189,71 @@ def _subject_pngs(root: Path, subject_id: str, *, limit: int = 8) -> list[Path]:
     return found[:limit]
 
 
+def _layer_frames(root: Path, subject_id: str) -> dict[int, dict[str, Path]]:
+    """Piece sheets already in review. A fused Pixal name is refused."""
+    folder = store.wip_dir(root) / "review"
+    found: dict[int, dict[str, Path]] = {}
+    if not folder.is_dir():
+        return found
+    prefix = f"{subject_id}-layer-"
+    for path in sorted(folder.iterdir()):
+        if not path.is_file() or path.suffix.lower() != ".png" or not path.name.startswith(prefix):
+            continue
+        layers.refuse_source(path.name)
+        stem = path.stem[len(prefix):]
+        if "-" not in stem:
+            continue
+        piece, frame_s = stem.rsplit("-", 1)
+        if not piece or len(frame_s) != 2 or not frame_s.isdigit():
+            continue
+        found.setdefault(int(frame_s), {})[piece] = path
+    return found
+
+
+def _overlay_character(root: Path, subject_id: str, body: str) -> dict:
+    """Paste captured sheets at 0,0. A missing piece fails. No model is called."""
+    found = _layer_frames(root, subject_id)
+    if not found:
+        raise ValueError("missing piece")
+    frames = sorted(found)
+    order = layers.capture_order(set(found[frames[0]]))
+    paths: list[str] = []
+    review = _review(root)
+    for frame in frames:
+        have = set(found[frame])
+        if have != set(order):
+            missing = sorted(set(order) - have or have - set(order))
+            raise ValueError(f"missing piece {missing[0]}")
+        opened = [Image.open(found[frame][name]).convert("RGBA") for name in order]
+        stacked = None
+        try:
+            stacked = layers.restack(opened)
+            dest = review / layers.overlay_name(subject_id, body, frame)
+            _save(stacked, dest)
+            paths.append(_rel(root, dest))
+        finally:
+            for image in opened:
+                image.close()
+            if stacked is not None:
+                stacked.close()
+    return {
+        "body": body,
+        "mode": "restack",
+        "facings": len(paths),
+        "frames": len(paths),
+        "pieces": len(order),
+        "stills": paths,
+    }
+
+
 def overlay(root: Path, subject_id: str, body: str) -> dict:
-    """Four facing canvases. The item mark moves. No model is called."""
+    """A character restacks piece sheets. Anything else gets four facing marks."""
     body = _token(body, "--body")
     if body not in ("female", "male"):
         raise ValueError("--body is female or male")
+    doc = store.load_subject(root, subject_id)
+    if doc.get("type") == "character":
+        return _overlay_character(root, subject_id, body)
     stills = _subject_pngs(root, subject_id, limit=1)
     base = _open_rgba(stills[0]) if stills else None
     paths: list[str] = []
@@ -219,7 +279,7 @@ def overlay(root: Path, subject_id: str, body: str) -> dict:
     finally:
         if base is not None:
             base.close()
-    return {"body": body, "facings": len(paths), "stills": paths}
+    return {"body": body, "mode": "mark", "facings": len(paths), "frames": len(paths), "pieces": 0, "stills": paths}
 
 
 # ---- tile ------------------------------------------------------------------------------------
@@ -703,6 +763,48 @@ def selftest() -> list[str]:
         finally:
             left.close()
             right.close()
+        store.create_subject(root, "character", "Empty", "emptyhero")
+        try:
+            overlay(root, "emptyhero", "female")
+            bad.append("a character overlay with no pieces succeeded")
+        except ValueError:
+            pass
+        if (_review(root) / "emptyhero-overlay-female-down.png").is_file():
+            bad.append("a character overlay painted a facing mark")
+        store.create_subject(root, "character", "Stand In", "standin")
+        for frame in range(layers.STAND_FRAMES):
+            for name in layers.STAND_IN:
+                image = layers.piece_frame(name, frame)
+                image.save(_review(root) / layers.layer_name("standin", name, frame))
+                image.close()
+        stacked = overlay(root, "standin", "female")
+        if stacked["frames"] != layers.STAND_FRAMES or stacked["pieces"] != len(layers.STAND_IN):
+            bad.append("character overlay did not restack every frame")
+        if (_review(root) / "standin-overlay-female-down.png").is_file():
+            bad.append("a character overlay painted a facing mark")
+        sample = _open_rgba(_review(root) / layers.overlay_name("standin", "female", 0))
+        expect = layers.combined_frame(0)
+        try:
+            if sample.tobytes() != expect.tobytes():
+                bad.append("character restack missed the combined frame")
+        finally:
+            sample.close()
+            expect.close()
+        (_review(root) / layers.layer_name("standin", "coat", 1)).unlink()
+        try:
+            overlay(root, "standin", "female")
+            bad.append("a missing piece was restacked")
+        except ValueError:
+            pass
+        store.create_subject(root, "character", "Fused", "female-pixal")
+        fused = layers.piece_frame("body", 0)
+        fused.save(_review(root) / layers.layer_name("female-pixal", "body", 0))
+        fused.close()
+        try:
+            overlay(root, "female-pixal", "female")
+            bad.append("a fused mesh was restacked")
+        except ValueError:
+            pass
         made = tile(root, "pot", "floor")
         plate = _open_rgba(root / made["stills"][0])
         try:
