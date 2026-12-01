@@ -479,6 +479,38 @@ def _review(root: Path, args: object, dry: bool) -> int:
         return _review_run(root, args, dry)
 
 
+def _review_filter(root: Path, args: object, *, dry: bool) -> dict | None:
+    """Flags replace the saved filter. No flags reuse the subject's saved filter."""
+    op = getattr(args, "filter", None)
+    names = ("filter_low", "filter_high", "line_threshold", "min_length")
+    extras = any(getattr(args, name, None) is not None for name in names)
+    if op is None and extras:
+        raise ValueError("filter parameters need --filter edge or --filter line")
+    subject_id = getattr(args, "id", None)
+    if op == "none":
+        if subject_id and not dry:
+            doc = store.load_subject(root, subject_id)
+            vision_review.write_filter(doc, None)
+            store.save_subject(root, doc, propagate=False)
+        return None
+    if op:
+        setup = vision_review.normalize_filter({
+            "op": op,
+            "low": args.filter_low if args.filter_low is not None else 50,
+            "high": args.filter_high if args.filter_high is not None else 150,
+            "threshold": args.line_threshold if args.line_threshold is not None else 20,
+            "min_length": args.min_length if args.min_length is not None else 10,
+        })
+        if subject_id and not dry:
+            doc = store.load_subject(root, subject_id)
+            vision_review.write_filter(doc, setup)
+            store.save_subject(root, doc, propagate=False)
+        return setup
+    if subject_id:
+        return vision_review.filter_from_subject(store.load_subject(root, subject_id))
+    return None
+
+
 def _review_run(root: Path, args: object, dry: bool) -> int:
     jobs = _review_jobs(root, args)
     extra = _extras(root, args)
@@ -493,12 +525,13 @@ def _review_run(root: Path, args: object, dry: bool) -> int:
         return _emit("INFO", summary="dry-run", images=len(jobs))
     out_dir = root / "data" / "pipeline" / "wip" / "review"
     out_dir.mkdir(parents=True, exist_ok=True)
+    setup = _review_filter(root, args, dry=dry)
     if jobs:
         resident.prepare(root, vision_review.MODEL, "ollama", server=comfy_run.SERVER)
     failed = 0
     for image, role in jobs:
         doc = vision_review.review_image(
-            root, image, role, extra=extra or None, prompt=sent, negative=banned,
+            root, image, role, extra=extra or None, prompt=sent, negative=banned, setup=setup,
         )
         dest = out_dir / f"{image.stem}-{role}.json"
         dest.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
@@ -577,6 +610,7 @@ def _correct_run(root: Path, args: object, dry: bool) -> int:
         resident.prepare(root, vision_review.MODEL, "ollama", server=comfy_run.SERVER)
         review = vision_review.review_image(
             root, image_path, role, extra=extra or None, prompt=sent, negative=banned,
+            setup=_review_filter(root, args, dry=False),
         )
     failed = review.get("failed")
     if not isinstance(failed, list):
@@ -704,6 +738,7 @@ def _tune_run(root: Path, args: object, dry: bool) -> int:
         sent, banned = vision_review.prompts_from(holder["workflow"])
         doc = vision_review.review_image(
             root, path, role, extra=extra or None, prompt=sent, negative=banned,
+            setup=_review_filter(root, args, dry=False),
         )
         if gates is not None:
             doc = proportion.merge_review(doc, measured)
@@ -1480,6 +1515,14 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--area", action="append", default=[], help="Section id to export. Repeat for several. Default: every section.")
     ap.add_argument("--image", action="append", default=[], help="Image to review. Repeat to review several with the same --role.")
     ap.add_argument("--role", default=None, help="Vision checklist role, for example mannequin-front.")
+    ap.add_argument(
+        "--filter", default=None, choices=["edge", "line", "none"],
+        help="OpenCV review filter. Saved on the subject as review.filter. none clears it. Omit it to reuse the saved filter.",
+    )
+    ap.add_argument("--filter-low", type=int, default=None, help="Canny low threshold for --filter edge.")
+    ap.add_argument("--filter-high", type=int, default=None, help="Canny high threshold for --filter edge.")
+    ap.add_argument("--line-threshold", type=int, default=None, help="Hough threshold for --filter line.")
+    ap.add_argument("--min-length", type=int, default=None, help="Minimum line length for --filter line.")
     ap.add_argument("--cycle", default=None, help="JSON file with an images list of {image, role}.")
     ap.add_argument(
         "--workflow", default=None,

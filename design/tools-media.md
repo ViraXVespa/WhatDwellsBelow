@@ -75,7 +75,7 @@ No CLI of their own; new code goes into the owner (`tools.md` rule 6).
 | `lib/media/__init__.py` | Media package marker. Subcommands stay modules run by `media.py`. |
 | `lib/media/pipeline/__init__.py` | Pipeline store package. |
 | `lib/media/pipeline/store.py` | WIP and export JSON for `media.py pipeline`. WIP stays gitignored. |
-| `lib/media/pipeline/vision_review.py` | Qwen3-VL pass/fail checklists. Each ask is one check. The review context is 65536. The reply cap is 16384. A miss becomes the next prompt correction. |
+| `lib/media/pipeline/vision_review.py` | Qwen3-VL pass/fail checklists. Each ask is one check. The review context is 65536. The reply cap is 16384. A feet check sends the feet and a thigh check sends the thighs. The full frame stays on disk. An OpenCV line or edge filter is saved on the subject as `review.filter` and reused. A miss becomes the next prompt correction. |
 | `lib/media/pipeline/tune.py` | Turn-limited review, correct, and regenerate loop. Each turn reviews the prompt that turn sent. A source still also has to match on the OpenCV band, tighter than the 0.85 grade flags, and a sentence that already missed is not sent again. An axis that the source plate already misses on the subject's proportion gates is not copied. While one of those gates fails, the source match is recorded and not added to the prompt. The limit writes the in-between images. |
 | `lib/media/pipeline/mesh_check.py` | Read a glb. An empty height band fails. A fragmented mesh fails. A pass is not a look approval. |
 | `lib/media/pipeline/body.py` | Hunyuan3D surface-net body from the passing text-only front still. The 32-grid path and four-view conditioning are not used. |

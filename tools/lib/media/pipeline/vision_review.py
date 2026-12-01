@@ -9,8 +9,10 @@ The role checklist stays. When the caller also passes the prompt that was sent,
 each positive sentence must be visible and each comma-separated negative tag
 must be absent. Those clauses are whatever that prompt said. This module does
 not add a body part the prompt did not name. qwen3-vl:8b drops ids on a long
-list, so every ask is one check. A miss is restated for the tune
-loop. A restatement is not a new check.
+list, so every ask is one check. A feet check sends the feet and a thigh
+check sends the thighs. The full frame stays on disk. An OpenCV line or
+edge filter is saved on the subject and reused. A miss is restated for the
+tune loop. A restatement is not a new check.
 
     python tools/media.py pipeline review --image path.png --role mannequin-front
     python tools/media.py pipeline review --cycle data/pipeline/wip/review/cycle.json
@@ -24,6 +26,10 @@ import re
 import urllib.error
 import urllib.request
 from pathlib import Path
+
+import cv2
+import numpy as np
+from PIL import Image
 
 CHECKS = Path("data/pipeline/prompts/vision-checks.json")
 MODEL = "qwen3-vl:8b"
@@ -449,6 +455,152 @@ def _review_spec(host: str, model: str, image: Path, spec: dict, timeout: float,
     return {"verdict": "fail" if failed else "pass", "checks": ordered, "failed": failed}
 
 
+# Height bands of the figure, matching the thigh and calf measures.
+_BANDS = {
+    "feet": (0.88, 1.0),
+    "thighs": (0.62, 0.70),
+}
+_NAMED = {"feet": "feet", "tpose_feet": "feet", "tpose_legs": "thighs"}
+
+
+def region_of(check: dict) -> str | None:
+    """The body region this one check names. Other checks use the full frame."""
+    named = check.get("region")
+    if isinstance(named, str) and named.strip():
+        return named.strip()
+    return _NAMED.get(str(check.get("id") or ""))
+
+
+def crop_region(image: Image.Image, region: str) -> Image.Image:
+    """Crop to the named band of the figure. The caller keeps the full frame."""
+    band = _BANDS.get(region)
+    if band is None:
+        raise ValueError(f"unknown region {region}")
+    from . import proportion
+
+    mask, width, height = proportion._mask(image.convert("RGBA"))
+    occupied = [y for y in range(height) if any(mask[y * width:(y + 1) * width])]
+    if len(occupied) < 16:
+        raise ValueError(f"{region} crop has no figure")
+    top, bottom = occupied[0], occupied[-1]
+    span = bottom - top + 1
+    y0 = top + int(span * band[0])
+    y1 = max(y0 + 1, min(height, top + int(span * band[1])))
+    xs = [
+        x
+        for y in range(y0, y1)
+        for x in range(width)
+        if mask[y * width + x]
+    ]
+    if not xs:
+        raise ValueError(f"{region} crop is empty")
+    pad = 2
+    x0 = max(0, min(xs) - pad)
+    x1 = min(width, max(xs) + pad + 1)
+    return image.crop((x0, y0, x1, y1))
+
+
+def normalize_filter(setup: dict) -> dict:
+    """The stored OpenCV setup. Unknown operations fail."""
+    if not isinstance(setup, dict):
+        raise ValueError("review filter must be an object")
+    op = str(setup.get("op") or "")
+    if op == "edge":
+        low = int(setup.get("low", 50))
+        high = int(setup.get("high", 150))
+        if low < 0 or high < low:
+            raise ValueError("edge filter high is below low")
+        return {"op": "edge", "low": low, "high": high}
+    if op == "line":
+        threshold = int(setup.get("threshold", 20))
+        min_length = int(setup.get("min_length", 10))
+        if threshold < 1 or min_length < 1:
+            raise ValueError("line filter parameters must be positive")
+        return {"op": "line", "threshold": threshold, "min_length": min_length}
+    raise ValueError(f"unknown filter {op}")
+
+
+def filter_from_subject(doc: dict) -> dict | None:
+    """The filter saved on this subject. An empty review means no filter."""
+    review = doc.get("review")
+    if not isinstance(review, dict):
+        return None
+    setup = review.get("filter")
+    if setup in (None, {}):
+        return None
+    return normalize_filter(setup)
+
+
+def write_filter(doc: dict, setup: dict | None) -> dict:
+    """Store the filter on the subject. None clears it. The game export does not copy review."""
+    review = doc.get("review")
+    if not isinstance(review, dict):
+        review = {}
+        doc["review"] = review
+    if setup is None:
+        review.pop("filter", None)
+    else:
+        review["filter"] = normalize_filter(setup)
+    return doc
+
+
+def apply_filter(image: Image.Image, setup: dict) -> Image.Image:
+    """Outline a feature. Edge is Canny. Line draws the Hough lines of that edge."""
+    clean = normalize_filter(setup)
+    gray = cv2.cvtColor(np.asarray(image.convert("RGB")), cv2.COLOR_RGB2GRAY)
+    if clean["op"] == "edge":
+        edges = cv2.Canny(gray, clean["low"], clean["high"])
+        return Image.fromarray(edges).convert("RGBA")
+    edges = cv2.Canny(gray, 50, 150)
+    found = cv2.HoughLinesP(
+        edges, 1, np.pi / 180, clean["threshold"],
+        minLineLength=clean["min_length"], maxLineGap=2,
+    )
+    canvas = np.zeros_like(gray)
+    if found is not None:
+        for row in np.asarray(found).reshape(-1, 4):
+            x0, y0, x1, y1 = (int(value) for value in row)
+            cv2.line(canvas, (x0, y0), (x1, y1), 255, 1)
+    return Image.fromarray(canvas).convert("RGBA")
+
+
+def view_for(image: Image.Image, check: dict, setup: dict | None) -> tuple[Image.Image, Image.Image]:
+    """Return the unfiltered crop and the image the review sends.
+
+    No filter setup sends the crop alone. A region check does not send the full frame.
+    """
+    region = region_of(check)
+    crop = crop_region(image, region) if region else image.copy()
+    if not setup:
+        return crop, crop
+    return crop, apply_filter(crop, setup)
+
+
+def kept_view(root: Path, source: Path, check: dict, setup: dict | None) -> Path:
+    """Write the crop, and the filtered image when a setup is set. The source file stays."""
+    from . import store
+
+    before = source.read_bytes()
+    folder = store.wip_dir(root) / "review" / "views"
+    folder.mkdir(parents=True, exist_ok=True)
+    image = Image.open(source)
+    try:
+        crop, sent = view_for(image, check, setup)
+    finally:
+        image.close()
+    check_id = str(check.get("id") or "check")
+    safe = "".join(ch if ch.isalnum() or ch in "-_" else "-" for ch in check_id)[:40] or "check"
+    crop_path = folder / f"{source.stem}-{safe}.png"
+    crop.save(crop_path)
+    sent_path = crop_path
+    if setup:
+        sent_path = folder / f"{source.stem}-{safe}-{normalize_filter(setup)['op']}.png"
+        sent.save(sent_path)
+    if source.read_bytes() != before:
+        raise ValueError("the full frame was changed")
+    return sent_path
+
+
 def review_image(
     root: Path,
     image: Path,
@@ -457,35 +609,50 @@ def review_image(
     extra: list[str] | None = None,
     prompt: str | None = None,
     negative: str | None = None,
+    setup: dict | None = None,
     host: str = HOST,
     model: str = MODEL,
     timeout: float = 480,
 ) -> dict:
     if not image.is_file():
         raise ValueError(f"no image {image}")
+    if setup is not None:
+        setup = normalize_filter(setup)
     doc = load_checks(root)
     spec = spec_for(doc, role, extra)
     role_parts = []
+    sent_paths: list[str] = []
     groups = batches_of(spec["checks"], BATCH)
     for index, group in enumerate(groups, start=1):
+        if len(group) != 1:
+            raise ValueError("a review sends one check")
         label = "review" if len(groups) == 1 else f"check batch {index}/{len(groups)}"
         if len(groups) > 1:
             print(label, flush=True)
+        sent_path = kept_view(root, image, group[0], setup)
+        sent_paths.append(str(sent_path))
         role_parts.append(_review_spec(
-            host, model, image, {"checks": group}, timeout, label,
+            host, model, sent_path, {"checks": group}, timeout, label,
         ))
     clauses = clauses_from(prompt or "", negative or "") if (prompt or negative) else []
     prompt_parts = []
     prompt_groups = batches_of(clauses, BATCH)
     for index, group in enumerate(prompt_groups, start=1):
+        if len(group) != 1:
+            raise ValueError("a review sends one check")
         label = f"prompt batch {index}/{len(prompt_groups)}"
         print(label, flush=True)
         batch_spec = {"checks": clause_checks(group)}
-        prompt_parts.append(_review_spec(host, model, image, batch_spec, timeout, label))
+        sent_path = kept_view(root, image, batch_spec["checks"][0], setup)
+        sent_paths.append(str(sent_path))
+        prompt_parts.append(_review_spec(host, model, sent_path, batch_spec, timeout, label))
     parsed = assemble(_merge_parts(role_parts), clauses, prompt_parts)
     parsed["image"] = str(image)
+    parsed["sent"] = sent_paths
     parsed["role"] = role
     parsed["model"] = model
+    if setup is not None:
+        parsed["filter"] = setup
     return parsed
 
 
@@ -750,8 +917,97 @@ def selftest() -> list[str]:
     ]})
     if "every check id" not in paired or "- hands:" not in paired:
         bad.append("a multi-check ask dropped the list rule")
-    if REVIEW_CTX > 65536 or REVIEW_PREDICT >= REVIEW_CTX or REVIEW_PREDICT < 16384:
+    if REVIEW_CTX != 65536 or REVIEW_PREDICT != 16384:
         bad.append("the vision context spills the 16 GB GPU")
+    if BATCH != 1:
+        bad.append("a review sent more than one check")
+    plate = Image.new("RGBA", (40, 100), (255, 0, 255, 255))
+    paint = plate.load()
+    for y in range(10, 90):
+        color = (220, 170, 150, 255)
+        if 10 <= y <= 20:
+            color = (220, 40, 40, 255)
+        elif 59 <= y <= 65:
+            color = (20, 180, 40, 255)
+        elif 80 <= y <= 89:
+            color = (20, 40, 220, 255)
+        for x in range(12, 28):
+            paint[x, y] = color
+    feet_crop, feet_sent = view_for(plate, {"id": "feet"}, None)
+    thigh_crop, thigh_sent = view_for(plate, {"id": "tpose_legs", "region": "thighs"}, None)
+    if feet_sent.size == plate.size or thigh_sent.size == plate.size:
+        bad.append("a region check sent the full frame")
+    if feet_sent.tobytes() != feet_crop.tobytes() or thigh_sent.tobytes() != thigh_crop.tobytes():
+        bad.append("a check with no filter did not send the crop")
+    feet_colors = {px[:3] for px in feet_sent.getdata()}
+    thigh_colors = {px[:3] for px in thigh_sent.getdata()}
+    if (20, 40, 220) not in feet_colors or (220, 40, 40) in feet_colors:
+        bad.append("a foot check did not send the feet")
+    if (20, 180, 40) not in thigh_colors or (20, 40, 220) in thigh_colors:
+        bad.append("a thigh check did not send the thighs")
+    if region_of({"id": "one_figure"}) is not None:
+        bad.append("a full-frame check was cropped")
+    faint = Image.new("RGB", (32, 32), (0, 0, 0))
+    faint_px = faint.load()
+    for y in range(32):
+        for x in range(16, 32):
+            faint_px[x, y] = (40, 40, 40)
+    soft = apply_filter(faint, {"op": "edge", "low": 10, "high": 20})
+    hard = apply_filter(faint, {"op": "edge", "low": 80, "high": 160})
+    if soft.tobytes() == hard.tobytes():
+        bad.append("an edge parameter did not change the filtered image")
+    ruled = Image.new("RGB", (64, 32), (0, 0, 0))
+    for x in range(4, 52):
+        ruled.putpixel((x, 16), (255, 255, 255))
+    short_line = apply_filter(ruled, {"op": "line", "threshold": 10, "min_length": 5})
+    long_line = apply_filter(ruled, {"op": "line", "threshold": 10, "min_length": 80})
+    if short_line.tobytes() == long_line.tobytes():
+        bad.append("a line parameter did not change the filtered image")
+    try:
+        normalize_filter({"op": "blur"})
+        bad.append("an unknown filter was accepted")
+    except ValueError:
+        pass
+    import tempfile
+    from . import store
+    with tempfile.TemporaryDirectory(prefix="wdb-filter-") as tmp:
+        repo = Path(tmp)
+        source = repo / "plate.png"
+        plate.save(source)
+        original = source.read_bytes()
+        sent_path = kept_view(repo, source, {"id": "feet"}, None)
+        if source.read_bytes() != original:
+            bad.append("the full frame was replaced by the crop")
+        if Path(sent_path).stat().st_size == 0 or Image.open(sent_path).size == plate.size:
+            bad.append("the kept view was not the feet crop")
+        made = store.create_subject(repo, "item", "Lamp")
+        write_filter(made, {"op": "edge", "low": 30, "high": 90})
+        store.save_subject(repo, made, propagate=False)
+        loaded = filter_from_subject(store.load_subject(repo, made["id"]))
+        if loaded != {"op": "edge", "low": 30, "high": 90}:
+            bad.append("the saved filter did not reload")
+        again = apply_filter(faint, loaded)
+        if again.tobytes() != apply_filter(faint, {"op": "edge", "low": 30, "high": 90}).tobytes():
+            bad.append("the reloaded filter was not the one that was saved")
+        changed = store.load_subject(repo, made["id"])
+        write_filter(changed, {"op": "edge", "low": 15, "high": 40})
+        store.save_subject(repo, changed, propagate=False)
+        if filter_from_subject(store.load_subject(repo, made["id"]))["low"] != 15:
+            bad.append("a new filter parameter did not replace the saved one")
+        exported = store.export_subject(repo, made["id"])
+        if "filter" in exported or exported.get("review"):
+            bad.append("the review filter was exported")
+        from media import pipeline_cmd
+        class _Flags:
+            filter = None
+            filter_low = None
+            filter_high = None
+            line_threshold = None
+            min_length = None
+            id = made["id"]
+        reused = pipeline_cmd._review_filter(repo, _Flags(), dry=False)
+        if reused != {"op": "edge", "low": 15, "high": 40}:
+            bad.append("a review without flags did not reuse the saved filter")
     left, right = _halves(["a", "b", "c", "d"])
     if left != ["a", "b"] or right != ["c", "d"]:
         bad.append("an empty review batch was not split")
