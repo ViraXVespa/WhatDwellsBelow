@@ -1,6 +1,12 @@
-"""`media.py studio --selftest`: both backends on a temp repo, every type walked start to export in simulate."""
+"""`media.py studio --selftest`: both backends on a temp repo, every type walked start to export in simulate.
+
+GitHub Actions has no GPU and does not allow a listen socket, so that host calls the API in process.
+A local run still uses HTTP. A dropped connection retries, then becomes a result line.
+"""
 from __future__ import annotations
 
+import http.client
+import io
 import json
 import os
 import shutil
@@ -8,7 +14,7 @@ import tempfile
 import threading
 import time
 from pathlib import Path
-from urllib.error import HTTPError
+from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
 import agent_log
@@ -17,16 +23,82 @@ from media import mobile_ui_server as server_mod
 from . import gaps, registry
 
 STAND_IN = {"still": "x.png", "role": "mannequin-front", "path": "w.json", "glb": "x.glb", "text": "x"}
+_TRIES = 3
+_transport = None
 
 
-def call(base: str, method: str, path: str, body: dict | None = None) -> tuple[int, dict]:
+def _ci_host() -> bool:
+    """GitHub Actions sets both. Either one means no local server and no GPU."""
+    return os.environ.get("GITHUB_ACTIONS") == "true" or os.environ.get("CI") in ("1", "true")
+
+
+def _http_once(base: str, method: str, path: str, body: dict | None) -> tuple[int, dict]:
     data = json.dumps(body).encode() if body is not None else None
     req = Request(base + path, data=data, method=method, headers={"Content-Type": "application/json"})
-    try:
-        with urlopen(req, timeout=20) as resp:
-            return resp.status, json.loads(resp.read() or b"{}")
-    except HTTPError as exc:
-        return exc.code, json.loads(exc.read() or b"{}")
+    with urlopen(req, timeout=20) as resp:
+        return resp.status, json.loads(resp.read() or b"{}")
+
+
+class _Direct:
+    """API call with no socket. The CI selftest uses this."""
+
+    def __init__(self, api) -> None:
+        self.api = api
+
+    def __call__(self, base: str, method: str, path: str, body: dict | None) -> tuple[int, dict]:
+        return self.api.handle(method, path, body or {})
+
+
+def call(base: str, method: str, path: str, body: dict | None = None, transport=None, tries: int = _TRIES) -> tuple[int, dict]:
+    """One studio call. HTTPError is the status. A dropped connection retries, then returns a result."""
+    op = transport if transport is not None else (_transport or _http_once)
+    reason = "dropped"
+    for attempt in range(tries):
+        try:
+            return op(base, method, path, body)
+        except HTTPError as exc:
+            raw = exc.read() or b"{}"
+            try:
+                payload = json.loads(raw)
+            except json.JSONDecodeError:
+                payload = {"error": raw.decode("utf-8", "replace")}
+            return exc.code, payload
+        except (http.client.RemoteDisconnected, ConnectionError, TimeoutError, URLError) as exc:
+            reason = str(exc) or "dropped"
+            if attempt + 1 < tries:
+                continue
+    return 0, {"error": f"dropped {method} {path}", "dropped": True, "reason": reason}
+
+
+def _probe_drops() -> list[str]:
+    """No socket. A one-time drop retries. A drop that stays is a result. A 403 is not retried."""
+    bad: list[str] = []
+    state = {"n": 0}
+
+    def flaky(base: str, method: str, path: str, body: dict | None) -> tuple[int, dict]:
+        state["n"] += 1
+        if state["n"] == 1:
+            raise http.client.RemoteDisconnected("Remote end closed connection without response")
+        return 200, {"ok": True}
+
+    code, out = call("http://probe", "GET", "/api/studio/info", transport=flaky)
+    if code != 200 or state["n"] != 2:
+        bad.append(f"a retry after a drop did not succeed ({code} {out})")
+
+    def dead(base: str, method: str, path: str, body: dict | None) -> tuple[int, dict]:
+        raise http.client.RemoteDisconnected("Remote end closed connection without response")
+
+    code, out = call("http://probe", "GET", "/api/studio/info", transport=dead)
+    if code != 0 or out.get("error") != "dropped GET /api/studio/info":
+        bad.append(f"a dropped connection raised instead of a result ({code} {out})")
+
+    def refused(base: str, method: str, path: str, body: dict | None) -> tuple[int, dict]:
+        raise HTTPError(path, 403, "refused", hdrs=None, fp=io.BytesIO(b'{"error":"refused"}'))
+
+    code, out = call("http://probe", "POST", "/api/studio/jobs", {"cmd": "edit"}, transport=refused)
+    if code != 403 or out.get("error") != "refused":
+        bad.append(f"a 403 was retried ({code} {out})")
+    return bad
 
 
 def _fixture(real: Path) -> Path:
@@ -466,8 +538,10 @@ def _exports_valid(w: Walk, tmp: Path) -> None:
 
 
 def run(real: Path) -> int:
+    global _transport
     bad: list[str] = [f"registry: {p}" for p in registry.check()]
     bad += [f"stale: {p} (run media.py studio --gaps)" for p in gaps.write(real, check=True)]
+    bad += _probe_drops()
     tmp = _fixture(real)
     os.environ["WDB_PIPELINE_SIM_DELAY"] = "0"
     try:
@@ -476,9 +550,15 @@ def run(real: Path) -> int:
                 os.environ.pop("WDB_PIPELINE_DRY", None)
             else:
                 os.environ["WDB_PIPELINE_DRY"] = "1"
-            srv = server_mod.make_server("127.0.0.1", 0, tmp, simulate=sim)
-            threading.Thread(target=srv.serve_forever, daemon=True).start()
-            base = f"http://127.0.0.1:{srv.server_address[1]}"
+            srv = None
+            if _ci_host():
+                _transport = _Direct(server_mod.make_api(tmp, simulate=sim))
+                base = "in-process"
+            else:
+                _transport = None
+                srv = server_mod.make_server("127.0.0.1", 0, tmp, simulate=sim)
+                threading.Thread(target=srv.serve_forever, daemon=True).start()
+                base = f"http://127.0.0.1:{srv.server_address[1]}"
             tag = "sim" if sim else "real"
             try:
                 code, info = call(base, "GET", "/api/studio/info")
@@ -499,8 +579,10 @@ def run(real: Path) -> int:
                 w = Walk(base, bad, tag)
                 _real(w, sid) if not sim else _sim(w, tmp, sid)
             finally:
-                srv.shutdown()
-                srv.server_close()
+                _transport = None
+                if srv is not None:
+                    srv.shutdown()
+                    srv.server_close()
     finally:
         os.environ.pop("WDB_PIPELINE_DRY", None)
         shutil.rmtree(tmp, ignore_errors=True)

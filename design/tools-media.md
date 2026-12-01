@@ -41,7 +41,7 @@ Entries here: `media.py`; their code: `tools/lib/media/`.
 | `media.py rekey-check` | Compare a full new still set with live/source plates and report per-class counts. Summary: `rekey-check`. | D | `--help` | N |
 | `media.py grok` | Stage an isolated media child by kind. Flags/permissions are defined by the runner and isolated-media guide; `--selftest` mocks Grok. | D | `--help` | N |
 | `media.py comfy-character` | Set up the local Comfy pose page and bible style-lock page. `setup` rebuilds the gitignored cell depths and walk reel. Record Approve or Deny, and mark walk-clip frames Good or Bad before a walk test. This does not replace `media.py grok`. Summary: `comfy-character`. | D | `--help` | N |
-| `media.py studio` | Pipeline studio on port 8189 for a phone on the LAN. `WDB_PIPELINE_SIMULATE=1` fakes every long job in `data/pipeline/wip/_sim`. `--selftest` runs both modes on a temp repo. `--gaps [--check]` writes the Build gap list. Summary: `studio`. | D | `--help` | N |
+| `media.py studio` | Pipeline studio on port 8189 for a phone on the LAN. `WDB_PIPELINE_SIMULATE=1` fakes every long job in `data/pipeline/wip/_sim`. `--selftest` runs both modes on a temp repo. On GitHub Actions the selftest calls the API in process and does not bind a port. A dropped HTTP call retries, then records a result line. `--gaps [--check]` writes the Build gap list. Summary: `studio`. | D | `--help` | N |
 | `media.py sprites` | Existing sprite cleanup, keying and fitting pipeline; image operations remain in imglib. | D | `--help` | N |
 
 ### Image library `tools/lib/imglib/` (shared; the Bot may read this section; rows marked Y run on the Bot)
