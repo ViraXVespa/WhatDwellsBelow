@@ -41,6 +41,27 @@ def yaw_for(facing: str) -> int:
     return YAW[key]
 
 
+# Scene nose axis, then bible cell, then the camera name. The capture scene
+# faces world -Y. The glTF +Z record is the axis before import, so it is not
+# a key here. The opposite nose swaps the side cameras. Front and back stay.
+_CELL_CAMERA = {
+    "-y": {"front": "down", "back": "up", "left": "left", "right": "right"},
+    "+y": {"front": "down", "back": "up", "left": "right", "right": "left"},
+}
+
+
+def camera_for(axis: str, cell: str) -> str:
+    """Camera whose face points the same way as the bible cell."""
+    key = str(axis).strip().lower()
+    side = str(cell).strip().lower()
+    table = _CELL_CAMERA.get(key)
+    if table is None:
+        raise ValueError(f"unknown facing axis {axis}")
+    if side not in table:
+        raise ValueError(f"unknown cell {cell}")
+    return table[side]
+
+
 def selftest() -> list[str]:
     bad: list[str] = []
     if tuple(YAW) != FACINGS:
@@ -58,4 +79,17 @@ def selftest() -> list[str]:
     ):
         if (YAW[left_name] + YAW[right_name]) % 360 != 0:
             bad.append(f"{left_name} is not the mirror of {right_name}")
+    if camera_for("-y", "left") != "left" or camera_for("-y", "left") == "right":
+        bad.append("left cell used the mirrored side camera")
+    if camera_for("-y", "right") != "right":
+        bad.append("right cell used the mirrored side camera")
+    if camera_for("-y", "front") != "down" or camera_for("-y", "back") != "up":
+        bad.append("front or back camera left the nose axis")
+    if camera_for("+y", "left") != "right":
+        bad.append("the opposite nose kept the mirrored side camera")
+    try:
+        camera_for("+z", "left")
+        bad.append("a gltf axis was used as the scene nose")
+    except ValueError:
+        pass
     return bad

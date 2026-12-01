@@ -325,6 +325,20 @@ def _foreground(im: Image.Image) -> np.ndarray:
     return arr
 
 
+def corner_key(im: Image.Image) -> np.ndarray:
+    """Figure pixels. The corner color is empty. A clear corner keys from alpha.
+
+    A brightness cutoff is not used. A dark figure on a gray plate stays.
+    """
+    rgba = np.asarray(im.convert("RGBA"))
+    if rgba.ndim != 3 or rgba.shape[2] != 4 or rgba.size == 0:
+        raise ValueError("corner key needs an image")
+    corner = rgba[0, 0]
+    if int(corner[3]) < 128:
+        return rgba[:, :, 3] >= 128
+    return np.any(rgba[:, :, :3] != corner[:3], axis=2)
+
+
 def _align(sprite: np.ndarray, clay: np.ndarray, height: int = 200) -> tuple[np.ndarray, np.ndarray]:
     """Put both figures on one height so a larger plate is not a wider body."""
 
@@ -656,4 +670,24 @@ def selftest() -> list[str]:
             bad.append(f"{label} plate was measured")
     except (ValueError, ZeroDivisionError) as exc:
         bad.append(f"shape measure {exc}")
+    gray = Image.new("RGBA", (8, 8), (58, 58, 58, 255))
+    gray.putpixel((3, 4), (30, 20, 20, 255))
+    keyed = corner_key(gray)
+    if not bool(keyed[4, 3]):
+        bad.append("a dark figure pixel was keyed away")
+    if bool(keyed[0, 0]):
+        bad.append("the corner color stayed in the figure")
+    bright = np.asarray(gray.convert("L")) > 120
+    if bool(bright[4, 3]):
+        bad.append("the gray plate was not a brightness miss")
+    magenta_plate = Image.new("RGBA", (4, 4), (255, 0, 255, 255))
+    magenta_plate.putpixel((1, 1), (20, 20, 20, 255))
+    magenta_key = corner_key(magenta_plate)
+    if not bool(magenta_key[1, 1]) or bool(magenta_key[0, 0]):
+        bad.append("a magenta corner did not key the plate")
+    clear = Image.new("RGBA", (4, 4), (0, 0, 0, 0))
+    clear.putpixel((2, 2), (10, 10, 10, 255))
+    alpha_key = corner_key(clear)
+    if not bool(alpha_key[2, 2]) or bool(alpha_key[0, 0]):
+        bad.append("a clear corner did not key from alpha")
     return bad

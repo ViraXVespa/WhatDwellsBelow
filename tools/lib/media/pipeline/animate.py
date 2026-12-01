@@ -11,6 +11,10 @@ piece is a transparent 128 frame on the same camera, pose, and origin.
 Restack pastes them at 0,0 in capture order. Body thickness is a new body
 sheet. A fused mesh is not split into layers. With no piece name, every
 visible mesh is shot.
+
+A stand-in capture starts from an empty scene and does not open a blend
+file. Three parented blocks bob together. The same camera shoots the stack,
+then each block alone.
 """
 from __future__ import annotations
 
@@ -122,6 +126,164 @@ for facing in spec["cameras"]:
         bpy.ops.render.render(write_still=True)
         written.append(dest.name)
 print("WALK_RESULT " + json.dumps({"frames": written}))
+"""
+
+_STAND_PIECES = ("body", "eyes", "coat")
+_CLOSED_BLENDS = {"female-idle.blend", "female.blend"}
+
+# New empty scene. This script does not open or save a blend file.
+_STAND_IN = r"""
+import json
+import sys
+from pathlib import Path
+
+import bpy
+
+spec = json.loads(Path(sys.argv[sys.argv.index("--") + 1]).read_text(encoding="utf-8"))
+out = Path(spec["out"])
+out.mkdir(parents=True, exist_ok=True)
+
+bpy.ops.wm.read_factory_settings(use_empty=True)
+scene = bpy.context.scene
+scene.render.engine = "BLENDER_WORKBENCH"
+scene.display.shading.light = "FLAT"
+scene.display.shading.color_type = "OBJECT"
+scene.display.shading.show_object_outline = False
+scene.display.render_aa = "OFF"
+scene.render.film_transparent = True
+scene.render.resolution_x = int(spec["size"])
+scene.render.resolution_y = int(spec["size"])
+scene.render.resolution_percentage = 100
+scene.render.image_settings.file_format = "PNG"
+scene.render.image_settings.color_mode = "RGBA"
+scene.render.image_settings.color_depth = "8"
+scene.render.dither_intensity = 0.0
+scene.render.use_compositing = False
+scene.render.use_sequencer = False
+
+cam_data = bpy.data.cameras.new("Camera")
+cam_data.type = "ORTHO"
+cam_data.ortho_scale = 4.0
+cam = bpy.data.objects.new("Camera", cam_data)
+scene.collection.objects.link(cam)
+scene.camera = cam
+cam.location = (0.0, -6.0, 0.9)
+cam.rotation_mode = "XYZ"
+cam.rotation_euler = (1.5707963267948966, 0.0, 0.0)
+
+COLORS = {
+    "body": (0.85, 0.15, 0.15, 1.0),
+    "eyes": (0.15, 0.75, 0.20, 1.0),
+    "coat": (0.15, 0.25, 0.85, 1.0),
+}
+
+def add_cube(name, location, scale):
+    bpy.ops.mesh.primitive_cube_add(size=1.0, location=location)
+    obj = bpy.context.active_object
+    obj.name = name
+    obj.scale = scale
+    obj.color = COLORS[name]
+    mat = bpy.data.materials.new(name + "Mat")
+    mat.use_nodes = True
+    nodes = mat.node_tree.nodes
+    links = mat.node_tree.links
+    nodes.clear()
+    emission = nodes.new("ShaderNodeEmission")
+    emission.inputs["Color"].default_value = COLORS[name]
+    emission.inputs["Strength"].default_value = 1.0
+    socket = nodes.new("ShaderNodeOutputMaterial")
+    links.new(emission.outputs["Emission"], socket.inputs["Surface"])
+    obj.data.materials.append(mat)
+    return obj
+
+body = add_cube("body", (0.0, 0.0, 0.5), (0.8, 0.4, 1.0))
+eyes = add_cube("eyes", (0.0, -0.35, 1.35), (0.28, 0.12, 0.22))
+coat = add_cube("coat", (0.95, -0.1, 0.45), (0.36, 0.2, 0.55))
+
+def parent_keep(child, parent):
+    bpy.context.view_layer.update()
+    world = child.matrix_world.copy()
+    child.parent = parent
+    child.matrix_parent_inverse = parent.matrix_world.inverted()
+    child.matrix_world = world
+
+parent_keep(eyes, body)
+parent_keep(coat, body)
+
+def set_visible(piece):
+    found = False
+    for obj in bpy.data.objects:
+        if obj.type != "MESH":
+            continue
+        show = piece is None or obj.name == piece
+        obj.hide_render = not show
+        if piece and obj.name == piece:
+            found = True
+    if piece and not found:
+        raise SystemExit("missing piece " + str(piece))
+
+def use_eevee():
+    chosen = None
+    for engine in ("BLENDER_EEVEE_NEXT", "BLENDER_EEVEE"):
+        try:
+            scene.render.engine = engine
+            chosen = engine
+            break
+        except TypeError:
+            continue
+    if chosen is None:
+        raise SystemExit("render background is not transparent")
+    if hasattr(scene, "eevee"):
+        if hasattr(scene.eevee, "taa_render_samples"):
+            scene.eevee.taa_render_samples = 1
+        if hasattr(scene.eevee, "taa_samples"):
+            scene.eevee.taa_samples = 1
+
+def clear_enough(path):
+    image = bpy.data.images.load(str(path))
+    try:
+        total = image.size[0] * image.size[1]
+        clear = sum(1 for value in list(image.pixels)[3::4] if value < 0.01)
+        return clear >= total // 10
+    finally:
+        image.user_clear()
+        bpy.data.images.remove(image)
+
+try:
+    set_visible(spec["probe"])
+except SystemExit as exc:
+    print("MISSING_PIECE " + str(exc))
+for obj in bpy.data.objects:
+    if obj.type == "MESH":
+        obj.hide_render = False
+
+def render_to(path):
+    scene.render.filepath = str(path)
+    bpy.ops.render.render(write_still=True)
+
+written = []
+base_z = 0.5
+checked = False
+for frame in range(int(spec["frames"])):
+    body.location.z = base_z + frame * float(spec["lift"])
+    bpy.context.view_layer.update()
+    set_visible(None)
+    dest = out / f"stack-{frame:02d}.png"
+    render_to(dest)
+    if not checked:
+        checked = True
+        if not clear_enough(dest):
+            use_eevee()
+            render_to(dest)
+            if not clear_enough(dest):
+                raise SystemExit("render background is not transparent")
+    written.append(dest.name)
+    for name in ("body", "eyes", "coat"):
+        set_visible(name)
+        dest = out / f"{name}-{frame:02d}.png"
+        render_to(dest)
+        written.append(dest.name)
+print("STAND_RESULT " + json.dumps({"frames": written}))
 """
 
 
@@ -315,8 +477,80 @@ def render_clip(
     return report
 
 
+def refuse_blend(name: str) -> None:
+    """The open idle blend and a Pixal mesh are not capture sources."""
+    from . import layers
+
+    layers.refuse_source(name)
+    if Path(name).name.lower() in _CLOSED_BLENDS:
+        raise ValueError(f"{Path(name).name} stays closed")
+
+
+def render_stand_in(folder: Path) -> dict:
+    """Shoot three parented blocks. No blend file is opened or written."""
+    folder = Path(folder)
+    if folder.exists():
+        shutil.rmtree(folder)
+    folder.mkdir(parents=True)
+    blender = blender_bin()
+    with tempfile.TemporaryDirectory(prefix="wdb-stand-") as tmp:
+        spec_path = Path(tmp) / "stand.json"
+        script_path = Path(tmp) / "stand.py"
+        spec_path.write_text(json.dumps({
+            "out": str(folder),
+            "size": store.CANVAS,
+            "frames": 3,
+            "lift": 0.2,
+            "probe": "hoop",
+        }), encoding="utf-8")
+        script_path.write_text(_STAND_IN, encoding="utf-8")
+        proc = subprocess.run(
+            [str(blender), "--background", "--python", str(script_path), "--", str(spec_path)],
+            capture_output=True, text=True, check=False,
+        )
+    if proc.returncode != 0 or "STAND_RESULT" not in proc.stdout or "MISSING_PIECE" not in proc.stdout:
+        tail = (proc.stderr or proc.stdout or "blender failed")[-800:]
+        raise ValueError(tail)
+    return {"status": "pass", "frames": 3, "pieces": list(_STAND_PIECES)}
+
+
+def _stand_match(folder: Path) -> list[str]:
+    """Restack of the isolated sheets matches the combined frames on disk."""
+    from . import layers
+
+    bad: list[str] = []
+    opened: list[Image.Image] = []
+    try:
+        for frame in range(3):
+            stack = Image.open(folder / f"stack-{frame:02d}.png").convert("RGBA")
+            opened.append(stack)
+            pieces = []
+            for name in _STAND_PIECES:
+                image = Image.open(folder / f"{name}-{frame:02d}.png").convert("RGBA")
+                opened.append(image)
+                pieces.append(image)
+            piled = layers.restack(pieces)
+            opened.append(piled)
+            if piled.tobytes() != stack.tobytes():
+                bad.append(f"stand-in frame {frame} restack differs")
+        eyes0 = Image.open(folder / "eyes-00.png").convert("RGBA")
+        eyes1 = Image.open(folder / "eyes-01.png").convert("RGBA")
+        opened.extend((eyes0, eyes1))
+        if eyes0.tobytes() == eyes1.tobytes():
+            bad.append("stand-in eyes did not move with the body")
+    except (OSError, ValueError) as exc:
+        bad.append(f"stand-in compare {exc}")
+    finally:
+        for image in opened:
+            image.close()
+    return bad
+
+
 def selftest() -> list[str]:
-    """The cycle opposes the limbs. Neutral does not orbit. Blender is not launched."""
+    """The cycle opposes the limbs. Neutral does not orbit.
+
+    Those checks do not launch Blender. The stand-in capture does, once.
+    """
     bad: list[str] = []
     try:
         facings_for(3)
@@ -360,4 +594,27 @@ def selftest() -> list[str]:
         bad.append("a named piece did not hide the other meshes")
     if 'raise SystemExit("missing piece "' not in _BLENDER:
         bad.append("a named piece could render when the mesh is absent")
+    if "bpy.ops.wm.save" in _STAND_IN or "female-idle" in _STAND_IN:
+        bad.append("the stand-in script saves a blend or names the open one")
+    if 'raise SystemExit("missing piece "' not in _STAND_IN:
+        bad.append("the stand-in script renders a missing piece")
+    for name in ("female-idle.blend", "female.blend", "female-pixal-4view-tex_00001_.glb"):
+        try:
+            refuse_blend(name)
+            bad.append(f"{name} was accepted")
+        except ValueError:
+            pass
+    try:
+        refuse_blend("stand-in.blend")
+    except ValueError:
+        bad.append("a new blend name was refused")
+    if any(item.startswith("the stand-in script") for item in bad):
+        return bad
+    try:
+        with tempfile.TemporaryDirectory(prefix="wdb-stand-") as tmp:
+            folder = Path(tmp) / "frames"
+            render_stand_in(folder)
+            bad.extend(_stand_match(folder))
+    except ValueError as exc:
+        bad.append(str(exc)[-500:])
     return bad
