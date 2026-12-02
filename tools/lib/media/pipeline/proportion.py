@@ -51,7 +51,7 @@ _FLAG = {
 }
 _FIELDS = (
     "ok", "view", "head_ratio", "thigh_ratio", "calf_ratio", "aspect_ratio",
-    "head_px", "chest_px", "thigh_px", "calf_px", "failed", "reason",
+    "head_px", "chest_px", "thigh_px", "calf_px", "failed", "reason", "reference",
 )
 
 
@@ -150,6 +150,20 @@ def bound_map(measure: dict, gates: dict) -> dict[str, str]:
             out[str(low)] = _bound_sentence(str(item["id"]), value, "at least", float(item["min"]), wider=True)
         elif high and str(high) in failed and "max" in item:
             out[str(high)] = _bound_sentence(str(item["id"]), value, "at most", float(item["max"]), wider=False)
+    if "proportion_mismatch" in failed and isinstance(measure.get("reference"), dict):
+        lines = []
+        for item in gates.get("measures") or []:
+            if not isinstance(item, dict) or item.get("kind") != "ratio":
+                continue
+            if view and item.get("view") not in (view, "any"):
+                continue
+            field = str(item.get("field") or "")
+            target = measure["reference"].get(field)
+            if field not in measure or target is None:
+                continue
+            lines.append(_match_sentence(str(item["id"]), float(measure[field]), float(target)))
+        if lines:
+            out["proportion_mismatch"] = " ".join(lines)
     return out
 
 
@@ -160,6 +174,52 @@ def _bound_sentence(measure_id: str, value: float, word: str, bound: float, *, w
     )
     move = grow if wider else shrink
     return f"{lead.format(value=value)} That width must be {word} {bound:.2f}. {move} and leave the other widths alone."
+
+
+def _match_sentence(measure_id: str, value: float, target: float) -> str:
+    lead, grow, shrink = _BOUND.get(
+        measure_id,
+        (f"The {measure_id} is {{value:.2f}}.", f"Make the {measure_id} a little larger", f"Make the {measure_id} a little smaller"),
+    )
+    move = grow if value < target else shrink
+    return (
+        f"{lead.format(value=value)} The reference width for this view is {target:.2f}. "
+        f"{move} and leave the other widths alone."
+    )
+
+
+def _ref_holds(ref: dict, gates: dict | None) -> bool:
+    """A stored pass counts only while it still sits inside the current gates."""
+    if not isinstance(ref, dict) or not ref.get("ok"):
+        return False
+    if not isinstance(gates, dict):
+        return True
+    view = str(ref.get("view") or "")
+    for item in gates.get("measures") or []:
+        if not isinstance(item, dict) or item.get("kind") != "ratio":
+            continue
+        if view and item.get("view") not in (view, "any"):
+            continue
+        field = str(item.get("field") or "")
+        if field not in ref:
+            return False
+        value = float(ref[field])
+        if "min" in item and value < float(item["min"]):
+            return False
+        if "max" in item and value > float(item["max"]):
+            return False
+    return True
+
+
+def _drifted(measure: dict, ref: dict, deltas: dict) -> dict[str, float]:
+    if str(measure.get("view") or "") != str(ref.get("view") or ""):
+        return {}
+    found: dict[str, float] = {}
+    for key, limit in deltas.items():
+        field = _RATIO[key]["field"]
+        if abs(float(measure.get(field, 0)) - float(ref.get(field, 0))) > float(limit):
+            found[field] = float(ref[field])
+    return found
 
 
 def _median(values: list[int]) -> int:
@@ -802,24 +862,34 @@ def mismatches(left: dict, right: dict, deltas: dict) -> bool:
     return False
 
 
-def with_reference(root: Path, subject_id: str, measure: dict, deltas: dict) -> dict:
-    """Fail a passing still that drifts from the first passing still of that asset and view."""
+def with_reference(
+    root: Path, subject_id: str, measure: dict, deltas: dict, *, gates: dict | None = None,
+) -> dict:
+    """Fail a passing still that drifts from the first passing still of that asset and view.
+
+    A stored still that misses the current gates is not that reference. The
+    drift record names only the widths that moved, for this same view.
+    """
     path = root / "data" / "pipeline" / "wip" / "gen" / f"{subject_id}-proportion-ref.json"
     blob: dict = {}
     if path.is_file():
         blob = json.loads(path.read_text(encoding="utf-8"))
     kind = str(measure.get("view") or "front")
     ref = blob.get(kind)
+    holds = _ref_holds(ref, gates) if isinstance(ref, dict) else False
+    drifted = _drifted(measure, ref, deltas) if holds else {}
     failed = list(measure.get("failed") or [])
-    if measure.get("ok") and isinstance(ref, dict) and ref.get("ok") and mismatches(measure, ref, deltas):
+    if measure.get("ok") and drifted:
         failed.append("proportion_mismatch")
-    elif measure.get("ok") and not (isinstance(ref, dict) and ref.get("ok")):
+    elif measure.get("ok") and not holds:
         blob[kind] = {key: measure[key] for key in ("ok", "view", "head_ratio", "thigh_ratio", "calf_ratio")}
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(blob, indent=2) + "\n", encoding="utf-8")
     out = dict(measure)
     out["failed"] = failed
     out["ok"] = not failed
+    if drifted:
+        out["reference"] = drifted
     if failed and "proportion_mismatch" in failed:
         out["reason"] = str(measure.get("reason") or kind) + " fail " + ",".join(failed)
     return out
@@ -1872,6 +1942,48 @@ def selftest() -> list[str]:
         second = with_reference(root, "fixture", drifted, gates["deltas"])
         if "proportion_mismatch" not in second["failed"]:
             bad.append("a later still was allowed to drift")
+        band = gates_for({
+            "measures": [
+                {"id": "head", "view": "front", "min": 0.73, "max": 1.20},
+                {"id": "thigh", "view": "front", "min": 0.44, "max": 0.50},
+                {"id": "calf", "view": "front", "max": 0.32},
+            ],
+            "deltas": {"head": 0.15, "thigh": 0.12, "calf": 0.10},
+        })
+        inside = {
+            "ok": True, "view": "front", "failed": [], "reason": "front pass",
+            "head_ratio": 0.76, "thigh_ratio": 0.49, "calf_ratio": 0.31,
+        }
+        gen = root / "data" / "pipeline" / "wip" / "gen"
+        gen.mkdir(parents=True)
+        (gen / "stale-proportion-ref.json").write_text(json.dumps({
+            "front": {"ok": True, "view": "front", "head_ratio": 1.18, "thigh_ratio": 0.396, "calf_ratio": 0.266},
+        }), encoding="utf-8")
+        kept = with_reference(root, "stale", inside, band["deltas"], gates=band)
+        if not kept["ok"] or "proportion_mismatch" in kept.get("failed") or []:
+            bad.append(f"an out-of-band reference rejected an in-band still ({kept.get('reason')})")
+        saved = json.loads((gen / "stale-proportion-ref.json").read_text(encoding="utf-8"))
+        if saved["front"]["thigh_ratio"] != 0.49:
+            bad.append("an out-of-band reference stayed the lock")
+        (gen / "held-proportion-ref.json").write_text(json.dumps({
+            "front": {"ok": True, "view": "front", "head_ratio": 1.00, "thigh_ratio": 0.47, "calf_ratio": 0.26},
+        }), encoding="utf-8")
+        missed = with_reference(root, "held", inside, band["deltas"], gates=band)
+        if missed.get("reference") != {"head_ratio": 1.00} or "proportion_mismatch" not in missed["failed"]:
+            bad.append(f"a head drift did not name the reference width ({missed.get('reference')})")
+        line = bound_map(missed, band).get("proportion_mismatch", "")
+        if "0.76" not in line or "1.00" not in line or "a little larger" not in line or "other views" in line:
+            bad.append(f"a drift edit did not ask for this view's width ({line})")
+        if "thigh" in line.lower() or "calf" in line.lower():
+            bad.append("a head drift asked to change another width")
+        reviewed = proportion_review(missed)
+        if reviewed is None or reviewed.get("proportion", {}).get("reference") != {"head_ratio": 1.00}:
+            bad.append("the review dropped the reference width")
+        close = dict(inside)
+        close["head_ratio"] = 0.90
+        near = with_reference(root, "held", close, band["deltas"], gates=band)
+        if not near["ok"] or "proportion_mismatch" in near.get("failed") or []:
+            bad.append("a width inside the drift band was rejected")
         plate = root / "plate.png"
         paint = Image.new("RGB", (220, 320), (199, 30, 191))
         pix = paint.load()

@@ -724,6 +724,7 @@ def _tune_run(root: Path, args: object, dry: bool) -> int:
         if gates is not None:
             measured = proportion.with_reference(
                 root, args.id, proportion.measure_image(path, gates, view=forced), gates["deltas"],
+                gates=gates,
             )
             if forced == "front" and list(measured.get("failed") or []) == ["no_ears"]:
                 from PIL import Image
@@ -734,6 +735,7 @@ def _tune_run(root: Path, args: object, dry: bool) -> int:
                     clipped.convert("RGB").save(path)
                     measured = proportion.with_reference(
                         root, args.id, proportion.measure_image(path, gates, view=forced), gates["deltas"],
+                        gates=gates,
                     )
                     print(f"clipped ear lobes {removed}px", flush=True)
             print(
