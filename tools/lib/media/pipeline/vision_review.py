@@ -7,7 +7,9 @@ This module does not start Comfy and does not call the game.
 
 The role checklist stays. When the caller also passes the prompt that was sent,
 each positive sentence must be visible and each comma-separated negative tag
-must be absent. Those clauses are whatever that prompt said. This module does
+must be absent. Those clauses are whatever that prompt said. The ask puts the
+PNG bytes on the Ollama message. A still with two Qwen encoders is read from
+the sampler's positive encode. This module does
 not add a body part the prompt did not name. qwen3-vl:8b drops ids on a long
 list, so every ask is one check. A feet check sends the feet and a thigh
 check sends the thighs. The full frame stays on disk. An OpenCV line or
@@ -23,6 +25,7 @@ import base64
 import hashlib
 import json
 import re
+import tempfile
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -197,19 +200,46 @@ def clause_checks(rows: list[dict]) -> list[dict]:
     return out
 
 
-def prompts_from(workflow: dict) -> tuple[str, str]:
-    """The prompt and negative that TextEncodeQwenImage21 sent. No encoder means none."""
-    found = []
+def _text_encoders(workflow: dict) -> list[tuple[str, dict]]:
+    rows = []
+    for nid, node in workflow.items():
+        if isinstance(node, dict) and node.get("class_type") == "TextEncodeQwenImage21":
+            rows.append((str(nid), node))
+    return rows
+
+
+def _sampler_link(workflow: dict, kind: str) -> str | None:
     for node in workflow.values():
-        if not isinstance(node, dict) or node.get("class_type") != "TextEncodeQwenImage21":
+        if not isinstance(node, dict) or node.get("class_type") != "KSampler":
             continue
-        inputs = node.get("inputs") or {}
-        found.append((str(inputs.get("prompt") or ""), str(inputs.get("negative_prompt") or "")))
-    if not found:
+        link = (node.get("inputs") or {}).get(kind)
+        if isinstance(link, list) and link:
+            return str(link[0])
+    return None
+
+
+def prompts_from(workflow: dict) -> tuple[str, str]:
+    """The prompt and negative the sampler's positive encode sent.
+
+    A second encode that holds only the avoid-text is not a second prompt.
+    Two encoders and no sampler link is an error. No encoder means none.
+    """
+    rows = _text_encoders(workflow)
+    if not rows:
         return "", ""
-    if len(found) > 1:
+    positive = _sampler_link(workflow, "positive")
+    chosen = None
+    if positive is not None:
+        for nid, node in rows:
+            if nid == positive:
+                chosen = node
+                break
+    if chosen is None and len(rows) == 1:
+        chosen = rows[0][1]
+    elif chosen is None:
         raise ValueError("workflow has more than one TextEncodeQwenImage21")
-    return found[0]
+    inputs = chosen.get("inputs") or {}
+    return str(inputs.get("prompt") or ""), str(inputs.get("negative_prompt") or "")
 
 
 def _emphasize(row: dict) -> tuple[str, str]:
@@ -329,6 +359,29 @@ def reply_text(content: str | None, thinking: str | None, key: str = "checks") -
     return _json_in(thinking or "", key)
 
 
+def review_payload(image: Path, text: str, *, model: str = MODEL, predict: int | None = None) -> dict:
+    """Ollama chat body. The picture is the PNG bytes, not a path and not a caption."""
+    data = image.read_bytes()
+    if not data:
+        raise ValueError(f"no image data in {image}")
+    return {
+        "model": model,
+        "stream": False,
+        "format": "json",
+        "messages": [{
+            "role": "user",
+            "content": text,
+            "images": [base64.b64encode(data).decode("ascii")],
+        }],
+        "think": False,
+        "options": {
+            "temperature": 0,
+            "num_ctx": REVIEW_CTX,
+            "num_predict": REVIEW_PREDICT if predict is None else predict,
+        },
+    }
+
+
 def _ask(
     host: str,
     model: str,
@@ -338,22 +391,7 @@ def _ask(
     key: str = "checks",
     predict: int | None = None,
 ) -> str:
-    payload = {
-        "model": model,
-        "stream": False,
-        "format": "json",
-        "messages": [{
-            "role": "user",
-            "content": text,
-            "images": [base64.b64encode(image.read_bytes()).decode("ascii")],
-        }],
-        "think": False,
-        "options": {
-            "temperature": 0,
-            "num_ctx": REVIEW_CTX,
-            "num_predict": REVIEW_PREDICT if predict is None else predict,
-        },
-    }
+    payload = review_payload(image, text, model=model, predict=predict)
     raw = json.dumps(payload).encode("utf-8")
     last: Exception | None = None
     for attempt in (1, 2):
@@ -695,27 +733,44 @@ def correction_plan(
     return {"action": "prompt", "adds": adds, "negatives": negatives, "failed": list(failed)}
 
 
+def _append_once(text: str, line: str, *, comma: bool) -> str:
+    if line in text:
+        return text
+    if comma:
+        return (text.rstrip(", ") + ", " + line).lstrip(", ")
+    return (text.rstrip() + " " + line).strip()
+
+
 def patch_workflow(workflow: dict, adds: list[str], negatives: list[str]) -> dict:
-    """Append still-prompt fixes once. Does not run Comfy."""
+    """Append still-prompt fixes once. The avoid-text encode does not gain a required line."""
     out = json.loads(json.dumps(workflow))
-    found = False
-    for node in out.values():
-        if not isinstance(node, dict) or node.get("class_type") != "TextEncodeQwenImage21":
+    rows = _text_encoders(out)
+    if not rows:
+        raise ValueError("workflow has no TextEncodeQwenImage21 prompt")
+    positive_id = _sampler_link(out, "positive")
+    negative_id = _sampler_link(out, "negative")
+    encoder_ids = {nid for nid, _node in rows}
+    if positive_id not in encoder_ids:
+        if len(rows) != 1:
+            raise ValueError("workflow has more than one TextEncodeQwenImage21")
+        positive_id = rows[0][0]
+    if negative_id not in encoder_ids:
+        negative_id = None
+    for nid, node in rows:
+        if nid not in (positive_id, negative_id):
             continue
-        found = True
         inputs = node.setdefault("inputs", {})
         prompt = str(inputs.get("prompt", ""))
         negative = str(inputs.get("negative_prompt", ""))
-        for line in adds:
-            if line not in prompt:
-                prompt = (prompt.rstrip() + " " + line).strip()
+        if nid == positive_id:
+            for line in adds:
+                prompt = _append_once(prompt, line, comma=False)
         for bit in negatives:
-            if bit not in negative:
-                negative = (negative.rstrip(", ") + ", " + bit).lstrip(", ")
+            negative = _append_once(negative, bit, comma=True)
+            if nid == negative_id and nid != positive_id:
+                prompt = _append_once(prompt, bit, comma=True)
         inputs["prompt"] = prompt
         inputs["negative_prompt"] = negative
-    if not found:
-        raise ValueError("workflow has no TextEncodeQwenImage21 prompt")
     return out
 
 
@@ -859,6 +914,31 @@ def selftest() -> list[str]:
         bad.append("two prompts were accepted")
     except ValueError:
         pass
+    paired = {
+        "4": {"class_type": "TextEncodeQwenImage21", "inputs": {"prompt": "The figure.", "negative_prompt": "blur"}},
+        "5": {"class_type": "KSampler", "inputs": {"positive": ["4", 0], "negative": ["9", 0]}},
+        "9": {"class_type": "TextEncodeQwenImage21", "inputs": {"prompt": "blur", "negative_prompt": "blur"}},
+    }
+    if prompts_from(paired) != ("The figure.", "blur"):
+        bad.append("the avoid-text encode was read as the prompt")
+    patched = patch_workflow(paired, ["Required and clearly visible: arms out."], ["ears"])
+    if "arms out" not in patched["4"]["inputs"]["prompt"] or "arms out" in patched["9"]["inputs"]["prompt"]:
+        bad.append("a required line landed on the avoid-text encode")
+    if "ears" not in patched["9"]["inputs"]["prompt"] or "ears" not in patched["4"]["inputs"]["negative_prompt"]:
+        bad.append("a new ban missed the avoid-text encode")
+    with tempfile.TemporaryDirectory(prefix="wdb-vl-") as tmp:
+        picture = Path(tmp) / "dot.png"
+        Image.new("RGB", (2, 2), (10, 20, 30)).save(picture)
+        message = review_payload(picture, "What color is this?")["messages"][0]
+        if base64.b64decode(message["images"][0]) != picture.read_bytes():
+            bad.append("qwen3-vl ask dropped the image bytes")
+        empty = Path(tmp) / "empty.png"
+        empty.write_bytes(b"")
+        try:
+            review_payload(empty, "x")
+            bad.append("an empty image was sent")
+        except ValueError:
+            pass
     clause_plan = correction_plan(
         {"fix_library": {}}, {"flow": "prompt"}, [rows[0]["id"]],
         clauses={rows[0]["id"]: {"kind": "present", "text": gate}},
@@ -968,7 +1048,6 @@ def selftest() -> list[str]:
         bad.append("an unknown filter was accepted")
     except ValueError:
         pass
-    import tempfile
     from . import store
     with tempfile.TemporaryDirectory(prefix="wdb-filter-") as tmp:
         repo = Path(tmp)

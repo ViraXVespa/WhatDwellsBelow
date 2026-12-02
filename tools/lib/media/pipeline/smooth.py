@@ -1,11 +1,23 @@
 """T-pose stills for a mannequin mesh. The pose is shared. The body is not.
 
 The bind pose is a T-pose. Idle is a later animation. The standing pixel plates
-stay the pixel lock and are not copied into this graph. Which body the prompt
-describes comes from the subject: its label, its shape, and the negative that
-belongs to that shape. A missing shape is an error.
+stay the pixel lock for the walk. A locked bible cell is a timestep-0 VAE reference for the still, and the
+prompt says what to change. The front and the left use that cell. The back and
+the right put that cell first and the partner still second. Picture 1 is the
+view to draw. A later picture matches the body and does not set the camera.
+The back prompt hides the chest, because a visible chest turns that view into
+a front. Each reference is keyed off magenta onto black before upload. The
+negative encode does not receive a picture.
+Which body
+the prompt describes comes from the subject: its label, its shape, and the
+negative that belongs to that shape. A missing shape is an error.
 """
 from __future__ import annotations
+
+import tempfile
+from pathlib import Path
+
+from PIL import Image
 
 _FACE = "Eyes may stay as simple marks. No eyebrows, no nose, no mouth, no lips. "
 _POSE = (
@@ -16,6 +28,7 @@ _POSE = (
 _SURFACE = (
     "Smooth continuous skin, like a clean sculpt, not a pixel drawing and not a voxel. "
     "The torso is a continuous curve, not a flat plane and not a thick tube. "
+    "The skin is a neutral warm clay. It is not pink, not purple, and not magenta. "
     "Even skin tone, flat magenta background, no text, no border."
 )
 _NEGATIVE = (
@@ -23,22 +36,62 @@ _NEGATIVE = (
     "arm pointing forward, arm in front of the chest, pointing pose, "
     "thighs together, legs fused, legs touching, feet together, feet touching, planted together, "
     "voxel, voxels, pixel art, pixels, lumpy, blocky, stepped, "
-    "extra limbs, blurry, portrait crop, text"
+    "extra limbs, blurry, portrait crop, text, pink skin, purple skin"
 )
 _SIDE = (
-    "T-pose seen from the side. The near hand is large because it reaches toward the camera. "
-    "The far arm is a thin horizontal line going back. No arm follows the face. "
-    "No arm in front of the chest. Both arms are horizontal and the elbows are locked. "
-    "The legs are straight, not a walk step. "
+    "T-pose seen from the side. Strict orthographic profile. "
+    "Both arms are straight out from the shoulders, one toward the camera and one away from the camera. "
+    "In this side view each arm reads as a small hand at the shoulder, with fingers. "
+    "It is not a bar, not a tube, and not a stick, and neither arm crosses the picture. "
+    "The arms are not hanging down. "
+    "The chest is not turned toward the camera. No arm follows the face. No arm in front of the chest. "
+    "The elbows are locked. The legs are straight, not a walk step. "
 )
+_BACK_POSE = (
+    "T-pose seen from directly behind. "
+    "Both arms are straight out to the sides, horizontal, elbows locked, palms down. "
+    "The thighs are apart with a clear gap. The knees are straight. "
+    "The feet are apart, flat on the ground, heels toward the camera, and do not touch. "
+    "The face is hidden. The back of the head is smooth and bald. "
+)
+_FRONT_CHEST = "A female chest with breasts."
+_BACK_CHEST = (
+    "The chest faces away from the camera, so the breasts are hidden. "
+    "This view shows the back of the ribcage, the shoulder blades, and the spine."
+)
+_CHEST_DEMAND = {"flat chest", "missing breasts"}
+_SIDE_DROP = {"arm pointing forward", "pointing pose"}
+_SIDE_BAN = ("bar arm", "tube arm", "cylinder arm", "stick arm", "featureless arm")
 # slot, vision role, the view clause that follows "Full-body {label} game mannequin, "
 _SLOTS = (
     ("front", "mannequin-smooth", "facing the camera. "),
     ("left", "mannequin-tpose-side", "strict orthographic side view, face pointing to screen right. "),
-    ("right", "mannequin-tpose-side", "strict orthographic side view, face pointing to screen left. "),
+    ("right", "mannequin-tpose-side", "strict orthographic side view, face pointing to screen left. This is the mirror of the left view. "),
     ("back", "mannequin-tpose-back", "strict back view. No face, no eyes, no eyebrows, no nose, and no mouth. "),
 )
 _SEEDS = {"front": 21, "left": 31, "right": 41, "back": 51}
+_BIBLE = Path("_src/new_bibles/female.png")
+# 768 sheet, 256 cells. Row-major: up, then the side row, then down.
+_CELL_ORIGIN = {"up": (256, 0), "left": (0, 256), "right": (512, 256), "down": (256, 512)}
+_UNET = "qwen_image_2.1_int8_convrot.safetensors"
+_KEEP_CAMERA = "Picture 1 is the view to draw. Keep its camera and which way the body faces. "
+_REFERENCE = (
+    _KEEP_CAMERA
+    + "Redraw that person as a smooth bald mannequin. "
+    "Remove the hair, the clothes, the armor, and the standing pose. "
+)
+_REFERENCE_PAIR = (
+    _KEEP_CAMERA
+    + "Picture 2 is the same body from another side. Match its proportions. Do not copy its camera. "
+    "Redraw Picture 1 as a smooth bald mannequin. "
+    "Remove the hair, the clothes, the armor, and the standing pose. "
+)
+_REFERENCE_MANY = (
+    "Each picture is a different view of this character. "
+    "Redraw every view as the same smooth bald mannequin. "
+    "Remove the hair, the clothes, the armor, and the standing pose. "
+    "Do not copy one view's camera onto another view. "
+)
 
 
 _MISSED_SHAPE = (
@@ -132,6 +185,47 @@ def _text(spec: dict, key: str) -> str:
     return value.strip()
 
 
+def _shape_for_slot(slot: str, shape: str) -> str:
+    """A back view cannot show the chest. Asking for it turns the figure around."""
+    if slot != "back" or _FRONT_CHEST not in shape:
+        return shape
+    return shape.replace(_FRONT_CHEST, _BACK_CHEST)
+
+
+def _negative_for_slot(slot: str, negative: str) -> str:
+    """A back must not demand a visible chest. A side must not ban the arm that points at the camera."""
+    drop: set[str] = set()
+    extra: list[str] = []
+    if slot == "back":
+        drop |= _CHEST_DEMAND
+        extra = ["face", "eyes", "front view", "chest facing the camera", "navel"]
+    if slot in ("left", "right"):
+        drop |= _SIDE_DROP
+        extra = list(_SIDE_BAN)
+    if not drop and not extra:
+        return negative
+    kept = [
+        part.strip()
+        for part in negative.split(",")
+        if part.strip() and part.strip().lower() not in drop
+    ]
+    kept.extend(extra)
+    return ", ".join(kept)
+
+
+def sheet_negative(spec: dict) -> str:
+    """A turnaround sheet has a back cell and two side cells, so those bans cannot be global."""
+    negative = workflow_for("front", spec)["4"]["inputs"]["negative_prompt"]
+    drop = _CHEST_DEMAND | _SIDE_DROP
+    kept = [
+        part.strip()
+        for part in negative.split(",")
+        if part.strip() and part.strip().lower() not in drop
+    ]
+    kept.extend(_SIDE_BAN)
+    return ", ".join(kept)
+
+
 def views_for(spec: dict) -> tuple[dict, ...]:
     """Four T-pose views. The pose is shared. The shape sentence is the asset's."""
     _text(spec, "id")
@@ -149,10 +243,15 @@ def views_for(spec: dict) -> tuple[dict, ...]:
     rows = []
     for slot, role, lead in _SLOTS:
         prompt = f"Full-body {label} game mannequin, {lead}"
-        prompt += _SIDE if slot in ("left", "right") else _POSE
+        if slot == "back":
+            prompt += _BACK_POSE
+        elif slot in ("left", "right"):
+            prompt += _SIDE
+        else:
+            prompt += _POSE
         if slot != "back":
             prompt += _FACE
-        prompt += shape + " " + _SURFACE
+        prompt += _shape_for_slot(slot, shape) + " " + _SURFACE
         seed = seeds.get(slot, _SEEDS[slot])
         rows.append({
             "slot": slot,
@@ -165,26 +264,132 @@ def views_for(spec: dict) -> tuple[dict, ...]:
     return tuple(rows)
 
 
-def workflow_for(slot: str, spec: dict, *, seed: int | None = None) -> dict:
-    """Text-only Qwen Image 2.1 graph for one T-pose view. Encoder on CPU."""
-    view = next((row for row in views_for(spec) if row["slot"] == slot), None)
-    if view is None:
-        raise ValueError(f"unknown T-pose slot {slot}")
-    extra = spec.get("shape_negative") or ""
-    if not isinstance(extra, str):
-        raise ValueError("shape_negative must be a string")
-    negative = _NEGATIVE
-    if extra.strip():
-        negative = extra.strip().rstrip(",") + ", " + _NEGATIVE
-    subject_id = _text(spec, "id")
-    return {
+def bible_cell(root: Path, slot: str, dest: Path) -> Path:
+    """Crop the locked female bible cell whose nose matches this T-pose slot."""
+    cell = match_facing(slot)
+    origin = _CELL_ORIGIN.get(cell)
+    if origin is None:
+        raise ValueError(f"no bible cell for {slot}")
+    sheet = root / _BIBLE
+    if not sheet.is_file():
+        raise ValueError(f"missing bible sheet {_BIBLE.as_posix()}")
+    image = Image.open(sheet).convert("RGB")
+    if image.size != (768, 768):
+        raise ValueError(f"bible sheet is {image.size[0]}x{image.size[1]}, expected 768x768")
+    x, y = origin
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    image.crop((x, y, x + 256, y + 256)).save(dest)
+    return dest
+
+
+def reference_plate(src: Path, dest: Path) -> Path:
+    """Key a magenta plate onto black RGB.
+
+    LoadImage's IMAGE socket is RGB. A transparent pixel whose color is still
+    magenta is encoded as magenta. Black is the plate the VAE is allowed to see.
+    """
+    from imglib.key import key_to_alpha, looks_like_plate
+
+    if not src.is_file():
+        raise ValueError(f"no reference {src}")
+    image = Image.open(src)
+    try:
+        rgba = image.convert("RGBA")
+        corner = rgba.getpixel((0, 0))
+        if looks_like_plate(corner[:3]):
+            rgba = key_to_alpha(image)
+    finally:
+        image.close()
+    base = Image.new("RGB", rgba.size, (0, 0, 0))
+    base.paste(rgba, mask=rgba.getchannel("A"))
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    base.save(dest)
+    return dest
+
+
+def reference_lead(count: int) -> str:
+    """The edit instruction that sits in front of the still prompt."""
+    if count < 1:
+        raise ValueError("reference lead needs a picture")
+    if count == 1:
+        return _REFERENCE
+    if count == 2:
+        return _REFERENCE_PAIR
+    return _REFERENCE_MANY
+
+
+def _reference_names(reference: str | list[str]) -> list[str]:
+    names = [reference] if isinstance(reference, str) else [str(item) for item in reference]
+    if not names or any(not item for item in names):
+        raise ValueError("reference image is required")
+    if len(names) > 16:
+        raise ValueError("Qwen Image 2.1 takes at most 16 references")
+    return names
+
+
+def _image_node(index: int) -> str:
+    """LoadImage ids. Node 9 is the negative encode."""
+    if index == 0:
+        return "8"
+    return str(9 + index)
+
+
+def attach_qwen_reference(graph: dict, reference: str | list[str], *, match_size: bool) -> None:
+    """VAE-encode pictures into Qwen Image 2.1 as timestep-0 references.
+
+    Comfy reads them from images.image_1 onward. The encoder's VAE stays
+    connected, so each cell is spliced into the sequence and held at timestep 0.
+    The sampler denoises a separate latent, and the decode VAE writes that
+    latent. The negative encode does not receive a picture, or both CFG sides
+    show the same pixels.
+    """
+    names = _reference_names(reference)
+    encoded = graph["4"]["inputs"]
+    if encoded.get("vae") is None:
+        raise ValueError("the reference encoder needs a VAE")
+    for index, name in enumerate(names):
+        nid = _image_node(index)
+        encoded[f"images.image_{index + 1}"] = [nid, 0]
+        graph[nid] = {"class_type": "LoadImage", "inputs": {"image": name}}
+    if match_size:
+        encoded["resolution"] = 0
+    graph["9"] = {
+        "class_type": "TextEncodeQwenImage21",
+        "inputs": {
+            "clip": ["1", 0],
+            "prompt": encoded["negative_prompt"],
+            "negative_prompt": encoded["negative_prompt"],
+            "resolution": encoded["resolution"],
+        },
+    }
+    graph["5"]["inputs"]["negative"] = ["9", 0]
+
+
+def qwen_graph(
+    prompt: str,
+    negative: str,
+    *,
+    seed: int,
+    prefix: str,
+    unet: str = _UNET,
+    steps: int = 12,
+    cfg: float = 1.5,
+    references: str | list[str] | None = None,
+    match_size: bool = False,
+) -> dict:
+    """Qwen Image 2.1 still. The default weight is the int8 pipeline UNET."""
+    if not prompt.strip():
+        raise ValueError("still text is required")
+    if not unet:
+        raise ValueError("UNET is required")
+    graph = {
         "1": {
             "class_type": "CLIPLoader",
             "inputs": {"clip_name": "qwen3vl_8b_int8_convrot.safetensors", "type": "qwen_image", "device": "cpu"},
         },
         "2": {
             "class_type": "UNETLoader",
-            "inputs": {"unet_name": "qwen_image_2.1_int8_convrot.safetensors", "weight_dtype": "default"},
+            "inputs": {"unet_name": unet, "weight_dtype": "default"},
         },
         "3": {
             "class_type": "VAELoader",
@@ -195,7 +400,7 @@ def workflow_for(slot: str, spec: dict, *, seed: int | None = None) -> dict:
             "inputs": {
                 "clip": ["1", 0],
                 "vae": ["3", 0],
-                "prompt": view["prompt"],
+                "prompt": prompt,
                 "negative_prompt": negative,
                 "resolution": 1024,
             },
@@ -204,9 +409,9 @@ def workflow_for(slot: str, spec: dict, *, seed: int | None = None) -> dict:
             "class_type": "KSampler",
             "inputs": {
                 "model": ["2", 0],
-                "seed": view["seed"] if seed is None else seed,
-                "steps": 12,
-                "cfg": 1.5,
+                "seed": seed,
+                "steps": steps,
+                "cfg": cfg,
                 "sampler_name": "euler",
                 "scheduler": "simple",
                 "positive": ["4", 0],
@@ -221,9 +426,37 @@ def workflow_for(slot: str, spec: dict, *, seed: int | None = None) -> dict:
         },
         "7": {
             "class_type": "SaveImage",
-            "inputs": {"images": ["6", 0], "filename_prefix": f"wdb-gen/{subject_id}-mannequin-tpose-{slot}"},
+            "inputs": {"images": ["6", 0], "filename_prefix": prefix},
         },
     }
+    if references:
+        attach_qwen_reference(graph, references, match_size=match_size)
+    return graph
+
+
+def workflow_for(slot: str, spec: dict, *, seed: int | None = None, reference: str | list[str] | None = None) -> dict:
+    """Qwen Image 2.1 graph for one T-pose view. Encoder on CPU. A reference is the bible cell."""
+    view = next((row for row in views_for(spec) if row["slot"] == slot), None)
+    if view is None:
+        raise ValueError(f"unknown T-pose slot {slot}")
+    extra = spec.get("shape_negative") or ""
+    if not isinstance(extra, str):
+        raise ValueError("shape_negative must be a string")
+    negative = _NEGATIVE
+    if extra.strip():
+        negative = extra.strip().rstrip(",") + ", " + _NEGATIVE
+    negative = _negative_for_slot(slot, negative)
+    subject_id = _text(spec, "id")
+    prompt = view["prompt"]
+    if reference:
+        prompt = reference_lead(len(_reference_names(reference))) + prompt
+    return qwen_graph(
+        prompt,
+        negative,
+        seed=view["seed"] if seed is None else seed,
+        prefix=f"wdb-gen/{subject_id}-mannequin-tpose-{slot}",
+        references=reference,
+    )
 
 
 def front_workflow(spec: dict, *, seed: int = 21) -> dict:
@@ -357,14 +590,43 @@ def selftest() -> list[str]:
         bad.append("a front plate was graded as a side")
     if match_facing("left") != "right" or match_facing("right") != "left":
         bad.append("a side plate was graded toward the wrong edge")
+    front_prompt = workflow_for("front", female)["4"]["inputs"]["prompt"]
+    if "flat magenta background" not in front_prompt or "not pink" not in front_prompt:
+        bad.append("the still paints the figure the same color as the plate")
     if "screen right" not in workflow_for("left", female)["4"]["inputs"]["prompt"]:
         bad.append("left prompt does not face screen right")
-    if "toward the camera" not in workflow_for("left", female)["4"]["inputs"]["prompt"]:
-        bad.append("left prompt does not aim an arm at the camera")
-    if "screen left" not in workflow_for("right", female)["4"]["inputs"]["prompt"]:
-        bad.append("right prompt does not face screen left")
-    if "No face" not in workflow_for("back", female)["4"]["inputs"]["prompt"]:
-        bad.append("back prompt still allows a face")
+    left_prompt = workflow_for("left", female)["4"]["inputs"]["prompt"]
+    left_negative = workflow_for("left", female)["4"]["inputs"]["negative_prompt"]
+    if "near hand is large" in left_prompt or "small hand" not in left_prompt or "not a bar" not in left_prompt:
+        bad.append("left prompt is not an orthographic profile")
+    if "thin horizontal line" in left_prompt:
+        bad.append("left prompt still asks for a bar arm")
+    if "arm pointing forward" in left_negative or "bar arm" not in left_negative:
+        bad.append("left negative still bans the near arm or allows a bar")
+    if "arm pointing forward" not in workflow_for("front", female)["4"]["inputs"]["negative_prompt"]:
+        bad.append("front negative dropped the pointing ban")
+    right_prompt = workflow_for("right", female)["4"]["inputs"]["prompt"]
+    if "screen left" not in right_prompt or "mirror of the left view" not in right_prompt:
+        bad.append("right prompt does not mirror the left view")
+    back_prompt = workflow_for("back", female)["4"]["inputs"]["prompt"]
+    back_negative = workflow_for("back", female)["4"]["inputs"]["negative_prompt"]
+    if "No face" not in back_prompt or "breasts are hidden" not in back_prompt:
+        bad.append("back prompt still shows the chest")
+    if _FRONT_CHEST in back_prompt or "toes forward" in back_prompt:
+        bad.append("back prompt still asks for a front")
+    if "flat chest" in back_negative or "missing breasts" in back_negative:
+        bad.append("back negative still demands a visible chest")
+    if "front view" not in back_negative:
+        bad.append("back negative still allows a front view")
+    if _FRONT_CHEST not in workflow_for("front", female)["4"]["inputs"]["prompt"]:
+        bad.append("front prompt hid the chest")
+    if "missing breasts" not in workflow_for("front", female)["4"]["inputs"]["negative_prompt"]:
+        bad.append("front negative dropped the chest")
+    sheet_ban = sheet_negative(female)
+    if "missing breasts" in sheet_ban or "flat chest" in sheet_ban:
+        bad.append("a turnaround sheet still demands a visible chest")
+    if "huge head" not in sheet_ban:
+        bad.append("a turnaround sheet dropped a real ban")
     brute_prompt = workflow_for("front", brute)["4"]["inputs"]["prompt"].lower()
     brute_negative = workflow_for("front", brute)["4"]["inputs"]["negative_prompt"].lower()
     for word in ("breast", "hourglass", "female"):
@@ -374,4 +636,63 @@ def selftest() -> list[str]:
         bad.append("a brute prompt dropped the shared pose")
     if not workflow_for("front", brute)["7"]["inputs"]["filename_prefix"].startswith("wdb-gen/brute-"):
         bad.append("a brute graph used another subject's prefix")
+    if workflow_for("front", female)["2"]["inputs"]["unet_name"] != _UNET:
+        bad.append("the default still left the int8 weight")
+    wired = workflow_for("front", female, reference="female-bible-down.png")
+    encoded = wired["4"]["inputs"]
+    if encoded.get("images.image_1") != ["8", 0] or encoded.get("vae") != ["3", 0]:
+        bad.append("a bible reference was not encoded")
+    if wired["5"]["inputs"]["negative"] != ["9", 0] or "vae" in wired["9"]["inputs"]:
+        bad.append("the negative encode was shown the reference")
+    if wired["8"]["inputs"]["image"] != "female-bible-down.png":
+        bad.append("a bible reference dropped its image")
+    if not str(encoded["prompt"]).startswith("Picture 1 is the view to draw."):
+        bad.append("a bible reference dropped the edit instruction")
+    if wired["6"]["inputs"]["vae"] != ["3", 0]:
+        bad.append("a referenced still dropped the decode VAE")
+    pair = workflow_for("back", female, reference=["female-bible-up.png", "front.png"])
+    pair_inputs = pair["4"]["inputs"]
+    if pair_inputs.get("images.image_1") != ["8", 0] or pair_inputs.get("images.image_2") != ["10", 0]:
+        bad.append("a second reference was not encoded")
+    if pair["8"]["inputs"]["image"] != "female-bible-up.png" or pair["10"]["inputs"]["image"] != "front.png":
+        bad.append("the view reference was not the first image")
+    if pair["5"]["inputs"]["negative"] != ["9", 0] or "vae" in pair["9"]["inputs"] or "images.image_1" in pair["9"]["inputs"]:
+        bad.append("the negative encode was shown a second reference")
+    if not str(pair_inputs["prompt"]).startswith("Picture 1 is the view to draw."):
+        bad.append("two references dropped the view instruction")
+    if "Do not copy its camera." not in str(pair_inputs["prompt"]):
+        bad.append("a second reference was allowed to set the camera")
+    if "breasts are hidden" not in str(pair_inputs["prompt"]):
+        bad.append("a paired back still asked for a visible chest")
+    if pair["2"]["inputs"]["unet_name"] != _UNET:
+        bad.append("a paired reference changed the default weight")
+    repo = Path(__file__).resolve().parents[4]
+    with tempfile.TemporaryDirectory(prefix="wdb-bible-") as tmp:
+        dest = Path(tmp) / "front.png"
+        try:
+            bible_cell(repo, "front", dest)
+        except ValueError as exc:
+            bad.append(str(exc))
+        else:
+            with Image.open(dest) as image:
+                if image.size != (256, 256):
+                    bad.append(f"bible cell is {image.size[0]}x{image.size[1]}")
+            keyed = Path(tmp) / "front-keyed.png"
+            reference_plate(dest, keyed)
+            with Image.open(keyed) as image:
+                if image.mode != "RGB" or image.getpixel((0, 0)) != (0, 0, 0):
+                    bad.append("a keyed reference kept the magenta plate")
+                colors = image.getcolors(maxcolors=image.size[0] * image.size[1]) or []
+                if not any(pixel != (0, 0, 0) for _count, pixel in colors):
+                    bad.append("a keyed reference deleted the figure")
+                if any(pixel == (255, 0, 255) for _count, pixel in colors):
+                    bad.append("a keyed reference kept a magenta pixel")
+        plain = Path(tmp) / "plain.png"
+        kept = Image.new("RGB", (8, 8), (0, 0, 0))
+        kept.putpixel((4, 4), (200, 180, 160))
+        kept.save(plain)
+        reference_plate(plain, Path(tmp) / "plain-keyed.png")
+        with Image.open(Path(tmp) / "plain-keyed.png") as image:
+            if image.getpixel((4, 4)) != (200, 180, 160) or image.getpixel((0, 0)) != (0, 0, 0):
+                bad.append("a black plate was recolored")
     return bad

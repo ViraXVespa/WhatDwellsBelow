@@ -217,10 +217,13 @@ The catalog is a full game. JSON files stay the source of truth and the web expo
 
 Text RESULT lines stay scalars. Artifact lists are a Grok Bot gap in `design/refs/unified-content-pipeline/studio-bot-gaps.md`. `--json` already carries `stills`, `glbs`, `clips`, `sounds`, `review`, and `step`.
 
+The course plan is [plan](../refs/unified-content-pipeline/plan.md). Steps 1-6 are done. Step 7 is open. `pipeline tune` edits the measured still: the VAE encodes that still as Picture 1, and the sampler latent is the blank canvas of that still's size. A four-turn trial on the bible-referenced Qwen int8 front put turn 1 inside the front bands (head 0.76, thigh 0.49, calf 0.31) and the next edit left the front pose. The proportion sculpt tools stay. That trial is not the female. The report is `data/pipeline/wip/review/shape-proof-ref-qwen-int8-seq-front-tune/report.md`.
+
 ## Progress
 
 Closed prompts, rejected meshes, and refiner peaks are in `design/content-pipeline-mesh.md`. Equipment, traits, and capture order are in `design/content-pipeline-subjects.md`. Current rules are in Live. A Progress line does not override Live. Older diary entries stay in git history.
 
+- 2026-12-01: Tune edits the measured still through the Qwen VAE reference. The four-turn trial is in the course plan. Step 7 stays open. The sculpt tools stay.
 - 2026-12-01: The composite is separate customization and equipment subjects loaded with the nude body. `female-dressed.glb` is not that composite. The crown line is a braid. GameFactory-3A notes are in [gamefactory-notes](../refs/unified-content-pipeline/gamefactory-notes.md).
 - 2026-12-01: Gamedev skills, pixel-art-fixer, WaveFunctionCollapse, MarkovJunior, and SpriteCast are surveyed in [pipeline-survey-notes](../refs/unified-content-pipeline/pipeline-survey-notes.md).
 - 2026-12-01: `studio --selftest` on CI calls the API in process. A dropped HTTP call retries, then records a result line.
@@ -231,8 +234,8 @@ Closed prompts, rejected meshes, and refiner peaks are in `design/content-pipeli
 - 2026-12-01: A feet or thigh check sends that region. The OpenCV filter is saved on the subject and reused. The phone page does not grow sliders.
 
 ## First Actions for a New Session
-1. Read this task's Live section, then `design/content-pipeline.md` and the job file for the work.
-2. The open implementation is the pipeline studio. Do not rerun a finished phase, and do not refine the female edit still.
+1. Read this task's Live section, then [plan](../refs/unified-content-pipeline/plan.md), then `design/content-pipeline.md` and the job file for the work.
+2. The open course step is 7. The sculpt tools stay. Do not rerun the 2026-12-01 tune trial as a body, and do not refine the female edit still.
 3. Update this Live section and Progress when a fact lands.
 
 ## Next Steps (User Only)

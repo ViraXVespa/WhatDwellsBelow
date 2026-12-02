@@ -121,9 +121,9 @@ def build_still(
     *,
     seed: int,
     prefix: str,
-    reference: str | None = None,
+    reference: str | list[str] | None = None,
 ) -> dict:
-    """Qwen Image 2.1 graph. A reference image is optional and is the whole subject."""
+    """Qwen Image 2.1 graph. Picture 1 is the view to draw. Later pictures do not set the camera."""
     if not prompt.strip():
         raise ValueError("edit text is required")
     _guard_prefix(prefix)
@@ -167,10 +167,9 @@ def build_still(
         "7": {"class_type": "SaveImage", "inputs": {"images": ["6", 0], "filename_prefix": prefix}},
     }
     if reference:
-        # Resolution 0 keeps the latent on the reference size. Any other size shifts the edit.
-        encoded["resolution"] = 0
-        encoded["image_1"] = ["8", 0]
-        graph["8"] = {"class_type": "LoadImage", "inputs": {"image": reference}}
+        # Resolution 0 keeps the new latent on the reference size. The cell is a
+        # timestep-0 reference. The negative encode does not receive it.
+        smooth.attach_qwen_reference(graph, reference, match_size=True)
     return graph
 
 
@@ -755,10 +754,24 @@ def selftest() -> list[str]:
     referenced = build_still(
         spoken["prompt"], spoken["negative"], seed=1, prefix="wdb-gen/crate-edit-still", reference="plate.png",
     )
-    if referenced["4"]["inputs"].get("image_1") != ["8", 0] or referenced["4"]["inputs"]["resolution"] != 0:
+    ref_inputs = referenced["4"]["inputs"]
+    if ref_inputs.get("images.image_1") != ["8", 0] or ref_inputs.get("resolution") != 0 or ref_inputs.get("vae") != ["3", 0]:
         bad.append("a reference still did not keep the reference size")
+    if referenced["5"]["inputs"]["negative"] != ["9", 0] or "vae" in referenced["9"]["inputs"]:
+        bad.append("the negative encode was shown the reference")
     if referenced["8"]["inputs"]["image"] != "plate.png":
         bad.append("a reference still dropped its image")
+    paired = build_still(
+        spoken["prompt"], spoken["negative"], seed=1, prefix="wdb-gen/crate-edit-still",
+        reference=["back.png", "front.png"],
+    )
+    paired_inputs = paired["4"]["inputs"]
+    if paired_inputs.get("images.image_1") != ["8", 0] or paired_inputs.get("images.image_2") != ["10", 0]:
+        bad.append("an edit dropped the second reference")
+    if paired["8"]["inputs"]["image"] != "back.png" or paired["10"]["inputs"]["image"] != "front.png":
+        bad.append("an edit put the later picture in the camera slot")
+    if paired["5"]["inputs"]["negative"] != ["9", 0] or "images.image_1" in paired["9"]["inputs"]:
+        bad.append("an edit showed the negative a reference")
     try:
         build_still("x", "y", seed=1, prefix="wdb-gen/crate-hunyuan-body")
         bad.append("a kept-body still prefix was accepted")

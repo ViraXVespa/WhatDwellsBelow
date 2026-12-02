@@ -1,8 +1,12 @@
-"""Review, correct, and regenerate a locked still until it passes or the turn limit hits.
+"""Review a locked still and edit that still until it passes or the turn limit hits.
 
-Each generation is one turn. The starting image is turn 0 and costs no generation.
-A repeated miss drops a bible reference, then lowers sampler guidance. The seed
-changes every turn. At the limit, the report keeps every in-between image.
+Each edit is one turn. The starting image is turn 0 and costs no generation.
+The turn loads that still as Picture 1, and the prompt is only the correction.
+Qwen Image 2.1 edits through that reference: the VAE encodes the still into
+the positive conditioning, and the sampler latent is a blank canvas of that
+still's size. The negative encode stays picture-free. A repeated miss edits
+the new still. It does not redraw from the bible, and it does not lower guidance. The seed changes every turn. At the
+limit, the report keeps every in-between image.
 A mesh checklist stays a rebuild. When a source still is passed, OpenCV has to
 match it inside the tight band, and a sentence that already missed is not sent
 again. An axis that source already misses on the subject's gates is not copied.
@@ -22,18 +26,105 @@ from media.pipeline import grade, proportion, vision_review
 DEFAULT_TURNS = 4
 
 
-def prepare_attempt(workflow: dict, adds: list[str], negatives: list[str], *, turn: int, stage: int) -> tuple[dict, dict]:
-    """Copy the still workflow for one generation. Stage 0 patches the prompt. Stage 1 also drops a bible reference. Stage 2 also lowers guidance."""
-    patched = vision_review.patch_workflow(workflow, adds, negatives)
-    dropped = False
-    cfg = None
-    if stage >= 1:
-        patched, dropped = _drop_bible_refs(patched)
-    if stage >= 2:
-        patched, cfg = _lower_cfg(patched)
-    patched, seed = _bump_seed(patched, turn)
-    _mark_prefix(patched, turn)
-    return patched, {"seed": seed, "dropped_bible": dropped, "cfg": cfg, "stage": stage}
+def _edit_prompt(adds: list[str]) -> str:
+    lines = [str(line).strip() for line in adds if str(line).strip()]
+    if not lines:
+        raise ValueError("tune edit needs a correction")
+    return (
+        "Edit Picture 1. It is the still to change. "
+        "Change only what this says. "
+        "Keep the pose, the camera, the framing, and the background. "
+        + " ".join(lines)
+    )
+
+
+def _comma(text: str, bit: str) -> str:
+    if bit in text:
+        return text
+    base = text.rstrip(", ").strip()
+    if not base:
+        return bit
+    return base + ", " + bit
+
+
+def _encoders(workflow: dict) -> list[tuple[str, dict]]:
+    rows = []
+    for nid, node in workflow.items():
+        if isinstance(node, dict) and node.get("class_type") == "TextEncodeQwenImage21":
+            rows.append((str(nid), node))
+    return rows
+
+
+def _sampler_link(workflow: dict, kind: str) -> str | None:
+    for node in workflow.values():
+        if not isinstance(node, dict) or node.get("class_type") != "KSampler":
+            continue
+        link = (node.get("inputs") or {}).get(kind)
+        if isinstance(link, list) and link:
+            return str(link[0])
+    return None
+
+
+def _edit_node(workflow: dict, name: str) -> str:
+    loads = [
+        nid for nid, node in workflow.items()
+        if isinstance(node, dict) and node.get("class_type") == "LoadImage"
+    ]
+    edit_id = "8" if "8" in loads else (loads[0] if loads else "8")
+    workflow[edit_id] = {"class_type": "LoadImage", "inputs": {"image": name}}
+    for nid in loads:
+        if nid != edit_id:
+            del workflow[nid]
+    return edit_id
+
+
+def prepare_attempt(
+    workflow: dict, adds: list[str], negatives: list[str], *, turn: int, edit_image: str,
+) -> tuple[dict, dict]:
+    """Copy the still workflow so this turn edits `edit_image` and the prompt is only the correction."""
+    name = str(edit_image).strip()
+    if not name:
+        raise ValueError("tune edits the still, so the picture is required")
+    out = json.loads(json.dumps(workflow))
+    rows = _encoders(out)
+    if not rows:
+        raise ValueError("workflow has no TextEncodeQwenImage21 prompt")
+    ids = {nid for nid, _node in rows}
+    positive_id = _sampler_link(out, "positive")
+    if positive_id not in ids:
+        if len(rows) != 1:
+            raise ValueError("workflow has more than one TextEncodeQwenImage21")
+        positive_id = rows[0][0]
+    negative_id = _sampler_link(out, "negative")
+    if negative_id not in ids or negative_id == positive_id:
+        negative_id = None
+    edit_id = _edit_node(out, name)
+    positive = out[positive_id].setdefault("inputs", {})
+    if not isinstance(positive.get("vae"), list) or not positive["vae"]:
+        raise ValueError("the edit encoder needs a VAE")
+    for key in [key for key in positive if str(key).startswith("images.")]:
+        del positive[key]
+    positive["images.image_1"] = [edit_id, 0]
+    positive["resolution"] = 0
+    positive["prompt"] = _edit_prompt(adds)
+    negative_text = str(positive.get("negative_prompt") or "")
+    for bit in negatives:
+        if str(bit).strip():
+            negative_text = _comma(negative_text, str(bit).strip())
+    positive["negative_prompt"] = negative_text
+    if negative_id is not None:
+        avoided = out[negative_id].setdefault("inputs", {})
+        for key in [key for key in avoided if str(key).startswith("images.")]:
+            del avoided[key]
+        avoided_text = str(avoided.get("prompt") or avoided.get("negative_prompt") or negative_text)
+        for bit in negatives:
+            if str(bit).strip():
+                avoided_text = _comma(avoided_text, str(bit).strip())
+        avoided["prompt"] = avoided_text
+        avoided["negative_prompt"] = avoided_text
+    out, seed = _bump_seed(out, turn)
+    _mark_prefix(out, turn)
+    return out, {"seed": seed, "edit_image": name}
 
 
 def run_tune(
@@ -51,8 +142,9 @@ def run_tune(
     facing: str | None = None,
     gates: dict | None = None,
     measure_view: str | None = None,
+    publish=None,
 ) -> dict:
-    """Drive review and generate until pass, hold, rebuild, rework, error, or the turn limit."""
+    """Drive review and an edit of the current still until pass, hold, rebuild, rework, error, or the turn limit."""
     if turns < 1:
         raise ValueError("turns must be at least 1")
     if not image.is_file():
@@ -80,11 +172,7 @@ def run_tune(
     }
     if skipped:
         report["source_skip"] = skipped
-    adds: list[str] = []
-    negatives: list[str] = []
     spent_match: list[str] = []
-    stage = 0
-    previous: list[str] | None = None
     made = 0
     while True:
         reviewed = first_review if first_review is not None and not report["steps"] else review(current)
@@ -142,23 +230,23 @@ def run_tune(
             break
         if made >= turns:
             step["action"] = "limit"
-            step["note"] = "Turn limit. No further generation."
+            step["note"] = "Turn limit. No further edit."
             report["status"] = "limit"
             report["turns"] = made
             break
-        if previous is not None and set(failed) == set(previous):
-            stage = min(stage + 1, 2)
-        previous = list(failed)
-        for line in plan["adds"]:
-            if line not in adds:
-                adds.append(line)
-        for bit in plan["negatives"]:
-            if bit not in negatives:
-                negatives.append(bit)
+        image_name = current.name
+        if publish is not None:
+            image_name = publish(current)
+            if not isinstance(image_name, str) or not image_name.strip():
+                raise ValueError("edit picture was not published")
+            image_name = image_name.strip()
         made += 1
         target = dest / f"turn-{made}.png"
         try:
-            patched, note = prepare_attempt(workflow, adds, negatives, turn=made, stage=stage)
+            patched, note = prepare_attempt(
+                workflow, list(plan["adds"]), list(plan["negatives"]),
+                turn=made, edit_image=image_name,
+            )
             step["note"] = _attempt_note(note)
             current = generate(patched, made, target)
         except ValueError as exc:
@@ -210,53 +298,10 @@ def _stop_note(plan: dict) -> str:
 
 
 def _attempt_note(note: dict) -> str:
-    bits = ["Patched the still prompt."]
-    if note.get("dropped_bible"):
-        bits.append("Dropped the bible reference.")
-    if note.get("cfg") is not None:
-        bits.append(f"Guidance {note['cfg']}.")
+    bits = [f"Edited {note.get('edit_image')}."]
     if note.get("seed") is not None:
         bits.append(f"Seed {note['seed']}.")
     return " ".join(bits)
-
-
-def _drop_bible_refs(workflow: dict) -> tuple[dict, bool]:
-    bible: list[str] = []
-    other: list[str] = []
-    for nid, node in workflow.items():
-        if not isinstance(node, dict) or node.get("class_type") != "LoadImage":
-            continue
-        name = str((node.get("inputs") or {}).get("image", ""))
-        if "bible" in name.lower():
-            bible.append(nid)
-        else:
-            other.append(nid)
-    if not bible or not other:
-        return workflow, False
-    replacement = other[0]
-    changed = False
-    for node in workflow.values():
-        inputs = node.get("inputs") if isinstance(node, dict) else None
-        if not isinstance(inputs, dict):
-            continue
-        for key, val in inputs.items():
-            if isinstance(val, list) and len(val) >= 2 and val[0] in bible:
-                inputs[key] = [replacement, val[1]]
-                changed = True
-    return workflow, changed
-
-
-def _lower_cfg(workflow: dict) -> tuple[dict, float | None]:
-    seen = None
-    for node in workflow.values():
-        if not isinstance(node, dict) or node.get("class_type") != "KSampler":
-            continue
-        inputs = node.setdefault("inputs", {})
-        value = max(1.0, round(float(inputs.get("cfg", 1.0)) - 0.5, 2))
-        inputs["cfg"] = value
-        if seen is None:
-            seen = value
-    return workflow, seen
 
 
 def _bump_seed(workflow: dict, turn: int) -> tuple[dict, int]:
@@ -289,7 +334,7 @@ def _write_report(dest: Path, report: dict) -> None:
     if status == "limit":
         lines.append("# Tune stopped at the turn limit")
         lines.append("")
-        lines.append(f"Role `{report['role']}` used {report['turns']} of {report['limit']} generations and the checklist still fails.")
+        lines.append(f"Role `{report['role']}` used {report['turns']} of {report['limit']} edits and the checklist still fails.")
         lines.append("The images below are the in-between steps. They are not for approval.")
     elif status == "pass":
         lines.append("# Tune passed")
@@ -359,6 +404,7 @@ def selftest() -> list[str]:
     bad: list[str] = []
     workflow = {
         "4": {"class_type": "TextEncodeQwenImage21", "inputs": {
+            "clip": ["1", 0], "vae": ["3", 0],
             "prompt": "Body.", "negative_prompt": "blur",
             "images.image_1": ["8", 0], "images.image_2": ["9", 0],
         }},
@@ -368,23 +414,72 @@ def selftest() -> list[str]:
         "9": {"class_type": "LoadImage", "inputs": {"image": "female-mannequin-bare.png"}},
     }
     sentence = "No nose. The nose is a later piece."
-    first, _note = prepare_attempt(workflow, [sentence], ["nose"], turn=1, stage=0)
+    first, first_note = prepare_attempt(workflow, [sentence], ["nose"], turn=1, edit_image="turn-0.png")
     if first["5"]["inputs"]["seed"] != 12 or workflow["5"]["inputs"]["seed"] != 11:
         bad.append("seed did not advance from a copy")
-    if first["4"]["inputs"]["images.image_1"] != ["8", 0]:
-        bad.append("first try dropped the bible view")
-    if first["4"]["inputs"]["prompt"].count(sentence) != 1:
-        bad.append("prompt fix was missing")
+    if first["8"]["inputs"]["image"] != "turn-0.png" or first["4"]["inputs"]["images.image_1"] != ["8", 0]:
+        bad.append("the edit did not load the still")
+    if "images.image_2" in first["4"]["inputs"] or "9" in first:
+        bad.append("the edit kept a second picture")
+    if "Body." in first["4"]["inputs"]["prompt"] or first["4"]["inputs"]["prompt"].count(sentence) != 1:
+        bad.append("the edit redrew from the old prompt")
+    if "nose" not in first["4"]["inputs"]["negative_prompt"]:
+        bad.append("the edit dropped the negative")
+    if first["5"]["inputs"]["cfg"] != 2.5 or first["4"]["inputs"].get("resolution") != 0:
+        bad.append("the edit changed guidance or the still size")
+    if first_note.get("edit_image") != "turn-0.png":
+        bad.append("the edit note hid the still")
     if not str(first["7"]["inputs"]["filename_prefix"]).endswith("-t1"):
         bad.append("save prefix did not gain the turn")
-    second, second_note = prepare_attempt(workflow, [sentence], ["nose"], turn=2, stage=1)
-    if second["4"]["inputs"]["images.image_1"] != ["9", 0] or not second_note["dropped_bible"]:
-        bad.append("a repeated miss kept the bible view")
+    second, _second_note = prepare_attempt(workflow, [sentence], ["nose"], turn=2, edit_image="turn-1.png")
+    if second["8"]["inputs"]["image"] != "turn-1.png" or second["5"]["inputs"]["cfg"] != 2.5:
+        bad.append("a repeated miss redrew instead of editing the new still")
+    bare = json.loads(json.dumps(workflow))
+    del bare["4"]["inputs"]["vae"]
+    try:
+        prepare_attempt(bare, [sentence], ["nose"], turn=1, edit_image="turn-0.png")
+    except ValueError as exc:
+        if "needs a VAE" not in str(exc):
+            bad.append(f"a missing VAE raised the wrong error ({exc})")
+    else:
+        bad.append("an edit without a VAE was allowed")
     if not str(second["7"]["inputs"]["filename_prefix"]).endswith("-t2"):
         bad.append("save prefix stacked turns")
-    third, _third_note = prepare_attempt(workflow, [sentence], ["nose"], turn=3, stage=2)
-    if third["5"]["inputs"]["cfg"] != 2.0:
-        bad.append("guidance did not step down")
+    qwen = {
+        "4": {"class_type": "TextEncodeQwenImage21", "inputs": {
+            "clip": ["1", 0], "vae": ["3", 0], "prompt": "Redraw the bible.",
+            "negative_prompt": "blur", "resolution": 1024,
+            "images.image_1": ["8", 0],
+        }},
+        "5": {"class_type": "KSampler", "inputs": {
+            "seed": 21, "cfg": 1.5, "denoise": 1.0,
+            "positive": ["4", 0], "negative": ["9", 0], "latent_image": ["4", 2],
+        }},
+        "8": {"class_type": "LoadImage", "inputs": {"image": "female-bible-front-keyed.png"}},
+        "9": {"class_type": "TextEncodeQwenImage21", "inputs": {
+            "clip": ["1", 0], "prompt": "blur", "negative_prompt": "blur", "resolution": 1024,
+        }},
+    }
+    edited, _edited_note = prepare_attempt(
+        qwen, ["Make the head a little larger."], ["ears"], turn=1, edit_image="turn-0.png",
+    )
+    if (
+        edited["8"]["inputs"]["image"] != "turn-0.png"
+        or edited["4"]["inputs"]["images.image_1"] != ["8", 0]
+        or edited["4"]["inputs"]["resolution"] != 0
+        or "Redraw" in edited["4"]["inputs"]["prompt"]
+        or "Make the head a little larger." not in edited["4"]["inputs"]["prompt"]
+        or edited["5"]["inputs"]["denoise"] != 1.0
+        or edited["5"]["inputs"]["cfg"] != 1.5
+        or edited["4"]["inputs"].get("vae") != ["3", 0]
+        or edited["5"]["inputs"]["latent_image"] != ["4", 2]
+        or edited["5"]["inputs"]["negative"] != ["9", 0]
+        or "vae" in edited["9"]["inputs"]
+        or "images.image_1" in edited["9"]["inputs"]
+        or "ears" not in edited["9"]["inputs"]["prompt"]
+        or "bible" in edited["8"]["inputs"]["image"]
+    ):
+        bad.append("the Qwen edit graph redrew the bible")
     with tempfile.TemporaryDirectory(prefix="wdb-tune-") as tmp:
         root = Path(tmp)
         checks = root / "data" / "pipeline" / "prompts"
@@ -393,9 +488,11 @@ def selftest() -> list[str]:
         image = root / "start.png"
         image.write_bytes(b"start")
         made = {"n": 0}
+        edited_names: list[str] = []
 
         def generate(patched: dict, turn: int, dest: Path) -> Path:
             made["n"] += 1
+            edited_names.append(str(patched["8"]["inputs"]["image"]))
             dest.write_bytes(f"turn{turn}".encode("ascii"))
             return dest
 
@@ -408,7 +505,9 @@ def selftest() -> list[str]:
         limited = run_tune(root, image, "side", workflow, root / "limit", always_fail, generate, turns=2)
         text = (root / "limit" / "report.md").read_text(encoding="utf-8")
         if limited["status"] != "limit" or limited["turns"] != 2 or made["n"] != 2:
-            bad.append("the turn limit did not stop after two generations")
+            bad.append("the turn limit did not stop after two edits")
+        if edited_names != ["turn-0.png", "turn-1.png"]:
+            bad.append(f"tune redrew instead of editing the still ({edited_names})")
         if any(name not in text for name in ("turn-0.png", "turn-1.png", "turn-2.png", "turn limit")):
             bad.append("the limit report dropped an in-between image")
         for name in ("turn-0.png", "turn-1.png", "turn-2.png"):

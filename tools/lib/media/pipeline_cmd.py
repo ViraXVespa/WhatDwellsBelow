@@ -29,13 +29,13 @@
 
 WIP under data/pipeline/wip stays off Git. Export under data/pipeline/export is the game contract.
 Before a local model call, ask Comfy and Ollama what is loaded. Stop a loaded model only when this call needs a different one, and leave it loaded when the call ends. Qwen3-VL and a Comfy weight do not share this card. Review writes pass/fail JSON under data/pipeline/wip/review.
-`tune` repeats that review and a local Comfy regeneration until the checklist passes or --turns is hit.
+`tune` repeats that review and edits the current still on the local Comfy until the checklist passes or --turns is hit. Picture 1 is that still. The prompt is only the correction.
 A source still (`--ref`) also has to match on the OpenCV band, tighter than the 0.85 grade flags, and a sentence that already missed is not sent again.
 At the limit it writes report.md with each in-between image. A fail is not a handoff.
 `mesh` reads a coarse glb. An empty height band fails. A pass only means shape may run.
 `proportion ID` measures a still or a glb against the measures that subject lists. A missing list fails. A vision pass does not override it.
 `body ID` builds a Hunyuan3D surface-net mesh from that subject's front plate. The 32-grid path is not used. A connected mesh that misses the subject's measures is not kept.
-`smooth ID` tunes four T-pose stills from that subject's shape, then builds the body from the front if they pass. Idle is a later animation.
+`smooth ID` tunes four T-pose stills from that subject's shape. The female front and left stills use the locked bible cell. The back and the right put that cell first and the partner still second, Picture 1 is the view to draw. A later picture matches the body and does not set the camera. The back prompt hides the chest, because a visible chest turns that view into a front. Each reference is keyed off magenta onto black. It then builds the body from the front if they pass. Idle is a later animation.
 `edit ID --text` draws that change on one whole-body T-pose still, then the chosen refiner builds a new glb from that still and a copy of the kept mesh. `--refiner hi3d` is the default. `--refiner direct3d` is Direct3D-V3 stage 1536. The source file stays. A failed mesh is not a handoff.
 `still ID --step STEP` generates from that step's recipe. `variant`, `icon`, `pixel`, `sheet`, and `compare` finish a plate without a new model. `compare` traces the keyed pixel edge on the overlay only: source frame #FF0000, render #00FF00, and #FFFF00 where both edges land. The side-by-side is unmarked. `grade ID --ref SPRITE --render CLAY` measures the keyed alpha with OpenCV: shoulders, head against those shoulders, thighs, the gap between the legs, and a side lean toward the nose. A miss is a report. It does not write a mesh and it does not call a vision model. `reference` copies a local picture and records that vision was not run. `overlay` restacks a character's piece sheets and paints four facing marks for anything else. `tile` paints a seamless tile. `wang` packs a sheet and a preview, and a Godot TileSet when the layout asks. `keyframes` and `frames` write pixel frames. MotionBricks is not called. `sound` writes a placeholder wav and does not call Stable Audio. `preview` writes a contact sheet and does not launch Godot. `--dry-run` writes a plate and does not call Comfy.
 `digits ID` adds the thumb, fingers, and toe lobes that subject lists onto its T-pose body mesh. It does not rebuild the body. A missing digits spec fails.
@@ -54,7 +54,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # tools/lib
 import boot  # noqa: E402,F401
 
 import agent_log
-from media.pipeline import animate, body, comfy_run, digits, dress, edit, factory, flows, grade, layers, mesh_check, plates, proportion, resident, rig, smooth, stage, store, tune, turnaround, vision_review
+from media.pipeline import animate, body, comfy_run, digits, dress, edit, factory, flows, grade, layers, mesh_check, plates, proportion, resident, rig, smooth, stage, still_models, store, tune, turnaround, vision_review
 
 _PROMPTS = Path("data/pipeline/prompts/defaults.json")
 
@@ -231,6 +231,7 @@ def _check(real: Path) -> int:
             + mesh_check.selftest()
             + body.selftest()
             + smooth.selftest()
+            + still_models.selftest()
             + proportion.selftest()
             + digits.selftest()
             + dress.selftest()
@@ -688,10 +689,19 @@ def _tune_run(root: Path, args: object, dry: bool) -> int:
         workflow = json.loads(src.read_text(encoding="utf-8"))
     else:
         doc = store.load_subject(root, _need(args.id, "id"))
+        reference = None
+        if args.id == "female" and isinstance(recipe, dict) and recipe.get("prompt_from") == "tpose":
+            gen = root / "data" / "pipeline" / "wip" / "gen"
+            cell = gen / "female-bible-front.png"
+            smooth.bible_cell(root, "front", cell)
+            reference = _keyed_upload(
+                args.server or comfy_run.SERVER, cell, gen / "female-bible-front-keyed.png",
+            )
         workflow = factory.graph_for(
             root, doc, recipe, step=step or "body",
             seed=args.seed if args.seed is not None else 21,
             prompt=args.prompt, negative=args.negative, steps=args.steps,
+            reference=reference,
         )
     extra = _extras(root, args)
     forced = proportion.still_view(role)
@@ -744,8 +754,15 @@ def _tune_run(root: Path, args: object, dry: bool) -> int:
             doc = proportion.merge_review(doc, measured)
         return doc
 
+    def publish(path: Path) -> str:
+        return comfy_run.upload_image(server, path)
+
     def generate(patched: dict, turn: int, target: Path) -> Path:
-        print(f"generate turn {turn}")
+        family = comfy_run.weights_of(patched)
+        print(f"comfy_loaded {resident.comfy_loaded(server)}", flush=True)
+        print(f"ollama {resident.ollama_models()}", flush=True)
+        print(f"graph_unet {family}", flush=True)
+        print(f"edit turn {turn}", flush=True)
         holder["workflow"] = patched
         return comfy_run.run(server, patched, target)
 
@@ -764,7 +781,7 @@ def _tune_run(root: Path, args: object, dry: bool) -> int:
         report = tune.run_tune(
             root, image_path, role, workflow, dest, review, generate,
             turns=turns, first_review=first, source=source, facing=facing,
-            gates=gates, measure_view=forced,
+            gates=gates, measure_view=forced, publish=publish,
         )
     except ValueError as exc:
         agent_log.fail(str(exc))
@@ -930,6 +947,28 @@ def _body_run(root: Path, args: object, dry: bool) -> int:
     return _emit("FAIL", summary="body", turns=report["turns"], report=str(dest / "report.md"))
 
 
+def _keyed_upload(server: str, source: Path, dest: Path) -> str:
+    """Key magenta to black, then upload. The Comfy name is the keyed file."""
+    smooth.reference_plate(source, dest)
+    return comfy_run.upload_image(server, dest)
+
+
+def _female_references(root: Path, server: str, slot: str, framed: dict[str, Path]) -> list[str]:
+    """Front and left are the bible cell. Back and right put that cell first, then the partner."""
+    gen = root / "data" / "pipeline" / "wip" / "gen"
+    cell = gen / f"female-bible-{slot}.png"
+    smooth.bible_cell(root, slot, cell)
+    names = [_keyed_upload(server, cell, gen / f"female-bible-{slot}-keyed.png")]
+    partner = {"back": "front", "right": "left"}.get(slot)
+    if partner is None:
+        return names
+    plate = framed.get(partner)
+    if plate is None:
+        raise ValueError(f"{slot} needs the {partner} still first")
+    partner_name = _keyed_upload(server, plate, gen / f"female-partner-{slot}-keyed.png")
+    return [names[0], partner_name]
+
+
 def _smooth(root: Path, args: object, dry: bool) -> int:
     _echo_adjust(args)
     with _model(root, "smooth", getattr(args, "id", None)):
@@ -955,7 +994,14 @@ def _smooth_run(root: Path, args: object, dry: bool) -> int:
         slot = view["slot"]
         start = gen / f"{args.id}-mannequin-tpose-{slot}-src.png"
         workflow_path = gen / f"{args.id}-mannequin-tpose-{slot}.json"
-        workflow = smooth.workflow_for(slot, record)
+        ref_name = None
+        if args.id == "female":
+            try:
+                ref_name = _female_references(root, server, slot, framed)
+            except ValueError as exc:
+                print(f"error: {exc}")
+                return _emit("FAIL", summary="missing bible")
+        workflow = smooth.workflow_for(slot, record, reference=ref_name)
         workflow_path.write_text(json.dumps(workflow, indent=2) + "\n", encoding="utf-8")
         print(f"generate {slot} first", flush=True)
         comfy_run.run(server, workflow, start)
@@ -1047,7 +1093,9 @@ def _edit_run(root: Path, args: object, dry: bool, refiner: str = "hi3d") -> int
     gen.mkdir(parents=True, exist_ok=True)
     start = gen / f"{args.id}-edit-still.png"
     workflow_path = gen / f"{args.id}-edit-still.json"
-    ref_name = comfy_run.upload_image(server, reference) if reference is not None else None
+    ref_name = None
+    if reference is not None:
+        ref_name = _keyed_upload(server, reference, gen / f"{args.id}-edit-ref.png")
     workflow = edit.build_still(
         spoken["prompt"],
         spoken["negative"],

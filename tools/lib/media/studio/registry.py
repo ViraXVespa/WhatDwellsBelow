@@ -17,7 +17,7 @@ SETUPS: dict[str, dict] = {
     "qwen-still": {"label": "Picture from a description", "models": "Qwen Image 2.1 int8, text encoder staged on CPU", "status": "partial",
                    "note": "Default recipes are on disk for every generate, tune, variant, and icon step. A real still uses this graph. The text encoder stays on CPU."},
     "qwen-edit": {"label": "Change an existing picture", "models": "Qwen Image 2.1 int8 edit graph", "status": "partial",
-                  "note": "pipeline variant passes the approved picture as image_1 on this graph. pipeline edit uses the same graph for a whole-body still."},
+                  "note": "pipeline variant keys the approved picture off magenta onto black, uploads it, and passes it as images.image_1. The encoder VAE holds it at timestep 0. The negative encode does not receive it. pipeline edit uses the same graph for a whole-body still."},
     "qwen3-vl": {"label": "Check a picture", "models": "Ollama qwen3-vl:8b (not Comfy)", "status": "ready", "note": "pipeline review / tune."},
     "hunyuan-3d": {"label": "3D model from a front picture", "models": "Hunyuan3D 2.1", "status": "ready", "note": "pipeline body / smooth."},
     "hi3d-refine": {"label": "Refine a 3D model from a picture", "models": "Hi3D v1.0 int8 (default) or Direct3D-V3 stage 1536", "status": "ready", "note": "pipeline edit --refiner hi3d|direct3d. Default is Hi3D."},

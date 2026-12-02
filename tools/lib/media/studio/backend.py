@@ -137,7 +137,7 @@ COMMANDS: dict[str, dict] = {
     "correct": {"label": "Correct", "gpu": True, "id": "optional", "about": "Turns a review miss into a prompt change. Does not run Comfy.",
                 "fields": [F("from", "review", "Review JSON (or a still below)"), F("image", "still", "Still"), F("role", "role", "Checklist role", required=True),
                            F("workflow", "path", "Still workflow", required=True), F("out", "path", "Patched workflow out")]},
-    "tune": {"label": "Auto-tune", "gpu": True, "id": "optional", "about": "Review, patch and regenerate until the checklist passes or the turn limit.",
+    "tune": {"label": "Auto-tune", "gpu": True, "id": "optional", "about": "Review the still and edit that still until the checklist passes or the turn limit.",
              "fields": [F("image", "still", "Start still", required=True), F("role", "role", "Checklist role", required=True),
                         F("workflow", "path", "Still workflow (optional). A step recipe is used when this is empty."), F("turns", "int", "Turns", default=4)]},
     "frame": {"label": "Frame", "gpu": False, "id": "optional", "about": "Keeps the largest opaque mass.",

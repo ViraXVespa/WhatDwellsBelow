@@ -83,24 +83,48 @@ def _source_edge(doc: dict) -> int:
     return store.CANVAS * scale
 
 
-def graph_for(root: Path, doc: dict, recipe: dict, *, step: str, seed: int, prompt: str | None, negative: str | None, steps: int | None) -> dict:
-    """The Qwen still graph for this step. Does not run it."""
+def graph_for(
+    root: Path,
+    doc: dict,
+    recipe: dict,
+    *,
+    step: str,
+    seed: int,
+    prompt: str | None,
+    negative: str | None,
+    steps: int | None,
+    reference: str | list[str] | None = None,
+) -> dict:
+    """The Qwen still graph for this step. Does not run it. reference is a Comfy input name."""
     if recipe.get("prompt_from") == "tpose":
         record = dict(store.asset_record(doc))
         record["id"] = doc["id"]
         record.setdefault("label", str(doc.get("name") or doc["id"]))
-        graph = smooth.workflow_for("front", record, seed=seed)
+        graph = smooth.workflow_for("front", record, seed=seed, reference=reference)
         extra = (recipe.get("layers") or {}).get("extra")
         if isinstance(extra, str) and extra.strip():
             graph["4"]["inputs"]["prompt"] = graph["4"]["inputs"]["prompt"].rstrip() + " " + extra.strip()
     else:
         spoken = prompt if prompt else str(recipe["prompt"])
         banned = negative if negative else str(recipe.get("negative") or "")
-        graph = edit.build_still(spoken, banned, seed=seed, prefix=f"wdb-gen/{doc['id']}-{step}")
+        graph = edit.build_still(
+            spoken, banned, seed=seed, prefix=f"wdb-gen/{doc['id']}-{step}",
+            reference=reference if isinstance(reference, (str, list)) else None,
+        )
     if prompt and recipe.get("prompt_from") == "tpose":
-        graph["4"]["inputs"]["prompt"] = prompt
+        text = prompt
+        if reference:
+            count = 1 if isinstance(reference, str) else len(reference)
+            lead = smooth.reference_lead(count)
+            if not text.startswith(lead[:24]):
+                text = lead + text
+        graph["4"]["inputs"]["prompt"] = text
     if negative:
         graph["4"]["inputs"]["negative_prompt"] = negative
+        avoid = graph.get("9")
+        if isinstance(avoid, dict) and avoid.get("class_type") == "TextEncodeQwenImage21":
+            avoid["inputs"]["prompt"] = negative
+            avoid["inputs"]["negative_prompt"] = negative
     if steps is not None:
         graph["5"]["inputs"]["steps"] = int(steps)
     return graph
@@ -117,14 +141,23 @@ def make_still(
     recipe = load_recipe(root, doc["type"], step)
     edge = _source_edge(doc)
     paths: list[Path] = []
+    reference = None
     for index in range(count):
         dest = _gen(root, f"{subject_id}-{step}-still-{index + 1}.png")
         if dry:
             paths.append(_plate(dest, edge, (180, 140, 110)))
             continue
+        if reference is None and doc["id"] == "female" and recipe.get("prompt_from") == "tpose":
+            gen = root / "data" / "pipeline" / "wip" / "gen"
+            cell = gen / "female-bible-front.png"
+            smooth.bible_cell(root, "front", cell)
+            reference = comfy_run.upload_image(
+                server or comfy_run.SERVER,
+                smooth.reference_plate(cell, gen / "female-bible-front-keyed.png"),
+            )
         graph = graph_for(
             root, doc, recipe, step=step, seed=(seed if seed is not None else 21 + index),
-            prompt=prompt, negative=negative, steps=steps,
+            prompt=prompt, negative=negative, steps=steps, reference=reference,
         )
         graph["7"]["inputs"]["filename_prefix"] = f"wdb-gen/{subject_id}-{step}-{index + 1}"
         paths.append(comfy_run.run(server or comfy_run.SERVER, graph, dest))
@@ -144,7 +177,9 @@ def make_variant(root: Path, subject_id: str, source: Path, text: str, *, step: 
         return _plate(dest, _source_edge(doc), (140, 110, 80))
     prompt = str(recipe.get("prompt") or "The same picture.") + " " + change
     negative = str(recipe.get("negative") or "")
-    graph = edit.build_still(prompt, negative, seed=seed, prefix=f"wdb-gen/{subject_id}-{step}-variant", reference=str(source))
+    keyed = _gen(root, f"{subject_id}-{step}-variant-ref.png")
+    ref_name = comfy_run.upload_image(comfy_run.SERVER, smooth.reference_plate(source, keyed))
+    graph = edit.build_still(prompt, negative, seed=seed, prefix=f"wdb-gen/{subject_id}-{step}-variant", reference=ref_name)
     return comfy_run.run(comfy_run.SERVER, graph, dest)
 
 

@@ -251,7 +251,7 @@ class SimBackend(Backend):
             return made
         out = []
         for i, still in enumerate(made):
-            self._step(job, f"Auto-tune picture {i + 1}: review and regenerate", 70 + 20 * i / max(1, len(made)), 0.5)
+            self._step(job, f"Auto-tune picture {i + 1}: review and edit", 70 + 20 * i / max(1, len(made)), 0.5)
             out.append(self._still(job, sid, "front", f"{job.step}-tuned{i + 1}"))
         job.emit("log", "[simulated] auto-tune is on for this step")
         return out
