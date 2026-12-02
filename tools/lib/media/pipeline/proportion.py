@@ -3,10 +3,15 @@
 The tool does not assume a head, a thigh, or a calf. A character lists those.
 A building lists different ones. The numbers live on the asset. A missing list
 is an error. A pass is not a look approval.
+
+A fit writes a new still. It does not paint into a mesh and it does not change
+the source plate. Head, neck, thigh, calf, hip, waist, shoulder, and breast
+are separate targets.
 """
 from __future__ import annotations
 
 import json
+import math
 import struct
 import tempfile
 from pathlib import Path
@@ -16,6 +21,11 @@ from PIL import Image
 from media.pipeline import mesh_check
 
 BG_DISTANCE = 28
+# A flat plate keeps nearly every border pixel inside BG_DISTANCE.
+# A vignette pushes a large share of that border outside it.
+FIELD_UNEVEN = 0.15
+_MAGENTA_GAP = 45.0
+_MAGENTA_SAT = 0.35
 STILL_ROLES = frozenset({"mannequin-smooth", "mannequin-tpose-side", "mannequin-tpose-back"})
 
 
@@ -157,8 +167,55 @@ def _median(values: list[int]) -> int:
     return ordered[len(ordered) // 2]
 
 
+def _magenta_gap(red: int, green: int, blue: int) -> tuple[float, float, float]:
+    """Hue gap from magenta, saturation, and value. Skin sits far from this hue."""
+    peak = max(red, green, blue)
+    floor = min(red, green, blue)
+    if peak == 0:
+        return 0.0, 0.0, 0.0
+    sat = (peak - floor) / peak
+    if peak == floor:
+        hue = 0.0
+    elif peak == red:
+        hue = (60.0 * ((green - blue) / (peak - floor))) % 360.0
+    elif peak == green:
+        hue = 60.0 * ((blue - red) / (peak - floor)) + 120.0
+    else:
+        hue = 60.0 * ((red - green) / (peak - floor)) + 240.0
+    gap = abs(hue - 300.0)
+    if gap > 180.0:
+        gap = 360.0 - gap
+    return gap, sat, peak / 255.0
+
+
+def _is_magenta(red: int, green: int, blue: int) -> bool:
+    """A graded plate stays magenta while its brightness moves. Skin does not."""
+    gap, sat, value = _magenta_gap(red, green, blue)
+    return gap <= _MAGENTA_GAP and sat >= _MAGENTA_SAT and value >= 0.12
+
+
+def _edge_mask(im: Image.Image, w: int, h: int) -> bytearray:
+    """Fill the outline when the field is neither flat nor magenta."""
+    import cv2
+    import numpy as np
+
+    gray = cv2.cvtColor(np.array(im.convert("RGB")), cv2.COLOR_RGB2GRAY)
+    edges = cv2.dilate(cv2.Canny(gray, 40, 120), np.ones((3, 3), np.uint8), iterations=2)
+    contours, _hier = cv2.findContours(edges, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+    filled = np.zeros((h, w), np.uint8)
+    for contour in contours:
+        if cv2.contourArea(contour) < w * h * 0.01:
+            continue
+        cv2.drawContours(filled, [contour], -1, 1, thickness=cv2.FILLED)
+    return bytearray(int(item) for item in filled.ravel())
+
+
 def _mask(im: Image.Image) -> tuple[bytearray, int, int]:
-    """Foreground is distance from the border color. A clear border also drops alpha under 128."""
+    """Foreground is distance from the border color. A clear border also drops alpha under 128.
+
+    A border that spreads past that distance is not one plate color. Magenta that only
+    changes brightness is keyed by hue. Anything else is keyed from its outline.
+    """
     rgba = im.convert("RGBA")
     w, h = rgba.size
     pix = rgba.load()
@@ -178,6 +235,14 @@ def _mask(im: Image.Image) -> tuple[bytearray, int, int]:
     samples.extend(pix[w - 1, y][:3] for y in range(h))
     bg = tuple(_median([sample[channel] for sample in samples]) for channel in range(3))
     limit = BG_DISTANCE * BG_DISTANCE
+    far = 0
+    for sample in samples:
+        dist = (sample[0] - bg[0]) ** 2 + (sample[1] - bg[1]) ** 2 + (sample[2] - bg[2]) ** 2
+        if dist > limit:
+            far += 1
+    uneven = far / len(samples) > FIELD_UNEVEN
+    if uneven and not _is_magenta(*bg):
+        return _largest(_edge_mask(im, w, h), w, h), w, h
     mask = bytearray(w * h)
     for y in range(h):
         row = y * w
@@ -185,6 +250,10 @@ def _mask(im: Image.Image) -> tuple[bytearray, int, int]:
             if border_clear and pix[x, y][3] < 128:
                 continue
             red, green, blue = pix[x, y][:3]
+            if uneven:
+                if not _is_magenta(red, green, blue):
+                    mask[row + x] = 1
+                continue
             dist = (red - bg[0]) ** 2 + (green - bg[1]) ** 2 + (blue - bg[2]) ** 2
             if dist > limit:
                 mask[row + x] = 1
@@ -489,10 +558,15 @@ def _scale_leg_row(pix, mask: bytearray, w: int, y: int, scale: float, backgroun
         grown = half * scale
         x0 = max(0, int(round(center - grown)))
         x1 = min(w - 1, int(round(center + grown)))
+        leg_colors = {x: colors[x] for x in colors if leg[0] <= x <= leg[1]}
+        if not leg_colors:
+            continue
         for x in range(x0, x1 + 1):
             src = int(round(center + (x - center) / scale))
             src = min(leg[1], max(leg[0], src))
-            pix[x, y] = colors[src]
+            if src not in leg_colors:
+                src = min(leg_colors, key=lambda item: abs(item - src))
+            pix[x, y] = leg_colors[src]
             mask[row + x] = 1
             painted.add(x)
     for x in xs:
@@ -929,11 +1003,10 @@ def _stamp(mask: bytearray, w: int, x0: int, x1: int, y0: int, y1: int) -> None:
             mask[row + x] = 1
 
 
-def _figure(w: int, h: int, *, head: int, chest: int, thigh: int, calf: int, side: bool) -> bytearray:
+def _figure(w: int, h: int, *, head: int, chest: int, thigh: int, calf: int, side: bool, gap: int = 10) -> bytearray:
     """A flat T-pose silhouette. side keeps one leg mass and still reaches both ways with the arms."""
     mask = bytearray(w * h)
     cx = w // 2
-    gap = 10
     _stamp(mask, w, cx - head // 2, cx + head // 2, 16, 74)
     _stamp(mask, w, cx - 8, cx + 8, 66, 96)
     _stamp(mask, w, 8, w - 8, 84, 100)
@@ -1029,6 +1102,561 @@ def _female_spec() -> dict:
         ],
         "deltas": {"head": 0.15, "thigh": 0.12, "calf": 0.10},
     }
+
+
+# Height fractions from the figure top. A row wider than the chest is an arm and is left alone.
+_FIT_BANDS = {
+    "shoulder": (0.22, 0.32),
+    "breast": (0.32, 0.42),
+    "waist": (0.44, 0.52),
+    "hip": (0.52, 0.60),
+}
+
+
+def _layout(im: Image.Image) -> dict | None:
+    """Mask, rows, and the figure box. None when the plate has no figure."""
+    rgba = im.convert("RGBA")
+    mask, w, h = _mask(rgba)
+    spans, runs = _row_stats(mask, w, h)
+    occupied = [y for y in range(h) if spans[y]]
+    if len(occupied) < 16:
+        return None
+    top, bottom = occupied[0], occupied[-1]
+    return {
+        "rgba": rgba,
+        "mask": mask,
+        "w": w,
+        "h": h,
+        "spans": spans,
+        "runs": runs,
+        "top": top,
+        "bottom": bottom,
+        "height": bottom - top + 1,
+        "pix": rgba.load(),
+        "background": rgba.getpixel((0, 0)),
+    }
+
+
+def _center_span(mask: bytearray, w: int, y: int) -> tuple[int, int] | None:
+    """The run that holds the middle of the row. Arms off to the side are other runs."""
+    row = y * w
+    xs = [x for x in range(w) if mask[row + x]]
+    if len(xs) < 2:
+        return None
+    runs: list[tuple[int, int]] = []
+    start = prev = xs[0]
+    for x in xs[1:]:
+        if x - prev > 2:
+            runs.append((start, prev))
+            start = x
+        prev = x
+    runs.append((start, prev))
+    center = (w - 1) / 2
+    for span in runs:
+        if span[0] <= center <= span[1]:
+            return span
+    return min(runs, key=lambda span: abs((span[0] + span[1]) / 2 - center))
+
+
+def _band_rows(layout: dict, start: float, stop: float) -> range:
+    top, height, h = layout["top"], layout["height"], layout["h"]
+    y0 = top + int(height * start)
+    y1 = min(h, max(y0 + 1, top + int(height * stop)))
+    return range(y0, y1)
+
+
+def _torso_width(layout: dict, start: float, stop: float) -> int:
+    """Median width of the center run. A row as wide as the arms is not the torso."""
+    chest = int(layout.get("chest_px") or 0)
+    cap = chest * 2.5 if chest else layout["w"]
+    widths: list[int] = []
+    for y in _band_rows(layout, start, stop):
+        span = _center_span(layout["mask"], layout["w"], y)
+        if span is None:
+            continue
+        width = span[1] - span[0] + 1
+        if width < 4 or width > cap:
+            continue
+        widths.append(width)
+    return _median(widths) if widths else 0
+
+
+def _neck_bounds(layout: dict) -> tuple[int, int, int]:
+    """Neck start, neck end, and the narrowest row. The jaw row is not the fill."""
+    spans = layout["spans"]
+    top, height, h = layout["top"], layout["height"], layout["h"]
+    _head, neck_y, _flared = _head_width(spans, top, height)
+    pinch_y = neck_y
+    pinch = spans[neck_y] if 0 <= neck_y < len(spans) else 0
+    limit = min(h, top + int(height * 0.42))
+    end = min(h, neck_y + 1)
+    for y in range(neck_y, limit):
+        width = spans[y]
+        if pinch and width > max(pinch * 1.8, pinch + 6) and y > neck_y + 1:
+            break
+        if width:
+            end = y + 1
+            if 0 < width < pinch:
+                pinch = width
+                pinch_y = y
+    return neck_y, end, pinch_y
+
+
+def _leg_band(layout: dict, start: float, stop: float) -> int:
+    """Median width of the thicker leg in a height band."""
+    widths: list[int] = []
+    for y in _band_rows(layout, start, stop):
+        row = sorted(layout["runs"][y], reverse=True) if y < len(layout["runs"]) else []
+        if row:
+            widths.append(row[0])
+    return _median(widths) if widths else 0
+
+
+def features(im: Image.Image) -> dict:
+    """Local widths a fit aims at. A gate still uses the subject's own measure list."""
+    layout = _layout(im)
+    if layout is None:
+        return {
+            "head_ratio": 0.0, "thigh_ratio": 0.0, "calf_ratio": 0.0,
+            "neck": 0.0, "ears": False, "oval": False, "taper": 0.0,
+            "shoulder": 0.0, "breast": 0.0, "waist": 0.0, "hip": 0.0,
+            "shoulder_px": 0, "breast_px": 0, "waist_px": 0, "hip_px": 0,
+            "chest_px": 0, "split": False,
+        }
+    sil = _silhouette(layout["mask"], layout["w"], layout["h"], "front") or {}
+    chest = int(sil.get("chest_px") or 0)
+    layout["chest_px"] = chest
+    height = layout["height"]
+    neck_y, neck_end, _pinch = _neck_bounds(layout)
+    neck_px = max(0, neck_end - neck_y)
+    hip_px = _leg_band(layout, 0.60, 0.64)
+    knee_px = _leg_band(layout, 0.68, 0.72)
+    spans = layout["spans"]
+    top = layout["top"]
+    head_px, head_end, _flared = _head_width(spans, top, height)
+    upper = [spans[y] for y in range(top, top + max(1, (head_end - top) // 3)) if spans[y]]
+    crown = min(upper) if upper else 0
+    oval = bool(head_px >= 8 and crown <= head_px * 0.8 and not sil.get("ears"))
+
+    def ratio(width: int) -> float:
+        return round(width / chest, 3) if chest else 0.0
+
+    shoulder_px = _torso_width(layout, *_FIT_BANDS["shoulder"])
+    breast_px = _torso_width(layout, *_FIT_BANDS["breast"])
+    waist_px = _torso_width(layout, *_FIT_BANDS["waist"])
+    hip_band_px = _torso_width(layout, *_FIT_BANDS["hip"])
+    return {
+        "head_ratio": float(sil.get("head_ratio") or 0.0),
+        "thigh_ratio": float(sil.get("thigh_ratio") or 0.0),
+        "calf_ratio": float(sil.get("calf_ratio") or 0.0),
+        "neck": round(neck_px / height, 3) if height else 0.0,
+        "ears": bool(sil.get("ears")),
+        "oval": oval,
+        "taper": round(hip_px / knee_px, 3) if knee_px else 0.0,
+        "shoulder": ratio(shoulder_px),
+        "breast": ratio(breast_px),
+        "waist": ratio(waist_px),
+        "hip": ratio(hip_band_px),
+        "shoulder_px": shoulder_px,
+        "breast_px": breast_px,
+        "waist_px": waist_px,
+        "hip_px": hip_band_px,
+        "chest_px": chest,
+        "split": bool(sil.get("view") == "front"),
+    }
+
+
+def _scale_span(pix, mask: bytearray, w: int, y: int, span: tuple[int, int], scale: float, background: tuple) -> None:
+    """Scale one run about its center. A neighboring run keeps a two-pixel gap."""
+    if abs(scale - 1) < 0.012:
+        return
+    x0, x1 = span
+    if x1 - x0 < 2:
+        return
+    row = y * w
+    center = (x0 + x1) / 2
+    half = (x1 - x0) / 2
+    colors = {x: pix[x, y] for x in range(x0, x1 + 1) if mask[row + x]}
+    if len(colors) < 2:
+        return
+    grown = half * scale
+    nx0 = max(0, int(round(center - grown)))
+    nx1 = min(w - 1, int(round(center + grown)))
+    left = 0
+    for x in range(x0 - 1, -1, -1):
+        if mask[row + x]:
+            left = x + 2
+            break
+    right = w - 1
+    for x in range(x1 + 1, w):
+        if mask[row + x]:
+            right = x - 2
+            break
+    nx0 = min(max(nx0, left), x0)
+    nx1 = max(min(nx1, right), x1)
+    if nx1 <= nx0:
+        return
+    painted: set[int] = set()
+    for x in range(nx0, nx1 + 1):
+        src = int(round(center + (x - center) / max(scale, 0.05)))
+        src = min(x1, max(x0, src))
+        if src not in colors:
+            continue
+        pix[x, y] = colors[src]
+        mask[row + x] = 1
+        painted.add(x)
+    for x in range(x0, x1 + 1):
+        if x not in painted and mask[row + x]:
+            pix[x, y] = background
+            mask[row + x] = 0
+
+
+def _fit_width(im: Image.Image, name: str, target: float) -> tuple[Image.Image, float]:
+    """Scale one torso band toward target times the chest. Arms wider than that chest stay."""
+    if name not in _FIT_BANDS:
+        raise ValueError(f"unknown fit band {name}")
+    if not 0.4 <= target <= 2.0:
+        raise ValueError(f"{name} target is out of range")
+    reading = features(im)
+    chest = int(reading["chest_px"])
+    if chest < 4:
+        return im.convert("RGBA"), 1.0
+    layout = _layout(im)
+    if layout is None:
+        return im.convert("RGBA"), 1.0
+    layout["chest_px"] = chest
+    current = _torso_width(layout, *_FIT_BANDS[name])
+    if current < 4 or abs(current / chest - target) <= 0.02:
+        return layout["rgba"], 1.0
+    scale = (target * chest) / current
+    scale = min(1.6, max(0.55, scale))
+    pix = layout["pix"]
+    background = layout["background"]
+    start, stop = _FIT_BANDS[name]
+    pad = 0.04
+    last = 1.0
+    for y in _band_rows(layout, start - pad, stop + pad):
+        span = _center_span(layout["mask"], layout["w"], y)
+        if span is None:
+            continue
+        if span[1] - span[0] + 1 > chest * 2.5:
+            continue
+        along = (y - layout["top"]) / max(1, layout["height"])
+        if along < start:
+            row_scale = 1 + (scale - 1) * ((along - (start - pad)) / pad)
+        elif along > stop:
+            row_scale = 1 + (scale - 1) * (((stop + pad) - along) / pad)
+        else:
+            row_scale = scale
+        row_scale = min(last * 1.04, max(last * 0.96, row_scale))
+        last = row_scale
+        _scale_span(pix, layout["mask"], layout["w"], y, span, row_scale, background)
+    return layout["rgba"], scale
+
+
+def _skull_cut(spans: list[int], top: int, height: int) -> tuple[int, int]:
+    """First neck row and its width. Rows below this stay out of the head oval."""
+    _head, neck_y, _flared = _head_width(spans, top, height)
+    if neck_y <= top or neck_y >= len(spans):
+        return neck_y, 0
+    pinch = spans[neck_y]
+    if pinch <= 0:
+        return neck_y, 0
+    cut = neck_y
+    for y in range(neck_y, top, -1):
+        width = spans[y]
+        if width <= 0:
+            continue
+        if width <= max(pinch * 1.35, pinch + 6):
+            cut = y
+            continue
+        break
+    return cut, pinch
+
+
+def fit_head_oval(im: Image.Image, target: float) -> tuple[Image.Image, float]:
+    """An oval whose widest row is target times the chest. The body below the neck stays.
+
+    The jaw meets the neck width. A point there becomes the measured neck and erases a lengthen.
+    The returned image is a copy. A pass is not a look approval.
+    """
+    if not 0.4 <= target <= 1.6:
+        raise ValueError("head target is out of range")
+    current = im.convert("RGBA")
+    used = 1.0
+    for _turn in range(4):
+        reading = features(current)
+        chest = int(reading["chest_px"])
+        if chest < 4:
+            return current, 1.0
+        if abs(reading["head_ratio"] - target) <= 0.02 and reading["oval"]:
+            return current, used
+        layout = _layout(current)
+        if layout is None:
+            return current, 1.0
+        spans = layout["spans"]
+        top, height = layout["top"], layout["height"]
+        cut, pinch = _skull_cut(spans, top, height)
+        if cut - top < 8:
+            return current, 1.0
+        colors = current.copy()
+        src = colors.load()
+        pix = layout["pix"]
+        mask = layout["mask"]
+        w = layout["w"]
+        background = layout["background"]
+        centers = []
+        for y in range(top, cut):
+            span = _center_span(mask, w, y)
+            if span is not None:
+                centers.append((span[0] + span[1]) / 2)
+        if not centers:
+            return current, 1.0
+        center = sorted(centers)[len(centers) // 2]
+        half_max = (target * chest) / 2
+        join_half = max(2.0, pinch / 2)
+        if join_half < half_max * 0.28:
+            join_half = half_max * 0.28
+        if join_half > half_max:
+            join_half = half_max * 0.92
+        span_y = max(1, cut - top)
+        for y in range(top, cut):
+            row = y * w
+            old = [x for x in range(w) if mask[row + x]]
+            u = ((y - top + 0.5) / span_y) * 2 - 1
+            ell = math.sqrt(max(0.0, 1.0 - u * u))
+            if u < 0:
+                half = half_max * (0.42 + 0.58 * ell)
+            else:
+                half = join_half + (half_max - join_half) * ell
+            half = max(half, 1.0)
+            left = max(0, int(round(center - half)))
+            right = min(w - 1, int(round(center + half)))
+            old_left = old[0] if old else left
+            old_right = old[-1] if old else right
+            old_half = max(1.0, (old_right - old_left) / 2)
+            old_center = (old_left + old_right) / 2
+            for x in old:
+                pix[x, y] = background
+                mask[row + x] = 0
+            for x in range(left, right + 1):
+                sample_at = old_center + (x - center) / half * old_half
+                sample = int(round(min(old_right, max(old_left, sample_at))))
+                pix[x, y] = src[sample, y]
+                mask[row + x] = 1
+        current = layout["rgba"]
+        used = half_max * 2 / chest
+    return current, used
+
+
+def fit_neck(im: Image.Image, target: float) -> tuple[Image.Image, float]:
+    """Set the neck length to target times the figure height.
+
+    Added rows copy the narrow neck, not the jaw, so an ear lobe does not grow.
+    The returned image is a copy.
+    """
+    if not 0.02 <= target <= 0.20:
+        raise ValueError("neck target is out of range")
+    rgba = im.convert("RGBA")
+    layout = _layout(rgba)
+    if layout is None:
+        return rgba, 1.0
+    neck_y, end, pinch_y = _neck_bounds(layout)
+    height = layout["height"]
+    desired = int(round(target * height))
+    desired = max(2, min(desired, int(height * 0.18)))
+    current = max(1, end - neck_y)
+    if abs(current / height - target) <= 0.012:
+        clipped, _removed = clip_ear_lobes(rgba)
+        return clipped, 1.0
+    spans = layout["spans"]
+    flare = spans[neck_y] or 1
+    core = [y for y in range(neck_y, end) if 0 < spans[y] <= flare * 1.35]
+    if len(core) < 2:
+        core = list(range(neck_y, max(neck_y + 1, end)))
+    body_from = core[-1] + 1
+    desired = max(len(core), desired)
+    w, h = layout["w"], layout["h"]
+    bottom = layout["bottom"]
+    background = layout["background"]
+    src = rgba.copy().load()
+    out = Image.new("RGBA", (w, h), background)
+    pix = out.load()
+    new_body = neck_y + desired
+    if new_body >= bottom - 8:
+        new_body = bottom - 8
+        desired = max(len(core), new_body - neck_y)
+
+    def _copy(src_y: int, dst_y: int) -> None:
+        if dst_y < 0 or dst_y >= h:
+            return
+        for x in range(w):
+            pix[x, dst_y] = src[x, src_y]
+
+    for y in range(0, neck_y):
+        _copy(y, y)
+    last = len(core) - 1
+    for index in range(desired):
+        src_y = core[min(last, int(round(index / max(1, desired - 1) * last)))]
+        _copy(src_y, neck_y + index)
+    delta = new_body - body_from
+    if delta >= 0 and bottom + delta < h:
+        for y in range(body_from, bottom + 1):
+            _copy(y, y + delta)
+    else:
+        room = max(1, bottom - new_body)
+        src_room = max(1, bottom - body_from)
+        for y in range(new_body, min(h, bottom + 1)):
+            along = (y - new_body) / room
+            src_y = body_from + int(round(along * src_room))
+            _copy(min(bottom, src_y), y)
+    clipped, _removed = clip_ear_lobes(out)
+    return clipped, desired / max(1, len(core))
+
+
+def taper_thighs(im: Image.Image, target: float, taper: float = 1.15) -> tuple[Image.Image, float]:
+    """Hip end of each front thigh wider than the knee end. The median aims at target times the chest.
+
+    A side view is unchanged. The returned image is a copy.
+    """
+    if not 0.2 <= target <= 1.2:
+        raise ValueError("thigh target is out of range")
+    if not 1.02 <= taper <= 1.8:
+        raise ValueError("thigh taper must be wider at the hip")
+    rgba = im.convert("RGBA")
+    reading = features(rgba)
+    if not reading["split"] or reading["thigh_ratio"] <= 0.05 or reading["chest_px"] < 4:
+        return rgba, 1.0
+    layout = _layout(rgba)
+    if layout is None:
+        return rgba, 1.0
+    _thigh, split = _limb(layout["runs"], layout["top"], layout["height"], 0.62, 0.70)
+    if not split:
+        return rgba, 1.0
+    chest = reading["chest_px"]
+    # Scale each row from its own width. An absolute width fights a leg that is already tapered
+    # and leaves a shelf at the crotch. A taper already at the target is left alone.
+    base = (target * chest) / max(1.0, reading["thigh_ratio"] * chest)
+    base = min(1.6, max(0.7, base))
+    current_taper = reading["taper"] if reading["taper"] >= 1.0 else 1.0
+    if abs(reading["thigh_ratio"] - target) <= 0.02 and current_taper >= taper - 0.02:
+        return rgba, 1.0
+    boost = 1.0 if current_taper >= taper else math.sqrt(taper / current_taper)
+    boost = min(boost, 1.35)
+    hip_scale = min(1.6, base * boost)
+    knee_scale = max(0.7, base / boost)
+    top, height, h = layout["top"], layout["height"], layout["h"]
+    y_lo = top + int(height * 0.56)
+    hip_y = top + int(height * 0.62)
+    band_y = top + int(height * 0.70)
+    ease_y = top + int(height * 0.80)
+    y_hi = min(h, ease_y + 1)
+    pix = layout["pix"]
+    background = layout["background"]
+
+    def _row_scale(y: int) -> float:
+        if y <= y_lo:
+            return 1.0
+        if y < hip_y:
+            along = (y - y_lo) / max(1, hip_y - y_lo)
+            return 1.0 + (hip_scale - 1.0) * along
+        if y < band_y:
+            along = (y - hip_y) / max(1, band_y - hip_y)
+            return hip_scale + (knee_scale - hip_scale) * along
+        if y < ease_y:
+            along = (y - band_y) / max(1, ease_y - band_y)
+            return knee_scale + (1.0 - knee_scale) * along
+        return 1.0
+
+    last = 1.0
+    for y in range(y_lo, y_hi):
+        xs = [x for x in range(layout["w"]) if layout["mask"][y * layout["w"] + x]]
+        if _two_legs(xs) is None:
+            continue
+        row_scale = min(max(_row_scale(y), 0.7), 1.6)
+        row_scale = min(last * 1.04, max(last * 0.96, row_scale))
+        last = row_scale
+        _scale_leg_row(pix, layout["mask"], layout["w"], y, row_scale, background)
+    return layout["rgba"], base
+
+
+def fit_calves(im: Image.Image, target: float) -> tuple[Image.Image, float]:
+    """Scale each front calf toward target times the chest. The target stays under the thigh.
+
+    A side view is unchanged. The returned image is a copy.
+    """
+    if not 0.05 <= target <= 0.9:
+        raise ValueError("calf target is out of range")
+    rgba = im.convert("RGBA")
+    reading = features(rgba)
+    if reading["thigh_ratio"] and target >= reading["thigh_ratio"] - 0.01:
+        raise ValueError("calf target must be under the thigh")
+    if not reading["split"] or reading["calf_ratio"] <= 0.02 or reading["chest_px"] < 4:
+        return rgba, 1.0
+    if abs(reading["calf_ratio"] - target) <= 0.015:
+        return rgba, 1.0
+    layout = _layout(rgba)
+    if layout is None:
+        return rgba, 1.0
+    _calf, split = _limb(layout["runs"], layout["top"], layout["height"], 0.80, 0.88)
+    if not split:
+        return rgba, 1.0
+    scale = (target * reading["chest_px"]) / max(1.0, reading["calf_ratio"] * reading["chest_px"])
+    scale = min(1.45, max(0.55, scale))
+    top, height, h = layout["top"], layout["height"], layout["h"]
+    y_lo = top + int(height * 0.74)
+    y_hi = min(h, top + int(height * 0.93))
+    full0 = top + int(height * 0.80)
+    full1 = top + int(height * 0.88)
+    pix = layout["pix"]
+    background = layout["background"]
+    for y in range(y_lo, y_hi):
+        if y < full0:
+            span = max(1, full0 - y_lo)
+            along = (y - y_lo) / span
+            row_scale = 1 + (scale - 1) * along
+        elif y >= full1:
+            span = max(1, y_hi - full1)
+            along = (y_hi - y) / span
+            row_scale = 1 + (scale - 1) * along
+        else:
+            row_scale = scale
+        _scale_leg_row(pix, layout["mask"], layout["w"], y, row_scale, background)
+    return layout["rgba"], scale
+
+
+def fit_still(im: Image.Image, targets: dict) -> Image.Image:
+    """Apply the named targets and return a new still. The source image is not edited."""
+    if not isinstance(targets, dict) or not targets:
+        raise ValueError("fit needs a target")
+    known = {"head", "neck", "thigh", "taper", "calf", "hip", "waist", "shoulder", "breast"}
+    unknown = [name for name in targets if name not in known]
+    if unknown:
+        raise ValueError("unknown fit target " + ", ".join(sorted(unknown)))
+    out: Image.Image = im
+    for name in ("shoulder", "breast", "waist", "hip"):
+        if name in targets:
+            out, _scale = _fit_width(out, name, float(targets[name]))
+    if "head" in targets:
+        out, _used = fit_head_oval(out, float(targets["head"]))
+    if "thigh" in targets or "taper" in targets:
+        reading = features(out)
+        thigh_target = float(targets.get("thigh", reading["thigh_ratio"] or 0.47))
+        taper = float(targets.get("taper", 1.12))
+        out, _scale = taper_thighs(out, thigh_target, taper)
+    if "calf" in targets:
+        out, _scale = fit_calves(out, float(targets["calf"]))
+    if "neck" in targets:
+        out, _scale = fit_neck(out, float(targets["neck"]))
+    if "head" in targets:
+        out, _used = fit_head_oval(out, float(targets["head"]))
+    if "thigh" in targets or "taper" in targets:
+        thigh_target = float(targets.get("thigh", features(out)["thigh_ratio"] or 0.47))
+        taper = float(targets.get("taper", 1.12))
+        out, _scale = taper_thighs(out, thigh_target, taper)
+    if "calf" in targets:
+        out, _scale = fit_calves(out, float(targets["calf"]))
+    return out
 
 
 def _stacked_box(
@@ -1305,4 +1933,118 @@ def selftest() -> list[str]:
                 bad.append(f"a mesh thigh fit moved the head ({after_mesh['reason']})")
             if mesh_check.load_positions(thick_path) != before_src:
                 bad.append("a mesh thigh fit rewrote its source")
+    try:
+        fit_still(Image.new("RGB", (8, 8)), {})
+        bad.append("a fit with no target was accepted")
+    except ValueError:
+        pass
+    try:
+        fit_still(Image.new("RGB", (32, 48), (199, 30, 191)), {"elbow": 1})
+        bad.append("an unknown fit target was accepted")
+    except ValueError:
+        pass
+
+    def _paint(mask: bytearray, w: int = 220, h: int = 320) -> Image.Image:
+        plate = Image.new("RGB", (w, h), (199, 30, 191))
+        pix = plate.load()
+        for index, on in enumerate(mask):
+            if on:
+                pix[index % w, index // w] = (235, 200, 180)
+        return plate
+
+    narrow = _paint(_figure(220, 320, head=24, chest=36, thigh=12, calf=16, side=False))
+    lobed = narrow.copy()
+    lobed_pix = lobed.load()
+    for y in range(48, 62):
+        for x in range(110 - 22, 110 - 14):
+            lobed_pix[x, y] = (235, 200, 180)
+        for x in range(110 + 14, 110 + 22):
+            lobed_pix[x, y] = (235, 200, 180)
+    before_bytes = lobed.tobytes()
+    shaped = fit_still(lobed, {
+        "head": 0.95,
+        "neck": 0.08,
+        "thigh": 0.47,
+        "taper": 1.2,
+        "calf": 0.22,
+        "waist": 0.72,
+        "hip": 1.25,
+        "breast": 1.05,
+        "shoulder": 1.05,
+    })
+    if lobed.tobytes() != before_bytes:
+        bad.append("a fit painted into its source")
+    with tempfile.TemporaryDirectory() as tmp:
+        shaped_path = Path(tmp) / "shaped.png"
+        shaped.convert("RGB").save(shaped_path)
+        held = measure_image(shaped_path, gates, view="front")
+        if not held["ok"]:
+            bad.append(f"a fitted still left the band ({held['reason']})")
+        seen = features(shaped)
+        if not seen["oval"] or seen["ears"]:
+            bad.append(f"the head was not an oval ({seen['head_ratio']})")
+        if abs(seen["head_ratio"] - 0.95) > 0.08:
+            bad.append(f"the head missed its width ({seen['head_ratio']})")
+        if seen["neck"] < 0.05:
+            bad.append(f"the neck did not lengthen ({seen['neck']})")
+        opened = _paint(_figure(220, 320, head=40, chest=36, thigh=14, calf=10, side=False, gap=24))
+        tapered, _used = taper_thighs(opened, 0.47, 1.2)
+        if features(tapered)["taper"] < 1.08:
+            bad.append(f"the thigh was not tapered ({features(tapered)['taper']})")
+        if "thigh_thin" in held["failed"] or "thigh_thick" in held["failed"]:
+            bad.append(f"a tapered thigh missed its band ({held['reason']})")
+        if seen["calf_ratio"] >= seen["thigh_ratio"]:
+            bad.append(f"the calf was not under the thigh ({seen['calf_ratio']})")
+        straight = features(narrow)
+        if seen["waist_px"] >= straight["waist_px"]:
+            bad.append(f"the waist did not narrow ({straight['waist_px']} -> {seen['waist_px']})")
+        wider_hip, _hip_scale = _fit_width(narrow, "hip", 1.45)
+        if features(wider_hip)["hip_px"] <= straight["hip_px"]:
+            bad.append(f"the hip did not widen ({straight['hip_px']})")
+        wider_breast, _breast_scale = _fit_width(narrow, "breast", 1.3)
+        if features(wider_breast)["breast_px"] <= straight["breast_px"]:
+            bad.append(f"the breast did not widen ({straight['breast_px']})")
+        wider_shoulder, _shoulder_scale = _fit_width(narrow, "shoulder", 1.3)
+        if features(wider_shoulder)["shoulder_px"] <= straight["shoulder_px"]:
+            bad.append(f"the shoulder did not widen ({straight['shoulder_px']})")
+    side_fit = _paint(_figure(220, 320, head=40, chest=36, thigh=14, calf=10, side=True))
+    _side_image, side_used = taper_thighs(side_fit, 0.47, 1.2)
+    if side_used != 1:
+        bad.append("a side thigh was tapered")
+    try:
+        fit_calves(narrow, 0.9)
+        bad.append("a calf wider than the thigh was accepted")
+    except ValueError:
+        pass
+    graded = Image.new("RGB", (220, 320))
+    graded_pix = graded.load()
+    for y in range(320):
+        for x in range(220):
+            shade = ((x - 110) ** 2 + (y - 160) ** 2) ** 0.5 / 220.0
+            graded_pix[x, y] = (int(150 - 80 * shade), int(50 - 30 * shade), int(100 - 50 * shade))
+    body = _figure(220, 320, head=40, chest=36, thigh=14, calf=10, side=False)
+    for index, on in enumerate(body):
+        if on:
+            graded_pix[index % 220, index // 220] = (235, 200, 180)
+    with tempfile.TemporaryDirectory() as tmp:
+        graded_path = Path(tmp) / "graded.png"
+        graded.save(graded_path)
+        graded_row = measure_image(graded_path, gates, view="front")
+        if graded_row["calf_ratio"] > 1.0 or graded_row["aspect_ratio"] > 1.4:
+            bad.append(f"a magenta vignette joined the body ({graded_row['reason']})")
+    gray = Image.new("RGB", (220, 320))
+    gray_pix = gray.load()
+    for y in range(320):
+        tone = 30 + int(140 * y / 320)
+        for x in range(220):
+            gray_pix[x, y] = (tone, tone, tone)
+    for index, on in enumerate(body):
+        if on:
+            gray_pix[index % 220, index // 220] = (20, 20, 20)
+    with tempfile.TemporaryDirectory() as tmp:
+        gray_path = Path(tmp) / "gray.png"
+        gray.save(gray_path)
+        gray_row = measure_image(gray_path, gates, view="front")
+        if gray_row["calf_ratio"] > 1.0:
+            bad.append(f"a gray ramp joined the body ({gray_row['reason']})")
     return bad
