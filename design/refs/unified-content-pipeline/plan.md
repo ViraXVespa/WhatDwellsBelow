@@ -105,6 +105,9 @@ Klein, Z-Image, and Krea graphs in `still_models.py` stay unused until a subject
 | `qwen-edit.json` | `edit.build_still`, the edit half of `tune` | `variant`, `tune`, `edit` (the still half) | `qwen-edit` |
 | `review.json` | `vision_review._ask` | `review`, `tune` (the check half), `reference` | `qwen3-vl` |
 | `hunyuan-body.json` | `body.build_workflow` | `body` | `hunyuan-3d` |
+| `hunyuan-multiview.json` | compare only | not queued | `hunyuan-mv` |
+| `hunyuan-multiview-turbo.json` | compare only | not queued | `hunyuan-mv-turbo` |
+| `pixal-multiview.json` | compare only | not queued | `pixal-mv` |
 | `hi3d.json` | `edit.build_refine` | `edit --refiner hi3d` | `hi3d-refine` |
 | `direct3d.json` | `edit.build_direct3d` | `edit --refiner direct3d` | `hi3d-refine` |
 | `restack.json` | the character branch of `flows.overlay` | `overlay` | `overlay-fit` |

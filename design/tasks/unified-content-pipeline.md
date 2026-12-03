@@ -93,8 +93,8 @@ Character, NPC, Enemy, Sub-boss, Boss, Equipment, Item, Projectile, Decoration, 
 - Pixal3D and TRELLIS.2 are on disk. They rebuild from images and copy the plate.
 - Motion: one image-to-video clip per action. The user picks frames from that clip. Those frames are the MotionBricks keyframes. MotionBricks SOMA FP16 is on disk and is not wired. A Blender pass renders the directions. The clip is not the shipped sprite. Flat effects stay a separate frames step. Notes that match this path are in [sprite-forge-notes](../refs/unified-content-pipeline/sprite-forge-notes.md).
 - Pixel finish is a post step. Ship frames stay 128. Sub-boss default base generation size 2×, Boss 4× (user-adjustable). Final pixel output remains 128×128.
-- Vision: Qwen3-VL (`qwen3-vl:8b`) checks the sent prompt, one check at a time. The review context is 65536. The reply cap is 16384. A vision pass does not override proportion or the OpenCV match.
-- Tune: `pipeline tune` reviews with Qwen3-VL, restates a miss, and regenerates until the checklist passes or the turn limit.
+- Vision: Qwen3-VL inside Comfy (`review.json`) checks the sent prompt, one check at a time. The CLIP is `qwen3vl_8b_int8_convrot.safetensors`, type `stable_diffusion`. Generate Text starts at `max_length` 16384. The node cap is 32768. A vision pass does not override proportion or the OpenCV match.
+- Tune: `pipeline tune` reviews with that layout, restates a miss, and edits the measured still until the checklist passes or the turn limit. It does not redraw the still from the bible.
 
 ## Audio
 - Placeholder SFX via Stable Audio 3 Small-SFX (native, light, swappable).
@@ -191,7 +191,7 @@ Extend existing mobile UI (vanilla JS) into primary modular interface with:
 
 ## Session
 
-Approved plan: the session `plan.md` for this Build session. Resume from this task, then the content_pipeline door and the job file for the work.
+The course plan is [plan](../refs/unified-content-pipeline/plan.md). There is no second session plan. Resume from this task, then the content_pipeline door and the job file for the work.
 
 The live rules are `design/content-pipeline.md`, `design/content-pipeline-subjects.md`, `design/content-pipeline-mesh.md`, and `design/content-pipeline-ui.md`. A gitignored session log is a local pointer and is not required.
 
@@ -217,26 +217,18 @@ The catalog is a full game. JSON files stay the source of truth and the web expo
 
 Text RESULT lines stay scalars. Artifact lists are a Grok Bot gap in `design/refs/unified-content-pipeline/studio-bot-gaps.md`. `--json` already carries `stills`, `glbs`, `clips`, `sounds`, `review`, and `step`.
 
-The course plan is [plan](../refs/unified-content-pipeline/plan.md). Steps 1-6 are done. The layout phase is open. Step 7 stays closed until that phase lands. `pipeline tune` edits the measured still: the VAE encodes that still as Picture 1, and the sampler latent is the blank canvas of that still's size. A four-turn trial on the bible-referenced Qwen int8 front put turn 1 inside the front bands (head 0.76, thigh 0.49, calf 0.31) and the next edit left the front pose. The proportion sculpt tools stay. That trial is not the female. The report is `data/pipeline/wip/review/shape-proof-ref-qwen-int8-seq-front-tune/report.md`.
+The course plan is [plan](../refs/unified-content-pipeline/plan.md). Steps 1-6 are done. The six step layouts are committed. Compare layouts `hunyuan-multiview.json`, `hunyuan-multiview-turbo.json`, and `pixal-multiview.json` are saved and are not queued by `pipeline body`. They were not opened in the Comfy window. Step 7 has not started. `pipeline tune` edits the measured still: the VAE encodes that still as Picture 1, and the sampler latent is the blank canvas of that still's size. A proportion drift replaces the library sentence with this view's measured width and its reference. That check is `tools/pipeline-trials/tune_reference.py`. It is not part of `pipeline check`. A four-turn trial on the bible-referenced Qwen int8 front put turn 1 inside the front bands (head 0.76, thigh 0.49, calf 0.31) and the next edit left the front pose. The proportion sculpt tools stay. That trial is not the female. The report is `data/pipeline/wip/review/shape-proof-ref-qwen-int8-seq-front-tune/report.md`.
 
 ## Progress
 
 Closed prompts, rejected meshes, and refiner peaks are in `design/content-pipeline-mesh.md`. Equipment, traits, and capture order are in `design/content-pipeline-subjects.md`. Current rules are in Live. A Progress line does not override Live. Older diary entries stay in git history.
 
-- 2026-12-01: Tune edits the measured still through the Qwen VAE reference. The four-turn trial is in the course plan. Step 7 stays open. The sculpt tools stay.
-- 2026-12-01: The composite is separate customization and equipment subjects loaded with the nude body. `female-dressed.glb` is not that composite. The crown line is a braid. GameFactory-3A notes are in [gamefactory-notes](../refs/unified-content-pipeline/gamefactory-notes.md).
-- 2026-12-01: Gamedev skills, pixel-art-fixer, WaveFunctionCollapse, MarkovJunior, and SpriteCast are surveyed in [pipeline-survey-notes](../refs/unified-content-pipeline/pipeline-survey-notes.md).
-- 2026-12-01: `studio --selftest` on CI calls the API in process. A dropped HTTP call retries, then records a result line.
-- 2026-12-03: A pipeline model call asks Comfy which weight is loaded. Review queues `review.json`. The CLIP type is `stable_diffusion`. Ollama is not a pipeline runtime. Saved layouts are `qwen-still.json`, `qwen-edit.json`, `review.json`, `hunyuan-body.json`, `hi3d.json`, and `direct3d.json`.
-- 2026-12-01: A model call asks Comfy and Ollama what is loaded and leaves that model loaded. A different family is what unloads.
-- 2026-12-01: Eyes, brows, nose, mouth, and ears are customization subjects linked to `female`. Body-shape names are on the character. The sheet files are a later step.
-- 2026-12-01: A stand-in of three parented blocks restacks to the combined frames. The side camera comes from the facing axis. The open idle blend is not written.
-- 2026-12-01: Characters, props, tiles, and effects share one camera, one light, and one world scale. A HUD icon is front-on.
-- 2026-12-01: A feet or thigh check sends that region. The OpenCV filter is saved on the subject and reused. The phone page does not grow sliders.
+- 2026-12-03: A pipeline model call asks Comfy which weight is loaded. Review queues `review.json`. The CLIP type is `stable_diffusion`. Ollama is not a pipeline runtime. Saved layouts are `qwen-still.json`, `qwen-edit.json`, `review.json`, `hunyuan-body.json`, `hi3d.json`, and `direct3d.json`. Hunyuan3D 2.1 takes one image. The body layout is still the front still.
+- 2026-12-03: Hunyuan3D 2.0 multi-view and its turbo checkpoint are in the shared Comfy checkpoints folder. Pixal3D multiview was already there. The three compare layouts are saved. New checks go in `tools/pipeline-trials/` and stay out of `pipeline check` until the pipeline is finished.
 
 ## First Actions for a New Session
 1. Read this task's Live section, then [plan](../refs/unified-content-pipeline/plan.md), then `design/content-pipeline.md` and the job file for the work.
-2. The open course work is the layout phase. Step 7 stays closed until that phase lands. The sculpt tools stay. Do not rerun the 2026-12-01 tune trial as a body, and do not refine the female edit still.
+2. Step 7 has not started. The sculpt tools stay. Do not rerun the 2026-12-01 tune trial as a body, and do not refine the female edit still. The body layout is still one front still.
 3. Update this Live section and Progress when a fact lands.
 
 ## Next Steps (User Only)

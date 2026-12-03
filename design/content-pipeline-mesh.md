@@ -10,6 +10,8 @@ Qwen Image 2.1 int8 writes the still through `qwen-still.json`. Hunyuan3D 2.1 (`
 
 `pipeline body` queues `hunyuan-body.json`: one front still, latent 4096, octree 256, 30 steps, cfg 5, surface net. A fit failure retries latent 3072 and octree 128 once. A fragmented mesh stops. Do not load Hunyuan in the edit graph.
 
+Four-view compares are saved beside that layout and are not queued by `pipeline body`. `hunyuan-multiview.json` uses `hunyuan3d-dit-v2-mv_fp16.safetensors` (4,928,151,562 bytes), cfg 7.5, latent 3072. `hunyuan-multiview-turbo.json` uses `hunyuan3d-dit-v2-mv-turbo_fp16.safetensors` (4,930,777,530 bytes), FluxGuidance 3.5, cfg 4. `pixal-multiview.json` uses the Pixal3D multiview int8 weight and the Trellis shape VAE. It skips the turnaround sheet and the texture bake. Direct3D multiview refine uses the installed stage-1536 weight. Stages 512 and 1024 stay undownloaded.
+
 The kept female body is `data/pipeline/wip/gen/female-hunyuan-body.glb`, prompt `bb26c107`, 52936 vertices, one piece, 1915824 bytes, span 1.9659. Front head 1.11, thigh 0.44, calf 0.30. Side head 1.74, thigh 0.74, calf 0.42. It is the first compare candidate. A regen writes a new file and leaves this one in place until the new one wins. A pass is not a look approval. A small bump at the back of the jaw can stay until ears are a piece. Blender is already running for this pipeline. Do not save over a blend this work did not open. Hidden meshes stay hidden.
 
 The subject's front plate is `data/pipeline/wip/gen/female-mannequin-tpose-front-slimcalf.png` (calf factor 0.70). It has mitten hands and one-mass feet. Do not pass it as an edit reference. The backup `female-hunyuan-body-c5f67d50.glb` stays as it is.

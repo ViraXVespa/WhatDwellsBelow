@@ -17,7 +17,7 @@ In real mode each missing piece answers 501 `not_wired=<seam>` and the page says
 | `wang-tiles` Wang tilesets from two materials | Python packer paints every mask and writes a sheet, a preview, and a Godot TileSet when asked | partial | wang | pipeline wang. The two material pictures come from a still layout. The mask table stays in Python. Corner and edge sets are 16 tiles. Blob-47 is 47. |
 | `stable-audio` Placeholder sound effect | audio.json (not saved yet) | partial | sound | The sound step is audio.json. Today pipeline sound writes a placeholder wav. That wav is a stand-in. Stable Audio 3 is not called until that layout is saved. |
 
-Ready: `qwen3-vl`, `hunyuan-3d`, `hi3d-refine`.
+Ready: `qwen3-vl`, `hunyuan-3d`, `hunyuan-mv`, `hunyuan-mv-turbo`, `pixal-mv`, `hi3d-refine`.
 
 ## Actions
 

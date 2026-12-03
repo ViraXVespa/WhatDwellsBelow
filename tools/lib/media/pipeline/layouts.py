@@ -2,7 +2,7 @@
 
 The graph that runs is the JSON in tools/data/comfy-workflows/pipeline/.
 Open that file in ComfyUI to change a step. Node titles are the inputs:
-Prompt, Negative, Picture, Picture 2, Seed, Prefix, Max length.
+Prompt, Negative, Picture, Picture 2, Picture 3, Picture 4, Seed, Prefix, Max length.
 A missing file fails the call. Names here are not specific to one game.
 """
 from __future__ import annotations
@@ -18,6 +18,9 @@ FILES = {
     "qwen-edit": "qwen-edit.json",
     "review": "review.json",
     "hunyuan-body": "hunyuan-body.json",
+    "hunyuan-multiview": "hunyuan-multiview.json",
+    "hunyuan-multiview-turbo": "hunyuan-multiview-turbo.json",
+    "pixal-multiview": "pixal-multiview.json",
     "hi3d": "hi3d.json",
     "direct3d": "direct3d.json",
 }
@@ -44,6 +47,24 @@ _OUT = {
     ("CLIPVisionLoader", 0): "CLIP_VISION",
     ("Hunyuan3Dv2Conditioning", 0): "CONDITIONING",
     ("Hunyuan3Dv2Conditioning", 1): "CONDITIONING",
+    ("Hunyuan3Dv2ConditioningMultiView", 0): "CONDITIONING",
+    ("Hunyuan3Dv2ConditioningMultiView", 1): "CONDITIONING",
+    ("ModelSamplingAuraFlow", 0): "MODEL",
+    ("FluxGuidance", 0): "CONDITIONING",
+    ("CFGOverride", 0): "MODEL",
+    ("RescaleCFG", 0): "MODEL",
+    ("ModelSamplingSD3", 0): "MODEL",
+    ("Pixal3DMultiViewConditioning", 0): "CONDITIONING",
+    ("Pixal3DMultiViewConditioning", 1): "CONDITIONING",
+    ("EmptyTrellis2LatentStructure", 0): "LATENT",
+    ("VaeDecodeStructureTrellis2", 0): "VOXEL",
+    ("Trellis2ShapeStage", 0): "CONDITIONING",
+    ("Trellis2ShapeStage", 1): "CONDITIONING",
+    ("Trellis2ShapeStage", 2): "LATENT",
+    ("Trellis2UpsampleStage", 0): "CONDITIONING",
+    ("Trellis2UpsampleStage", 1): "CONDITIONING",
+    ("Trellis2UpsampleStage", 2): "LATENT",
+    ("VaeDecodeShapeTrellis", 0): "MESH",
     ("EmptyLatentHunyuan3Dv2", 0): "LATENT",
     ("VAEDecodeHunyuan3D", 0): "VOXEL",
     ("VoxelToMesh", 0): "MESH",
@@ -393,6 +414,39 @@ def hunyuan_body(
     api["60"]["inputs"]["octree_resolution"] = octree
     api["70"]["inputs"]["threshold"] = threshold
     return api
+
+
+def _four_views(front: str, left: str, back: str, right: str) -> dict[str, str]:
+    views = {
+        "Picture": str(front).strip(),
+        "Picture 2": str(left).strip(),
+        "Picture 3": str(back).strip(),
+        "Picture 4": str(right).strip(),
+    }
+    if any(not item for item in views.values()):
+        raise ValueError("multiview needs front, left, back, and right")
+    return views
+
+
+def hunyuan_multiview(front: str, left: str, back: str, right: str, *, seed: int, prefix: str) -> dict:
+    """API prompt for the Hunyuan3D 2.0 four-view layout. The body layout stays one front still."""
+    return to_api(load("hunyuan-multiview"), {
+        **_four_views(front, left, back, right), "Seed": seed, "Prefix": prefix,
+    })
+
+
+def hunyuan_multiview_turbo(front: str, left: str, back: str, right: str, *, seed: int, prefix: str) -> dict:
+    """API prompt for the Hunyuan3D 2.0 turbo four-view layout. Guidance is 3.5 and cfg is 4."""
+    return to_api(load("hunyuan-multiview-turbo"), {
+        **_four_views(front, left, back, right), "Seed": seed, "Prefix": prefix,
+    })
+
+
+def pixal_multiview(front: str, left: str, back: str, right: str, *, seed: int, prefix: str) -> dict:
+    """API prompt for the Pixal3D four-view shape layout. The texture bake is not in this file."""
+    return to_api(load("pixal-multiview"), {
+        **_four_views(front, left, back, right), "Seed": seed, "Prefix": prefix,
+    })
 
 
 _HI3D_CHAIN = ("512", "1024", "1536")
