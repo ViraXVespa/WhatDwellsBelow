@@ -155,7 +155,7 @@ COMMANDS: dict[str, dict] = {
                         F("refiner", "choice", "Refiner", default="hi3d", options=["hi3d", "direct3d"],
                           labels={"hi3d": "Hi3D v1.0", "direct3d": "Direct3D-V3 stage 1536"}),
                         F("passes", "str", "Hi3D passes", default="512,1024,1536")]},
-    "reference": {"label": "Ingest reference", "gpu": False, "id": "required", "about": "Copies a local reference picture. Vision is not run.", "fields": []},
+    "reference": {"label": "Ingest reference", "gpu": True, "id": "required", "about": "Copies a local reference picture and queues review.json for the description.", "fields": []},
     "generate": {"label": "Make pictures", "gpu": True, "id": "required", "about": "Pictures from the step's description and settings.",
                  "fields": [F("count", "int", "How many", default=2)]},
     "variant": {"label": "Variant", "gpu": True, "id": "required", "about": "A changed copy of an approved picture.",

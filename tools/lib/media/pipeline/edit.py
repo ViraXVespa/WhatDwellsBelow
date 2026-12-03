@@ -19,7 +19,7 @@ import threading
 import time
 from pathlib import Path
 
-from media.pipeline import comfy_run, mesh_check, proportion, smooth
+from media.pipeline import comfy_run, layouts, mesh_check, proportion, smooth
 
 CKPT = "hi3d_v1_int8.safetensors"
 DINO = "dinov2-large.safetensors"
@@ -127,50 +127,7 @@ def build_still(
     if not prompt.strip():
         raise ValueError("edit text is required")
     _guard_prefix(prefix)
-    encoded = {
-        "clip": ["1", 0],
-        "vae": ["3", 0],
-        "prompt": prompt,
-        "negative_prompt": negative,
-        "resolution": 1024,
-    }
-    graph: dict[str, dict] = {
-        "1": {
-            "class_type": "CLIPLoader",
-            "inputs": {"clip_name": "qwen3vl_8b_int8_convrot.safetensors", "type": "qwen_image", "device": "cpu"},
-        },
-        "2": {
-            "class_type": "UNETLoader",
-            "inputs": {"unet_name": "qwen_image_2.1_int8_convrot.safetensors", "weight_dtype": "default"},
-        },
-        "3": {
-            "class_type": "VAELoader",
-            "inputs": {"vae_name": "qwen_image_2.1_vae_bf16.safetensors"},
-        },
-        "4": {"class_type": "TextEncodeQwenImage21", "inputs": encoded},
-        "5": {
-            "class_type": "KSampler",
-            "inputs": {
-                "model": ["2", 0],
-                "seed": seed,
-                "steps": 12,
-                "cfg": 1.5,
-                "sampler_name": "euler",
-                "scheduler": "simple",
-                "positive": ["4", 0],
-                "negative": ["4", 1],
-                "latent_image": ["4", 2],
-                "denoise": 1.0,
-            },
-        },
-        "6": {"class_type": "VAEDecode", "inputs": {"samples": ["5", 0], "vae": ["3", 0]}},
-        "7": {"class_type": "SaveImage", "inputs": {"images": ["6", 0], "filename_prefix": prefix}},
-    }
-    if reference:
-        # Resolution 0 keeps the new latent on the reference size. The cell is a
-        # timestep-0 reference. The negative encode does not receive it.
-        smooth.attach_qwen_reference(graph, reference, match_size=True)
-    return graph
+    return layouts.qwen_edit(prompt, negative, seed=seed, prefix=prefix, reference=reference)
 
 
 def _preview(image_name: str) -> dict:
@@ -204,93 +161,7 @@ def build_refine(
     if not passes:
         raise ValueError("edit passes are empty")
     _guard_prefix(prefix)
-    graph: dict[str, dict] = {
-        "1": {"class_type": "Hi3DCheckpointLoader", "inputs": {"ckpt_name": CKPT}},
-        "2": {"class_type": "CLIPVisionLoader", "inputs": {"clip_name": DINO}},
-        "3": {"class_type": "CLIPVisionLoader", "inputs": {"clip_name": CLIP}},
-        "4": {"class_type": "LoadImage", "inputs": {"image": image_name}},
-        "5": {"class_type": "LoadBackgroundRemovalModel", "inputs": {"bg_removal_name": BG}},
-        "6": {
-            "class_type": "RemoveBackground",
-            "inputs": {"bg_removal_model": ["5", 0], "image": ["4", 0]},
-        },
-        "7": {
-            "class_type": "ImageCropToMask",
-            "inputs": {
-                "images": ["4", 0],
-                "masks": ["6", 0],
-                "width": 1024,
-                "height": 1024,
-                "pad_factor": 1.2,
-                "grow_mask": 0,
-                "background": "#ffffff",
-            },
-        },
-        "9": {
-            "class_type": "Hi3DConditioning",
-            "inputs": {"dino_vision": ["2", 0], "clip_vision": ["3", 0], "image": ["7", 0]},
-        },
-        "10": {
-            "class_type": "Load3D",
-            "inputs": {
-                "model_file": mesh_name,
-                "image": _preview(image_name),
-                "width": 1024,
-                "height": 1024,
-            },
-        },
-        "11": {"class_type": "Get3DComponents", "inputs": {"model_3d": ["10", 6]}},
-        "24": {
-            "class_type": "RemeshMesh",
-            "inputs": {
-                "mesh": ["11", 0],
-                "resolution": 1024,
-                "sign_mode": "solid",
-                "sign_mode.fill": 20,
-                "sign_mode.qef": False,
-                "band": 1,
-                "project_back": 0,
-                "fix_poles": False,
-                "smooth_iters": 0,
-                "drop_small_components": 0.01,
-                "precluster_max_verts": 20000000,
-            },
-        },
-    }
-    mesh_from = ["24", 0]
-    for index, resolution in enumerate(passes):
-        if resolution not in CHAIN:
-            raise ValueError(f"unknown edit pass {resolution}")
-        stage = str(30 + index * 3)
-        sampler = str(31 + index * 3)
-        decode = str(32 + index * 3)
-        graph[stage] = {
-            "class_type": "Hi3DRefineStage",
-            "inputs": {
-                "positive": ["9", 0],
-                "negative": ["9", 1],
-                "mesh": mesh_from,
-                "resolution": resolution,
-            },
-        }
-        graph[sampler] = {
-            "class_type": "Hi3DSampler",
-            "inputs": {
-                "model": ["1", 0],
-                "positive": [stage, 0],
-                "negative": [stage, 1],
-                "latent": [stage, 2],
-                "seed": seed,
-                "steps": STEPS,
-            },
-        }
-        graph[decode] = {
-            "class_type": "VAEDecodeHi3D",
-            "inputs": {"samples": [sampler, 0], "vae": ["1", 1]},
-        }
-        mesh_from = [decode, 0]
-    graph["80"] = {"class_type": "SaveGLB", "inputs": {"mesh": mesh_from, "filename_prefix": prefix}}
-    return graph
+    return layouts.hi3d(image_name, mesh_name, passes, seed=seed, prefix=prefix)
 
 
 def build_direct3d(image_name: str, mesh_path: str, *, seed: int, prefix: str) -> dict:
@@ -298,37 +169,7 @@ def build_direct3d(image_name: str, mesh_path: str, *, seed: int, prefix: str) -
     if not image_name or not mesh_path:
         raise ValueError("edit refine needs a still and a mesh")
     _guard_prefix(prefix)
-    leaf = prefix.replace("\\", "/").rstrip("/").split("/")[-1]
-    return {
-        "1": {"class_type": "LoadImage", "inputs": {"image": image_name}},
-        "2": {
-            "class_type": "Direct3DMeshPathClean",
-            "inputs": {"absolute_or_input_relative_path": mesh_path},
-        },
-        "3": {
-            "class_type": "Direct3DRefineFileClean",
-            "inputs": {
-                "coarse_mesh_path": ["2", 0],
-                "image": ["1", 0],
-                "resolution": DIRECT3D_RESOLUTION,
-                "steps": DIRECT3D_STEPS,
-                "guidance": DIRECT3D_GUIDANCE,
-                "max_tokens": DIRECT3D_MAX_TOKENS,
-                "token_fit": "shrink_to_fit",
-                "seed": seed,
-                "model": "wushuang98/Direct3D-V3",
-                "dtype": "fp16",
-                "offline": True,
-                "use_alpha": True,
-                "output_prefix": leaf,
-                "file_format": "glb",
-                "stage_mode": "single_stage",
-                "start_resolution": str(DIRECT3D_RESOLUTION),
-                "accel_mode": "lossless",
-                "surface_extraction": "marching_cubes",
-            },
-        },
-    }
+    return layouts.direct3d(image_name, mesh_path, seed=seed, prefix=prefix)
 
 
 def _as_glb(value: object) -> Path | None:
@@ -463,10 +304,10 @@ def run_refine(
     while True:
         step: dict = {"passes": list(attempt), "refiner": refiner, "action": "stop", "seed": seed}
         if refiner == "direct3d":
-            prefix = f"wdb-{subject_id}-direct3d"
+            prefix = f"pipeline/{subject_id}-direct3d"
             workflow = build_direct3d(image_name, str(source.resolve()), seed=seed, prefix=prefix)
         else:
-            prefix = f"wdb-gen/{subject_id}-edit"
+            prefix = f"pipeline/{subject_id}-edit"
             workflow = build_refine(image_name, mesh_name, attempt, seed=seed, prefix=prefix)
         print("refine " + refiner + " " + ",".join(attempt), flush=True)
         started = time.time()
@@ -675,7 +516,7 @@ def probe_hi3d(server: str | None = None, timeout: float = 3600) -> dict:
             image_name = comfy_run.upload_image(server, image)
             mesh_name = comfy_run.upload_file(server, mesh, subfolder="3d")
             workflow = build_refine(
-                image_name, mesh_name, CHAIN, seed=1, prefix="wdb-gen/probe-hi3d",
+                image_name, mesh_name, CHAIN, seed=1, prefix="pipeline/probe-hi3d",
             )
             print("hi3d probe " + ",".join(CHAIN), flush=True)
             prompt_id = comfy_run.queue(server, workflow)
@@ -743,7 +584,7 @@ def selftest() -> list[str]:
         bad.append("the edit still asks for a chibi head")
     if "realistic proportions" in spoken["negative"]:
         bad.append("the edit negative bans realistic proportions")
-    still = build_still(spoken["prompt"], spoken["negative"], seed=spoken["seed"], prefix="wdb-gen/crate-edit-still")
+    still = build_still(spoken["prompt"], spoken["negative"], seed=spoken["seed"], prefix="pipeline/crate-edit-still")
     blob = json.dumps(still)
     if "LoadImage" in blob or "image_1" in blob:
         bad.append("a text still copied a plate")
@@ -752,7 +593,7 @@ def selftest() -> list[str]:
     if still["1"]["inputs"]["device"] != "cpu":
         bad.append("the edit encoder is not on CPU")
     referenced = build_still(
-        spoken["prompt"], spoken["negative"], seed=1, prefix="wdb-gen/crate-edit-still", reference="plate.png",
+        spoken["prompt"], spoken["negative"], seed=1, prefix="pipeline/crate-edit-still", reference="plate.png",
     )
     ref_inputs = referenced["4"]["inputs"]
     if ref_inputs.get("images.image_1") != ["8", 0] or ref_inputs.get("resolution") != 0 or ref_inputs.get("vae") != ["3", 0]:
@@ -762,7 +603,7 @@ def selftest() -> list[str]:
     if referenced["8"]["inputs"]["image"] != "plate.png":
         bad.append("a reference still dropped its image")
     paired = build_still(
-        spoken["prompt"], spoken["negative"], seed=1, prefix="wdb-gen/crate-edit-still",
+        spoken["prompt"], spoken["negative"], seed=1, prefix="pipeline/crate-edit-still",
         reference=["back.png", "front.png"],
     )
     paired_inputs = paired["4"]["inputs"]
@@ -773,7 +614,7 @@ def selftest() -> list[str]:
     if paired["5"]["inputs"]["negative"] != ["9", 0] or "images.image_1" in paired["9"]["inputs"]:
         bad.append("an edit showed the negative a reference")
     try:
-        build_still("x", "y", seed=1, prefix="wdb-gen/crate-hunyuan-body")
+        build_still("x", "y", seed=1, prefix="pipeline/crate-hunyuan-body")
         bad.append("a kept-body still prefix was accepted")
     except ValueError:
         pass
@@ -784,7 +625,7 @@ def selftest() -> list[str]:
         bad.append("edit dest is the kept body")
     if "digits" in dest.name:
         bad.append("edit dest is the digits mesh")
-    refine = build_refine("still.png", "3d/female-hunyuan-body.glb", CHAIN, seed=42, prefix="wdb-gen/female-edit")
+    refine = build_refine("still.png", "3d/female-hunyuan-body.glb", CHAIN, seed=42, prefix="pipeline/female-edit")
     stages = [node for node in refine.values() if node["class_type"] == "Hi3DRefineStage"]
     decodes = [key for key, node in refine.items() if node["class_type"] == "VAEDecodeHi3D"]
     if [node["inputs"]["resolution"] for node in stages] != ["512", "1024", "1536"]:
@@ -804,7 +645,7 @@ def selftest() -> list[str]:
     names = {node["class_type"] for node in refine.values()}
     if "Hunyuan3Dv2Conditioning" in names or "ImageOnlyCheckpointLoader" in names:
         bad.append("the refine graph rebuilt the body")
-    one = build_refine("still.png", "3d/crate.glb", ("512",), seed=1, prefix="wdb-gen/crate-edit")
+    one = build_refine("still.png", "3d/crate.glb", ("512",), seed=1, prefix="pipeline/crate-edit")
     if sum(node["class_type"] == "Hi3DRefineStage" for node in one.values()) != 1:
         bad.append("a single pass ran the whole chain")
     if not _fits_failure("CUDA out of memory"):
@@ -812,7 +653,7 @@ def selftest() -> list[str]:
     if _fits_failure("node Hi3D missing"):
         bad.append("a missing node was treated as a fit failure")
     try:
-        build_refine("still.png", "3d/crate.glb", ("512",), seed=1, prefix="wdb-gen/crate-hunyuan-body-digits")
+        build_refine("still.png", "3d/crate.glb", ("512",), seed=1, prefix="pipeline/crate-hunyuan-body-digits")
         bad.append("a digits prefix was accepted")
     except ValueError:
         pass
@@ -827,7 +668,7 @@ def selftest() -> list[str]:
         pass
     if not _blocked_still("female-edit-head.png") or _blocked_still("crate-still.png"):
         bad.append("the blocked still check moved")
-    direct = build_direct3d("still.png", "C:/meshes/crate.obj", seed=7, prefix="wdb-gen/crate-direct3d")
+    direct = build_direct3d("still.png", "C:/meshes/crate.obj", seed=7, prefix="pipeline/crate-direct3d")
     refine_node = direct["3"]["inputs"]
     if direct["3"]["class_type"] != "Direct3DRefineFileClean":
         bad.append("direct3d did not use the file refiner")
@@ -845,7 +686,7 @@ def selftest() -> list[str]:
     if "512" in blob or "1024" in blob:
         bad.append("the direct3d graph names a stage that is not on disk")
     try:
-        build_direct3d("still.png", "C:/meshes/crate.obj", seed=1, prefix="wdb-gen/crate-hunyuan-body")
+        build_direct3d("still.png", "C:/meshes/crate.obj", seed=1, prefix="pipeline/crate-hunyuan-body")
         bad.append("a kept-body direct3d prefix was accepted")
     except ValueError:
         pass

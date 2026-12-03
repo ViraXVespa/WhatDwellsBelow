@@ -290,27 +290,27 @@ def _has_picture(node: dict) -> bool:
 def selftest() -> list[str]:
     """Reference wiring only. Does not call Comfy."""
     bad: list[str] = []
-    bare = graph_for("qwen-int8", "A figure.", "blur", "wdb-gen/bare")
+    bare = graph_for("qwen-int8", "A figure.", "blur", "pipeline/bare")
     if bare["2"]["inputs"]["unet_name"] != QWEN_INT8 or "LoadImage" in str(bare):
         bad.append("the int8 still grew a reference or left its weight")
-    heavy = graph_for("qwen-bf16", "A figure.", "blur", "wdb-gen/heavy", ["cell.png"])
+    heavy = graph_for("qwen-bf16", "A figure.", "blur", "pipeline/heavy", ["cell.png"])
     if heavy["2"]["inputs"]["unet_name"] != QWEN_BF16 or heavy["4"]["inputs"].get("vae") != ["3", 0]:
         bad.append("the bf16 still dropped the encoder VAE")
     if heavy["5"]["inputs"]["negative"] != ["9", 0] or _has_picture(heavy["9"]):
         bad.append("the bf16 negative was shown the reference")
-    klein = graph_for("klein", "A figure.", "blur", "wdb-gen/klein", ["front.png", "bible.png"])
+    klein = graph_for("klein", "A figure.", "blur", "pipeline/klein", ["front.png", "bible.png"])
     if klein["6"]["inputs"]["positive"] != ["40", 0] or klein["6"]["inputs"]["negative"] != ["5", 0]:
         bad.append("Klein put a reference on the negative")
     if klein["40"]["inputs"]["reference_latents_method"] != "index_timestep_zero":
         bad.append("Klein left the reference on the offset method")
-    full = graph_for("klein", "A figure.", "blur", "wdb-gen/klein8", [f"{i}.png" for i in range(8)])
+    full = graph_for("klein", "A figure.", "blur", "pipeline/klein8", [f"{i}.png" for i in range(8)])
     if full["40"]["class_type"] != "FluxKontextMultiReferenceLatentMethod" or full["29"]["class_type"] != "VAEEncode":
         bad.append("Klein's eighth reference overwrote the reference method")
     if klein["15"]["inputs"]["vae"] != ["3", 0] or klein["17"]["inputs"]["vae"] != ["3", 0]:
         bad.append("Klein did not VAE-encode both references")
     if _has_picture(klein["5"]):
         bad.append("Klein's negative text received a picture")
-    zimage = graph_for("zimage", "A figure.", "blur", "wdb-gen/z", ["front.png", "bible.png"])
+    zimage = graph_for("zimage", "A figure.", "blur", "pipeline/z", ["front.png", "bible.png"])
     if zimage["6"]["inputs"].get("vae") or zimage["6"]["inputs"].get("image1"):
         bad.append("Z-Image spliced an Omni reference into Turbo")
     if zimage["11"]["inputs"]["image"] != "front.png" or zimage["14"]["inputs"]["image"] != ["11", 0]:
@@ -327,20 +327,20 @@ def selftest() -> list[str]:
         bad.append("Z-Image did not keep CFG 1 with NAG")
     if zimage["14"]["inputs"]["strength"] != 0.9:
         bad.append("Z-Image control strength left the pose setting")
-    z3 = graph_for("zimage", "A figure.", "blur", "wdb-gen/z3", ["a.png", "b.png", "c.png"])
+    z3 = graph_for("zimage", "A figure.", "blur", "pipeline/z3", ["a.png", "b.png", "c.png"])
     if "11" in z3 or z3["6"]["inputs"].get("image1") or z3["15"]["inputs"]["model"] != ["4", 0]:
         bad.append("Z-Image forced the front control onto a three-image sheet")
     if z3["8"]["inputs"]["model"] != ["15", 0] or z3["16"]["inputs"]["prompt"] != "blur":
         bad.append("Z-Image sheet dropped the negative")
-    k3 = graph_for("krea", "A figure.", "blur", "wdb-gen/k3", ["a.png", "b.png", "c.png"])
+    k3 = graph_for("krea", "A figure.", "blur", "pipeline/k3", ["a.png", "b.png", "c.png"])
     if k3["7"]["inputs"].get("image3") != ["22", 0] or _has_picture(k3["18"]):
         bad.append("Krea dropped the third reference or showed it to the negative")
-    q3 = graph_for("qwen-int8", "A figure.", "blur", "wdb-gen/q3", ["a.png", "b.png", "c.png"])
+    q3 = graph_for("qwen-int8", "A figure.", "blur", "pipeline/q3", ["a.png", "b.png", "c.png"])
     if q3["4"]["inputs"].get("images.image_3") != ["11", 0] or q3["5"]["inputs"]["negative"] != ["9", 0]:
         bad.append("Qwen dropped the third reference or showed it to the negative")
     if _has_picture(q3["9"]):
         bad.append("Qwen's negative encode received a picture")
-    krea = graph_for("krea", "A figure.", "blur", "wdb-gen/krea", ["front.png", "bible.png"])
+    krea = graph_for("krea", "A figure.", "blur", "pipeline/krea", ["front.png", "bible.png"])
     if krea["7"]["inputs"].get("vae") != ["3", 0] or krea["7"]["inputs"].get("image2") != ["21", 0]:
         bad.append("Krea did not VAE-encode both references")
     if krea["8"]["inputs"]["reference_latents_method"] != "index_timestep_zero":
@@ -351,27 +351,27 @@ def selftest() -> list[str]:
         bad.append("Krea did not apply the negative through NAG")
     if krea["11"]["inputs"]["cfg"] != 1.0 or "#FF00FF" not in krea["7"]["inputs"]["prompt"]:
         bad.append("Krea left the distilled cfg or the flat field")
-    bare_krea = graph_for("krea", "A figure.", "no ears", "wdb-gen/krea0")
+    bare_krea = graph_for("krea", "A figure.", "no ears", "pipeline/krea0")
     if not bare_krea["5"]["inputs"]["text"].startswith("no ears") or bare_krea["8"]["inputs"]["negative"] != ["5", 0]:
         bad.append("Krea text-only dropped the negative")
     if bare_krea["6"]["class_type"] != "NAGuidance" or bare_krea["8"]["inputs"]["cfg"] != 1.0:
         bad.append("Krea text-only left NAG or raised CFG")
-    worded = graph_for("krea", "A smooth bald mannequin.", "blur", "wdb-gen/krea-word", ["a.png"])
+    worded = graph_for("krea", "A smooth bald mannequin.", "blur", "pipeline/krea-word", ["a.png"])
     spoken = worded["7"]["inputs"]["prompt"].lower()
     if "mannequin" in spoken or "continuous surface" not in spoken or "not twisted" not in spoken:
         bad.append("Krea still asked for a mannequin or dropped the square-body line")
     if "crash test dummy" not in worded["18"]["inputs"]["text"]:
         bad.append("Krea dropped the joint ban")
-    mask = background_mask_graph("plate.png", "wdb-gen/mask")
+    mask = background_mask_graph("plate.png", "pipeline/mask")
     if mask["2"]["inputs"]["bg_removal_name"] != "birefnet.safetensors" or mask["4"]["inputs"]["mask"] != ["3", 0]:
         bad.append("the background mask did not use BiRefNet")
     try:
-        background_mask_graph("", "wdb-gen/mask")
+        background_mask_graph("", "pipeline/mask")
         bad.append("an empty plate was accepted for the mask")
     except ValueError:
         pass
     try:
-        graph_for("zimage", "A figure.", "blur", "wdb-gen/z", ["a.png", "b.png", "c.png", "d.png"])
+        graph_for("zimage", "A figure.", "blur", "pipeline/z", ["a.png", "b.png", "c.png", "d.png"])
         bad.append("Z-Image accepted a fourth reference")
     except ValueError:
         pass

@@ -19,6 +19,8 @@ from pathlib import Path
 
 from PIL import Image
 
+from media.pipeline import layouts
+
 _FACE = "Eyes may stay as simple marks. No eyebrows, no nose, no mouth, no lips. "
 _POSE = (
     "T-pose. Both arms are straight out to the sides, horizontal, elbows locked, palms down. "
@@ -378,60 +380,17 @@ def qwen_graph(
     match_size: bool = False,
 ) -> dict:
     """Qwen Image 2.1 still. The default weight is the int8 pipeline UNET."""
-    if not prompt.strip():
-        raise ValueError("still text is required")
-    if not unet:
-        raise ValueError("UNET is required")
-    graph = {
-        "1": {
-            "class_type": "CLIPLoader",
-            "inputs": {"clip_name": "qwen3vl_8b_int8_convrot.safetensors", "type": "qwen_image", "device": "cpu"},
-        },
-        "2": {
-            "class_type": "UNETLoader",
-            "inputs": {"unet_name": unet, "weight_dtype": "default"},
-        },
-        "3": {
-            "class_type": "VAELoader",
-            "inputs": {"vae_name": "qwen_image_2.1_vae_bf16.safetensors"},
-        },
-        "4": {
-            "class_type": "TextEncodeQwenImage21",
-            "inputs": {
-                "clip": ["1", 0],
-                "vae": ["3", 0],
-                "prompt": prompt,
-                "negative_prompt": negative,
-                "resolution": 1024,
-            },
-        },
-        "5": {
-            "class_type": "KSampler",
-            "inputs": {
-                "model": ["2", 0],
-                "seed": seed,
-                "steps": steps,
-                "cfg": cfg,
-                "sampler_name": "euler",
-                "scheduler": "simple",
-                "positive": ["4", 0],
-                "negative": ["4", 1],
-                "latent_image": ["4", 2],
-                "denoise": 1.0,
-            },
-        },
-        "6": {
-            "class_type": "VAEDecode",
-            "inputs": {"samples": ["5", 0], "vae": ["3", 0]},
-        },
-        "7": {
-            "class_type": "SaveImage",
-            "inputs": {"images": ["6", 0], "filename_prefix": prefix},
-        },
-    }
-    if references:
-        attach_qwen_reference(graph, references, match_size=match_size)
-    return graph
+    return layouts.qwen_still(
+        prompt,
+        negative,
+        seed=seed,
+        prefix=prefix,
+        unet=unet,
+        steps=steps,
+        cfg=cfg,
+        references=references,
+        match_size=match_size,
+    )
 
 
 def workflow_for(slot: str, spec: dict, *, seed: int | None = None, reference: str | list[str] | None = None) -> dict:
@@ -454,7 +413,7 @@ def workflow_for(slot: str, spec: dict, *, seed: int | None = None, reference: s
         prompt,
         negative,
         seed=view["seed"] if seed is None else seed,
-        prefix=f"wdb-gen/{subject_id}-mannequin-tpose-{slot}",
+        prefix=f"pipeline/{subject_id}-mannequin-tpose-{slot}",
         references=reference,
     )
 
@@ -525,7 +484,7 @@ def selftest() -> list[str]:
         if graph["1"]["inputs"]["device"] != "cpu":
             bad.append(f"{row['slot']} encoder is not on CPU")
         prefix = graph["7"]["inputs"]["filename_prefix"]
-        if not prefix.startswith("wdb-gen/female-mannequin-tpose-"):
+        if not prefix.startswith("pipeline/female-mannequin-tpose-"):
             bad.append(f"{row['slot']} prefix is not the subject id")
         if prefix in seen:
             bad.append(f"duplicate prefix {prefix}")
@@ -634,7 +593,7 @@ def selftest() -> list[str]:
             bad.append(f"a brute prompt inherited {word}")
     if "t-pose" not in brute_prompt:
         bad.append("a brute prompt dropped the shared pose")
-    if not workflow_for("front", brute)["7"]["inputs"]["filename_prefix"].startswith("wdb-gen/brute-"):
+    if not workflow_for("front", brute)["7"]["inputs"]["filename_prefix"].startswith("pipeline/brute-"):
         bad.append("a brute graph used another subject's prefix")
     if workflow_for("front", female)["2"]["inputs"]["unet_name"] != _UNET:
         bad.append("the default still left the int8 weight")

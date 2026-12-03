@@ -108,7 +108,7 @@ def graph_for(
         spoken = prompt if prompt else str(recipe["prompt"])
         banned = negative if negative else str(recipe.get("negative") or "")
         graph = edit.build_still(
-            spoken, banned, seed=seed, prefix=f"wdb-gen/{doc['id']}-{step}",
+            spoken, banned, seed=seed, prefix=f"pipeline/{doc['id']}-{step}",
             reference=reference if isinstance(reference, (str, list)) else None,
         )
     if prompt and recipe.get("prompt_from") == "tpose":
@@ -159,7 +159,7 @@ def make_still(
             root, doc, recipe, step=step, seed=(seed if seed is not None else 21 + index),
             prompt=prompt, negative=negative, steps=steps, reference=reference,
         )
-        graph["7"]["inputs"]["filename_prefix"] = f"wdb-gen/{subject_id}-{step}-{index + 1}"
+        graph["7"]["inputs"]["filename_prefix"] = f"pipeline/{subject_id}-{step}-{index + 1}"
         paths.append(comfy_run.run(server or comfy_run.SERVER, graph, dest))
     return paths
 
@@ -179,7 +179,7 @@ def make_variant(root: Path, subject_id: str, source: Path, text: str, *, step: 
     negative = str(recipe.get("negative") or "")
     keyed = _gen(root, f"{subject_id}-{step}-variant-ref.png")
     ref_name = comfy_run.upload_image(comfy_run.SERVER, smooth.reference_plate(source, keyed))
-    graph = edit.build_still(prompt, negative, seed=seed, prefix=f"wdb-gen/{subject_id}-{step}-variant", reference=ref_name)
+    graph = edit.build_still(prompt, negative, seed=seed, prefix=f"pipeline/{subject_id}-{step}-variant", reference=ref_name)
     return comfy_run.run(comfy_run.SERVER, graph, dest)
 
 

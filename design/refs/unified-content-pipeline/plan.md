@@ -67,7 +67,7 @@ phone studio :8189  →  pipeline verb  →  saved layout JSON  →  Comfy :8188
 
 Layouts live in `tools/data/comfy-workflows/pipeline/`. One UI JSON file per step, so it opens from the Comfy workflow list. Node titles are the contract: `Prompt`, `Negative`, `Picture`, `Seed`, `Prefix`, `Max length`. The CLI binds by title. Node ids can change when the graph is edited.
 
-A driver beside `comfy_run.py` reuses `mobile_ui_server.ui_to_api`. It loads the layout, uploads pictures, sets the titled widgets, asks Comfy which weight is loaded, calls `/free` only when the next layout needs a different file, queues, and copies the image, glb, wav, or text into `data/pipeline/wip/`. A missing layout file fails the verb. `pipeline check` and `studio --selftest` load each layout and check class types with no GPU. CI stays in-process and does not bind a port.
+The driver is `tools/lib/media/pipeline/layouts.py`. `mobile_ui_server.ui_to_api` is not this contract. It loads the layout, uploads pictures, sets the titled widgets, asks Comfy which weight is loaded, calls `/free` only when the next layout needs a different file, queues, and copies the image, glb, wav, or text into `data/pipeline/wip/`. A missing layout file fails the verb. `pipeline check` and `studio --selftest` load each layout and check class types with no GPU. CI stays in-process and does not bind a port.
 
 The phone page does not grow a graph editor and does not grow review sliders. Debugging a step is opening that JSON on `:8188`.
 
@@ -79,7 +79,7 @@ These stay outside a model graph. The docs say so in this section so a later ses
 | Proportion measure and the sculpt tools in `proportion.py` (head oval, neck, thigh taper, calf, hips, waist, shoulder, breast) | Python | A measured geometric edit. The 2026-12-01 tune left the front pose. The sculpt writes a new still. Hunyuan is the layout that consumes that still. |
 | Mesh measure in `mesh_check.py` | Python | Numeric gate after the mesh layout. |
 | 8-direction idle and walk, piece capture, the one camera, light, and scale | Headless Blender in `animate.py` | Parented meshes, planted feet, facing-axis camera. MotionBricks stays unwired. Image-to-video stays out. `female-idle.blend` stays unsaved. |
-| Restack pixel match and the `layers.py` rectangle test | Python assertion | The restack itself is `wdb-restack.json`. The test checks the pixels match. |
+| Restack pixel match and the `layers.py` rectangle test | Python assertion | The restack itself is `restack.json`. The test checks the pixels match. |
 | Wang mask table and the Godot TileSet write | Python after the material layout | The two materials are pictures from a layout. The 16 or 47 masks are a lookup. |
 | Preview and the testbed | Godot `shots.py` and `scripts/debug/pipeline_bed.gd` | Gamepad-first scene. No Comfy run belongs in the game. |
 | Fetch of an upload, a URL, or an X post | Python, then the picture enters the review layout | Network only. The description is the vision layout. |
@@ -93,7 +93,7 @@ Nodes already on this machine. No new custom pack.
 - Sound: `checkpoints/stable_audio_3.safetensors` through the native Stable Audio nodes.
 - Tile and flat frames: a Qwen still plus image nodes for wrap, nearest scale, and shift.
 
-The first GPU check, before any female still, is `wdb-review.json` on a known non-female picture. Record which `CLIPLoader` type returns a sentence about that picture. Try `qwen_image` first, because that weight is already the pipeline encoder. If that type only returns DiT conditioning and Generate Text is empty, try the type that selects `comfy.text_encoders.qwen3vl`. Record the type and the peak in `design/content-pipeline-subjects.md`. The review layout and the still layout do not run together. Switching layouts is the free.
+The first GPU check, before any female still, is `review.json` on a known non-female picture. `qwen_image` loads the DiT text encoder and has no Generate Text. The review layout uses CLIP type `stable_diffusion` on the same int8 file, device `default`, and no UNET. A 512 square picture of a red circle, a blue square, and a green triangle replied with those three names at `max_length` 16384. A second queue of the same CLIP did not unload it. The card peak was 12502 MiB, recorded in `design/content-pipeline-subjects.md`. The review layout and the still layout do not run together. Switching layouts is the free.
 
 Ollama `num_ctx` 65536 does not move over. Generate Text's `max_length` is the reply cap. One check per queue stays. A vision pass does not override a proportion number. The think output is read the same way the think trace is read today.
 
@@ -101,18 +101,18 @@ Klein, Z-Image, and Krea graphs in `still_models.py` stay unused until a subject
 
 | File | Replaces | CLI verb | Registry setup |
 |---|---|---|---|
-| `wdb-qwen-still.json` | `smooth.qwen_graph`, `factory.graph_for` | `still`, `smooth`, `icon` | `qwen-still` |
-| `wdb-qwen-edit.json` | `edit.build_still`, the edit half of `tune` | `variant`, `tune`, `edit` (the still half) | `qwen-edit` |
-| `wdb-review.json` | the Ollama post in `vision_review.py` | `review`, `tune` (the check half), `reference` | `qwen3-vl` |
-| `wdb-hunyuan-body.json` | `body.build_workflow` | `body` | `hunyuan-3d` |
-| `wdb-hi3d.json` | `edit.build_refine` | `edit --refiner hi3d` | `hi3d-refine` |
-| `wdb-direct3d.json` | `edit.build_direct3d` | `edit --refiner direct3d` | `hi3d-refine` |
-| `wdb-restack.json` | the character branch of `flows.overlay` | `overlay` | `overlay-fit` |
-| `wdb-tile.json` | the paint in `flows.tile` | `tile` | `tile-seamless` |
-| `wdb-frames.json` | the shift in `flows.frames` | `frames` | `frames-2d` |
-| `wdb-audio.json` | the sine wav in `flows.sound` | `sound` | `stable-audio` |
+| `qwen-still.json` | `smooth.qwen_graph`, `factory.graph_for` | `still`, `smooth`, `icon` | `qwen-still` |
+| `qwen-edit.json` | `edit.build_still`, the edit half of `tune` | `variant`, `tune`, `edit` (the still half) | `qwen-edit` |
+| `review.json` | `vision_review._ask` | `review`, `tune` (the check half), `reference` | `qwen3-vl` |
+| `hunyuan-body.json` | `body.build_workflow` | `body` | `hunyuan-3d` |
+| `hi3d.json` | `edit.build_refine` | `edit --refiner hi3d` | `hi3d-refine` |
+| `direct3d.json` | `edit.build_direct3d` | `edit --refiner direct3d` | `hi3d-refine` |
+| `restack.json` | the character branch of `flows.overlay` | `overlay` | `overlay-fit` |
+| `tile.json` | the paint in `flows.tile` | `tile` | `tile-seamless` |
+| `frames.json` | the shift in `flows.frames` | `frames` | `frames-2d` |
+| `audio.json` | the sine wav in `flows.sound` | `sound` | `stable-audio` |
 
-`pipeline reference` uploads the picture into `wdb-review.json` with the reference prompt and stores the description, the mannequin notes, and the traits. `tune` stays a loop in `tune.py`: queue `wdb-review.json`, and on a checklist miss queue `wdb-qwen-edit.json` with only the correction, then review again. A proportion miss goes to the sculpt tool, then a new mesh file.
+`pipeline reference` uploads the picture into `review.json` with the reference prompt and stores the description, the mannequin notes, and the traits. `tune` stays a loop in `tune.py`: queue `review.json`, and on a checklist miss queue `qwen-edit.json` with only the correction, then review again. A proportion miss goes to the sculpt tool, then a new mesh file.
 
 ## Closed
 
@@ -208,7 +208,7 @@ Done when: both renders name the same scale record. No game art is written.
 
 ### 6. Review tools [Done]
 
-CPU for the crop and the filter. The vision caller moves to `wdb-review.json` in the layout phase. This step's crop and filter behavior stays.
+CPU for the crop and the filter. The vision caller moves to `review.json` in the layout phase. This step's crop and filter behavior stays.
 
 A vision check names one region. The image sent to the vision pass is cropped to that region. A foot check sends the feet. A thigh check sends the thighs. The full frame is kept on disk and is not the image for that check. One check at a time stays. Vision still does not override a proportion measure.
 
@@ -224,11 +224,11 @@ Open. CPU for the docs and the driver. One GPU check for the vision layout, on a
 
 Comfy was stopped when this phase was written. Start the existing headless server for the vision check. Do not stack a second job.
 
-1. Write the rule down. Update the sentences that send vision to Ollama and that describe the Python stand-ins as the implementation: this task's Live section, `design/content-pipeline-subjects.md`, `design/content-pipeline-ui.md`, `design/content-pipeline-mesh.md`, and `tools/lib/media/studio/registry.py`. The `qwen3-vl` setup names `wdb-review.json`. Each partial setup's note names its layout file. Regenerate `studio-build-gaps.md` from `studio --gaps`. A reader of the task Live section and the registry cannot conclude that review runs on Ollama, or that tile, frames, and sound are meant to stay as paint code.
+1. Write the rule down. Update the sentences that send vision to Ollama and that describe the Python stand-ins as the implementation: this task's Live section, `design/content-pipeline-subjects.md`, `design/content-pipeline-ui.md`, `design/content-pipeline-mesh.md`, and `tools/lib/media/studio/registry.py`. The `qwen3-vl` setup names `review.json`. Each partial setup's note names its layout file. Regenerate `studio-build-gaps.md` from `studio --gaps`. A reader of the task Live section and the registry cannot conclude that review runs on Ollama, or that tile, frames, and sound are meant to stay as paint code.
 
-2. Save the graphs that already exist. Export `wdb-qwen-still.json`, `wdb-qwen-edit.json`, `wdb-hunyuan-body.json`, `wdb-hi3d.json`, and `wdb-direct3d.json` from the current builders into UI JSON with the titled widgets. Point `still`, `variant`, `body`, and `edit` at those files. Delete the dict builders after one selftest shows the API prompt's class types match today's graphs. `comfy_run.hold` reads the layout's loader node. The Ollama branch leaves `resident.py` and `pipeline_cmd.py`. Female edit, body, and smooth still return HTTP 403 from the studio. The kept body and `female-hunyuan-body-next.glb` are not overwritten.
+2. Save the graphs that already exist. Export `qwen-still.json`, `qwen-edit.json`, `hunyuan-body.json`, `hi3d.json`, and `direct3d.json` from the current builders into UI JSON with the titled widgets. Point `still`, `variant`, `body`, and `edit` at those files. The builders stay as thin wrappers that call `layouts`. They are not deleted, because the verbs and `tune.py` call them. `comfy_run.hold` reads the layout's loader node. Pipeline review, tune, and generate do not query Ollama. `resident.py` keeps an Ollama kind for callers outside this pipeline. Female edit, body, and smooth still return HTTP 403 from the studio. The kept body and `female-hunyuan-body-next.glb` are not overwritten.
 
-3. Build `wdb-review.json` and run it on one non-female fixture. Record the CLIP type, the peak, and that the reply names something in the picture. Wire `review`, `reference`, and the check half of `tune` to it. Crop and the saved filter are nodes in the layout. A second review of the same weight does not reload it. No female still is regenerated.
+3. `review.json` is saved. `review`, the check half of `tune`, and `reference` queue it. The shapes fixture named the red circle, the blue square, and the green triangle. The peak was 12502 MiB. The CLIP type is `stable_diffusion`. A second queue did not unload that CLIP. `reference` asks for one JSON object with `description`, `mannequin`, and `traits`. A dry run does not call Comfy. Crop and the saved filter are nodes in the layout. No female still is regenerated.
 
 `pipeline check` and `studio --selftest` pass with no GPU. The layouts open in Comfy. A dropped selftest call still prints a RESULT line.
 
@@ -246,9 +246,9 @@ On a generated T-pose still that has a locked source with detectable proportions
 - Calves, narrower than the thigh.
 - Hips, waist, shoulder bulk, and breast size, each one target.
 
-The tool writes a new still. It does not paint into the mesh and it does not change the bible. Measure the still. If the still is in band, queue `wdb-hunyuan-body.json` for a new mesh from that front still only. Measure the mesh. The mesh has to land in band as well. A mesh that leaves the band is a failed attempt, and that still is not sent again. The thigh-0.47 plate is already that failure. Do not rerun it.
+The tool writes a new still. It does not paint into the mesh and it does not change the bible. Measure the still. If the still is in band, queue `hunyuan-body.json` for a new mesh from that front still only. Measure the mesh. The mesh has to land in band as well. A mesh that leaves the band is a failed attempt, and that still is not sent again. The thigh-0.47 plate is already that failure. Do not rerun it.
 
-Then compare refiners on copies, not on the female character. Same source mesh, same edited still, `wdb-hi3d.json` and `wdb-direct3d.json` stage 1536. Three edit kinds: a tapered thigh change, a breast-size change, and one small feature the still actually shows. Do not use `female-edit-head.png`. Do not download stages 512 or 1024. Record which refiner wins each kind on the proportion measure and on `pipeline mesh`. The winner is the default for that kind. Hunyuan stays the builder for a new body from a plate. The refiner is the edit path. Neither result is presented as the female.
+Then compare refiners on copies, not on the female character. Same source mesh, same edited still, `hi3d.json` and `direct3d.json` stage 1536. Three edit kinds: a tapered thigh change, a breast-size change, and one small feature the still actually shows. Do not use `female-edit-head.png`. Do not download stages 512 or 1024. Record which refiner wins each kind on the proportion measure and on `pipeline mesh`. The winner is the default for that kind. Hunyuan stays the builder for a new body from a plate. The refiner is the edit path. Neither result is presented as the female.
 
 Done when: one still-then-mesh pair holds its measures, the three edit kinds each have a recorded winner, and the command's default follows that record. You are shown the numbers. You are not asked to approve a look.
 
@@ -258,7 +258,7 @@ If a tool cannot hold a measure through Hunyuan twice: stop and ask. Do not retu
 
 Uses step 7. No nude beauty review. You asked to judge the body with the clothes on. This step only names the file the clothes attach to.
 
-If `female-hunyuan-body-next.glb` still passes the bands when remeasured, it may stay the scene body. If it misses, the 2D tools edit a new front still and `wdb-hunyuan-body.json` writes a new file. The kept body and `-next` are not overwritten. The studio 403 stays. Record the facing axis once. Do not present `turn-0.glb`.
+If `female-hunyuan-body-next.glb` still passes the bands when remeasured, it may stay the scene body. If it misses, the 2D tools edit a new front still and `hunyuan-body.json` writes a new file. The kept body and `-next` are not overwritten. The studio 403 stays. Record the facing axis once. Do not present `turn-0.glb`.
 
 Done when: one body file is named on the female subject, the still and the mesh both pass the bands, and the facing axis is stored. The walk and the clothes do not start from a file that failed them.
 
@@ -268,7 +268,7 @@ If it misses twice: stop and ask.
 
 On the mannequin from step 8. Order: pants, boots, coat, neckband, eyes, brows, nose, mouth, ears, hair.
 
-Each piece is generated and tuned on its own subject through `wdb-qwen-still.json`, `wdb-qwen-edit.json`, and `wdb-review.json`. The plate is a crop of that region from the bible, one image in and one mesh out. The prompt asks for that object. It does not ask for a person with the other clothes removed. The mesh is a new file on that subject. It is parented to the socket and scaled by one factor. It is not stretched to a box, not booleaned into the body, and not written into the body file. A proportion miss on that piece uses the step 7 tool that matches it, on that piece's still, then a new mesh for that subject only.
+Each piece is generated and tuned on its own subject through `qwen-still.json`, `qwen-edit.json`, and `review.json`. The plate is a crop of that region from the bible, one image in and one mesh out. The prompt asks for that object. It does not ask for a person with the other clothes removed. The mesh is a new file on that subject. It is parented to the socket and scaled by one factor. It is not stretched to a box, not booleaned into the body, and not written into the body file. A proportion miss on that piece uses the step 7 tool that matches it, on that piece's still, then a new mesh for that subject only.
 
 A vision check on a piece uses the step 6 crop, and a filter setup when the feature is a line the model has been missing. The full frame is not the check image.
 
@@ -302,7 +302,7 @@ If it misses: re-key the action. Do not rebuild a piece mesh because a pose is w
 
 ### 12. Capture and the female walk proof
 
-Hide every piece except one and shoot the accepted frames again. Same cameras, same poses, same origin. Pixel-finish each sheet to 128 on the ship layout. `wdb-restack.json` pastes at 0,0 and matches the combined render. A missing piece fails.
+Hide every piece except one and shoot the accepted frames again. Same cameras, same poses, same origin. Pixel-finish each sheet to 128 on the ship layout. `restack.json` pastes at 0,0 and matches the combined render. A missing piece fails.
 
 Compare the restack to the combined render and to `assets/sprites/player/female/walk_DIRECTION_N.png`. Present that compare. A one-piece miss returns to step 9 for that piece, then the stack is animated and captured again. A body miss returns to step 8 and the pieces that follow are placed again.
 
@@ -343,13 +343,13 @@ While those examples are built:
 - A loose reference runs the grid detect before anyone treats its pixels as the grid. An arbitrated detect is a person look. Cells under about 3 px, extreme jitter, and heavy dither have no lattice. Our own renders skip the detect.
 - Each example gets a contact sheet, then a look in the testbed at native size. The subject records source and licence.
 - A checkerboard or a flat backdrop left in the alpha is a fail. Bleed the sprite color into the transparent fringe and look at the cut-out on a contrasting ground.
-- A tile is approved on a 3×3 repeat with 1–2 px of padding. Sizes that will be block-compressed are multiples of 4. Pixel art in the engine stays nearest, no mipmaps, integer camera scale. The tile picture is `wdb-tile.json`. Pure Wang stays on the wang packer after the two material stills.
+- A tile is approved on a 3×3 repeat with 1–2 px of padding. Sizes that will be block-compressed are multiples of 4. Pixel art in the engine stays nearest, no mipmaps, integer camera scale. The tile picture is `tile.json`. Pure Wang stays on the wang packer after the two material stills.
 - A set that needs extra neighbor bans is a tiled constraint model, built only if that example needs the bans. A motif grown from one accepted plate is the overlapping model, N often 3. Adjacency is symmetric. A contradiction is a failed run. Do not ship a half-filled map. The wang draw seam is the question asked at this step: packed sheet in the ground shader, or a TileMap. The gen job still publishes the maze either way.
 - A biome or dungeon layout authored here is a short seeded program: rooms, maze on what is left, connect, a few cycles, delete dead ends. Flood-fill from the spawn. Also walk `(room, keys held)` so a key cannot sit behind its own door. Child streams for layout, loot, and dressing, so one new decoration roll does not reshuffle the rooms. Sweep about 200 seeds in two processes. Dress only after a seed plays. If a required join is impossible, the layout fails closed, including after a smoothing pass. This does not replace the gen job.
 - UI words stay in code. A model's letters are not labels.
 - A projectile stores `straight`, `arced`, or `serpentine`, and the release from the holding hand when a character holds it: frame, position, direction, speed. The projectile is its own picture. Combat flight waits.
-- The vfx attach table stores feet, aimed point, projectile tip, target, and, when the model has them, hand and weapon tip. An effect pack is recolored and resized to the sprite. A swing trail is a separate effect, split so the far half draws behind the body. See-through passes a fraction of light. A trunk blocks a shot and the canopy does not. Wind moves whole clumps by one pixel. The trunk stays. The sprite is not warped. Flat effect frames queue `wdb-frames.json`.
-- One graded Qwen still for each new recipe role (`isolated`, `fill`, `plan`, `place`) flips `qwen-still` and `qwen-edit` to ready when the checklist passes. A miss stays partial. Those checks use the step 6 crops through `wdb-review.json`.
+- The vfx attach table stores feet, aimed point, projectile tip, target, and, when the model has them, hand and weapon tip. An effect pack is recolored and resized to the sprite. A swing trail is a separate effect, split so the far half draws behind the body. See-through passes a fraction of light. A trunk blocks a shot and the canopy does not. Wind moves whole clumps by one pixel. The trunk stays. The sprite is not warped. Flat effect frames queue `frames.json`.
+- One graded Qwen still for each new recipe role (`isolated`, `fill`, `plan`, `place`) flips `qwen-still` and `qwen-edit` to ready when the checklist passes. A miss stays partial. Those checks use the step 6 crops through `review.json`.
 - An edit on these examples uses the refiner step 7 recorded for that kind.
 - A live caller uses `content_pack.gd` only when that id is in the export index and you have accepted the compare.
 
@@ -359,7 +359,7 @@ Done when: each type has one exported example, and the testbed can show it. No n
 
 Only after the goblin and the wisp have been presented.
 
-Ingest https://x.com/TheKingOfStank/status/2122638614454575113 through `pipeline reference`, which queues `wdb-review.json` for the description. Run the grid detect on that picture. Walk it through the same character flow as the female: mannequin file, proportion tools, one piece at a time, standing composite, combined motion, capture. Auto-tune may run at the generation steps and pulls toward the locked female style. Region checks use step 6. Compare the restacked idle to the locked female idle. Present the packed character in the testbed.
+Ingest https://x.com/TheKingOfStank/status/2122638614454575113 through `pipeline reference`, which queues `review.json` for the description. Run the grid detect on that picture. Walk it through the same character flow as the female: mannequin file, proportion tools, one piece at a time, standing composite, combined motion, capture. Auto-tune may run at the generation steps and pulls toward the locked female style. Region checks use step 6. Compare the restacked idle to the locked female idle. Present the packed character in the testbed.
 
 Done when: the result is a normal exported character. Live sprites stay unchanged unless you already accepted a replace.
 

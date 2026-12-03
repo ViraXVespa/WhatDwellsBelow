@@ -21,6 +21,7 @@ MODEL_FAMILY = {
     "review": "qwen3-vl",
     "correct": "qwen3-vl",
     "tune": "qwen3-vl",
+    "reference": "qwen3-vl",
     "smooth": "qwen",
     "generate": "qwen",
     "body": "hunyuan",

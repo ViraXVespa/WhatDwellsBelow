@@ -11,7 +11,7 @@ import json
 import tempfile
 from pathlib import Path
 
-from media.pipeline import comfy_run, mesh_check, proportion
+from media.pipeline import comfy_run, layouts, mesh_check, proportion
 
 CKPT = "hunyuan_3d_v2.1.safetensors"
 # Single front plate, blueprint settings. The second row is only for a fit failure.
@@ -53,64 +53,19 @@ def build_workflow(
     threshold: float,
     prefix: str,
 ) -> dict:
-    """API graph for one front plate. This is the Comfy Hunyuan 2.1 blueprint."""
+    """API graph for one front plate. The graph is the saved Hunyuan layout."""
     if "front" not in names:
         raise ValueError("body views missing front")
-    graph: dict[str, dict] = {
-        "1": {
-            "class_type": "ImageOnlyCheckpointLoader",
-            "inputs": {"ckpt_name": CKPT},
-        },
-        "10": {
-            "class_type": "LoadImage",
-            "inputs": {"image": names["front"]},
-        },
-        "20": {
-            "class_type": "CLIPVisionEncode",
-            "inputs": {"clip_vision": ["1", 1], "image": ["10", 0], "crop": "center"},
-        },
-        "30": {
-            "class_type": "Hunyuan3Dv2Conditioning",
-            "inputs": {"clip_vision_output": ["20", 0]},
-        },
-        "40": {
-            "class_type": "EmptyLatentHunyuan3Dv2",
-            "inputs": {"resolution": latent, "batch_size": 1},
-        },
-    }
-    graph["50"] = {
-        "class_type": "KSampler",
-        "inputs": {
-            "model": ["1", 0],
-            "seed": seed,
-            "steps": steps,
-            "cfg": cfg,
-            "sampler_name": "euler",
-            "scheduler": "normal",
-            "positive": ["30", 0],
-            "negative": ["30", 1],
-            "latent_image": ["40", 0],
-            "denoise": 1.0,
-        },
-    }
-    graph["60"] = {
-        "class_type": "VAEDecodeHunyuan3D",
-        "inputs": {
-            "samples": ["50", 0],
-            "vae": ["1", 2],
-            "num_chunks": 8000,
-            "octree_resolution": octree,
-        },
-    }
-    graph["70"] = {
-        "class_type": "VoxelToMesh",
-        "inputs": {"voxel": ["60", 0], "algorithm": "surface net", "threshold": threshold},
-    }
-    graph["80"] = {
-        "class_type": "SaveGLB",
-        "inputs": {"mesh": ["70", 0], "filename_prefix": prefix},
-    }
-    return graph
+    return layouts.hunyuan_body(
+        names["front"],
+        seed=seed,
+        prefix=prefix,
+        latent=latent,
+        octree=octree,
+        steps=steps,
+        cfg=cfg,
+        threshold=threshold,
+    )
 
 
 def _write_report(dest: Path, report: dict) -> None:
@@ -173,7 +128,7 @@ def run_body(
         workflow = build_workflow(
             uploaded,
             seed=seed + index,
-            prefix=f"wdb-gen/{subject_id}-hunyuan-body-t{index}",
+            prefix=f"pipeline/{subject_id}-hunyuan-body-t{index}",
             **stage,
         )
         print(f"turn {index} latent={stage['latent']} octree={stage['octree']}", flush=True)
@@ -226,7 +181,7 @@ def run_body(
 def selftest() -> list[str]:
     """The graph is the surface-net blueprint, and the retry is a smaller octree."""
     bad: list[str] = []
-    graph = build_workflow({"front": "front.png"}, seed=3, prefix="wdb-gen/body", **STAGES[0])
+    graph = build_workflow({"front": "front.png"}, seed=3, prefix="pipeline/body", **STAGES[0])
     blob = json.dumps(graph)
     if "VaeDecodeStructureTrellis2" in blob or "Hunyuan3Dv2ConditioningMultiView" in blob:
         bad.append("body graph is not the single-view blueprint")

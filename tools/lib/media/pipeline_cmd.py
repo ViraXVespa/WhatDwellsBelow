@@ -28,7 +28,7 @@
     python tools/media.py pipeline edit ID --text "TEXT"
 
 WIP under data/pipeline/wip stays off Git. Export under data/pipeline/export is the game contract.
-Before a local model call, ask Comfy and Ollama what is loaded. Stop a loaded model only when this call needs a different one, and leave it loaded when the call ends. Qwen3-VL and a Comfy weight do not share this card. Review writes pass/fail JSON under data/pipeline/wip/review.
+Before a local model call, ask Comfy what weight is loaded. Stop a loaded weight only when this call needs a different file, and leave it loaded when the call ends. Review queues the saved review layout and writes pass/fail JSON under data/pipeline/wip/review.
 `tune` repeats that review and edits the current still on the local Comfy until the checklist passes or --turns is hit. Picture 1 is that still. The prompt is only the correction.
 A source still (`--ref`) also has to match on the OpenCV band, tighter than the 0.85 grade flags, and a sentence that already missed is not sent again.
 At the limit it writes report.md with each in-between image. A fail is not a handoff.
@@ -37,7 +37,7 @@ At the limit it writes report.md with each in-between image. A fail is not a han
 `body ID` builds a Hunyuan3D surface-net mesh from that subject's front plate. The 32-grid path is not used. A connected mesh that misses the subject's measures is not kept.
 `smooth ID` tunes four T-pose stills from that subject's shape. The female front and left stills use the locked bible cell. The back and the right put that cell first and the partner still second, Picture 1 is the view to draw. A later picture matches the body and does not set the camera. The back prompt hides the chest, because a visible chest turns that view into a front. Each reference is keyed off magenta onto black. It then builds the body from the front if they pass. Idle is a later animation.
 `edit ID --text` draws that change on one whole-body T-pose still, then the chosen refiner builds a new glb from that still and a copy of the kept mesh. `--refiner hi3d` is the default. `--refiner direct3d` is Direct3D-V3 stage 1536. The source file stays. A failed mesh is not a handoff.
-`still ID --step STEP` generates from that step's recipe. `variant`, `icon`, `pixel`, `sheet`, and `compare` finish a plate without a new model. `compare` traces the keyed pixel edge on the overlay only: source frame #FF0000, render #00FF00, and #FFFF00 where both edges land. The side-by-side is unmarked. `grade ID --ref SPRITE --render CLAY` measures the keyed alpha with OpenCV: shoulders, head against those shoulders, thighs, the gap between the legs, and a side lean toward the nose. A miss is a report. It does not write a mesh and it does not call a vision model. `reference` copies a local picture and records that vision was not run. `overlay` restacks a character's piece sheets and paints four facing marks for anything else. `tile` paints a seamless tile. `wang` packs a sheet and a preview, and a Godot TileSet when the layout asks. `keyframes` and `frames` write pixel frames. MotionBricks is not called. `sound` writes a placeholder wav and does not call Stable Audio. `preview` writes a contact sheet and does not launch Godot. `--dry-run` writes a plate and does not call Comfy.
+`still ID --step STEP` generates from that step's recipe. `variant`, `icon`, `pixel`, `sheet`, and `compare` finish a plate without a new model. `compare` traces the keyed pixel edge on the overlay only: source frame #FF0000, render #00FF00, and #FFFF00 where both edges land. The side-by-side is unmarked. `grade ID --ref SPRITE --render CLAY` measures the keyed alpha with OpenCV: shoulders, head against those shoulders, thighs, the gap between the legs, and a side lean toward the nose. A miss is a report. It does not write a mesh and it does not call a vision model. `reference` copies a local picture and queues `review.json` for the description. `overlay` restacks a character's piece sheets and paints four facing marks for anything else. `tile` paints a seamless tile. `wang` packs a sheet and a preview, and a Godot TileSet when the layout asks. `keyframes` and `frames` write pixel frames. MotionBricks is not called. `sound` writes a placeholder wav and does not call Stable Audio. `preview` writes a contact sheet and does not launch Godot. `--dry-run` writes a plate and does not call Comfy.
 `digits ID` adds the thumb, fingers, and toe lobes that subject lists onto its T-pose body mesh. It does not rebuild the body. A missing digits spec fails.
 A fit failure retries one smaller octree. A fragmented mesh stops. The limit writes a progress report. A fail is not a handoff.
 """
@@ -54,7 +54,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # tools/lib
 import boot  # noqa: E402,F401
 
 import agent_log
-from media.pipeline import animate, body, comfy_run, digits, dress, edit, factory, flows, grade, layers, mesh_check, plates, proportion, resident, rig, smooth, stage, still_models, store, tune, turnaround, vision_review
+from media.pipeline import animate, body, comfy_run, digits, dress, edit, factory, flows, grade, layers, layouts, mesh_check, plates, proportion, resident, rig, smooth, stage, still_models, store, tune, turnaround, vision_review
 
 _PROMPTS = Path("data/pipeline/prompts/defaults.json")
 
@@ -244,6 +244,7 @@ def _check(real: Path) -> int:
             + rig.selftest()
             + flows.selftest()
             + comfy_run.selftest()
+            + layouts.selftest()
             + resident.selftest()
         )
         hero_doc = store.load_subject(repo, hero["id"])
@@ -527,8 +528,6 @@ def _review_run(root: Path, args: object, dry: bool) -> int:
     out_dir = root / "data" / "pipeline" / "wip" / "review"
     out_dir.mkdir(parents=True, exist_ok=True)
     setup = _review_filter(root, args, dry=dry)
-    if jobs:
-        resident.prepare(root, vision_review.MODEL, "ollama", server=comfy_run.SERVER)
     failed = 0
     for image, role in jobs:
         doc = vision_review.review_image(
@@ -608,7 +607,6 @@ def _correct_run(root: Path, args: object, dry: bool) -> int:
             return _emit("INFO", summary="dry-run")
         sent_doc = _load_workflow(root, args.workflow)
         sent, banned = vision_review.prompts_from(sent_doc) if sent_doc is not None else ("", "")
-        resident.prepare(root, vision_review.MODEL, "ollama", server=comfy_run.SERVER)
         review = vision_review.review_image(
             root, image_path, role, extra=extra or None, prompt=sent, negative=banned,
             setup=_review_filter(root, args, dry=False),
@@ -746,7 +744,6 @@ def _tune_run(root: Path, args: object, dry: bool) -> int:
             if early is not None:
                 print("proportion miss. Skip the vision pass.", flush=True)
                 return early
-        resident.prepare(root, vision_review.MODEL, "ollama", server=server)
         sent, banned = vision_review.prompts_from(holder["workflow"])
         doc = vision_review.review_image(
             root, path, role, extra=extra or None, prompt=sent, negative=banned,
@@ -762,7 +759,6 @@ def _tune_run(root: Path, args: object, dry: bool) -> int:
     def generate(patched: dict, turn: int, target: Path) -> Path:
         family = comfy_run.weights_of(patched)
         print(f"comfy_loaded {resident.comfy_loaded(server)}", flush=True)
-        print(f"ollama {resident.ollama_models()}", flush=True)
         print(f"graph_unet {family}", flush=True)
         print(f"edit turn {turn}", flush=True)
         holder["workflow"] = patched
@@ -1102,7 +1098,7 @@ def _edit_run(root: Path, args: object, dry: bool, refiner: str = "hi3d") -> int
         spoken["prompt"],
         spoken["negative"],
         seed=spoken["seed"],
-        prefix=f"wdb-gen/{args.id}-edit-still",
+        prefix=f"pipeline/{args.id}-edit-still",
         reference=ref_name,
     )
     workflow_path.write_text(json.dumps(workflow, indent=2) + "\n", encoding="utf-8")
@@ -1399,15 +1395,14 @@ def _rig(root: Path, args: object, dry: bool) -> int:
 
 
 def _reference(root: Path, args: object, dry: bool) -> int:
-    """Copy a stored or given picture. Vision is not run."""
+    """Copy a stored or given picture and queue the review layout."""
     subject = _need(getattr(args, "id", None), "id")
     if dry:
-        print(f"would ingest a reference for {subject}")
-        print("vision was not run")
-        return _emit("INFO", summary="dry-run", id=subject, vision="skipped")
+        print(f"would queue review.json for {subject}")
+        return _emit("INFO", summary="dry-run", id=subject, vision="review")
     doc = flows.reference(root, subject, path=args.path, url=args.url, post=args.post)
-    print("vision was not run")
-    return _emit("PASS", summary="reference", id=subject, vision="skipped", **_machine(stills=[doc["image"]], review=doc))
+    print(doc["description"])
+    return _emit("PASS", summary="reference", id=subject, vision="review", **_machine(stills=[doc["image"]], review=doc))
 
 
 def _overlay(root: Path, args: object, dry: bool) -> int:

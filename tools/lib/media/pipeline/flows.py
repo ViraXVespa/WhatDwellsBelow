@@ -1,6 +1,6 @@
-"""File commands for the studio actions that do not call a model.
+"""File commands for the studio actions that do not call a diffusion model.
 
-`reference` copies a local picture and records that vision was not run.
+`reference` copies a local picture and queues `review.json` for a description.
 `overlay` restacks a character's piece sheets. Any other subject gets four facing marks. `tile` paints a seamless tile.
 `wang` packs a sheet and a preview, and a Godot TileSet when the layout asks.
 `keyframes` copies extremes from a clip folder, or writes three procedural poses.
@@ -78,6 +78,68 @@ def _open_rgba(path: Path) -> Image.Image:
 
 
 # ---- reference -------------------------------------------------------------------------------
+REFERENCE_PROMPT = (
+    "Look at this picture. Reply with one JSON object and no other text. "
+    "description is one sentence of what is shown. "
+    "mannequin is a list of short notes about the body, the pose, and the camera, "
+    "or an empty list when this is not a character. "
+    "traits is a list of short notes about visible clothes, hair, or features, "
+    "or an empty list when none are shown."
+)
+
+
+def read_reference_reply(text: str) -> dict:
+    """The description object from a review reply. A fragment raises."""
+    decoder = json.JSONDecoder()
+    start = len(text)
+    while True:
+        found = text.rfind("{", 0, start)
+        if found < 0:
+            raise ValueError("reference returned no description")
+        try:
+            obj, _end = decoder.raw_decode(text[found:])
+        except json.JSONDecodeError:
+            start = found
+            continue
+        description = obj.get("description") if isinstance(obj, dict) else None
+        mannequin = obj.get("mannequin", []) if isinstance(obj, dict) else None
+        traits = obj.get("traits", []) if isinstance(obj, dict) else None
+        notes = mannequin + traits if isinstance(mannequin, list) and isinstance(traits, list) else None
+        if isinstance(description, str) and description.strip() and notes is not None and all(isinstance(item, str) for item in notes):
+            return {"description": description.strip(), "mannequin": mannequin, "traits": traits}
+        start = found
+
+
+def _ask_reference(image: Path) -> dict:
+    """Queue the review layout and read the description object."""
+    from . import comfy_run, layouts
+    from .vision_review import _history_text
+
+    if not image.is_file() or image.stat().st_size == 0:
+        raise ValueError(f"no image data in {image}")
+    with Image.open(image) as plate:
+        width, height = plate.size
+    name = comfy_run.upload_image(comfy_run.SERVER, image)
+    graph = layouts.review(name, REFERENCE_PROMPT, width=width, height=height, x=0, y=0, filter_on=False)
+    last: Exception | None = None
+    for attempt in (1, 2):
+        try:
+            prompt_id = comfy_run.queue(comfy_run.SERVER, graph)
+            item = comfy_run.wait(comfy_run.SERVER, prompt_id, 600)
+        except ValueError as exc:
+            last = exc
+            print(f"reference server error, retry {attempt}", flush=True)
+            continue
+        outputs = item.get("outputs") if isinstance(item, dict) else None
+        outputs = outputs if isinstance(outputs, dict) else {}
+        try:
+            return read_reference_reply(_history_text(outputs.get("7")) or _history_text(outputs.get("8")))
+        except ValueError as exc:
+            last = exc
+            print(f"reference reply empty, retry {attempt}", flush=True)
+    raise ValueError("reference returned no description") from last
+
+
 def _post_url(url: str) -> bool:
     parsed = urlparse(url)
     host = parsed.netloc.lower()
@@ -115,8 +177,16 @@ def _stored_reference(root: Path, subject_id: str) -> dict:
     return ref if isinstance(ref, dict) else {}
 
 
-def reference(root: Path, subject_id: str, *, path: str | None = None, url: str | None = None, post: str | None = None) -> dict:
-    """Copy one picture into review. Vision is not run."""
+def reference(
+    root: Path,
+    subject_id: str,
+    *,
+    path: str | None = None,
+    url: str | None = None,
+    post: str | None = None,
+    describe=None,
+) -> dict:
+    """Copy one picture into review and queue `review.json` for the description."""
     if post or (url and _post_url(url)):
         raise ValueError("a post link is not a picture file. Save the picture and pass --path.")
     stored = {} if path or url else _stored_reference(root, subject_id)
@@ -147,13 +217,14 @@ def reference(root: Path, subject_id: str, *, path: str | None = None, url: str 
         _save(image, dest)
     finally:
         image.close()
+    notes = (describe or _ask_reference)(dest)
     ingest = {
         "image": _rel(root, dest),
-        "description": "vision was not run",
-        "mannequin": [],
-        "traits": [],
+        "description": notes["description"],
+        "mannequin": notes["mannequin"],
+        "traits": notes["traits"],
         "source": {"kind": kind, "value": origin},
-        "vision": "skipped",
+        "vision": "review",
     }
     _dump(_review(root) / f"{subject_id}-reference.json", ingest)
     try:
@@ -746,11 +817,26 @@ def selftest() -> list[str]:
             bad.append("a post link was ingested")
         except ValueError:
             pass
-        ingested = reference(root, "pot", path=str(src))
-        if ingested["description"] != "vision was not run" or ingested["vision"] != "skipped" or ingested["traits"]:
-            bad.append("reference claimed a vision pass")
+        sample = '{"description": "a red mark", "mannequin": [], "traits": ["red"]}'
+        if read_reference_reply(sample)["traits"] != ["red"]:
+            bad.append("the reference reply did not keep the traits")
+        try:
+            read_reference_reply("no object")
+            bad.append("a reference reply with no object was accepted")
+        except ValueError:
+            pass
+        from . import layouts
+        asked = layouts.review("ref.png", REFERENCE_PROMPT, width=16, height=16)
+        if asked["6"]["inputs"].get("prompt") != REFERENCE_PROMPT or asked["1"]["inputs"].get("image") != "ref.png":
+            bad.append("reference did not queue the review layout")
+        ingested = reference(
+            root, "pot", path=str(src),
+            describe=lambda _image: {"description": "a red mark on a dark field", "mannequin": [], "traits": ["red"]},
+        )
+        if ingested["description"] != "a red mark on a dark field" or ingested["vision"] != "review" or ingested["traits"] != ["red"]:
+            bad.append("reference did not store the description")
         saved = store.load_subject(root, "pot")
-        if (saved.get("studio") or {}).get("reference", {}).get("ingest", {}).get("description") != "vision was not run":
+        if (saved.get("studio") or {}).get("reference", {}).get("ingest", {}).get("description") != "a red mark on a dark field":
             bad.append("reference ingest was not stored")
         over = overlay(root, "pot", "female")
         if over["facings"] != 4:

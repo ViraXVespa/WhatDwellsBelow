@@ -1,14 +1,13 @@
-"""Pass/fail review of one pipeline image with local Qwen3-VL.
+"""Pass/fail review of one pipeline image with Qwen3-VL inside ComfyUI.
 
-Ollama `qwen3-vl:8b` fits this PC only after Comfy is freed. The caller frees
-Comfy first. The review ask uses context 65536 and a reply cap of 16384 so the
-cache stays on the GPU.
-This module does not start Comfy and does not call the game.
+The ask is the saved review layout. The picture is uploaded and the layout
+reads it. A second review of the same CLIP weight stays loaded. This module
+does not call Ollama, does not start Comfy, and does not call the game.
 
 The role checklist stays. When the caller also passes the prompt that was sent,
 each positive sentence must be visible and each comma-separated negative tag
 must be absent. Those clauses are whatever that prompt said. The ask puts the
-PNG bytes on the Ollama message. A still with two Qwen encoders is read from
+prepared picture on the review layout. A still with two Qwen encoders is read from
 the sampler's positive encode. This module does
 not add a body part the prompt did not name. qwen3-vl:8b drops ids on a long
 list, so every ask is one check. A feet check sends the feet and a thigh
@@ -26,9 +25,9 @@ import hashlib
 import json
 import re
 import tempfile
-import urllib.error
-import urllib.request
 from pathlib import Path
+
+from . import comfy_run, layouts
 
 import cv2
 import numpy as np
@@ -382,6 +381,18 @@ def review_payload(image: Path, text: str, *, model: str = MODEL, predict: int |
     }
 
 
+def _history_text(node_out: object) -> str:
+    """Text a SaveText node wrote into the prompt history."""
+    if not isinstance(node_out, dict):
+        return ""
+    text = node_out.get("text")
+    if isinstance(text, str):
+        return text
+    if isinstance(text, list) and text and isinstance(text[0], str):
+        return text[0]
+    return ""
+
+
 def _ask(
     host: str,
     model: str,
@@ -391,49 +402,31 @@ def _ask(
     key: str = "checks",
     predict: int | None = None,
 ) -> str:
-    payload = review_payload(image, text, model=model, predict=predict)
-    raw = json.dumps(payload).encode("utf-8")
+    """Queue the review layout. `host`, `model`, and `predict` stay for callers."""
+    del host, model, predict
+    if not image.is_file() or image.stat().st_size == 0:
+        raise ValueError(f"no image data in {image}")
+    with Image.open(image) as plate:
+        width, height = plate.size
+    name = comfy_run.upload_image(comfy_run.SERVER, image)
+    graph = layouts.review(name, text, width=width, height=height, x=0, y=0, filter_on=False)
     last: Exception | None = None
     for attempt in (1, 2):
-        req = urllib.request.Request(
-            host.rstrip("/") + "/api/chat",
-            data=raw,
-            headers={"Content-Type": "application/json"},
-        )
         try:
-            with urllib.request.urlopen(req, timeout=timeout) as resp:
-                body = json.loads(resp.read().decode("utf-8"))
-        except TimeoutError as exc:
-            last = exc
-            print(f"review timed out, retry {attempt}", flush=True)
-            continue
-        except urllib.error.HTTPError as exc:
+            prompt_id = comfy_run.queue(comfy_run.SERVER, graph)
+            item = comfy_run.wait(comfy_run.SERVER, prompt_id, timeout)
+        except ValueError as exc:
             last = exc
             print(f"review server error, retry {attempt}", flush=True)
             continue
-        except urllib.error.URLError as exc:
-            if isinstance(exc.reason, TimeoutError):
-                last = exc
-                print(f"review timed out, retry {attempt}", flush=True)
-                continue
-            raise ValueError(f"Ollama at {host} did not answer ({exc}). Free Comfy before qwen3-vl:8b.") from exc
-        message = body.get("message") if isinstance(body, dict) else None
-        content = message.get("content") if isinstance(message, dict) else None
-        thinking = message.get("thinking") if isinstance(message, dict) else None
-        recovered = reply_text(
-            content if isinstance(content, str) else None,
-            thinking if isinstance(thinking, str) else None,
-            key,
-        )
+        outputs = item.get("outputs") if isinstance(item, dict) else None
+        outputs = outputs if isinstance(outputs, dict) else {}
+        recovered = reply_text(_history_text(outputs.get("7")), _history_text(outputs.get("8")), key)
         if recovered:
             return recovered
-        last = ValueError("Ollama returned no review text")
+        last = ValueError("review returned no review text")
         print(f"review reply empty, retry {attempt}", flush=True)
-    if isinstance(last, urllib.error.HTTPError):
-        raise ValueError(f"Ollama at {host} did not answer ({last}). Free Comfy before qwen3-vl:8b.") from last
-    if isinstance(last, TimeoutError):
-        raise ValueError(f"Ollama at {host} timed out ({last}). Free Comfy before qwen3-vl:8b.") from last
-    raise ValueError("Ollama returned no review text")
+    raise ValueError("review returned no review text") from last
 
 
 def _halves(ids: list[str]) -> tuple[list[str], list[str]]:
@@ -929,9 +922,11 @@ def selftest() -> list[str]:
     with tempfile.TemporaryDirectory(prefix="wdb-vl-") as tmp:
         picture = Path(tmp) / "dot.png"
         Image.new("RGB", (2, 2), (10, 20, 30)).save(picture)
-        message = review_payload(picture, "What color is this?")["messages"][0]
-        if base64.b64decode(message["images"][0]) != picture.read_bytes():
-            bad.append("qwen3-vl ask dropped the image bytes")
+        asked = layouts.review(picture.name, "What color is this?", width=2, height=2)
+        if asked["1"]["inputs"].get("image") != picture.name or asked["6"]["inputs"].get("prompt") != "What color is this?":
+            bad.append("the review layout did not take the picture")
+        if asked["4"]["inputs"].get("switch") is not False or asked["2"]["inputs"].get("width") != 2:
+            bad.append("the review layout changed the prepared frame")
         empty = Path(tmp) / "empty.png"
         empty.write_bytes(b"")
         try:

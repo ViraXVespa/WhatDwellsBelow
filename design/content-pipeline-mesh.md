@@ -6,9 +6,9 @@ Code: `python tools/media.py pipeline body`, `python tools/media.py pipeline edi
 
 ## On disk
 
-Qwen Image 2.1 int8 writes the still. Hunyuan3D 2.1 (`hunyuan_3d_v2.1.safetensors`) builds the body from one front still. Its shape graph is image-only. There is no text field. Pixal3D int8 and Pixal3D multiview int8 are on disk. TRELLIS.2 int8, its shape VAE, and its texture VAE are on disk. Pixal and TRELLIS rebuild a mesh from images. They copy the plate. A mitten plate stays a mitten.
+Qwen Image 2.1 int8 writes the still through `qwen-still.json`. Hunyuan3D 2.1 (`hunyuan_3d_v2.1.safetensors`) builds the body from one front still through `hunyuan-body.json`. Its shape graph is image-only. There is no text field. Pixal3D int8 and Pixal3D multiview int8 are on disk. TRELLIS.2 int8, its shape VAE, and its texture VAE are on disk. Pixal and TRELLIS rebuild a mesh from images. They copy the plate. A mitten plate stays a mitten.
 
-`pipeline body` uses one front still and the Hunyuan 2.1 blueprint: latent 4096, octree 256, 30 steps, cfg 5, surface net. A fit failure retries latent 3072 and octree 128 once. A fragmented mesh stops. Do not load Hunyuan in the edit graph.
+`pipeline body` queues `hunyuan-body.json`: one front still, latent 4096, octree 256, 30 steps, cfg 5, surface net. A fit failure retries latent 3072 and octree 128 once. A fragmented mesh stops. Do not load Hunyuan in the edit graph.
 
 The kept female body is `data/pipeline/wip/gen/female-hunyuan-body.glb`, prompt `bb26c107`, 52936 vertices, one piece, 1915824 bytes, span 1.9659. Front head 1.11, thigh 0.44, calf 0.30. Side head 1.74, thigh 0.74, calf 0.42. It is the first compare candidate. A regen writes a new file and leaves this one in place until the new one wins. A pass is not a look approval. A small bump at the back of the jaw can stay until ears are a piece. Blender is already running for this pipeline. Do not save over a blend this work did not open. Hidden meshes stay hidden.
 
@@ -31,7 +31,7 @@ The painted mannequin mesh failed block feet. Do not present it.
 
 ## Text edits
 
-No local model takes a mesh plus a text prompt and returns an edited mesh. `pipeline edit ID --text TEXT` turns that text into a Qwen still of the whole body, then the chosen refiner builds `{id}-hunyuan-body-edit.glb` from that still and a copy of the kept mesh. `--refiner hi3d` is the default. `--refiner direct3d` is the other choice. The kept body file stays. Neither refiner reads the prompt. Neither will invent fingers the still does not show. One command covers later tweaks. Do not add a generator per part.
+No local model takes a mesh plus a text prompt and returns an edited mesh. `pipeline edit ID --text TEXT` queues `qwen-edit.json` for one whole-body still, then queues `hi3d.json` (default) or `direct3d.json`. The refiner writes `{id}-hunyuan-body-edit.glb` from that still and a copy of the kept mesh. The kept body file stays. Neither refiner reads the prompt. Neither will invent fingers the still does not show. One command covers later tweaks. Do not add a generator per part.
 
 Hi3D v1.0 is the default refiner on this card. The node is `ComfyUI-Hi3D`. The shared Comfy models root has `checkpoints/hi3d_v1_int8.safetensors` (4320712680 bytes), `clip_vision/dinov2-large.safetensors` (1217522888), and `clip_vision/clip-vit-large-patch14.safetensors` (1710540580). Those encoders are public DINOv2 Large and CLIP ViT-L/14. The default chain is 512, then 1024, then 1536, 25 steps. A fit failure retries 512 alone. The reference is the whole body with the change visible. A hand crop would pull the whole mesh toward a hand. Generated meshes can ship. The Hi3D weights stay on this machine. UltraShape is the same image-refine job and is not on this card. Cloud editors are not this path.
 

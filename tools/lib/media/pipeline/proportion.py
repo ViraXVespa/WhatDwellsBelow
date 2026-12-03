@@ -1955,7 +1955,7 @@ def selftest() -> list[str]:
             "head_ratio": 0.76, "thigh_ratio": 0.49, "calf_ratio": 0.31,
         }
         gen = root / "data" / "pipeline" / "wip" / "gen"
-        gen.mkdir(parents=True)
+        gen.mkdir(parents=True, exist_ok=True)
         (gen / "stale-proportion-ref.json").write_text(json.dumps({
             "front": {"ok": True, "view": "front", "head_ratio": 1.18, "thigh_ratio": 0.396, "calf_ratio": 0.266},
         }), encoding="utf-8")

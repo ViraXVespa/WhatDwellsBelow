@@ -323,7 +323,7 @@ def _mark_prefix(workflow: dict, turn: int) -> None:
         if not isinstance(node, dict) or node.get("class_type") != "SaveImage":
             continue
         inputs = node.setdefault("inputs", {})
-        prefix = str(inputs.get("filename_prefix") or "wdb-gen/tune")
+        prefix = str(inputs.get("filename_prefix") or "pipeline/tune")
         inputs["filename_prefix"] = f"{prefix}-t{turn}"
 
 
@@ -409,7 +409,7 @@ def selftest() -> list[str]:
             "images.image_1": ["8", 0], "images.image_2": ["9", 0],
         }},
         "5": {"class_type": "KSampler", "inputs": {"seed": 11, "cfg": 2.5}},
-        "7": {"class_type": "SaveImage", "inputs": {"filename_prefix": "wdb-gen/side"}},
+        "7": {"class_type": "SaveImage", "inputs": {"filename_prefix": "pipeline/side"}},
         "8": {"class_type": "LoadImage", "inputs": {"image": "female-bible-left.png"}},
         "9": {"class_type": "LoadImage", "inputs": {"image": "female-mannequin-bare.png"}},
     }

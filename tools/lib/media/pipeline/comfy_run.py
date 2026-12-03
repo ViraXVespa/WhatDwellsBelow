@@ -2,8 +2,8 @@
 
 The server is the one already running on 127.0.0.1:8188. This does not start
 that server. stop_comfyui interrupts the running prompt and unloads weights.
-It does not kill a process. Before a queue, ask Comfy and Ollama what is
-loaded and stop a model only when this graph needs a different one.
+It does not kill a process. Before a queue, ask Comfy what is loaded and
+stop a model only when this graph needs a different weight file.
 """
 from __future__ import annotations
 
@@ -17,7 +17,7 @@ from pathlib import Path
 
 SERVER = "http://127.0.0.1:8188"
 _ROOT: Path | None = None
-_WEIGHT_KEYS = ("unet_name", "ckpt_name", "model")
+_WEIGHT_KEYS = ("unet_name", "ckpt_name", "clip_name", "model")
 
 
 def run(server: str, workflow: dict, dest: Path, timeout: float = 1200) -> Path:
@@ -152,7 +152,7 @@ def save_first(server: str, item: dict, dest: Path) -> Path:
 
 def upload_image(server: str, path: Path) -> str:
     """Put one plate in the local Comfy input folder. Returns the name LoadImage uses."""
-    boundary = "----wdbpipeline"
+    boundary = "----pipeline"
     raw = path.read_bytes()
     head = (
         f"--{boundary}\r\n"
@@ -186,7 +186,7 @@ def upload_image(server: str, path: Path) -> str:
 
 def upload_file(server: str, path: Path, *, subfolder: str = "") -> str:
     """Put one file in the local Comfy input folder. Returns the name Load3D uses."""
-    boundary = "----wdbpipeline"
+    boundary = "----pipeline"
     raw = path.read_bytes()
     head = (
         f"--{boundary}\r\n"
@@ -286,6 +286,15 @@ def selftest() -> list[str]:
         bad.append("a repo model id was missed")
     if weights_of({"1": {"class_type": "X", "inputs": {"model": "fp16"}}}):
         bad.append("a dtype was treated as a weight")
+    clip = {"1": {"class_type": "CLIPLoader", "inputs": {"clip_name": "qwen3vl_8b_int8_convrot.safetensors"}}}
+    if weights_of(clip) != "qwen3vl_8b_int8_convrot.safetensors":
+        bad.append("a clip weight was missed")
+    joined = {
+        "1": {"class_type": "CLIPLoader", "inputs": {"clip_name": "a.safetensors"}},
+        "2": {"class_type": "UNETLoader", "inputs": {"unet_name": "b.safetensors"}},
+    }
+    if weights_of(joined) != "a.safetensors|b.safetensors":
+        bad.append("two weights were not joined")
     global _ROOT
     previous = _ROOT
     try:
