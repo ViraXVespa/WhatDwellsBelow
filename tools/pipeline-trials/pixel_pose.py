@@ -61,15 +61,22 @@ _POSE_FRONT = (
 )
 _POSE_SIDE = (
     "Edit Picture 1. Change only the pose. "
+    "Picture 1 has one boot stepped ahead. Slide that boot back beside the other boot so the two boots overlap. "
+    "Neither foot steps forward. "
     "Square the hips and the chest onto one side plane. Correct the source's slight turn. "
     "Do not turn the chest toward the camera. The torso stays one shoulder wide. "
-    "Lock both elbows straight and hold both arms at shoulder height. "
+    "Lift both hands to shoulder height and lock both elbows straight. "
+    "The hands are level with the shoulders, not down on the coat. "
     "The near arm aims straight at the camera, so the bare hand faces the viewer beside the shoulder. "
     "It does not bend, and it does not reach the way the face looks. "
     "The far arm aims straight away from the camera and stays behind the body. "
     "Keep the hands bare. "
     "Both legs are straight down, knees locked. "
-    "The feet sit together under the hips. Neither foot steps forward. "
+)
+_SIDE_RELEASE = (
+    "Sliding a boot and lifting a hand are pose changes. "
+    "The stepped boot in Picture 1 is not kept. "
+    "The hands stay level with the shoulders."
 )
 _POSE_BACK = (
     "Edit Picture 1. Change only the pose. "
@@ -89,7 +96,7 @@ _NEGATIVE = (
 _SIDE_NEGATIVE = (
     _NEGATIVE
     + ", front view, three-quarter view, chest facing the camera"
-    + ", stride, walking pose, foot stepped forward"
+    + ", stride, walking pose, foot stepped forward, boot ahead, hand on the coat"
     + ", arm pointing forward, arm stretched across the frame, glove, mitten, bent elbow, folded arms, crossed arms"
 )
 # The encode node returns an empty latent, and the picture is a reference on the
@@ -97,8 +104,8 @@ _SIDE_NEGATIVE = (
 _POSE_TAG = {
     "front": "front-arms",
     "back": "back-arms",
-    "left": "side-straight",
-    "right": "side-straight",
+    "left": "side-boots",
+    "right": "side-boots",
 }
 
 
@@ -113,7 +120,10 @@ def pose_prompt(slot: str) -> str:
     body = {"front": _POSE_FRONT, "back": _POSE_BACK, "left": _POSE_SIDE, "right": _POSE_SIDE}.get(slot)
     if body is None:
         raise ValueError(f"unknown T-pose slot {slot}")
-    return body + _CAMERA[slot] + _KEEP
+    text = body + _CAMERA[slot] + _KEEP
+    if slot in ("left", "right"):
+        return text + _SIDE_RELEASE
+    return text
 
 
 def pose_negative(slot: str) -> str:
@@ -241,12 +251,14 @@ def cpu_check() -> list[str]:
         bad.append("front prompt lost the wide arms")
     for slot in ("left", "right"):
         prompt = pose_prompt(slot)
-        if "out to the sides" in prompt or "at the camera" not in prompt or "Lock both elbows straight" not in prompt:
+        if "out to the sides" in prompt or "at the camera" not in prompt or "elbows straight" not in prompt:
             bad.append(f"{slot} prompt still aims the arms along the face")
         if "mitten" in prompt or "glove" in prompt or "flat bar" in prompt or "points" in prompt:
             bad.append(f"{slot} prompt adds a hand covering or a painted arm")
-        if "one foot behind the other" in prompt or "Neither foot steps forward" not in prompt:
+        if "one foot behind the other" in prompt or "Slide that boot back" not in prompt:
             bad.append(f"{slot} prompt keeps the source stride")
+        if "The stepped boot in Picture 1 is not kept" not in prompt or "not down on the coat" not in prompt:
+            bad.append(f"{slot} prompt still keeps the stepped boot or the low hand")
         if "three-quarter view" not in pose_negative(slot):
             bad.append(f"{slot} negative still allows a turned chest")
         if "only one arm" in pose_negative(slot) or "both shoulders" in pose_negative(slot):
