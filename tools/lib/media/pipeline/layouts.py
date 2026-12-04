@@ -87,12 +87,19 @@ _OUT = {
     ("VoxelToMesh", 0): "MESH",
     ("Hi3DCheckpointLoader", 0): "MODEL",
     ("Hi3DCheckpointLoader", 1): "VAE",
-    ("LoadBackgroundRemovalModel", 0): "REMOVAL",
+    ("LoadBackgroundRemovalModel", 0): "BACKGROUND_REMOVAL",
     ("RemoveBackground", 0): "MASK",
     ("ImageCropToMask", 0): "IMAGE",
     ("Hi3DConditioning", 0): "CONDITIONING",
     ("Hi3DConditioning", 1): "CONDITIONING",
-    ("Load3D", 6): "FILE3D",
+    ("Load3D", 0): "IMAGE",
+    ("Load3D", 1): "MASK",
+    ("Load3D", 2): "STRING",
+    ("Load3D", 3): "IMAGE",
+    ("Load3D", 4): "LOAD3D_CAMERA",
+    ("Load3D", 5): "VIDEO",
+    ("Load3D", 6): "FILE_3D",
+    ("Load3D", 7): "LOAD3D_MODEL_INFO",
     ("Get3DComponents", 0): "MESH",
     ("RemeshMesh", 0): "MESH",
     ("Hi3DRefineStage", 0): "CONDITIONING",
@@ -100,7 +107,7 @@ _OUT = {
     ("Hi3DRefineStage", 2): "LATENT",
     ("Hi3DSampler", 0): "LATENT",
     ("VAEDecodeHi3D", 0): "MESH",
-    ("Direct3DMeshPathClean", 0): "STRING",
+    ("Direct3DMeshPathClean", 0): "MESH_PATH",
     ("TextGenerateV2", 0): "STRING",
     ("TextGenerateV2", 1): "STRING",
     ("ImageCrop", 0): "IMAGE",
@@ -666,7 +673,7 @@ def _remap_link(value: object, mapping: dict[str, str]) -> object:
 
 
 def _load3d_preview(image_name: str) -> dict:
-    """The Load3D viewport the refiner reads. The saved file keeps this slot empty."""
+    """The Load3D viewport the refiner reads. The saved file keeps a preview, and the queue replaces it."""
     return {
         "image": image_name,
         "mask": image_name,

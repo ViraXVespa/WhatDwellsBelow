@@ -214,8 +214,8 @@
       ],
       "outputs": [
         {
-          "name": "REMOVAL",
-          "type": "REMOVAL",
+          "name": "bg_model",
+          "type": "BACKGROUND_REMOVAL",
           "slot_index": 0,
           "links": []
         }
@@ -249,7 +249,7 @@
       "inputs": [
         {
           "name": "bg_removal_model",
-          "type": "REMOVAL",
+          "type": "BACKGROUND_REMOVAL",
           "link": 1
         },
         {
@@ -471,45 +471,51 @@
       ],
       "outputs": [
         {
-          "name": "*",
-          "type": "*",
+          "name": "image",
+          "type": "IMAGE",
           "slot_index": 0,
           "links": []
         },
         {
-          "name": "*",
-          "type": "*",
+          "name": "mask",
+          "type": "MASK",
           "slot_index": 1,
           "links": []
         },
         {
-          "name": "*",
-          "type": "*",
+          "name": "mesh_path",
+          "type": "STRING",
           "slot_index": 2,
           "links": []
         },
         {
-          "name": "*",
-          "type": "*",
+          "name": "normal",
+          "type": "IMAGE",
           "slot_index": 3,
           "links": []
         },
         {
-          "name": "*",
-          "type": "*",
+          "name": "camera_info",
+          "type": "LOAD3D_CAMERA",
           "slot_index": 4,
           "links": []
         },
         {
-          "name": "*",
-          "type": "*",
+          "name": "recording_video",
+          "type": "VIDEO",
           "slot_index": 5,
           "links": []
         },
         {
-          "name": "FILE3D",
-          "type": "FILE3D",
+          "name": "model_3d",
+          "type": "FILE_3D",
           "slot_index": 6,
+          "links": []
+        },
+        {
+          "name": "model_3d_info",
+          "type": "LOAD3D_MODEL_INFO",
+          "slot_index": 7,
           "links": []
         }
       ],
@@ -527,7 +533,7 @@
         "pipeline_slots": {}
       },
       "widgets_values": [
-        "mesh.glb",
+        "3d/probe-sphere.obj",
         "upload3dmodel",
         "uploadExtraResources",
         "clear",
@@ -566,7 +572,7 @@
       "inputs": [
         {
           "name": "model_3d",
-          "type": "FILE3D",
+          "type": "FILE_3D_GLB,FILE_3D_GLTF,FILE_3D_OBJ,FILE_3D_STL,FILE_3D",
           "link": 8
         }
       ],
@@ -1344,7 +1350,7 @@
       0,
       6,
       0,
-      "REMOVAL"
+      "BACKGROUND_REMOVAL"
     ],
     [
       2,
@@ -1400,7 +1406,7 @@
       6,
       11,
       0,
-      "FILE3D"
+      "FILE_3D"
     ],
     [
       9,

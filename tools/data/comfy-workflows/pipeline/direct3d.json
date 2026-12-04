@@ -76,8 +76,8 @@
       ],
       "outputs": [
         {
-          "name": "STRING",
-          "type": "STRING",
+          "name": "coarse_mesh_path",
+          "type": "MESH_PATH",
           "slot_index": 0,
           "links": []
         }
@@ -111,7 +111,7 @@
       "inputs": [
         {
           "name": "coarse_mesh_path",
-          "type": "STRING",
+          "type": "MESH_PATH",
           "link": 1
         },
         {
@@ -313,7 +313,7 @@
       0,
       3,
       0,
-      "STRING"
+      "MESH_PATH"
     ],
     [
       2,

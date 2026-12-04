@@ -15,9 +15,9 @@ from media.pipeline import store
 # status: ready (works in the pipeline today), partial (works for one case only), missing.
 SETUPS: dict[str, dict] = {
     "qwen-still": {"label": "Picture from a description", "models": "Qwen Image 2.1 int8, text encoder staged on CPU", "status": "partial",
-                   "note": "Each type has subject-<type>.json. pipeline still and pipeline icon queue that file. pipeline smooth still queues the shared qwen-still.json. Model, steps, cfg, and denoise stay as saved. The subject files are copies and have not been run. The text encoder stays on CPU."},
+                   "note": "Each type has subject-<type>.json. pipeline still and pipeline icon queue that file. pipeline smooth still queues the shared qwen-still.json. Model, steps, cfg, and denoise stay as saved. A subject file that still matches the shared graph is named in the gap list. Those files have not been run. The text encoder stays on CPU."},
     "qwen-edit": {"label": "Change an existing picture", "models": "Qwen Image 2.1 int8 edit graph", "status": "partial",
-                  "note": "Each type has subject-<type>-edit.json. pipeline variant queues that file. pipeline edit still queues the shared qwen-edit.json. pipeline tune starts from the subject still file, so a full denoise redraws. The edit files have not been run."},
+                  "note": "Each type has subject-<type>-edit.json. pipeline variant queues that file. pipeline edit still queues the shared qwen-edit.json. pipeline tune starts from the subject still file, so a full denoise redraws. A subject edit file that still matches the shared graph is named in the gap list. Those files have not been run."},
     "qwen3-vl": {"label": "Check a picture", "models": "Qwen3-VL int8 in Comfy (qwen3vl_8b_int8_convrot.safetensors, CLIP type stable_diffusion)", "status": "ready",
                  "note": "pipeline review, the check half of tune, and reference queue review.json."},
     "hunyuan-3d": {"label": "3D model from a front picture", "models": "Hunyuan3D 2.1", "status": "ready", "note": "pipeline body --mesh hunyuan queues hunyuan-body.json from the front picture. That is the default."},
@@ -28,7 +28,7 @@ SETUPS: dict[str, dict] = {
     "pixal-mv": {"label": "Pixal 3D model from four pictures", "models": "Pixal3D multiview int8, DINOv3, Trellis shape VAE", "status": "ready",
                  "note": "pipeline body --mesh pixal queues pixal-multiview.json once from four pictures and does not bake a texture."},
     "hi3d-refine": {"label": "Refine a 3D model from a picture", "models": "Hi3D v1.0 int8 (default) or Direct3D-V3 stage 1536", "status": "ready",
-                    "note": "pipeline edit --refiner hi3d queues hi3d.json. --refiner direct3d queues direct3d.json. Default is Hi3D."},
+                    "note": "pipeline edit --refiner hi3d queues hi3d.json. --refiner direct3d queues direct3d.json. Default is Hi3D. The saved graphs use the live socket types. Load3D opens on 3d/probe-sphere.obj. The queue replaces that mesh and writes the preview."},
     "motion-8dir": {"label": "Animate a 3D model in 8 directions", "models": "Blender renders a posed blend. MotionBricks SOMA FP16 is on disk and does not drive this armature", "status": "partial",
                     "note": "pipeline animate. Capture stays in Blender. There is no Comfy layout for this step. Neutral stance copies one camera onto every facing. A non-walk clip does not need the female armature. A walk does. A piece name hides every other mesh. Hands are not re-rolled."},
     "frames-2d": {"label": "Frames for a flat effect or object", "models": "frames.json", "status": "partial",

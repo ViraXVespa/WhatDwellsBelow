@@ -1,0 +1,98 @@
+"""Saved refiner sockets and subject graphs that still match the shared Qwen layout.
+
+Held aside from pipeline check. This file does not queue Comfy.
+"""
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
+
+from media.pipeline import layouts  # noqa: E402
+from media.studio import gaps  # noqa: E402
+
+ROOT = Path(__file__).resolve().parents[2]
+PIPE = ROOT / "tools" / "data" / "comfy-workflows" / "pipeline"
+
+
+def _load(name: str) -> dict:
+    return json.loads((PIPE / name).read_text(encoding="utf-8"))
+
+
+def _node(ui: dict, nid: int) -> dict:
+    for node in ui["nodes"]:
+        if node["id"] == nid:
+            return node
+    raise KeyError(nid)
+
+
+def _link(ui: dict, lid: int) -> list:
+    for row in ui["links"]:
+        if row[0] == lid:
+            return row
+    raise KeyError(lid)
+
+
+def main() -> list[str]:
+    bad: list[str] = []
+    hi = _load("hi3d.json")
+    load3d = _node(hi, 10)
+    outs = load3d["outputs"]
+    slot = outs[6] if len(outs) > 6 else {}
+    if slot.get("name") != "model_3d" or slot.get("type") != "FILE_3D":
+        bad.append(f"Load3D slot 6 is {slot.get('name')} {slot.get('type')}")
+    values = load3d["widgets_values"]
+    if values[0] != "3d/probe-sphere.obj":
+        bad.append(f"Load3D model file is {values[0]}")
+    if values[1:4] != ["upload3dmodel", "uploadExtraResources", "clear"]:
+        bad.append("Load3D button widgets changed")
+    if not isinstance(values[4], dict) or values[4].get("image") != "still.png":
+        bad.append("Load3D preview dict was removed")
+    named = load3d["properties"]["pipeline_widgets"]
+    if len(named) != len(values):
+        bad.append("Load3D widget names and values differ in length")
+    if _link(hi, 8)[5] != "FILE_3D":
+        bad.append(f"hi3d link 8 is {_link(hi, 8)[5]}")
+    bg = _node(hi, 5)["outputs"][0]
+    if bg.get("name") != "bg_model" or bg.get("type") != "BACKGROUND_REMOVAL":
+        bad.append(f"background output is {bg.get('name')} {bg.get('type')}")
+    if _link(hi, 1)[5] != "BACKGROUND_REMOVAL":
+        bad.append(f"hi3d link 1 is {_link(hi, 1)[5]}")
+    accepted = _node(hi, 11)["inputs"][0].get("type")
+    if accepted != "FILE_3D_GLB,FILE_3D_GLTF,FILE_3D_OBJ,FILE_3D_STL,FILE_3D":
+        bad.append(f"Get3DComponents input is {accepted}")
+
+    direct = _load("direct3d.json")
+    cleaned = _node(direct, 2)["outputs"][0]
+    if cleaned.get("name") != "coarse_mesh_path" or cleaned.get("type") != "MESH_PATH":
+        bad.append(f"direct3d output is {cleaned.get('name')} {cleaned.get('type')}")
+    if _node(direct, 3)["inputs"][0].get("type") != "MESH_PATH":
+        bad.append("direct3d mesh input is not MESH_PATH")
+    if _link(direct, 1)[5] != "MESH_PATH":
+        bad.append(f"direct3d link 1 is {_link(direct, 1)[5]}")
+
+    refine = layouts.hi3d("still.png", "mesh.glb", ("512",), seed=1, prefix="pipeline/edit")
+    image = refine["10"]["inputs"]["image"]
+    if not isinstance(image, dict) or image.get("image") != "still.png":
+        bad.append("hi3d queue did not write the preview dict")
+    if refine["10"]["inputs"].get("model_file") != "mesh.glb":
+        bad.append(f"hi3d queue model is {refine['10']['inputs'].get('model_file')}")
+
+    names = {name for name, _base in gaps.placeholder_workflows(ROOT)}
+    if "subject-enemy.json" not in names or "subject-enemy-edit.json" not in names:
+        bad.append("placeholder list missed the enemy copies")
+    if "qwen-still.json" in names or "qwen-edit.json" in names:
+        bad.append("placeholder list included the shared graphs")
+    if len(names) != 30:
+        bad.append(f"placeholder count is {len(names)}")
+    return bad
+
+
+if __name__ == "__main__":
+    problems = main()
+    if problems:
+        print("\n".join(problems))
+        raise SystemExit(1)
+    print("ok")

@@ -8,8 +8,8 @@ In real mode each missing piece answers 501 `not_wired=<seam>` and the page says
 
 | Setup | Models | Status | Used by actions | Note |
 |---|---|---|---|---|
-| `qwen-still` Picture from a description | Qwen Image 2.1 int8, text encoder staged on CPU | partial | generate, icon, smooth | Each type has subject-<type>.json. pipeline still and pipeline icon queue that file. pipeline smooth still queues the shared qwen-still.json. Model, steps, cfg, and denoise stay as saved. The subject files are copies and have not been run. The text encoder stays on CPU. |
-| `qwen-edit` Change an existing picture | Qwen Image 2.1 int8 edit graph | partial | variant | Each type has subject-<type>-edit.json. pipeline variant queues that file. pipeline edit still queues the shared qwen-edit.json. pipeline tune starts from the subject still file, so a full denoise redraws. The edit files have not been run. |
+| `qwen-still` Picture from a description | Qwen Image 2.1 int8, text encoder staged on CPU | partial | generate, icon, smooth | Each type has subject-<type>.json. pipeline still and pipeline icon queue that file. pipeline smooth still queues the shared qwen-still.json. Model, steps, cfg, and denoise stay as saved. A subject file that still matches the shared graph is named in the gap list. Those files have not been run. The text encoder stays on CPU. |
+| `qwen-edit` Change an existing picture | Qwen Image 2.1 int8 edit graph | partial | variant | Each type has subject-<type>-edit.json. pipeline variant queues that file. pipeline edit still queues the shared qwen-edit.json. pipeline tune starts from the subject still file, so a full denoise redraws. A subject edit file that still matches the shared graph is named in the gap list. Those files have not been run. |
 | `motion-8dir` Animate a 3D model in 8 directions | Blender renders a posed blend. MotionBricks SOMA FP16 is on disk and does not drive this armature | partial | animate | pipeline animate. Capture stays in Blender. There is no Comfy layout for this step. Neutral stance copies one camera onto every facing. A non-walk clip does not need the female armature. A walk does. A piece name hides every other mesh. Hands are not re-rolled. |
 | `frames-2d` Frames for a flat effect or object | frames.json | partial | flatanim | pipeline frames queues frames.json once per frame from one picture. There is no pixel-shift node. A missing picture fails. The file has not been run. MotionBricks is not called. |
 | `overlay-fit` Worn and held pictures per facing | restack.json | partial | overlay | pipeline overlay queues restack.json. Twelve picture slots, source-over. Empty slots are transparent. More pieces than slots fails. A character missing a piece fails. The file has not been run. It loads no diffusion weight. |
@@ -37,3 +37,37 @@ None. A wired step can still use a partial model setup, listed above.
 
 - `wang-game`: The game draws a Wang tileset where two materials meet. Today floors and walls are one seamless texture each, sampled by world position (ground_shader.gd, wall_shader.gd), and two grounds meet with a shader fade (`GroundShader.feathered`); there is no TileSet or TileMap. How it is drawn is for Build to decide: either the packed sheet is read in the ground shader by a per-cell mask, or a TileMap/terrain path is added for the flat areas. Seam: `scripts/graphics/ground_shader.gd, scripts/world/dungeon_geo.gd, scripts/world/camp/layout_spec.gd`.
 - `vfx-attach`: The game places an effect at the chosen attach point (feet, aimed point, projectile tip, target, and planned hand and weapon tip). Today effects spawn at a world position with no attach-point table, and hand and weapon tip have no code path yet. Seam: `scripts/combat/player_hit/hit_atk.gd _spawn_fx`.
+
+## Subject workflows still copied from the shared Qwen graph
+
+A file leaves this list when its nodes, links, or a non-prompt widget change. Prompt text and the note do not count.
+- `subject-biome-edit.json` matches `qwen-edit.json`.
+- `subject-biome.json` matches `qwen-still.json`.
+- `subject-boss-edit.json` matches `qwen-edit.json`.
+- `subject-boss.json` matches `qwen-still.json`.
+- `subject-building-edit.json` matches `qwen-edit.json`.
+- `subject-building.json` matches `qwen-still.json`.
+- `subject-character-edit.json` matches `qwen-edit.json`.
+- `subject-character.json` matches `qwen-still.json`.
+- `subject-customization-edit.json` matches `qwen-edit.json`.
+- `subject-customization.json` matches `qwen-still.json`.
+- `subject-decoration-edit.json` matches `qwen-edit.json`.
+- `subject-decoration.json` matches `qwen-still.json`.
+- `subject-enemy-edit.json` matches `qwen-edit.json`.
+- `subject-enemy.json` matches `qwen-still.json`.
+- `subject-equipment-edit.json` matches `qwen-edit.json`.
+- `subject-equipment.json` matches `qwen-still.json`.
+- `subject-item-edit.json` matches `qwen-edit.json`.
+- `subject-item.json` matches `qwen-still.json`.
+- `subject-npc-edit.json` matches `qwen-edit.json`.
+- `subject-npc.json` matches `qwen-still.json`.
+- `subject-projectile-edit.json` matches `qwen-edit.json`.
+- `subject-projectile.json` matches `qwen-still.json`.
+- `subject-resource-edit.json` matches `qwen-edit.json`.
+- `subject-resource.json` matches `qwen-still.json`.
+- `subject-sub-boss-edit.json` matches `qwen-edit.json`.
+- `subject-sub-boss.json` matches `qwen-still.json`.
+- `subject-ui-edit.json` matches `qwen-edit.json`.
+- `subject-ui.json` matches `qwen-still.json`.
+- `subject-vfx-edit.json` matches `qwen-edit.json`.
+- `subject-vfx.json` matches `qwen-still.json`.
