@@ -234,6 +234,7 @@ Closed prompts, rejected meshes, and refiner peaks are in `design/content-pipeli
 - 2026-12-03: The next left plate still has no arm behind the torso. Its near hand is an index finger. The raw plate has no pixels on the far side of the torso. The word points became the gesture. The side edit now also sends a pose diagram as Picture 2. The diagram is not a character.
 - 2026-12-03: The pose diagram made the near hand a mitten and still added no far arm. The locked plate's back edge matches the source. The side cell is now sent with a flat bar on the back, using colors already in the cell. The edit is told to finish that bar as the far arm.
 - 2026-12-03: The side arms were aimed along the face. That is the miss. A side T-pose aims the arms toward the camera and away from it. The far arm staying behind the body is fine. The mitten was an added glove. The bar was not sent. The side prompt now asks for foreshortened arms and bare hands.
+- 2026-12-03: The next left plate bent both arms in front of the coat. The hands are bare. The side prompt now locks the elbows straight at shoulder height, with the near hand facing the viewer. A bent arm is in the negative.
 
 ## First Actions for a New Session
 1. Read this task's Live section, then [plan](../refs/unified-content-pipeline/plan.md), then `design/content-pipeline.md` and the job file for the work.

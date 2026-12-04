@@ -754,7 +754,7 @@
       "outputs": [],
       "properties": {"Node name for S&R": "MarkdownNote"},
       "widgets_values": [
-        "Change only the pose of Picture 1. This file does not name a character. The female bible is the baseline subject. An enemy uses the same layout with its own source cell. Denoise stays at 1. The encode node returns an empty latent, and Picture 1 is a reference on the conditioning. A lower denoise samples that empty latent and leaves the source. Front and back ask for both arms out to the sides. A side view stays one shoulder wide. Its arms reach toward the camera and away from the camera. They do not reach the way the face looks, and they do not stretch across the frame. Do not add a glove. Both feet sit together under the hips. The queue fills Prompt, Negative, Picture, Seed, and Prefix."
+        "Change only the pose of Picture 1. This file does not name a character. The female bible is the baseline subject. An enemy uses the same layout with its own source cell. Denoise stays at 1. The encode node returns an empty latent, and Picture 1 is a reference on the conditioning. A lower denoise samples that empty latent and leaves the source. Front and back ask for both arms out to the sides. A side view stays one shoulder wide. Both elbows stay locked at shoulder height. The near arm aims at the camera so the bare hand faces the viewer. It does not bend in front of the coat, and it does not reach the way the face looks. The far arm aims away from the camera. Do not add a glove. Both feet sit together under the hips. The queue fills Prompt, Negative, Picture, Seed, and Prefix."
       ],
       "title": "How this step runs"
     }

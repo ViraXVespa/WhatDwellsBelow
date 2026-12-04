@@ -63,10 +63,10 @@ _POSE_SIDE = (
     "Edit Picture 1. Change only the pose. "
     "Square the hips and the chest onto one side plane. Correct the source's slight turn. "
     "Do not turn the chest toward the camera. The torso stays one shoulder wide. "
-    "The arms reach toward the camera and away from the camera. "
-    "They do not reach the way the face looks, and they do not stretch across the frame. "
-    "The near arm comes out of the shoulder toward the viewer, short and foreshortened. "
-    "The far arm goes away from the viewer and stays behind the body. "
+    "Lock both elbows straight and hold both arms at shoulder height. "
+    "The near arm aims straight at the camera, so the bare hand faces the viewer beside the shoulder. "
+    "It does not bend, and it does not reach the way the face looks. "
+    "The far arm aims straight away from the camera and stays behind the body. "
     "Keep the hands bare. "
     "Both legs are straight down, knees locked. "
     "The feet sit together under the hips. Neither foot steps forward. "
@@ -90,15 +90,15 @@ _SIDE_NEGATIVE = (
     _NEGATIVE
     + ", front view, three-quarter view, chest facing the camera"
     + ", stride, walking pose, foot stepped forward"
-    + ", arm pointing forward, arm stretched across the frame, glove, mitten"
+    + ", arm pointing forward, arm stretched across the frame, glove, mitten, bent elbow, folded arms, crossed arms"
 )
 # The encode node returns an empty latent, and the picture is a reference on the
 # conditioning. Denoise below 1 samples that empty latent and leaves the source.
 _POSE_TAG = {
     "front": "front-arms",
     "back": "back-arms",
-    "left": "side-camera",
-    "right": "side-camera",
+    "left": "side-straight",
+    "right": "side-straight",
 }
 
 
@@ -241,9 +241,9 @@ def cpu_check() -> list[str]:
         bad.append("front prompt lost the wide arms")
     for slot in ("left", "right"):
         prompt = pose_prompt(slot)
-        if "out to the sides" in prompt or "toward the camera" not in prompt or "the way the face looks" not in prompt:
+        if "out to the sides" in prompt or "at the camera" not in prompt or "Lock both elbows straight" not in prompt:
             bad.append(f"{slot} prompt still aims the arms along the face")
-        if "mitten" in prompt or "glove" in prompt or "flat bar" in prompt:
+        if "mitten" in prompt or "glove" in prompt or "flat bar" in prompt or "points" in prompt:
             bad.append(f"{slot} prompt adds a hand covering or a painted arm")
         if "one foot behind the other" in prompt or "Neither foot steps forward" not in prompt:
             bad.append(f"{slot} prompt keeps the source stride")
@@ -253,6 +253,8 @@ def cpu_check() -> list[str]:
             bad.append(f"{slot} negative still argues about the far arm")
         if "foot stepped forward" not in pose_negative(slot) or "glove" not in pose_negative(slot):
             bad.append(f"{slot} negative still allows a stride or a glove")
+        if "bent elbow" not in pose_negative(slot):
+            bad.append(f"{slot} negative still allows folded arms")
     back = pose_prompt("back")
     if "face stays hidden" not in back or "Do not show the chest" not in back or "from behind" not in back:
         bad.append("back prompt can turn the figure around")
