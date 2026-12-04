@@ -20,7 +20,7 @@ import traceback
 import urllib.request
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, ImageDraw
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
 
@@ -61,12 +61,13 @@ _POSE_FRONT = (
 )
 _POSE_SIDE = (
     "Edit Picture 1. Change only the pose. "
+    "Picture 2 is a pose diagram. Match its pose. Do not copy its lines, its shapes, or its background. "
     "Square the hips and the chest onto one side plane. Correct the source's slight turn. "
     "Do not turn the chest toward the camera. The torso stays one shoulder wide. "
     "Picture 1 hides the far arm. Draw that arm. "
-    "It leaves the far shoulder and points straight back, horizontal, away from the face, and ends in a hand. "
-    "The near arm points forward, horizontal, the way the face points, and ends in a hand. "
-    "The two arms point opposite ways. The far arm stays behind the torso and does not swing around to the front. "
+    "It leaves the far shoulder and extends straight back, horizontal, away from the face, and ends in a blunt mitten hand. "
+    "The near arm extends forward, horizontal, the way the face looks, and ends in a blunt mitten hand. "
+    "The two arms extend opposite ways. The far arm stays behind the torso and does not swing around to the front. "
     "Both legs are straight down, knees locked. "
     "The feet sit together under the hips. Neither foot steps forward. "
 )
@@ -77,8 +78,8 @@ _POSE_BACK = (
 )
 _CAMERA = {
     "front": "Keep the figure facing the camera. ",
-    "left": "Keep the strict side view, face pointing to screen right. ",
-    "right": "Keep the strict side view, face pointing to screen left. ",
+    "left": "The face looks to screen right. ",
+    "right": "The face looks to screen left. ",
     "back": "Keep the strict back view. The face stays hidden. Do not turn the figure around. Do not show the chest. ",
 }
 _NEGATIVE = (
@@ -88,15 +89,15 @@ _NEGATIVE = (
 _SIDE_NEGATIVE = (
     _NEGATIVE
     + ", front view, three-quarter view, chest facing the camera, missing arm, only one arm"
-    + ", stride, walking pose, foot stepped forward"
+    + ", stride, walking pose, foot stepped forward, pointing finger, index finger, line drawing"
 )
 # The encode node returns an empty latent, and the picture is a reference on the
 # conditioning. Denoise below 1 samples that empty latent and leaves the source.
 _POSE_TAG = {
     "front": "front-arms",
     "back": "back-arms",
-    "left": "side-square",
-    "right": "side-square",
+    "left": "side-chart",
+    "right": "side-chart",
 }
 
 
@@ -122,14 +123,44 @@ def pose_negative(slot: str) -> str:
     return _NEGATIVE
 
 
-def edit_workflow(slot: str, reference: str) -> dict:
+def edit_workflow(slot: str, reference: str, pose_guide: str | None = None) -> dict:
     return layouts.pose_edit(
         pose_prompt(slot),
         pose_negative(slot),
         seed=smooth._SEEDS[slot],
         prefix=f"pipeline/pose-{slot}",
         reference=reference,
+        pose_guide=pose_guide,
     )
+
+
+def _side_chart() -> Image.Image:
+    """Profile facing screen right. The far arm leaves the back and extends left."""
+    size = SIZE * SCALE
+    image = Image.new("RGB", (size, size), (255, 255, 255))
+    draw = ImageDraw.Draw(image)
+    ink = (0, 0, 0)
+    draw.ellipse([450, 120, 620, 290], outline=ink, width=16)
+    draw.polygon([(600, 185), (700, 210), (595, 235)], fill=ink)
+    draw.ellipse([545, 165, 580, 200], outline=ink, width=10)
+    draw.rounded_rectangle([450, 290, 620, 720], radius=24, outline=ink, width=16)
+    draw.rectangle([620, 330, 920, 400], outline=ink, width=16)
+    draw.rectangle([920, 315, 980, 415], outline=ink, width=16)
+    draw.rectangle([70, 300, 450, 370], outline=ink, width=16)
+    draw.rectangle([30, 285, 70, 385], outline=ink, width=16)
+    draw.rectangle([490, 720, 580, 900], outline=ink, width=16)
+    draw.rectangle([490, 880, 700, 970], outline=ink, width=16)
+    return image
+
+
+def pose_chart(slot: str) -> Image.Image:
+    """A side T diagram. It is not a character. The right view is the left view mirrored."""
+    if slot not in ("left", "right"):
+        raise ValueError(f"pose diagram is for a side view, not {slot}")
+    chart = _side_chart()
+    if slot == "right":
+        return chart.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+    return chart
 
 
 def block_mode(image: Image.Image, size: int) -> Image.Image:
@@ -238,16 +269,18 @@ def cpu_check() -> list[str]:
         bad.append("front prompt lost the wide arms")
     for slot in ("left", "right"):
         prompt = pose_prompt(slot)
-        if "out to the sides" in prompt or "Draw that arm" not in prompt or "points straight back" not in prompt:
+        if "out to the sides" in prompt or "Draw that arm" not in prompt or "extends straight back" not in prompt:
             bad.append(f"{slot} prompt still asks for a front pose")
+        if "Picture 2 is a pose diagram" not in prompt or "points" in prompt:
+            bad.append(f"{slot} prompt has no pose diagram, or it still says points")
         if "one foot behind the other" in prompt or "Neither foot steps forward" not in prompt:
             bad.append(f"{slot} prompt keeps the source stride")
         if "three-quarter view" not in pose_negative(slot):
             bad.append(f"{slot} negative still allows a turned chest")
         if "only one arm" not in pose_negative(slot) or "both shoulders" in pose_negative(slot):
             bad.append(f"{slot} negative drops the far arm")
-        if "foot stepped forward" not in pose_negative(slot):
-            bad.append(f"{slot} negative still allows a stride")
+        if "foot stepped forward" not in pose_negative(slot) or "pointing finger" not in pose_negative(slot):
+            bad.append(f"{slot} negative still allows a stride or a pointing hand")
     back = pose_prompt("back")
     if "face stays hidden" not in back or "Do not show the chest" not in back or "from behind" not in back:
         bad.append("back prompt can turn the figure around")
@@ -255,6 +288,31 @@ def cpu_check() -> list[str]:
         workflow = edit_workflow(slot, f"{slot}.png")
         if workflow["5"]["inputs"].get("denoise") != 1.0:
             bad.append(f"{slot} edit denoise is not 1")
+    guided = edit_workflow("left", "left.png", pose_guide="guide.png")
+    if guided["5"]["inputs"].get("denoise") != 1.0:
+        bad.append("side pose diagram changed the denoise")
+    if guided.get("8", {}).get("inputs", {}).get("image") != "left.png":
+        bad.append("Picture 1 is not the source cell")
+    if guided.get("10", {}).get("inputs", {}).get("image") != "guide.png":
+        bad.append("Picture 2 is not the pose diagram")
+    if "11" in guided or "12" in guided:
+        bad.append("unused pictures stayed on the side pose")
+    left_chart = pose_chart("left")
+    right_chart = pose_chart("right")
+    if left_chart.size != (SIZE * SCALE, SIZE * SCALE) or left_chart.tobytes() == right_chart.tobytes():
+        bad.append("side pose diagrams are the wrong size or match each other")
+    pixels = left_chart.load()
+    width, _height = left_chart.size
+    left_ink = right_ink = 0
+    for y in range(300, 420):
+        for x in range(width):
+            if pixels[x, y] != (255, 255, 255):
+                if x < width // 2:
+                    left_ink += 1
+                else:
+                    right_ink += 1
+    if left_ink < 100 or right_ink < 100:
+        bad.append("left pose diagram is missing an arm")
     if PEEL[0] != "female-hair" or PEEL[-1] != "female-ears" or len(PEEL) != 10:
         bad.append("peel order changed")
     source = Image.new("RGB", (SIZE, SIZE), (255, 0, 255))
@@ -300,8 +358,13 @@ def pose_all(state: dict, slots: tuple[str, ...]) -> None:
             sent.save(sent_path)
             source_image = source.convert("RGB")
         name = comfy_run.upload_image(SERVER, sent_path)
+        guide_name = None
+        if slot in ("left", "right"):
+            chart_path = OUT / "sent" / f"{slot}-pose.png"
+            pose_chart(slot).save(chart_path)
+            guide_name = comfy_run.upload_image(SERVER, chart_path)
         seed = smooth._SEEDS[slot]
-        workflow = edit_workflow(slot, name)
+        workflow = edit_workflow(slot, name, pose_guide=guide_name)
         raw_path = OUT / "raw" / f"{slot}.png"
         emit(f"start {slot} seed={seed} denoise={workflow['5']['inputs']['denoise']}")
         comfy_run.run(SERVER, workflow, raw_path, timeout=1800)

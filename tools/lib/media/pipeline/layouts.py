@@ -402,11 +402,18 @@ def pose_edit(
     seed: int,
     prefix: str,
     reference: str,
+    pose_guide: str | None = None,
 ) -> dict:
-    """API prompt for the pose layout. Denoise stays 1. The latent is empty."""
+    """API prompt for the pose layout. Denoise stays 1. The latent is empty.
+
+    A pose guide is Picture 2. It is a diagram, not a second character.
+    """
     if not reference:
         raise ValueError("pose picture is required")
-    workflow = qwen_edit(prompt, negative, seed=seed, prefix=prefix, reference=reference, layout="pose")
+    pictures: str | list[str] = reference
+    if pose_guide:
+        pictures = [reference, pose_guide]
+    workflow = qwen_edit(prompt, negative, seed=seed, prefix=prefix, reference=pictures, layout="pose")
     sampler = workflow.get("5")
     if not isinstance(sampler, dict) or sampler.get("class_type") != "KSampler":
         raise ValueError("pose sampler is missing")
