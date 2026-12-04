@@ -106,6 +106,36 @@ if piece:
             found = True
     if not found:
         raise SystemExit("missing piece " + str(piece))
+
+def uses_emission(mat):
+    if mat is None or mat.node_tree is None:
+        return False
+    return any(node.type == "EMISSION" for node in mat.node_tree.nodes)
+
+def capture_clay():
+    mat = bpy.data.materials.new("Clay")
+    mat.use_nodes = True
+    nodes = mat.node_tree.nodes
+    links = mat.node_tree.links
+    nodes.clear()
+    emission = nodes.new("ShaderNodeEmission")
+    emission.inputs["Color"].default_value = (0.72, 0.64, 0.55, 1.0)
+    emission.inputs["Strength"].default_value = 1.0
+    socket = nodes.new("ShaderNodeOutputMaterial")
+    links.new(emission.outputs["Emission"], socket.inputs["Surface"])
+    return mat
+
+clay = None
+for obj in bpy.data.objects:
+    if obj.type != "MESH":
+        continue
+    slots = list(obj.material_slots)
+    if slots and all(uses_emission(slot.material) for slot in slots):
+        continue
+    if clay is None:
+        clay = capture_clay()
+    obj.data.materials.clear()
+    obj.data.materials.append(clay)
 target_z = 0.983
 distance = 6.0
 
@@ -802,6 +832,8 @@ def selftest() -> list[str]:
         bad.append("a walk still names the female armature")
     if 'spec.get("bones")' not in _BLENDER:
         bad.append("a walk dropped the bone list")
+    if "ShaderNodeEmission" not in _BLENDER:
+        bad.append("a walk can render an unlit mesh black")
     if "obj.hide_render = not show" not in _BLENDER:
         bad.append("a named piece did not hide the other meshes")
     if 'raise SystemExit("missing piece "' not in _BLENDER:
