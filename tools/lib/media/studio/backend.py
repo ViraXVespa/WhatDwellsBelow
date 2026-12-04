@@ -26,7 +26,7 @@ from .jobs import Job
 UI_KEY = "studio"
 STILL_EXT = {".png", ".jpg", ".jpeg", ".webp"}
 MESH_EXT = {".glb"}
-SOUND_EXT = {".wav", ".ogg"}
+SOUND_EXT = {".wav", ".ogg", ".flac"}
 MAX_UPLOAD = 25 * 1024 * 1024
 GUARDED = {("female", "edit"), ("female", "body"), ("female", "smooth")}
 HIDDEN_NAMES = {"female-hunyuan-body-digits.glb", "female-edit-head.png"}
@@ -161,9 +161,9 @@ COMMANDS: dict[str, dict] = {
     "variant": {"label": "Variant", "gpu": True, "id": "required", "about": "A changed copy of an approved picture.",
                 "fields": [F("image", "still", "Start picture", required=True), F("text", "text", "What should differ", required=True)]},
     "icon": {"label": "Icon", "gpu": True, "id": "required", "about": "The 128 inventory icon.", "fields": [F("image", "still", "From picture (optional)")]},
-    "overlay": {"label": "Overlay", "gpu": False, "id": "required", "about": "A character restacks captured piece sheets at 0,0. Anything else paints an item mark on four facing canvases. No model is called.",
+    "overlay": {"label": "Overlay", "gpu": True, "id": "required", "about": "Queues restack.json. A character needs one sheet per piece. Anything else needs one picture. No diffusion weight is loaded.",
                 "fields": [F("body", "choice", "Body", required=True, options=["female", "male"])]},
-    "tile": {"label": "Tile", "gpu": False, "id": "required", "about": "Paints one seamless tile. Qwen is not called.",
+    "tile": {"label": "Tile", "gpu": True, "id": "required", "about": "Queues tile.json. Width and height stay as saved unless set. There is no wrap node.",
              "fields": [F("kind", "choice", "Tile", required=True, options=["floor", "wall", "path", "roof"])]},
     "wang": {"label": "Wang tileset", "gpu": False, "id": "required", "about": "Packs a sheet and a preview from two material names. Qwen is not called.",
              "fields": [F("kind", "choice", "Kind", required=True, default="wang-corner-16", options=["seamless", "wang-corner-16", "wang-edge-16", "blob-47"],
@@ -176,12 +176,12 @@ COMMANDS: dict[str, dict] = {
                 "fields": [F("clip", "clip", "Clip", required=True)]},
     "keyframes": {"label": "Keyframes", "gpu": False, "id": "required", "about": "Picks frames already on disk, or writes three procedural poses. MotionBricks is not called.",
                   "fields": [F("clip", "clip", "Clip", required=True)]},
-    "flatanim": {"label": "Frames", "gpu": False, "id": "required", "about": "Shifts one key picture into a strip. No inbetween model is loaded.",
+    "flatanim": {"label": "Frames", "gpu": True, "id": "required", "about": "Queues frames.json once per frame. A missing picture fails. There is no pixel-shift node.",
                  "fields": [F("clip", "text", "Clip name", default="play"), F("frames", "int", "Frames", default=6)]},
     "pixel": {"label": "Pixel finish", "gpu": False, "id": "required", "about": "Integer downscale to 128 with the subject palette.",
               "fields": [F("image", "still", "Picture", required=True)]},
     "sheet": {"label": "Sheet", "gpu": False, "id": "required", "about": "Packs approved clips into sheets and frame rects.", "fields": []},
-    "sound": {"label": "Sound", "gpu": False, "id": "required", "about": "Writes a placeholder wav. Stable Audio is not called.",
+    "sound": {"label": "Sound", "gpu": True, "id": "required", "about": "Queues audio.json and writes FLAC. The graph has not been run.",
               "fields": [F("cue", "text", "Cue", required=True), F("text", "text", "What it sounds like")]},
     "preview": {"label": "Preview", "gpu": False, "id": "required", "about": "Builds a contact sheet from pictures already in review. Godot is not launched.", "fields": []},
     "export": {"label": "Export", "gpu": False, "id": "required", "about": "Writes the game contract for the chosen sections.",

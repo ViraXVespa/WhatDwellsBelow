@@ -13,6 +13,14 @@ from pathlib import Path
 
 DIR = Path(__file__).resolve().parents[3] / "data" / "comfy-workflows" / "pipeline"
 
+# One picture workflow and one edit workflow per content subject. The studio
+# fills the titled inputs. The saved model, steps, cfg, and denoise stay.
+SUBJECT_TYPES = (
+    "character", "customization", "npc", "enemy", "sub-boss", "boss",
+    "equipment", "item", "projectile", "decoration", "resource", "ui",
+    "biome", "building", "vfx",
+)
+
 FILES = {
     "qwen-still": "qwen-still.json",
     "qwen-edit": "qwen-edit.json",
@@ -25,7 +33,14 @@ FILES = {
     "pixal-multiview": "pixal-multiview.json",
     "hi3d": "hi3d.json",
     "direct3d": "direct3d.json",
+    "tile": "tile.json",
+    "frames": "frames.json",
+    "restack": "restack.json",
+    "audio": "audio.json",
 }
+for _subject in SUBJECT_TYPES:
+    FILES[f"subject-{_subject}"] = f"subject-{_subject}.json"
+    FILES[f"subject-{_subject}-edit"] = f"subject-{_subject}-edit.json"
 
 # Seed widgets get a frontend-only control value immediately after the seed.
 _SEED_CLASSES = {"KSampler", "Hi3DSampler"}
@@ -103,6 +118,19 @@ _OUT = {
     ("VAEEncode", 0): "LATENT",
     ("ReferenceLatent", 0): "CONDITIONING",
     ("FluxKontextMultiReferenceLatentMethod", 0): "CONDITIONING",
+    ("ImageScale", 0): "IMAGE",
+    ("SplitImageWithAlpha", 0): "IMAGE",
+    ("SplitImageWithAlpha", 1): "MASK",
+    ("PorterDuffImageComposite", 0): "IMAGE",
+    ("PorterDuffImageComposite", 1): "MASK",
+    ("JoinImageWithAlpha", 0): "IMAGE",
+    ("CheckpointLoaderSimple", 0): "MODEL",
+    ("CheckpointLoaderSimple", 1): "CLIP",
+    ("CheckpointLoaderSimple", 2): "VAE",
+    ("ConditioningStableAudio", 0): "CONDITIONING",
+    ("ConditioningStableAudio", 1): "CONDITIONING",
+    ("EmptyLatentAudio", 0): "LATENT",
+    ("VAEDecodeAudio", 0): "AUDIO",
 }
 
 
@@ -295,49 +323,82 @@ def to_api(ui: dict, slots: dict[str, object] | None = None, drop: set[str] | No
     return api
 
 
-def _strip_pictures(api: dict) -> dict:
-    """Remove reference loaders and the negative-only encode. The sampler uses the main encode."""
-    drop = [nid for nid, node in api.items() if node["class_type"] == "LoadImage" or nid == "9"]
+def _sampler(api: dict) -> dict:
+    found = [node for node in api.values() if node.get("class_type") == "KSampler"]
+    if len(found) != 1:
+        raise ValueError("the layout needs one sampler")
+    return found[0]
+
+
+def _link_id(value: object) -> str | None:
+    if isinstance(value, list) and value and isinstance(value[0], str):
+        return value[0]
+    return None
+
+
+def _drop_nodes(api: dict, drop: set[str]) -> None:
     for nid in drop:
-        del api[nid]
-    encode = api.get("4")
-    if encode is not None:
-        for key in list(encode["inputs"]):
+        api.pop(nid, None)
+    for node in api.values():
+        for key, value in list(node["inputs"].items()):
+            if _link_id(value) in drop:
+                del node["inputs"][key]
+
+
+def _strip_pictures(api: dict) -> dict:
+    """Remove reference loaders and the separate negative encode. The sampler uses the main encode."""
+    sampler = _sampler(api)
+    main = _link_id(sampler["inputs"].get("positive"))
+    neg = _link_id(sampler["inputs"].get("negative"))
+    drop = {nid for nid, node in api.items() if node["class_type"] == "LoadImage"}
+    if neg and neg != main:
+        drop.add(neg)
+    _drop_nodes(api, drop)
+    if main and main in api:
+        for key in list(api[main]["inputs"]):
             if key.startswith("images."):
-                del encode["inputs"][key]
-    sampler = api.get("5")
-    if sampler is not None:
-        sampler["inputs"]["negative"] = ["4", 1]
+                del api[main]["inputs"][key]
+    if main:
+        sampler["inputs"]["negative"] = [main, 1]
     return api
 
 
-def _keep_pictures(api: dict, pictures: list[str], *, match_size: bool, negative: str) -> dict:
-    loaders = sorted(
-        (nid for nid, node in api.items() if node["class_type"] == "LoadImage"),
-        key=lambda nid: int(nid),
-    )
-    if len(pictures) > len(loaders):
-        raise ValueError(f"this layout has {len(loaders)} picture slots")
-    for nid, name in zip(loaders, pictures):
+def _keep_pictures(
+    api: dict,
+    pictures: list[str],
+    *,
+    picture_ids: list[str],
+    match_size: bool,
+    negative: str,
+) -> dict:
+    """Bind pictures in title order. picture_ids follows Picture, then Picture 2 and up."""
+    if len(pictures) > len(picture_ids):
+        raise ValueError(f"this layout has {len(picture_ids)} picture slots")
+    for nid, name in zip(picture_ids, pictures):
+        if nid not in api or api[nid].get("class_type") != "LoadImage":
+            raise ValueError("picture slot is missing")
         api[nid]["inputs"]["image"] = name
-    for nid in loaders[len(pictures):]:
-        for node in api.values():
-            for key, value in list(node["inputs"].items()):
-                if value == [nid, 0]:
-                    del node["inputs"][key]
-        del api[nid]
-    if "9" in api:
-        api["9"]["inputs"]["prompt"] = negative
-        api["9"]["inputs"]["negative_prompt"] = negative
+    _drop_nodes(api, set(picture_ids[len(pictures):]))
+    sampler = _sampler(api)
+    main = _link_id(sampler["inputs"].get("positive"))
+    neg = _link_id(sampler["inputs"].get("negative"))
+    if neg and neg in api:
+        api[neg]["inputs"]["prompt"] = negative
+        api[neg]["inputs"]["negative_prompt"] = negative
         if match_size:
-            api["9"]["inputs"]["resolution"] = 0
-    encode = api.get("4")
-    if encode is not None and match_size:
-        encode["inputs"]["resolution"] = 0
-    sampler = api.get("5")
-    if sampler is not None and "9" in api:
-        sampler["inputs"]["negative"] = ["9", 0]
+            api[neg]["inputs"]["resolution"] = 0
+        sampler["inputs"]["negative"] = [neg, 0]
+    if main and main in api and match_size:
+        api[main]["inputs"]["resolution"] = 0
     return api
+
+
+def subject_layout(type_name: str, *, edit: bool = False) -> str:
+    """Saved picture workflow for one content subject. Edit is the reference graph."""
+    name = f"subject-{type_name}-edit" if edit else f"subject-{type_name}"
+    if name not in FILES:
+        raise ValueError(f"no workflow for {type_name}")
+    return name
 
 
 def qwen_still(
@@ -346,34 +407,47 @@ def qwen_still(
     *,
     seed: int,
     prefix: str,
-    unet: str = "qwen_image_2.1_int8_convrot.safetensors",
-    steps: int = 12,
-    cfg: float = 1.5,
+    layout: str = "qwen-still",
+    unet: str | None = "qwen_image_2.1_int8_convrot.safetensors",
+    steps: int | None = 12,
+    cfg: float | None = 1.5,
     references: str | list[str] | None = None,
     match_size: bool = False,
 ) -> dict:
-    """API prompt for the Qwen Image 2.1 still layout."""
+    """API prompt for a Qwen Image 2.1 still layout.
+
+    Pass unet, steps, or cfg as None to keep the value saved in the file.
+    """
     if not str(prompt).strip():
         raise ValueError("still text is required")
-    if not unet:
-        raise ValueError("UNET is required")
     pictures = []
     if references:
         pictures = [references] if isinstance(references, str) else [str(item) for item in references]
         if not pictures or any(not item for item in pictures):
             raise ValueError("reference image is required")
-    api = to_api(load("qwen-still"), {
+    slots: dict[str, object] = {
         "Prompt": prompt,
         "Negative": negative,
         "Seed": seed,
         "Prefix": prefix,
-    })
-    api["2"]["inputs"]["unet_name"] = unet
-    api["5"]["inputs"]["steps"] = steps
-    api["5"]["inputs"]["cfg"] = cfg
+    }
+    ids = picture_ids(layout) if pictures else []
+    if pictures and len(pictures) > len(ids):
+        raise ValueError(f"this layout has {len(ids)} picture slots")
+    api = to_api(load(layout), slots)
+    if unet is not None:
+        for node in api.values():
+            if node.get("class_type") == "UNETLoader":
+                node["inputs"]["unet_name"] = unet
+    if steps is not None or cfg is not None:
+        sampler = _sampler(api)
+        if steps is not None:
+            sampler["inputs"]["steps"] = steps
+        if cfg is not None:
+            sampler["inputs"]["cfg"] = cfg
     if not pictures:
         return _strip_pictures(api)
-    return _keep_pictures(api, pictures, match_size=match_size, negative=negative)
+    return _keep_pictures(api, pictures, picture_ids=ids, match_size=match_size, negative=negative)
 
 
 def qwen_edit(
@@ -393,6 +467,9 @@ def qwen_edit(
         pictures = [reference] if isinstance(reference, str) else [str(item) for item in reference]
         if not pictures or any(not item for item in pictures):
             raise ValueError("reference image is required")
+    ids = picture_ids(layout) if pictures else []
+    if pictures and len(pictures) > len(ids):
+        raise ValueError(f"this layout has {len(ids)} picture slots")
     api = to_api(load(layout), {
         "Prompt": prompt,
         "Negative": negative,
@@ -400,11 +477,11 @@ def qwen_edit(
         "Prefix": prefix,
     })
     if not pictures:
-        api["4"]["inputs"]["resolution"] = 1024
-        if "9" in api:
-            api["9"]["inputs"]["resolution"] = 1024
+        for node in api.values():
+            if node.get("class_type") == "TextEncodeQwenImage21":
+                node["inputs"]["resolution"] = 1024
         return _strip_pictures(api)
-    return _keep_pictures(api, pictures, match_size=True, negative=negative)
+    return _keep_pictures(api, pictures, picture_ids=ids, match_size=True, negative=negative)
 
 
 def pose_edit(
@@ -426,9 +503,10 @@ def pose_edit(
     if pose_guide:
         pictures = [reference, pose_guide]
     workflow = qwen_edit(prompt, negative, seed=seed, prefix=prefix, reference=pictures, layout="pose")
-    sampler = workflow.get("5")
-    if not isinstance(sampler, dict) or sampler.get("class_type") != "KSampler":
-        raise ValueError("pose sampler is missing")
+    try:
+        sampler = _sampler(workflow)
+    except ValueError:
+        raise ValueError("pose sampler is missing") from None
     if sampler["inputs"].get("denoise") != 1.0:
         raise ValueError("pose denoise must stay at 1 because the latent is empty")
     return workflow
@@ -668,6 +746,127 @@ def review(
     api["3"]["inputs"]["high_threshold"] = high
     api["4"]["inputs"]["switch"] = bool(filter_on)
     return api
+
+
+def _picture_nodes(name: str) -> list[tuple[int, str, str]]:
+    """LoadImage nodes in title order: Picture, then Picture 2 and up."""
+    found: list[tuple[int, str, str]] = []
+    for node in load(name).get("nodes") or []:
+        if node.get("type") != "LoadImage":
+            continue
+        title = str(node.get("title") or "")
+        if title == "Picture":
+            order = 1
+        elif title.startswith("Picture "):
+            rest = title.split(" ", 1)[1]
+            if not rest.isdigit():
+                continue
+            order = int(rest)
+        else:
+            continue
+        found.append((order, title, str(node["id"])))
+    if not found:
+        raise ValueError(f"{name} has no picture title")
+    found.sort()
+    return found
+
+
+def picture_titles(name: str) -> list[str]:
+    """LoadImage titles on a layout, Picture then Picture 2 and up."""
+    return [title for _order, title, _nid in _picture_nodes(name)]
+
+
+def picture_ids(name: str) -> list[str]:
+    """LoadImage node ids in the same order as picture_titles."""
+    return [nid for _order, _title, nid in _picture_nodes(name)]
+
+
+def tile(
+    prompt: str,
+    negative: str,
+    *,
+    seed: int,
+    prefix: str,
+    width: int | None = None,
+    height: int | None = None,
+) -> dict:
+    """API prompt for tile.json. Width and height stay as saved when omitted."""
+    if not str(prompt).strip():
+        raise ValueError("tile text is required")
+    slots: dict[str, object] = {
+        "Prompt": prompt,
+        "Negative": negative,
+        "Seed": seed,
+        "Prefix": prefix,
+    }
+    if width is not None:
+        slots["Width"] = int(width)
+    if height is not None:
+        slots["Height"] = int(height)
+    return _strip_pictures(to_api(load("tile"), slots))
+
+
+def frames(
+    prompt: str,
+    negative: str,
+    *,
+    seed: int,
+    prefix: str,
+    reference: str,
+) -> dict:
+    """API prompt for one frame. frames.json is one edit of Picture."""
+    if not reference:
+        raise ValueError("frame picture is required")
+    return qwen_edit(
+        prompt, negative, seed=seed, prefix=prefix, reference=reference, layout="frames",
+    )
+
+
+def restack(pictures: list[str], *, prefix: str) -> dict:
+    """API prompt for restack.json. One uploaded name per Picture title, in order."""
+    titles = picture_titles("restack")
+    if len(pictures) != len(titles):
+        raise ValueError(
+            f"restack.json has {len(titles)} picture slots and this frame has {len(pictures)}"
+        )
+    if any(not item for item in pictures):
+        raise ValueError("restack picture is required")
+    slots: dict[str, object] = {"Prefix": prefix}
+    for title, name in zip(titles, pictures):
+        slots[title] = name
+    api = to_api(load("restack"), slots)
+    modes = [
+        node["inputs"].get("mode")
+        for node in api.values()
+        if node.get("class_type") == "PorterDuffImageComposite"
+    ]
+    if not modes or any(mode != "SRC_OVER" for mode in modes):
+        raise ValueError("restack is not source-over")
+    return api
+
+
+def audio(
+    prompt: str,
+    negative: str,
+    *,
+    seed: int,
+    prefix: str,
+    seconds: float | None = None,
+) -> dict:
+    """API prompt for audio.json. Seconds stays as saved when omitted."""
+    if not str(prompt).strip():
+        raise ValueError("sound text is required")
+    slots: dict[str, object] = {
+        "Prompt": prompt,
+        "Negative": negative,
+        "Seed": seed,
+        "Prefix": prefix,
+    }
+    if seconds is not None:
+        if float(seconds) <= 0:
+            raise ValueError("sound length must be greater than zero")
+        slots["Seconds"] = float(seconds)
+    return to_api(load("audio"), slots)
 
 
 def selftest() -> list[str]:

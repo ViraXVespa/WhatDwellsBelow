@@ -67,7 +67,7 @@ phone studio :8189  →  pipeline verb  →  saved layout JSON  →  Comfy :8188
 
 Layouts live in `tools/data/comfy-workflows/pipeline/`. One UI JSON file per step, so it opens from the Comfy workflow list. Node titles are the contract: `Prompt`, `Negative`, `Picture`, `Seed`, `Prefix`, `Max length`. The CLI binds by title. Node ids can change when the graph is edited.
 
-The driver is `tools/lib/media/pipeline/layouts.py`. `mobile_ui_server.ui_to_api` is not this contract. It loads the layout, uploads pictures, sets the titled widgets, asks Comfy which weight is loaded, calls `/free` only when the next layout needs a different file, queues, and copies the image, glb, wav, or text into `data/pipeline/wip/`. A missing layout file fails the verb. `pipeline check` and `studio --selftest` load each layout and check class types with no GPU. CI stays in-process and does not bind a port.
+The driver is `tools/lib/media/pipeline/layouts.py`. `mobile_ui_server.ui_to_api` is not this contract. It loads the layout, uploads pictures, sets the titled widgets, asks Comfy which weight is loaded, calls `/free` only when the next layout needs a different file, queues, and copies the image, glb, flac, or text into `data/pipeline/wip/`. A missing layout file fails the verb. `flows.selftest` still expects the old paint, shift, and placeholder wav. That selftest is rebuilt when the system is finished. CI stays in-process and does not bind a port.
 
 The phone page does not grow a graph editor and does not grow review sliders. Debugging a step is opening that JSON on `:8188`.
 
@@ -90,8 +90,10 @@ Nodes already on this machine. No new custom pack.
 - Vision: `CLIPLoader` on that same int8 file with device `default`, and no UNET in the graph, into `TextGenerateV2` (display name Generate Text). Inputs are the prompt, `images.image1`, `max_length` (the node cap is 32768; start at 16384), and `thinking`. Outputs are `generated_text` and `thinking`. Crop and the line or edge filter are nodes in that graph. The subject's `review.filter` selects the branch. The full frame stays on disk.
 - Body: today's Hunyuan chain. Checkpoint `hunyuan_3d_v2.1.safetensors`, then `Hunyuan3Dv2Conditioning`, `VAEDecodeHunyuan3D`, `VoxelToMesh`, `SaveGLB`.
 - Refine: the Hi3D and Direct3D-V3 stage 1536 graphs already built in `edit.py`, saved as files.
-- Sound: `checkpoints/stable_audio_3.safetensors` through the native Stable Audio nodes.
-- Tile and flat frames: a Qwen still plus image nodes for wrap, nearest scale, and shift.
+- Sound: `checkpoints/stable_audio_3.safetensors` through the native Stable Audio nodes. The saved file writes FLAC. It has not been run.
+- Tile: the Qwen still plus a nearest scale. There is no circular-wrap node.
+- Flat frames: one edit of one picture, queued once per frame. There is no pixel-shift node.
+- Restack: twelve picture slots, source-over. Empty slots are a transparent plate. More pieces than slots fails.
 
 The first GPU check, before any female still, is `review.json` on a known non-female picture. `qwen_image` loads the DiT text encoder and has no Generate Text. The review layout uses CLIP type `stable_diffusion` on the same int8 file, device `default`, and no UNET. A 512 square picture of a red circle, a blue square, and a green triangle replied with those three names at `max_length` 16384. A second queue of the same CLIP did not unload it. The card peak was 12502 MiB, recorded in `design/content-pipeline-subjects.md`. The review layout and the still layout do not run together. Switching layouts is the free.
 
@@ -101,8 +103,10 @@ Klein, Z-Image, and Krea graphs in `still_models.py` stay unused until a subject
 
 | File | Replaces | CLI verb | Registry setup |
 |---|---|---|---|
-| `qwen-still.json` | `smooth.qwen_graph`, `factory.graph_for` | `still`, `smooth`, `icon` | `qwen-still` |
-| `qwen-edit.json` | `edit.build_still`, the edit half of `tune` | `variant`, `tune`, `edit` (the still half) | `qwen-edit` |
+| `qwen-still.json` | `smooth.qwen_graph`. Baseline copy for the subject still files | `smooth` | `qwen-still` |
+| `subject-<type>.json` | `factory.graph_for` | `still`, `icon`. `tune` starts here when no workflow file is given | `qwen-still` |
+| `qwen-edit.json` | `edit.build_still`. Baseline copy for the subject edit files | `edit` (the still half) | `qwen-edit` |
+| `subject-<type>-edit.json` | `factory.make_variant` | `variant` | `qwen-edit` |
 | `review.json` | `vision_review._ask` | `review`, `tune` (the check half), `reference` | `qwen3-vl` |
 | `hunyuan-body.json` | `body.build_workflow` | `body` | `hunyuan-3d` |
 | `hunyuan-multiview.json` | compare only | not queued | `hunyuan-mv` |
@@ -110,10 +114,12 @@ Klein, Z-Image, and Krea graphs in `still_models.py` stay unused until a subject
 | `pixal-multiview.json` | compare only | not queued | `pixal-mv` |
 | `hi3d.json` | `edit.build_refine` | `edit --refiner hi3d` | `hi3d-refine` |
 | `direct3d.json` | `edit.build_direct3d` | `edit --refiner direct3d` | `hi3d-refine` |
-| `restack.json` | the character branch of `flows.overlay` | `overlay` | `overlay-fit` |
-| `tile.json` | the paint in `flows.tile` | `tile` | `tile-seamless` |
-| `frames.json` | the shift in `flows.frames` | `frames` | `frames-2d` |
-| `audio.json` | the sine wav in `flows.sound` | `sound` | `stable-audio` |
+| `restack.json` | `flows.overlay` | `overlay` | `overlay-fit` |
+| `tile.json` | `flows.tile` | `tile` | `tile-seamless` |
+| `frames.json` | `flows.frames` | `frames` | `frames-2d` |
+| `audio.json` | `flows.sound` | `sound` | `stable-audio` |
+
+`subject-<type>.json` and `subject-<type>-edit.json` exist for every content type, including customization. They start as copies of the two shared Qwen files. Model, steps, cfg, sampler, and denoise stay as saved unless the caller sends steps. None of the subject files, `tile.json`, `frames.json`, `restack.json`, or `audio.json` have been run. Wang masks and 8-direction motion stay outside these graphs.
 
 `pipeline reference` uploads the picture into `review.json` with the reference prompt and stores the description, the mannequin notes, and the traits. `tune` stays a loop in `tune.py`: queue `review.json`, and on a checklist miss queue `qwen-edit.json` with only the correction, then review again. A proportion miss goes to the sculpt tool, then a new mesh file.
 

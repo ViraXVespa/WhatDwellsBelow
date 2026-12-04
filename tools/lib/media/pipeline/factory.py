@@ -1,4 +1,4 @@
-"""Still, pixel, sheet, and compare. One Qwen graph, then deterministic finish.
+"""Still, pixel, sheet, and compare. The subject's saved workflow, then deterministic finish.
 
 A recipe is ``data/pipeline/prompts/recipes/<type>/<step>.json``: the workflow,
 the prompt layer, and the checklist role. Character body and model reuse the
@@ -21,7 +21,7 @@ from PIL import Image, ImageChops, ImageFilter
 from imglib import color, geom
 from imglib.key import key_to_alpha
 
-from . import comfy_run, edit, smooth, store
+from . import comfy_run, layouts, smooth, store
 
 SCHEMA = "wdb.recipe/1"
 _BUNDLED = Path(__file__).resolve().parents[4] / "data" / "pipeline" / "prompts" / "recipes"
@@ -94,40 +94,47 @@ def graph_for(
     negative: str | None,
     steps: int | None,
     reference: str | list[str] | None = None,
+    prefix: str | None = None,
 ) -> dict:
-    """The Qwen still graph for this step. Does not run it. reference is a Comfy input name."""
+    """The subject's picture workflow. Does not run it. reference is a Comfy input name.
+
+    The saved model, cfg, and denoise stay. steps is written only when the caller sends one.
+    """
     if recipe.get("prompt_from") == "tpose":
         record = dict(store.asset_record(doc))
         record["id"] = doc["id"]
         record.setdefault("label", str(doc.get("name") or doc["id"]))
-        graph = smooth.workflow_for("front", record, seed=seed, reference=reference)
+        built = smooth.workflow_for("front", record, seed=seed, reference=reference)
+        spoken = str(built["4"]["inputs"]["prompt"])
+        banned = str(built["4"]["inputs"]["negative_prompt"])
         extra = (recipe.get("layers") or {}).get("extra")
         if isinstance(extra, str) and extra.strip():
-            graph["4"]["inputs"]["prompt"] = graph["4"]["inputs"]["prompt"].rstrip() + " " + extra.strip()
+            spoken = spoken.rstrip() + " " + extra.strip()
+        if prompt:
+            text = prompt
+            if reference:
+                count = 1 if isinstance(reference, str) else len(reference)
+                lead = smooth.reference_lead(count)
+                if not text.startswith(lead[:24]):
+                    text = lead + text
+            spoken = text
+        if negative:
+            banned = negative
     else:
         spoken = prompt if prompt else str(recipe["prompt"])
         banned = negative if negative else str(recipe.get("negative") or "")
-        graph = edit.build_still(
-            spoken, banned, seed=seed, prefix=f"pipeline/{doc['id']}-{step}",
-            reference=reference if isinstance(reference, (str, list)) else None,
-        )
-    if prompt and recipe.get("prompt_from") == "tpose":
-        text = prompt
-        if reference:
-            count = 1 if isinstance(reference, str) else len(reference)
-            lead = smooth.reference_lead(count)
-            if not text.startswith(lead[:24]):
-                text = lead + text
-        graph["4"]["inputs"]["prompt"] = text
-    if negative:
-        graph["4"]["inputs"]["negative_prompt"] = negative
-        avoid = graph.get("9")
-        if isinstance(avoid, dict) and avoid.get("class_type") == "TextEncodeQwenImage21":
-            avoid["inputs"]["prompt"] = negative
-            avoid["inputs"]["negative_prompt"] = negative
-    if steps is not None:
-        graph["5"]["inputs"]["steps"] = int(steps)
-    return graph
+    return layouts.qwen_still(
+        spoken,
+        banned,
+        seed=seed,
+        prefix=prefix or f"pipeline/{doc['id']}-{step}",
+        layout=layouts.subject_layout(str(doc["type"])),
+        unet=None,
+        steps=steps,
+        cfg=None,
+        references=reference if isinstance(reference, (str, list)) else None,
+        match_size=bool(reference),
+    )
 
 
 def make_still(
@@ -158,8 +165,8 @@ def make_still(
         graph = graph_for(
             root, doc, recipe, step=step, seed=(seed if seed is not None else 21 + index),
             prompt=prompt, negative=negative, steps=steps, reference=reference,
+            prefix=f"pipeline/{subject_id}-{step}-{index + 1}",
         )
-        graph["7"]["inputs"]["filename_prefix"] = f"pipeline/{subject_id}-{step}-{index + 1}"
         paths.append(comfy_run.run(server or comfy_run.SERVER, graph, dest))
     return paths
 
@@ -179,7 +186,11 @@ def make_variant(root: Path, subject_id: str, source: Path, text: str, *, step: 
     negative = str(recipe.get("negative") or "")
     keyed = _gen(root, f"{subject_id}-{step}-variant-ref.png")
     ref_name = comfy_run.upload_image(comfy_run.SERVER, smooth.reference_plate(source, keyed))
-    graph = edit.build_still(prompt, negative, seed=seed, prefix=f"pipeline/{subject_id}-{step}-variant", reference=ref_name)
+    graph = layouts.qwen_still(
+        prompt, negative, seed=seed, prefix=f"pipeline/{subject_id}-{step}-variant",
+        layout=layouts.subject_layout(str(doc["type"]), edit=True),
+        unet=None, steps=None, cfg=None, references=ref_name, match_size=True,
+    )
     return comfy_run.run(comfy_run.SERVER, graph, dest)
 
 

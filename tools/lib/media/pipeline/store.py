@@ -31,6 +31,11 @@ MODEL_FAMILY = {
     "still": "qwen",
     "variant": "qwen",
     "icon": "qwen",
+    "tile": "qwen",
+    "frames": "qwen",
+    "flatanim": "qwen",
+    "sound": "stable-audio",
+    "overlay": "restack",
 }
 
 TYPES = (

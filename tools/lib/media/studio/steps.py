@@ -10,7 +10,7 @@ from __future__ import annotations
 from . import registry
 
 # Actions that read the step's prompt or settings (what an Adjust override changes).
-PROMPT_ACTIONS = {"generate", "tune", "smooth", "body", "edit", "variant", "icon", "tile"}
+PROMPT_ACTIONS = {"generate", "tune", "smooth", "body", "edit", "variant", "icon", "tile", "flatanim", "sound"}
 PICTURE_MAKERS = {a for a, s in registry.ACTIONS.items() if s["makes"] in ("still", "mesh", "clip") and a not in ("reference", "preview")}
 LABELS = {"start": "Start", "export": "Send to the game", **registry.STEP_LABELS}
 ACTION_LABELS = {a: s["label"] for a, s in registry.ACTIONS.items()}

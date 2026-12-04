@@ -1,13 +1,12 @@
-"""File commands for the studio actions that do not call a diffusion model.
+"""File commands for studio actions.
 
 `reference` copies a local picture and queues `review.json` for a description.
-`overlay` restacks a character's piece sheets. Any other subject gets four facing marks. `tile` paints a seamless tile.
-`wang` packs a sheet and a preview, and a Godot TileSet when the layout asks.
+`overlay` queues `restack.json`. `tile` queues `tile.json`. `frames` queues `frames.json` once per frame.
+`sound` queues `audio.json`. `wang` packs a sheet and a preview, and a Godot TileSet when the layout asks.
 `keyframes` copies extremes from a clip folder, or writes three procedural poses.
-`frames` shifts one key picture into a strip. `sound` writes a placeholder wav.
 `preview` writes a contact sheet of pictures already under review.
 
-Qwen, Stable Audio, MotionBricks, and Godot are not called. Live sprites are not read.
+MotionBricks and Godot are not called. Live sprites are not read.
 """
 from __future__ import annotations
 
@@ -21,7 +20,7 @@ from urllib.parse import urlparse
 
 from PIL import Image, ImageDraw
 
-from . import layers, store
+from . import comfy_run, layers, layouts, store
 
 _FACINGS = ("down", "left", "up", "right")
 _FACING_SHIFT = {"down": (0, 16), "up": (0, -16), "left": (-14, 4), "right": (14, 4)}
@@ -281,8 +280,37 @@ def _layer_frames(root: Path, subject_id: str) -> dict[int, dict[str, Path]]:
     return found
 
 
+def _blank_png(path: Path, size: tuple[int, int]) -> None:
+    image = Image.new("RGBA", size, (0, 0, 0, 0))
+    _save(image, path)
+    image.close()
+
+
+def _queue_restack(root: Path, pictures: list[Path], prefix: str, dest: Path) -> None:
+    """Upload one picture per restack slot. Extra slots are a same-size transparent plate."""
+    titles = layouts.picture_titles("restack")
+    if not pictures:
+        raise ValueError("overlay needs a picture")
+    if len(pictures) > len(titles):
+        raise ValueError(f"restack.json has {len(titles)} picture slots and this frame has {len(pictures)}")
+    with Image.open(pictures[0]) as first:
+        size = (first.width, first.height)
+    names: list[str] = []
+    folder = store.wip_dir(root) / "gen"
+    folder.mkdir(parents=True, exist_ok=True)
+    for index in range(len(titles)):
+        if index < len(pictures):
+            names.append(comfy_run.upload_image(comfy_run.SERVER, pictures[index]))
+            continue
+        blank = folder / f"restack-blank-{index}.png"
+        _blank_png(blank, size)
+        names.append(comfy_run.upload_image(comfy_run.SERVER, blank))
+    api = layouts.restack(names, prefix=prefix)
+    comfy_run.run(comfy_run.SERVER, api, dest)
+
+
 def _overlay_character(root: Path, subject_id: str, body: str) -> dict:
-    """Paste captured sheets at 0,0. A missing piece fails. No model is called."""
+    """Queue restack.json for each captured frame. A missing piece fails before the queue."""
     found = _layer_frames(root, subject_id)
     if not found:
         raise ValueError("missing piece")
@@ -295,18 +323,14 @@ def _overlay_character(root: Path, subject_id: str, body: str) -> dict:
         if have != set(order):
             missing = sorted(set(order) - have or have - set(order))
             raise ValueError(f"missing piece {missing[0]}")
-        opened = [Image.open(found[frame][name]).convert("RGBA") for name in order]
-        stacked = None
-        try:
-            stacked = layers.restack(opened)
-            dest = review / layers.overlay_name(subject_id, body, frame)
-            _save(stacked, dest)
-            paths.append(_rel(root, dest))
-        finally:
-            for image in opened:
-                image.close()
-            if stacked is not None:
-                stacked.close()
+        dest = review / layers.overlay_name(subject_id, body, frame)
+        _queue_restack(
+            root,
+            [found[frame][name] for name in order],
+            f"pipeline/{subject_id}-restack-{frame:02d}",
+            dest,
+        )
+        paths.append(_rel(root, dest))
     return {
         "body": body,
         "mode": "restack",
@@ -314,11 +338,12 @@ def _overlay_character(root: Path, subject_id: str, body: str) -> dict:
         "frames": len(paths),
         "pieces": len(order),
         "stills": paths,
+        "layout": "restack",
     }
 
 
 def overlay(root: Path, subject_id: str, body: str) -> dict:
-    """A character restacks piece sheets. Anything else gets four facing marks."""
+    """Queue restack.json. A character uses its piece sheets. Anything else uses one picture."""
     body = _token(body, "--body")
     if body not in ("female", "male"):
         raise ValueError("--body is female or male")
@@ -326,31 +351,15 @@ def overlay(root: Path, subject_id: str, body: str) -> dict:
     if doc.get("type") == "character":
         return _overlay_character(root, subject_id, body)
     stills = _subject_pngs(root, subject_id, limit=1)
-    base = _open_rgba(stills[0]) if stills else None
-    paths: list[str] = []
-    try:
-        for facing in _FACINGS:
-            image = Image.new("RGBA", (store.CANVAS, store.CANVAS), (0, 0, 0, 0))
-            if base is not None:
-                fitted = base.resize((store.CANVAS, store.CANVAS), Image.Resampling.NEAREST)
-                image.alpha_composite(fitted)
-                fitted.close()
-            else:
-                draw = ImageDraw.Draw(image)
-                skin = (214, 176, 150, 255) if body == "female" else (186, 140, 110, 255)
-                draw.ellipse((46, 16, 82, 52), fill=skin)
-                draw.rectangle((54, 50, 74, 96), fill=skin)
-            dx, dy = _FACING_SHIFT[facing]
-            mark = ImageDraw.Draw(image)
-            mark.rectangle((56 + dx, 68 + dy, 72 + dx, 84 + dy), fill=(64, 110, 170, 255))
-            dest = _review(root) / f"{subject_id}-overlay-{body}-{facing}.png"
-            _save(image, dest)
-            image.close()
-            paths.append(_rel(root, dest))
-    finally:
-        if base is not None:
-            base.close()
-    return {"body": body, "mode": "mark", "facings": len(paths), "frames": len(paths), "pieces": 0, "stills": paths}
+    if not stills:
+        raise ValueError("overlay needs a picture")
+    dest = _review(root) / f"{subject_id}-overlay-{body}.png"
+    _queue_restack(root, [stills[0]], f"pipeline/{subject_id}-restack", dest)
+    rel = _rel(root, dest)
+    return {
+        "body": body, "mode": "restack", "facings": 1, "frames": 1, "pieces": 1,
+        "stills": [rel], "layout": "restack",
+    }
 
 
 # ---- tile ------------------------------------------------------------------------------------
@@ -378,22 +387,42 @@ def _tile_pixel(kind: str, x: int, y: int, size: int) -> tuple[int, int, int, in
     return (*color, 255)
 
 
-def tile(root: Path, subject_id: str, kind: str, *, size: int = 128) -> dict:
-    """One seamless tile. Opposite edges are samples of the same periodic paint."""
+def tile(
+    root: Path,
+    subject_id: str,
+    kind: str,
+    *,
+    size: int = 128,
+    prompt: str | None = None,
+    negative: str | None = None,
+    seed: int | None = None,
+    width: int | None = None,
+    height: int | None = None,
+) -> dict:
+    """Queue tile.json. Width and height stay as saved in that file when omitted."""
     kind = _token(kind, "--kind")
     if kind not in _TILE_KINDS:
         raise ValueError("--kind is floor, wall, path, or roof")
     if size not in _SIZES:
         raise ValueError("--size is 64, 128, or 256")
-    image = Image.new("RGBA", (size, size))
-    pixels = image.load()
-    for y in range(size):
-        for x in range(size):
-            pixels[x, y] = _tile_pixel(kind, x, y, size)
+    text = (prompt or "").strip() or (
+        f"A seamless {kind} tile. One material, even light, no object, no text, no border."
+    )
+    banned = (negative or "").strip() or "text, letters, watermark, border, frame, object, character"
     dest = _review(root) / f"{subject_id}-tile-{kind}.png"
-    _save(image, dest)
-    image.close()
-    return {"kind": kind, "size": size, "stills": [_rel(root, dest)]}
+    api = layouts.tile(
+        text, banned, seed=1 if seed is None else int(seed),
+        prefix=f"pipeline/{subject_id}-tile-{kind}",
+        width=width, height=height,
+    )
+    comfy_run.run(comfy_run.SERVER, api, dest)
+    scaled = next(node["inputs"] for node in api.values() if node.get("class_type") == "ImageScale")
+    return {
+        "kind": kind,
+        "size": int(scaled.get("width") or size),
+        "stills": [_rel(root, dest)],
+        "layout": "tile",
+    }
 
 
 # ---- wang ------------------------------------------------------------------------------------
@@ -698,35 +727,58 @@ def _key_image(root: Path, subject_id: str) -> Image.Image:
     return image
 
 
-def frames(root: Path, subject_id: str, clip: str, count: int) -> dict:
-    """Shift one key picture into a strip. No inbetween model is loaded."""
+def frames(
+    root: Path,
+    subject_id: str,
+    clip: str,
+    count: int,
+    *,
+    prompt: str | None = None,
+    negative: str | None = None,
+    seed: int | None = None,
+) -> dict:
+    """Queue frames.json once per frame. The key picture is Picture."""
     clip = _token(clip or "play", "--clip")
     if count < 3:
         raise ValueError("--frames must be at least 3")
-    key = _key_image(root, subject_id)
-    made: list[Image.Image] = []
+    found = _subject_pngs(root, subject_id, limit=1)
+    if not found:
+        raise ValueError("frames needs a picture")
+    uploaded = comfy_run.upload_image(comfy_run.SERVER, found[0])
+    base = (prompt or "").strip() or "The next frame of Picture 1. Keep the same subject and the same colours."
+    banned = (negative or "").strip() or "text, letters, watermark, border, extra subject"
     paths: list[str] = []
+    opened: list[Image.Image] = []
     try:
         for index in range(count):
-            dx = int(round(math.sin(index / count * math.tau) * 8))
-            frame = _shift(key, dx)
-            made.append(frame)
             dest = _review(root) / f"{subject_id}-flat-{clip}-{index:02d}.png"
-            _save(frame, dest)
+            api = layouts.frames(
+                f"{base} Frame {index + 1} of {count}.",
+                banned,
+                seed=(21 if seed is None else int(seed)) + index,
+                prefix=f"pipeline/{subject_id}-flat-{clip}-{index + 1}",
+                reference=uploaded,
+            )
+            comfy_run.run(comfy_run.SERVER, api, dest)
             paths.append(_rel(root, dest))
-        if made[0].tobytes() == made[1].tobytes():
-            raise ValueError("the key picture did not move")
-        strip = Image.new("RGBA", (store.CANVAS * count, store.CANVAS), (0, 0, 0, 0))
-        for index, frame in enumerate(made):
-            strip.paste(frame, (index * store.CANVAS, 0))
+            opened.append(_open_rgba(dest))
+        width = opened[0].width
+        height = opened[0].height
+        strip = Image.new("RGBA", (width * count, height), (0, 0, 0, 0))
+        for index, frame in enumerate(opened):
+            if frame.size != (width, height):
+                raise ValueError("flat frames are not the same size")
+            strip.paste(frame, (index * width, 0))
         strip_path = _review(root) / f"{subject_id}-flat-{clip}-strip.png"
         _save(strip, strip_path)
         strip.close()
     finally:
-        key.close()
-        for frame in made:
+        for frame in opened:
             frame.close()
-    doc = {"clip": clip, "frames": paths, "strip": _rel(root, strip_path), "motionbricks": False}
+    doc = {
+        "clip": clip, "frames": paths, "strip": _rel(root, strip_path),
+        "motionbricks": False, "layout": "frames",
+    }
     _dump(_review(root) / f"{subject_id}-flat-{clip}.json", doc)
     return doc
 
@@ -753,12 +805,29 @@ def _write_wav(path: Path, samples: list[float]) -> None:
         handle.writeframes(frames)
 
 
-def sound(root: Path, subject_id: str, cue: str, text: str | None = None) -> dict:
-    """A short placeholder wav. Stable Audio is not called."""
+def sound(
+    root: Path,
+    subject_id: str,
+    cue: str,
+    text: str | None = None,
+    *,
+    negative: str | None = None,
+    seed: int | None = None,
+) -> dict:
+    """Queue audio.json. The saved seconds, steps, and sampler stay."""
     cue = _token(cue, "--cue")
-    dest = _review(root) / f"{subject_id}-sound-{cue}.wav"
-    _write_wav(dest, _click(cue))
-    doc = {"sound": _rel(root, dest), "cue": cue, "text": text or "", "placeholder": True, "stable_audio": False}
+    spoken = (text or "").strip() or f"A short {cue} sound effect."
+    banned = (negative or "").strip() or "music, song, speech, melody"
+    dest = _review(root) / f"{subject_id}-sound-{cue}.flac"
+    api = layouts.audio(
+        spoken, banned, seed=1 if seed is None else int(seed),
+        prefix=f"pipeline/{subject_id}-sound-{cue}",
+    )
+    comfy_run.run(comfy_run.SERVER, api, dest)
+    doc = {
+        "sound": _rel(root, dest), "cue": cue, "text": spoken,
+        "placeholder": False, "stable_audio": True, "layout": "audio",
+    }
     _dump(_review(root) / f"{subject_id}-sound-{cue}.json", doc)
     return doc
 

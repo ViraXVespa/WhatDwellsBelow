@@ -1,0 +1,890 @@
+{
+  "id": "subject-vfx",
+  "revision": 0,
+  "last_node_id": 9000,
+  "last_link_id": 14,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "CLIPLoader",
+      "pos": [
+        40,
+        40
+      ],
+      "size": [
+        320,
+        160
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "clip_name",
+          "type": "STRING",
+          "link": null,
+          "widget": {
+            "name": "clip_name"
+          }
+        },
+        {
+          "name": "type",
+          "type": "STRING",
+          "link": null,
+          "widget": {
+            "name": "type"
+          }
+        },
+        {
+          "name": "device",
+          "type": "STRING",
+          "link": null,
+          "widget": {
+            "name": "device"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "CLIP",
+          "type": "CLIP",
+          "slot_index": 0,
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "CLIPLoader",
+        "pipeline_widgets": [
+          "clip_name",
+          "type",
+          "device"
+        ],
+        "pipeline_slots": {}
+      },
+      "widgets_values": [
+        "qwen3vl_8b_int8_convrot.safetensors",
+        "qwen_image",
+        "cpu"
+      ],
+      "title": "CLIP"
+    },
+    {
+      "id": 2,
+      "type": "UNETLoader",
+      "pos": [
+        380,
+        40
+      ],
+      "size": [
+        320,
+        160
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "unet_name",
+          "type": "STRING",
+          "link": null,
+          "widget": {
+            "name": "unet_name"
+          }
+        },
+        {
+          "name": "weight_dtype",
+          "type": "STRING",
+          "link": null,
+          "widget": {
+            "name": "weight_dtype"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MODEL",
+          "type": "MODEL",
+          "slot_index": 0,
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "UNETLoader",
+        "pipeline_widgets": [
+          "unet_name",
+          "weight_dtype"
+        ],
+        "pipeline_slots": {}
+      },
+      "widgets_values": [
+        "qwen_image_2.1_int8_convrot.safetensors",
+        "default"
+      ],
+      "title": "Diffusion"
+    },
+    {
+      "id": 3,
+      "type": "VAELoader",
+      "pos": [
+        720,
+        40
+      ],
+      "size": [
+        320,
+        160
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "vae_name",
+          "type": "STRING",
+          "link": null,
+          "widget": {
+            "name": "vae_name"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "VAE",
+          "type": "VAE",
+          "slot_index": 0,
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "VAELoader",
+        "pipeline_widgets": [
+          "vae_name"
+        ],
+        "pipeline_slots": {}
+      },
+      "widgets_values": [
+        "qwen_image_2.1_vae_bf16.safetensors"
+      ],
+      "title": "VAE"
+    },
+    {
+      "id": 4,
+      "type": "TextEncodeQwenImage21",
+      "pos": [
+        1060,
+        40
+      ],
+      "size": [
+        320,
+        160
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "clip",
+          "type": "CLIP",
+          "link": 1
+        },
+        {
+          "name": "vae",
+          "type": "VAE",
+          "link": 2
+        },
+        {
+          "name": "prompt",
+          "type": "STRING",
+          "link": null,
+          "widget": {
+            "name": "prompt"
+          }
+        },
+        {
+          "name": "negative_prompt",
+          "type": "STRING",
+          "link": null,
+          "widget": {
+            "name": "negative_prompt"
+          }
+        },
+        {
+          "name": "resolution",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "resolution"
+          }
+        },
+        {
+          "name": "images.image_1",
+          "type": "IMAGE",
+          "link": 3
+        },
+        {
+          "name": "images.image_2",
+          "type": "IMAGE",
+          "link": 4
+        },
+        {
+          "name": "images.image_3",
+          "type": "IMAGE",
+          "link": 5
+        },
+        {
+          "name": "images.image_4",
+          "type": "IMAGE",
+          "link": 6
+        }
+      ],
+      "outputs": [
+        {
+          "name": "CONDITIONING",
+          "type": "CONDITIONING",
+          "slot_index": 0,
+          "links": []
+        },
+        {
+          "name": "CONDITIONING",
+          "type": "CONDITIONING",
+          "slot_index": 1,
+          "links": []
+        },
+        {
+          "name": "LATENT",
+          "type": "LATENT",
+          "slot_index": 2,
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "TextEncodeQwenImage21",
+        "pipeline_widgets": [
+          "prompt",
+          "negative_prompt",
+          "resolution"
+        ],
+        "pipeline_slots": {
+          "Prompt": "prompt",
+          "Negative": "negative_prompt"
+        }
+      },
+      "widgets_values": [
+        "One effect frame, centered. One subject, flat magenta background, even light, no text, no border.",
+        "extra subject, crowd, collage, scenery, white background, text, letters, watermark, border, frame, blurry, pixel art, contact sheet",
+        1024
+      ],
+      "title": "Prompt"
+    },
+    {
+      "id": 5,
+      "type": "KSampler",
+      "pos": [
+        40,
+        320
+      ],
+      "size": [
+        320,
+        160
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 7
+        },
+        {
+          "name": "seed",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "seed"
+          }
+        },
+        {
+          "name": "steps",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "steps"
+          }
+        },
+        {
+          "name": "cfg",
+          "type": "FLOAT",
+          "link": null,
+          "widget": {
+            "name": "cfg"
+          }
+        },
+        {
+          "name": "sampler_name",
+          "type": "STRING",
+          "link": null,
+          "widget": {
+            "name": "sampler_name"
+          }
+        },
+        {
+          "name": "scheduler",
+          "type": "STRING",
+          "link": null,
+          "widget": {
+            "name": "scheduler"
+          }
+        },
+        {
+          "name": "positive",
+          "type": "CONDITIONING",
+          "link": 8
+        },
+        {
+          "name": "negative",
+          "type": "CONDITIONING",
+          "link": 9
+        },
+        {
+          "name": "latent_image",
+          "type": "LATENT",
+          "link": 10
+        },
+        {
+          "name": "denoise",
+          "type": "FLOAT",
+          "link": null,
+          "widget": {
+            "name": "denoise"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "LATENT",
+          "type": "LATENT",
+          "slot_index": 0,
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "KSampler",
+        "pipeline_widgets": [
+          "seed",
+          "_control",
+          "steps",
+          "cfg",
+          "sampler_name",
+          "scheduler",
+          "denoise"
+        ],
+        "pipeline_slots": {
+          "Seed": "seed"
+        }
+      },
+      "widgets_values": [
+        1,
+        "fixed",
+        12,
+        1.5,
+        "euler",
+        "simple",
+        1.0
+      ],
+      "title": "Seed"
+    },
+    {
+      "id": 6,
+      "type": "VAEDecode",
+      "pos": [
+        380,
+        320
+      ],
+      "size": [
+        320,
+        160
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "samples",
+          "type": "LATENT",
+          "link": 11
+        },
+        {
+          "name": "vae",
+          "type": "VAE",
+          "link": 12
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "slot_index": 0,
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "VAEDecode",
+        "pipeline_widgets": [],
+        "pipeline_slots": {}
+      },
+      "widgets_values": [],
+      "title": "Decode"
+    },
+    {
+      "id": 7,
+      "type": "SaveImage",
+      "pos": [
+        720,
+        320
+      ],
+      "size": [
+        320,
+        160
+      ],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 13
+        },
+        {
+          "name": "filename_prefix",
+          "type": "STRING",
+          "link": null,
+          "widget": {
+            "name": "filename_prefix"
+          }
+        }
+      ],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "SaveImage",
+        "pipeline_widgets": [
+          "filename_prefix"
+        ],
+        "pipeline_slots": {
+          "Prefix": "filename_prefix"
+        }
+      },
+      "widgets_values": [
+        "pipeline/still"
+      ],
+      "title": "Prefix"
+    },
+    {
+      "id": 8,
+      "type": "LoadImage",
+      "pos": [
+        1060,
+        320
+      ],
+      "size": [
+        320,
+        160
+      ],
+      "flags": {},
+      "order": 7,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "STRING",
+          "link": null,
+          "widget": {
+            "name": "image"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "slot_index": 0,
+          "links": [
+            3
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LoadImage",
+        "pipeline_widgets": [
+          "image"
+        ],
+        "pipeline_slots": {
+          "Picture": "image"
+        }
+      },
+      "widgets_values": [
+        "a.png"
+      ],
+      "title": "Picture"
+    },
+    {
+      "id": 10,
+      "type": "LoadImage",
+      "pos": [
+        40,
+        600
+      ],
+      "size": [
+        320,
+        160
+      ],
+      "flags": {},
+      "order": 8,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "STRING",
+          "link": null,
+          "widget": {
+            "name": "image"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "slot_index": 0,
+          "links": [
+            4
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LoadImage",
+        "pipeline_widgets": [
+          "image"
+        ],
+        "pipeline_slots": {
+          "Picture 2": "image"
+        }
+      },
+      "widgets_values": [
+        "b.png"
+      ],
+      "title": "Picture 2"
+    },
+    {
+      "id": 11,
+      "type": "LoadImage",
+      "pos": [
+        380,
+        600
+      ],
+      "size": [
+        320,
+        160
+      ],
+      "flags": {},
+      "order": 9,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "STRING",
+          "link": null,
+          "widget": {
+            "name": "image"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "slot_index": 0,
+          "links": [
+            5
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LoadImage",
+        "pipeline_widgets": [
+          "image"
+        ],
+        "pipeline_slots": {
+          "Picture 3": "image"
+        }
+      },
+      "widgets_values": [
+        "c.png"
+      ],
+      "title": "Picture 3"
+    },
+    {
+      "id": 12,
+      "type": "LoadImage",
+      "pos": [
+        720,
+        600
+      ],
+      "size": [
+        320,
+        160
+      ],
+      "flags": {},
+      "order": 10,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "STRING",
+          "link": null,
+          "widget": {
+            "name": "image"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "slot_index": 0,
+          "links": [
+            6
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LoadImage",
+        "pipeline_widgets": [
+          "image"
+        ],
+        "pipeline_slots": {
+          "Picture 4": "image"
+        }
+      },
+      "widgets_values": [
+        "d.png"
+      ],
+      "title": "Picture 4"
+    },
+    {
+      "id": 9,
+      "type": "TextEncodeQwenImage21",
+      "pos": [
+        1060,
+        600
+      ],
+      "size": [
+        320,
+        160
+      ],
+      "flags": {},
+      "order": 11,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "clip",
+          "type": "CLIP",
+          "link": 14
+        },
+        {
+          "name": "prompt",
+          "type": "STRING",
+          "link": null,
+          "widget": {
+            "name": "prompt"
+          }
+        },
+        {
+          "name": "negative_prompt",
+          "type": "STRING",
+          "link": null,
+          "widget": {
+            "name": "negative_prompt"
+          }
+        },
+        {
+          "name": "resolution",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "resolution"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "CONDITIONING",
+          "type": "CONDITIONING",
+          "slot_index": 0,
+          "links": [
+            9
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "TextEncodeQwenImage21",
+        "pipeline_widgets": [
+          "prompt",
+          "negative_prompt",
+          "resolution"
+        ],
+        "pipeline_slots": {}
+      },
+      "widgets_values": [
+        "blur",
+        "blur",
+        1024
+      ],
+      "title": "Negative"
+    },
+    {
+      "id": 9000,
+      "type": "MarkdownNote",
+      "pos": [
+        40,
+        1200
+      ],
+      "size": [
+        640,
+        220
+      ],
+      "flags": {},
+      "order": 50,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "MarkdownNote"
+      },
+      "widgets_values": [
+        "Picture workflow for a vfx subject. Change the model, the sampler, or the graph in ComfyUI. The studio fills Prompt, Negative, Picture, Picture 2, Picture 3, Picture 4, Seed, and Prefix. The saved model, steps, cfg, and denoise stay unless the page sends a step count. This file does not name a character."
+      ],
+      "title": "How this step runs"
+    }
+  ],
+  "links": [
+    [
+      1,
+      1,
+      0,
+      4,
+      0,
+      "CLIP"
+    ],
+    [
+      2,
+      3,
+      0,
+      4,
+      1,
+      "VAE"
+    ],
+    [
+      3,
+      8,
+      0,
+      4,
+      5,
+      "IMAGE"
+    ],
+    [
+      4,
+      10,
+      0,
+      4,
+      6,
+      "IMAGE"
+    ],
+    [
+      5,
+      11,
+      0,
+      4,
+      7,
+      "IMAGE"
+    ],
+    [
+      6,
+      12,
+      0,
+      4,
+      8,
+      "IMAGE"
+    ],
+    [
+      7,
+      2,
+      0,
+      5,
+      0,
+      "MODEL"
+    ],
+    [
+      8,
+      4,
+      0,
+      5,
+      6,
+      "CONDITIONING"
+    ],
+    [
+      9,
+      9,
+      0,
+      5,
+      7,
+      "CONDITIONING"
+    ],
+    [
+      10,
+      4,
+      2,
+      5,
+      8,
+      "LATENT"
+    ],
+    [
+      11,
+      5,
+      0,
+      6,
+      0,
+      "LATENT"
+    ],
+    [
+      12,
+      3,
+      0,
+      6,
+      1,
+      "VAE"
+    ],
+    [
+      13,
+      6,
+      0,
+      7,
+      0,
+      "IMAGE"
+    ],
+    [
+      14,
+      1,
+      0,
+      9,
+      0,
+      "CLIP"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "pipeline_layout": "subject-vfx"
+  },
+  "version": 0.4
+}

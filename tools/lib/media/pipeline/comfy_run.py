@@ -129,9 +129,14 @@ def wait(server: str, prompt_id: str, timeout: float) -> dict:
 def save_first(server: str, item: dict, dest: Path) -> Path:
     info = None
     for node_out in (item.get("outputs") or {}).values():
-        images = node_out.get("images") if isinstance(node_out, dict) else None
-        if images:
-            info = images[0]
+        if not isinstance(node_out, dict):
+            continue
+        for key in ("images", "audio"):
+            rows = node_out.get(key)
+            if rows:
+                info = rows[0]
+                break
+        if info:
             break
     if not isinstance(info, dict) or not info.get("filename"):
         raise ValueError("Comfy saved no image")

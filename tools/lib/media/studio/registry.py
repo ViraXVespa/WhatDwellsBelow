@@ -15,9 +15,9 @@ from media.pipeline import store
 # status: ready (works in the pipeline today), partial (works for one case only), missing.
 SETUPS: dict[str, dict] = {
     "qwen-still": {"label": "Picture from a description", "models": "Qwen Image 2.1 int8, text encoder staged on CPU", "status": "partial",
-                   "note": "Default recipes are on disk for every generate, tune, variant, and icon step. A real still queues qwen-still.json. The text encoder stays on CPU."},
+                   "note": "Each type has subject-<type>.json. pipeline still and pipeline icon queue that file. pipeline smooth still queues the shared qwen-still.json. Model, steps, cfg, and denoise stay as saved. The subject files are copies and have not been run. The text encoder stays on CPU."},
     "qwen-edit": {"label": "Change an existing picture", "models": "Qwen Image 2.1 int8 edit graph", "status": "partial",
-                  "note": "pipeline variant keys the approved picture off magenta onto black, uploads it, and passes it as images.image_1 on qwen-edit.json. The encoder VAE holds it at timestep 0. The negative encode does not receive it. pipeline edit queues that same file for a whole-body still."},
+                  "note": "Each type has subject-<type>-edit.json. pipeline variant queues that file. pipeline edit still queues the shared qwen-edit.json. pipeline tune starts from the subject still file, so a full denoise redraws. The edit files have not been run."},
     "qwen3-vl": {"label": "Check a picture", "models": "Qwen3-VL int8 in Comfy (qwen3vl_8b_int8_convrot.safetensors, CLIP type stable_diffusion)", "status": "ready",
                  "note": "pipeline review, the check half of tune, and reference queue review.json."},
     "hunyuan-3d": {"label": "3D model from a front picture", "models": "Hunyuan3D 2.1", "status": "ready", "note": "pipeline body queues hunyuan-body.json."},
@@ -31,16 +31,16 @@ SETUPS: dict[str, dict] = {
                     "note": "pipeline edit --refiner hi3d queues hi3d.json. --refiner direct3d queues direct3d.json. Default is Hi3D."},
     "motion-8dir": {"label": "Animate a 3D model in 8 directions", "models": "Blender renders a posed blend. MotionBricks SOMA FP16 is on disk and does not drive this armature", "status": "partial",
                     "note": "pipeline animate. Capture stays in Blender. There is no Comfy layout for this step. Neutral stance copies one camera onto every facing. A non-walk clip does not need the female armature. A walk does. A piece name hides every other mesh. Hands are not re-rolled."},
-    "frames-2d": {"label": "Frames for a flat effect or object", "models": "frames.json (not saved yet)", "status": "partial",
-                  "note": "The frame step is frames.json. Today pipeline frames shifts one key picture. That shift is a stand-in. MotionBricks is not called."},
-    "overlay-fit": {"label": "Worn and held pictures per facing", "models": "restack.json (not saved yet)", "status": "partial",
-                    "note": "The character restack is restack.json. Today pipeline overlay pastes captured sheets at 0,0. That paste is a stand-in. A missing piece fails. Other subjects keep the facing mark."},
-    "tile-seamless": {"label": "Seamless ground and wall tiles", "models": "tile.json (not saved yet)", "status": "partial",
-                      "note": "The tile step is tile.json. Today pipeline tile paints a wrapped tile. That paint is a stand-in. Floor, wall, path, and roof each have their own colours."},
+    "frames-2d": {"label": "Frames for a flat effect or object", "models": "frames.json", "status": "partial",
+                  "note": "pipeline frames queues frames.json once per frame from one picture. There is no pixel-shift node. A missing picture fails. The file has not been run. MotionBricks is not called."},
+    "overlay-fit": {"label": "Worn and held pictures per facing", "models": "restack.json", "status": "partial",
+                    "note": "pipeline overlay queues restack.json. Twelve picture slots, source-over. Empty slots are transparent. More pieces than slots fails. A character missing a piece fails. The file has not been run. It loads no diffusion weight."},
+    "tile-seamless": {"label": "Seamless ground and wall tiles", "models": "tile.json", "status": "partial",
+                      "note": "pipeline tile queues tile.json. Nearest scale after the Qwen still. There is no circular-wrap node. Width and height stay as saved unless set. The file has not been run."},
     "wang-tiles": {"label": "Wang tilesets from two materials", "models": "Python packer paints every mask and writes a sheet, a preview, and a Godot TileSet when asked",
                    "status": "partial", "note": "pipeline wang. The two material pictures come from a still layout. The mask table stays in Python. Corner and edge sets are 16 tiles. Blob-47 is 47."},
-    "stable-audio": {"label": "Placeholder sound effect", "models": "audio.json (not saved yet)", "status": "partial",
-                     "note": "The sound step is audio.json. Today pipeline sound writes a placeholder wav. That wav is a stand-in. Stable Audio 3 is not called until that layout is saved."},
+    "stable-audio": {"label": "Sound effect", "models": "audio.json (stable_audio_3.safetensors)", "status": "partial",
+                     "note": "pipeline sound queues audio.json and writes FLAC. Seconds, steps, and sampler stay as saved. The graph has not been run."},
 }
 
 # ---- actions -----------------------------------------------------------------------------------
@@ -71,7 +71,7 @@ ACTIONS: dict[str, dict] = {
     "icon": {"label": "Make the inventory icon", "command": "pipeline icon ID --json",
              "inputs": "approved picture or description", "outputs": "{stills:[icon 128 png]}", "setup": "qwen-still", "wired": True, "makes": "still", "recipe": True},
     "overlay": {"label": "Make the worn pictures", "command": "pipeline overlay ID --body female|male --json",
-                "inputs": "body female or male. A character also needs one captured sheet per piece per frame", "outputs": "{stills:[restack per frame, or one mark per facing]}", "setup": "overlay-fit", "wired": True, "makes": "still"},
+                "inputs": "body female or male. A character needs one captured sheet per piece. Anything else needs one picture", "outputs": "{stills:[restack png], layout:restack}", "setup": "overlay-fit", "wired": True, "makes": "still"},
     "tile": {"label": "Make a seamless tile", "command": "pipeline tile ID --kind floor|wall|path|roof --json",
              "inputs": "tile kind", "outputs": "{stills:[tile png]}", "setup": "tile-seamless", "wired": True, "makes": "still"},
     "wang": {"label": "Make Wang tileset", "command": "pipeline wang ID --kind seamless|wang-corner-16|wang-edge-16|blob-47 --from A --to B --size 64|128|256 --layout sheet|terrain|both --json",
@@ -83,13 +83,13 @@ ACTIONS: dict[str, dict] = {
     "animate": {"label": "Make the animation", "command": "pipeline animate ID --clip CLIP --dirs N --json",
                 "inputs": "a posed blend, clip name, directions", "outputs": "{clip, dirs, frames:{dir:[png]}, strip}", "setup": "motion-8dir", "wired": True, "makes": "clip"},
     "flatanim": {"label": "Make flat frames", "command": "pipeline frames ID --clip CLIP --frames N --json",
-                 "inputs": "one key picture, or a drawn key when none exists, clip name, frame count", "outputs": "{clip, frames:[png], strip}", "setup": "frames-2d", "wired": True, "makes": "clip"},
+                 "inputs": "one picture, clip name, frame count. A missing picture fails", "outputs": "{clip, frames:[png], strip, layout:frames}", "setup": "frames-2d", "wired": True, "makes": "clip"},
     "pixel": {"label": "Turn into pixel art", "command": "pipeline pixel ID --image P --size 128 --json",
               "inputs": "picture or frames", "outputs": "{out, palette}", "setup": None, "wired": True, "makes": "still"},
     "sheet": {"label": "Pack the frames for the game", "command": "pipeline sheet ID --json",
               "inputs": "approved clips", "outputs": "{sheets:[png], frames:{clip:{count, columns, w, h, origin}}}", "setup": None, "wired": True, "makes": "data"},
-    "sound": {"label": "Make a placeholder sound", "command": "pipeline sound ID --cue CUE --text TEXT --json",
-              "inputs": "cue name, description", "outputs": "{sound, cue, placeholder:true}", "setup": "stable-audio", "wired": True, "makes": "sound"},
+    "sound": {"label": "Make a sound", "command": "pipeline sound ID --cue CUE --text TEXT --json",
+              "inputs": "cue name, description", "outputs": "{sound:flac, cue, placeholder:false, layout:audio}", "setup": "stable-audio", "wired": True, "makes": "sound"},
     "preview": {"label": "Preview in the game", "command": "pipeline preview ID --json",
                 "inputs": "pictures already in review", "outputs": "{shots:[png]}", "setup": None, "wired": True, "makes": "still"},
     "export": {"label": "Send to the game", "command": "pipeline export ID", "inputs": "every approved step", "outputs": "{path: data/pipeline/export/<kind>/<id>.json}",
@@ -471,5 +471,8 @@ def public(simulated: bool) -> dict:
                 acts.append({"id": a, "ok": ok, "seam": seam, "wired": ACTIONS[a]["wired"],
                              "recipe": recipe_key(t, sid) if ACTIONS[a].get("recipe") else None})
             rows.append({"id": sid, "label": STEP_LABELS.get(sid) or sid.replace("-", " ").replace("_", " ").capitalize(), "fields": st["fields"], "actions": acts, "needs": st["needs"], "group": st["group"], "open": st["open"]})
-        types[t] = {"source": TYPES[t]["source"], "steps": rows}
+        types[t] = {
+            "source": TYPES[t]["source"], "steps": rows,
+            "workflow": f"subject-{t}.json", "edit_workflow": f"subject-{t}-edit.json",
+        }
     return {"setups": SETUPS, "actions": ACTIONS, "types": types, "seams": SEAMS, "recipes_ready": sorted(RECIPES_READY)}

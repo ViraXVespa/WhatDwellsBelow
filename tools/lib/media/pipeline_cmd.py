@@ -1409,13 +1409,11 @@ def _overlay(root: Path, args: object, dry: bool) -> int:
     subject = _need(getattr(args, "id", None), "id")
     body = _need(getattr(args, "body", None), "--body")
     if dry:
-        print(f"would paint overlays for {subject} body={body}")
-        return _emit("INFO", summary="dry-run", id=subject, body=body)
-    doc = flows.overlay(root, subject, body)
-    if doc["mode"] == "restack":
-        print(f"overlay body={doc['body']} frames={doc['frames']} pieces={doc['pieces']}")
-    else:
-        print(f"overlay body={doc['body']} facings={doc['facings']}")
+        print(f"would queue restack.json for {subject} body={body}")
+        return _emit("INFO", summary="dry-run", id=subject, body=body, layout="restack")
+    with _model(root, "overlay", subject):
+        doc = flows.overlay(root, subject, body)
+    print(f"overlay body={doc['body']} frames={doc['frames']} pieces={doc['pieces']} layout={doc['layout']}")
     return _emit(
         "PASS",
         summary="overlay",
@@ -1424,6 +1422,7 @@ def _overlay(root: Path, args: object, dry: bool) -> int:
         facings=doc["facings"],
         frames=doc["frames"],
         pieces=doc["pieces"],
+        layout=doc["layout"],
         **_machine(stills=doc["stills"]),
     )
 
@@ -1431,12 +1430,18 @@ def _overlay(root: Path, args: object, dry: bool) -> int:
 def _tile(root: Path, args: object, dry: bool) -> int:
     subject = _need(getattr(args, "id", None), "id")
     kind = _need(getattr(args, "kind", None), "--kind")
+    _echo_adjust(args)
     if dry:
-        print(f"would paint a {kind} tile for {subject}")
-        return _emit("INFO", summary="dry-run", id=subject, kind=kind)
-    doc = flows.tile(root, subject, kind)
-    print(f"tile kind={doc['kind']} size={doc['size']}")
-    return _emit("PASS", summary="tile", id=subject, kind=doc["kind"], **_machine(stills=doc["stills"]))
+        print(f"would queue tile.json for {subject} kind={kind}")
+        return _emit("INFO", summary="dry-run", id=subject, kind=kind, layout="tile")
+    with _model(root, "tile", subject):
+        doc = flows.tile(
+            root, subject, kind,
+            prompt=getattr(args, "prompt", None), negative=getattr(args, "negative", None),
+            seed=getattr(args, "seed", None), width=getattr(args, "width", None), height=getattr(args, "height", None),
+        )
+    print(f"tile kind={doc['kind']} size={doc['size']} layout={doc['layout']}")
+    return _emit("PASS", summary="tile", id=subject, kind=doc["kind"], layout=doc["layout"], **_machine(stills=doc["stills"]))
 
 
 def _wang(root: Path, args: object, dry: bool) -> int:
@@ -1478,15 +1483,22 @@ def _frames(root: Path, args: object, dry: bool) -> int:
     subject = _need(getattr(args, "id", None), "id")
     clip = getattr(args, "clip", None) or "play"
     count = args.frames if getattr(args, "frames", None) is not None else 6
+    _echo_adjust(args)
     if dry:
-        print(f"would shift {count} frames for {subject} clip={clip}")
+        print(f"would queue frames.json {count} times for {subject} clip={clip}")
         print("MotionBricks was not called")
-        return _emit("INFO", summary="dry-run", id=subject, clip=clip)
-    doc = flows.frames(root, subject, clip, int(count))
-    print(f"frames clip={doc['clip']} frames={len(doc['frames'])}")
+        return _emit("INFO", summary="dry-run", id=subject, clip=clip, layout="frames")
+    with _model(root, "frames", subject):
+        doc = flows.frames(
+            root, subject, clip, int(count),
+            prompt=getattr(args, "prompt", None), negative=getattr(args, "negative", None),
+            seed=getattr(args, "seed", None),
+        )
+    print(f"frames clip={doc['clip']} frames={len(doc['frames'])} layout={doc['layout']}")
     print("MotionBricks was not called")
     return _emit(
         "PASS", summary="frames", id=subject, clip=doc["clip"], frames=len(doc["frames"]), motionbricks="false",
+        layout=doc["layout"],
         **_machine(stills=doc["frames"] + [doc["strip"]], review=doc),
     )
 
@@ -1494,14 +1506,21 @@ def _frames(root: Path, args: object, dry: bool) -> int:
 def _sound(root: Path, args: object, dry: bool) -> int:
     subject = _need(getattr(args, "id", None), "id")
     cue = _need(getattr(args, "cue", None), "--cue")
+    _echo_adjust(args)
     if dry:
-        print(f"would write a placeholder wav for {subject} cue={cue}")
-        print("Stable Audio was not called")
-        return _emit("INFO", summary="dry-run", id=subject, cue=cue, placeholder="true")
-    doc = flows.sound(root, subject, cue, args.text)
-    print(f"placeholder wav cue={doc['cue']}")
-    print("Stable Audio was not called")
-    return _emit("PASS", summary="sound", id=subject, cue=doc["cue"], placeholder="true", **_machine(sounds=[doc["sound"]], review=doc))
+        print(f"would queue audio.json for {subject} cue={cue}")
+        return _emit("INFO", summary="dry-run", id=subject, cue=cue, layout="audio")
+    spoken = getattr(args, "text", None) or getattr(args, "prompt", None)
+    with _model(root, "sound", subject):
+        doc = flows.sound(
+            root, subject, cue, spoken,
+            negative=getattr(args, "negative", None), seed=getattr(args, "seed", None),
+        )
+    print(f"sound cue={doc['cue']} layout={doc['layout']}")
+    return _emit(
+        "PASS", summary="sound", id=subject, cue=doc["cue"], placeholder="false", layout=doc["layout"],
+        **_machine(sounds=[doc["sound"]], review=doc),
+    )
 
 
 def _preview(root: Path, args: object, dry: bool) -> int:
