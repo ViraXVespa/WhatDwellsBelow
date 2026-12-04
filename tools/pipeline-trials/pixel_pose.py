@@ -20,7 +20,7 @@ import traceback
 import urllib.request
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, ImageDraw
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
 
@@ -65,12 +65,12 @@ _POSE_SIDE = (
     "Neither foot steps forward. "
     "Square the hips and the chest onto one side plane. Correct the source's slight turn. "
     "Do not turn the chest toward the camera. The torso stays one shoulder wide. "
-    "Lift the near hand to shoulder height and lock that elbow straight. "
+    "Picture 2 is a pose diagram. Match its pose. Do not copy its lines or its background. "
     "Only one hand is visible. "
-    "The near arm aims straight at the camera, so that bare hand faces the viewer beside the shoulder. "
-    "It does not bend, and it does not reach the way the face looks. "
-    "The other arm stays behind the body, away from the camera. "
-    "Do not draw the other hand. No hand, fingers, or fist on the scarf, the chest, or the coat. "
+    "That hand is at the shoulder, facing the viewer at the camera, and the elbow is straight. "
+    "It does not touch the scarf, the chest, or the coat. "
+    "It does not reach the way the face looks. "
+    "The other arm stays behind the body. Do not draw the other hand. "
     "Both legs are straight down, knees locked. "
 )
 _SIDE_RELEASE = (
@@ -104,8 +104,8 @@ _SIDE_NEGATIVE = (
 _POSE_TAG = {
     "front": "front-arms",
     "back": "back-arms",
-    "left": "side-onehand",
-    "right": "side-onehand",
+    "left": "side-shoulder",
+    "right": "side-shoulder",
 }
 
 
@@ -143,6 +143,24 @@ def edit_workflow(slot: str, reference: str, pose_guide: str | None = None) -> d
         reference=reference,
         pose_guide=pose_guide,
     )
+
+
+def pose_chart(slot: str) -> Image.Image:
+    """Side pose diagram. One hand sits at the shoulder. It is not a character."""
+    if slot not in ("left", "right"):
+        raise ValueError(f"pose diagram is for a side view, not {slot}")
+    size = SIZE * SCALE
+    image = Image.new("RGB", (size, size), (255, 255, 255))
+    draw = ImageDraw.Draw(image)
+    ink = (0, 0, 0)
+    draw.ellipse([470, 110, 640, 280], outline=ink, width=16)
+    draw.polygon([(620, 175), (710, 200), (615, 225)], fill=ink)
+    draw.rounded_rectangle([480, 280, 650, 720], radius=24, outline=ink, width=16)
+    draw.ellipse([560, 300, 700, 440], outline=ink, width=16)
+    draw.rectangle([520, 700, 610, 960], outline=ink, width=16)
+    if slot == "right":
+        return image.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+    return image
 
 
 def block_mode(image: Image.Image, size: int) -> Image.Image:
@@ -251,8 +269,10 @@ def cpu_check() -> list[str]:
         bad.append("front prompt lost the wide arms")
     for slot in ("left", "right"):
         prompt = pose_prompt(slot)
-        if "out to the sides" in prompt or "at the camera" not in prompt or "elbow straight" not in prompt:
+        if "out to the sides" in prompt or "at the camera" not in prompt or "elbow is straight" not in prompt:
             bad.append(f"{slot} prompt still aims the arms along the face")
+        if "Picture 2 is a pose diagram" not in prompt or "does not touch the scarf" not in prompt:
+            bad.append(f"{slot} prompt can still put the hand on the scarf")
         if "mitten" in prompt or "glove" in prompt or "flat bar" in prompt or "points" in prompt:
             bad.append(f"{slot} prompt adds a hand covering or a painted arm")
         if "one foot behind the other" in prompt or "Slide that boot back" not in prompt:
@@ -285,6 +305,15 @@ def cpu_check() -> list[str]:
         bad.append("Picture 2 was not attached")
     if "11" in guided or "12" in guided:
         bad.append("unused pictures stayed on the side pose")
+    chart = pose_chart("left")
+    if chart.size != (SIZE * SCALE, SIZE * SCALE) or chart.tobytes() == pose_chart("right").tobytes():
+        bad.append("side pose diagrams are the wrong size or match each other")
+    ink = chart.load()
+    width, _height = chart.size
+    back_ink = sum(1 for y in range(300, 460) for x in range(0, 180) if ink[x, y] != (255, 255, 255))
+    hand_ink = sum(1 for y in range(300, 440) for x in range(540, 720) if ink[x, y] != (255, 255, 255))
+    if back_ink > 30 or hand_ink < 80:
+        bad.append("pose diagram stretches an arm or has no hand at the shoulder")
     if PEEL[0] != "female-hair" or PEEL[-1] != "female-ears" or len(PEEL) != 10:
         bad.append("peel order changed")
     source = Image.new("RGB", (SIZE, SIZE), (255, 0, 255))
@@ -331,8 +360,13 @@ def pose_all(state: dict, slots: tuple[str, ...]) -> None:
             sent.save(sent_path)
             source_image = source.convert("RGB")
         name = comfy_run.upload_image(SERVER, sent_path)
+        guide_name = None
+        if slot in ("left", "right"):
+            chart_path = OUT / "sent" / f"{slot}-pose.png"
+            pose_chart(slot).save(chart_path)
+            guide_name = comfy_run.upload_image(SERVER, chart_path)
         seed = smooth._SEEDS[slot]
-        workflow = edit_workflow(slot, name)
+        workflow = edit_workflow(slot, name, pose_guide=guide_name)
         raw_path = OUT / "raw" / f"{slot}.png"
         emit(f"start {slot} seed={seed} denoise={workflow['5']['inputs']['denoise']}")
         comfy_run.run(SERVER, workflow, raw_path, timeout=1800)

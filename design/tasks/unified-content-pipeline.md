@@ -239,6 +239,7 @@ Closed prompts, rejected meshes, and refiner peaks are in `design/content-pipeli
 - 2026-12-03: The combined side prompt left the right boot ahead. The foot span did not close. The hands rose to the scarf and the elbows stayed bent. The next edit changes only the feet, from the source cell, and does not move the arms.
 - 2026-12-03: The other arm was lying on the chest. The side prompt now keeps that arm off the chest, the scarf, and the coat, and behind the body.
 - 2026-12-03: The arm left the chest and a hand stayed on the scarf. That hand is banned in the same edit. The test is one edit from the bible cell to the T-pose. There is no feet pass and no hand pass.
+- 2026-12-03: The one-edit plate put that one hand on the scarf, with the elbow bent and the right boot still ahead. The same edit now also sends a pose diagram. The hand in the diagram is at the shoulder, not on the scarf. Picture 1 is still the bible cell.
 
 ## First Actions for a New Session
 1. Read this task's Live section, then [plan](../refs/unified-content-pipeline/plan.md), then `design/content-pipeline.md` and the job file for the work.
