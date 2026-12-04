@@ -6,7 +6,7 @@ In real mode each missing piece answers 501 `not_wired=<seam>` and the page says
 
 ## Start next
 
-Start at `qwen-still`. Then the other open setups, in this order: `qwen-edit`, `motion-8dir`, `frames-2d`, `overlay-fit`, `tile-seamless`, `wang-tiles`, `stable-audio`, `auto-rig`, `i2v-seed`, `qwen-bf16-still`, `qwen-bf16-edit`, `klein-still`, `klein-edit`, `zimage-still`, `zimage-edit`, `krea-still`, `krea-edit`.
+Start at `qwen-edit`. Then the other open setups, in this order: `motion-8dir`, `frames-2d`, `overlay-fit`, `tile-seamless`, `wang-tiles`, `stable-audio`, `auto-rig`, `i2v-seed`, `qwen-bf16-still`, `qwen-bf16-edit`, `klein-still`, `klein-edit`, `zimage-still`, `zimage-edit`, `krea-still`, `krea-edit`.
 Use the note on that row. Do not mark a setup ready to clear it. Do not queue a still, a mesh, a rigger, or a clip unless asked.
 When the table below is empty, the task Course is next, at step 7. Do not start step 7 while a row is open, unless the User names that step.
 
@@ -14,7 +14,6 @@ When the table below is empty, the task Course is next, at step 7. Do not start 
 
 | Setup | Models | Status | Used by actions | Note |
 |---|---|---|---|---|
-| `qwen-still` Picture from a description | Qwen Image 2.1 int8, text encoder staged on CPU | partial | generate, icon, smooth | Each type has subject-<type>.json. pipeline still and pipeline icon queue that file. pipeline smooth still queues the shared qwen-still.json. Model, steps, cfg, and denoise stay as saved. A subject file that still matches the shared graph is named in the gap list. Do not rewrite a file just to leave that list. A sprite foe attaches only the creature plate. Bible cells stay off, because attaching them copied the person. The plate is nearest-scaled to 256 on black, stays on the positive text encoder, and is not a VAE latent. The negative encode stays picture-free and still bans pixel art. The sprite file stays. Two goblin queues with the bible cells showed the woman. Do not present those. A later queue wrote goblin-description-front-still-1.png from the plate alone. That picture is not a look until confirmed. Do not queue another still unless asked. The text encoder stays on CPU. Picture resolution stays 256. A mesh step and a video step keep their own size. An edit that has a source picture keeps that picture's size. |
 | `qwen-edit` Change an existing picture | Qwen Image 2.1 int8 edit graph | partial | variant | Each type has subject-<type>-edit.json. pipeline variant queues that file. pipeline edit still queues the shared qwen-edit.json. pipeline tune starts from the subject still file, so a full denoise redraws. A subject edit file that still matches the shared graph is named in the gap list. Do not rewrite a file just to leave that list. Those files have not been run. |
 | `motion-8dir` Animate a 3D model in 8 directions | Blender renders a posed blend. MotionBricks SOMA FP16 is on disk and does not drive this armature | partial | animate | pipeline animate. Capture stays in Blender. There is no Comfy layout for this step. Neutral stance copies one camera onto every facing. A non-walk clip does not need the female armature. A walk does. A walk render is 256, then nearest-scaled to 128. A piece name hides every other mesh. Hands are not re-rolled. |
 | `frames-2d` Frames for a flat effect or object | frames.json | partial | flatanim | pipeline frames queues frames.json once per frame from one picture. There is no pixel-shift node. A missing picture fails. The file has not been run. MotionBricks is not called. |
@@ -33,7 +32,7 @@ When the table below is empty, the task Course is next, at step 7. Do not start 
 | `krea-still` Picture from a description, Krea | krea2_turbo_fp8_scaled.safetensors | missing | - | No saved UI file. still_models builds the API graph, at most 3 references, CFG 1, negative through NAG. The API latent is 256. Do not copy qwen-still.json. Do not queue it. Save krea-still.json. |
 | `krea-edit` Change an existing picture, Krea | krea2_turbo_fp8_scaled.safetensors | missing | - | No saved UI file. This graph changes an existing picture. Picture tune and variant stay on qwen-edit.json. Do not queue it. Save krea-edit.json. |
 
-Ready: `qwen3-vl`, `hunyuan-3d`, `hunyuan-mv`, `hunyuan-mv-turbo`, `pixal-mv`, `hi3d-refine`.
+Ready: `qwen-still`, `qwen3-vl`, `hunyuan-3d`, `hunyuan-mv`, `hunyuan-mv-turbo`, `pixal-mv`, `hi3d-refine`.
 
 ## Actions
 
