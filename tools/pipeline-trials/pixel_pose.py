@@ -78,13 +78,13 @@ _NEGATIVE = (
     "3d render, blur, anti-alias, different person, bald, removed clothing, removed hair"
 )
 _SIDE_NEGATIVE = _NEGATIVE + ", front view, three-quarter view, both shoulders, chest facing the camera"
-# A full denoise may leave the source silhouette. Sides stay closer to Picture 1.
-SIDE_DENOISE = 0.8
+# The encode node returns an empty latent, and the picture is a reference on the
+# conditioning. Denoise below 1 samples that empty latent and leaves the source.
 _POSE_TAG = {
     "front": "front-arms",
     "back": "back-arms",
-    "left": "side-profile",
-    "right": "side-profile",
+    "left": "side-profile-full",
+    "right": "side-profile-full",
 }
 
 
@@ -121,8 +121,8 @@ def edit_workflow(slot: str, reference: str) -> dict:
     sampler = workflow.get("5")
     if not isinstance(sampler, dict) or sampler.get("class_type") != "KSampler":
         raise ValueError("edit sampler is missing")
-    if slot in ("left", "right"):
-        sampler["inputs"]["denoise"] = SIDE_DENOISE
+    if sampler["inputs"].get("denoise") != 1.0:
+        raise ValueError("edit denoise must stay at 1 because the latent is empty")
     return workflow
 
 
@@ -239,12 +239,10 @@ def cpu_check() -> list[str]:
     back = pose_prompt("back")
     if "face stays hidden" not in back or "Do not show the chest" not in back or "from behind" not in back:
         bad.append("back prompt can turn the figure around")
-    side = edit_workflow("left", "left.png")
-    if side["5"]["inputs"].get("denoise") != SIDE_DENOISE:
-        bad.append("side edit still fully denoises")
-    front = edit_workflow("front", "front.png")
-    if front["5"]["inputs"].get("denoise") != 1.0:
-        bad.append("front edit denoise changed")
+    for slot in ("left", "front"):
+        workflow = edit_workflow(slot, f"{slot}.png")
+        if workflow["5"]["inputs"].get("denoise") != 1.0:
+            bad.append(f"{slot} edit denoise is not 1")
     if PEEL[0] != "female-hair" or PEEL[-1] != "female-ears" or len(PEEL) != 10:
         bad.append("peel order changed")
     source = Image.new("RGB", (SIZE, SIZE), (255, 0, 255))
@@ -268,10 +266,10 @@ def cpu_check() -> list[str]:
     return bad
 
 
-def pose_all(state: dict) -> None:
+def pose_all(state: dict, slots: tuple[str, ...]) -> None:
     poses = state.setdefault("poses", {})
-    emit("PHASE pose")
-    for slot in SLOTS:
+    emit("PHASE pose " + " ".join(slots))
+    for slot in slots:
         row = poses.get(slot) or {}
         locked_path = OUT / "locked" / f"{slot}.png"
         if slot == "front" and row.get("status") == "ok" and "pose" not in row and locked_path.is_file():
@@ -325,8 +323,15 @@ def run() -> int:
         return 1
     comfy_run.bind(ROOT)
     state = load_state()
-    pose_all(state)
+    pose_all(state, chosen_slots(sys.argv[1:]))
     return 0
+
+
+def chosen_slots(argv: list[str]) -> tuple[str, ...]:
+    picked = [item for item in argv if item in SLOTS]
+    if not picked:
+        return SLOTS
+    return tuple(picked)
 
 
 def main() -> int:
