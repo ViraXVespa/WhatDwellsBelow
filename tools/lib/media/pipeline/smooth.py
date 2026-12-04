@@ -228,6 +228,80 @@ def sheet_negative(spec: dict) -> str:
     return ", ".join(kept)
 
 
+# One 1024 square. Each cell is 512. The prompt and the crop use this same grid.
+SHEET_SIZE = 1024
+SHEET_CELL = 512
+SHEET_GRID = (
+    ("front", 0, 0),
+    ("back", 1, 0),
+    ("left", 0, 1),
+    ("right", 1, 1),
+)
+_SHEET_WHERE = {
+    "front": "Top-left cell, the front, facing the camera. ",
+    "back": "Top-right cell, the strict back. ",
+    "left": "Bottom-left cell, the left side, face pointing to screen right. ",
+    "right": "Bottom-right cell, the right side, face pointing to screen left. This is the mirror of the left view. ",
+}
+_SHEET_PICTURE = {
+    "front": "the clothed front",
+    "left": "the clothed left side",
+    "back": "the clothed back",
+    "right": "the clothed right side",
+}
+# Picture order when a model can take more than one reference. Right is last.
+SHEET_REFERENCES = ("front", "left", "back", "right")
+
+
+def sheet_box(slot: str) -> tuple[int, int, int, int]:
+    """Pixel box of one cell in the 1024 turnaround sheet."""
+    for name, col, row in SHEET_GRID:
+        if name == slot:
+            x = col * SHEET_CELL
+            y = row * SHEET_CELL
+            return (x, y, x + SHEET_CELL, y + SHEET_CELL)
+    raise ValueError(f"unknown T-pose slot {slot}")
+
+
+def sheet_prompt(spec: dict, pictures: int) -> str:
+    """One image of four T-pose cells. pictures is how many clothed references are attached, in SHEET_REFERENCES order."""
+    if pictures < 0 or pictures > len(SHEET_REFERENCES):
+        raise ValueError(f"a turnaround sheet takes 0 to {len(SHEET_REFERENCES)} pictures")
+    _text(spec, "id")
+    shape = _text(spec, "shape")
+    # The chest sentence stays on the front and the sides. On the back it turns the figure around.
+    chest = ""
+    back_pose = _BACK_POSE
+    if _FRONT_CHEST in shape:
+        chest = _FRONT_CHEST + " "
+        shape = " ".join(shape.replace(_FRONT_CHEST, " ").split())
+        back_pose = _BACK_POSE + _BACK_CHEST + " "
+    poses = {
+        "front": _POSE + _FACE + chest,
+        "back": back_pose,
+        "left": _SIDE + _FACE + chest,
+        "right": _SIDE + _FACE + chest,
+    }
+    lines = [
+        "One square image split into four equal cells. No border, no gutter, and no text.",
+    ]
+    for slot, _col, _row in SHEET_GRID:
+        lines.append(_SHEET_WHERE[slot] + poses[slot])
+    lines.append("All four cells are the same body. " + shape + " " + _SURFACE)
+    if pictures:
+        named = [
+            f"Picture {index} is {_SHEET_PICTURE[slot]}."
+            for index, slot in enumerate(SHEET_REFERENCES[:pictures], start=1)
+        ]
+        lines.append(" ".join(named))
+        lines.append(
+            "Redraw every pictured view as the mannequin cell named above. "
+            "Remove the hair, the clothes, the armor, and the standing pose. "
+            "Do not copy one view's camera onto another cell."
+        )
+    return " ".join(lines)
+
+
 def views_for(spec: dict) -> tuple[dict, ...]:
     """Four T-pose views. The pose is shared. The shape sentence is the asset's."""
     _text(spec, "id")

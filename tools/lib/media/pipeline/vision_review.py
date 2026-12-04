@@ -72,6 +72,35 @@ def role_spec(doc: dict, role: str) -> dict:
     return spec
 
 
+def extras_for_role(doc: dict, role: str, extra_ids: list[str] | None) -> list[str] | None:
+    """Keep optional checks this role offers. A check that belongs to another view is skipped.
+
+    An id that is not optional on any role is kept, so spec_for still rejects a typo.
+    """
+    if not extra_ids:
+        return extra_ids
+    optional = doc.get("optional") or {}
+    if not isinstance(optional, dict):
+        return list(extra_ids)
+    offered_rows = optional.get(role) or []
+    offered = {
+        row.get("id") for row in offered_rows
+        if isinstance(row, dict) and isinstance(row.get("id"), str)
+    }
+    known: set[str] = set()
+    for rows in optional.values():
+        if not isinstance(rows, list):
+            continue
+        for row in rows:
+            if isinstance(row, dict) and isinstance(row.get("id"), str):
+                known.add(row["id"])
+    kept: list[str] = []
+    for cid in extra_ids:
+        if cid in offered or cid not in known:
+            kept.append(cid)
+    return kept
+
+
 def spec_for(doc: dict, role: str, extra_ids: list[str] | None = None) -> dict:
     """Copy a role and append the optional checks this asset asked for. Unknown ids fail."""
     spec = role_spec(doc, role)
@@ -650,7 +679,7 @@ def review_image(
     if setup is not None:
         setup = normalize_filter(setup)
     doc = load_checks(root)
-    spec = spec_for(doc, role, extra)
+    spec = spec_for(doc, role, extras_for_role(doc, role, extra))
     role_parts = []
     sent_paths: list[str] = []
     groups = batches_of(spec["checks"], BATCH)
