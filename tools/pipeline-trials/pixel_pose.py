@@ -78,6 +78,14 @@ _SIDE_RELEASE = (
     "The stepped boot in Picture 1 is not kept. "
     "The hands stay level with the shoulders."
 )
+_POSE_FEET = (
+    "Edit Picture 1. Change only the feet. "
+    "One boot is stepped ahead of the other. "
+    "Slide that boot back beside the other boot so the two boots overlap under the hip. "
+    "Neither foot steps forward. "
+    "Do not move the arms, the hands, the head, the torso, or the camera. "
+)
+_FEET_RELEASE = "The stepped boot in Picture 1 is not kept. Sliding that boot is the only edit."
 _POSE_BACK = (
     "Edit Picture 1. Change only the pose. "
     "Put the figure in a T-pose seen from behind. Both arms are straight out to the sides, horizontal, elbows locked. "
@@ -99,6 +107,9 @@ _SIDE_NEGATIVE = (
     + ", stride, walking pose, foot stepped forward, boot ahead, hand on the coat"
     + ", arm pointing forward, arm stretched across the frame, glove, mitten, bent elbow, folded arms, crossed arms"
 )
+_FEET_NEGATIVE = (
+    _NEGATIVE + ", stride, walking pose, foot stepped forward, boot ahead, moved arms, raised arms"
+)
 # The encode node returns an empty latent, and the picture is a reference on the
 # conditioning. Denoise below 1 samples that empty latent and leaves the source.
 _POSE_TAG = {
@@ -116,7 +127,9 @@ def emit(message: str) -> None:
     print(message, flush=True)
 
 
-def pose_prompt(slot: str) -> str:
+def pose_prompt(slot: str, *, feet: bool = False) -> str:
+    if feet and slot in ("left", "right"):
+        return _POSE_FEET + _CAMERA[slot] + _KEEP + _FEET_RELEASE
     body = {"front": _POSE_FRONT, "back": _POSE_BACK, "left": _POSE_SIDE, "right": _POSE_SIDE}.get(slot)
     if body is None:
         raise ValueError(f"unknown T-pose slot {slot}")
@@ -126,7 +139,9 @@ def pose_prompt(slot: str) -> str:
     return text
 
 
-def pose_negative(slot: str) -> str:
+def pose_negative(slot: str, *, feet: bool = False) -> str:
+    if feet and slot in ("left", "right"):
+        return _FEET_NEGATIVE
     if slot in ("left", "right"):
         return _SIDE_NEGATIVE
     if slot not in _CAMERA:
@@ -134,10 +149,10 @@ def pose_negative(slot: str) -> str:
     return _NEGATIVE
 
 
-def edit_workflow(slot: str, reference: str, pose_guide: str | None = None) -> dict:
+def edit_workflow(slot: str, reference: str, pose_guide: str | None = None, *, feet: bool = False) -> dict:
     return layouts.pose_edit(
-        pose_prompt(slot),
-        pose_negative(slot),
+        pose_prompt(slot, feet=feet),
+        pose_negative(slot, feet=feet),
         seed=smooth._SEEDS[slot],
         prefix=f"pipeline/pose-{slot}",
         reference=reference,
@@ -267,6 +282,13 @@ def cpu_check() -> list[str]:
             bad.append(f"{slot} negative still allows a stride or a glove")
         if "bent elbow" not in pose_negative(slot):
             bad.append(f"{slot} negative still allows folded arms")
+    feet_prompt = pose_prompt("left", feet=True)
+    if "Change only the feet" not in feet_prompt or "Do not move the arms" not in feet_prompt:
+        bad.append("feet prompt moves more than the boots")
+    if "female" in feet_prompt.lower() or "mitten" in feet_prompt or "glove" in feet_prompt:
+        bad.append("feet prompt names a character or adds a covering")
+    if edit_workflow("left", "left.png", feet=True)["5"]["inputs"].get("denoise") != 1.0:
+        bad.append("feet edit denoise is not 1")
     back = pose_prompt("back")
     if "face stays hidden" not in back or "Do not show the chest" not in back or "from behind" not in back:
         bad.append("back prompt can turn the figure around")
@@ -306,7 +328,13 @@ def cpu_check() -> list[str]:
     return bad
 
 
-def pose_all(state: dict, slots: tuple[str, ...]) -> None:
+def pose_tag(slot: str, *, feet: bool) -> str:
+    if feet and slot in ("left", "right"):
+        return "side-feet"
+    return _POSE_TAG[slot]
+
+
+def pose_all(state: dict, slots: tuple[str, ...], *, feet: bool = False) -> None:
     poses = state.setdefault("poses", {})
     emit("PHASE pose " + " ".join(slots))
     for slot in slots:
@@ -316,7 +344,8 @@ def pose_all(state: dict, slots: tuple[str, ...]) -> None:
             row["pose"] = _POSE_TAG["front"]
             poses[slot] = row
             save_state(state)
-        if row.get("status") == "ok" and row.get("pose") == _POSE_TAG[slot] and locked_path.is_file():
+        tag = pose_tag(slot, feet=feet)
+        if row.get("status") == "ok" and row.get("pose") == tag and locked_path.is_file():
             emit(f"pose skip {slot}")
             continue
         source_path = OUT / "source" / f"{slot}.png"
@@ -329,7 +358,7 @@ def pose_all(state: dict, slots: tuple[str, ...]) -> None:
             source_image = source.convert("RGB")
         name = comfy_run.upload_image(SERVER, sent_path)
         seed = smooth._SEEDS[slot]
-        workflow = edit_workflow(slot, name)
+        workflow = edit_workflow(slot, name, feet=feet)
         raw_path = OUT / "raw" / f"{slot}.png"
         emit(f"start {slot} seed={seed} denoise={workflow['5']['inputs']['denoise']}")
         comfy_run.run(SERVER, workflow, raw_path, timeout=1800)
@@ -340,7 +369,7 @@ def pose_all(state: dict, slots: tuple[str, ...]) -> None:
         locked.save(locked_path)
         poses[slot] = {
             "status": "ok",
-            "pose": _POSE_TAG[slot],
+            "pose": tag,
             "raw": f"{size[0]}x{size[1]}",
             "locked": f"{SIZE}x{SIZE}",
             "denoise": workflow["5"]["inputs"]["denoise"],
@@ -350,7 +379,7 @@ def pose_all(state: dict, slots: tuple[str, ...]) -> None:
     emit("DONE pose")
 
 
-def run() -> int:
+def run(*, feet: bool = False) -> int:
     problems = cpu_check()
     if problems:
         for line in problems:
@@ -363,7 +392,7 @@ def run() -> int:
         return 1
     comfy_run.bind(ROOT)
     state = load_state()
-    pose_all(state, chosen_slots(sys.argv[1:]))
+    pose_all(state, chosen_slots(sys.argv[1:]), feet=feet)
     return 0
 
 
@@ -384,7 +413,7 @@ def main() -> int:
         print("ok")
         return 0
     try:
-        return run()
+        return run(feet="feet" in sys.argv[1:])
     except Exception:
         emit("FAIL pose crashed")
         emit(traceback.format_exc())
