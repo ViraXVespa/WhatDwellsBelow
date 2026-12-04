@@ -1,0 +1,285 @@
+"""Pose each pixel bible cell into a T-pose without redrawing the character.
+
+Held aside from pipeline check. Picture 1 is the clothed cell, scaled up with
+nearest-neighbor so the pixels stay blocks. The edit changes the pose only.
+The result is snapped back to the 256 source grid and the source palette.
+
+Later removals, one subject at a time, use the locked pose plate. They are not
+this run. Order: hair, coat, neckband, boots, pants, eyes, brows, nose, mouth, ears.
+"""
+from __future__ import annotations
+
+import json
+import sys
+import traceback
+import urllib.request
+from pathlib import Path
+
+from PIL import Image
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
+
+from media.pipeline import comfy_run, layouts, smooth  # noqa: E402
+
+ROOT = Path(__file__).resolve().parents[2]
+OUT = ROOT / "data" / "pipeline" / "wip" / "gen" / "pixel-pose"
+LOG_PATH = OUT / "run.log"
+STATE_PATH = OUT / "state.json"
+SERVER = comfy_run.SERVER
+SIZE = 256
+SCALE = 4
+SLOTS = ("front", "left", "right", "back")
+# Outside in. Each id is an existing subject. This run does not remove them.
+PEEL = (
+    "female-hair",
+    "female-coat",
+    "female-neckband",
+    "female-boots",
+    "female-pants",
+    "female-eyes",
+    "female-brows",
+    "female-nose",
+    "female-mouth",
+    "female-ears",
+)
+_KEEP = (
+    "Keep the same person, the hair, the clothes, the armor, the face, and the colors. "
+    "Each source pixel is a 4 by 4 block. Keep those blocks, the hard edges, and the flat colors. "
+    "Keep the flat magenta background. "
+    "Do not add lighting, gradients, shadows, highlights, or smooth skin. "
+    "Do not remove anything."
+)
+_POSE = (
+    "Edit Picture 1. Change only the pose. "
+    "Put the figure in a T-pose. Both arms are straight out to the sides, horizontal, elbows locked. "
+    "The legs are straight and the feet are apart. "
+)
+_CAMERA = {
+    "front": "Keep the figure facing the camera. ",
+    "left": "Keep the strict side view, face pointing to screen right. ",
+    "right": "Keep the strict side view, face pointing to screen left. ",
+    "back": "Keep the strict back view. The face stays hidden. Do not turn the figure around. Do not show the chest. ",
+}
+_NEGATIVE = (
+    "photorealistic, smooth gradient, studio light, soft shadow, highlight, "
+    "3d render, blur, anti-alias, different person, bald, removed clothing, removed hair"
+)
+
+
+def emit(message: str) -> None:
+    OUT.mkdir(parents=True, exist_ok=True)
+    with LOG_PATH.open("a", encoding="utf-8") as handle:
+        handle.write(message.rstrip() + "\n")
+    print(message, flush=True)
+
+
+def pose_prompt(slot: str) -> str:
+    if slot not in _CAMERA:
+        raise ValueError(f"unknown T-pose slot {slot}")
+    return _POSE + _CAMERA[slot] + _KEEP
+
+
+def block_mode(image: Image.Image, size: int) -> Image.Image:
+    """One color per source pixel. The color is the one that fills most of that block."""
+    image = image.convert("RGB")
+    width, height = image.size
+    if width < size or height < size:
+        return image.resize((size, size), Image.Resampling.NEAREST)
+    block_w = width // size
+    block_h = height // size
+    fitted = image.resize((block_w * size, block_h * size), Image.Resampling.NEAREST)
+    src = fitted.load()
+    out = Image.new("RGB", (size, size))
+    dst = out.load()
+    for y in range(size):
+        for x in range(size):
+            counts: dict[tuple[int, int, int], int] = {}
+            for by in range(block_h):
+                for bx in range(block_w):
+                    color = src[x * block_w + bx, y * block_h + by]
+                    counts[color] = counts.get(color, 0) + 1
+            dst[x, y] = max(counts, key=counts.get)
+    return out
+
+
+def palette_of(source: Image.Image) -> list[tuple[int, int, int]]:
+    image = source.convert("RGB")
+    if image.size != (SIZE, SIZE):
+        raise ValueError(f"source palette needs {SIZE}x{SIZE}")
+    pixels = image.load()
+    found: set[tuple[int, int, int]] = set()
+    for y in range(SIZE):
+        for x in range(SIZE):
+            found.add(pixels[x, y])
+    if not found:
+        raise ValueError("source palette is empty")
+    return list(found)
+
+
+def nearest_color(
+    color: tuple[int, int, int], palette: list[tuple[int, int, int]]
+) -> tuple[int, int, int]:
+    red, green, blue = color
+    best = palette[0]
+    best_distance = (red - best[0]) ** 2 + (green - best[1]) ** 2 + (blue - best[2]) ** 2
+    for item in palette[1:]:
+        distance = (red - item[0]) ** 2 + (green - item[1]) ** 2 + (blue - item[2]) ** 2
+        if distance < best_distance:
+            best = item
+            best_distance = distance
+            if distance == 0:
+                break
+    return best
+
+
+def pixel_lock(image: Image.Image, source: Image.Image) -> Image.Image:
+    """Drop lighting. The pose stays on the source grid, in the source colors."""
+    reduced = block_mode(image, SIZE)
+    palette = palette_of(source)
+    src = reduced.load()
+    out = Image.new("RGB", (SIZE, SIZE))
+    dst = out.load()
+    for y in range(SIZE):
+        for x in range(SIZE):
+            dst[x, y] = nearest_color(src[x, y], palette)
+    return out
+
+
+def scale_source(source: Image.Image) -> Image.Image:
+    return source.convert("RGB").resize((SIZE * SCALE, SIZE * SCALE), Image.Resampling.NEAREST)
+
+
+def load_state() -> dict:
+    if not STATE_PATH.is_file():
+        return {"poses": {}}
+    return json.loads(STATE_PATH.read_text(encoding="utf-8"))
+
+
+def save_state(state: dict) -> None:
+    OUT.mkdir(parents=True, exist_ok=True)
+    STATE_PATH.write_text(json.dumps(state, indent=2) + "\n", encoding="utf-8")
+
+
+def queue_busy() -> str:
+    try:
+        with urllib.request.urlopen(SERVER.rstrip("/") + "/queue", timeout=30) as resp:
+            body = json.loads(resp.read())
+    except Exception as exc:
+        return f"queue check failed: {exc}"
+    running = body.get("queue_running") or []
+    pending = body.get("queue_pending") or []
+    if running or pending:
+        return f"Comfy queue is not empty running={len(running)} pending={len(pending)}"
+    return ""
+
+
+def cpu_check() -> list[str]:
+    bad: list[str] = []
+    for slot in SLOTS:
+        prompt = pose_prompt(slot)
+        if "Change only the pose" not in prompt or "the clothes" not in prompt or "the hair" not in prompt:
+            bad.append(f"{slot} prompt does not keep the clothes")
+        if "Remove the hair" in prompt or "A female chest with breasts" in prompt:
+            bad.append(f"{slot} prompt strips the source")
+    back = pose_prompt("back")
+    if "face stays hidden" not in back or "Do not show the chest" not in back:
+        bad.append("back prompt can turn the figure around")
+    if PEEL[0] != "female-hair" or PEEL[-1] != "female-ears" or len(PEEL) != 10:
+        bad.append("peel order changed")
+    source = Image.new("RGB", (SIZE, SIZE), (255, 0, 255))
+    source.putpixel((1, 1), (120, 20, 40))
+    big = scale_source(source)
+    pixels = big.load()
+    for y in range(SCALE):
+        for x in range(SCALE):
+            pixels[SCALE + x, SCALE + y] = (200, 80, 90)
+    pixels[0, 0] = (180, 40, 200)
+    locked = pixel_lock(big, source)
+    if locked.size != (SIZE, SIZE):
+        bad.append(f"lock size {locked.size}")
+    if locked.getpixel((0, 0)) != (255, 0, 255):
+        bad.append("magenta block was not snapped to the source plate")
+    if locked.getpixel((1, 1)) != (120, 20, 40):
+        bad.append("source color was not the majority of its block")
+    colors = {locked.getpixel((x, y)) for x in range(SIZE) for y in range(SIZE)}
+    if colors - {(255, 0, 255), (120, 20, 40)}:
+        bad.append("lock invented a color")
+    return bad
+
+
+def pose_all(state: dict) -> None:
+    poses = state.setdefault("poses", {})
+    emit("PHASE pose")
+    for slot in SLOTS:
+        row = poses.get(slot) or {}
+        locked_path = OUT / "locked" / f"{slot}.png"
+        if row.get("status") == "ok" and locked_path.is_file():
+            emit(f"pose skip {slot}")
+            continue
+        source_path = OUT / "source" / f"{slot}.png"
+        smooth.bible_cell(ROOT, slot, source_path)
+        with Image.open(source_path) as source:
+            sent = scale_source(source)
+            sent_path = OUT / "sent" / f"{slot}.png"
+            sent_path.parent.mkdir(parents=True, exist_ok=True)
+            sent.save(sent_path)
+            source_image = source.convert("RGB")
+        name = comfy_run.upload_image(SERVER, sent_path)
+        seed = smooth._SEEDS[slot]
+        workflow = layouts.qwen_edit(
+            pose_prompt(slot),
+            _NEGATIVE,
+            seed=seed,
+            prefix=f"pipeline/pixel-pose-{slot}",
+            reference=name,
+        )
+        raw_path = OUT / "raw" / f"{slot}.png"
+        emit(f"start {slot} seed={seed}")
+        comfy_run.run(SERVER, workflow, raw_path, timeout=1800)
+        with Image.open(raw_path) as raw:
+            size = raw.size
+            locked = pixel_lock(raw, source_image)
+        locked_path.parent.mkdir(parents=True, exist_ok=True)
+        locked.save(locked_path)
+        poses[slot] = {"status": "ok", "raw": f"{size[0]}x{size[1]}", "locked": f"{SIZE}x{SIZE}"}
+        save_state(state)
+        emit(f"pose saved {slot} raw={size[0]}x{size[1]}")
+    emit("DONE pose")
+
+
+def run() -> int:
+    problems = cpu_check()
+    if problems:
+        for line in problems:
+            emit(f"FAIL check {line}")
+        return 1
+    emit("check ok")
+    busy = queue_busy()
+    if busy:
+        emit(f"FAIL {busy}")
+        return 1
+    comfy_run.bind(ROOT)
+    state = load_state()
+    pose_all(state)
+    return 0
+
+
+def main() -> int:
+    if len(sys.argv) > 1 and sys.argv[1] == "check":
+        problems = cpu_check()
+        if problems:
+            for line in problems:
+                print(line)
+            return 1
+        print("ok")
+        return 0
+    try:
+        return run()
+    except Exception:
+        emit("FAIL pose crashed")
+        emit(traceback.format_exc())
+        return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

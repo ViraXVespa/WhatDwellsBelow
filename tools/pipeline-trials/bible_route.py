@@ -1,9 +1,9 @@
-"""Generate and tune the female T-pose routes, then score them.
+"""Retired one-shot mannequin comparison. Do not run it.
 
-Held aside from pipeline check. This is the comparison run, not a selftest.
-Five still graphs, each as four separate views and as one four-cell sheet.
-The tune edits toward the listed measures and the view checklist. It does not
-repaint the clothed bible, and it does not write the proportion reference.
+The still path is pixel_pose.py: edit each pixel bible cell in place.
+Held aside from pipeline check. Five still graphs, each as four separate views
+and as one four-cell sheet, then a tune. That tune was stopped. The gens left
+the pixel source.
 
 Sheet grid, matching smooth.sheet_box: top-left front, top-right back,
 bottom-left left, bottom-right right.
