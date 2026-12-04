@@ -43,8 +43,8 @@ SETUPS: dict[str, dict] = {
                      "note": "pipeline sound queues audio.json and writes FLAC. Seconds, steps, and sampler stay as saved. The graph has not been run."},
     "auto-rig": {"label": "Auto-rig a mesh", "models": "Make-It-Animatable. SkinTokens when its Python is present", "status": "partial",
                  "note": "pipeline rig probes the checkout and does not launch. Comfy has no auto-rig node, so there is no rig graph. Make-It-Animatable needs data/Mixamo/bones.fbx. SkinTokens is listed only when its Python is on disk."},
-    "i2v-seed": {"label": "Image-to-video seed", "models": "Nearest-neighbour scale and a magenta pad. No video weight. Wan 14B does not fit 16 GB", "status": "partial",
-                 "note": "pipeline i2v writes a seed and a prompt under wip and stops. A clip is a separate approval. Wan 14B does not fit this 16 GB GPU, so no Wan weight is downloaded and no video graph is saved."},
+    "i2v-seed": {"label": "Image-to-video seed", "models": "Nearest-neighbour scale and a magenta pad. Wan 2.2 TI2V 5B is on disk. Wan 14B does not fit 16 GB", "status": "partial",
+                 "note": "pipeline i2v writes a seed and a prompt under wip and stops. A clip is a separate approval. Wan 2.2 TI2V 5B, wan2.2_vae.safetensors, and umt5_xxl_fp8_e4m3fn_scaled.safetensors are on disk. Wan 14B stays out. No video graph is saved."},
     # Other image weights. Not the 30 subject copies of the Qwen int8 graph. No action queues them.
     "qwen-bf16-still": {"label": "Picture from a description, heavier Qwen", "models": "qwen_image_2.1_bf16.safetensors", "status": "missing",
                         "note": "No saved UI file. still_models builds an API graph with this UNET and the int8 graph shape. The picture is 256. Do not rewrite qwen-still.json. Do not queue it. Save qwen-bf16-still.json."},
