@@ -1,6 +1,6 @@
 # Studio gaps for Grok Bot
 
-Grok Bot owns the mobile studio page. This list is what Build found that the page, or the way the page reads a pipeline result, still has to handle. Build does not grow the page for these.
+Build's next step is `studio-build-gaps.md`. This file is only what the phone page still has to handle. Build does not grow the page for these.
 
 ## Text RESULT lines
 

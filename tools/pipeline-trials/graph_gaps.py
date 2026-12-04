@@ -12,6 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
 
 from media.pipeline import layouts  # noqa: E402
 from media.studio import gaps  # noqa: E402
+from media.studio import registry as studio_registry  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 PIPE = ROOT / "tools" / "data" / "comfy-workflows" / "pipeline"
@@ -87,6 +88,14 @@ def main() -> list[str]:
         bad.append("placeholder list included the shared graphs")
     if len(names) != 30:
         bad.append(f"placeholder count is {len(names)}")
+    missing = [k for k, spec in studio_registry.SETUPS.items() if spec["status"] != "ready"]
+    start = missing[0] if missing else ""
+    if f"Start next: `{start}`" not in gaps.task_section(ROOT):
+        bad.append("task gaps do not name the first open setup")
+    gap_file = (ROOT / "design/refs/unified-content-pipeline/studio-build-gaps.md").read_text(encoding="utf-8")
+    head = gap_file.split("## Model setups still open", 1)[0]
+    if "## Start next" not in head or f"Start at `{start}`" not in head:
+        bad.append("gap file does not start at the first open setup")
     return bad
 
 
