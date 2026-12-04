@@ -16,12 +16,14 @@ In real mode each missing piece answers 501 `not_wired=<seam>` and the page says
 | `tile-seamless` Seamless ground and wall tiles | tile.json | partial | tile | pipeline tile queues tile.json. Nearest scale after the Qwen still. There is no circular-wrap node. Width and height stay as saved unless set. The file has not been run. |
 | `wang-tiles` Wang tilesets from two materials | Python packer paints every mask and writes a sheet, a preview, and a Godot TileSet when asked | partial | wang | pipeline wang. The two material pictures come from a still layout. The mask table stays in Python. Corner and edge sets are 16 tiles. Blob-47 is 47. |
 | `stable-audio` Sound effect | audio.json (stable_audio_3.safetensors) | partial | sound | pipeline sound queues audio.json and writes FLAC. Seconds, steps, and sampler stay as saved. The graph has not been run. |
+| `auto-rig` Auto-rig a mesh | Make-It-Animatable. SkinTokens when its Python is present | partial | rig | pipeline rig probes the checkout and does not launch. Comfy has no auto-rig node, so there is no rig graph. Make-It-Animatable needs data/Mixamo/bones.fbx. SkinTokens is listed only when its Python is on disk. |
+| `i2v-seed` Image-to-video seed | Nearest-neighbour scale and a magenta pad. No video weight | partial | i2v | pipeline i2v writes a seed and a prompt under wip and stops. A clip is a separate approval. Comfy has Wan image-to-video nodes and no Wan weight, so no video graph is saved. |
 
 Ready: `qwen3-vl`, `hunyuan-3d`, `hunyuan-mv`, `hunyuan-mv-turbo`, `pixal-mv`, `hi3d-refine`.
 
 ## Actions
 
-All 23 actions are wired. Commands stay on each action in the registry.
+All 25 actions are wired. Commands stay on each action in the registry.
 
 ## Default recipes to write (0)
 

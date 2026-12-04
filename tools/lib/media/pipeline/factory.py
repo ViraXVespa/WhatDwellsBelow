@@ -25,6 +25,13 @@ from . import comfy_run, layouts, smooth, store
 
 SCHEMA = "wdb.recipe/1"
 _BUNDLED = Path(__file__).resolve().parents[4] / "data" / "pipeline" / "prompts" / "recipes"
+FOE_TYPES = ("enemy", "sub-boss", "boss")
+FOE_STILL_STEP = "description"
+_FOE_WITH_SPRITE = (
+    "Picture 1 is the creature to redraw. Keep its species, weapon, colours, and amount of detail. "
+    "Later pictures are style only. Do not copy the person."
+)
+_FOE_STYLE_ONLY = "The pictures are style only. Do not copy the person."
 
 
 def recipes_dir(root: Path) -> Path:
@@ -83,6 +90,59 @@ def _source_edge(doc: dict) -> int:
     return store.CANVAS * scale
 
 
+def foe_still(doc: dict, step: str) -> bool:
+    """The enemy identity still. Portrait and variant stay on their own recipes."""
+    return doc.get("type") in FOE_TYPES and step == FOE_STILL_STEP
+
+
+def foe_sprite(root: Path, subject_id: str) -> Path | None:
+    """The live front-facing roster sprite. None when this id has no folder."""
+    path = root / "assets" / "sprites" / "enemies" / subject_id / "idle_down.png"
+    return path if path.is_file() else None
+
+
+def foe_lead(has_sprite: bool) -> str:
+    """Style note in front of the recipe. This is not the character pose lead."""
+    return _FOE_WITH_SPRITE if has_sprite else _FOE_STYLE_ONLY
+
+
+def foe_plan(root: Path, subject_id: str) -> dict:
+    """Which pictures a foe still would attach. Does not crop, upload, or write."""
+    sprite = foe_sprite(root, subject_id)
+    cells = ("front", "left", "right") if sprite is not None else ("front", "left", "back", "right")
+    return {"sprite": sprite, "cells": cells, "lead": foe_lead(sprite is not None)}
+
+
+def foe_files(root: Path, subject_id: str, dest_dir: Path) -> list[Path]:
+    """Picture 1 is the live sprite when it exists. Later files are keyed bible cells.
+
+    The sprite is not keyed and is not written. The cells land in dest_dir.
+    """
+    plan = foe_plan(root, subject_id)
+    files: list[Path] = []
+    if plan["sprite"] is not None:
+        files.append(plan["sprite"])
+    dest_dir.mkdir(parents=True, exist_ok=True)
+    for slot in plan["cells"]:
+        raw = dest_dir / f"style-{slot}.png"
+        keyed = dest_dir / f"style-{slot}-keyed.png"
+        smooth.bible_cell(root, slot, raw)
+        smooth.reference_plate(raw, keyed)
+        files.append(keyed)
+    return files
+
+
+def foe_clip_prompt(action: str, facing: str) -> str:
+    """Seed text for one enemy clip. No character outfit lines and no walk lock."""
+    motion = " ".join(str(action or "walk").split()) or "walk"
+    face = " ".join(str(facing or "down").split()) or "down"
+    return (
+        f"The creature in this still, {motion}, facing {face}. "
+        "Copy this creature. Keep its species, weapon, colours, and amount of detail. "
+        "Do not turn it into a person. Flat magenta background. No text."
+    )
+
+
 def graph_for(
     root: Path,
     doc: dict,
@@ -95,6 +155,8 @@ def graph_for(
     steps: int | None,
     reference: str | list[str] | None = None,
     prefix: str | None = None,
+    preface: str | None = None,
+    match_size: bool | None = None,
 ) -> dict:
     """The subject's picture workflow. Does not run it. reference is a Comfy input name.
 
@@ -123,6 +185,11 @@ def graph_for(
     else:
         spoken = prompt if prompt else str(recipe["prompt"])
         banned = negative if negative else str(recipe.get("negative") or "")
+    if preface:
+        head = " ".join(preface.split())
+        if head and not spoken.startswith(head[:24]):
+            spoken = head + " " + spoken
+    sized = bool(reference) if match_size is None else match_size
     return layouts.qwen_still(
         spoken,
         banned,
@@ -133,7 +200,7 @@ def graph_for(
         steps=steps,
         cfg=None,
         references=reference if isinstance(reference, (str, list)) else None,
-        match_size=bool(reference),
+        match_size=sized,
     )
 
 
@@ -149,8 +216,19 @@ def make_still(
     edge = _source_edge(doc)
     paths: list[Path] = []
     reference = None
+    preface = None
+    sized: bool | None = None
+    foe = foe_still(doc, step)
+    if foe and not dry:
+        style_dir = store.wip_dir(root) / "gen" / f"{subject_id}-style"
+        files = foe_files(root, subject_id, style_dir)
+        host = server or comfy_run.SERVER
+        reference = [comfy_run.upload_image(host, path) for path in files]
+        preface = foe_plan(root, subject_id)["lead"]
+        sized = False
     for index in range(count):
-        dest = _gen(root, f"{subject_id}-{step}-still-{index + 1}.png")
+        leaf = f"{subject_id}-{step}-front-still-{index + 1}.png" if foe else f"{subject_id}-{step}-still-{index + 1}.png"
+        dest = _gen(root, leaf)
         if dry:
             paths.append(_plate(dest, edge, (180, 140, 110)))
             continue
@@ -166,6 +244,7 @@ def make_still(
             root, doc, recipe, step=step, seed=(seed if seed is not None else 21 + index),
             prompt=prompt, negative=negative, steps=steps, reference=reference,
             prefix=f"pipeline/{subject_id}-{step}-{index + 1}",
+            preface=preface, match_size=sized,
         )
         paths.append(comfy_run.run(server or comfy_run.SERVER, graph, dest))
     return paths

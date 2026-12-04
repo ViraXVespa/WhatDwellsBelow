@@ -41,7 +41,6 @@ POST_HOSTS = {"x.com", "www.x.com", "twitter.com", "www.twitter.com", "mobile.tw
 # View of a still: an explicit tag on the approval, else the filename or role.
 # left and right count as side. A conflict or an unknown name is left unset.
 VIEWS = ("front", "side", "back", "other")
-SIDE_VIEWS = {"side", "left", "right"}
 ROLE_VIEWS = {
     "mannequin-front": "front",
     "mannequin-side": "side",
@@ -148,8 +147,26 @@ COMMANDS: dict[str, dict] = {
              "fields": [F("glb", "glb", "Mesh", required=True)]},
     "smooth": {"label": "Smooth", "gpu": True, "id": "required", "about": "Tunes four T-pose stills, then builds the body from the front.",
                "fields": [F("turns", "int", "Turns per still", default=4)]},
-    "body": {"label": "Body", "gpu": True, "id": "required", "about": "Hunyuan3D body from the passing front plate.",
-             "fields": [F("front", "still", "Front plate"), F("left", "still", "Left plate"), F("back", "still", "Back plate"), F("right", "still", "Right plate")]},
+    "body": {"label": "Body", "gpu": True, "id": "required", "about": "3D body from the chosen mesh layout. The default is one front picture.",
+             "fields": [
+                 F("mesh", "choice", "Mesh layout", default="hunyuan",
+                   options=["hunyuan", "hunyuan-mv", "hunyuan-mv-turbo", "pixal"],
+                   labels={"hunyuan": "Hunyuan3D 2.1, front", "hunyuan-mv": "Hunyuan3D 2.0 multi-view",
+                           "hunyuan-mv-turbo": "Hunyuan3D 2.0 multi-view turbo", "pixal": "Pixal3D multiview"}),
+                 F("front", "still", "Front plate"), F("left", "still", "Left plate"), F("back", "still", "Back plate"), F("right", "still", "Right plate"),
+             ]},
+    "rig": {"label": "Probe the rigger", "gpu": False, "id": "required",
+            "about": "Names what the rigger still needs. It does not launch a rigger. Comfy has no auto-rig node.",
+            "fields": [F("glb", "glb", "Mesh")]},
+    "i2v": {"label": "Prepare a video seed", "gpu": False, "id": "required",
+            "about": "Writes a scaled seed and a prompt, then stops. It does not make the clip.",
+            "fields": [
+                F("image", "still", "Picture"),
+                F("facing", "choice", "Facing", default="down",
+                  options=["down", "down_left", "left", "up_left", "up", "up_right", "right", "down_right"]),
+                F("clip", "choice", "Action", default="walk",
+                  options=["walk", "idle", "idle_combat", "flee", "attack", "death", "hurt", "gather", "dispel"]),
+            ]},
     "edit": {"label": "Text edit", "gpu": True, "id": "required", "about": "Draws the change on a whole-body still, then refines a copy of the kept mesh.",
              "fields": [F("text", "text", "Change", required=True), F("glb", "glb", "Source mesh (optional)"), F("image", "still", "Reference still (optional)"),
                         F("refiner", "choice", "Refiner", default="hi3d", options=["hi3d", "direct3d"],
@@ -401,7 +418,7 @@ class Backend:
             return {}
         return self.overrides_for(subject_id, step)
 
-    def check_step_job(self, cmd: str, subject_id: str, step: str | None) -> str:
+    def check_step_job(self, cmd: str, subject_id: str, step: str | None, args: dict | None = None) -> str:
         doc = self._load(subject_id)
         step = step or ("export" if cmd == "export" else "")
         if not step:
@@ -412,8 +429,8 @@ class Backend:
         ok, seam = registry.available(cmd, doc["type"], step, self.simulated)
         if not ok:
             raise NotWired(seam, f"{step_flow.ACTION_LABELS[cmd]} on {row['label']} is not set up yet.")
-        if cmd in ("body", "mesh"):
-            self._require_plate_approvals(subject_id, cmd)
+        if cmd == "body":
+            self._require_body_pictures(subject_id, args or {})
         return step
 
     def create(self, body: dict) -> dict:
@@ -667,44 +684,42 @@ class Backend:
     def _still_view(self, row: dict) -> str | None:
         return normalize_view(row.get("view")) or infer_view(row.get("path") or "", (row.get("args") or {}).get("role") if isinstance(row.get("args"), dict) else None)
 
-    def _missing_plates(self, stills: list[dict]) -> list[str]:
-        """Views still needed: approved front and side pictures. Rejected or pending do not count."""
-        have: set[str] = set()
+    def _missing_front(self, stills: list[dict]) -> list[str]:
+        """Front still needed. A side tag does not satisfy the one-picture body."""
         for row in stills:
-            if row.get("kind") != "still" or row.get("state") != "approved":
-                continue
-            view = self._still_view(row)
-            if view == "front":
-                have.add("front")
-            elif view in SIDE_VIEWS:
-                have.add("side")
-        return [v for v in ("front", "side") if v not in have]
-
-    def _unapproved(self, stills: list[dict]) -> list[dict]:
-        """Current (non-hidden) stills and meshes that are not approved."""
-        out = []
-        for row in stills:
-            if row.get("state") == "approved":
-                continue
-            out.append({"path": row["path"], "state": row.get("state") or "pending", "view": self._still_view(row), "kind": row.get("kind")})
-        return out
+            if row.get("kind") == "still" and row.get("state") == "approved" and self._still_view(row) == "front":
+                return []
+        return ["front"]
 
     def gates(self, doc: dict, stills: list[dict] | None = None) -> dict:
         stills = stills if stills is not None else self.stills(doc)
-        plates = self._missing_plates(stills)
-        waiting = self._unapproved(stills)
-        need = {"ok": not plates, "needed": ["front", "side"], "missing": plates}
+        front = self._missing_front(stills)
         open_steps = [s["label"] for s in step_flow.states(doc, stills) if s["id"] != "export" and s["status"] != "done"]
-        return {"body": dict(need), "mesh": dict(need), "export": {"ok": not open_steps, "missing": open_steps}}
+        return {
+            "body": {"ok": not front, "needed": ["front"], "missing": front},
+            "mesh": {"ok": True, "needed": [], "missing": []},
+            "export": {"ok": not open_steps, "missing": open_steps},
+        }
 
-    def _require_plate_approvals(self, subject_id: str, cmd: str) -> None:
-        stills = self.stills(self._load(subject_id))
-        missing = self._missing_plates(stills)
+    def _require_body_pictures(self, subject_id: str, args: dict) -> None:
+        """One-front body needs an approved front. A four-view layout needs the four paths on the job."""
+        from media.pipeline import layouts
+
+        try:
+            spec = layouts.mesh_spec(args.get("mesh"))
+        except ValueError as exc:
+            raise ApiError(400, str(exc)) from None
+        if spec["views"] == ("front",):
+            missing = self._missing_front(self.stills(self._load(subject_id)))
+            if missing:
+                raise ApiError(409, "Approve a front picture first.", gate="approvals", needed=["front"], missing=missing, cmd="body")
+            return
+        missing = [slot for slot in spec["views"] if not str(args.get(slot) or "").strip()]
         if missing:
             raise ApiError(
                 409,
-                f"Approve a {' and a '.join(missing)} picture first.",
-                gate="approvals", needed=["front", "side"], missing=missing, cmd=cmd,
+                f"{spec['label']} needs {', '.join(missing)}.",
+                gate="views", needed=list(spec["views"]), missing=missing, cmd="body",
             )
 
     def mark_exported(self, subject_id: str) -> None:
@@ -744,14 +759,18 @@ class Backend:
 
     def take_model(self, cmd: str, holder: str, args: dict | None = None) -> str | None:
         """Hold the shared model slot. None when this command loads no family, or when simulate is on."""
-        if self.simulated:
-            return None
         family = store.MODEL_FAMILY.get(cmd)
         if cmd == "edit":
             from media.pipeline import edit
             picked = edit.parse_refiner((args or {}).get("refiner"))
             family = "direct3d" if picked == "direct3d" else "hi3d"
-        if not family:
+        if cmd == "body":
+            from media.pipeline import layouts
+            try:
+                family = layouts.mesh_spec((args or {}).get("mesh"))["family"]
+            except ValueError as exc:
+                raise ApiError(400, str(exc)) from None
+        if self.simulated or not family:
             return None
         try:
             store.acquire_lock(self.root, family, holder)

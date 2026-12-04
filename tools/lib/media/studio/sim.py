@@ -199,8 +199,14 @@ class SimBackend(Backend):
         return {"ok": True, "glb": self.rel(glb), "added": added, "simulated": True}
 
     def _sim_body(self, job: Job, sid: str | None, args: dict) -> dict:
-        self._step(job, "Loading Hunyuan3D 2.1", 15)
-        self._step(job, "Shape: latent 4096, octree 256", 45, 1.5)
+        from media.pipeline import layouts
+
+        spec = layouts.mesh_spec(args.get("mesh"))
+        self._step(job, f"Loading {spec['label']}", 15)
+        if spec["views"] == ("front",):
+            self._step(job, "Shape: latent 4096, octree 256", 45, 1.5)
+        else:
+            self._step(job, "One queue from front, left, back, and right", 45, 1.5)
         self._step(job, "Surface net", 75)
         glb = fakes.tpose_glb(self._gen(f"{sid}-sim-body-{job.id[:6]}.glb"))
         self._step(job, "Mesh and proportion gates", 90, 0.5)
@@ -314,6 +320,16 @@ class SimBackend(Backend):
 
     def _sim_animate(self, job: Job, sid: str, args: dict) -> dict:
         return self._clip(job, sid, str(args["clip"]), f"{args['clip']}: pose and render each facing")
+
+    def _sim_rig(self, job: Job, sid: str | None, args: dict) -> dict:
+        self._step(job, "Probing the riggers", 40)
+        self._step(job, "Riggers were not launched", 80)
+        return {"ok": True, "simulated": True, "summary": "not-run"}
+
+    def _sim_i2v(self, job: Job, sid: str | None, args: dict) -> dict:
+        self._step(job, "Writing the video seed", 40)
+        self._step(job, "The clip was not made", 80)
+        return {"ok": True, "simulated": True, "summary": "not-run"}
 
     def _sim_flatanim(self, job: Job, sid: str, args: dict) -> dict:
         return self._clip(job, sid, str(args.get("clip") or "play"), f"{args.get('frames') or 6} frames from the key picture")

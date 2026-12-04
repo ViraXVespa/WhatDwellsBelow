@@ -430,8 +430,8 @@ def _sim(w: Walk, tmp: Path, sid: str) -> None:
         miss("a Done step should refuse changes until reopened")
     # Body: plates gate, rejected pictures block until hidden, the 3D body is approved on the step.
     out = w.run(sid, "body", "body", want=409)
-    if out.get("gate") != "approvals" or set(out.get("missing") or []) != {"front", "side"}:
-        miss(f"body before plates should 409 missing front+side ({out})")
+    if out.get("gate") != "approvals" or set(out.get("missing") or []) != {"front"}:
+        miss(f"body before plates should 409 missing front ({out})")
     w.fill(sid, "body")
     w.run(sid, "smooth", "body")
     plates = [s for s in w.pics(sid, "body") if s["kind"] == "still"]

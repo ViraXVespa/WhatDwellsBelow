@@ -34,7 +34,7 @@ A source still (`--ref`) also has to match on the OpenCV band, tighter than the 
 At the limit it writes report.md with each in-between image. A fail is not a handoff.
 `mesh` reads a coarse glb. An empty height band fails. A pass only means shape may run.
 `proportion ID` measures a still or a glb against the measures that subject lists. A missing list fails. A vision pass does not override it.
-`body ID` builds a Hunyuan3D surface-net mesh from that subject's front plate. The 32-grid path is not used. A connected mesh that misses the subject's measures is not kept.
+`body ID --mesh` builds a mesh. The default is Hunyuan3D 2.1 from the front plate. `hunyuan-mv`, `hunyuan-mv-turbo`, and `pixal` queue that four-view layout once. The 32-grid path is not used. A connected mesh that misses the subject's measures is not kept. `rig` probes the rigger and does not launch it. `i2v` writes a seed and a prompt and does not make the clip.
 `smooth ID` tunes four T-pose stills from that subject's shape. The female front and left stills use the locked bible cell. The back and the right put that cell first and the partner still second, Picture 1 is the view to draw. A later picture matches the body and does not set the camera. The back prompt hides the chest, because a visible chest turns that view into a front. Each reference is keyed off magenta onto black. It then builds the body from the front if they pass. Idle is a later animation.
 `edit ID --text` draws that change on one whole-body T-pose still, then the chosen refiner builds a new glb from that still and a copy of the kept mesh. `--refiner hi3d` is the default. `--refiner direct3d` is Direct3D-V3 stage 1536. The source file stays. A failed mesh is not a handoff.
 `still ID --step STEP` generates from that step's recipe. `variant`, `icon`, `pixel`, `sheet`, and `compare` finish a plate without a new model. `compare` traces the keyed pixel edge on the overlay only: source frame #FF0000, render #00FF00, and #FFFF00 where both edges land. The side-by-side is unmarked. `grade ID --ref SPRITE --render CLAY` measures the keyed alpha with OpenCV: shoulders, head against those shoulders, thighs, the gap between the legs, and a side lean toward the nose. A miss is a report. It does not write a mesh and it does not call a vision model. `reference` copies a local picture and queues `review.json` for the description. `overlay` restacks a character's piece sheets and paints four facing marks for anything else. `tile` paints a seamless tile. `wang` packs a sheet and a preview, and a Godot TileSet when the layout asks. `keyframes` and `frames` write pixel frames. MotionBricks is not called. `sound` writes a placeholder wav and does not call Stable Audio. `preview` writes a contact sheet and does not launch Godot. `--dry-run` writes a plate and does not call Comfy.
@@ -104,12 +104,12 @@ def _echo_adjust(args: object) -> None:
 class _model:
     """Hold the shared model slot for the outermost CLI command. A studio job sets WDB_PIPELINE_LOCK_HELD and already holds it."""
 
-    def __init__(self, root: Path, cmd: str, subject_id: str | None) -> None:
+    def __init__(self, root: Path, cmd: str, subject_id: str | None, family: str | None = None) -> None:
         self.root = root
         self.holder = ""
         if os.environ.get("WDB_PIPELINE_LOCK_HELD") == "1" or _CLI_HELD.get():
             return
-        family = store.MODEL_FAMILY.get(cmd)
+        family = store.MODEL_FAMILY.get(cmd) if family is None else family
         if not family:
             return
         self.holder = f"cli:{cmd}:{subject_id or 'run'}"
@@ -898,51 +898,103 @@ def _digits(root: Path, args: object, dry: bool) -> int:
     return _emit("PASS", summary="digits added", id=args.id, glb=str(dest))
 
 
+def _plate_file(root: Path, raw: object) -> Path | None:
+    if not raw:
+        return None
+    path = Path(str(raw))
+    if not path.is_file():
+        path = root / str(raw)
+    return path if path.is_file() else None
+
+
+def _approved_front(root: Path, subject_id: str) -> str | None:
+    """An approved front still on this subject. Empty when none is tagged front."""
+    from media.studio.backend import Backend
+
+    doc = store.load_subject(root, subject_id)
+    for row in Backend(root).stills(doc):
+        if row.get("kind") == "still" and row.get("state") == "approved" and row.get("view") == "front":
+            return str(row.get("path") or "")
+    return None
+
+
+def _body_views(root: Path, args: object, spec: dict) -> dict[str, Path]:
+    """Pictures this mesh layout needs. A one-front layout ignores the other plates."""
+    record = _record(root, args)
+    plates_map = record.get("plates") if isinstance(record.get("plates"), dict) else {}
+    views: dict[str, Path] = {}
+    for slot in spec["views"]:
+        raw = getattr(args, slot, None) or plates_map.get(slot)
+        if not raw and slot == "front" and spec["views"] == ("front",):
+            raw = _approved_front(root, args.id)
+        path = _plate_file(root, raw)
+        if path is None:
+            agent_log.fail(f"{args.id} has no {slot} plate")
+        views[slot] = path
+    return views
+
+
 def _body(root: Path, args: object, dry: bool) -> int:
     _echo_adjust(args)
-    with _model(root, "body", getattr(args, "id", None)):
-        return _body_run(root, args, dry)
+    try:
+        spec = layouts.mesh_spec(getattr(args, "mesh", None))
+    except ValueError as exc:
+        agent_log.fail(str(exc))
+    views = _body_views(root, args, spec)
+    named = ", ".join(f"{slot}={path.name}" for slot, path in views.items())
+    if dry:
+        print(f"would queue {spec['layout']}.json from {named}")
+        return _emit("INFO", summary="dry-run", id=args.id, layout=spec["layout"])
+    with _model(root, "body", getattr(args, "id", None), family=spec["family"]):
+        return _body_run(root, args, False, spec, views)
 
 
-def _body_run(root: Path, args: object, dry: bool) -> int:
+def _body_run(root: Path, args: object, dry: bool, spec: dict | None = None, views: dict[str, Path] | None = None) -> int:
+    if spec is None:
+        spec = layouts.mesh_spec(getattr(args, "mesh", None))
+    if views is None:
+        views = _body_views(root, args, spec)
     record = _record(root, args)
     gates = proportion.gates_for(record)
-    plates_map = record.get("plates") if isinstance(record.get("plates"), dict) else {}
-    slots = {
-        "front": args.front or plates_map.get("front"),
-        "left": args.left or plates_map.get("left"),
-        "back": args.back or plates_map.get("back"),
-        "right": args.right or plates_map.get("right"),
-    }
-    views: dict[str, Path] = {}
-    for slot, raw in slots.items():
-        if not raw:
-            agent_log.fail(f"{args.id} has no {slot} plate")
-        path = Path(raw)
-        if not path.is_file():
-            path = root / raw
-        if not path.is_file():
-            print(f"error: missing {slot} plate {raw}")
-            return _emit("FAIL", summary=f"missing {slot}")
-        views[slot] = path
-    dest = root / "data" / "pipeline" / "wip" / "review" / f"{args.id}-hunyuan-body"
-    turns = args.turns if args.turns is not None else len(body.STAGES)
+    named = ", ".join(f"{slot}={path.name}" for slot, path in views.items())
     server = args.server or comfy_run.SERVER
+    if spec["layout"] == "hunyuan-body":
+        dest = root / "data" / "pipeline" / "wip" / "review" / f"{args.id}-hunyuan-body"
+        turns = args.turns if args.turns is not None else len(body.STAGES)
+        if dry:
+            print(f"would queue hunyuan-body.json from {named} turns={turns}")
+            return _emit("INFO", summary="dry-run")
+        report = body.run_body(
+            root, {"front": views["front"]}, dest, subject_id=args.id, gates=gates, server=server, turns=turns,
+        )
+        print(f"body {report['status'].upper()} turns={report['turns']}/{report['limit']}")
+        for step in report["steps"]:
+            detail = step.get("error") or step.get("mesh") or ""
+            print(f"  turn {step['turn']} octree={step['octree']} action={step['action']} {detail}")
+        if report["status"] == "pass":
+            print(f"connected {report['glb']}. This is not a look approval.")
+            return _emit("PASS", summary="connected", glb=report["glb"], turns=report["turns"])
+        print(f"progress report {dest / 'report.md'}. Do not present the mesh.")
+        return _emit("FAIL", summary="body", turns=report["turns"], report=str(dest / "report.md"))
+    dest = root / "data" / "pipeline" / "wip" / "review" / f"{args.id}-{spec['layout']}"
     if dry:
-        print(f"would build a surface-net body from {', '.join(views)} turns={turns}")
-        return _emit("INFO", summary="dry-run")
-    report = body.run_body(
-        root, views, dest, subject_id=args.id, gates=gates, server=server, turns=turns,
+        print(f"would queue {spec['layout']}.json from {named}")
+        return _emit("INFO", summary="dry-run", layout=spec["layout"])
+    uploaded = {slot: comfy_run.upload_image(server, path) for slot, path in views.items()}
+    workflow = layouts.mesh_graph(
+        spec["id"], uploaded, seed=3, prefix=f"pipeline/{args.id}-{spec['layout']}",
     )
-    print(f"body {report['status'].upper()} turns={report['turns']}/{report['limit']}")
-    for step in report["steps"]:
-        detail = step.get("error") or step.get("mesh") or ""
-        print(f"  turn {step['turn']} octree={step['octree']} action={step['action']} {detail}")
+    report = body.run_once(
+        root, workflow, dest, subject_id=args.id, layout=spec["layout"], gates=gates, server=server,
+    )
+    print(f"body {report['status'].upper()} layout={spec['layout']}")
+    detail = report["steps"][0].get("error") or report["steps"][0].get("mesh") or ""
+    print(f"  {detail}")
     if report["status"] == "pass":
         print(f"connected {report['glb']}. This is not a look approval.")
-        return _emit("PASS", summary="connected", glb=report["glb"], turns=report["turns"])
+        return _emit("PASS", summary="connected", glb=report["glb"], layout=spec["layout"])
     print(f"progress report {dest / 'report.md'}. Do not present the mesh.")
-    return _emit("FAIL", summary="body", turns=report["turns"], report=str(dest / "report.md"))
+    return _emit("FAIL", summary="body", layout=spec["layout"], report=str(dest / "report.md"))
 
 
 def _keyed_upload(server: str, source: Path, dest: Path) -> str:
@@ -1234,6 +1286,11 @@ def _still(root: Path, args: object, dry: bool) -> int:
     _echo_adjust(args)
     _need(args.id, "id")
     step = _need(args.step, "--step")
+    doc = store.load_subject(root, args.id)
+    if factory.foe_still(doc, step):
+        plan = factory.foe_plan(root, args.id)
+        creature = plan["sprite"].name if plan["sprite"] is not None else "none"
+        print(f"creature={creature} style={','.join(plan['cells'])}")
     with _model(root, "still", args.id):
         paths = factory.make_still(
             root, args.id, step, count=args.count or 1, dry=dry, seed=args.seed,
@@ -1384,14 +1441,101 @@ def _animate(root: Path, args: object, dry: bool) -> int:
     )
 
 
+def _clip_token(value: object, default: str) -> str:
+    text = " ".join(str(value or "").split()) or default
+    if any(mark in text for mark in ("/", "\\", "..")):
+        agent_log.fail(f"bad name {text}")
+    return text
+
+
+def _i2v_image(root: Path, args: object, subject: str) -> Path:
+    raw = getattr(args, "image", None)
+    if raw:
+        image = _plate_file(root, raw)
+        if image is None:
+            agent_log.fail(f"no picture {raw}")
+        return image
+    image = _plate_file(root, _approved_front(root, subject))
+    if image is None:
+        agent_log.fail(f"{subject} needs a picture or an approved front")
+    return image
+
+
+def _i2v_gender(doc: dict) -> str:
+    """Female only when this character says so. Callers skip this for a foe."""
+    details = ((doc.get("sections") or {}).get("details") or {}).get("data") or {}
+    if not isinstance(details, dict):
+        details = {}
+    body_type = str(details.get("body_type") or "")
+    if body_type.strip().lower() == "female" or str(doc.get("id") or "").lower() == "female":
+        return "female"
+    return "male"
+
+
+def _foe_seed(image: Path, dest: Path, facing: str, action: str) -> tuple[Path, Path]:
+    """Scale the creature still and write its own prompt. No character outfit lines."""
+    from PIL import Image
+
+    from media import i2v_seeds
+
+    with Image.open(image) as raw:
+        plate = i2v_seeds.pad_chroma(i2v_seeds.scale_nn(raw, i2v_seeds.SCALE), i2v_seeds.PAD_FRAC)
+    seed_path = dest / f"seed_i2v_{facing}_x{i2v_seeds.SCALE}.png"
+    prompt_path = dest / f"prompt_{facing}.txt"
+    plate.save(seed_path)
+    prompt_path.write_text(factory.foe_clip_prompt(action, facing), encoding="utf-8")
+    return seed_path, prompt_path
+
+
+def _i2v(root: Path, args: object, dry: bool) -> int:
+    """Write a video seed and its prompt. This does not make the clip."""
+    subject = _need(getattr(args, "id", None), "id")
+    facing = _clip_token(getattr(args, "facing", None), "down")
+    action = _clip_token(getattr(args, "clip", None), "walk")
+    dest = root / "data" / "pipeline" / "wip" / "gen" / f"{subject}-i2v"
+    if dry:
+        print(f"would write {dest.relative_to(root).as_posix()}/")
+        print("the clip was not made")
+        return _emit("INFO", summary="dry-run", id=subject)
+    image = _i2v_image(root, args, subject)
+    doc = store.load_subject(root, subject)
+    dest.mkdir(parents=True, exist_ok=True)
+    if doc.get("type") in factory.FOE_TYPES:
+        seed_path, prompt_path = _foe_seed(image, dest, facing, action)
+    else:
+        from media import i2v_seeds
+
+        made = i2v_seeds.export_cell(
+            image, dest, i2v_seeds.SCALE, facing, action, gender=_i2v_gender(doc),
+        )
+        seed_path = Path(str(made["path"]))
+        prompt_path = dest / f"prompt_{facing}.txt"
+    print(f"seed {seed_path.relative_to(root).as_posix()}")
+    print(f"prompt {prompt_path.relative_to(root).as_posix()}")
+    print("the clip was not made")
+    return _emit("INFO", summary="not-run", id=subject, seed=seed_path.relative_to(root).as_posix())
+
+
 def _rig(root: Path, args: object, dry: bool) -> int:
-    """Report the riggers. A blocked runtime does not write a mesh."""
+    """Report the riggers. A ready checkout is still not launched."""
+    subject = getattr(args, "id", None)
+    raw = getattr(args, "glb", None)
     if dry:
         print("would probe the riggers")
-        return _emit("INFO", summary="dry-run")
-    doc = rig.probe()
+        print("riggers were not launched")
+        return _emit("INFO", summary="dry-run", id=subject)
+    if raw:
+        mesh = _plate_file(root, raw)
+        if mesh is None:
+            agent_log.fail(f"no mesh {raw}")
+        print(f"mesh {mesh.name}")
+    with _model(root, "rig", subject):
+        doc = rig.probe()
     print(doc["reason"])
-    return _emit("FAIL", summary="rigger-blocked")
+    if doc.get("status") != "ready":
+        return _emit("FAIL", summary="rigger-blocked", id=subject)
+    print("riggers were not launched")
+    return _emit("INFO", summary="not-run", id=subject)
 
 
 def _reference(root: Path, args: object, dry: bool) -> int:
@@ -1550,7 +1694,7 @@ def main(argv: list[str] | None = None) -> int:
         writes=True,
         verbose=True,
     )
-    ap.add_argument("cmd", help="status, check, list, coverage, prompts, new, show, link, mark, clear, export, lock, step, review-latest, cancel, review, correct, tune, frame, mesh, proportion, body, digits, smooth, edit, still, variant, icon, pixel, sheet, compare, grade, animate, rig, reference, overlay, tile, wang, keyframes, frames, flatanim, sound, or preview.")
+    ap.add_argument("cmd", help="status, check, list, coverage, prompts, new, show, link, mark, clear, export, lock, step, review-latest, cancel, review, correct, tune, frame, mesh, proportion, body, digits, smooth, edit, still, variant, icon, pixel, sheet, compare, grade, animate, rig, i2v, reference, overlay, tile, wang, keyframes, frames, flatanim, sound, or preview.")
     ap.add_argument(
         "id", nargs="?", default=None,
         help="Subject id, or the job id for cancel. Required for show, link, mark, clear, export, step, review-latest, proportion, body, digits, smooth, and edit. "
@@ -1601,6 +1745,11 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--left", default=None, help="Framed left plate for body.")
     ap.add_argument("--back", default=None, help="Framed back plate for body.")
     ap.add_argument("--right", default=None, help="Framed right plate for body.")
+    ap.add_argument(
+        "--mesh", default=None, choices=["hunyuan", "hunyuan-mv", "hunyuan-mv-turbo", "pixal"],
+        help="Body layout. Default hunyuan, one front picture. The other three need front, left, back, and right.",
+    )
+    ap.add_argument("--facing", default=None, help="Facing for i2v. Default down.")
     ap.add_argument("--text", default=None, help="Change to draw on the whole subject. Edit requires it.")
     ap.add_argument("--passes", default=None, help="Hi3D resolutions, comma-separated. Default 512,1024,1536.")
     ap.add_argument(
@@ -1710,6 +1859,8 @@ def main(argv: list[str] | None = None) -> int:
             return _animate(root, args, dry)
         if args.cmd == "rig":
             return _rig(root, args, dry)
+        if args.cmd == "i2v":
+            return _i2v(root, args, dry)
         if args.cmd == "reference":
             return _reference(root, args, dry)
         if args.cmd == "overlay":

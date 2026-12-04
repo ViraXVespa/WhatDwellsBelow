@@ -1,8 +1,8 @@
 """Build the mannequin body with Hunyuan3D surface net, not the 32-grid structure.
 
-The locked front plate is the view. Four views at once produced a fragment
-cloud, so this graph is the single-view blueprint. If that setting does not
-fit on the card, one smaller octree is tried. A fragmented mesh stops.
+The locked front plate is the view for hunyuan-body.json. A chosen four-view
+layout is one queue in run_once and does not use these stages. If the one-front
+setting does not fit on the card, one smaller octree is tried. A fragmented mesh stops.
 A fail stays in the report. An existing kept body file is not replaced.
 """
 from __future__ import annotations
@@ -174,6 +174,55 @@ def run_body(
         if step["action"] == "stop":
             break
     report = {"status": status, "turns": len(steps), "limit": limit, "steps": steps, "glb": str(kept) if kept else ""}
+    _write_report(dest, report)
+    return report
+
+
+def run_once(
+    root: Path,
+    workflow: dict,
+    dest: Path,
+    *,
+    subject_id: str,
+    layout: str,
+    gates: dict,
+    server: str,
+    timeout: float = 2400,
+) -> dict:
+    """Queue one mesh layout. This does not loop stages and does not replace the Hunyuan body file."""
+    if not subject_id:
+        raise ValueError("subject id is required")
+    if not layout or layout == "hunyuan-body":
+        raise ValueError("the one-front body keeps its own stages")
+    prompt_id = comfy_run.queue(server, workflow)
+    print(f"prompt {prompt_id}", flush=True)
+    item = comfy_run.wait(server, prompt_id, timeout)
+    mesh_path = dest / "mesh.glb"
+    comfy_run.save_3d(server, item, mesh_path)
+    measured = mesh_check.check_glb(mesh_path)
+    step = {
+        "turn": 0, "action": "stop", "prompt_id": prompt_id, "layout": layout,
+        "mesh": str(mesh_path), "verts": measured["verts"], "span": measured["span"],
+        "empty": measured["empty"], "share": measured.get("share"),
+        "latent": 0, "octree": 0, "steps": 0, "threshold": 0,
+    }
+    status = "fail"
+    kept = ""
+    if measured["ok"]:
+        sized = proportion.check_glb(mesh_path, gates)
+        step["proportion"] = sized["reason"]
+        if sized["ok"]:
+            gen = root / "data" / "pipeline" / "wip" / "gen" / f"{subject_id}-{layout}.glb"
+            gen.parent.mkdir(parents=True, exist_ok=True)
+            gen.write_bytes(mesh_path.read_bytes())
+            step["action"] = "kept"
+            status = "pass"
+            kept = str(gen)
+        else:
+            step["error"] = sized["reason"]
+    else:
+        step["error"] = measured["reason"]
+    report = {"status": status, "turns": 1, "limit": 1, "steps": [step], "glb": kept, "layout": layout}
     _write_report(dest, report)
     return report
 

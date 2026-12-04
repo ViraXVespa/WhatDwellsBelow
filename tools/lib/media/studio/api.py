@@ -90,7 +90,7 @@ class Api:
             raise ApiError(400, "args must be an object")
         if sid and (sid, cmd) in GUARDED:
             raise ApiError(403, f"{step_flow.ACTION_LABELS.get(cmd, cmd)} does not run on this subject from the studio.")
-        step = self.b.check_step_job(cmd, sid, body.get("step")) if sid and cmd in COMMANDS else None
+        step = self.b.check_step_job(cmd, sid, body.get("step"), args) if sid and cmd in COMMANDS else None
         self.b.precheck(cmd, sid, args)
         adjusted = self.b.check_overrides(cmd, sid, step) if sid and step else {}
         if cmd == "export":

@@ -78,7 +78,9 @@ These stay outside a model graph. The docs say so in this section so a later ses
 | WIP store, schemas, links, dirty flags, export, studio HTTP | Python, as now | Bookkeeping. Steps 1-5 stay. |
 | Proportion measure and the sculpt tools in `proportion.py` (head oval, neck, thigh taper, calf, hips, waist, shoulder, breast) | Python | A measured geometric edit. The 2026-12-01 tune left the front pose. The sculpt writes a new still. Hunyuan is the layout that consumes that still. |
 | Mesh measure in `mesh_check.py` | Python | Numeric gate after the mesh layout. |
-| 8-direction idle and walk, piece capture, the one camera, light, and scale | Headless Blender in `animate.py` | Parented meshes, planted feet, facing-axis camera. MotionBricks stays unwired. Image-to-video stays out. `female-idle.blend` stays unsaved. |
+| 8-direction idle and walk, piece capture, the one camera, light, and scale | Headless Blender in `animate.py` | Parented meshes, planted feet, facing-axis camera. MotionBricks stays unwired. The video seed is not this capture. `female-idle.blend` stays unsaved. |
+| Mesh rig probe | `pipeline rig` | Names a missing `data/Mixamo/bones.fbx`. It does not launch a rigger. Comfy has no auto-rig node. |
+| Image-to-video seed | `pipeline i2v` | Nearest scale and a prompt, then stop. Wan nodes are installed and no Wan weight is on disk. |
 | Restack pixel match and the `layers.py` rectangle test | Python assertion | The restack itself is `restack.json`. The test checks the pixels match. |
 | Wang mask table and the Godot TileSet write | Python after the material layout | The two materials are pictures from a layout. The 16 or 47 masks are a lookup. |
 | Preview and the testbed | Godot `shots.py` and `scripts/debug/pipeline_bed.gd` | Gamepad-first scene. No Comfy run belongs in the game. |
@@ -108,10 +110,10 @@ Klein, Z-Image, and Krea graphs in `still_models.py` stay unused until a subject
 | `qwen-edit.json` | `edit.build_still`. Baseline copy for the subject edit files | `edit` (the still half) | `qwen-edit` |
 | `subject-<type>-edit.json` | `factory.make_variant` | `variant` | `qwen-edit` |
 | `review.json` | `vision_review._ask` | `review`, `tune` (the check half), `reference` | `qwen3-vl` |
-| `hunyuan-body.json` | `body.build_workflow` | `body` | `hunyuan-3d` |
-| `hunyuan-multiview.json` | compare only | not queued | `hunyuan-mv` |
-| `hunyuan-multiview-turbo.json` | compare only | not queued | `hunyuan-mv-turbo` |
-| `pixal-multiview.json` | compare only | not queued | `pixal-mv` |
+| `hunyuan-body.json` | `body.build_workflow` | `body` (default) and `body --mesh hunyuan` | `hunyuan-3d` |
+| `hunyuan-multiview.json` | four-view body | `body --mesh hunyuan-mv` | `hunyuan-mv` |
+| `hunyuan-multiview-turbo.json` | four-view body | `body --mesh hunyuan-mv-turbo` | `hunyuan-mv-turbo` |
+| `pixal-multiview.json` | four-view body | `body --mesh pixal` | `pixal-mv` |
 | `hi3d.json` | `edit.build_refine` | `edit --refiner hi3d` | `hi3d-refine` |
 | `direct3d.json` | `edit.build_direct3d` | `edit --refiner direct3d` | `hi3d-refine` |
 | `restack.json` | `flows.overlay` | `overlay` | `overlay-fit` |
@@ -119,7 +121,7 @@ Klein, Z-Image, and Krea graphs in `still_models.py` stay unused until a subject
 | `frames.json` | `flows.frames` | `frames` | `frames-2d` |
 | `audio.json` | `flows.sound` | `sound` | `stable-audio` |
 
-`subject-<type>.json` and `subject-<type>-edit.json` exist for every content type, including customization. They start as copies of the two shared Qwen files. Model, steps, cfg, sampler, and denoise stay as saved unless the caller sends steps. None of the subject files, `tile.json`, `frames.json`, `restack.json`, or `audio.json` have been run. Wang masks and 8-direction motion stay outside these graphs.
+`subject-<type>.json` and `subject-<type>-edit.json` exist for every content type, including customization. They start as copies of the two shared Qwen files. Model, steps, cfg, sampler, and denoise stay as saved unless the caller sends steps. None of the subject files, `tile.json`, `frames.json`, `restack.json`, or `audio.json` have been run. Wang masks and 8-direction motion stay outside these graphs. `pipeline rig` and `pipeline i2v` are not layout files. Comfy has no auto-rig node. Wan image-to-video nodes are installed and no Wan weight is on disk.
 
 `pipeline reference` uploads the picture into `review.json` with the reference prompt and stores the description, the mannequin notes, and the traits. `tune` stays a loop in `tune.py`: queue `review.json`, and on a checklist miss queue `qwen-edit.json` with only the correction, then review again. A proportion miss goes to the sculpt tool, then a new mesh file.
 
@@ -133,7 +135,7 @@ These are already decided. A later step does not reopen them.
 - The crown line is a braid on the hair subject. There is no gold band. Hoops sit on the ears subject. They are not a clothes record and not an id `female-hoops`.
 - A frame that misses the 3D pose is redrawn or re-keyed. It is not scaled or squeezed onto the render.
 - The image model is not asked to paint pixels. Pixel is the deterministic finish on the ship layout. If a step ever does ask, the read-back is the check and the integer downscale stays the ship path.
-- Hunyuan stays the body-from-plate path. One family at a time on 16 GB. Mixamo stays blocked. `pipeline rig` stays blocked.
+- One family at a time on 16 GB. `pipeline body` defaults to Hunyuan3D 2.1 from one front picture. `--mesh hunyuan-mv`, `hunyuan-mv-turbo`, and `pixal` each queue that saved four-view layout once. Hi3D and Direct3D stay refiners. `pipeline rig` probes Make-It-Animatable and does not launch it. Comfy has no auto-rig node. `pipeline i2v` writes a seed and a prompt and stops. Wan image-to-video nodes are installed and no Wan weight is on disk, so no video graph is saved.
 - Proportion bands stay where they are. Do not raise the front thigh max or lower the front head min. Front head 0.73–1.20, thigh max 0.50, calf max 0.32. Side head 0.90–1.90, thigh max 0.95, calf max 0.72.
 - The gen job still publishes the maze. Wang tiles that are pure edge colors stay on the wang packer. How the game draws that seam (shader mask or TileMap) is asked when the tile example is built. It is not decided here.
 - Loose references (upload, URL, the X post, a JPEG, an upscaler) go through a grid detect. Renders we place keep the integer downscale.
@@ -331,7 +333,7 @@ Done when: bulk has a captured sheet, breast size and hip width each have a meas
 
 Only after the female walk has been presented. Step 13 may land before this step. It does not replace the walk.
 
-Each enemy is one equipped mesh from one reference still, plus its movement and behavior fields. The still and the mesh queue the layouts. No piece stack. Same camera, light, and scale as the female. Draw the enemy beside the accepted female so height and pixel size match. Walking is in scope. Attack clips stay out. The wisp uses neutral stance where a pose has no facing change. Its walk still has facing. A proportion miss uses the step 7 tools on that enemy's still.
+Each enemy is one equipped mesh from one reference still, plus its movement and behavior fields. The description generate, the mesh choice, the rig probe, and the video seed are wired and were not run. The still uses the live roster sprite as the creature and female bible cells as style. No piece stack. Same camera, light, and scale as the female. Draw the enemy beside the accepted female so height and pixel size match. Walking is in scope. Attack clips stay out. The wisp uses neutral stance where a pose has no facing change. Its walk still has facing. A proportion miss uses the step 7 tools on that enemy's still.
 
 Present the goblin walk before the wisp starts. A bad miss reworks that enemy's source. Two failures stop and ask. Do not export the other enemies. `gate_master` stays boss scale and `guardian` stays sub-boss scale when those ids are run later.
 
@@ -391,4 +393,4 @@ Godot edits stay in the `content_pipeline` group plus the debug bed. Load-graph 
 
 ## Deferrals
 
-Enemy Log screen, full dialog UI, the in-game player-creation screen, Vylenheim and the hub rebuild, combat flight for arced and serpentine shots, enemy attack clips, the voxel walk, MotionBricks retarget, image-to-video as the walk source, extra eye shapes, the other enemies, and replacing live sprites before a compare is accepted. Breast size and hip width do not each get an 8-direction walk after the bulk recapture has passed. The game rebuild that consumes this pipeline comes after the pipeline is done. Klein, Z-Image, and Krea stay unused until a subject asks for that weight.
+Enemy Log screen, full dialog UI, the in-game player-creation screen, Vylenheim and the hub rebuild, combat flight for arced and serpentine shots, enemy attack clips, the voxel walk, MotionBricks retarget, making the image-to-video clip, extra eye shapes, the other enemies, and replacing live sprites before a compare is accepted. Breast size and hip width do not each get an 8-direction walk after the bulk recapture has passed. The game rebuild that consumes this pipeline comes after the pipeline is done. Klein, Z-Image, and Krea stay unused until a subject asks for that weight.

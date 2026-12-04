@@ -393,6 +393,52 @@ def _keep_pictures(
     return api
 
 
+# One front plate, or four pictures. Hi3D and Direct3D stay refiners on edit.
+MESHES = {
+    "hunyuan": {"layout": "hunyuan-body", "family": "hunyuan", "views": ("front",), "label": "Hunyuan3D 2.1"},
+    "hunyuan-mv": {
+        "layout": "hunyuan-multiview", "family": "hunyuan-mv",
+        "views": ("front", "left", "back", "right"), "label": "Hunyuan3D 2.0 multi-view",
+    },
+    "hunyuan-mv-turbo": {
+        "layout": "hunyuan-multiview-turbo", "family": "hunyuan-mv",
+        "views": ("front", "left", "back", "right"), "label": "Hunyuan3D 2.0 multi-view turbo",
+    },
+    "pixal": {
+        "layout": "pixal-multiview", "family": "pixal",
+        "views": ("front", "left", "back", "right"), "label": "Pixal3D multiview",
+    },
+}
+
+
+def mesh_spec(name: str | None) -> dict:
+    """The saved body layout for one mesh choice. The default is one front still."""
+    key = name or "hunyuan"
+    spec = MESHES.get(key)
+    if spec is None:
+        known = ", ".join(MESHES)
+        raise ValueError(f"unknown mesh {key}. Choose {known}")
+    return {"id": key, **spec}
+
+
+def mesh_graph(name: str | None, views: dict[str, str], *, seed: int, prefix: str) -> dict:
+    """API prompt for a four-view mesh layout. The one-front body keeps its own stages."""
+    spec = mesh_spec(name)
+    if spec["views"] == ("front",):
+        raise ValueError("the one-front body is not a four-view graph")
+    missing = [slot for slot in spec["views"] if not str(views.get(slot) or "").strip()]
+    if missing:
+        raise ValueError(f"{spec['label']} needs {', '.join(missing)}")
+    front, left, back, right = (views[slot] for slot in spec["views"])
+    if spec["layout"] == "hunyuan-multiview":
+        return hunyuan_multiview(front, left, back, right, seed=seed, prefix=prefix)
+    if spec["layout"] == "hunyuan-multiview-turbo":
+        return hunyuan_multiview_turbo(front, left, back, right, seed=seed, prefix=prefix)
+    if spec["layout"] == "pixal-multiview":
+        return pixal_multiview(front, left, back, right, seed=seed, prefix=prefix)
+    raise ValueError(f"no graph for {spec['layout']}")
+
+
 def subject_layout(type_name: str, *, edit: bool = False) -> str:
     """Saved picture workflow for one content subject. Edit is the reference graph."""
     name = f"subject-{type_name}-edit" if edit else f"subject-{type_name}"
