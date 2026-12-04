@@ -49,9 +49,22 @@ _KEEP = (
     "Do not add lighting, gradients, shadows, highlights, or smooth skin. "
     "Do not remove anything."
 )
-_POSE = (
+_POSE_FRONT = (
     "Edit Picture 1. Change only the pose. "
     "Put the figure in a T-pose. Both arms are straight out to the sides, horizontal, elbows locked. "
+    "The legs are straight and the feet are apart. "
+)
+_POSE_SIDE = (
+    "Edit Picture 1. Change only the pose. "
+    "Keep this strict side silhouette. Do not turn the chest toward the camera. "
+    "The arm in front of the body reaches forward, horizontal, the way the face points. "
+    "The other arm reaches backward, horizontal. "
+    "Only one shoulder is visible. "
+    "The legs stay in profile, one foot behind the other. "
+)
+_POSE_BACK = (
+    "Edit Picture 1. Change only the pose. "
+    "Put the figure in a T-pose seen from behind. Both arms are straight out to the sides, horizontal, elbows locked. "
     "The legs are straight and the feet are apart. "
 )
 _CAMERA = {
@@ -64,6 +77,15 @@ _NEGATIVE = (
     "photorealistic, smooth gradient, studio light, soft shadow, highlight, "
     "3d render, blur, anti-alias, different person, bald, removed clothing, removed hair"
 )
+_SIDE_NEGATIVE = _NEGATIVE + ", front view, three-quarter view, both shoulders, chest facing the camera"
+# A full denoise may leave the source silhouette. Sides stay closer to Picture 1.
+SIDE_DENOISE = 0.8
+_POSE_TAG = {
+    "front": "front-arms",
+    "back": "back-arms",
+    "left": "side-profile",
+    "right": "side-profile",
+}
 
 
 def emit(message: str) -> None:
@@ -74,9 +96,34 @@ def emit(message: str) -> None:
 
 
 def pose_prompt(slot: str) -> str:
+    body = {"front": _POSE_FRONT, "back": _POSE_BACK, "left": _POSE_SIDE, "right": _POSE_SIDE}.get(slot)
+    if body is None:
+        raise ValueError(f"unknown T-pose slot {slot}")
+    return body + _CAMERA[slot] + _KEEP
+
+
+def pose_negative(slot: str) -> str:
+    if slot in ("left", "right"):
+        return _SIDE_NEGATIVE
     if slot not in _CAMERA:
         raise ValueError(f"unknown T-pose slot {slot}")
-    return _POSE + _CAMERA[slot] + _KEEP
+    return _NEGATIVE
+
+
+def edit_workflow(slot: str, reference: str) -> dict:
+    workflow = layouts.qwen_edit(
+        pose_prompt(slot),
+        pose_negative(slot),
+        seed=smooth._SEEDS[slot],
+        prefix=f"pipeline/pixel-pose-{slot}",
+        reference=reference,
+    )
+    sampler = workflow.get("5")
+    if not isinstance(sampler, dict) or sampler.get("class_type") != "KSampler":
+        raise ValueError("edit sampler is missing")
+    if slot in ("left", "right"):
+        sampler["inputs"]["denoise"] = SIDE_DENOISE
+    return workflow
 
 
 def block_mode(image: Image.Image, size: int) -> Image.Image:
@@ -181,9 +228,23 @@ def cpu_check() -> list[str]:
             bad.append(f"{slot} prompt does not keep the clothes")
         if "Remove the hair" in prompt or "A female chest with breasts" in prompt:
             bad.append(f"{slot} prompt strips the source")
+    if "out to the sides" not in pose_prompt("front"):
+        bad.append("front prompt lost the wide arms")
+    for slot in ("left", "right"):
+        prompt = pose_prompt(slot)
+        if "out to the sides" in prompt or "Only one shoulder is visible." not in prompt:
+            bad.append(f"{slot} prompt still asks for a front pose")
+        if "three-quarter view" not in pose_negative(slot):
+            bad.append(f"{slot} negative still allows a turned chest")
     back = pose_prompt("back")
-    if "face stays hidden" not in back or "Do not show the chest" not in back:
+    if "face stays hidden" not in back or "Do not show the chest" not in back or "from behind" not in back:
         bad.append("back prompt can turn the figure around")
+    side = edit_workflow("left", "left.png")
+    if side["5"]["inputs"].get("denoise") != SIDE_DENOISE:
+        bad.append("side edit still fully denoises")
+    front = edit_workflow("front", "front.png")
+    if front["5"]["inputs"].get("denoise") != 1.0:
+        bad.append("front edit denoise changed")
     if PEEL[0] != "female-hair" or PEEL[-1] != "female-ears" or len(PEEL) != 10:
         bad.append("peel order changed")
     source = Image.new("RGB", (SIZE, SIZE), (255, 0, 255))
@@ -213,7 +274,11 @@ def pose_all(state: dict) -> None:
     for slot in SLOTS:
         row = poses.get(slot) or {}
         locked_path = OUT / "locked" / f"{slot}.png"
-        if row.get("status") == "ok" and locked_path.is_file():
+        if slot == "front" and row.get("status") == "ok" and "pose" not in row and locked_path.is_file():
+            row["pose"] = _POSE_TAG["front"]
+            poses[slot] = row
+            save_state(state)
+        if row.get("status") == "ok" and row.get("pose") == _POSE_TAG[slot] and locked_path.is_file():
             emit(f"pose skip {slot}")
             continue
         source_path = OUT / "source" / f"{slot}.png"
@@ -226,22 +291,22 @@ def pose_all(state: dict) -> None:
             source_image = source.convert("RGB")
         name = comfy_run.upload_image(SERVER, sent_path)
         seed = smooth._SEEDS[slot]
-        workflow = layouts.qwen_edit(
-            pose_prompt(slot),
-            _NEGATIVE,
-            seed=seed,
-            prefix=f"pipeline/pixel-pose-{slot}",
-            reference=name,
-        )
+        workflow = edit_workflow(slot, name)
         raw_path = OUT / "raw" / f"{slot}.png"
-        emit(f"start {slot} seed={seed}")
+        emit(f"start {slot} seed={seed} denoise={workflow['5']['inputs']['denoise']}")
         comfy_run.run(SERVER, workflow, raw_path, timeout=1800)
         with Image.open(raw_path) as raw:
             size = raw.size
             locked = pixel_lock(raw, source_image)
         locked_path.parent.mkdir(parents=True, exist_ok=True)
         locked.save(locked_path)
-        poses[slot] = {"status": "ok", "raw": f"{size[0]}x{size[1]}", "locked": f"{SIZE}x{SIZE}"}
+        poses[slot] = {
+            "status": "ok",
+            "pose": _POSE_TAG[slot],
+            "raw": f"{size[0]}x{size[1]}",
+            "locked": f"{SIZE}x{SIZE}",
+            "denoise": workflow["5"]["inputs"]["denoise"],
+        }
         save_state(state)
         emit(f"pose saved {slot} raw={size[0]}x{size[1]}")
     emit("DONE pose")

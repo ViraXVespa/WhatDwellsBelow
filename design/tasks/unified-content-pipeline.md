@@ -227,6 +227,7 @@ Closed prompts, rejected meshes, and refiner peaks are in `design/content-pipeli
 - 2026-12-03: Hunyuan3D 2.0 multi-view and its turbo checkpoint are in the shared Comfy checkpoints folder. Pixal3D multiview was already there. The three compare layouts are saved. New checks go in `tools/pipeline-trials/` and stay out of `pipeline check` until the pipeline is finished.
 - 2026-12-03: The back checklist and the back turnaround cell leave the chest hidden. `tools/pipeline-trials/bible_route.py` compares the five still models. Step 7 has not started.
 - 2026-12-03: The one-shot mannequin run was stopped. The still path now edits the pixel bible cell into a T-pose and keeps the clothes. Output larger than the cell is snapped back to the 256 source grid and palette. Removals come after that pose, one subject at a time.
+- 2026-12-03: The first side pose turned into a three-quarter because the prompt said both arms go out to the sides, and the edit denoised from noise. Side prompts now keep one shoulder in profile. Side denoise is 0.8. The front pose is kept.
 
 ## First Actions for a New Session
 1. Read this task's Live section, then [plan](../refs/unified-content-pipeline/plan.md), then `design/content-pipeline.md` and the job file for the work.
