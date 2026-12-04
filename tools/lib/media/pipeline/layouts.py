@@ -16,6 +16,7 @@ DIR = Path(__file__).resolve().parents[3] / "data" / "comfy-workflows" / "pipeli
 FILES = {
     "qwen-still": "qwen-still.json",
     "qwen-edit": "qwen-edit.json",
+    "pose": "pose.json",
     "review": "review.json",
     "hunyuan-body": "hunyuan-body.json",
     "hunyuan-multiview": "hunyuan-multiview.json",
@@ -370,8 +371,9 @@ def qwen_edit(
     seed: int,
     prefix: str,
     reference: str | list[str] | None = None,
+    layout: str = "qwen-edit",
 ) -> dict:
-    """API prompt for the edit layout. A reference is matched at its own size."""
+    """API prompt for an edit layout. A reference is matched at its own size."""
     if not str(prompt).strip():
         raise ValueError("edit text is required")
     pictures = []
@@ -379,7 +381,7 @@ def qwen_edit(
         pictures = [reference] if isinstance(reference, str) else [str(item) for item in reference]
         if not pictures or any(not item for item in pictures):
             raise ValueError("reference image is required")
-    api = to_api(load("qwen-edit"), {
+    api = to_api(load(layout), {
         "Prompt": prompt,
         "Negative": negative,
         "Seed": seed,
@@ -391,6 +393,26 @@ def qwen_edit(
             api["9"]["inputs"]["resolution"] = 1024
         return _strip_pictures(api)
     return _keep_pictures(api, pictures, match_size=True, negative=negative)
+
+
+def pose_edit(
+    prompt: str,
+    negative: str,
+    *,
+    seed: int,
+    prefix: str,
+    reference: str,
+) -> dict:
+    """API prompt for the pose layout. Denoise stays 1. The latent is empty."""
+    if not reference:
+        raise ValueError("pose picture is required")
+    workflow = qwen_edit(prompt, negative, seed=seed, prefix=prefix, reference=reference, layout="pose")
+    sampler = workflow.get("5")
+    if not isinstance(sampler, dict) or sampler.get("class_type") != "KSampler":
+        raise ValueError("pose sampler is missing")
+    if sampler["inputs"].get("denoise") != 1.0:
+        raise ValueError("pose denoise must stay at 1 because the latent is empty")
+    return workflow
 
 
 def hunyuan_body(

@@ -1,10 +1,15 @@
-"""Pose each pixel bible cell into a T-pose without redrawing the character.
+"""Pose a source cell into a T-pose without redrawing the subject.
 
-Held aside from pipeline check. Picture 1 is the clothed cell, scaled up with
-nearest-neighbor so the pixels stay blocks. The edit changes the pose only.
-The result is snapped back to the 256 source grid and the source palette.
+Held aside from pipeline check. The graph is pose.json. Picture 1 is the
+source cell, scaled up with nearest-neighbor so the pixels stay blocks. The
+edit changes the pose only. The result is snapped back to the 256 source grid
+and the source palette.
 
-Later removals, one subject at a time, use the locked pose plate. They are not
+The female bible is the baseline subject. The layout does not name her. An
+enemy uses the same graph with its own cells. Other still models wait until
+this Qwen pose holds all four views.
+
+Later removals are the baseline's own subjects, one at a time. They are not
 this run. Order: hair, coat, neckband, boots, pants, eyes, brows, nose, mouth, ears.
 """
 from __future__ import annotations
@@ -43,10 +48,10 @@ PEEL = (
     "female-ears",
 )
 _KEEP = (
-    "Keep the same person, the hair, the clothes, the armor, the face, and the colors. "
+    "Keep the same subject, the same parts, the same colors, and the same camera. "
     "Each source pixel is a 4 by 4 block. Keep those blocks, the hard edges, and the flat colors. "
-    "Keep the flat magenta background. "
-    "Do not add lighting, gradients, shadows, highlights, or smooth skin. "
+    "Keep the flat background color already in Picture 1. "
+    "Do not add lighting, gradients, shadows, highlights, or smooth surfaces. "
     "Do not remove anything."
 )
 _POSE_FRONT = (
@@ -57,9 +62,10 @@ _POSE_FRONT = (
 _POSE_SIDE = (
     "Edit Picture 1. Change only the pose. "
     "Keep this strict side silhouette. Do not turn the chest toward the camera. "
-    "The arm in front of the body reaches forward, horizontal, the way the face points. "
-    "The other arm reaches backward, horizontal. "
     "Only one shoulder is visible. "
+    "The near arm reaches forward, horizontal, the way the face points. "
+    "The far arm is visible behind the torso and reaches backward, horizontal, away from the face. "
+    "That far arm does not come around to the front. "
     "The legs stay in profile, one foot behind the other. "
 )
 _POSE_BACK = (
@@ -75,7 +81,7 @@ _CAMERA = {
 }
 _NEGATIVE = (
     "photorealistic, smooth gradient, studio light, soft shadow, highlight, "
-    "3d render, blur, anti-alias, different person, bald, removed clothing, removed hair"
+    "3d render, blur, anti-alias, different subject, removed parts"
 )
 _SIDE_NEGATIVE = _NEGATIVE + ", front view, three-quarter view, both shoulders, chest facing the camera"
 # The encode node returns an empty latent, and the picture is a reference on the
@@ -83,8 +89,8 @@ _SIDE_NEGATIVE = _NEGATIVE + ", front view, three-quarter view, both shoulders, 
 _POSE_TAG = {
     "front": "front-arms",
     "back": "back-arms",
-    "left": "side-profile-full",
-    "right": "side-profile-full",
+    "left": "side-rear-arm",
+    "right": "side-rear-arm",
 }
 
 
@@ -111,19 +117,13 @@ def pose_negative(slot: str) -> str:
 
 
 def edit_workflow(slot: str, reference: str) -> dict:
-    workflow = layouts.qwen_edit(
+    return layouts.pose_edit(
         pose_prompt(slot),
         pose_negative(slot),
         seed=smooth._SEEDS[slot],
-        prefix=f"pipeline/pixel-pose-{slot}",
+        prefix=f"pipeline/pose-{slot}",
         reference=reference,
     )
-    sampler = workflow.get("5")
-    if not isinstance(sampler, dict) or sampler.get("class_type") != "KSampler":
-        raise ValueError("edit sampler is missing")
-    if sampler["inputs"].get("denoise") != 1.0:
-        raise ValueError("edit denoise must stay at 1 because the latent is empty")
-    return workflow
 
 
 def block_mode(image: Image.Image, size: int) -> Image.Image:
@@ -224,15 +224,15 @@ def cpu_check() -> list[str]:
     bad: list[str] = []
     for slot in SLOTS:
         prompt = pose_prompt(slot)
-        if "Change only the pose" not in prompt or "the clothes" not in prompt or "the hair" not in prompt:
-            bad.append(f"{slot} prompt does not keep the clothes")
-        if "Remove the hair" in prompt or "A female chest with breasts" in prompt:
-            bad.append(f"{slot} prompt strips the source")
+        if "Change only the pose" not in prompt or "the same subject" not in prompt:
+            bad.append(f"{slot} prompt does not keep the subject")
+        if "female" in prompt.lower() or "Remove the hair" in prompt or "A female chest with breasts" in prompt:
+            bad.append(f"{slot} prompt names a character or strips the source")
     if "out to the sides" not in pose_prompt("front"):
         bad.append("front prompt lost the wide arms")
     for slot in ("left", "right"):
         prompt = pose_prompt(slot)
-        if "out to the sides" in prompt or "Only one shoulder is visible." not in prompt:
+        if "out to the sides" in prompt or "far arm is visible behind the torso" not in prompt:
             bad.append(f"{slot} prompt still asks for a front pose")
         if "three-quarter view" not in pose_negative(slot):
             bad.append(f"{slot} negative still allows a turned chest")
