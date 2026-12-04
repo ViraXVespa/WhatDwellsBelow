@@ -61,13 +61,14 @@ _POSE_FRONT = (
 )
 _POSE_SIDE = (
     "Edit Picture 1. Change only the pose. "
-    "Keep this strict side silhouette. Do not turn the chest toward the camera. "
-    "The torso stays one shoulder wide. "
+    "Square the hips and the chest onto one side plane. Correct the source's slight turn. "
+    "Do not turn the chest toward the camera. The torso stays one shoulder wide. "
     "Picture 1 hides the far arm. Draw that arm. "
     "It leaves the far shoulder and points straight back, horizontal, away from the face, and ends in a hand. "
     "The near arm points forward, horizontal, the way the face points, and ends in a hand. "
     "The two arms point opposite ways. The far arm stays behind the torso and does not swing around to the front. "
-    "The legs stay in profile, one foot behind the other. "
+    "Both legs are straight down, knees locked. "
+    "The feet sit together under the hips. Neither foot steps forward. "
 )
 _POSE_BACK = (
     "Edit Picture 1. Change only the pose. "
@@ -85,15 +86,17 @@ _NEGATIVE = (
     "3d render, blur, anti-alias, different subject, removed parts"
 )
 _SIDE_NEGATIVE = (
-    _NEGATIVE + ", front view, three-quarter view, chest facing the camera, missing arm, only one arm"
+    _NEGATIVE
+    + ", front view, three-quarter view, chest facing the camera, missing arm, only one arm"
+    + ", stride, walking pose, foot stepped forward"
 )
 # The encode node returns an empty latent, and the picture is a reference on the
 # conditioning. Denoise below 1 samples that empty latent and leaves the source.
 _POSE_TAG = {
     "front": "front-arms",
     "back": "back-arms",
-    "left": "side-draw-arm",
-    "right": "side-draw-arm",
+    "left": "side-square",
+    "right": "side-square",
 }
 
 
@@ -237,10 +240,14 @@ def cpu_check() -> list[str]:
         prompt = pose_prompt(slot)
         if "out to the sides" in prompt or "Draw that arm" not in prompt or "points straight back" not in prompt:
             bad.append(f"{slot} prompt still asks for a front pose")
+        if "one foot behind the other" in prompt or "Neither foot steps forward" not in prompt:
+            bad.append(f"{slot} prompt keeps the source stride")
         if "three-quarter view" not in pose_negative(slot):
             bad.append(f"{slot} negative still allows a turned chest")
         if "only one arm" not in pose_negative(slot) or "both shoulders" in pose_negative(slot):
             bad.append(f"{slot} negative drops the far arm")
+        if "foot stepped forward" not in pose_negative(slot):
+            bad.append(f"{slot} negative still allows a stride")
     back = pose_prompt("back")
     if "face stays hidden" not in back or "Do not show the chest" not in back or "from behind" not in back:
         bad.append("back prompt can turn the figure around")

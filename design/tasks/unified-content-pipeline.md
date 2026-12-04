@@ -230,6 +230,7 @@ Closed prompts, rejected meshes, and refiner peaks are in `design/content-pipeli
 - 2026-12-03: The first side pose turned into a three-quarter because the prompt said both arms go out to the sides. The side prompt now keeps one shoulder in profile. Denoise stays at 1. The edit node returns an empty latent, and a lower denoise samples that empty latent instead of the source. The front pose is kept.
 - 2026-12-03: `pose.json` is the neutral pose layout. The female bible is the baseline subject. Enemies use the same graph with their own cells. Other still models wait until the Qwen pose holds all four views.
 - 2026-12-03: The side pose stayed in profile and still drew one arm. The source cell hides the far arm, and a negative of both shoulders tells the edit to leave that arm out. The side prompt now says to draw the hidden arm pointing back. The negative bans a missing arm and no longer bans both shoulders. Right and back wait on this left result.
+- 2026-12-03: The left plate still has one foot forward and a slight turn. That pose is in the raw edit, before the color snap. The side prompt had told the edit to keep the silhouette and to put one foot behind the other. It now squares the hips and the chest and sets both feet together under the hips. The color snap stays.
 
 ## First Actions for a New Session
 1. Read this task's Live section, then [plan](../refs/unified-content-pipeline/plan.md), then `design/content-pipeline.md` and the job file for the work.
