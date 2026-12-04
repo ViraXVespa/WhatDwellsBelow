@@ -27,7 +27,7 @@ Read this file. The UI gaps section names the setup to start. Open [studio-build
 ## Held
 
 - The studio returns HTTP 403 for female edit, body, and smooth. A CLI regen of those writes a new file.
-- An enemy description still uses the live roster sprite as the creature and female bible cells as style only. The filename includes front.
+- An enemy description still uses the live roster sprite as the creature and female bible cells as style only. The filename includes front. The goblin run wrote `data/pipeline/wip/gen/goblin-description-front-still-1.png`. That picture is a person, not the goblin. Do not present it. Do not queue another still unless asked.
 - `pipeline body --mesh` chooses `hunyuan` (default, one front, `hunyuan-body.json`), `hunyuan-mv`, `hunyuan-mv-turbo`, or `pixal`. Hi3D and Direct3D stay refiners.
 - `pipeline rig` probes and does not launch. `data/Mixamo/bones.fbx` is missing. Comfy has no auto-rig node.
 - `pipeline i2v` writes a seed and a prompt and stops. Wan nodes are installed. No Wan weight is on disk.
