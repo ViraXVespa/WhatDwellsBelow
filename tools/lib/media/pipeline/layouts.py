@@ -379,8 +379,13 @@ def _keep_pictures(
     picture_ids: list[str],
     match_size: bool,
     negative: str,
+    vision_only: bool = False,
 ) -> dict:
-    """Bind pictures in title order. picture_ids follows Picture, then Picture 2 and up."""
+    """Bind pictures in title order. picture_ids follows Picture, then Picture 2 and up.
+
+    vision_only leaves the picture on the text encoder and drops the VAE, so the diffusion
+    sequence does not splice those pixels.
+    """
     if len(pictures) > len(picture_ids):
         raise ValueError(f"this layout has {len(picture_ids)} picture slots")
     for nid, name in zip(picture_ids, pictures):
@@ -403,6 +408,8 @@ def _keep_pictures(
         sampler["inputs"]["negative"] = [neg, 0]
     if main and main in api and match_size:
         api[main]["inputs"]["resolution"] = 0
+    if vision_only and main and main in api:
+        api[main]["inputs"].pop("vae", None)
     return api
 
 
@@ -472,6 +479,7 @@ def qwen_still(
     cfg: float | None = 1.5,
     references: str | list[str] | None = None,
     match_size: bool = False,
+    vision_only: bool = False,
 ) -> dict:
     """API prompt for a Qwen Image 2.1 still layout.
 
@@ -506,7 +514,9 @@ def qwen_still(
             sampler["inputs"]["cfg"] = cfg
     if not pictures:
         return _strip_pictures(api)
-    return _keep_pictures(api, pictures, picture_ids=ids, match_size=match_size, negative=negative)
+    return _keep_pictures(
+        api, pictures, picture_ids=ids, match_size=match_size, negative=negative, vision_only=vision_only,
+    )
 
 
 def qwen_edit(

@@ -74,7 +74,7 @@ def main() -> list[str]:
     lead = factory.foe_lead(True)
     wired = factory.graph_for(
         ROOT, doc, recipe, step="description", seed=3, prompt=None, negative=None, steps=None,
-        reference=["creature.png", "style.png"], preface=lead, match_size=False,
+        reference=["creature.png"], preface=lead, match_size=False,
     )
     spoken = _prompt(wired)
     if not spoken.startswith(lead) or "fully equipped" not in spoken or "magenta" not in spoken:
@@ -90,11 +90,13 @@ def main() -> list[str]:
     if "vae" in neg_inputs or any(key.startswith("images.") for key in neg_inputs):
         bad.append("the foe negative encode was shown a picture")
     pos_inputs = wired[sampler["inputs"]["positive"][0]]["inputs"]
-    if "vae" not in pos_inputs or not any(key.startswith("images.") for key in pos_inputs):
+    if "vae" in pos_inputs:
+        bad.append("the foe picture was spliced as a VAE latent")
+    if not any(key.startswith("images.") for key in pos_inputs):
         bad.append("the foe positive encode has no picture")
-    if "pixel art" in str(neg_inputs.get("prompt")):
-        bad.append("a sprite still bans pixel art")
-    if len(_loads(wired)) != 2:
+    if "pixel art" not in str(neg_inputs.get("prompt")):
+        bad.append("a sprite still dropped the pixel-art ban")
+    if len(_loads(wired)) != 1:
         bad.append(f"enemy description kept {len(_loads(wired))} pictures")
     plain = factory.graph_for(
         ROOT, doc, recipe, step="description", seed=3, prompt=None, negative=None, steps=None,
@@ -114,18 +116,18 @@ def main() -> list[str]:
     sprite = plan["sprite"]
     if sprite is None or not sprite.is_file() or "wip" in sprite.as_posix():
         bad.append("goblin has no live roster sprite")
-    elif sprite.name != "idle_down.png" or plan["cells"] != ("front", "left", "right"):
-        bad.append("goblin still did not keep the sprite and three style cells")
+    elif sprite.name != "idle_down.png" or plan["cells"] != ():
+        bad.append("goblin still still attaches style cells")
     if "Picture 1" not in plan["lead"] or "Do not copy the person" not in plan["lead"] or "neckband" in plan["lead"]:
         bad.append("goblin style lead changed")
+    if "Later pictures" in plan["lead"]:
+        bad.append("the creature lead still offers more pictures")
     if sprite is not None:
         stamp = sprite.stat().st_mtime_ns
         with tempfile.TemporaryDirectory(prefix="wdb-enemy-path-") as tmp:
             files = factory.foe_files(ROOT, "goblin", Path(tmp))
-            if not files or files[0] != sprite or sprite.stat().st_mtime_ns != stamp:
-                bad.append("the live sprite was rewritten")
-            elif any(not path.name.endswith("-keyed.png") for path in files[1:]):
-                bad.append("style cells were not keyed")
+            if files != [sprite] or sprite.stat().st_mtime_ns != stamp:
+                bad.append("a sprite foe attached another picture")
             plate = factory.creature_plate(sprite, Path(tmp) / "creature-plate.png")
             with Image.open(plate) as im:
                 if im.size != (store.PICTURE, store.PICTURE) or im.mode != "RGB":

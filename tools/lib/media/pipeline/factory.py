@@ -29,7 +29,7 @@ FOE_TYPES = ("enemy", "sub-boss", "boss")
 FOE_STILL_STEP = "description"
 _FOE_WITH_SPRITE = (
     "Picture 1 is the creature to redraw. Keep its species, weapon, colours, and amount of detail. "
-    "Later pictures are style only. Do not copy the person."
+    "Do not copy the person."
 )
 _FOE_STYLE_ONLY = "The pictures are style only. Do not copy the person."
 
@@ -107,15 +107,13 @@ def foe_lead(has_sprite: bool) -> str:
 
 
 def foe_plan(root: Path, subject_id: str) -> dict:
-    """Which pictures a foe still would attach. Does not crop, upload, or write."""
+    """Which pictures a foe still would attach. Does not crop, upload, or write.
+
+    A live sprite is the only picture. Bible cells are people, and this model copies a picture it is shown.
+    """
     sprite = foe_sprite(root, subject_id)
-    cells = ("front", "left", "right") if sprite is not None else ("front", "left", "back", "right")
+    cells = () if sprite is not None else ("front", "left", "back", "right")
     return {"sprite": sprite, "cells": cells, "lead": foe_lead(sprite is not None)}
-
-
-def _without_clause(text: str, clause: str) -> str:
-    kept = [part.strip() for part in text.split(",") if part.strip() and part.strip().lower() != clause]
-    return ", ".join(kept)
 
 
 def creature_plate(sprite: Path, dest: Path) -> Path:
@@ -138,14 +136,14 @@ def creature_plate(sprite: Path, dest: Path) -> Path:
 
 
 def foe_files(root: Path, subject_id: str, dest_dir: Path) -> list[Path]:
-    """Picture 1 is the live sprite when it exists. Later files are keyed bible cells.
+    """Picture 1 is the live sprite when it exists. That still does not attach bible cells.
 
-    The sprite is not keyed and is not written. The cells land in dest_dir.
+    The sprite is not keyed and is not written. A foe with no sprite still gets keyed cells in dest_dir.
     """
     plan = foe_plan(root, subject_id)
-    files: list[Path] = []
     if plan["sprite"] is not None:
-        files.append(plan["sprite"])
+        return [plan["sprite"]]
+    files: list[Path] = []
     dest_dir.mkdir(parents=True, exist_ok=True)
     for slot in plan["cells"]:
         raw = dest_dir / f"style-{slot}.png"
@@ -209,12 +207,13 @@ def graph_for(
     else:
         spoken = prompt if prompt else str(recipe["prompt"])
         banned = negative if negative else str(recipe.get("negative") or "")
+    vision_only = False
     if preface:
         head = " ".join(preface.split())
         if head and not spoken.startswith(head[:24]):
             spoken = head + " " + spoken
-        if "Picture 1 is the creature" in head:
-            banned = _without_clause(banned, "pixel art")
+        # The creature plate stays a text-encoder picture. A VAE latent would splice its pixels.
+        vision_only = "Picture 1 is the creature" in head
     sized = bool(reference) if match_size is None else match_size
     return layouts.qwen_still(
         spoken,
@@ -227,6 +226,7 @@ def graph_for(
         cfg=None,
         references=reference if isinstance(reference, (str, list)) else None,
         match_size=sized,
+        vision_only=vision_only,
     )
 
 
