@@ -65,29 +65,18 @@ _POSE_SIDE = (
     "Neither foot steps forward. "
     "Square the hips and the chest onto one side plane. Correct the source's slight turn. "
     "Do not turn the chest toward the camera. The torso stays one shoulder wide. "
-    "Lift both hands to shoulder height and lock both elbows straight. "
-    "The hands are level with the shoulders, not down on the coat. "
-    "The near arm aims straight at the camera, so the bare hand faces the viewer beside the shoulder. "
+    "Lift the near hand to shoulder height and lock that elbow straight. "
+    "Only one hand is visible. "
+    "The near arm aims straight at the camera, so that bare hand faces the viewer beside the shoulder. "
     "It does not bend, and it does not reach the way the face looks. "
-    "The other arm does not lie on the chest, the scarf, or the coat. "
-    "It aims straight away from the camera and stays behind the body. "
-    "Do not draw that hand on the front of the body. "
-    "Keep the hands bare. "
+    "The other arm stays behind the body, away from the camera. "
+    "Do not draw the other hand. No hand, fingers, or fist on the scarf, the chest, or the coat. "
     "Both legs are straight down, knees locked. "
 )
 _SIDE_RELEASE = (
-    "Sliding a boot and lifting a hand are pose changes. "
-    "The stepped boot in Picture 1 is not kept. "
-    "The hands stay level with the shoulders. The other hand does not lie on the chest."
+    "Sliding a boot is a pose change. The stepped boot in Picture 1 is not kept. "
+    "Only one hand is visible. The other hand is not drawn."
 )
-_POSE_FEET = (
-    "Edit Picture 1. Change only the feet. "
-    "One boot is stepped ahead of the other. "
-    "Slide that boot back beside the other boot so the two boots overlap under the hip. "
-    "Neither foot steps forward. "
-    "Do not move the arms, the hands, the head, the torso, or the camera. "
-)
-_FEET_RELEASE = "The stepped boot in Picture 1 is not kept. Sliding that boot is the only edit."
 _POSE_BACK = (
     "Edit Picture 1. Change only the pose. "
     "Put the figure in a T-pose seen from behind. Both arms are straight out to the sides, horizontal, elbows locked. "
@@ -108,17 +97,15 @@ _SIDE_NEGATIVE = (
     + ", front view, three-quarter view, chest facing the camera"
     + ", stride, walking pose, foot stepped forward, boot ahead, hand on the coat"
     + ", arm pointing forward, arm stretched across the frame, glove, mitten, bent elbow, folded arms, crossed arms, arm on the chest"
-)
-_FEET_NEGATIVE = (
-    _NEGATIVE + ", stride, walking pose, foot stepped forward, boot ahead, moved arms, raised arms"
+    + ", hand on the scarf, extra hand, second hand"
 )
 # The encode node returns an empty latent, and the picture is a reference on the
 # conditioning. Denoise below 1 samples that empty latent and leaves the source.
 _POSE_TAG = {
     "front": "front-arms",
     "back": "back-arms",
-    "left": "side-boots",
-    "right": "side-boots",
+    "left": "side-onehand",
+    "right": "side-onehand",
 }
 
 
@@ -129,9 +116,7 @@ def emit(message: str) -> None:
     print(message, flush=True)
 
 
-def pose_prompt(slot: str, *, feet: bool = False) -> str:
-    if feet and slot in ("left", "right"):
-        return _POSE_FEET + _CAMERA[slot] + _KEEP + _FEET_RELEASE
+def pose_prompt(slot: str) -> str:
     body = {"front": _POSE_FRONT, "back": _POSE_BACK, "left": _POSE_SIDE, "right": _POSE_SIDE}.get(slot)
     if body is None:
         raise ValueError(f"unknown T-pose slot {slot}")
@@ -141,9 +126,7 @@ def pose_prompt(slot: str, *, feet: bool = False) -> str:
     return text
 
 
-def pose_negative(slot: str, *, feet: bool = False) -> str:
-    if feet and slot in ("left", "right"):
-        return _FEET_NEGATIVE
+def pose_negative(slot: str) -> str:
     if slot in ("left", "right"):
         return _SIDE_NEGATIVE
     if slot not in _CAMERA:
@@ -151,10 +134,10 @@ def pose_negative(slot: str, *, feet: bool = False) -> str:
     return _NEGATIVE
 
 
-def edit_workflow(slot: str, reference: str, pose_guide: str | None = None, *, feet: bool = False) -> dict:
+def edit_workflow(slot: str, reference: str, pose_guide: str | None = None) -> dict:
     return layouts.pose_edit(
-        pose_prompt(slot, feet=feet),
-        pose_negative(slot, feet=feet),
+        pose_prompt(slot),
+        pose_negative(slot),
         seed=smooth._SEEDS[slot],
         prefix=f"pipeline/pose-{slot}",
         reference=reference,
@@ -268,31 +251,24 @@ def cpu_check() -> list[str]:
         bad.append("front prompt lost the wide arms")
     for slot in ("left", "right"):
         prompt = pose_prompt(slot)
-        if "out to the sides" in prompt or "at the camera" not in prompt or "elbows straight" not in prompt:
+        if "out to the sides" in prompt or "at the camera" not in prompt or "elbow straight" not in prompt:
             bad.append(f"{slot} prompt still aims the arms along the face")
         if "mitten" in prompt or "glove" in prompt or "flat bar" in prompt or "points" in prompt:
             bad.append(f"{slot} prompt adds a hand covering or a painted arm")
         if "one foot behind the other" in prompt or "Slide that boot back" not in prompt:
             bad.append(f"{slot} prompt keeps the source stride")
-        if "The stepped boot in Picture 1 is not kept" not in prompt or "not down on the coat" not in prompt:
-            bad.append(f"{slot} prompt still keeps the stepped boot or the low hand")
+        if "The stepped boot in Picture 1 is not kept" not in prompt or "Only one hand is visible" not in prompt:
+            bad.append(f"{slot} prompt still keeps the stepped boot or a second hand")
         if "three-quarter view" not in pose_negative(slot):
             bad.append(f"{slot} negative still allows a turned chest")
         if "only one arm" in pose_negative(slot) or "both shoulders" in pose_negative(slot):
             bad.append(f"{slot} negative still argues about the far arm")
         if "foot stepped forward" not in pose_negative(slot) or "glove" not in pose_negative(slot):
             bad.append(f"{slot} negative still allows a stride or a glove")
-        if "bent elbow" not in pose_negative(slot) or "arm on the chest" not in pose_negative(slot):
-            bad.append(f"{slot} negative still allows folded arms")
-        if "does not lie on the chest" not in prompt:
-            bad.append(f"{slot} prompt still allows an arm on the chest")
-    feet_prompt = pose_prompt("left", feet=True)
-    if "Change only the feet" not in feet_prompt or "Do not move the arms" not in feet_prompt:
-        bad.append("feet prompt moves more than the boots")
-    if "female" in feet_prompt.lower() or "mitten" in feet_prompt or "glove" in feet_prompt:
-        bad.append("feet prompt names a character or adds a covering")
-    if edit_workflow("left", "left.png", feet=True)["5"]["inputs"].get("denoise") != 1.0:
-        bad.append("feet edit denoise is not 1")
+        if "bent elbow" not in pose_negative(slot) or "hand on the scarf" not in pose_negative(slot):
+            bad.append(f"{slot} negative still allows a hand on the scarf")
+        if "both hands" in prompt:
+            bad.append(f"{slot} prompt still asks for both hands")
     back = pose_prompt("back")
     if "face stays hidden" not in back or "Do not show the chest" not in back or "from behind" not in back:
         bad.append("back prompt can turn the figure around")
@@ -332,13 +308,7 @@ def cpu_check() -> list[str]:
     return bad
 
 
-def pose_tag(slot: str, *, feet: bool) -> str:
-    if feet and slot in ("left", "right"):
-        return "side-feet"
-    return _POSE_TAG[slot]
-
-
-def pose_all(state: dict, slots: tuple[str, ...], *, feet: bool = False) -> None:
+def pose_all(state: dict, slots: tuple[str, ...]) -> None:
     poses = state.setdefault("poses", {})
     emit("PHASE pose " + " ".join(slots))
     for slot in slots:
@@ -348,7 +318,7 @@ def pose_all(state: dict, slots: tuple[str, ...], *, feet: bool = False) -> None
             row["pose"] = _POSE_TAG["front"]
             poses[slot] = row
             save_state(state)
-        tag = pose_tag(slot, feet=feet)
+        tag = _POSE_TAG[slot]
         if row.get("status") == "ok" and row.get("pose") == tag and locked_path.is_file():
             emit(f"pose skip {slot}")
             continue
@@ -362,7 +332,7 @@ def pose_all(state: dict, slots: tuple[str, ...], *, feet: bool = False) -> None
             source_image = source.convert("RGB")
         name = comfy_run.upload_image(SERVER, sent_path)
         seed = smooth._SEEDS[slot]
-        workflow = edit_workflow(slot, name, feet=feet)
+        workflow = edit_workflow(slot, name)
         raw_path = OUT / "raw" / f"{slot}.png"
         emit(f"start {slot} seed={seed} denoise={workflow['5']['inputs']['denoise']}")
         comfy_run.run(SERVER, workflow, raw_path, timeout=1800)
@@ -383,7 +353,7 @@ def pose_all(state: dict, slots: tuple[str, ...], *, feet: bool = False) -> None
     emit("DONE pose")
 
 
-def run(*, feet: bool = False) -> int:
+def run() -> int:
     problems = cpu_check()
     if problems:
         for line in problems:
@@ -396,7 +366,7 @@ def run(*, feet: bool = False) -> int:
         return 1
     comfy_run.bind(ROOT)
     state = load_state()
-    pose_all(state, chosen_slots(sys.argv[1:]), feet=feet)
+    pose_all(state, chosen_slots(sys.argv[1:]))
     return 0
 
 
@@ -417,7 +387,7 @@ def main() -> int:
         print("ok")
         return 0
     try:
-        return run(feet="feet" in sys.argv[1:])
+        return run()
     except Exception:
         emit("FAIL pose crashed")
         emit(traceback.format_exc())
