@@ -6,7 +6,7 @@ In real mode each missing piece answers 501 `not_wired=<seam>` and the page says
 
 ## Start next
 
-Start at `qwen-still`. Then the other open setups, in this order: `qwen-edit`, `motion-8dir`, `frames-2d`, `overlay-fit`, `tile-seamless`, `wang-tiles`, `stable-audio`, `auto-rig`, `i2v-seed`.
+Start at `qwen-still`. Then the other open setups, in this order: `qwen-edit`, `motion-8dir`, `frames-2d`, `overlay-fit`, `tile-seamless`, `wang-tiles`, `stable-audio`, `auto-rig`, `i2v-seed`, `qwen-bf16-still`, `qwen-bf16-edit`, `klein-still`, `klein-edit`, `zimage-still`, `zimage-edit`, `krea-still`, `krea-edit`.
 Use the note on that row. Do not mark a setup ready to clear it. Do not queue a still, a mesh, a rigger, or a clip unless asked.
 When the table below is empty, the task Course is next, at step 7. Do not start step 7 while a row is open, unless the User names that step.
 
@@ -24,6 +24,14 @@ When the table below is empty, the task Course is next, at step 7. Do not start 
 | `stable-audio` Sound effect | audio.json (stable_audio_3.safetensors) | partial | sound | pipeline sound queues audio.json and writes FLAC. Seconds, steps, and sampler stay as saved. The graph has not been run. |
 | `auto-rig` Auto-rig a mesh | Make-It-Animatable. SkinTokens when its Python is present | partial | rig | pipeline rig probes the checkout and does not launch. Comfy has no auto-rig node, so there is no rig graph. Make-It-Animatable needs data/Mixamo/bones.fbx. SkinTokens is listed only when its Python is on disk. |
 | `i2v-seed` Image-to-video seed | Nearest-neighbour scale and a magenta pad. No video weight | partial | i2v | pipeline i2v writes a seed and a prompt under wip and stops. A clip is a separate approval. Comfy has Wan image-to-video nodes and no Wan weight, so no video graph is saved. |
+| `qwen-bf16-still` Picture from a description, heavier Qwen | qwen_image_2.1_bf16.safetensors | missing | - | No saved UI file. still_models builds an API graph with this UNET and the int8 graph shape. Do not rewrite qwen-still.json. Do not queue it. Save qwen-bf16-still.json. |
+| `qwen-bf16-edit` Change an existing picture, heavier Qwen | qwen_image_2.1_bf16.safetensors | missing | - | No saved UI file. Picture tune and variant stay on qwen-edit.json. Do not queue it. Save qwen-bf16-edit.json. |
+| `klein-still` Picture from a description, Klein | flux-2-klein-base-4b-fp8.safetensors | missing | - | No saved UI file. still_models builds the API graph, up to 8 references, held at the first timestep. klein-pose.json is the rejected pose test and is not this flow. The distilled flux-2-klein-4b-fp8.safetensors is on disk and is not this file. Do not copy qwen-still.json. Do not queue it. Save klein-still.json. |
+| `klein-edit` Change an existing picture, Klein | flux-2-klein-base-4b-fp8.safetensors | missing | - | No saved UI file. This graph changes an existing picture. klein-pose.json is not that. Picture tune and variant stay on qwen-edit.json. Do not queue it. Save klein-edit.json. |
+| `zimage-still` Picture from a description, Z-Image | z_image_turbo_int8_convrot.safetensors | missing | - | No saved UI file. still_models builds the API graph. One or two pictures use the Fun ControlNet. Three pictures stay text-only. Do not copy qwen-still.json. Do not queue it. Save zimage-still.json. |
+| `zimage-edit` Change an existing picture, Z-Image | z_image_turbo_int8_convrot.safetensors | missing | - | No saved UI file. This graph changes an existing picture. Picture tune and variant stay on qwen-edit.json. Do not queue it. Save zimage-edit.json. |
+| `krea-still` Picture from a description, Krea | krea2_turbo_fp8_scaled.safetensors | missing | - | No saved UI file. still_models builds the API graph, at most 3 references, CFG 1, negative through NAG. Do not copy qwen-still.json. Do not queue it. Save krea-still.json. |
+| `krea-edit` Change an existing picture, Krea | krea2_turbo_fp8_scaled.safetensors | missing | - | No saved UI file. This graph changes an existing picture. Picture tune and variant stay on qwen-edit.json. Do not queue it. Save krea-edit.json. |
 
 Ready: `qwen3-vl`, `hunyuan-3d`, `hunyuan-mv`, `hunyuan-mv-turbo`, `pixal-mv`, `hi3d-refine`.
 

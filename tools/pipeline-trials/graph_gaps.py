@@ -96,6 +96,21 @@ def main() -> list[str]:
     head = gap_file.split("## Model setups still open", 1)[0]
     if "## Start next" not in head or f"Start at `{start}`" not in head:
         bad.append("gap file does not start at the first open setup")
+    # Qwen int8 still and edit are the shared graphs. The other image weights need their own files.
+    other = (
+        "qwen-bf16-still", "qwen-bf16-edit",
+        "klein-still", "klein-edit",
+        "zimage-still", "zimage-edit",
+        "krea-still", "krea-edit",
+    )
+    for sid in other:
+        spec = studio_registry.SETUPS.get(sid)
+        if spec is None or spec["status"] == "ready":
+            bad.append(f"{sid} is not an open gap")
+        if (PIPE / f"{sid}.json").exists():
+            bad.append(f"{sid}.json is on disk while the gap stays open")
+        if f"`{sid}`" not in gap_file:
+            bad.append(f"gap file does not name {sid}")
     return bad
 
 

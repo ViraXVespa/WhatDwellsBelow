@@ -45,6 +45,23 @@ SETUPS: dict[str, dict] = {
                  "note": "pipeline rig probes the checkout and does not launch. Comfy has no auto-rig node, so there is no rig graph. Make-It-Animatable needs data/Mixamo/bones.fbx. SkinTokens is listed only when its Python is on disk."},
     "i2v-seed": {"label": "Image-to-video seed", "models": "Nearest-neighbour scale and a magenta pad. No video weight", "status": "partial",
                  "note": "pipeline i2v writes a seed and a prompt under wip and stops. A clip is a separate approval. Comfy has Wan image-to-video nodes and no Wan weight, so no video graph is saved."},
+    # Other image weights. Not the 30 subject copies of the Qwen int8 graph. No action queues them.
+    "qwen-bf16-still": {"label": "Picture from a description, heavier Qwen", "models": "qwen_image_2.1_bf16.safetensors", "status": "missing",
+                        "note": "No saved UI file. still_models builds an API graph with this UNET and the int8 graph shape. Do not rewrite qwen-still.json. Do not queue it. Save qwen-bf16-still.json."},
+    "qwen-bf16-edit": {"label": "Change an existing picture, heavier Qwen", "models": "qwen_image_2.1_bf16.safetensors", "status": "missing",
+                       "note": "No saved UI file. Picture tune and variant stay on qwen-edit.json. Do not queue it. Save qwen-bf16-edit.json."},
+    "klein-still": {"label": "Picture from a description, Klein", "models": "flux-2-klein-base-4b-fp8.safetensors", "status": "missing",
+                    "note": "No saved UI file. still_models builds the API graph, up to 8 references, held at the first timestep. klein-pose.json is the rejected pose test and is not this flow. The distilled flux-2-klein-4b-fp8.safetensors is on disk and is not this file. Do not copy qwen-still.json. Do not queue it. Save klein-still.json."},
+    "klein-edit": {"label": "Change an existing picture, Klein", "models": "flux-2-klein-base-4b-fp8.safetensors", "status": "missing",
+                   "note": "No saved UI file. This graph changes an existing picture. klein-pose.json is not that. Picture tune and variant stay on qwen-edit.json. Do not queue it. Save klein-edit.json."},
+    "zimage-still": {"label": "Picture from a description, Z-Image", "models": "z_image_turbo_int8_convrot.safetensors", "status": "missing",
+                     "note": "No saved UI file. still_models builds the API graph. One or two pictures use the Fun ControlNet. Three pictures stay text-only. Do not copy qwen-still.json. Do not queue it. Save zimage-still.json."},
+    "zimage-edit": {"label": "Change an existing picture, Z-Image", "models": "z_image_turbo_int8_convrot.safetensors", "status": "missing",
+                    "note": "No saved UI file. This graph changes an existing picture. Picture tune and variant stay on qwen-edit.json. Do not queue it. Save zimage-edit.json."},
+    "krea-still": {"label": "Picture from a description, Krea", "models": "krea2_turbo_fp8_scaled.safetensors", "status": "missing",
+                   "note": "No saved UI file. still_models builds the API graph, at most 3 references, CFG 1, negative through NAG. Do not copy qwen-still.json. Do not queue it. Save krea-still.json."},
+    "krea-edit": {"label": "Change an existing picture, Krea", "models": "krea2_turbo_fp8_scaled.safetensors", "status": "missing",
+                  "note": "No saved UI file. This graph changes an existing picture. Picture tune and variant stay on qwen-edit.json. Do not queue it. Save krea-edit.json."},
 }
 
 # ---- actions -----------------------------------------------------------------------------------
