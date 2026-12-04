@@ -18,7 +18,7 @@ Qwen Image int8 and its int8 text encoder do not stay on the GPU together. Stage
 
 Measures, shape text, and digit counts live on the subject, in `sections.body.data` for a character and `sections.model.data` for an enemy, or whichever section carries `measures`. The tool does not assume a female body. A missing measure list fails. Do not default the id. Breasts and an hourglass are optional checks the subject opts into.
 
-The female record is local WIP, id `female`. Her bands, while that record is the one open: front head 0.73–1.20, thigh max 0.50, calf max 0.32; side head 0.90–1.90, thigh max 0.95, calf max 0.72. Deltas: head 0.15, thigh 0.12, calf 0.10. Digits on that record: 4 fingers, a thumb, 2 toes. Do not copy those numbers into the tool.
+The female record is local WIP, id `female`. Her bands, while that record is the one open: front head 0.73–1.20, thigh max 0.50, calf max 0.32; side head 0.90–1.90, thigh max 0.95, calf max 0.72. Deltas: head 0.15, thigh 0.12, calf 0.10. Digits on that record: 4 fingers, a thumb, 2 toes. Do not copy those numbers into the tool. The goblin record lists one measure: aspect, any view, max 3. It does not list head, thigh, or calf.
 
 The character root is a clean mannequin in a shared T-pose: arms out, feet apart, simple eyes. Brows, nose, mouth, and ears are later pieces. Eyes may stay. Feet are feet, not blocks. A square head, a flat plane on the torso, and a lumpy voxel surface fail. Bent elbows, thighs together, feet together, a thick abdomen, and a missing hourglass fail on a subject that opts into those checks. Idle is a later animation. A thumb, fingers, and a toe shape belong on the 3D source.
 
@@ -58,4 +58,4 @@ Report gates pass. Visuals stay unverified until the User confirms.
 
 Stills, then proportion, then vision if that measure passes, then the mesh, then motion, then sound. MotionBricks SOMA FP16 is at `data/pipeline/wip/motionbricks/mmm_v6_soma_fp16.onnx` (380327058 bytes). The pipeline does not call it. Zero poses are NaN. Stable Audio was measured and is not the character path. `pipeline sound` writes a placeholder wav. `pipeline preview` writes a contact sheet and does not launch Godot. Pixel finish is a post step. Voxelization stays paused. The 32-grid structure path stays paused.
 
-Ship frames stay 128. Sub-boss draw scale is 2. Boss draw scale is 4. The open 8-direction capture uses the goblin blend. The presented female walk still comes before the X-post character.
+Ship frames stay 128. Sub-boss draw scale is 2. Boss draw scale is 4. The goblin 8-direction walk frames are rendered from the Hunyuan mesh on that blend. They are not a look approval. The presented female walk still comes before the X-post character.
