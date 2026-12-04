@@ -754,7 +754,7 @@
       "outputs": [],
       "properties": {"Node name for S&R": "MarkdownNote"},
       "widgets_values": [
-        "Change only the pose of Picture 1. This file does not name a character. The female bible is the baseline subject. An enemy uses the same layout with its own source cell. Denoise stays at 1. The encode node returns an empty latent, and Picture 1 is a reference on the conditioning. A lower denoise samples that empty latent and leaves the source. Front and back ask for both arms out to the sides. A side view asks for one shoulder, the near arm forward, and the far arm behind the torso. The queue fills Prompt, Negative, Picture, Seed, and Prefix."
+        "Change only the pose of Picture 1. This file does not name a character. The female bible is the baseline subject. An enemy uses the same layout with its own source cell. Denoise stays at 1. The encode node returns an empty latent, and Picture 1 is a reference on the conditioning. A lower denoise samples that empty latent and leaves the source. Front and back ask for both arms out to the sides. A side view stays one shoulder wide. The source cell hides the far arm, so the prompt tells the edit to draw that arm pointing back. A negative that bans both shoulders drops that arm. The queue fills Prompt, Negative, Picture, Seed, and Prefix."
       ],
       "title": "How this step runs"
     }

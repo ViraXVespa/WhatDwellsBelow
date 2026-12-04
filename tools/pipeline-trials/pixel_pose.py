@@ -62,10 +62,11 @@ _POSE_FRONT = (
 _POSE_SIDE = (
     "Edit Picture 1. Change only the pose. "
     "Keep this strict side silhouette. Do not turn the chest toward the camera. "
-    "Only one shoulder is visible. "
-    "The near arm reaches forward, horizontal, the way the face points. "
-    "The far arm is visible behind the torso and reaches backward, horizontal, away from the face. "
-    "That far arm does not come around to the front. "
+    "The torso stays one shoulder wide. "
+    "Picture 1 hides the far arm. Draw that arm. "
+    "It leaves the far shoulder and points straight back, horizontal, away from the face, and ends in a hand. "
+    "The near arm points forward, horizontal, the way the face points, and ends in a hand. "
+    "The two arms point opposite ways. The far arm stays behind the torso and does not swing around to the front. "
     "The legs stay in profile, one foot behind the other. "
 )
 _POSE_BACK = (
@@ -83,14 +84,16 @@ _NEGATIVE = (
     "photorealistic, smooth gradient, studio light, soft shadow, highlight, "
     "3d render, blur, anti-alias, different subject, removed parts"
 )
-_SIDE_NEGATIVE = _NEGATIVE + ", front view, three-quarter view, both shoulders, chest facing the camera"
+_SIDE_NEGATIVE = (
+    _NEGATIVE + ", front view, three-quarter view, chest facing the camera, missing arm, only one arm"
+)
 # The encode node returns an empty latent, and the picture is a reference on the
 # conditioning. Denoise below 1 samples that empty latent and leaves the source.
 _POSE_TAG = {
     "front": "front-arms",
     "back": "back-arms",
-    "left": "side-rear-arm",
-    "right": "side-rear-arm",
+    "left": "side-draw-arm",
+    "right": "side-draw-arm",
 }
 
 
@@ -232,10 +235,12 @@ def cpu_check() -> list[str]:
         bad.append("front prompt lost the wide arms")
     for slot in ("left", "right"):
         prompt = pose_prompt(slot)
-        if "out to the sides" in prompt or "far arm is visible behind the torso" not in prompt:
+        if "out to the sides" in prompt or "Draw that arm" not in prompt or "points straight back" not in prompt:
             bad.append(f"{slot} prompt still asks for a front pose")
         if "three-quarter view" not in pose_negative(slot):
             bad.append(f"{slot} negative still allows a turned chest")
+        if "only one arm" not in pose_negative(slot) or "both shoulders" in pose_negative(slot):
+            bad.append(f"{slot} negative drops the far arm")
     back = pose_prompt("back")
     if "face stays hidden" not in back or "Do not show the chest" not in back or "from behind" not in back:
         bad.append("back prompt can turn the figure around")

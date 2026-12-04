@@ -229,6 +229,7 @@ Closed prompts, rejected meshes, and refiner peaks are in `design/content-pipeli
 - 2026-12-03: The one-shot mannequin run was stopped. The still path now edits the pixel bible cell into a T-pose and keeps the clothes. Output larger than the cell is snapped back to the 256 source grid and palette. Removals come after that pose, one subject at a time.
 - 2026-12-03: The first side pose turned into a three-quarter because the prompt said both arms go out to the sides. The side prompt now keeps one shoulder in profile. Denoise stays at 1. The edit node returns an empty latent, and a lower denoise samples that empty latent instead of the source. The front pose is kept.
 - 2026-12-03: `pose.json` is the neutral pose layout. The female bible is the baseline subject. Enemies use the same graph with their own cells. Other still models wait until the Qwen pose holds all four views.
+- 2026-12-03: The side pose stayed in profile and still drew one arm. The source cell hides the far arm, and a negative of both shoulders tells the edit to leave that arm out. The side prompt now says to draw the hidden arm pointing back. The negative bans a missing arm and no longer bans both shoulders. Right and back wait on this left result.
 
 ## First Actions for a New Session
 1. Read this task's Live section, then [plan](../refs/unified-content-pipeline/plan.md), then `design/content-pipeline.md` and the job file for the work.
