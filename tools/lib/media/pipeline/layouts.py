@@ -11,6 +11,8 @@ import copy
 import json
 from pathlib import Path
 
+from . import store
+
 DIR = Path(__file__).resolve().parents[3] / "data" / "comfy-workflows" / "pipeline"
 
 # One picture workflow and one edit workflow per content subject. The studio
@@ -512,7 +514,7 @@ def qwen_edit(
     reference: str | list[str] | None = None,
     layout: str = "qwen-edit",
 ) -> dict:
-    """API prompt for an edit layout. A reference is matched at its own size."""
+    """API prompt for an edit layout. A reference keeps its own size. No reference uses the picture size."""
     if not str(prompt).strip():
         raise ValueError("edit text is required")
     pictures = []
@@ -532,7 +534,7 @@ def qwen_edit(
     if not pictures:
         for node in api.values():
             if node.get("class_type") == "TextEncodeQwenImage21":
-                node["inputs"]["resolution"] = 1024
+                node["inputs"]["resolution"] = store.PICTURE
         return _strip_pictures(api)
     return _keep_pictures(api, pictures, picture_ids=ids, match_size=True, negative=negative)
 
@@ -943,6 +945,8 @@ def selftest() -> list[str]:
         bad.append("a text still did not use the main negative")
     if still["1"]["inputs"].get("device") != "cpu" or still["1"]["inputs"].get("type") != "qwen_image":
         bad.append("the still encoder is not the Qwen Image CPU load")
+    if still["4"]["inputs"].get("resolution") != store.PICTURE:
+        bad.append("a text still did not use the picture size")
     if "fixed" in json.dumps(still["5"]["inputs"]):
         bad.append("the seed control was sent to Comfy")
     referred = qwen_still(
@@ -960,8 +964,8 @@ def selftest() -> list[str]:
     bare = qwen_edit("Change it.", "blur", seed=2, prefix="pipeline/edit")
     if any(node["class_type"] == "LoadImage" for node in bare.values()):
         bad.append("an edit with no picture kept a loader")
-    if bare["4"]["inputs"].get("resolution") != 1024:
-        bad.append("an edit with no picture did not use the text size")
+    if bare["4"]["inputs"].get("resolution") != store.PICTURE:
+        bad.append("an edit with no picture did not use the picture size")
     body = hunyuan_body("front.png", seed=3, prefix="pipeline/body", latent=4096, octree=256, steps=30, cfg=5.0, threshold=0.6)
     if body["70"]["inputs"].get("algorithm") != "surface net":
         bad.append("the body layout is not surface net")

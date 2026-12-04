@@ -79,6 +79,8 @@ def main() -> list[str]:
         bad.append("enemy description dropped the creature lead or the recipe")
     if any(row.get("resolution") == 0 for row in _encodes(wired)):
         bad.append("enemy description matched the reference size")
+    if any(row.get("resolution") != store.PICTURE for row in _encodes(wired)):
+        bad.append("enemy description did not use the picture size")
     if len(_loads(wired)) != 2:
         bad.append(f"enemy description kept {len(_loads(wired))} pictures")
     plain = factory.graph_for(

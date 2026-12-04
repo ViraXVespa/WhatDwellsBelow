@@ -36,6 +36,7 @@ Read this file. The UI gaps section names the setup to start. Open [studio-build
 - Review queues `review.json`. The CLIP type is `stable_diffusion`. A feet check sends the feet. A thigh check sends the thighs. The full frame stays on disk. `review.filter` is reused.
 - Text RESULT lines stay scalars. The phone page does not grow sliders. Those gaps are [studio-bot-gaps](../refs/unified-content-pipeline/studio-bot-gaps.md).
 - Ship frames stay 128. Characters, props, tiles, and effects share one camera, one light, and one world scale. A HUD icon is front-on. Live sprites stay until a compare is accepted.
+- Picture steps generate at 256, then integer-downscale to the 128 ship frame. Image-to-3d and image-to-video keep the larger size those steps need. The locked four-cell turnaround crop stays on its 1024 sheet.
 - Visuals stay unverified until you confirm them. A passing file check is not a look approval.
 - Eyes, brows, nose, mouth, and ears are customization subjects linked both ways to `female`. Hoops are fields on the ears subject. Hair, neckband, coat, pants, and boots are the five equipment subjects.
 

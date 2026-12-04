@@ -19,7 +19,7 @@ import threading
 import time
 from pathlib import Path
 
-from media.pipeline import comfy_run, layouts, mesh_check, proportion, smooth
+from media.pipeline import comfy_run, layouts, mesh_check, proportion, smooth, store
 
 CKPT = "hi3d_v1_int8.safetensors"
 DINO = "dinov2-large.safetensors"
@@ -588,8 +588,8 @@ def selftest() -> list[str]:
     blob = json.dumps(still)
     if "LoadImage" in blob or "image_1" in blob:
         bad.append("a text still copied a plate")
-    if still["4"]["inputs"]["resolution"] != 1024:
-        bad.append("a text still dropped the square latent")
+    if still["4"]["inputs"]["resolution"] != store.PICTURE:
+        bad.append("a text still dropped the picture size")
     if still["1"]["inputs"]["device"] != "cpu":
         bad.append("the edit encoder is not on CPU")
     referenced = build_still(

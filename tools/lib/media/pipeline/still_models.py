@@ -14,7 +14,7 @@ flat #FF00FF field, because a graded magenta field breaks the plate key.
 """
 from __future__ import annotations
 
-from . import smooth
+from . import smooth, store
 
 QWEN_INT8 = smooth._UNET
 QWEN_BF16 = "qwen_image_2.1_bf16.safetensors"
@@ -72,8 +72,8 @@ def _klein(prompt: str, negative: str, prefix: str, names: list[str], *, seed: i
         "5": {"class_type": "CLIPTextEncode", "inputs": {"text": negative, "clip": ["2", 0]}},
         "6": {"class_type": "CFGGuider", "inputs": {"model": ["1", 0], "positive": ["4", 0], "negative": ["5", 0], "cfg": 5.0}},
         "7": {"class_type": "KSamplerSelect", "inputs": {"sampler_name": "euler"}},
-        "8": {"class_type": "Flux2Scheduler", "inputs": {"steps": 20, "width": 1024, "height": 1024}},
-        "9": {"class_type": "EmptyFlux2LatentImage", "inputs": {"width": 1024, "height": 1024, "batch_size": 1}},
+        "8": {"class_type": "Flux2Scheduler", "inputs": {"steps": 20, "width": store.PICTURE, "height": store.PICTURE}},
+        "9": {"class_type": "EmptyFlux2LatentImage", "inputs": {"width": store.PICTURE, "height": store.PICTURE, "batch_size": 1}},
         "10": {"class_type": "RandomNoise", "inputs": {"noise_seed": seed}},
         "11": {
             "class_type": "SamplerCustomAdvanced",
@@ -139,7 +139,7 @@ def _zimage(prompt: str, negative: str, prefix: str, names: list[str], *, seed: 
         "2": {"class_type": "UNETLoader", "inputs": {"unet_name": ZIMAGE, "weight_dtype": "default"}},
         "3": {"class_type": "VAELoader", "inputs": {"vae_name": "ae.safetensors"}},
         "4": {"class_type": "ModelSamplingAuraFlow", "inputs": {"model": ["2", 0], "shift": 3.0}},
-        "5": {"class_type": "EmptySD3LatentImage", "inputs": {"width": 1024, "height": 1024, "batch_size": 1}},
+        "5": {"class_type": "EmptySD3LatentImage", "inputs": {"width": store.PICTURE, "height": store.PICTURE, "batch_size": 1}},
         "6": {
             "class_type": "TextEncodeZImageOmni",
             "inputs": {"clip": ["1", 0], "prompt": prompt, "auto_resize_images": True},
@@ -195,7 +195,7 @@ def _krea(prompt: str, negative: str, prefix: str, names: list[str], *, seed: in
             "4": {"class_type": "CLIPTextEncode", "inputs": {"text": prompt, "clip": ["1", 0]}},
             "5": {"class_type": "CLIPTextEncode", "inputs": {"text": negative, "clip": ["1", 0]}},
             "6": _nag(["2", 0]),
-            "7": {"class_type": "EmptyLatentImage", "inputs": {"width": 1024, "height": 1024, "batch_size": 1}},
+            "7": {"class_type": "EmptyLatentImage", "inputs": {"width": store.PICTURE, "height": store.PICTURE, "batch_size": 1}},
             "8": {
                 "class_type": "KSampler",
                 "inputs": {
@@ -216,7 +216,7 @@ def _krea(prompt: str, negative: str, prefix: str, names: list[str], *, seed: in
         "2": {"class_type": "UNETLoader", "inputs": {"unet_name": KREA, "weight_dtype": "default"}},
         "3": {"class_type": "VAELoader", "inputs": {"vae_name": "qwen_image_vae.safetensors"}},
         "4": {"class_type": "LoraLoaderModelOnly", "inputs": {"model": ["2", 0], "lora_name": "krea2_style_reference.safetensors", "strength_model": 1.0}},
-        "5": {"class_type": "ModelSamplingFlux", "inputs": {"model": ["4", 0], "max_shift": 1.15, "base_shift": 0.5, "width": 1024, "height": 1024}},
+        "5": {"class_type": "ModelSamplingFlux", "inputs": {"model": ["4", 0], "max_shift": 1.15, "base_shift": 0.5, "width": store.PICTURE, "height": store.PICTURE}},
         "7": encoded,
         "8": {
             "class_type": "FluxKontextMultiReferenceLatentMethod",
@@ -224,7 +224,7 @@ def _krea(prompt: str, negative: str, prefix: str, names: list[str], *, seed: in
         },
         "18": {"class_type": "CLIPTextEncode", "inputs": {"text": negative, "clip": ["1", 0]}},
         "9": _nag(["5", 0]),
-        "10": {"class_type": "EmptyLatentImage", "inputs": {"width": 1024, "height": 1024, "batch_size": 1}},
+        "10": {"class_type": "EmptyLatentImage", "inputs": {"width": store.PICTURE, "height": store.PICTURE, "batch_size": 1}},
         "11": {"class_type": "CFGGuider", "inputs": {"model": ["9", 0], "positive": ["8", 0], "negative": ["18", 0], "cfg": 1.0}},
         "12": {"class_type": "KSamplerSelect", "inputs": {"sampler_name": "euler"}},
         "13": {"class_type": "BasicScheduler", "inputs": {"model": ["5", 0], "scheduler": "simple", "steps": 8, "denoise": 1.0}},
@@ -293,11 +293,15 @@ def selftest() -> list[str]:
     bare = graph_for("qwen-int8", "A figure.", "blur", "pipeline/bare")
     if bare["2"]["inputs"]["unet_name"] != QWEN_INT8 or "LoadImage" in str(bare):
         bad.append("the int8 still grew a reference or left its weight")
+    if bare["4"]["inputs"].get("resolution") != store.PICTURE:
+        bad.append("the int8 still left the picture size")
     heavy = graph_for("qwen-bf16", "A figure.", "blur", "pipeline/heavy", ["cell.png"])
     if heavy["2"]["inputs"]["unet_name"] != QWEN_BF16 or heavy["4"]["inputs"].get("vae") != ["3", 0]:
         bad.append("the bf16 still dropped the encoder VAE")
     if heavy["5"]["inputs"]["negative"] != ["9", 0] or _has_picture(heavy["9"]):
         bad.append("the bf16 negative was shown the reference")
+    if heavy["4"]["inputs"].get("resolution") != store.PICTURE:
+        bad.append("the bf16 still left the picture size")
     klein = graph_for("klein", "A figure.", "blur", "pipeline/klein", ["front.png", "bible.png"])
     if klein["6"]["inputs"]["positive"] != ["40", 0] or klein["6"]["inputs"]["negative"] != ["5", 0]:
         bad.append("Klein put a reference on the negative")
@@ -356,6 +360,14 @@ def selftest() -> list[str]:
         bad.append("Krea text-only dropped the negative")
     if bare_krea["6"]["class_type"] != "NAGuidance" or bare_krea["8"]["inputs"]["cfg"] != 1.0:
         bad.append("Krea text-only left NAG or raised CFG")
+    if klein["9"]["inputs"].get("width") != store.PICTURE or klein["8"]["inputs"].get("width") != store.PICTURE:
+        bad.append("Klein did not use the picture size")
+    if zimage["5"]["inputs"].get("width") != store.PICTURE:
+        bad.append("Z-Image did not use the picture size")
+    if krea["10"]["inputs"].get("width") != store.PICTURE or krea["5"]["inputs"].get("width") != store.PICTURE:
+        bad.append("Krea did not use the picture size")
+    if bare_krea["7"]["inputs"].get("width") != store.PICTURE:
+        bad.append("Krea text-only did not use the picture size")
     worded = graph_for("krea", "A smooth bald mannequin.", "blur", "pipeline/krea-word", ["a.png"])
     spoken = worded["7"]["inputs"]["prompt"].lower()
     if "mannequin" in spoken or "continuous surface" not in spoken or "not twisted" not in spoken:

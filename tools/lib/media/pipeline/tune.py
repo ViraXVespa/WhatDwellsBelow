@@ -448,7 +448,7 @@ def selftest() -> list[str]:
     qwen = {
         "4": {"class_type": "TextEncodeQwenImage21", "inputs": {
             "clip": ["1", 0], "vae": ["3", 0], "prompt": "Redraw the bible.",
-            "negative_prompt": "blur", "resolution": 1024,
+            "negative_prompt": "blur", "resolution": 256,
             "images.image_1": ["8", 0],
         }},
         "5": {"class_type": "KSampler", "inputs": {
@@ -457,7 +457,7 @@ def selftest() -> list[str]:
         }},
         "8": {"class_type": "LoadImage", "inputs": {"image": "female-bible-front-keyed.png"}},
         "9": {"class_type": "TextEncodeQwenImage21", "inputs": {
-            "clip": ["1", 0], "prompt": "blur", "negative_prompt": "blur", "resolution": 1024,
+            "clip": ["1", 0], "prompt": "blur", "negative_prompt": "blur", "resolution": 256,
         }},
     }
     edited, _edited_note = prepare_attempt(

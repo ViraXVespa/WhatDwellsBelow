@@ -10,7 +10,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
 
-from media.pipeline import layouts  # noqa: E402
+from media.pipeline import layouts, store  # noqa: E402
 from media.studio import gaps  # noqa: E402
 from media.studio import registry as studio_registry  # noqa: E402
 
@@ -27,6 +27,12 @@ def _node(ui: dict, nid: int) -> dict:
         if node["id"] == nid:
             return node
     raise KeyError(nid)
+
+
+def _resolution(ui: dict, nid: int) -> object:
+    node = _node(ui, nid)
+    names = node["properties"]["pipeline_widgets"]
+    return node["widgets_values"][names.index("resolution")]
 
 
 def _link(ui: dict, lid: int) -> list:
@@ -111,6 +117,18 @@ def main() -> list[str]:
             bad.append(f"{sid}.json is on disk while the gap stays open")
         if f"`{sid}`" not in gap_file:
             bad.append(f"gap file does not name {sid}")
+    still_ui = _load("qwen-still.json")
+    if _resolution(still_ui, 4) != store.PICTURE or _resolution(still_ui, 9) != store.PICTURE:
+        bad.append("qwen-still is not the picture size")
+    tile_ui = _load("tile.json")
+    if _resolution(tile_ui, 4) != store.PICTURE or _resolution(tile_ui, 9) != store.PICTURE:
+        bad.append("tile still is not the picture size")
+    scale = _node(tile_ui, 20)["widgets_values"]
+    if scale[1] != store.CANVAS or scale[2] != store.CANVAS:
+        bad.append("tile scale left the ship size")
+    edited = _load("qwen-edit.json")
+    if _resolution(edited, 4) != 0 or _resolution(edited, 9) != 0:
+        bad.append("qwen-edit no longer keeps the source size")
     return bad
 
 

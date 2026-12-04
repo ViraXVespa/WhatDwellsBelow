@@ -271,7 +271,7 @@
       "widgets_values": [
         "The outside of this building, the named face, even light, no readable text and no crowd.",
         "portrait, icon, blank field, crowd, text, letters, labels, watermark, blurry, pixel art",
-        1024
+        256
       ],
       "title": "Prompt"
     },
@@ -738,7 +738,7 @@
       "widgets_values": [
         "blur",
         "blur",
-        1024
+        256
       ],
       "title": "Negative"
     },

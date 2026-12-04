@@ -271,7 +271,7 @@
       "widgets_values": [
         "A seamless tile texture, one material, even light, no object, no text, no border.",
         "text, letters, watermark, border, frame, object, character, blurry",
-        1024
+        256
       ],
       "title": "Prompt"
     },
@@ -738,7 +738,7 @@
       "widgets_values": [
         "blur",
         "blur",
-        1024
+        256
       ],
       "title": "Negative"
     },

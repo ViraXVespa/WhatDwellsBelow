@@ -6,7 +6,7 @@ T-pose graph. Every other generate, tune, variant, and icon step has its own
 prompt on that same Qwen Image 2.1 int8 graph. Those roles are isolated, fill,
 plan, or place, not the mannequin checklist. The text encoder stays on CPU.
 Pixel finish is nearest integer downscale, a palette snap, and hard alpha.
-Ship size stays 128. A sub-boss or boss plate is 2x or 4x before that downscale.
+Ship size stays 128. A picture step generates at 256, then that downscale.
 
 ``--dry-run`` writes a plate and does not call Comfy. A real still fails if
 Comfy is down. This module does not start Comfy.

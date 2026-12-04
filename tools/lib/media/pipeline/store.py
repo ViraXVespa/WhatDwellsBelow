@@ -15,6 +15,9 @@ EXPORT_SCHEMA = "wdb.export/1"
 INDEX_SCHEMA = "wdb.pipeline.index/1"
 EXPORT_INDEX_SCHEMA = "wdb.export.index/1"
 CANVAS = 128
+# Picture steps generate at this square, then integer-downscale to CANVAS.
+# Image-to-3d and image-to-video keep the size those steps need.
+PICTURE = 256
 
 # One family at a time. The studio and the CLI share data/pipeline/wip/_studio/lock.json.
 MODEL_FAMILY = {

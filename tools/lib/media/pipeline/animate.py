@@ -8,6 +8,7 @@ not the SOMA skeleton.
 A clothed capture animates the whole stack with every piece visible, then
 hides every mesh except one named piece and shoots those same frames. Each
 piece is a transparent 128 frame on the same camera, pose, and origin.
+The walk render is the picture size, then nearest-scaled to that frame.
 Restack pastes them at 0,0 in capture order. Body thickness is a new body
 sheet. A fused mesh is not split into layers. With no piece name, every
 visible mesh is shot.
@@ -72,8 +73,8 @@ scene = bpy.context.scene
 scene.render.film_transparent = True
 scene.render.image_settings.file_format = "PNG"
 scene.render.image_settings.color_mode = "RGBA"
-scene.render.resolution_x = 512
-scene.render.resolution_y = 512
+scene.render.resolution_x = PICTURE_SIZE
+scene.render.resolution_y = PICTURE_SIZE
 scene.render.resolution_percentage = 100
 piece = spec.get("piece")
 if piece:
@@ -126,7 +127,7 @@ for facing in spec["cameras"]:
         bpy.ops.render.render(write_still=True)
         written.append(dest.name)
 print("WALK_RESULT " + json.dumps({"frames": written}))
-"""
+""".replace("PICTURE_SIZE", str(store.PICTURE))
 
 _STAND_PIECES = ("body", "eyes", "coat")
 _CLOSED_BLENDS = {"female-idle.blend", "female.blend"}

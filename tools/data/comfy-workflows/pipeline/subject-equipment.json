@@ -271,7 +271,7 @@
       "widgets_values": [
         "One piece of worn equipment for the named slot, centered, no person. One subject, flat magenta background, even light, no text, no border.",
         "extra subject, crowd, collage, scenery, white background, text, letters, watermark, border, frame, blurry, pixel art, contact sheet",
-        1024
+        256
       ],
       "title": "Prompt"
     },
@@ -738,7 +738,7 @@
       "widgets_values": [
         "blur",
         "blur",
-        1024
+        256
       ],
       "title": "Negative"
     },

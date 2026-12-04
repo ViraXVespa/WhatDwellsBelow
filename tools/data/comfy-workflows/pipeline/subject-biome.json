@@ -271,7 +271,7 @@
       "widgets_values": [
         "One ground or wall material filling the frame to every edge, even light, no object and no text.",
         "magenta background, empty margin, person, creature, prop, centered object, text, letters, watermark, border, blurry, pixel art",
-        1024
+        256
       ],
       "title": "Prompt"
     },
@@ -738,7 +738,7 @@
       "widgets_values": [
         "blur",
         "blur",
-        1024
+        256
       ],
       "title": "Negative"
     },

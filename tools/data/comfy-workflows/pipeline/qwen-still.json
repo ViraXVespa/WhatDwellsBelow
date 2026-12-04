@@ -271,7 +271,7 @@
       "widgets_values": [
         "A figure.",
         "blur",
-        1024
+        256
       ],
       "title": "Prompt"
     },
@@ -738,7 +738,7 @@
       "widgets_values": [
         "blur",
         "blur",
-        1024
+        256
       ],
       "title": "Negative"
     }
