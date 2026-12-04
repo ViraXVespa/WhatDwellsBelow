@@ -3,7 +3,9 @@
 Turnaround orbits the camera. Neutral renders one camera and copies that
 picture onto every facing, for a blob or another object that has no front.
 The hands are not re-rolled. MotionBricks is not called. This armature is
-not the SOMA skeleton.
+not the SOMA skeleton. A walk uses the limb bones on the one armature in
+the posed blend. The goblin blend is that baseline: one mesh, no equipment
+to hide. The female idle blend stays closed.
 
 A clothed capture animates the whole stack with every piece visible, then
 hides every mesh except one named piece and shoots those same frames. Each
@@ -38,6 +40,10 @@ _DIR_SETS = {1: ("down",), 4: ("down", "left", "up", "right"), 8: turnaround.FAC
 _SWING = 0.45
 _KNEE = 0.70
 _ARM = 0.35
+_WALK_BONES = (
+    "thigh.L", "thigh.R", "shin.L", "shin.R",
+    "foot.L", "foot.R", "upper_arm.L", "upper_arm.R",
+)
 _BLENDER_CANDIDATES = (
     Path(r"C:\Program Files\Blender Foundation\Blender 5.3\blender.exe"),
     Path(r"C:\Program Files\Blender Foundation\Blender 4.2\blender.exe"),
@@ -55,15 +61,27 @@ from mathutils import Quaternion, Vector
 spec = json.loads(Path(sys.argv[sys.argv.index("--") + 1]).read_text(encoding="utf-8"))
 out = Path(spec["out"])
 out.mkdir(parents=True, exist_ok=True)
-arm = bpy.data.objects.get("FemaleStandIn")
+arms = [obj for obj in bpy.data.objects if obj.type == "ARMATURE"]
+named = spec.get("armature")
+arm = None
+if named:
+    arm = bpy.data.objects.get(str(named))
+    if arm is None or arm.type != "ARMATURE":
+        raise SystemExit("blend has no armature " + str(named))
+elif len(arms) == 1:
+    arm = arms[0]
+elif arms and not spec.get("rest"):
+    raise SystemExit("blend has more than one armature")
 cam = bpy.data.objects.get("Camera")
 if cam is None or cam.data.type != "ORTHO":
     raise SystemExit("blend has no orthographic camera")
-needed = ["thigh.L", "thigh.R", "shin.L", "shin.R", "foot.L", "foot.R", "upper_arm.L", "upper_arm.R"]
+needed = spec.get("bones")
+if not isinstance(needed, list) or not needed:
+    raise SystemExit("walk bones are missing")
 missing = needed if arm is None else [name for name in needed if name not in arm.pose.bones]
 if missing and not spec.get("rest"):
     if arm is None:
-        raise SystemExit("blend has no FemaleStandIn armature")
+        raise SystemExit("blend has no armature")
     raise SystemExit("missing bones: " + ",".join(missing))
 base = {}
 if arm is not None and not missing:
@@ -336,6 +354,191 @@ def cycle(frames: int) -> list[dict]:
     return rows
 
 
+def pose_spec(subject_id: str, dest: str) -> dict:
+    """One mesh and the walk bones. The blocks are a rig, not a measured body.
+
+    Bone roll stays 0. On these bones that keeps local X lateral, so the
+    walk bend stays in the side plane.
+    """
+    from . import stage
+
+    camera = stage.world()["camera"]
+    skeleton: list[dict] = []
+    parts: list[dict] = [
+        {"at": [0.0, 0.0, 1.08], "size": [0.62, 0.30, 0.50], "group": ""},
+        {"at": [0.0, 0.0, 1.50], "size": [0.38, 0.32, 0.36], "group": ""},
+    ]
+    for side, sign in (("L", 1.0), ("R", -1.0)):
+        skeleton.extend((
+            {"name": f"thigh.{side}", "head": [sign * 0.12, 0.0, 0.85], "tail": [sign * 0.12, 0.0, 0.45], "parent": ""},
+            {"name": f"shin.{side}", "head": [sign * 0.12, 0.0, 0.45], "tail": [sign * 0.12, 0.0, 0.08], "parent": f"thigh.{side}"},
+            {"name": f"foot.{side}", "head": [sign * 0.12, 0.0, 0.08], "tail": [sign * 0.12, -0.16, 0.04], "parent": f"shin.{side}"},
+            {"name": f"upper_arm.{side}", "head": [sign * 0.30, 0.0, 1.32], "tail": [sign * 0.30, 0.0, 0.92], "parent": ""},
+        ))
+        parts.extend((
+            {"at": [sign * 0.12, 0.0, 0.65], "size": [0.18, 0.18, 0.40], "group": f"thigh.{side}"},
+            {"at": [sign * 0.12, 0.0, 0.265], "size": [0.16, 0.16, 0.37], "group": f"shin.{side}"},
+            {"at": [sign * 0.12, -0.08, 0.05], "size": [0.16, 0.24, 0.10], "group": f"foot.{side}"},
+            {"at": [sign * 0.30, 0.0, 1.12], "size": [0.16, 0.16, 0.42], "group": f"upper_arm.{side}"},
+        ))
+    return {
+        "dest": dest,
+        "mesh": subject_id,
+        "bones": list(_WALK_BONES),
+        "skeleton": skeleton,
+        "parts": parts,
+        "ortho_scale": camera["ortho_scale"],
+        "cam_x": camera["location"][0],
+        "cam_y": camera["location"][1],
+        "cam_z": camera["location"][2],
+        "cam_rx": camera["euler_x"],
+    }
+
+
+# New empty scene. This script writes the posed blend it was given.
+_POSE = r"""
+import json
+import sys
+from pathlib import Path
+
+import bmesh
+import bpy
+
+spec = json.loads(Path(sys.argv[sys.argv.index("--") + 1]).read_text(encoding="utf-8"))
+dest = Path(spec["dest"])
+dest.parent.mkdir(parents=True, exist_ok=True)
+
+bpy.ops.wm.read_factory_settings(use_empty=True)
+scene = bpy.context.scene
+for engine in ("BLENDER_EEVEE_NEXT", "BLENDER_EEVEE"):
+    try:
+        scene.render.engine = engine
+        break
+    except TypeError:
+        continue
+scene.render.film_transparent = True
+scene.render.image_settings.file_format = "PNG"
+scene.render.image_settings.color_mode = "RGBA"
+
+cam_data = bpy.data.cameras.new("Camera")
+cam_data.type = "ORTHO"
+cam_data.ortho_scale = float(spec["ortho_scale"])
+cam = bpy.data.objects.new("Camera", cam_data)
+scene.collection.objects.link(cam)
+scene.camera = cam
+cam.location = (float(spec["cam_x"]), float(spec["cam_y"]), float(spec["cam_z"]))
+cam.rotation_mode = "XYZ"
+cam.rotation_euler = (float(spec["cam_rx"]), 0.0, 0.0)
+
+bpy.ops.object.armature_add()
+arm = bpy.context.active_object
+arm.name = "Armature"
+bpy.ops.object.mode_set(mode="EDIT")
+arm.data.edit_bones.remove(arm.data.edit_bones[0])
+made = {}
+for row in spec["skeleton"]:
+    bone = arm.data.edit_bones.new(row["name"])
+    bone.head = row["head"]
+    bone.tail = row["tail"]
+    bone.roll = 0.0
+    made[row["name"]] = bone
+for row in spec["skeleton"]:
+    parent = row.get("parent") or ""
+    if parent:
+        made[row["name"]].parent = made[parent]
+        made[row["name"]].use_connect = False
+bpy.ops.object.mode_set(mode="OBJECT")
+
+mesh = bpy.data.meshes.new(spec["mesh"])
+obj = bpy.data.objects.new(spec["mesh"], mesh)
+scene.collection.objects.link(obj)
+bm = bmesh.new()
+grouped = {}
+
+def add_box(at, size, group):
+    x, y, z = at
+    sx, sy, sz = size[0] / 2.0, size[1] / 2.0, size[2] / 2.0
+    coords = (
+        (x - sx, y - sy, z - sz), (x + sx, y - sy, z - sz),
+        (x + sx, y + sy, z - sz), (x - sx, y + sy, z - sz),
+        (x - sx, y - sy, z + sz), (x + sx, y - sy, z + sz),
+        (x + sx, y + sy, z + sz), (x - sx, y + sy, z + sz),
+    )
+    verts = [bm.verts.new(co) for co in coords]
+    for face in ((0, 1, 2, 3), (4, 7, 6, 5), (0, 4, 5, 1), (1, 5, 6, 2), (2, 6, 7, 3), (3, 7, 4, 0)):
+        bm.faces.new([verts[i] for i in face])
+    if group:
+        grouped.setdefault(group, []).extend(verts)
+
+for part in spec["parts"]:
+    add_box(part["at"], part["size"], part.get("group") or "")
+bm.verts.ensure_lookup_table()
+bm.to_mesh(mesh)
+for name, verts in grouped.items():
+    group = obj.vertex_groups.new(name=name)
+    group.add([vert.index for vert in verts], 1.0, "REPLACE")
+bm.free()
+mod = obj.modifiers.new("Armature", "ARMATURE")
+mod.object = arm
+
+mat = bpy.data.materials.new("Clay")
+mat.use_nodes = True
+nodes = mat.node_tree.nodes
+links = mat.node_tree.links
+nodes.clear()
+emission = nodes.new("ShaderNodeEmission")
+emission.inputs["Color"].default_value = (0.72, 0.64, 0.55, 1.0)
+emission.inputs["Strength"].default_value = 1.0
+socket = nodes.new("ShaderNodeOutputMaterial")
+links.new(emission.outputs["Emission"], socket.inputs["Surface"])
+obj.data.materials.append(mat)
+
+meshes = [item.name for item in bpy.data.objects if item.type == "MESH"]
+bones = [bone.name for bone in arm.data.bones]
+if meshes != [spec["mesh"]]:
+    raise SystemExit("pose mesh is " + ",".join(meshes))
+missing = [name for name in spec["bones"] if name not in bones]
+if missing:
+    raise SystemExit("missing bones: " + ",".join(missing))
+if cam.data.type != "ORTHO":
+    raise SystemExit("blend has no orthographic camera")
+bpy.ops.wm.save_as_mainfile(filepath=str(dest))
+print("POSE_RESULT " + json.dumps({"mesh": meshes, "bones": bones}))
+"""
+
+
+def write_pose(dest: Path, subject_id: str) -> Path:
+    """Write one posed blend. The female idle blend stays closed."""
+    if subject_id.lower() == "female":
+        raise ValueError("the female blend stays closed")
+    if not subject_id or any(ch not in "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_" for ch in subject_id):
+        raise ValueError("subject id is required")
+    dest = Path(dest)
+    refuse_blend(dest.name)
+    if dest.name.lower().startswith("female"):
+        raise ValueError(f"{dest.name} stays closed")
+    if dest.exists():
+        raise ValueError(f"{dest.name} is already on disk")
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    blender = blender_bin()
+    payload = pose_spec(subject_id, str(dest))
+    with tempfile.TemporaryDirectory(prefix="wdb-pose-") as tmp:
+        spec_path = Path(tmp) / "pose.json"
+        script_path = Path(tmp) / "pose.py"
+        spec_path.write_text(json.dumps(payload), encoding="utf-8")
+        script_path.write_text(_POSE, encoding="utf-8")
+        proc = subprocess.run(
+            [str(blender), "--background", "--python", str(script_path), "--", str(spec_path)],
+            capture_output=True, text=True, check=False,
+        )
+    if proc.returncode != 0 or "POSE_RESULT" not in proc.stdout:
+        tail = (proc.stderr or proc.stdout or "blender failed")[-800:]
+        raise ValueError(tail)
+    if not dest.is_file():
+        raise ValueError("posed blend was not written")
+    return dest
+
+
 def blend_for(root: Path, subject_id: str) -> Path:
     folder = store.wip_dir(root) / "blend"
     for name in (f"{subject_id}-idle.blend", f"{subject_id}.blend"):
@@ -430,6 +633,7 @@ def render_clip(
             "yaws": {name: turnaround.yaw_for(name) for name in cameras},
             "cycle": rows,
             "rest": clip != "walk",
+            "bones": list(_WALK_BONES),
         }
         if piece:
             payload["piece"] = piece
@@ -591,9 +795,13 @@ def selftest() -> list[str]:
     if stance_of({"sections": {"animation": {"data": {"stance": "neutral"}}}}) != "neutral":
         bad.append("neutral was dropped")
     if 'missing = needed if arm is None' not in _BLENDER:
-        bad.append("a rest render still required the female armature")
+        bad.append("a rest render still required an armature")
     if 'if missing and not spec.get("rest")' not in _BLENDER:
         bad.append("a walk could render without bones")
+    if "FemaleStandIn" in _BLENDER:
+        bad.append("a walk still names the female armature")
+    if 'spec.get("bones")' not in _BLENDER:
+        bad.append("a walk dropped the bone list")
     if "obj.hide_render = not show" not in _BLENDER:
         bad.append("a named piece did not hide the other meshes")
     if 'raise SystemExit("missing piece "' not in _BLENDER:

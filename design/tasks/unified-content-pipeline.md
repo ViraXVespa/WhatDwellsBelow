@@ -29,6 +29,7 @@ Read this file. The UI gaps section names the setup to start. Open [studio-build
 - The studio returns HTTP 403 for female edit, body, and smooth. A CLI regen of those writes a new file.
 - An enemy description still with a live sprite attaches that sprite only. Female bible cells stay off it, because attaching them copied the person. The filename includes front. The creature plate is nearest-scaled to 256 on black. It stays on the positive text encoder and is not a VAE latent. The negative encode stays picture-free and still bans pixel art. The sprite file stays. Two earlier goblin queues wrote the woman: `goblin-description-front-still-1-person.png` and `goblin-description-front-still-1-two-view.png`. Do not present those. You confirmed `data/pipeline/wip/gen/goblin-description-front-still-1.png`. It is a workable creature still, and it is lower resolution than the female character. That is accepted. Do not queue another description still unless asked.
 - One goblin alternates variant queued the enemy edit graph from the confirmed still. The text asked for brown clothes to become blue. It wrote `data/pipeline/wip/gen/goblin-alternates-variant.png`. You confirmed it. The clothes change did what you expected. The skin colour changed, and that can be tweaked later. Do not queue another variant unless asked.
+- The motion capture uses the goblin. `data/pipeline/wip/blend/goblin-idle.blend` is one mesh and that mesh's armature. A walk uses those bones. No equipment piece is hidden. `female-idle.blend` stays closed. The confirmed still is not this mesh. Do not render a clip unless asked.
 - `pipeline body --mesh` chooses `hunyuan` (default, one front, `hunyuan-body.json`), `hunyuan-mv`, `hunyuan-mv-turbo`, or `pixal`. Hi3D and Direct3D stay refiners.
 - `pipeline rig` probes and does not launch. `data/Mixamo/bones.fbx` is missing. Comfy has no auto-rig node.
 - `pipeline i2v` writes a seed and a prompt and stops. Wan 14B does not fit this 16 GB GPU, so no Wan weight is downloaded. No video graph is saved.
@@ -55,7 +56,7 @@ Steps 1-6 are done. The saved layouts are in place. The open model work is the g
 8. Name one body file on the female subject after the still and the mesh both pass the bands. Store the facing axis.
 9. One default piece at a time. Ask for that object. Each piece is its own subject, parented in the scene.
 10. Standing composite of those subjects. `female-dressed.glb` is not that composite.
-11. Combined idle and walk. Sheets are not captured yet. A walk uses the female armature.
+11. Combined idle and walk. Sheets are not captured yet. The open capture uses the goblin blend: one mesh and its armature. The female walk still uses her armature when that sheet is captured.
 12. Capture the female 8-direction walk and show the restack. Do not overwrite live sprites.
 13. Body-shape sheets. Bulk is captured. Breast size and hip width are measured and selectable.
 14. Walking goblin, then walking wisp. Live enemy PNGs stay. This waits until the female walk has been presented.
