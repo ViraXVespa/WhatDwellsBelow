@@ -6,8 +6,8 @@ edit changes the pose only. The result is snapped back to the 256 source grid
 and the source palette.
 
 The female bible is the baseline subject. The layout does not name her. An
-enemy uses the same graph with its own cells. Other still models wait until
-this Qwen pose holds all four views.
+enemy uses the same graph with its own cells. The Klein side test is
+klein-pose.json and does not change this graph.
 
 Later removals are the baseline's own subjects, one at a time. They are not
 this run. Order: hair, coat, neckband, boots, pants, eyes, brows, nose, mouth, ears.

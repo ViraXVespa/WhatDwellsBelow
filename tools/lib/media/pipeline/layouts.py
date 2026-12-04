@@ -17,6 +17,7 @@ FILES = {
     "qwen-still": "qwen-still.json",
     "qwen-edit": "qwen-edit.json",
     "pose": "pose.json",
+    "klein-pose": "klein-pose.json",
     "review": "review.json",
     "hunyuan-body": "hunyuan-body.json",
     "hunyuan-multiview": "hunyuan-multiview.json",
@@ -91,6 +92,17 @@ _OUT = {
     ("Canny", 0): "IMAGE",
     ("ComfySwitchNode", 0): "*",
     ("SaveText", 0): "STRING",
+    ("CLIPTextEncode", 0): "CONDITIONING",
+    ("CFGGuider", 0): "GUIDER",
+    ("KSamplerSelect", 0): "SAMPLER",
+    ("Flux2Scheduler", 0): "SIGMAS",
+    ("EmptyFlux2LatentImage", 0): "LATENT",
+    ("RandomNoise", 0): "NOISE",
+    ("SamplerCustomAdvanced", 0): "LATENT",
+    ("SamplerCustomAdvanced", 1): "LATENT",
+    ("VAEEncode", 0): "LATENT",
+    ("ReferenceLatent", 0): "CONDITIONING",
+    ("FluxKontextMultiReferenceLatentMethod", 0): "CONDITIONING",
 }
 
 
@@ -420,6 +432,44 @@ def pose_edit(
     if sampler["inputs"].get("denoise") != 1.0:
         raise ValueError("pose denoise must stay at 1 because the latent is empty")
     return workflow
+
+
+def klein_pose(
+    prompt: str,
+    negative: str,
+    *,
+    seed: int,
+    prefix: str,
+    reference: str,
+) -> dict:
+    """API prompt for the Klein pose layout. One picture. No second pass.
+
+    The sample is a full denoise of an empty latent. The picture is a VAE
+    reference on the positive only, held at the first timestep.
+    """
+    if not str(prompt).strip():
+        raise ValueError("edit text is required")
+    if not reference:
+        raise ValueError("pose picture is required")
+    api = to_api(load("klein-pose"), {
+        "Prompt": prompt,
+        "Negative": negative,
+        "Picture": reference,
+        "Seed": seed,
+        "Prefix": prefix,
+    })
+    pictures = [node for node in api.values() if node.get("class_type") == "LoadImage"]
+    if len(pictures) != 1 or pictures[0]["inputs"].get("image") != reference:
+        raise ValueError("klein pose takes one picture")
+    method = api.get("40", {}).get("inputs", {})
+    if method.get("reference_latents_method") != "index_timestep_zero":
+        raise ValueError("klein pose reference is not held at the first timestep")
+    guider = api.get("6", {}).get("inputs", {})
+    if guider.get("positive") != ["40", 0]:
+        raise ValueError("klein pose positive skipped the reference")
+    if guider.get("negative") != ["5", 0]:
+        raise ValueError("klein pose negative took the picture")
+    return api
 
 
 def hunyuan_body(
