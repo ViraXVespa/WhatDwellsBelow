@@ -237,6 +237,7 @@ Closed prompts, rejected meshes, and refiner peaks are in `design/content-pipeli
 - 2026-12-03: The next left plate bent both arms in front of the coat. The hands are bare. The side prompt now locks the elbows straight at shoulder height, with the near hand facing the viewer. A bent arm is in the negative.
 - 2026-12-03: The left plate still has one boot stepped ahead, in the raw edit. The side prompt now tells the edit to slide that boot back so the boots overlap, and that this move is not blocked by the keep line. The hands have to sit level with the shoulders, not on the coat.
 - 2026-12-03: The combined side prompt left the right boot ahead. The foot span did not close. The hands rose to the scarf and the elbows stayed bent. The next edit changes only the feet, from the source cell, and does not move the arms.
+- 2026-12-03: The other arm was lying on the chest. The side prompt now keeps that arm off the chest, the scarf, and the coat, and behind the body.
 
 ## First Actions for a New Session
 1. Read this task's Live section, then [plan](../refs/unified-content-pipeline/plan.md), then `design/content-pipeline.md` and the job file for the work.

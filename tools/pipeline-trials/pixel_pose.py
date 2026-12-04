@@ -69,14 +69,16 @@ _POSE_SIDE = (
     "The hands are level with the shoulders, not down on the coat. "
     "The near arm aims straight at the camera, so the bare hand faces the viewer beside the shoulder. "
     "It does not bend, and it does not reach the way the face looks. "
-    "The far arm aims straight away from the camera and stays behind the body. "
+    "The other arm does not lie on the chest, the scarf, or the coat. "
+    "It aims straight away from the camera and stays behind the body. "
+    "Do not draw that hand on the front of the body. "
     "Keep the hands bare. "
     "Both legs are straight down, knees locked. "
 )
 _SIDE_RELEASE = (
     "Sliding a boot and lifting a hand are pose changes. "
     "The stepped boot in Picture 1 is not kept. "
-    "The hands stay level with the shoulders."
+    "The hands stay level with the shoulders. The other hand does not lie on the chest."
 )
 _POSE_FEET = (
     "Edit Picture 1. Change only the feet. "
@@ -105,7 +107,7 @@ _SIDE_NEGATIVE = (
     _NEGATIVE
     + ", front view, three-quarter view, chest facing the camera"
     + ", stride, walking pose, foot stepped forward, boot ahead, hand on the coat"
-    + ", arm pointing forward, arm stretched across the frame, glove, mitten, bent elbow, folded arms, crossed arms"
+    + ", arm pointing forward, arm stretched across the frame, glove, mitten, bent elbow, folded arms, crossed arms, arm on the chest"
 )
 _FEET_NEGATIVE = (
     _NEGATIVE + ", stride, walking pose, foot stepped forward, boot ahead, moved arms, raised arms"
@@ -280,8 +282,10 @@ def cpu_check() -> list[str]:
             bad.append(f"{slot} negative still argues about the far arm")
         if "foot stepped forward" not in pose_negative(slot) or "glove" not in pose_negative(slot):
             bad.append(f"{slot} negative still allows a stride or a glove")
-        if "bent elbow" not in pose_negative(slot):
+        if "bent elbow" not in pose_negative(slot) or "arm on the chest" not in pose_negative(slot):
             bad.append(f"{slot} negative still allows folded arms")
+        if "does not lie on the chest" not in prompt:
+            bad.append(f"{slot} prompt still allows an arm on the chest")
     feet_prompt = pose_prompt("left", feet=True)
     if "Change only the feet" not in feet_prompt or "Do not move the arms" not in feet_prompt:
         bad.append("feet prompt moves more than the boots")
