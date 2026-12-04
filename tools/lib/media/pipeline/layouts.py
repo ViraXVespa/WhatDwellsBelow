@@ -391,11 +391,15 @@ def _keep_pictures(
     sampler = _sampler(api)
     main = _link_id(sampler["inputs"].get("positive"))
     neg = _link_id(sampler["inputs"].get("negative"))
-    if neg and neg in api:
-        api[neg]["inputs"]["prompt"] = negative
-        api[neg]["inputs"]["negative_prompt"] = negative
+    if neg and neg in api and neg != main:
+        kept = api[neg]["inputs"]
+        kept["prompt"] = negative
+        kept["negative_prompt"] = negative
+        for key in list(kept):
+            if key == "vae" or key.startswith("images."):
+                del kept[key]
         if match_size:
-            api[neg]["inputs"]["resolution"] = 0
+            kept["resolution"] = 0
         sampler["inputs"]["negative"] = [neg, 0]
     if main and main in api and match_size:
         api[main]["inputs"]["resolution"] = 0
@@ -958,6 +962,10 @@ def selftest() -> list[str]:
         bad.append("unused picture slots stayed in the prompt")
     if referred["4"]["inputs"].get("resolution") != 0 or referred["5"]["inputs"].get("negative") != ["9", 0]:
         bad.append("a matched reference did not keep its own size")
+    if "vae" in referred["9"]["inputs"] or any(key.startswith("images.") for key in referred["9"]["inputs"]):
+        bad.append("the negative encode was shown a picture")
+    if "vae" not in referred["4"]["inputs"] or not any(key.startswith("images.") for key in referred["4"]["inputs"]):
+        bad.append("the positive encode was not shown a picture")
     edited = qwen_edit("Change it.", "blur", seed=2, prefix="pipeline/edit", reference="plate.png")
     if edited["4"]["inputs"].get("resolution") != 0 or edited["8"]["inputs"].get("image") != "plate.png":
         bad.append("the edit layout did not take the picture")

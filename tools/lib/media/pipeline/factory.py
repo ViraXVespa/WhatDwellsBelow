@@ -113,6 +113,30 @@ def foe_plan(root: Path, subject_id: str) -> dict:
     return {"sprite": sprite, "cells": cells, "lead": foe_lead(sprite is not None)}
 
 
+def _without_clause(text: str, clause: str) -> str:
+    kept = [part.strip() for part in text.split(",") if part.strip() and part.strip().lower() != clause]
+    return ", ".join(kept)
+
+
+def creature_plate(sprite: Path, dest: Path) -> Path:
+    """Nearest-scale the live sprite onto a black picture-size plate. The sprite file stays."""
+    if not sprite.is_file():
+        raise ValueError(f"no sprite {sprite}")
+    image = Image.open(sprite)
+    try:
+        rgba = image.convert("RGBA")
+        side = store.PICTURE
+        if rgba.size != (side, side):
+            rgba = geom.scale_nearest(rgba, size=(side, side))
+        plate = Image.new("RGB", (side, side), (0, 0, 0))
+        plate.paste(rgba, mask=rgba.getchannel("A"))
+    finally:
+        image.close()
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    plate.save(dest)
+    return dest
+
+
 def foe_files(root: Path, subject_id: str, dest_dir: Path) -> list[Path]:
     """Picture 1 is the live sprite when it exists. Later files are keyed bible cells.
 
@@ -189,6 +213,8 @@ def graph_for(
         head = " ".join(preface.split())
         if head and not spoken.startswith(head[:24]):
             spoken = head + " " + spoken
+        if "Picture 1 is the creature" in head:
+            banned = _without_clause(banned, "pixel art")
     sized = bool(reference) if match_size is None else match_size
     return layouts.qwen_still(
         spoken,
@@ -222,6 +248,8 @@ def make_still(
     if foe and not dry:
         style_dir = store.wip_dir(root) / "gen" / f"{subject_id}-style"
         files = foe_files(root, subject_id, style_dir)
+        if files and files[0].name == "idle_down.png":
+            files = [creature_plate(files[0], style_dir / "creature-plate.png"), *files[1:]]
         host = server or comfy_run.SERVER
         reference = [comfy_run.upload_image(host, path) for path in files]
         preface = foe_plan(root, subject_id)["lead"]

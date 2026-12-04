@@ -9,6 +9,8 @@ import sys
 import tempfile
 from pathlib import Path
 
+from PIL import Image
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
 
 from media.pipeline import factory, layouts, rig, store  # noqa: E402
@@ -81,6 +83,17 @@ def main() -> list[str]:
         bad.append("enemy description matched the reference size")
     if any(row.get("resolution") != store.PICTURE for row in _encodes(wired)):
         bad.append("enemy description did not use the picture size")
+    sampler = next(node for node in wired.values() if node["class_type"] == "KSampler")
+    neg_inputs = wired[sampler["inputs"]["negative"][0]]["inputs"]
+    if sampler["inputs"]["negative"][0] == sampler["inputs"]["positive"][0]:
+        bad.append("the foe negative encode is the picture encode")
+    if "vae" in neg_inputs or any(key.startswith("images.") for key in neg_inputs):
+        bad.append("the foe negative encode was shown a picture")
+    pos_inputs = wired[sampler["inputs"]["positive"][0]]["inputs"]
+    if "vae" not in pos_inputs or not any(key.startswith("images.") for key in pos_inputs):
+        bad.append("the foe positive encode has no picture")
+    if "pixel art" in str(neg_inputs.get("prompt")):
+        bad.append("a sprite still bans pixel art")
     if len(_loads(wired)) != 2:
         bad.append(f"enemy description kept {len(_loads(wired))} pictures")
     plain = factory.graph_for(
@@ -109,10 +122,16 @@ def main() -> list[str]:
         stamp = sprite.stat().st_mtime_ns
         with tempfile.TemporaryDirectory(prefix="wdb-enemy-path-") as tmp:
             files = factory.foe_files(ROOT, "goblin", Path(tmp))
-        if not files or files[0] != sprite or sprite.stat().st_mtime_ns != stamp:
-            bad.append("the live sprite was rewritten")
-        elif any(not path.name.endswith("-keyed.png") for path in files[1:]):
-            bad.append("style cells were not keyed")
+            if not files or files[0] != sprite or sprite.stat().st_mtime_ns != stamp:
+                bad.append("the live sprite was rewritten")
+            elif any(not path.name.endswith("-keyed.png") for path in files[1:]):
+                bad.append("style cells were not keyed")
+            plate = factory.creature_plate(sprite, Path(tmp) / "creature-plate.png")
+            with Image.open(plate) as im:
+                if im.size != (store.PICTURE, store.PICTURE) or im.mode != "RGB":
+                    bad.append(f"creature plate is {im.size} {im.mode}")
+            if sprite.stat().st_mtime_ns != stamp:
+                bad.append("the creature plate wrote the live sprite")
     with tempfile.TemporaryDirectory(prefix="wdb-enemy-still-") as tmp:
         foe = store.create_subject(Path(tmp), "enemy", "Gob")
         paths = factory.make_still(Path(tmp), foe["id"], "description", count=1, dry=True)
