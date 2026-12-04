@@ -27,10 +27,10 @@ Read this file. The UI gaps section names the setup to start. Open [studio-build
 ## Held
 
 - The studio returns HTTP 403 for female edit, body, and smooth. A CLI regen of those writes a new file.
-- An enemy description still uses the live roster sprite as the creature and female bible cells as style only. The filename includes front. The pictures stay on the positive encode. The negative encode stays picture-free. A live sprite is nearest-scaled to 256 on black before upload, and that still's negative does not ban pixel art. The sprite file stays. The goblin run wrote `data/pipeline/wip/gen/goblin-description-front-still-1.png`. That picture is a person, not the goblin. Do not present it. Do not queue another still unless asked.
+- An enemy description still uses the live roster sprite as the creature and female bible cells as style only. The filename includes front. The pictures stay on the positive encode. The negative encode stays picture-free. A live sprite is nearest-scaled to 256 on black before upload, and that still's negative does not ban pixel art. The sprite file stays. Two goblin description queues wrote `data/pipeline/wip/gen/goblin-description-front-still-1.png`. The second is 256 and shows two views of the woman. The creature plate was the goblin. That picture is a miss. Do not present it. Do not queue another still unless asked.
 - `pipeline body --mesh` chooses `hunyuan` (default, one front, `hunyuan-body.json`), `hunyuan-mv`, `hunyuan-mv-turbo`, or `pixal`. Hi3D and Direct3D stay refiners.
 - `pipeline rig` probes and does not launch. `data/Mixamo/bones.fbx` is missing. Comfy has no auto-rig node.
-- `pipeline i2v` writes a seed and a prompt and stops. Wan nodes are installed. No Wan weight is on disk.
+- `pipeline i2v` writes a seed and a prompt and stops. Wan 14B does not fit this 16 GB GPU, so no Wan weight is downloaded. No video graph is saved.
 - `pipeline tune` encodes the measured still as Picture 1. The sampler latent is the blank canvas of that still's size. Denoise stays 1.0. A proportion miss states the measured number and is not added to the prompt while a gate fails. The sculpt tools stay in Python.
 - Proportion bands stay. The female front head minimum on her subject record is 0.73. Front thigh max is 0.50. Front calf max is 0.32.
 - Review queues `review.json`. The CLIP type is `stable_diffusion`. A feet check sends the feet. A thigh check sends the thighs. The full frame stays on disk. `review.filter` is reused.
