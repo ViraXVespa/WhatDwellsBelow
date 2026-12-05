@@ -1,66 +1,24 @@
 {
-	"series": "0.14",
+	"series": "0.15",
 	"generated_from": "design/changelog",
 	"entries": [
 		{
-			"label": "0.14.3",
+			"label": "0.15.0",
 			"points": [
 				{
-					"text": "Got a few usable refactor tweaks out of my local AIs while tweaking a few things."
+					"text": "A bunch of content pipeline work was done."
+				},
+				{
+					"text": "That content pipeline work was exported to the DepthDriver repo."
+				},
+				{
+					"text": "Most of the earlier work was removed from the is repo."
+				},
+				{
+					"text": "Earlier pipeline content was removed from this repo."
 				}
 			],
-			"summary": "Nothing important happened, really."
-		},
-		{
-			"label": "0.14.2",
-			"points": [
-				{
-					"text": "Updated wdb MCP to have an wdb__write command."
-				}
-			],
-			"summary": "Gave local agents a tool for writing files."
-		},
-		{
-			"label": "0.14.1",
-			"points": [
-				{
-					"text": "Pages deploy no longer races the upload step. The workflow splits into an export job that builds and uploads the site artifact, then a deploy job that needs it and runs actions/deploy-pages. This avoids the intermittent 'No artifacts named github-pages' failure."
-				}
-			],
-			"summary": "GitHub Pages deploy is reliable again after the export/deploy job split."
-		},
-		{
-			"label": "0.14.0",
-			"points": [
-				{
-					"text": "Add content pipeline store, loop tuning, and plate framer"
-				},
-				{
-					"text": "Implement Hunyuan surface net for mannequin body build"
-				},
-				{
-					"text": "Enable content pipeline to frame main figure and reject holed meshes"
-				},
-				{
-					"text": "Implement T\u2011pose and mannequin prompts with new proportion gate and shared T\u2011pose"
-				},
-				{
-					"text": "Add gate for mannequin proportions (female body assumptions removed)"
-				},
-				{
-					"text": "Improve studio UI with new tabs, step flow, and error handling"
-				},
-				{
-					"text": "Update gamepad-first live mode and web export compatibility"
-				},
-				{
-					"text": "Refactor and clean up codebase (various refactors listed in commits)"
-				},
-				{
-					"text": "Update docs for studio, graphics, inventory, numbers, etc."
-				}
-			],
-			"summary": "Implemented comprehensive content pipeline and mannequin building workflow, added new studio UI features, updated prompts and gates, refactored various subsystems, and improved documentation."
+			"summary": "More was undone than done, but much progress was made. Funny how that works."
 		}
 	]
 }
