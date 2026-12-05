@@ -1,7 +1,0 @@
-{
-  "schema": "wdb.recipe/1",
-  "workflow": "qwen-image-2.1-int8",
-  "role": "place",
-  "prompt": "The outside of this building, the named face, even light, no readable text and no crowd.",
-  "negative": "portrait, icon, blank field, crowd, text, letters, labels, watermark, blurry, pixel art"
-}
