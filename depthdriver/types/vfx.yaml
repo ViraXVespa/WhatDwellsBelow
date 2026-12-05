@@ -1,0 +1,49 @@
+# VFX (WhatDwellsBelow). Generated from the w15 registry; edit freely.
+schema: dd.type/1
+id: vfx
+label: VFX
+note: Effect bursts and where they attach
+source: design/combat.md (telegraphs, trails, crack), assets/fx
+steps:
+- id: details
+  fields:
+  - {use: summary}
+  - key: trigger
+    label: Plays on
+    kind: choice
+    options: [hit, slam crack, lightning strike, arrow trail, smash, pickup, level up, telegraph, other]
+    required: true
+- id: art
+  fields:
+  - {key: look, label: Look, kind: long, required: true}
+  - {key: frames, label: Frames, kind: number, min: 1, max: 24, step: 1, default: 6}
+  - {key: fps, label: Frames per second, kind: number, min: 1, max: 30, step: 1, default: 12}
+  - {key: loop, label: Loops, kind: bool}
+  - key: blend
+    label: Blend
+    kind: choice
+    options: [normal, add]
+    default: normal
+  - {use: sounds}
+  actions: [generate, tune, review, flatanim, pixel, sheet, sound]
+  needs: [pictures]
+- id: attach
+  label: Attach points
+  fields:
+  - key: points
+    label: Attach points
+    kind: table
+    help: Where the effect is placed when it plays.
+    required: true
+    columns:
+    - key: point
+      label: Where
+      kind: choice
+      help: 'Feet: under the player. Aimed point: where the staff is aimed. Projectile tip: travels with an arrow. Target: on the enemy or breakable
+        it hits. Hand and weapon tip are planned; the game does not support them yet.'
+      options: [feet, aimed point, projectile tip, target, hand, weapon tip]
+    - {key: flat, label: Lies flat on the ground, kind: bool}
+    - {key: size, label: Size (metres), kind: number, min: 0.2, max: 8, step: 0.1}
+    - {key: lift, label: Height above the ground, kind: number, step: 0.05}
+    - {key: fade, label: Fade out (seconds), kind: number, min: 0, max: 5, step: 0.05}
+    - {key: follows, label: Moves with its parent, kind: bool}

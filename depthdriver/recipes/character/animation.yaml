@@ -1,0 +1,2 @@
+{schema: dd.recipe/1, role: mannequin-front, prompt: 'One key pose of this character for the named clip, full body, flat magenta background, no
+    text.', negative: 'contact sheet, turnaround, text, border, blurry, pixel art', model: null}

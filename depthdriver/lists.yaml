@@ -1,0 +1,13 @@
+# Option lists the type files point at with `options: {list: NAME}`.
+schema: dd.lists/1
+roster: [slime, goblin, orc, skeleton, bat, spider, archer, shaman, imp, wolf, beetle, wisp]
+props: [anvil, banner, barrel, boss_door, campfire, chest, coins, crack_wall, crystal, dumpster, extract_gate, fence, gate, lever, notice_board,
+  ore, plate, pot, shrine, sign, stairs, torch, tree]
+player_clips: [idle, idle_to_walk, walk, walk_to_idle, atk_great_axe, atk_staff, atk_longbow, spc_great_axe, spc_staff, spc_longbow, gather_mine,
+  gather_wood, hurt, death, dispel]
+enemy_clips: [idle, idle_combat, walk, flee, attack, death]
+weapons: [great_axe, staff, longbow]
+affixes: [dmg, def, hp, crit_chance, crit_dmg, move_spd, atk_spd, atk_range, hp_on_hit, hp_on_kill, gather_spd, gather_pow, yield_chance]
+skills: {axe: Great Axe, staff: Staff, bow: Longbow, str: Strength, mag: Magic, rng: Ranged, def: Defense, hp: Hitpoints, mine: Mining, wood: Woodcutting,
+  smith: Smithing}
+body_types: [female, male]

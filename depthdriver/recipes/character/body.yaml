@@ -1,0 +1,105 @@
+# T-pose views of the mannequin (moved from the old pipeline's smooth.py when it was retired).
+# The subject's own shape sentence and shape negative are added from its record; DepthDriver's views
+# driver (depthdriver/drivers/views.py) builds one prompt per view and the 2x2 sheet from this text.
+schema: dd.recipe/1
+role: mannequin-smooth
+prompt: Smooth continuous skin, like a clean sculpt, not a pixel drawing and not a voxel. The torso is a continuous curve, not a flat plane and
+  not a thick tube. The skin is a neutral warm clay. It is not pink, not purple, and not magenta. Even skin tone, flat magenta background, no
+  text, no border.
+negative: bent elbows, hanging arms, A-pose, arms down, idle stance, hands on hips, arm pointing forward, arm in front of the chest, pointing
+  pose, thighs together, legs fused, legs touching, feet together, feet touching, planted together, voxel, voxels, pixel art, pixels, lumpy, blocky,
+  stepped, extra limbs, blurry, portrait crop, text, pink skin, purple skin
+model: null
+layers:
+  extra: Smooth continuous skin, like a clean sculpt, not a pixel drawing.
+views:
+  front:
+    prompt: Full-body game mannequin, facing the camera. T-pose. Both arms are straight out to the sides, horizontal, elbows locked, palms down.
+      The thighs are apart with a clear gap. The knees are straight. The feet are apart, flat on the ground, toes forward, and do not touch. Eyes
+      may stay as simple marks. No eyebrows, no nose, no mouth, no lips.
+    role: mannequin-smooth
+    seed: 21
+    pose: T-pose. Both arms are straight out to the sides, horizontal, elbows locked, palms down. The thighs are apart with a clear gap. The knees
+      are straight. The feet are apart, flat on the ground, toes forward, and do not touch. Eyes may stay as simple marks. No eyebrows, no nose,
+      no mouth, no lips.
+  left:
+    prompt: Full-body game mannequin, strict orthographic side view, face pointing to screen right. T-pose seen from the side. Strict orthographic
+      profile. Both arms are straight out from the shoulders, one toward the camera and one away from the camera. In this side view each arm reads
+      as a small hand at the shoulder, with fingers. It is not a bar, not a tube, and not a stick, and neither arm crosses the picture. The arms
+      are not hanging down. The chest is not turned toward the camera. No arm follows the face. No arm in front of the chest. The elbows are locked.
+      The legs are straight, not a walk step. Eyes may stay as simple marks. No eyebrows, no nose, no mouth, no lips.
+    role: mannequin-tpose-side
+    seed: 31
+    negative_drop:
+    - arm pointing forward
+    - pointing pose
+    negative_add:
+    - bar arm
+    - tube arm
+    - cylinder arm
+    - stick arm
+    - featureless arm
+    pose: T-pose seen from the side. Strict orthographic profile. Both arms are straight out from the shoulders, one toward the camera and one
+      away from the camera. In this side view each arm reads as a small hand at the shoulder, with fingers. It is not a bar, not a tube, and not
+      a stick, and neither arm crosses the picture. The arms are not hanging down. The chest is not turned toward the camera. No arm follows the
+      face. No arm in front of the chest. The elbows are locked. The legs are straight, not a walk step. Eyes may stay as simple marks. No eyebrows,
+      no nose, no mouth, no lips.
+  right:
+    prompt: Full-body game mannequin, strict orthographic side view, face pointing to screen left. This is the mirror of the left view. T-pose
+      seen from the side. Strict orthographic profile. Both arms are straight out from the shoulders, one toward the camera and one away from
+      the camera. In this side view each arm reads as a small hand at the shoulder, with fingers. It is not a bar, not a tube, and not a stick,
+      and neither arm crosses the picture. The arms are not hanging down. The chest is not turned toward the camera. No arm follows the face.
+      No arm in front of the chest. The elbows are locked. The legs are straight, not a walk step. Eyes may stay as simple marks. No eyebrows,
+      no nose, no mouth, no lips.
+    role: mannequin-tpose-side
+    seed: 41
+    negative_drop:
+    - arm pointing forward
+    - pointing pose
+    negative_add:
+    - bar arm
+    - tube arm
+    - cylinder arm
+    - stick arm
+    - featureless arm
+    pose: T-pose seen from the side. Strict orthographic profile. Both arms are straight out from the shoulders, one toward the camera and one
+      away from the camera. In this side view each arm reads as a small hand at the shoulder, with fingers. It is not a bar, not a tube, and not
+      a stick, and neither arm crosses the picture. The arms are not hanging down. The chest is not turned toward the camera. No arm follows the
+      face. No arm in front of the chest. The elbows are locked. The legs are straight, not a walk step. Eyes may stay as simple marks. No eyebrows,
+      no nose, no mouth, no lips.
+  back:
+    prompt: Full-body game mannequin, strict back view. No face, no eyes, no eyebrows, no nose, and no mouth. T-pose seen from directly behind.
+      Both arms are straight out to the sides, horizontal, elbows locked, palms down. The thighs are apart with a clear gap. The knees are straight.
+      The feet are apart, flat on the ground, heels toward the camera, and do not touch. The face is hidden. The back of the head is smooth and
+      bald.
+    role: mannequin-tpose-back
+    seed: 51
+    replace:
+      A female chest with breasts.: The chest faces away from the camera, so the breasts are hidden. This view shows the back of the ribcage,
+        the shoulder blades, and the spine.
+    negative_drop:
+    - flat chest
+    - missing breasts
+    negative_add:
+    - face
+    - eyes
+    - front view
+    - chest facing the camera
+    - navel
+    pose: T-pose seen from directly behind. Both arms are straight out to the sides, horizontal, elbows locked, palms down. The thighs are apart
+      with a clear gap. The knees are straight. The feet are apart, flat on the ground, heels toward the camera, and do not touch. The face is
+      hidden. The back of the head is smooth and bald.
+sheet:
+  lead: One square image split into four equal cells. No border, no gutter, and no text.
+  cells:
+    front: Top-left cell, the front, facing the camera.
+    back: Top-right cell, the strict back.
+    left: Bottom-left cell, the left side, face pointing to screen right.
+    right: Bottom-right cell, the right side, face pointing to screen left. This is the mirror of the left view.
+  pictures:
+    front: the clothed front
+    left: the clothed left side
+    back: the clothed back
+    right: the clothed right side
+  redraw: Redraw every pictured view as the mannequin cell named above. Remove the hair, the clothes, the armor, and the standing pose. Do not
+    copy one view's camera onto another cell.

@@ -1,0 +1,151 @@
+# Enemy (WhatDwellsBelow). Generated from the w15 registry; edit freely.
+schema: dd.type/1
+id: enemy
+label: Enemy
+note: Equipped design, behavior, stats, variants
+source: scripts/combat/roster.gd, scripts/data/balance/enemies.gd, design/enemies.md
+steps:
+- id: details
+  fields:
+  - {use: summary}
+  - key: family
+    label: Family
+    kind: choice
+    help: How it fights.
+    options: [melee, ranged, mage]
+    required: true
+  - key: floors
+    label: Floors
+    kind: multi
+    help: Floors it can appear on.
+    options: ['1', '2', '3', '4', '5']
+    required: true
+  - key: draw_scale
+    label: Drawn size
+    kind: choice
+    help: Base size the art is made at; ship frames stay 128.
+    options: ['1', '2', '4']
+    default: '1'
+- id: description
+  fields:
+  - {key: look, label: Look, kind: long, help: 'The fully equipped design; this is the identity. Front and side first, then back.', required: true}
+  - {key: weapon, label: Weapon, kind: text, help: Weapons stay on this design.}
+  - {key: palette, label: Colours, kind: text}
+  actions: [generate, tune, review, frame, variant, pixel]
+  needs: [pictures]
+- id: model
+  fields:
+  - {use: measures}
+  - {use: shape}
+  - {use: bands}
+  actions: [generate, tune, review, frame, proportion, smooth, body, mesh, edit]
+  needs: [mesh]
+- id: portrait
+  fields:
+  - key: crop
+    label: Crop
+    kind: choice
+    options: [head, bust, full]
+    default: bust
+  - {key: expression, label: Expression, kind: text}
+  actions: [generate, tune, review, frame, variant, pixel]
+  needs: [pictures]
+- id: behavior
+  fields:
+  - key: role
+    label: Role
+    kind: choice
+    options: [melee, ranged, mage]
+    required: true
+  - key: move
+    label: Moves by
+    kind: choice
+    options: [walk, hop, fly, float]
+    required: true
+  - key: temperament
+    label: Temperament
+    kind: choice
+    options: [aggressive, passive, fearful]
+    default: aggressive
+  - key: telegraph
+    label: Wind-up
+    kind: choice
+    help: What the player sees before an attack.
+    options: [wind-up then lunge, draw then release, charge then cast]
+    required: true
+  - {key: arc, label: Attack arc (degrees), kind: number, min: 0, max: 360, step: 1}
+  - {key: size, label: Body size, kind: number, min: 0.5, max: 8, step: 0.05}
+  - {key: attack, label: Attack pattern, kind: long, help: 'What it does, in plain words.'}
+  - {use: sounds}
+  actions: [sound]
+- id: stats
+  fields:
+  - {key: hp, label: Health, kind: number, min: 5, max: 200, step: 1, required: true}
+  - {key: dmg, label: Damage, kind: number, min: 1, max: 80, step: 1, required: true}
+  - {key: spd, label: Speed, kind: number, min: 0.4, max: 8, step: 0.05, required: true}
+  - {key: range, label: Reach, kind: number, min: 0.4, max: 12, step: 0.05, required: true}
+  - {key: def, label: Defence, kind: number, min: 0, max: 40, step: 1, required: true}
+- id: animation
+  fields:
+  - key: clips
+    label: Clips
+    kind: multi
+    help: Every clip here needs an approved animation. An 8-direction walk is the minimum.
+    options: {list: enemy_clips}
+    default: [idle, idle_combat, walk, flee, attack, death]
+    required: true
+    must: [walk]
+  - {use: directions}
+  - key: attacks
+    label: Attacks
+    kind: table
+    help: Different attacks can use different clips.
+    columns:
+    - {key: attack, label: Attack, kind: text}
+    - {key: clip, label: Clip, kind: text}
+  - {use: rules}
+  - {key: direction, label: Prompt for every clip, kind: long}
+  actions: [keyframes, animate, rig, i2v, pixel, sheet, review]
+  needs: [clips]
+- id: items
+  fields:
+  - key: drops
+    label: Can drop
+    kind: multi
+    help: Each rolls its own chance per kill.
+    options: [gold, hp orb, mana orb, gear]
+    required: true
+- id: alternates
+  fields:
+  - key: swaps
+    label: Versions by place
+    kind: table
+    help: Colour-swapped versions that appear elsewhere, with their own attacks and behaviour.
+    columns:
+    - {key: where, label: Where (biome or floors), kind: text}
+    - {key: colours, label: Colours, kind: text}
+    - {key: changes, label: Attack or behaviour changes, kind: text}
+    - {key: stat_scale, label: Stat scale, kind: number, step: 0.05}
+    required: true
+  actions: [variant, review]
+  needs: [pictures]
+  group: variants
+- id: diversity
+  fields:
+  - {key: hue, label: Colour shift (degrees), kind: number, help: Subtle per-spawn colour change., min: 0, max: 60, step: 1, required: true}
+  - {key: size_min, label: Smallest size, kind: number, min: 0.5, max: 1.5, step: 0.05, default: 0.9, required: true}
+  - {key: size_max, label: Largest size, kind: number, min: 0.5, max: 2, step: 0.05, default: 1.1, required: true}
+  - key: applies_to
+    label: Also for
+    kind: multi
+    options: [alternates, named]
+  actions: [variant, review]
+  group: variants
+- id: named
+  fields:
+  - {key: scale, label: Size, kind: number, help: Named monsters are slightly larger., min: 1, max: 2, step: 0.05, default: 1.15, required: true}
+  - {key: stronger, label: Stronger attacks, kind: long, help: e.g. three arrows at the normal rate., required: true}
+  - {key: custom_art, label: Own art, kind: bool, help: Quest named monsters may have custom art.}
+  actions: [variant, review]
+  needs: [pictures]
+  group: variants

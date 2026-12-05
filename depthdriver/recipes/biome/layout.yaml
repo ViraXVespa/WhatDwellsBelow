@@ -1,0 +1,2 @@
+{schema: dd.recipe/1, role: plan, prompt: 'A top-down plan of connected rooms and halls, flat colours, no labels and no text.', negative: 'perspective
+    view, side view, portrait, text, letters, labels, watermark, blurry, pixel art', model: null}

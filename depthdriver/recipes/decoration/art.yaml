@@ -1,0 +1,3 @@
+{schema: dd.recipe/1, role: isolated, prompt: 'One prop as it stands in the world. One subject, flat magenta background, even light, no text,
+    no border.', negative: 'extra subject, crowd, collage, scenery, white background, text, letters, watermark, border, frame, blurry, pixel art,
+    contact sheet', model: null}

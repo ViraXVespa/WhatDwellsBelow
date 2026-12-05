@@ -1,0 +1,141 @@
+# Character (WhatDwellsBelow). Generated from the w15 registry; edit freely.
+schema: dd.type/1
+id: character
+label: Character
+note: Mannequin first, then model, customization, animation
+source: design/player.md, design/content-pipeline-subjects.md, assets/sprites/player
+steps:
+- id: details
+  fields:
+  - {use: summary}
+  - key: body_type
+    label: Body type
+    kind: choice
+    help: A new type needs its own locked front and side.
+    options: [female, male, new]
+    required: true
+  - {key: voice, label: Voice set, kind: text, help: Each body type needs a full voice set.}
+- id: body
+  fields:
+  - {use: measures}
+  - {use: shape}
+  - {use: bands}
+  - key: digits
+    label: Hands and feet
+    kind: group
+    fields:
+    - {key: fingers, label: Fingers, kind: number, min: 0, max: 5, step: 1}
+    - {key: thumb, label: Thumb, kind: bool}
+    - {key: toes, label: Toes, kind: number, min: 0, max: 5, step: 1}
+  - key: checks
+    label: Optional checks
+    kind: multi
+    options: [breasts, hourglass]
+  - key: body_shapes
+    label: Body sheets
+    kind: table
+    help: Another body sheet, not a scale and not a customization mesh. The sheet files are a later step.
+    columns:
+    - {key: id, label: Id, kind: text}
+    - {key: name, label: Name, kind: text}
+  actions: [generate, tune, review, frame, proportion, smooth, body, mesh, edit]
+  needs: [mesh]
+- id: model
+  fields:
+  - key: pieces
+    label: Pieces added on the model
+    kind: multi
+    help: Later pieces go on the 3D source.
+    options: [eyes, brows, nose, mouth, ears, fingers, toes]
+  - {use: notes}
+  actions: [generate, tune, review, frame, proportion, smooth, body, mesh, edit]
+  needs: [mesh]
+- id: portrait
+  fields:
+  - key: crop
+    label: Crop
+    kind: choice
+    help: HUD portrait.
+    options: [head, bust]
+    default: bust
+    required: true
+  - {key: expression, label: Expression, kind: text}
+  actions: [generate, tune, review, frame, variant, pixel]
+  needs: [pictures]
+- id: traits
+  fields:
+  - key: categories
+    label: What the player can change
+    kind: table
+    help: Shared categories can be turned on per character type. Anchor is where the piece sits on this body.
+    columns:
+    - key: category
+      label: Category
+      kind: choice
+      options: [hair, eyes, mouth, nose, brows, ears, head adornment, skin tone, bulk, body slider]
+    - key: control
+      label: Control
+      kind: choice
+      options: [picker, colour, slider]
+    - {key: options, label: Options (comma separated), kind: text}
+    - {key: 'on', label: On for this type, kind: bool}
+    - {key: subject, label: Subject, kind: text, help: Customization or equipment id. Empty for a body sheet or a recolor.}
+    - {key: x, label: Anchor X, kind: number}
+    - {key: y, label: Anchor Y, kind: number}
+    required: true
+  - {key: palette, label: Palette, kind: list, help: Colours the pixel finish keeps.}
+  actions: [generate, variant, review]
+  needs: [pictures]
+- id: defaults
+  fields:
+  - key: presets
+    label: Starting looks
+    kind: table
+    help: What the player first sees. The first row is the default.
+    columns:
+    - {key: name, label: Name, kind: text}
+    - {key: choices, label: 'Choices (category: option, ...)', kind: text}
+    required: true
+  - key: start_weapon
+    label: Starting weapon
+    kind: choice
+    options: {list: weapons}
+    required: true
+  - {key: outfit, label: Default outfit, kind: long, help: 'From the locked bibles: hair, neckband, coat, pants, boots.'}
+  actions: [generate, review]
+  needs: [pictures]
+- id: equipment
+  fields:
+  - key: paperdoll
+    label: Where worn things sit
+    kind: table
+    help: 'Per slot: offset, layer, scale, rotation.'
+    columns:
+    - key: slot
+      label: Slot
+      kind: choice
+      options: [weapon, tool, head, body, legs]
+    - {key: x, label: X, kind: number}
+    - {key: y, label: Y, kind: number}
+    - {key: layer, label: Layer, kind: number, step: 1}
+    - {key: scale, label: Scale, kind: number, step: 0.05}
+    - {key: rotation, label: Rotation, kind: number}
+    required: true
+  actions: [overlay, review]
+- id: animation
+  fields:
+  - key: clips
+    label: Clips
+    kind: multi
+    help: Every clip here needs an approved animation. An 8-direction walk is the minimum.
+    options: {list: player_clips}
+    default: [idle, idle_to_walk, walk, walk_to_idle]
+    required: true
+    must: [walk]
+  - {use: directions}
+  - {use: rules}
+  - {key: direction, label: Prompt for every clip, kind: long, help: Character-wide details sent with every animation.}
+  - {key: avoid, label: What to avoid in every clip, kind: long}
+  - {use: sounds}
+  actions: [keyframes, animate, rig, i2v, pixel, sheet, review, sound]
+  needs: [clips]

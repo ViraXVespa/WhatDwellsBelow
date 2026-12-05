@@ -1,0 +1,113 @@
+# Equipment (WhatDwellsBelow). Generated from the w15 registry; edit freely.
+schema: dd.type/1
+id: equipment
+label: Equipment
+note: Skins, skills, offsets, stats, hooks
+source: scripts/data/gear_roll.gd, affixes.gd, item_names.gd, catalog.gd, design/skills.md, assets/ui/gear
+parent_field: details.place.parent
+steps:
+- id: details
+  fields:
+  - {use: summary}
+  - key: slot
+    label: Slot
+    kind: choice
+    options: [weapon, tool, head, body, legs, potion, food, artifact]
+    required: true
+  - key: kind
+    label: Kind
+    kind: choice
+    help: Weapon or tool type.
+    options: [great_axe, staff, longbow, pickaxe, hatchet, none]
+  - key: set
+    label: Artifact set
+    kind: choice
+    options: [cinder, tide, root, ash, spark, bone, veil, iron, none]
+  - key: rarities
+    label: Rarities
+    kind: multi
+    options: [white, green, blue]
+    default: [white, green, blue]
+  - key: place
+    label: Placement
+    kind: group
+    help: One parent socket and one scale for a worn piece. Paperdoll offsets stay on the offsets step.
+    fields:
+    - {key: mesh, label: Mesh file, kind: text}
+    - {key: parent, label: Parent socket, kind: text}
+    - key: facing
+      label: Facing axis
+      kind: choice
+      options: [+z, -z, +y, -y, +x, -x]
+    - {key: scale, label: Scale, kind: number, step: 0.01}
+- id: skin
+  fields:
+  - {key: look, label: Look, kind: long, required: true}
+  - {key: carry, label: Shown on the character, kind: bool, help: Carry art over the body clips., default: true}
+  actions: [generate, tune, review, frame, icon, overlay, pixel]
+  needs: [pictures]
+- id: skills
+  fields:
+  - key: xp
+    label: Skills it trains
+    kind: multi
+    options:
+      list: skills
+      only: [axe, staff, bow, str, mag, rng, def, hp, mine, wood, smith]
+    required: true
+  - {key: basic, label: Basic attack, kind: long}
+  - {key: special, label: Special, kind: long}
+  - key: clips
+    label: Character clips it uses
+    kind: multi
+    options: [atk_great_axe, atk_staff, atk_longbow, spc_great_axe, spc_staff, spc_longbow, gather_mine, gather_wood]
+  group: setup
+- id: offsets
+  fields:
+  - key: offsets
+    label: Placement per body and facing
+    kind: table
+    help: Paper-doll numbers the game reads.
+    columns:
+    - key: body
+      label: Body
+      kind: choice
+      options: {list: body_types}
+    - key: facing
+      label: Facing
+      kind: choice
+      options: [down, down_left, left, up_left, up, up_right, right, down_right]
+    - {key: x, label: X, kind: number}
+    - {key: y, label: Y, kind: number}
+    - {key: layer, label: Layer, kind: number, step: 1}
+    - {key: scale, label: Scale, kind: number, step: 0.05}
+    - {key: rotation, label: Rotation, kind: number}
+    required: true
+  actions: [overlay, review]
+  group: setup
+- id: stats
+  fields:
+  - key: primary
+    label: Main stat
+    kind: choice
+    options: [dmg, def, hp]
+    required: true
+  - key: bonus_pool
+    label: Bonus stats it can roll
+    kind: multi
+    options: {list: affixes}
+  - {key: charges, label: Charges (potion), kind: number, min: 1, max: 4, step: 1}
+  - {key: heal, label: Heal, kind: number, min: 0, max: 160, step: 1}
+  - {key: seconds, label: Effect seconds, kind: number, min: 0, max: 30, step: 0.5}
+  - {key: cooldown, label: Cooldown seconds, kind: number, min: 0, max: 12, step: 0.5}
+  group: setup
+- id: hooks
+  fields:
+  - key: when_used
+    label: Shows during
+    kind: multi
+    options: {list: player_clips}
+  - {use: rules}
+  - {key: vfx, label: Effect it triggers, kind: text, help: Name of a VFX subject.}
+  - {use: sounds}
+  actions: [sound]
