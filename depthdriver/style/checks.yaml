@@ -127,14 +127,15 @@ roles:
     - {id: smooth, fail_if: 'The surface is lumpy, stepped, pixelated, or looks like leftover voxels.'}
     - {id: tpose_arms, fail_if: 'An upper arm is bent, an elbow is bent, or an arm hangs down. Both arms must be straight out to the sides and
         horizontal.'}
-    - {id: tpose_legs, fail_if: The thighs touch or are fused. There must be a gap between the thighs.}
-    - {id: tpose_feet, fail_if: The feet touch or are planted together. The feet must be separated and flat.}
+    - {id: tpose_legs, region: thighs, fail_if: The thighs touch or are fused. There must be a gap between the thighs.}
+    - {id: tpose_feet, region: feet, fail_if: The feet touch or are planted together. The feet must be separated and flat.}
     - {id: no_hair, fail_if: 'There is hair, a braid, or a circlet.'}
     - {id: no_cloth, fail_if: 'There is a neckband, scarf, hanging cloth, armor, coat, pants, or boots.'}
     - {id: feet, fail_if: 'The feet are large blocks, slabs, or rectangles instead of feet.'}
     - {id: arms, fail_if: 'An arm is missing, extra, or fused into the torso.'}
   mannequin-smooth:
     flow: prompt
+    view: front
     about: Smooth front T-pose still used as the mesh source. Not the pixel ship frame. Eyes may stay. Eyebrows, the nose, the mouth, and the
       ears are later pieces. Idle is not this pose.
     allow: Eyes may be present. A bald head and bare skin are correct. Arms straight out and a gap between the feet are correct.
@@ -149,14 +150,15 @@ roles:
     - {id: smooth, fail_if: 'The surface is pixelated, lumpy, stepped, or voxel-like.'}
     - {id: tpose_arms, fail_if: 'An upper arm is bent, an elbow is bent, or an arm hangs down. Both arms must be straight out to the sides and
         horizontal.'}
-    - {id: tpose_legs, fail_if: The thighs touch or are fused. There must be a gap between the thighs.}
-    - {id: tpose_feet, fail_if: The feet touch or are planted together. The feet must be separated and flat.}
+    - {id: tpose_legs, region: thighs, fail_if: The thighs touch or are fused. There must be a gap between the thighs.}
+    - {id: tpose_feet, region: feet, fail_if: The feet touch or are planted together. The feet must be separated and flat.}
     - {id: no_hair, fail_if: 'There is hair, a braid, or a circlet.'}
     - {id: no_cloth, fail_if: 'There is a neckband, scarf, hanging cloth, armor, coat, pants, or boots.'}
     - {id: feet, fail_if: 'The feet are large blocks, slabs, or rectangles instead of feet.'}
     - {id: arms, fail_if: 'An arm is missing, extra, or fused into the torso.'}
   mannequin-tpose-side:
     flow: prompt
+    view: side
     about: Strict side of the base in a T-pose. One arm points at the camera and one points away. Not a walk step. Ears are a later piece.
     allow: One eye in profile may be present. Bare skin and a bald head are correct. An arm pointing at the camera is the T-pose, not a missing
       arm.
@@ -177,6 +179,7 @@ roles:
     - {id: arms, fail_if: 'An arm is missing, extra, or fused into the torso. An arm pointing at the camera is correct.'}
   mannequin-tpose-back:
     flow: prompt
+    view: back
     about: Strict back of the base in a T-pose. No face. Arms straight out. A gap between the legs.
     allow: A bald back of the head and bare skin are correct. Arms straight out to the sides are correct.
     checks:
@@ -187,8 +190,8 @@ roles:
     - {id: smooth, fail_if: 'The surface is pixelated, lumpy, stepped, or voxel-like.'}
     - {id: tpose_arms, fail_if: 'An upper arm is bent, an elbow is bent, or an arm hangs down. Both arms must be straight out to the sides and
         horizontal.'}
-    - {id: tpose_legs, fail_if: The thighs touch or are fused. There must be a gap between the thighs.}
-    - {id: tpose_feet, fail_if: The feet touch or are planted together. The feet must be separated and flat.}
+    - {id: tpose_legs, region: thighs, fail_if: The thighs touch or are fused. There must be a gap between the thighs.}
+    - {id: tpose_feet, region: feet, fail_if: The feet touch or are planted together. The feet must be separated and flat.}
     - {id: no_hair, fail_if: 'There is hair, a braid, or a circlet.'}
     - {id: no_cloth, fail_if: 'There is a neckband, scarf, hanging cloth, armor, coat, pants, or boots. Cloth hanging down the back fails.'}
     - {id: feet, fail_if: 'The feet are large blocks, slabs, or rectangles instead of feet.'}

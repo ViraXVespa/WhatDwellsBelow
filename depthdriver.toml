@@ -6,8 +6,6 @@ depthdriver = ">=0.1"
 content = "depthdriver"
 wip = "depthdriver/wip"
 export = "data/depthdriver/export"
-# Switch period only: share the old pipeline's GPU lock so both never load a model at once. Remove at M9.
-lock = "data/pipeline/wip/_studio/lock.json"
 
 [types]
 order = ["character", "customization", "npc", "enemy", "sub-boss", "boss", "equipment", "item", "projectile", "decoration", "resource", "ui", "biome", "building", "vfx"]
