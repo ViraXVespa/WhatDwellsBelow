@@ -1,21 +1,10 @@
 # Studio gaps for Grok Bot
 
-Build's next step is `studio-build-gaps.md`. This file is only what the phone page still has to handle. Build does not grow the page for these.
+The first studio and its phone page were deleted on 2026-12-05; the open build work is `studio-build-gaps.md` and DepthDriver's Build list.
 
-## Text RESULT lines
+## Rules that stay
 
-`python tools/media.py pipeline` prints one text line, `RESULT PASS k=v`. The studio reads that line in `Backend.parse_result`, which splits on spaces. A list value would break the line, so the text line stays scalars (`still=path`, `glb=path`).
-
-`--json` already includes `stills`, `glbs`, `clips`, `sounds`, `review`, and `step`. Bot should read that object for artifact lists. Do not expect those lists on the text RESULT line, and do not print empty Python lists onto it.
-
-## Later fields
-
-Projectile trajectory (straight, arced, serpentine) and any later field the mobile page does not already show belong here when they land. The testbed may label a trajectory. Live combat flight stays as it is.
-
-`defaults.capture_order` is the order captured sheets restack. `pipeline show` prints it. The traits table already holds the categories. The page has no capture-order field yet. Bulk is a picker of body sheets, not a scale. Skin tone is a colour recolor of the body sheet.
-
-## Review filter
-
-The review command accepts an OpenCV filter, `line` or `edge`, and its parameters. That setup is saved on the subject as `review.filter`. The next review of the subject uses the saved setup when the flags are omitted. The filtered image is what the review sends. The unfiltered crop and the full frame stay on disk.
-
-The phone page does not have sliders for those parameters, a live preview, or a control that sends the filtered image. Those controls read and write the same `review.filter` field. Build does not add them to the page.
+- Text RESULT lines stay scalars (`still=path`, `glb=path`). Lists go in the `--json` object.
+- Projectile trajectory (straight, arced, serpentine) and later fields belong to the subject types in `depthdriver/types/`. Live combat flight stays as it is.
+- The order captured sheets restack (`capture_order`) lives on the subject. Bulk is a picker of body sheets, not a scale. Skin tone is a colour recolor of the body sheet.
+- The review's OpenCV line/edge filter is DepthDriver's review-filter presets (`dd img`, `prepare`), saved on the recipe or subject. The phone page has no sliders for it, and Build does not add them.
