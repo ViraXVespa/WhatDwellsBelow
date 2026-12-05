@@ -1,0 +1,105 @@
+# Resource (WhatDwellsBelow). Generated from the w15 registry; edit freely.
+schema: dd.type/1
+id: resource
+label: Resource
+note: Art and gather nodes
+source: design/interactables.md, design/tunables-combat.md (Gathering), scripts/world/gather/gather_node.gd, gather/rules.gd, dungeon_props.gd,
+  props_place.gd
+steps:
+- id: details
+  fields:
+  - {use: summary}
+  - key: kind
+    label: Kind
+    kind: choice
+    help: Ore is mined with a pickaxe, wood is chopped with a hatchet.
+    options: [mine, wood]
+    required: true
+- id: art
+  fields:
+  - {key: look, label: Look, kind: long, help: 'The whole node standing in the world, before anyone has hit it.', required: true}
+  - {key: height, label: Height (metres), kind: number, help: 'Ore is about 1.05, a tree about 1.55.', min: 0.3, max: 4, step: 0.05}
+  actions: [generate, tune, review, frame, variant, pixel]
+  needs: [pictures]
+- id: recipes
+  label: Gather node
+  fields:
+  - key: tool
+    label: Tool it needs
+    kind: choice
+    help: The wrong tool is refused for the whole run.
+    options: [pickaxe, hatchet]
+    required: true
+  - key: skill
+    label: Skill that helps
+    kind: choice
+    help: Its level raises the reward chance.
+    options:
+      list: skills
+      only: [mine, wood]
+    required: true
+  - {key: hits, label: Hits before it breaks, kind: number, help: 'Ore takes 3 to 5, wood 6 to 10.', min: 3, max: 10, step: 1, default: 4, required: true}
+  - {key: interval, label: Seconds between hits, kind: number, help: 'A faster tool shortens it. Ore 2.4, wood 1.2.', min: 0.3, max: 6, step: 0.1,
+    required: true}
+  - {key: chance, label: Chance each hit pays out, kind: number, help: 'Ore 0.65, wood 0.32. Skill, tool and gear add to it; it never goes below
+      0.05 or above 0.95.', min: 0.05, max: 1, step: 0.01, required: true}
+  - key: rewards
+    label: What a hit can give
+    kind: table
+    help: Each row rolls on a successful hit.
+    required: true
+    columns:
+    - key: item
+      label: Item
+      kind: choice
+      options: [ore, wood, gold, root, other]
+    - {key: min, label: Least, kind: number, step: 1}
+    - {key: max, label: Most, kind: number, step: 1}
+    - {key: chance, label: Chance, kind: number, min: 0, max: 1, step: 0.01}
+  - {key: xp, label: Skill XP per payout, kind: number, min: 0, max: 40, step: 0.5, default: 6, required: true}
+  - key: states
+    label: Pictures it needs
+    kind: multi
+    help: Made from the node's art. The game flashes a hit and fades a broken node today.
+    options: [full, hit, broken, rubble]
+    default: [full, broken]
+    required: true
+  - key: after_break
+    label: After it breaks
+    kind: choice
+    help: Today a broken node is gone for the rest of the floor.
+    options: [gone for the floor, leaves rubble, grows back]
+    default: gone for the floor
+    required: true
+  - {key: regrow, label: Seconds until it grows back, kind: number, help: Only used when it grows back. The game does not do this yet., min: 0,
+    max: 600, step: 5}
+  - {key: per_floor, label: Nodes per floor, kind: number, help: 'Ore 18, wood 14 in the live game.', min: 1, max: 40, step: 1, required: true}
+  - {key: vein, label: Nodes in a vein room, kind: number, help: A vein room is filled with one kind., min: 1, max: 12, step: 1}
+  - key: rooms
+    label: Rooms it can stand in
+    kind: multi
+    help: Never near the spawn, and never in safe, boss, gate or puzzle rooms.
+    options: [normal, base]
+    default: [normal, base]
+    required: true
+  - {key: biomes, label: Biomes, kind: list, help: One per line. Empty means the dungeon.}
+  - key: hit_vfx
+    label: Effect on each hit
+    kind: subject
+    help: A VFX subject.
+    of: [vfx]
+  - key: break_vfx
+    label: Effect when it breaks
+    kind: subject
+    help: A VFX subject.
+    of: [vfx]
+  - key: sounds
+    label: Sounds
+    kind: table
+    help: 'Today one cue per swing: mine or wood.'
+    columns:
+    - {key: cue, label: Cue, kind: text}
+    - {key: describe, label: What it sounds like, kind: text}
+    - {key: recorded, label: Recorded, kind: bool}
+  actions: [variant, flatanim, pixel, sound, review]
+  needs: [pictures]

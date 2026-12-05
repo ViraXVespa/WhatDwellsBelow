@@ -1,0 +1,36 @@
+# Customization (WhatDwellsBelow). Generated from the w15 registry; edit freely.
+schema: dd.type/1
+id: customization
+label: Customization
+note: Eyes, brows, nose, mouth, and ears. Hoops stay on the ears.
+source: design/content-pipeline-subjects.md
+parent_field: place.parent
+steps:
+- id: details
+  fields:
+  - {use: summary}
+  - key: kind
+    label: Kind
+    kind: choice
+    options: [eyes, brows, nose, mouth, ears]
+    required: true
+  - key: hoops
+    label: Hoops
+    kind: group
+    help: Only the ears subject. Hoops are not their own subject and not an equipment id.
+    fields:
+    - {key: 'on', label: Worn, kind: bool}
+    - {key: look, label: Look, kind: text}
+- id: place
+  label: Placement
+  fields:
+  - {key: mesh, label: Mesh file, kind: text, help: Empty until this piece is built.}
+  - {key: parent, label: Parent socket, kind: text, help: Where this piece attaches. A missing parent is an error once the piece is placed., required: true}
+  - key: facing
+    label: Facing axis
+    kind: choice
+    help: The axis this piece faces. The body mesh faces +Z.
+    options: [+z, -z, +y, -y, +x, -x]
+    required: true
+  - {key: scale, label: Scale, kind: number, help: One scale for the whole piece., step: 0.01, default: 1, required: true}
+  actions: [review, proportion, mesh]

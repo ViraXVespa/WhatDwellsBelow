@@ -1,0 +1,7 @@
+schema: dd.recipe/1
+role: mannequin-smooth
+prompt: ''
+negative: ''
+model: null
+prompt_from: tpose
+layers: {extra: 'Smooth continuous skin, like a clean sculpt, not a pixel drawing.'}

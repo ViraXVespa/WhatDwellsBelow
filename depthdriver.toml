@@ -1,0 +1,156 @@
+schema = "dd.config/1"
+name = "WhatDwellsBelow"
+depthdriver = ">=0.1"
+
+[paths]
+content = "depthdriver"
+wip = "depthdriver/wip"
+export = "data/depthdriver/export"
+# Switch period only: share the old pipeline's GPU lock so both never load a model at once. Remove at M9.
+lock = "data/pipeline/wip/_studio/lock.json"
+
+[types]
+order = ["character", "customization", "npc", "enemy", "sub-boss", "boss", "equipment", "item", "projectile", "decoration", "resource", "ui", "biome", "building", "vfx"]
+
+[export]
+target = "godot"
+godot_version = "4.7"
+res_root = "res://data/depthdriver/export"
+canvas_px = 128
+source_px = 256
+pixels_per_metre = 128
+tileset = "tres"
+
+[style]
+# Game-wide style lock (was data/pipeline/prompts/defaults.json "global").
+prompt = "Pixel-art game sprite, readable at 128 pixels, clean silhouette, flat colors, no text, no border."
+negative = ""
+refs = []
+palette = ""
+apply_refs_to = ["edit", "multi-ref-still"]
+
+[style.types.character]
+mode = "extend"
+prompt = "One human character, full body, the locked front and side are the identity."
+
+[style.types.npc]
+mode = "extend"
+prompt = "One town person, full body, readable face, no weapon unless the subject says so."
+
+[style.types.enemy]
+mode = "extend"
+prompt = "One creature, full body, the design sheet is the identity. Weapons stay on that design."
+
+[style.types."sub-boss"]
+mode = "extend"
+prompt = "One large creature, full body, same rules as an enemy, drawn for a 2x source."
+
+[style.types.boss]
+mode = "extend"
+prompt = "One huge creature, full body, same rules as an enemy, drawn for a 4x source."
+
+[style.types.equipment]
+mode = "extend"
+prompt = "One held or worn object, centered, no person unless the skin section asks."
+
+[style.types.item]
+mode = "extend"
+prompt = "One object, centered, plain background."
+
+[style.types.projectile]
+mode = "extend"
+prompt = "One projectile in flight, centered, plain background."
+
+[style.types.decoration]
+mode = "extend"
+prompt = "One prop, centered, plain background."
+
+[style.types.resource]
+mode = "extend"
+prompt = "One resource pile or node, centered, plain background."
+
+[style.types.ui]
+mode = "extend"
+prompt = "One interface plate or icon, centered."
+
+[style.types.biome]
+mode = "extend"
+prompt = "One environment view, no characters."
+
+[style.types.building]
+mode = "extend"
+prompt = "One building exterior, front, no characters."
+
+[style.types.vfx]
+mode = "extend"
+prompt = "One effect burst, centered, plain background."
+
+[models]
+still = "qwen-int8"
+edit = "qwen-int8-edit"
+review = "qwen3-vl-int8"
+mesh = "hunyuan-2.1"
+refine = "hi3d-int8"
+
+[gpu]
+profile = "16gb"
+
+[[protect]]
+subject = "female"
+actions = ["edit", "body", "smooth"]
+reason = "The live model. Never regenerated from the studio."
+
+[[hide]]
+files = ["female-hunyuan-body-digits.glb", "female-edit-head.png"]
+# Closed prompts (design/content-pipeline-mesh.md): never presented.
+tokens = ["918e696e", "5b5de309", "d3e0b159", "fcc6c199", "004e9412", "ffec9ef8", "a89468e1", "1e889747", "07176358", "ef7de895", "75f81c41", "c5f67d50", "2e90b57c", "c855bdf0", "45195711"]
+
+[[reserve]]
+id = "female"
+reason = "The live model. A new subject cannot take this id."
+
+[[seams]]
+id = "wang-game"
+want = "The game draws a Wang tileset where two materials meet. Today floors and walls are one seamless texture each, sampled by world position (ground_shader.gd, wall_shader.gd), and two grounds meet with a shader fade (`GroundShader.feathered`); there is no TileSet or TileMap. How it is drawn is for Build to decide: either the packed sheet is read in the ground shader by a per-cell mask, or a TileMap/terrain path is added for the flat areas."
+
+[[seams]]
+id = "vfx-attach"
+want = "The game places an effect at the chosen attach point (feet, aimed point, projectile tip, target, and planned hand and weapon tip). Today effects spawn at a world position with no attach-point table, and hand and weapon tip have no code path yet."
+
+# Coverage: what the game uses today. Each slot is done once a subject with that id is sent to the game.
+[[coverage]]
+type = "character"
+dirs = "assets/sprites/player"
+
+[[coverage]]
+type = "enemy"
+dirs = "assets/sprites/enemies"
+
+[[coverage]]
+type = "npc"
+files = "assets/sprites/npcs/*.png"
+
+[[coverage]]
+type = "equipment"
+files = "assets/ui/gear/*.png"
+
+[[coverage]]
+type = "decoration"
+files = "assets/sprites/props/*.png"
+
+[[coverage]]
+type = "building"
+files = "assets/sprites/buildings/*.png"
+
+[[coverage]]
+type = "npc"
+file = "scripts/data/talk_lines.gd"
+pattern = '^\t"([a-z0-9_]+)":'
+
+[[coverage]]
+type = "equipment"
+file = "scripts/data/catalog.gd"
+pattern = '"id"\s*:\s*"([a-z0-9_]+)"'
+
+[release]
+denylist_file = ".depthdriver-denylist"

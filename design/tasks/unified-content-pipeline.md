@@ -9,6 +9,10 @@ door: content_pipeline
 
 Read this file. The UI gaps section names the setup to start. Open [studio-build-gaps](../refs/unified-content-pipeline/studio-build-gaps.md) for that row's note and for the copied subject-file names. Do not open another pipeline ref. There is no session plan. The content_pipeline door stays the system spec. Open a job file only when the gap you are changing is about that fact.
 
+## DepthDriver
+
+The pipeline's new home is DepthDriver, the submodule `tools/depthdriver`, with this game's settings in `depthdriver.toml` and `depthdriver/`. It is at M1 (practice-mode studio, no real runs yet). This task still drives the live pipeline until the M9 switch. Try the new studio with `python tools/depthdriver/dd.py studio --simulate`. The content_pipeline door has the pointer.
+
 ## Do not
 
 - Queue a still, a mesh, a rigger, or a clip unless asked. Do not queue `pose.json` or `klein-pose.json`. Those two files are not the still or edit flow for Qwen bf16, Klein, Z-Image, or Krea. Do not copy `qwen-still.json` onto those weights. Do not invent a rig graph, a Wan graph, or a per-type subject graph to clear a gap.

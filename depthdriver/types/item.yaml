@@ -1,0 +1,35 @@
+# Item (WhatDwellsBelow). Generated from the w15 registry; edit freely.
+schema: dd.type/1
+id: item
+label: Item
+note: Art and stats
+source: design/tunables-combat.md (consumables), design/inventory-bag.md, assets/ui/gear
+steps:
+- id: details
+  fields:
+  - {use: summary}
+  - key: kind
+    label: Kind
+    kind: choice
+    options: [food, potion, snack, pickup, artifact, material]
+    required: true
+  - {key: stack, label: Stack size, kind: number, min: 1, max: 99, step: 1}
+  - {key: price, label: Price (gold), kind: number, min: 0, step: 1}
+- id: art
+  fields:
+  - {key: look, label: Look, kind: long, required: true}
+  - {key: pickup, label: Lies on the ground, kind: bool, help: Needs a world picture as well as the icon.}
+  actions: [generate, tune, review, frame, icon, pixel, sound]
+  needs: [pictures]
+- id: stats
+  fields:
+  - {key: heal, label: Heal, kind: number, min: 0, max: 160, step: 1}
+  - {key: mana, label: Mana, kind: number, min: 0, max: 100, step: 1}
+  - {key: seconds, label: Over seconds, kind: number, min: 0, max: 30, step: 0.5}
+  - key: bonus
+    label: Bonus
+    kind: choice
+    options: [none, defense, move speed, max health]
+  - {key: bonus_amount, label: Bonus amount, kind: number, step: 0.01}
+  - {use: sounds}
+  actions: [sound]

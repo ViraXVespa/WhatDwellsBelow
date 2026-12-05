@@ -1,0 +1,2 @@
+{schema: dd.recipe/1, role: place, prompt: 'The inside of this building, one room with the named furniture, no readable text and no crowd.', negative: 'portrait,
+    icon, blank field, crowd, text, letters, labels, watermark, blurry, pixel art', model: null}

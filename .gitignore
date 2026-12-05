@@ -73,3 +73,6 @@ opencode.json
 /_src/comfy-character/walk-test/
 /_src/comfy-character/frames/
 /_src/comfy-character/lora-set/
+
+# DepthDriver scratch (generated pictures, jobs, practice mode). Config and subjects are committed.
+/depthdriver/wip/**

@@ -1,0 +1,73 @@
+# NPC (WhatDwellsBelow). Generated from the w15 registry; edit freely.
+schema: dd.type/1
+id: npc
+label: NPC
+note: Town people, portraits, dialog
+source: scripts/data/talk_lines.gd, design/hub-guild.md, design/interactables.md
+steps:
+- id: details
+  fields:
+  - {use: summary}
+  - key: role
+    label: Role
+    kind: choice
+    options: [vendor, receptionist, shopkeep, ghost shop, quest giver, townsperson]
+    required: true
+  - key: where
+    label: Where
+    kind: choice
+    options: [hub, dungeon safe room, city]
+    required: true
+  - {key: stationary, label: Stays in place, kind: bool, default: true}
+- id: body
+  fields:
+  - {use: measures}
+  - {use: shape}
+  actions: [generate, tune, review, frame, proportion, smooth, body, mesh, edit]
+  needs: [mesh]
+- id: portrait
+  fields:
+  - key: expressions
+    label: Expressions
+    kind: multi
+    options: [neutral, happy, sad, angry, surprised]
+    default: [neutral]
+    required: true
+  - {key: bust_cut, label: Bust cut-off (0-1), kind: number, help: 'Where a window bust is clipped, e.g. 0.5.', min: 0, max: 1, step: 0.05}
+  actions: [generate, tune, review, frame, variant, pixel]
+  needs: [pictures]
+- id: dialog
+  fields:
+  - key: lines
+    label: Lines
+    kind: table
+    help: Shown one per hub visit, never repeating until all are seen.
+    columns:
+    - {key: key, label: Text key (talk.ID.NN), kind: text}
+    - {key: text, label: English text, kind: text}
+    - {key: once, label: First talk only, kind: bool}
+    - {key: when, label: Only when (optional), kind: text}
+    required: true
+  - key: voice
+    label: Voice
+    kind: choice
+    options: [text only, text + sound]
+    default: text only
+  - {use: sounds}
+  actions: [sound]
+- id: animation
+  fields:
+  - key: clips
+    label: Clips
+    kind: multi
+    help: Every clip here needs an approved animation.
+    options: [idle, idle_variant, talk, walk]
+    default: [idle, talk]
+    required: true
+  - key: directions
+    label: Directions
+    kind: choice
+    options: ['1', '4', '8']
+    default: '1'
+  actions: [animate, pixel, sheet, review]
+  needs: [clips]

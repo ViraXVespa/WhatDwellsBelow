@@ -1,0 +1,34 @@
+# Projectile (WhatDwellsBelow). Generated from the w15 registry; edit freely.
+schema: dd.type/1
+id: projectile
+label: Projectile
+note: Art and motion
+source: design/combat.md (Longbow, Lightning Staff), assets/fx/arrow.png
+steps:
+- id: details
+  fields:
+  - {use: summary}
+  - key: source
+    label: Fired by
+    kind: choice
+    options: [player weapon, enemy]
+    required: true
+  - {key: by, label: Which weapon or enemy, kind: text, required: true}
+- id: art
+  fields:
+  - {key: look, label: Look, kind: long, required: true}
+  - {key: frames, label: Frames, kind: number, min: 1, max: 16, step: 1, default: 1}
+  - {key: faces_travel, label: Points where it flies, kind: bool, default: true}
+  actions: [generate, tune, review, frame, flatanim, pixel]
+  needs: [pictures]
+- id: motion
+  fields:
+  - {key: speed, label: Speed, kind: number, min: 0, step: 0.1, required: true}
+  - {key: range, label: Range, kind: number, min: 0, step: 0.1, required: true}
+  - {key: count, label: Shots per use, kind: number, min: 1, max: 12, step: 1, default: 1}
+  - {key: spread, label: Spread (degrees), kind: number, min: 0, max: 180, step: 1}
+  - {key: pierce, label: Can glance into one more, kind: bool}
+  - {key: trail, label: Trail effect, kind: text, help: Name of a VFX subject.}
+  - {key: hit, label: Hit effect, kind: text, help: Name of a VFX subject.}
+  - {use: sounds}
+  actions: [sound]

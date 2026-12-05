@@ -1,0 +1,131 @@
+# Boss (WhatDwellsBelow). Generated from the w15 registry; edit freely.
+schema: dd.type/1
+id: boss
+label: Boss
+note: Enemy rules at a 4x source
+source: design/enemies.md (Gate Master), design/content-pipeline-subjects.md (draw scale 4)
+draw_scale: 4
+steps:
+- id: details
+  fields:
+  - {use: summary}
+  - key: family
+    label: Family
+    kind: choice
+    help: How it fights.
+    options: [melee, ranged, mage]
+    required: true
+  - key: floors
+    label: Floors
+    kind: multi
+    help: Floors it can appear on.
+    options: ['1', '2', '3', '4', '5']
+    required: true
+  - key: draw_scale
+    label: Drawn size
+    kind: choice
+    help: Base size the art is made at; ship frames stay 128.
+    options: ['1', '2', '4']
+    default: '4'
+  - key: guards
+    label: Guards
+    kind: choice
+    help: Floor Guardian (1-4) or Gate Master (5).
+    options: [floor guardian, gate master, none]
+- id: description
+  fields:
+  - {key: look, label: Look, kind: long, help: 'The fully equipped design; this is the identity. Front and side first, then back.', required: true}
+  - {key: weapon, label: Weapon, kind: text, help: Weapons stay on this design.}
+  - {key: palette, label: Colours, kind: text}
+  actions: [generate, tune, review, frame, variant, pixel]
+  needs: [pictures]
+- id: model
+  fields:
+  - {use: measures}
+  - {use: shape}
+  - {use: bands}
+  actions: [generate, tune, review, frame, proportion, smooth, body, mesh, edit]
+  needs: [mesh]
+- id: portrait
+  fields:
+  - key: crop
+    label: Crop
+    kind: choice
+    options: [head, bust, full]
+    default: bust
+  - {key: expression, label: Expression, kind: text}
+  actions: [generate, tune, review, frame, variant, pixel]
+  needs: [pictures]
+- id: behavior
+  fields:
+  - key: role
+    label: Role
+    kind: choice
+    options: [melee, ranged, mage]
+    required: true
+  - key: move
+    label: Moves by
+    kind: choice
+    options: [walk, hop, fly, float]
+    required: true
+  - key: temperament
+    label: Temperament
+    kind: choice
+    options: [aggressive, passive, fearful]
+    default: aggressive
+  - key: telegraph
+    label: Wind-up
+    kind: choice
+    help: What the player sees before an attack.
+    options: [wind-up then lunge, draw then release, charge then cast]
+    required: true
+  - {key: arc, label: Attack arc (degrees), kind: number, min: 0, max: 360, step: 1}
+  - {key: size, label: Body size, kind: number, min: 0.5, max: 8, step: 0.05}
+  - {key: attack, label: Attack pattern, kind: long, help: 'What it does, in plain words.'}
+  - key: phases
+    label: Phases
+    kind: table
+    help: States or transformations.
+    columns:
+    - {key: when, label: When (e.g. health below 0.5), kind: text}
+    - {key: change, label: What changes, kind: text}
+  - {use: sounds}
+  actions: [sound]
+- id: stats
+  fields:
+  - {key: hp, label: Health, kind: number, min: 5, max: 800, step: 1, required: true}
+  - {key: dmg, label: Damage, kind: number, min: 1, max: 80, step: 1, required: true}
+  - {key: spd, label: Speed, kind: number, min: 0.4, max: 8, step: 0.05, required: true}
+  - {key: range, label: Reach, kind: number, min: 0.4, max: 12, step: 0.05, required: true}
+  - {key: def, label: Defence, kind: number, min: 0, max: 40, step: 1, required: true}
+- id: animation
+  fields:
+  - key: clips
+    label: Clips
+    kind: multi
+    help: Every clip here needs an approved animation. An 8-direction walk is the minimum.
+    options: [idle, idle_combat, walk, flee, attack, death, phase_change]
+    default: [idle, idle_combat, walk, flee, attack, death]
+    required: true
+    must: [walk]
+  - {use: directions}
+  - key: attacks
+    label: Attacks
+    kind: table
+    help: Different attacks can use different clips.
+    columns:
+    - {key: attack, label: Attack, kind: text}
+    - {key: clip, label: Clip, kind: text}
+  - {use: rules}
+  - {key: direction, label: Prompt for every clip, kind: long}
+  actions: [keyframes, animate, rig, i2v, pixel, sheet, review]
+  needs: [clips]
+- id: items
+  fields:
+  - key: drops
+    label: Can drop
+    kind: multi
+    help: Each rolls its own chance per kill.
+    options: [gold, hp orb, mana orb, gear]
+    required: true
+  - {key: special_chest, label: Special chest, kind: bool, help: Guaranteed gear and one Artifact., default: true}

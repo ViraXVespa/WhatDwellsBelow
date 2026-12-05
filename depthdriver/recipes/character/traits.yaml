@@ -1,0 +1,2 @@
+{schema: dd.recipe/1, role: mannequin-front, prompt: 'One customization piece for this character, shown on the mannequin, flat magenta background,
+    no text.', negative: 'extra characters, text, border, blurry, pixel art', model: null}

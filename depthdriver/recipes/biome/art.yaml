@@ -1,0 +1,2 @@
+{schema: dd.recipe/1, role: fill, prompt: 'One ground or wall material filling the frame to every edge, even light, no object and no text.', negative: 'magenta
+    background, empty margin, person, creature, prop, centered object, text, letters, watermark, border, blurry, pixel art', model: null}

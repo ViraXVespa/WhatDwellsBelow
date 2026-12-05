@@ -1,0 +1,105 @@
+# Biome (WhatDwellsBelow). Generated from the w15 registry; edit freely.
+schema: dd.type/1
+id: biome
+label: Biome
+note: Overview, features, art, layout, dungeon rooms
+source: design/dungeon.md, design/dungeon-gen.md, design/interactables.md, assets/tiles, scripts/world/dungeon_geo.gd, breakable.gd
+steps:
+- id: details
+  fields:
+  - {use: summary}
+  - key: where
+    label: Used for
+    kind: multi
+    options: [dungeon floors, hub, city, open area]
+    required: true
+  - key: floors
+    label: Floors
+    kind: multi
+    options: ['1', '2', '3', '4', '5']
+- id: overview
+  fields:
+  - {key: mood, label: Mood, kind: long, required: true}
+  - key: light
+    label: Light
+    kind: multi
+    options: [torches, crystals, campfires, sun]
+  - {key: music, label: Music, kind: text}
+  actions: [generate, review]
+  needs: [pictures]
+- id: features
+  fields:
+  - key: enemies
+    label: Enemies
+    kind: multi
+    options: {list: roster}
+    required: true
+  - key: props
+    label: Flavour props
+    kind: multi
+    options: {list: props}
+  - key: resources
+    label: Resources
+    kind: multi
+    options: [ore, tree]
+  - {key: traps, label: Traps and puzzles, kind: list}
+  - {key: ghost_shop, label: Ghost shop chance, kind: number, min: 0, max: 1, step: 0.01, default: 0.33}
+- id: art
+  fields:
+  - key: tiles
+    label: Tiles
+    kind: multi
+    options: [floor, wall, path, roof]
+    required: true
+  - {key: palette, label: Palette, kind: list}
+  - {use: wang}
+  actions: [tile, wang, generate, review, pixel]
+  needs: [pictures]
+- id: layout
+  fields:
+  - {key: grid, label: Floor size (cells), kind: number, min: 24, max: 432, step: 8, default: 432}
+  - {key: rooms, label: Rooms, kind: number, min: 6, max: 200, step: 1, default: 128}
+  - {key: room_min, label: Smallest room, kind: number, min: 3, max: 20, step: 1, default: 5}
+  - {key: room_max, label: Largest room, kind: number, min: 3, max: 30, step: 1, default: 9}
+  - {key: loops, label: Extra loops, kind: number, min: 0, max: 40, step: 1, default: 8}
+  - {key: hall_min, label: Narrowest hall, kind: number, min: 1, max: 6, step: 1, default: 2}
+  - {key: hall_max, label: Widest hall, kind: number, min: 1, max: 8, step: 1, default: 4}
+  - {key: open_edges, label: Open edges instead of walls, kind: bool}
+  - {key: backdrop, label: Backdrop in the empty space, kind: text, help: e.g. a city parallax for a Sky City.}
+  actions: [generate, review]
+- id: rooms
+  label: Dungeon rooms
+  fields:
+  - key: tiles
+    label: Tile set pieces
+    kind: table
+    help: Floor, wall and other tiles for dungeon rooms. The ground draws 128 pixels per metre by default, so a 128 pixel tile repeats every metre.
+    required: true
+    columns:
+    - key: piece
+      label: Piece
+      kind: choice
+      options: [floor, wall, path, roof, other]
+    - {key: name, label: Name, kind: text}
+    - {key: seamless, label: Seamless, kind: bool}
+    - {key: tint, label: Tint, kind: color}
+  - {use: wang}
+  - key: decor
+    label: Decor objects
+    kind: table
+    help: Things that stand in a dungeon room, like pots, barrels and a cracked wall. Link one to a decoration you already made.
+    columns:
+    - {key: name, label: Name, kind: text}
+    - key: decoration
+      label: Decoration
+      kind: subject
+      of: [decoration]
+    - {key: count, label: How many, kind: number, step: 1}
+    - {key: destructible, label: Breaks when hit, kind: bool}
+    - {key: hits, label: Hits to break, kind: number, help: Pots and barrels break in one. A cracked wall takes 8., min: 1, max: 20, step: 1}
+    - {key: gold_chance, label: Chance of gold, kind: number, min: 0, max: 1, step: 0.05}
+    - {key: orb_chance, label: Chance of a health orb, kind: number, min: 0, max: 1, step: 0.05}
+    - {key: opens_chest, label: Opens a hidden chest, kind: bool}
+  - {use: sounds}
+  actions: [generate, tune, review, frame, tile, wang, variant, pixel, sound]
+  needs: [pictures]
