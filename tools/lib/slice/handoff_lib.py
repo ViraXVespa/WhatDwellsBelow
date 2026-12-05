@@ -356,7 +356,7 @@ def selftest(script: list[str]) -> list[str]:
             bad.append("a handoff skeleton's resume line must be the launch line `slice.py open AREA --task ID`")
     import task_lib
     tools_root = Path(__file__).resolve().parents[3]
-    for line, ok in (("python tools/slice.py open ui --task x", True), ("python tools/media.py pipeline check", True),
+    for line, ok in (("python tools/slice.py open ui --task x", True), ("python tools/media.py clip --help", True),
                      ("the User names this task in a web session", True), ("open design/tasks/README.md (content_pipeline.content job)", True), ("open design/no-such-x.md", False),
                      ("python tools/open_slice.py ui --task x", False), ("python tools/slice.py launch ui", False),
                      ("no open_slice command", False), ("run start_build_slice.py --door ui", False)):

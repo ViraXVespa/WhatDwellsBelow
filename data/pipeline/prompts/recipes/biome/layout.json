@@ -1,7 +1,0 @@
-{
-  "schema": "wdb.recipe/1",
-  "workflow": "qwen-image-2.1-int8",
-  "role": "plan",
-  "prompt": "A top-down plan of connected rooms and halls, flat colours, no labels and no text.",
-  "negative": "perspective view, side view, portrait, text, letters, labels, watermark, blurry, pixel art"
-}

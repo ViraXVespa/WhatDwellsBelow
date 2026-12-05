@@ -1,7 +1,0 @@
-{
-  "schema": "wdb.recipe/1",
-  "workflow": "qwen-image-2.1-int8",
-  "role": "place",
-  "prompt": "A wide view of this place, with the named mood and light. No readable text and no crowd in the foreground.",
-  "negative": "portrait, icon, blank field, crowd, text, letters, labels, watermark, blurry, pixel art"
-}
