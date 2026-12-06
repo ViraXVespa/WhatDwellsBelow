@@ -262,10 +262,10 @@ static func _expand_frontier(pt: PlayHost, q: Array[Vector2i], walked: Dictionar
 		walked[nxt] = true
 		q.append(nxt)
 
-static func _scan_consider(pt: PlayHost, cur: Vector2i, start: Vector2i, md: int, travel: Vector2i, best_d: Dictionary) -> int:
+static func _scan_consider(pt: PlayHost, cur: Vector2i, start: Vector2i, travel: Vector2i, best_d: Dictionary) -> int:
 	if cur == start or not _is_frontier(pt, cur) or _seek_banned(pt, cur):
 		return 0
-	return _rank_frontier(cur, start, md, travel, best_d)
+	return _rank_frontier(cur, start, _manh(cur, start), travel, best_d)
 
 static func _scan_frontier(pt: PlayHost, start: Vector2i) -> Vector2i:
 	var travel: Vector2i = _travel_axis(pt, start)
@@ -281,7 +281,7 @@ static func _scan_frontier(pt: PlayHost, start: Vector2i) -> Vector2i:
 		var cur: Vector2i = q[head]
 		head += 1
 		var md: int = _manh(cur, start)
-		var rank: int = _scan_consider(pt, cur, start, md, travel, best_d)
+		var rank: int = _scan_consider(pt, cur, start, travel, best_d)
 		if rank == 1:
 			best_fwd = cur
 			best_d["fwd"] = md
