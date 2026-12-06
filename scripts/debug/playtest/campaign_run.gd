@@ -147,7 +147,7 @@ static func enter_from_crystal(wpn: String, tool: String) -> void:
 		if it is Dictionary and not it.is_empty():
 			Board.pending_kit[s] = it.duplicate(true)
 	# After the floor write, before the deferred enter, so the slot matches the dive.
-	Store.save_slot("campaign")
+	Store.save_slot(App, "campaign")
 	# Deferred, same as the perf sweep: a bare call from the playtest tick
 	# stops at the first await inside the enter cover.
 	App.call_deferred("enter_dungeon")

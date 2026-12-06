@@ -50,7 +50,7 @@ static func _override_checks(def: Object, fails: PackedStringArray) -> void:
 static func _old_save_checks(def: Object, fails: PackedStringArray, pri: String, bak: String) -> void:
 	# Old save: bad debug_bal values and bal_rev are ignored, defaults win, the rewrite drops them, prefs stay.
 	App.bal = Bal.new()
-	var data: Dictionary = Store.collect()
+	var data: Dictionary = Store.collect(App)
 	var keep_on: bool = not bool(data.get("aim_line_on", true))
 	data["debug_bal"] = {"special_mana": -50.0, "move_speed": "junk", "dash_cooldown": 99.0}
 	data["bal_rev"] = 3
@@ -58,7 +58,7 @@ static func _old_save_checks(def: Object, fails: PackedStringArray, pri: String,
 	data["aim_line_opacity"] = 0.37
 	Store.write_payload(pri, data)
 	Store.write_payload(bak, data)
-	Store.load_slot("smoke")
+	Store.load_slot(App, "smoke")
 	var re: Dictionary = Store.read_payload(pri)
 	if not is_equal_approx(App.bal.special_mana, def.special_mana) or not is_equal_approx(App.bal.dash_cooldown, def.dash_cooldown):
 		fails.append("old save applied debug_bal mana=%s" % App.bal.special_mana)
@@ -70,7 +70,7 @@ static func _old_save_checks(def: Object, fails: PackedStringArray, pri: String,
 static func _restore(bal0: Object, pri: String, pri0: Dictionary, bak: String, bak0: Dictionary) -> void:
 	# Restore: the live state, the smoke slot files and the real override path.
 	App.bal = bal0
-	Store.apply(Store.collect())
+	Store.apply(App, Store.collect(App))
 	for pair: Array in [[pri, pri0], [bak, bak0]]:
 		if (pair[1] as Dictionary).is_empty():
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(str(pair[0])))

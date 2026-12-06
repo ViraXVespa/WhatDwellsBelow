@@ -159,11 +159,11 @@ func run_medium() -> String:
 	running = true
 	interrupted = false
 	var snapshot: Dictionary = PlaytestSim.snap_bal()
-	var live: Dictionary = Store.collect()
+	var live: Dictionary = Store.collect(App)
 	PlaytestSim.sim_save(self, "fresh", false)
 	if interrupted:
 		PlaytestSim.restore_bal(snapshot)
-		Store.apply(live)
+		Store.apply(App, live)
 		running = false
 		return "Interrupted. Rows kept: %d" % history.size()
 	PlaytestSim.sim_save(self, "progressed", true)
@@ -172,7 +172,7 @@ func run_medium() -> String:
 	PlaytestSim.save_coefs(self)
 	PlaytestSim.save_history(self)
 	PlaytestSim.restore_bal(snapshot)
-	Store.apply(live)
+	Store.apply(App, live)
 	running = false
 	last_summary = PlaytestSim.format_summary(self)
 	return last_summary
@@ -196,8 +196,8 @@ func ideal_for(bal_key: String, save_kind: String) -> float:
 	return App.bal.getv(bal_key)
 
 func reset_progressed_template() -> String:
-	var live: Dictionary = Store.collect()
-	Store.fresh_delver()
+	var live: Dictionary = Store.collect(App)
+	Store.fresh_delver(App)
 	for id: String in App.prog.SKILLS:
 		App.prog.skills_perm[id] = 400.0
 	App.prog.deepest = 8
@@ -205,8 +205,8 @@ func reset_progressed_template() -> String:
 	App.bank_ore = 24
 	App.bank_wood = 16
 	App.character_chosen = true
-	Store.save_slot("progressed")
-	Store.apply(live)
+	Store.save_slot(App, "progressed")
+	Store.apply(App, live)
 	return "Progressed template reset (isolated slot)."
 
 func consume_recap() -> bool:

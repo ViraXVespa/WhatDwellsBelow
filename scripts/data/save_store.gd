@@ -31,21 +31,21 @@ static func write_payload(path: String, data: Dictionary) -> bool:
 static func read_payload(path: String) -> Dictionary:
 	return Io.read_payload(path)
 
-static func collect() -> Dictionary:
-	return Collect.collect()
+static func collect(host: Node) -> Dictionary:
+	return Collect.collect(host)
 
-static func apply(data: Dictionary) -> void:
-	_migrated = Data.apply(data)
+static func apply(host: Node, data: Dictionary) -> void:
+	_migrated = Data.apply(host, data)
 
-static func _persist_if_migrated(slot: String) -> void:
+static func _persist_if_migrated(host: Node, slot: String) -> void:
 	if not _migrated:
 		return
 	_migrated = false
-	save_slot(slot)
+	save_slot(host, slot)
 
-static func save_slot(slot := "live") -> bool:
+static func save_slot(host: Node, slot: String = "live") -> bool:
 	ensure_dir(slot)
-	var data: Dictionary = collect()
+	var data: Dictionary = collect(host)
 	var pri := primary_path(slot)
 	var bak := backup_path(slot)
 	if FileAccess.file_exists(pri):
@@ -58,25 +58,25 @@ static func save_slot(slot := "live") -> bool:
 		write_payload(bak, data)
 	return true
 
-static func load_slot(slot := "live") -> String:
+static func load_slot(host: Node, slot: String = "live") -> String:
 	ensure_dir(slot)
 	var pri: Dictionary = read_payload(primary_path(slot))
 	if not pri.is_empty() and int(pri.get("v", 0)) >= 1:
-		apply(pri)
+		apply(host, pri)
 		write_payload(backup_path(slot), pri)
-		_persist_if_migrated(slot)
+		_persist_if_migrated(host, slot)
 		return "primary"
 	var bak: Dictionary = read_payload(backup_path(slot))
 	if not bak.is_empty() and int(bak.get("v", 0)) >= 1:
-		apply(bak)
+		apply(host, bak)
 		write_payload(primary_path(slot), bak)
-		_persist_if_migrated(slot)
+		_persist_if_migrated(host, slot)
 		return "backup"
-	fresh_delver()
+	fresh_delver(host)
 	return "fresh"
 
-static func fresh_delver() -> void:
-	Data.fresh_delver()
+static func fresh_delver(host: Node) -> void:
+	Data.fresh_delver(host)
 
 static func wipe_slot(slot: String) -> void:
 	ensure_dir(slot)

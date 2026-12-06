@@ -68,7 +68,7 @@ static func _ready(host: Node) -> void:
 	host.get_tree().node_added.connect(host._on_node_added)
 	host.get_tree().root.size_changed.connect(host.refresh_ui_text_scale)
 	if not Dbg.smoke_active():
-		Store.load_slot("live")
+		Store.load_slot(host, "live")
 	Crash.begin(host)
 	host.set_zoom(host.cam_zoom)
 	host.set_hud_scale(host.hud_scale)
@@ -185,16 +185,16 @@ static func world_action(host: Node, action: String) -> void:
 
 static func save_now(host: Node) -> void:
 	if Dbg.smoke_active():
-		Store.save_slot("smoke")
+		Store.save_slot(host, "smoke")
 		return
 	if host.playtest and bool(host.playtest.get("live_running")):
-		Store.save_slot(str(host.playtest.slot))
+		Store.save_slot(host, str(host.playtest.slot))
 		return
-	Store.save_slot("live")
+	Store.save_slot(host, "live")
 
 static func wipe_save(host: Node) -> void:
 	Store.wipe_slot("live")
-	Store.fresh_delver()
+	Store.fresh_delver(host)
 	save_now(host)
 
 static func ack_game_ver(host: Node) -> void:

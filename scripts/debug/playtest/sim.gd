@@ -28,7 +28,7 @@ static func _begin_job(pt: PlayHost) -> bool:
 		pt._stop_live()
 		return false
 	if not pt.live_running:
-		pt.live_backup = Store.collect()
+		pt.live_backup = Store.collect(App)
 		pt.bal_backup = pt._snap_bal()
 		pt.scale_backup = Engine.time_scale
 		PlaytestLogBatch.begin()
@@ -101,12 +101,12 @@ static func _enter_job(pt: PlayHost) -> void:
 
 static func prep_slot(pt: PlayHost) -> void:
 	if pt.slot == "campaign":
-		if Store.load_slot("campaign") == "fresh":
+		if Store.load_slot(App, "campaign") == "fresh":
 			Campaign.reset()
-			Store.save_slot("campaign")
+			Store.save_slot(App, "campaign")
 		return
 	if pt.slot == "progressed":
-		Store.fresh_delver()
+		Store.fresh_delver(App)
 		for id: String in App.prog.SKILLS:
 			App.prog.skills_perm[id] = 400.0
 		App.prog.deepest = 8
@@ -114,13 +114,13 @@ static func prep_slot(pt: PlayHost) -> void:
 		App.bank_ore = 20
 		App.bank_wood = 12
 		App.character_chosen = true
-		Store.save_slot("progressed")
-		Store.load_slot("progressed")
+		Store.save_slot(App, "progressed")
+		Store.load_slot(App, "progressed")
 	else:
 		Store.wipe_slot("fresh")
-		Store.fresh_delver()
-		Store.save_slot("fresh")
-		Store.load_slot("fresh")
+		Store.fresh_delver(App)
+		Store.save_slot(App, "fresh")
+		Store.load_slot(App, "fresh")
 
 static func _wear_campaign_weapon() -> void:
 	var wpn: String = str(App.prog.pick_weapon)
