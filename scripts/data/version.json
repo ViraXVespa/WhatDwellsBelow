@@ -1,7 +1,7 @@
 {
 	"epoch": 0,
 	"series": 15,
-	"patch": 2,
-	"label": "0.15.2",
+	"patch": 3,
+	"label": "0.15.3",
 	"open_commit": "96ee39c86c2bb3d2f41f4edd578d1529b4573081"
 }
