@@ -64,7 +64,7 @@ By surface: the **Bot** follows `BOT.md` (boot, prove, smokes, which docs it nev
 Generates interactive HTML dependency graphs plus machine-readable JSON:
 
 - Game scripts via gdhealth (emerge-html + graph.json)
-- Tools via py-code-visualizer + a simple import map
+- Tools via py-code-visualizer + a simple import map. The tools pages open on the route map (`tools.html`: one node per tools-code-map route, arrows weighted by the file-to-file imports crossing between routes); the interactive module / class / function graph is `tools-full.html` and opens at module level.
 
 Used by the Pages workflow. Local testing writes to `_out/graphs/` by default.
 
