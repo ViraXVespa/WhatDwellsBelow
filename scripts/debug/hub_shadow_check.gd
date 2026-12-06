@@ -123,20 +123,25 @@ static func faults(props: Array) -> String:
 		if not Build.MARKED.has(kind) or seen.has(kind):
 			continue
 		seen.append(kind)
-		var spr: Sprite3D = n.get("spr") as Sprite3D
-		var lit: Node = (n as Node).get_node_or_null("ActorLit")
-		var cam: Camera3D = (n as Node).get_viewport().get_camera_3d()
-		var why: String = "no_mark"
-		if spr != null and lit != null and cam != null:
-			why = prop_fault(n as Node3D, spr, (lit.get("marks") as Array)[0] as MeshInstance3D, cam)
-		if why != "":
-			_rows.append("%s FAIL %s" % [kind, why])
+		var why: String = _check_prop(n)
 		if why != "":
 			out.append(kind + ":" + why)
 	for k: String in Build.MARKED:
 		if not seen.has(k):
 			out.append(k + ":missing")
 	return ",".join(out)
+
+## One prop's fault ("" when it passes); appends the FAIL row for the report.
+static func _check_prop(n: Node) -> String:
+	var spr: Sprite3D = n.get("spr") as Sprite3D
+	var lit: Node = (n as Node).get_node_or_null("ActorLit")
+	var cam: Camera3D = (n as Node).get_viewport().get_camera_3d()
+	var why: String = "no_mark"
+	if spr != null and lit != null and cam != null:
+		why = prop_fault(n as Node3D, spr, (lit.get("marks") as Array)[0] as MeshInstance3D, cam)
+	if why != "":
+		_rows.append("%s FAIL %s" % [str(n.get("kind")), why])
+	return why
 
 ## "" when the mark is fine, else the first rule it breaks (and its numbers).
 static func prop_fault(prop: Node3D, spr: Sprite3D, mark: MeshInstance3D, cam: Camera3D) -> String:
@@ -151,10 +156,18 @@ static func prop_fault(prop: Node3D, spr: Sprite3D, mark: MeshInstance3D, cam: C
 	if away < MIN_AWAY:
 		return "not_sun_side away=%.2f" % away
 	var face: Rect2 = face_rect(spr, cam)
-	var on: int = 0
-	var all: int = 0
+	var share: float = _face_share(mark, face, cam)
+	_rows.append("%s away=%.2f on_face=%.2f" % [str(prop.get("kind")), away, share])
+	if share > MAX_ON_FACE:
+		return "on_face share=%.2f away=%.2f" % [share, away]
+	return ""
+
+## Share of the mark's sampled surface points that land on the prop's own visible face.
+static func _face_share(mark: MeshInstance3D, face: Rect2, cam: Camera3D) -> float:
 	var verts: PackedVector3Array = mark.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
 	var xf: Transform3D = mark.global_transform
+	var on: int = 0
+	var all: int = 0
 	for i in 11:
 		for j in 11:
 			var u: float = float(i) / 10.0
@@ -163,11 +176,7 @@ static func prop_fault(prop: Node3D, spr: Sprite3D, mark: MeshInstance3D, cam: C
 			all += 1
 			if face.has_point(cam.unproject_position(p)):
 				on += 1
-	var share: float = float(on) / float(maxi(all, 1))
-	_rows.append("%s away=%.2f on_face=%.2f" % [str(prop.get("kind")), away, share])
-	if share > MAX_ON_FACE:
-		return "on_face share=%.2f away=%.2f" % [share, away]
-	return ""
+	return float(on) / float(maxi(all, 1))
 
 ## The sprite's opaque span (Soles) on screen.
 static func face_rect(spr: Sprite3D, cam: Camera3D) -> Rect2:
@@ -206,13 +215,7 @@ static func wheel_faults(plant: bool) -> String:
 		var body: int = Soles._body_end(img) - 1
 		var band: int = sole - body
 		var tall: int = body - used.position.y + 1
-		var runs: int = 0
-		var was: bool = false
-		for x in img.get_width():
-			var on: bool = img.get_pixel(x, mini(body + 1 + band / 2, sole)).a > 0.5
-			if on and not was:
-				runs += 1
-			was = on
+		var runs: int = _wheel_runs(img, mini(body + 1 + band / 2, sole))
 		var out: PackedStringArray = PackedStringArray()
 		if runs < 4:
 			out.append("wheel_runs=%d<4" % runs)
@@ -220,3 +223,14 @@ static func wheel_faults(plant: bool) -> String:
 			out.append("band=%d rows of box %d (max %.0f)" % [band, tall, MAX_BAND * tall])
 		return "" if out.is_empty() else "dumpster:" + " ".join(out)
 	return "dumpster:missing"
+
+## Opaque runs across one row of the wheel band (wheels a few cm on a ~1.2 m box).
+static func _wheel_runs(img: Image, y: int) -> int:
+	var runs: int = 0
+	var was: bool = false
+	for x in img.get_width():
+		var on: bool = img.get_pixel(x, y).a > 0.5
+		if on and not was:
+			runs += 1
+		was = on
+	return runs

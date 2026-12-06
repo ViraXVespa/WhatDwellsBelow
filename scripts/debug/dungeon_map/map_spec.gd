@@ -104,28 +104,23 @@ static func _spec_ambush(lines: Array[String], jobs: Array) -> int:
 			ambush_n += 1
 	return Util._spec(lines, "ambush_cap", ambush_n <= ambush_cap, "n=%d cap=%d" % [ambush_n, ambush_cap])
 
-static func _spec_solid(lines: Array[String], spans: Array, solid: PackedByteArray, sw: int, sh: int, n: int, gw: int, gh: int) -> int:
+## The fine solid grid the span/job specs read: solid bytes, its size, the scale n and the coarse grid size.
+static func _spec_solid(lines: Array[String], spans: Array, solid_info: Dictionary) -> int:
 	var fail: int = 0
 	fail += Util._spec(lines, "spans_present", spans.size() > 0, "n=%d" % spans.size())
-	fail += Util._spec(lines, "solid_size", n >= 1 and sw == gw * n and sh == gh * n and solid.size() == sw * sh, "n=%d sw=%d sh=%d want=%dx%d bytes=%d" % [n, sw, sh, gw * n, gh * n, solid.size()])
+	var solid: PackedByteArray = solid_info["solid"]
+	var size: Vector2i = solid_info["size"]
+	var n: int = solid_info["n"]
+	var grid: Vector2i = solid_info["grid"]
+	fail += Util._spec(lines, "solid_size", n >= 1 and size.x == grid.x * n and size.y == grid.y * n and solid.size() == size.x * size.y, "n=%d sw=%d sh=%d want=%dx%d bytes=%d" % [n, size.x, size.y, grid.x * n, grid.y * n, solid.size()])
 	return fail
 
 static func _span_hits_near(qx: int, qy: int, solid: PackedByteArray, sw: int, sh: int) -> bool:
-	var ni: int = 0
-	while ni < 5:
-		var ax: int = qx
-		var ay: int = qy
-		if ni == 1:
-			ax = qx + 1
-		elif ni == 2:
-			ax = qx - 1
-		elif ni == 3:
-			ay = qy + 1
-		elif ni == 4:
-			ay = qy - 1
+	for off: Vector2i in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+		var ax: int = qx + off.x
+		var ay: int = qy + off.y
 		if ax >= 0 and ay >= 0 and ax < sw and ay < sh and solid.size() == sw * sh and solid[ay * sw + ax] != 0:
 			return true
-		ni += 1
 	return false
 
 static func _span_hits_solid(p: Vector2, nrm: Vector2, solid: PackedByteArray, sw: int, sh: int) -> bool:
@@ -139,7 +134,9 @@ static func _span_hits_solid(p: Vector2, nrm: Vector2, solid: PackedByteArray, s
 		step_i += 1
 	return false
 
-static func _spec_span_on_solid(lines: Array[String], spans: Array, solid: PackedByteArray, sw: int, sh: int) -> int:
+static func _spec_span_on_solid(lines: Array[String], spans: Array, solid_info: Dictionary) -> int:
+	var solid: PackedByteArray = solid_info["solid"]
+	var size: Vector2i = solid_info["size"]
 	var span_hits: int = 0
 	var span_miss: int = 0
 	for part: Array in Edge.parts(spans):
@@ -158,13 +155,16 @@ static func _spec_span_on_solid(lines: Array[String], spans: Array, solid: Packe
 				nrm = Vector2(-d.y, d.x)
 			if nrm.length_squared() > 0.0001:
 				nrm = nrm.normalized()
-			if _span_hits_solid(p, nrm, solid, sw, sh):
+			if _span_hits_solid(p, nrm, solid, size.x, size.y):
 				span_hits += 1
 			else:
 				span_miss += 1
 	return Util._spec(lines, "span_on_solid", span_hits > 0 and span_miss == 0, "hit=%d miss=%d" % [span_hits, span_miss])
 
-static func _spec_jobs_on_solid(lines: Array[String], jobs: Array, solid: PackedByteArray, sw: int, sh: int, n: int) -> int:
+static func _spec_jobs_on_solid(lines: Array[String], jobs: Array, solid_info: Dictionary) -> int:
+	var solid: PackedByteArray = solid_info["solid"]
+	var size: Vector2i = solid_info["size"]
+	var n: int = solid_info["n"]
 	var job_ok: int = 0
 	var job_bad: int = 0
 	for rawj: Variant in jobs:
@@ -173,11 +173,19 @@ static func _spec_jobs_on_solid(lines: Array[String], jobs: Array, solid: Packed
 		var jc: Vector2i = Vector2i(rawj.get("cell", Vector2i.ZERO))
 		var fx2: int = jc.x * n + (n >> 1)
 		var fy2: int = jc.y * n + (n >> 1)
-		if n >= 1 and solid.size() == sw * sh and sw > 0 and fx2 >= 0 and fy2 >= 0 and fx2 < sw and fy2 < sh and solid[fy2 * sw + fx2] != 0:
+		if n >= 1 and _solid_at(solid, size, fx2, fy2):
 			job_ok += 1
 		else:
 			job_bad += 1
 	return Util._spec(lines, "jobs_on_solid", job_bad == 0 and job_ok > 0, "ok=%d bad=%d" % [job_ok, job_bad])
+
+## A fine-solid cell that is set (bounds and the size check included).
+static func _solid_at(solid: PackedByteArray, size: Vector2i, x: int, y: int) -> bool:
+	if solid.size() != size.x * size.y or size.x <= 0:
+		return false
+	if x < 0 or y < 0 or x >= size.x or y >= size.y:
+		return false
+	return solid[y * size.x + x] != 0
 
 static func _spec_rim(lines: Array[String], data: Dictionary) -> int:
 	var rim: Dictionary = rim_report(data)
@@ -210,9 +218,10 @@ static func _emit_spec(lines: Array[String], host: Node, data: Dictionary, objs:
 	var n: int = int(data.get("solid_n", 0))
 	var gw: int = int(data.get("w", 0))
 	var gh: int = int(data.get("h", 0))
-	fail += _spec_solid(lines, spans, solid, sw, sh, n, gw, gh)
-	fail += _spec_span_on_solid(lines, spans, solid, sw, sh)
-	fail += _spec_jobs_on_solid(lines, jobs, solid, sw, sh, n)
+	var solid_info: Dictionary = {"solid": solid, "size": Vector2i(sw, sh), "n": n, "grid": Vector2i(gw, gh)}
+	fail += _spec_solid(lines, spans, solid_info)
+	fail += _spec_span_on_solid(lines, spans, solid_info)
+	fail += _spec_jobs_on_solid(lines, jobs, solid_info)
 	fail += _spec_rim(lines, data)
 	return fail
 
