@@ -1,7 +1,7 @@
 """Entry-tool plumbing. Every top-level tools/*.py is a thin entry: a COMMANDS table of
 (subcommand, "area/module", one line). This module puts tools/lib and each tools/lib/<area> on sys.path
 (modules import each other by their unique stem), runs the chosen module as __main__, and maps a
-module stem back to its entry command (`cmd`, `display`) for tools that call other tools.
+module stem back to its entry command (`cmd`) for tools that call other tools.
 """
 from __future__ import annotations
 
@@ -53,11 +53,6 @@ def cmd(stem: str, *args: str, tools: Path = TOOLS) -> list[str]:
     """argv that runs module `stem` through its entry tool: [python, tools/<entry>.py, <sub>, *args]."""
     e, sub = where(stem, tools)
     return [sys.executable, str(tools / f"{e}.py"), *([sub] if sub else []), *args]
-
-def display(stem: str) -> str:
-    """`shots.py capture` for run_shots (what docs and messages call it)."""
-    e, sub = where(stem)
-    return f"{e}.py" + (f" {sub}" if sub else "")
 
 def _run(mod: str, prog: str, argv: list[str]) -> int:
     """Run tools/lib/<mod>.py as __main__ under its own module spec (so process pools can re-import it)."""

@@ -214,9 +214,6 @@ def rename_path(live: str, old: str, new: str) -> tuple[str, str, str, str]:
             return new_live, resolved, new_token, "renamed"
     return live, needle, new_p, "skip"
 
-def is_dir_token(token: str) -> bool:
-    return posix(token).endswith("/")
-
 def file_is_mapped(rel: str, rows: list[Row]) -> bool:
     n = posix(rel)
     listed: list[str] = []

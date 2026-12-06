@@ -46,9 +46,6 @@ def posix(rel: str) -> str:
 def tick_wrap(token: str) -> str:
     return f"`{posix(token)}`"
 
-def tick_tokens(text: str) -> list[str]:
-    return [posix(t) for t in TICK_RE.findall(text) if posix(t)]
-
 def force_lf(text: str) -> str:
     return text.replace("\r\n", "\n").replace("\r", "\n")
 
@@ -56,19 +53,6 @@ def ensure_trailing_newline(text: str) -> str:
     if not text.endswith("\n"):
         return text + "\n"
     return text
-
-def force_crlf(text: str) -> str:
-    return force_lf(text).replace("\n", "\r\n")
-
-def write_utf8(path: Path, text: str, *, mkdir: bool = False) -> None:
-    """UTF-8 text write with CRLF newlines and a trailing newline."""
-    text = maybe_gd_indent(text, path)
-    if mkdir:
-        path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(ensure_trailing_newline(force_lf(text)).replace("\n", "\r\n"), encoding="utf-8", newline="")
-
-def write_lines(path: Path, lines: list[str], *, mkdir: bool = False) -> None:
-    write_utf8(path, "\n".join(lines), mkdir=mkdir)
 
 def path_tick_variants(old: str) -> list[str]:
     """Candidate spellings for replace-once, including design-path tick variants."""
@@ -189,24 +173,3 @@ def write_text(
         path.parent.mkdir(parents=True, exist_ok=True)
     data = text.encode("utf-8")
     path.write_bytes((b"\xef\xbb\xbf" if bom else b"") + data)
-
-def collapse_blanks(text: str) -> str:
-    """Collapse runs of 2+ blank lines to a single blank line. Leading and trailing blanks are dropped.
-    Preserves the content of non-blank lines. Callers that need BOM/EOL kept should use write_text after."""
-    lines = force_lf(text).split("\n")
-    out: list[str] = []
-    blank = 0
-    for line in lines:
-        if line.strip() == "":
-            blank += 1
-            if blank == 1 and out:
-                out.append("")
-            continue
-        blank = 0
-        out.append(line)
-    while out and out[-1] == "":
-        out.pop()
-    text = "\n".join(out)
-    if text and not text.endswith("\n"):
-        text += "\n"
-    return text

@@ -1,1 +1,551 @@
-{"_comment":"Findings from the tools health bundle (python tools/release.py graphs) verified as legit. Each entry names the finding by its identity (function id, cycle node list, or clone file pair + line count) and says why it stays. The bundle excludes these from its findings and reports them under allowlisted. A finding whose code moves (new lines, new name) stops matching and comes back for triage.","clones":[],"cycles":[{"cycle":["lib.balance_src.Src.insert"],"why":"False positive: ls.insert(...) at balance_src.py:134 is a list method, not a call to this method. The graph resolves the call by name only."},{"cycle":["lib.imglib.geom.crop"],"why":"False positive: im.crop(...) at geom.py:148 is a PIL Image method, not a call to this function."},{"cycle":["lib.imglib.imgio.save"],"why":"False positive: im.save(...) at imgio.py:22 is a PIL Image method, not a call to this function."},{"cycle":["lib.mcp_core.Store.get"],"why":"False positive: self.mem.get(...) at mcp_core.py:124 is a dict method, not a call to this method."},{"cycle":["lib.retry_lib.strip"],"why":"False positive: ln.strip(...) at retry_lib.py:52 is a str method, not a call to this function."},{"cycle":["lib.split_funcs.decode"],"why":"False positive: raw.decode(...) at split_funcs.py:201 is a bytes method, not a call to this function."},{"cycle":["lib.split_funcs.encode"],"why":"False positive: t.encode(...) at split_funcs.py:209 is a str method, not a call to this function."}],"dead_code":[],"import_cycles":[]}
+{
+  "_comment": "Findings from the tools health bundle (python tools/release.py graphs) verified as legit. Each entry names the finding by its identity (function id, cycle node list, or clone file pair + line count) and says why it stays. The bundle excludes these from its findings and reports them under allowlisted. A finding whose code moves (new lines, new name) stops matching and comes back for triage.",
+  "clones": [
+    {
+      "first": "check.py",
+      "second": "find.py",
+      "lines": 11,
+      "why": "Module-header boilerplate (docstring + sys.path + boot import + shared imports); the tool contract requires that shape in every module."
+    },
+    {
+      "first": "check.py",
+      "second": "gate.py",
+      "lines": 11,
+      "why": "Module-header boilerplate (docstring + sys.path + boot import + shared imports); the tool contract requires that shape in every module."
+    },
+    {
+      "first": "lib/checks/bot_load_audit.py",
+      "second": "lib/lookup/summarize_scripts.py",
+      "lines": 10,
+      "why": "Module-header boilerplate (docstring + sys.path + boot import + shared imports); the tool contract requires that shape in every module."
+    },
+    {
+      "first": "lib/checks/bot_punch_list.py",
+      "second": "lib/docs/doc_patch.py",
+      "lines": 17,
+      "why": "Module-header boilerplate (docstring + sys.path + boot import + shared imports); the tool contract requires that shape in every module."
+    },
+    {
+      "first": "lib/checks/bot_punch_list.py",
+      "second": "lib/shots/check_shot_gaps.py",
+      "lines": 16,
+      "why": "Module-header boilerplate (docstring + sys.path + boot import + shared imports); the tool contract requires that shape in every module."
+    },
+    {
+      "first": "lib/checks/bot_punch_list.py",
+      "second": "lib/shots/tutorial_shots.py",
+      "lines": 15,
+      "why": "Module-header boilerplate (docstring + sys.path + boot import + shared imports); the tool contract requires that shape in every module."
+    },
+    {
+      "first": "lib/checks/bot_punch_list.py",
+      "second": "lib/lint/facade_requal.py",
+      "lines": 13,
+      "why": "Module-header boilerplate (docstring + sys.path + boot import + shared imports); the tool contract requires that shape in every module."
+    },
+    {
+      "first": "lib/checks/bot_punch_list.py",
+      "second": "lib/shots/run_shots.py",
+      "lines": 9,
+      "why": "Module-header boilerplate (docstring + sys.path + boot import + shared imports); the tool contract requires that shape in every module."
+    },
+    {
+      "first": "lib/checks/check_load_graph.py",
+      "second": "lib/gates/bot_warnscan.py",
+      "lines": 9,
+      "why": "Module-header boilerplate (docstring + sys.path + boot import + shared imports); the tool contract requires that shape in every module."
+    },
+    {
+      "first": "lib/checks/check_script_cap.py",
+      "second": "lib/perf/web_perf.py",
+      "lines": 23,
+      "why": "Module-header boilerplate (docstring + sys.path + boot import + shared imports); the tool contract requires that shape in every module."
+    },
+    {
+      "first": "lib/checks/check_script_cap.py",
+      "second": "lib/media/make_sfx.py",
+      "lines": 16,
+      "why": "Module-header boilerplate (docstring + sys.path + boot import + shared imports); the tool contract requires that shape in every module."
+    },
+    {
+      "first": "lib/checks/check_script_cap.py",
+      "second": "lib/release/ci_archive.py",
+      "lines": 15,
+      "why": "Module-header boilerplate (docstring + sys.path + boot import + shared imports); the tool contract requires that shape in every module."
+    },
+    {
+      "first": "lib/checks/check_script_cap.py",
+      "second": "lib/shots/review_shots.py",
+      "lines": 12,
+      "why": "Module-header boilerplate (docstring + sys.path + boot import + shared imports); the tool contract requires that shape in every module."
+    },
+    {
+      "first": "lib/checks/check_script_cap.py",
+      "second": "lib/checks/list_oversize_docs.py",
+      "lines": 9,
+      "why": "Module-header boilerplate (docstring + sys.path + boot import + shared imports); the tool contract requires that shape in every module."
+    },
+    {
+      "first": "lib/checks/check_script_cap.py",
+      "second": "lib/docs/code_map.py",
+      "lines": 9,
+      "why": "Module-header boilerplate (docstring + sys.path + boot import + shared imports); the tool contract requires that shape in every module."
+    },
+    {
+      "first": "lib/checks/check_script_cap.py",
+      "second": "lib/lint/lint_hostify.py",
+      "lines": 9,
+      "why": "Module-header boilerplate (docstring + sys.path + boot import + shared imports); the tool contract requires that shape in every module."
+    },
+    {
+      "first": "lib/checks/list_oversize_docs.py",
+      "second": "lib/media/anim_review.py",
+      "lines": 16,
+      "why": "Module-header boilerplate (docstring + sys.path + boot import + shared imports); the tool contract requires that shape in every module."
+    },
+    {
+      "first": "lib/checks/list_oversize_docs.py",
+      "second": "lib/lint/lint_hostify.py",
+      "lines": 10,
+      "why": "Module-header boilerplate (docstring + sys.path + boot import + shared imports); the tool contract requires that shape in every module."
+    },
+    {
+      "first": "lib/checks/list_oversize_docs.py",
+      "second": "lib/lookup/show_func.py",
+      "lines": 10,
+      "why": "Module-header boilerplate (docstring + sys.path + boot import + shared imports); the tool contract requires that shape in every module."
+    },
+    {
+      "first": "lib/docs/code_map.py",
+      "second": "lib/docs/tunables.py",
+      "lines": 15,
+      "why": "Module-header boilerplate (docstring + sys.path + boot import + shared imports); the tool contract requires that shape in every module."
+    },
+    {
+      "first": "lib/docs/code_map.py",
+      "second": "lib/shots/run_shots.py",
+      "lines": 12,
+      "why": "Module-header boilerplate (docstring + sys.path + boot import + shared imports); the tool contract requires that shape in every module."
+    },
+    {
+      "first": "lib/gates/check_gd_load.py",
+      "second": "lib/release/week_start.py",
+      "lines": 14,
+      "why": "Module-header boilerplate (docstring + sys.path + boot import + shared imports); the tool contract requires that shape in every module."
+    },
+    {
+      "first": "lib/gates/run_build_gate.py",
+      "second": "lib/gates/run_smokes.py",
+      "lines": 13,
+      "why": "Module-header boilerplate (docstring + sys.path + boot import + shared imports); the tool contract requires that shape in every module."
+    },
+    {
+      "first": "lib/gates/run_build_gate.py",
+      "second": "lib/slice/session_plan.py",
+      "lines": 13,
+      "why": "Module-header boilerplate (docstring + sys.path + boot import + shared imports); the tool contract requires that shape in every module."
+    },
+    {
+      "first": "lib/gates/run_build_gate.py",
+      "second": "lib/slice/start_build_slice.py",
+      "lines": 14,
+      "why": "Module-header boilerplate (docstring + sys.path + boot import + shared imports); the tool contract requires that shape in every module."
+    },
+    {
+      "first": "lib/gates/run_release_smoke.py",
+      "second": "lib/lookup/list_changed.py",
+      "lines": 16,
+      "why": "Module-header boilerplate (docstring + sys.path + boot import + shared imports); the tool contract requires that shape in every module."
+    },
+    {
+      "first": "lib/gates/run_smokes.py",
+      "second": "lib/slice/retry_lib.py",
+      "lines": 12,
+      "why": "Module-header boilerplate (docstring + sys.path + boot import + shared imports); the tool contract requires that shape in every module."
+    },
+    {
+      "first": "lib/lint/facade_requal.py",
+      "second": "lib/shots/run_shot_flow.py",
+      "lines": 15,
+      "why": "Module-header boilerplate (docstring + sys.path + boot import + shared imports); the tool contract requires that shape in every module."
+    },
+    {
+      "first": "lib/lint/facade_requal.py",
+      "second": "lib/lint/list_unused_funcs.py",
+      "lines": 9,
+      "why": "Module-header boilerplate (docstring + sys.path + boot import + shared imports); the tool contract requires that shape in every module."
+    },
+    {
+      "first": "lib/lint/facade_requal.py",
+      "second": "lib/release/build_changelog.py",
+      "lines": 9,
+      "why": "Module-header boilerplate (docstring + sys.path + boot import + shared imports); the tool contract requires that shape in every module."
+    },
+    {
+      "first": "lib/lint/lint_hostify.py",
+      "second": "lib/lookup/summarize_scripts.py",
+      "lines": 14,
+      "why": "Module-header boilerplate (docstring + sys.path + boot import + shared imports); the tool contract requires that shape in every module."
+    },
+    {
+      "first": "lib/lint/lint_hostify.py",
+      "second": "lib/lint/move_script_cluster.py",
+      "lines": 10,
+      "why": "Module-header boilerplate (docstring + sys.path + boot import + shared imports); the tool contract requires that shape in every module."
+    },
+    {
+      "first": "lib/lint/list_unused_funcs.py",
+      "second": "lib/lint/unused_graph.py",
+      "lines": 11,
+      "why": "Shared engine-hook name head (VIRTUAL frozenset); the two sets deliberately differ in tail (unused_graph covers more hooks), so merging would change which names count as virtual in each pass."
+    },
+    {
+      "first": "lib/lint/list_unused_funcs.py",
+      "second": "lib/lint/unused_graph.py",
+      "lines": 10,
+      "why": "Near-duplicate with different blanking semantics: list_unused_funcs.code_of blanks whole literals including quotes, unused_graph.code_of keeps the quotes and blanks contents; merging would change matching in one of them."
+    },
+    {
+      "first": "lib/lint/move_script_cluster.py",
+      "second": "lib/release/pages_game_hash.py",
+      "lines": 9,
+      "why": "Module-header boilerplate (docstring + sys.path + boot import + shared imports); the tool contract requires that shape in every module."
+    },
+    {
+      "first": "lib/lint/normalize_blanks.py",
+      "second": "lib/lookup/list_scenes.py",
+      "lines": 15,
+      "why": "Module-header boilerplate (docstring + sys.path + boot import + shared imports); the tool contract requires that shape in every module."
+    },
+    {
+      "first": "lib/lint/split_funcs.py",
+      "second": "lib/media/process_gear_icons.py",
+      "lines": 9,
+      "why": "Module-header boilerplate (docstring + sys.path + boot import + shared imports); the tool contract requires that shape in every module."
+    }
+  ],
+  "cycles": [
+    {
+      "cycle": [
+        "lib.balance_src.Src.insert"
+      ],
+      "why": "False positive: ls.insert(...) at balance_src.py:134 is a list method, not a call to this method. The graph resolves the call by name only."
+    },
+    {
+      "cycle": [
+        "lib.imglib.geom.crop"
+      ],
+      "why": "False positive: im.crop(...) at geom.py:148 is a PIL Image method, not a call to this function."
+    },
+    {
+      "cycle": [
+        "lib.imglib.imgio.save"
+      ],
+      "why": "False positive: im.save(...) at imgio.py:22 is a PIL Image method, not a call to this function."
+    },
+    {
+      "cycle": [
+        "lib.mcp_core.Store.get"
+      ],
+      "why": "False positive: self.mem.get(...) at mcp_core.py:124 is a dict method, not a call to this method."
+    },
+    {
+      "cycle": [
+        "lib.retry_lib.strip"
+      ],
+      "why": "False positive: ln.strip(...) at retry_lib.py:52 is a str method, not a call to this function."
+    },
+    {
+      "cycle": [
+        "lib.split_funcs.decode"
+      ],
+      "why": "False positive: raw.decode(...) at split_funcs.py:201 is a bytes method, not a call to this function."
+    },
+    {
+      "cycle": [
+        "lib.split_funcs.encode"
+      ],
+      "why": "False positive: t.encode(...) at split_funcs.py:209 is a str method, not a call to this function."
+    },
+    {
+      "cycle": [
+        "lib.agent_log.rel",
+        "lib.agent_log.repo_root",
+        "lib.doc_patch._shown",
+        "lib.doc_patch.read_text",
+        "lib.facade_requal.find",
+        "lib.gather_agent.meta",
+        "lib.gather_agent.set_meta",
+        "lib.gather_agent.start",
+        "lib.md_format_lib.detect_eol",
+        "lib.md_format_lib.read_text",
+        "lib.plan_index.resolve"
+      ],
+      "why": "False positive: name-only resolution. Path.read_text / str.find / dict.get calls collide with these function names; agent_log.rel, agent_log.repo_root, md_format_lib.detect_eol, facade_requal.find and plan_index.resolve have no outgoing call to any other node in the set, so no directed cycle exists. The real edges are a DAG: doc_patch._shown -> agent_log.rel/repo_root, doc_patch.read_text -> md_format_lib.read_text -> detect_eol, gather_agent.start -> set_meta -> meta."
+    },
+    {
+      "cycle": [
+        "lib.bot_punch_list.parse_args"
+      ],
+      "why": "False positive: parser.parse_args is argparse's method, not a call to this function."
+    },
+    {
+      "cycle": [
+        "lib.bot_smokes._selftest",
+        "lib.bot_smokes.main"
+      ],
+      "why": "Standard selftest pattern: _selftest drives main() on a scratch root; main dispatches to _selftest on --selftest."
+    },
+    {
+      "cycle": [
+        "lib.bot_smokes.run_phase"
+      ],
+      "why": "Intentional self-recursion: phase 6 re-runs itself for the open_timing retry and frame_art."
+    },
+    {
+      "cycle": [
+        "lib.check_script_cap.parse_args"
+      ],
+      "why": "False positive: parser.parse_args is argparse's method, not a call to this function."
+    },
+    {
+      "cycle": [
+        "lib.godot_slots.release",
+        "lib.run_desktop_perf.Run.close"
+      ],
+      "why": "False positive: fh.close() in godot_slots.py resolves by name to Run.close; release never calls it."
+    },
+    {
+      "cycle": [
+        "lib.list_unused_funcs._members_of"
+      ],
+      "why": "Intentional recursion with a seen guard (extends chains)."
+    },
+    {
+      "cycle": [
+        "lib.stale_cmds.Scan._mod_flags"
+      ],
+      "why": "Intentional recursion with seen/depth guards."
+    },
+    {
+      "cycle": [
+        "lib.unused_graph.Graph._schema_keys"
+      ],
+      "why": "Intentional recursion with depth/seen guards."
+    },
+    {
+      "cycle": [
+        "lib.unused_graph.Graph._typed",
+        "lib.unused_graph.Graph.resolve"
+      ],
+      "why": "Intentional mutual recursion, depth-guarded (resolve calls _typed, _typed calls resolve)."
+    }
+  ],
+  "dead_code": [
+    {
+      "function": "lib.agent_log.guarded",
+      "why": "Live: every tool entry point calls agent_log.guarded(main)."
+    },
+    {
+      "function": "lib.boot._utf8_stdio",
+      "why": "Called at module level on import (boot.py:24)."
+    },
+    {
+      "function": "lib.boot.forward",
+      "why": "Called by tools/bot_status.py (boot.forward)."
+    },
+    {
+      "function": "lib.bot_punch_list.explore.<locals>.textsize",
+      "why": "Passed as a callable to scope.run('textsize', textsize)."
+    },
+    {
+      "function": "lib.bot_warnscan.godot_cmd",
+      "why": "Called in bot_warnscan.py:383."
+    },
+    {
+      "function": "lib.bot_warnscan.run_job",
+      "why": "Called in bot_warnscan.py:402,405 (including via the pool map)."
+    },
+    {
+      "function": "lib.bot_warnscan_lib.merge",
+      "why": "Called in bot_warnscan.py:408."
+    },
+    {
+      "function": "lib.check_load_graph._normalize_cycle",
+      "why": "Called in check_load_graph.py:252."
+    },
+    {
+      "function": "lib.check_prove.main.<locals>.fake",
+      "why": "Called by the selftest cases in check_prove.py:298-299."
+    },
+    {
+      "function": "lib.check_script_cap.selftest.<locals>.run",
+      "why": "Called by the selftest cases in check_script_cap.py."
+    },
+    {
+      "function": "lib.check_tool_cli.check_entry",
+      "why": "Called in check_tool_cli.py:471."
+    },
+    {
+      "function": "lib.check_tool_cli.check_py",
+      "why": "Called in check_tool_cli.py:475."
+    },
+    {
+      "function": "lib.check_tool_cli.hook_probe",
+      "why": "Called in check_tool_cli.py:395."
+    },
+    {
+      "function": "lib.check_tool_cli.main.<locals>.check_one",
+      "why": "Called via the pool map in check_tool_cli.py:482."
+    },
+    {
+      "function": "lib.check_tool_cli.smoke_one",
+      "why": "Called in check_tool_cli.py:411."
+    },
+    {
+      "function": "lib.check_tool_cli.smoke_run.<locals>.process_stem",
+      "why": "Submitted to the pool in check_tool_cli.py:416."
+    },
+    {
+      "function": "lib.code_map.cmd_check",
+      "why": "Subcommand dispatch dict in code_map.py:238."
+    },
+    {
+      "function": "lib.code_map.cmd_patch",
+      "why": "Subcommand dispatch dict in code_map.py:238."
+    },
+    {
+      "function": "lib.code_map.cmd_row",
+      "why": "Subcommand dispatch dict in code_map.py:238."
+    },
+    {
+      "function": "lib.code_map.cmd_sweep",
+      "why": "Subcommand dispatch dict in code_map.py:238."
+    },
+    {
+      "function": "lib.combat_recovery_test.selftest",
+      "why": "Run by path with --selftest via check_selftests discovery; has a __main__ block."
+    },
+    {
+      "function": "lib.dupes_gate.drop_covered.<locals>.inside",
+      "why": "Used in the list comprehension in drop_covered."
+    },
+    {
+      "function": "lib.godot_lib.main",
+      "why": "Entry point via the __main__ guard (godot_lib.py:418)."
+    },
+    {
+      "function": "lib.godot_lib.restore_import_churn.<locals>.git",
+      "why": "Called repeatedly inside restore_import_churn."
+    },
+    {
+      "function": "lib.godot_slots.held.__enter__",
+      "why": "Context-manager protocol; `with godot_slots.held(...)` in bake_frame_art.py and bot_warnscan.py."
+    },
+    {
+      "function": "lib.godot_slots.held.__exit__",
+      "why": "Context-manager protocol; `with godot_slots.held(...)` in bake_frame_art.py and bot_warnscan.py."
+    },
+    {
+      "function": "lib.godot_slots.main",
+      "why": "Entry point via the __main__ guard (godot_slots.py:178)."
+    },
+    {
+      "function": "lib.list_dupes.Norm.visit_Name",
+      "why": "ast.NodeTransformer dispatch: the framework calls visit_<ClassName>."
+    },
+    {
+      "function": "lib.list_dupes.Norm.visit_arg",
+      "why": "ast.NodeTransformer dispatch: the framework calls visit_<ClassName>."
+    },
+    {
+      "function": "lib.list_unused_funcs.facade_auto.<locals>.add",
+      "why": "Called inside facade_auto to record reached names."
+    },
+    {
+      "function": "lib.load_routes._parse_scalar",
+      "why": "Called by the constrained-YAML parser (load_routes.py:89,110,129)."
+    },
+    {
+      "function": "lib.load_routes.parse_constrained_yaml.<locals>.parse_block",
+      "why": "Recursive parser, called at load_routes.py:92,118."
+    },
+    {
+      "function": "lib.load_routes.parse_constrained_yaml.<locals>.parse_list",
+      "why": "Called at load_routes.py:72."
+    },
+    {
+      "function": "lib.load_routes.parse_constrained_yaml.<locals>.parse_map_from_inline",
+      "why": "Called at load_routes.py:114."
+    },
+    {
+      "function": "lib.md_format_lib.path_tick_variants.<locals>.add",
+      "why": "Called inside path_tick_variants to collect variants."
+    },
+    {
+      "function": "lib.process_cleanup_test.selftest",
+      "why": "Run by path with --selftest via check_selftests discovery; has a __main__ block."
+    },
+    {
+      "function": "lib.process_cleanup_test.selftest.<locals>.Bar.__setattr__",
+      "why": "Dunder: attribute writes on the Bar fixture call it implicitly."
+    },
+    {
+      "function": "lib.process_cleanup_test.selftest.<locals>.GDMap.erase",
+      "why": "Fixture double for a GDScript Dictionary; the emulated GDScript in app_run.gd calls fighters.erase(id)."
+    },
+    {
+      "function": "lib.process_cleanup_test.selftest.<locals>.GDMap.is_empty",
+      "why": "Fixture double for a GDScript Dictionary; the emulated GDScript calls fighters.is_empty() / quest_active.is_empty()."
+    },
+    {
+      "function": "lib.process_cleanup_test.selftest.<locals>.Size.x",
+      "why": "Property; its getter is read in the selftest asserts (size.x == 50/100)."
+    },
+    {
+      "function": "lib.prove_scope.main",
+      "why": "Entry point via the __main__ guard (prove_scope.py:397)."
+    },
+    {
+      "function": "lib.prove_scope.save",
+      "why": "Called via the prove_scope alias self.ps.save in bot_punch_list.py:114."
+    },
+    {
+      "function": "lib.prove_scope.script_diff_is_deletion_only.<locals>.noise",
+      "why": "Called at prove_scope.py:118."
+    },
+    {
+      "function": "lib.split_funcs.main.<locals>.lines",
+      "why": "Called in split_funcs main (lines(text) - lines(new))."
+    },
+    {
+      "function": "lib.unused_chunk.git_tip.<locals>.run",
+      "why": "Called in git_tip's return statement."
+    },
+    {
+      "function": "lib.unused_graph.Graph._arg_scripts",
+      "why": "Called in unused_graph.py:1010."
+    },
+    {
+      "function": "lib.unused_graph.Graph._bind_params.<locals>.lookup",
+      "why": "Called in unused_graph.py:1066."
+    }
+  ],
+  "import_cycles": [
+    {
+      "cycle": [
+        "lib/checks/check_prove.py",
+        "lib/checks/prove_selftest.py"
+      ],
+      "why": "No import-time cycle: check_prove imports prove_selftest deferred inside selftest(); prove_selftest's top-level import of check_prove loads first."
+    },
+    {
+      "cycle": [
+        "lib/lint/list_unused_funcs.py",
+        "lib/lint/unused_selftest.py",
+        "lib/lint/unused_selftest_chunk.py"
+      ],
+      "why": "No import-time cycle: every leg is a deferred import inside a function (list_unused_funcs main --selftest branch; run() in both selftest modules)."
+    }
+  ]
+}
