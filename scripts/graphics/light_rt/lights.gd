@@ -14,27 +14,41 @@ static func _dungeon_lights(host: Node, x0: int, z0: int, tw: int, th: int) -> A
 	var cap: int = int(_bal("light_source_cap", T.LIGHT_SOURCE_CAP))
 	if plant_old:
 		cap = 32
+	var ranked: Array = _prop_lights(rt, x0, z0, tw, th, focus)
+	ranked.append_array(_site_lights(rt, x0, z0, tw, th, focus))
+	return _pick_lights(ranked, cap)
+
+static func _prop_lights(rt: Variant, x0: int, z0: int, tw: int, th: int, focus: Vector2i) -> Array:
 	var ranked: Array = []
 	for node in rt._props:
-		if not is_instance_valid(node):
-			continue
-		var kind: String = str(node.get("kind"))
-		if kind != "crystal" and kind != "campfire":
-			continue
-		var cell: Vector2i = _node_cell(node)
-		if not _inside(cell.x, cell.y, x0, z0, tw, th):
-			continue
-		var wx: float = float(cell.x) + 0.5
-		var wz: float = float(cell.y) + 0.5
-		if kind != "crystal":
-			var body: Node3D = node as Node3D
-			if body != null:
-				wx = body.global_position.x
-				wz = body.global_position.z
-		var item: Dictionary = _light_at(wx, wz, x0, z0, kind)
-		item["pri"] = 0
-		item["dist"] = _dist(cell, focus)
-		ranked.append(item)
+		var item: Dictionary = _prop_light(node, x0, z0, tw, th, focus)
+		if not item.is_empty():
+			ranked.append(item)
+	return ranked
+
+static func _prop_light(node: Node, x0: int, z0: int, tw: int, th: int, focus: Vector2i) -> Dictionary:
+	if not is_instance_valid(node):
+		return {}
+	var kind: String = str(node.get("kind"))
+	if kind != "crystal" and kind != "campfire":
+		return {}
+	var cell: Vector2i = _node_cell(node)
+	if not _inside(cell.x, cell.y, x0, z0, tw, th):
+		return {}
+	var wx: float = float(cell.x) + 0.5
+	var wz: float = float(cell.y) + 0.5
+	if kind != "crystal":
+		var body: Node3D = node as Node3D
+		if body != null:
+			wx = body.global_position.x
+			wz = body.global_position.z
+	var item: Dictionary = _light_at(wx, wz, x0, z0, kind)
+	item["pri"] = 0
+	item["dist"] = _dist(cell, focus)
+	return item
+
+static func _site_lights(rt: Variant, x0: int, z0: int, tw: int, th: int, focus: Vector2i) -> Array:
+	var ranked: Array = []
 	for raw_site in rt._sites:
 		var site: Dictionary = raw_site as Dictionary
 		var fx: int = int(site["fx"])
@@ -51,6 +65,9 @@ static func _dungeon_lights(host: Node, x0: int, z0: int, tw: int, th: int) -> A
 		torch["pri"] = 1
 		torch["dist"] = _dist(Vector2i(fx, fz), focus)
 		ranked.append(torch)
+	return ranked
+
+static func _pick_lights(ranked: Array, cap: int) -> Array:
 	var picked: Array = []
 	var guard: int = 0
 	while picked.size() < cap and guard < ranked.size() + 2:
