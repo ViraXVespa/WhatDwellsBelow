@@ -74,46 +74,60 @@ static func drop(ui: CanvasLayer) -> void:
 	st(ui, msg)
 	rebuild(ui)
 
+static func _destroy_locked(ui: CanvasLayer, sel: String, slot: String) -> bool:
+	if sel.begins_with("slot:") and locked_slot(slot):
+		st(ui, App.tr("common.weapon_and_tool_stay_equipped"))
+		return true
+	if sel.begins_with("opt:") and locked_slot(slot) and str(sel.split(":")[1] if sel.split(":").size() > 1 else "") == "equipped":
+		st(ui, App.tr("common.weapon_and_tool_stay_equipped"))
+		return true
+	return false
+
+static func _destroy_opt(ui: CanvasLayer, sel: String, slot: String, it: Dictionary) -> bool:
+	var src: String = sel.split(":")[1] if sel.split(":").size() > 1 else ""
+	if src == "bank":
+		App.prog.drop_stash(int(it.uid))
+	elif src == "hold" and slot != "":
+		var h: Array = App.prog.holds[slot]
+		for i: int in range(h.size() - 1, -1, -1):
+			if int(h[i].uid) == int(it.uid):
+				h.remove_at(i)
+		App.prog.holds[slot] = h
+	elif src == "bag":
+		App.prog.remove_uid(int(it.uid))
+	elif src == "starter":
+		st(ui, App.tr("act_items.starters_aren_t_stored"))
+		return false
+	else:
+		st(ui, App.tr("common.can_t_destroy_that"))
+		return false
+	return true
+
+static func _destroy_remove(ui: CanvasLayer, sel: String, slot: String, it: Dictionary) -> bool:
+	if sel.begins_with("bag:"):
+		App.prog.remove_uid(int(it.uid))
+		return true
+	if sel.begins_with("slot:"):
+		App.prog.take_slot(slot)
+		return true
+	if sel.begins_with("opt:"):
+		return _destroy_opt(ui, sel, slot, it)
+	st(ui, App.tr("common.can_t_destroy_that"))
+	return false
+
 static func destroy(ui: CanvasLayer) -> void:
 	if str(ui.get("gear_mode")) == "anvil":
 		st(ui, App.tr("common.use_analyze_to_destroy_a"))
 		return
 	var sel := str(ui.inv_sel)
-	var it := Text.selected(ui)
-	var slot := Text.selected_slot(ui)
-	if sel.begins_with("slot:") and locked_slot(slot):
-		st(ui, App.tr("common.weapon_and_tool_stay_equipped"))
-		return
-	if sel.begins_with("opt:") and locked_slot(slot) and str(sel.split(":")[1] if sel.split(":").size() > 1 else "") == "equipped":
-		st(ui, App.tr("common.weapon_and_tool_stay_equipped"))
+	var it: Dictionary = Text.selected(ui)
+	var slot: String = Text.selected_slot(ui)
+	if _destroy_locked(ui, sel, slot):
 		return
 	if it.is_empty() and not sel.begins_with("slot:"):
 		st(ui, App.tr("act_items.nothing_to_destroy"))
 		return
-	if sel.begins_with("bag:"):
-		App.prog.remove_uid(int(it.uid))
-	elif sel.begins_with("slot:"):
-		App.prog.take_slot(slot)
-	elif sel.begins_with("opt:"):
-		var src := sel.split(":")[1] if sel.split(":").size() > 1 else ""
-		if src == "bank":
-			App.prog.drop_stash(int(it.uid))
-		elif src == "hold" and slot != "":
-			var h: Array = App.prog.holds[slot]
-			for i: int in range(h.size() - 1, -1, -1):
-				if int(h[i].uid) == int(it.uid):
-					h.remove_at(i)
-			App.prog.holds[slot] = h
-		elif src == "bag":
-			App.prog.remove_uid(int(it.uid))
-		elif src == "starter":
-			st(ui, App.tr("act_items.starters_aren_t_stored"))
-			return
-		else:
-			st(ui, App.tr("common.can_t_destroy_that"))
-			return
-	else:
-		st(ui, App.tr("common.can_t_destroy_that"))
+	if not _destroy_remove(ui, sel, slot, it):
 		return
 	st(ui, App.tr("act_items.destroyed"))
 	App.save_now()

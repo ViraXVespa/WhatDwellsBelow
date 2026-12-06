@@ -52,28 +52,35 @@ static var last_other := ""
 ## Writes ev into one slot; an equal event on another action swaps in the displaced one.
 ## Returns BOUND, SWAPPED (the other action took the displaced event), or REFUSED (no change: fixed pool, stick axis,
 ## or a swap that would leave the other action unbound).
-static func bind_slot(action: String, pool: String, slot: int, ev: InputEvent) -> int:
-	last_other = ""
-	if not Table.can_rebind(action, pool) or not event_in_pool(ev, pool):
-		return REFUSED
+static func _is_stick_axis(ev: InputEvent) -> bool:
 	if ev is InputEventJoypadMotion:
 		var ax: int = (ev as InputEventJoypadMotion).axis
-		if ax == JOY_AXIS_LEFT_X or ax == JOY_AXIS_LEFT_Y or ax == JOY_AXIS_RIGHT_X or ax == JOY_AXIS_RIGHT_Y:
-			return REFUSED
-	if not InputMap.has_action(action):
-		InputMap.add_action(action, 0.25)
-	var other_act: String = ""
-	var other_slot: int = -1
+		return ax == JOY_AXIS_LEFT_X or ax == JOY_AXIS_LEFT_Y or ax == JOY_AXIS_RIGHT_X or ax == JOY_AXIS_RIGHT_Y
+	return false
+
+static func _bind_refused(action: String, pool: String, ev: InputEvent) -> bool:
+	if not Table.can_rebind(action, pool) or not event_in_pool(ev, pool):
+		return true
+	return _is_stick_axis(ev)
+
+static func _find_swap_partner(action: String, pool: String, slot: int, ev: InputEvent) -> Dictionary:
 	for r: Dictionary in Table.rebindable():
 		var a: String = str(r.id)
 		var evs: Array = pool_events(a, pool)
 		for i: int in evs.size():
 			if events_equal(evs[i], ev) and not (a == action and i == slot):
-				other_act = a
-				other_slot = i
-				break
-		if other_act != "":
-			break
+				return {"act": a, "slot": i}
+	return {"act": "", "slot": -1}
+
+static func bind_slot(action: String, pool: String, slot: int, ev: InputEvent) -> int:
+	last_other = ""
+	if _bind_refused(action, pool, ev):
+		return REFUSED
+	if not InputMap.has_action(action):
+		InputMap.add_action(action, 0.25)
+	var found: Dictionary = _find_swap_partner(action, pool, slot, ev)
+	var other_act: String = String(found["act"])
+	var other_slot: int = int(found["slot"])
 	var displaced: InputEvent = slot_event(action, pool, slot)
 	last_other = other_act
 	if other_act == action and displaced == null:

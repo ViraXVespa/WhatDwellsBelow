@@ -116,24 +116,35 @@ static func _menu_panel(ui: CanvasLayer) -> ColorRect:
 			best_a = a
 	return best
 
+static func _merge_empty(row: Dictionary, action: String) -> bool:
+	return action == "" and str(row.get("text", "")) == "" and not bool(row.get("page_prev", false)) and not bool(row.get("page_next", false))
+
+static func _merge_dropped_action(action: String) -> bool:
+	if action == Prompts.page_prev() or action == Prompts.page_next():
+		return true
+	return action == "tab_left" or action == "tab_right"
+
+static func _merge_keep(row: Dictionary, seen: Dictionary) -> bool:
+	var action := str(row.get("action", ""))
+	if _merge_empty(row, action):
+		return false
+	if _merge_dropped_action(action):
+		return false
+	if action != "" and seen.has(action):
+		return false
+	if action != "":
+		seen[action] = true
+	if bool(row.get("hide", false)):
+		return false
+	return true
+
 static func merge_parts(extra: Array) -> Array:
 	var out: Array = []
 	var seen: Dictionary = {}
 	for row: Variant in extra:
 		if not (row is Dictionary):
 			continue
-		var action := str(row.get("action", ""))
-		if action == "" and str(row.get("text", "")) == "" and not bool(row.get("page_prev", false)) and not bool(row.get("page_next", false)):
-			continue
-		if action == Prompts.page_prev() or action == Prompts.page_next():
-			continue
-		if action == "tab_left" or action == "tab_right":
-			continue
-		if action != "" and seen.has(action):
-			continue
-		if action != "":
-			seen[action] = true
-		if bool(row.get("hide", false)):
+		if not _merge_keep(row, seen):
 			continue
 		out.append(row)
 	if not seen.has("ui_accept"):

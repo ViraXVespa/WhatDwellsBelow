@@ -16,7 +16,7 @@ const STRIP_INK := Color(0.93, 0.88, 0.76)
 ## HUD chrome. Host is the CanvasLayer at scripts/ui/hud.gd.
 
 
-static func build(host: CanvasLayer) -> void:
+static func _build_border(host: CanvasLayer) -> void:
 	host.border = Control.new()
 	host.border.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	host.border.visible = false
@@ -25,6 +25,8 @@ static func build(host: CanvasLayer) -> void:
 	host.border_bottom = _edge(host, "bottom")
 	host.border_left = _edge(host, "left")
 	host.border_right = _edge(host, "right")
+
+static func _build_strip(host: CanvasLayer) -> void:
 	host.strip = Control.new()
 	host.add_child(host.strip)
 	var card := _patch(CARD_TEX, Vector2.ZERO, Vector2(host.STRIP_W, host.STRIP_H), 12, 12, 12, 12, true)
@@ -47,6 +49,8 @@ static func build(host: CanvasLayer) -> void:
 	host.wound.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	host.wound.visible = false
 	host.strip.add_child(host.wound)
+
+static func _build_bars(host: CanvasLayer) -> void:
 	host.hp_fill = meter(host.strip, Vector2(88, 18), Vector2(host.HP_W, 16), Color(0.72, 0.18, 0.16))
 	host.hp_lab = lab(host.strip, Vector2(88, 16), Vector2(host.HP_W, 20), 16)
 	host.mana_fill = meter(host.strip, Vector2(88, 38), Vector2(host.MANA_W, 14), Color(0.42, 0.68, 0.95))
@@ -85,6 +89,8 @@ static func build(host: CanvasLayer) -> void:
 	host.gem.size = Vector2(64, 64)
 	host.gem.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	host.strip.add_child(host.gem)
+
+static func _build_prompt_toast(host: CanvasLayer) -> void:
 	host.prompt_back = ColorRect.new()
 	host.prompt_back.color = Color(0.11, 0.11, 0.12, 0.92)
 	host.prompt_back.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -98,6 +104,8 @@ static func build(host: CanvasLayer) -> void:
 	host.strip.add_child(host.prompt_row)
 	host.toast = lab(host, Vector2(24, 16 + host.STRIP_H + 8), Vector2(420, 28), 20, true)
 	host.toast.add_theme_color_override("font_color", Color(1.0, 0.88, 0.45))
+
+static func _build_boss_mini(host: CanvasLayer) -> void:
 	host.boss_wrap = Control.new()
 	host.boss_wrap.size = Vector2(420, 50)
 	host.add_child(host.boss_wrap)
@@ -120,6 +128,13 @@ static func build(host: CanvasLayer) -> void:
 	host.fps_lab = lab(host, Vector2.ZERO, Vector2(140, 28), 16, true)
 	host.look_lab = lab(host, Vector2.ZERO, Vector2(420, 28), 16, true)
 	host.look_lab.add_theme_color_override("font_color", Color(0.95, 0.82, 0.45))
+
+static func build(host: CanvasLayer) -> void:
+	_build_border(host)
+	_build_strip(host)
+	_build_bars(host)
+	_build_prompt_toast(host)
+	_build_boss_mini(host)
 	layout(host)
 	load_portrait(host)
 

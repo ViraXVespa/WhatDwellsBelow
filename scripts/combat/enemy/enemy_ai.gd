@@ -4,6 +4,68 @@ const Combat := preload("res://scripts/combat/combat.gd")
 const Atk := preload("res://scripts/combat/enemy/enemy_atk.gd")
 const Move := preload("res://scripts/combat/enemy/enemy_move.gd")
 
+static func _is_attacking(host: EnemyHost) -> bool:
+	return host.state == host.ST_WIND or host.state == host.ST_STRIKE or host.state == host.ST_REC
+
+static func _tick_flee(host: EnemyHost, delta: float, to_p: Vector2) -> bool:
+	if host.state == host.ST_FLEE:
+		do_flee(host, delta, to_p)
+		return true
+	return false
+
+static func _tick_attacking(host: EnemyHost, delta: float) -> bool:
+	if _is_attacking(host):
+		Atk.do_attack(host, delta)
+		return true
+	return false
+
+static func _can_reaggro(host: EnemyHost, has_los: bool, dist: float, from_post: float) -> bool:
+	return has_los and dist < App.bal.aggro_range and from_post < App.bal.leash_range * 0.75 and host.reaggro_t <= 0.0
+
+static func _tick_leash(host: EnemyHost, delta: float, from_post: float, has_los: bool, dist: float) -> bool:
+	if from_post > App.bal.leash_range:
+		host.state = host.ST_RETURN
+		host.reaggro_t = App.bal.reaggro_cd
+		steer_to(host, host.post, delta)
+		return true
+	if host.state == host.ST_RETURN:
+		if from_post < 0.45:
+			host.state = host.ST_IDLE
+			host.velocity = Vector3.ZERO
+			return true
+		if _can_reaggro(host, has_los, dist, from_post):
+			host.state = host.ST_CHASE
+			return true
+		steer_to(host, host.post, delta)
+		return true
+	return false
+
+static func _tick_engage(host: EnemyHost, delta: float, ppos: Vector3, dist: float, has_los: bool) -> bool:
+	if has_los and dist <= App.bal.aggro_range:
+		if dist <= host.atk_range:
+			Atk.begin_windup(host)
+			return true
+		host.state = host.ST_CHASE
+		host.hunt_t = App.bal.hunt_duration
+		steer_to(host, ppos, delta)
+		return true
+	return false
+
+static func _tick_hunt(host: EnemyHost, delta: float) -> bool:
+	if host.state == host.ST_CHASE or host.state == host.ST_HUNT:
+		host.hunt_t -= delta
+		host.state = host.ST_HUNT
+		if host.hunt_t <= 0.0:
+			host.state = host.ST_RETURN
+			steer_to(host, host.post, delta)
+			return true
+		steer_to(host, host.last_seen, delta)
+		var near_last: bool = Vector2(host.last_seen.x - host.global_position.x, host.last_seen.z - host.global_position.z).length() < 0.4
+		if near_last:
+			host.state = host.ST_RETURN
+		return true
+	return false
+
 static func tick(host: EnemyHost, delta: float) -> void:
 	var player: Node = host._player() as Node
 	if player == null:
@@ -18,46 +80,15 @@ static func tick(host: EnemyHost, delta: float) -> void:
 		host.last_seen = ppos
 		if to_p.length_squared() > 0.0001:
 			host.aim = to_p.normalized()
-	if host.state == host.ST_FLEE:
-		do_flee(host, delta, to_p)
+	if _tick_flee(host, delta, to_p):
 		return
-	if host.state == host.ST_WIND or host.state == host.ST_STRIKE or host.state == host.ST_REC:
-		Atk.do_attack(host, delta)
+	if _tick_attacking(host, delta):
 		return
-	if from_post > App.bal.leash_range:
-		host.state = host.ST_RETURN
-		host.reaggro_t = App.bal.reaggro_cd
-		steer_to(host, host.post, delta)
+	if _tick_leash(host, delta, from_post, has_los, dist):
 		return
-	if host.state == host.ST_RETURN:
-		if from_post < 0.45:
-			host.state = host.ST_IDLE
-			host.velocity = Vector3.ZERO
-			return
-		if has_los and dist < App.bal.aggro_range and from_post < App.bal.leash_range * 0.75 and host.reaggro_t <= 0.0:
-			host.state = host.ST_CHASE
-			return
-		steer_to(host, host.post, delta)
+	if _tick_engage(host, delta, ppos, dist, has_los):
 		return
-	if has_los and dist <= App.bal.aggro_range:
-		if dist <= host.atk_range:
-			Atk.begin_windup(host)
-			return
-		host.state = host.ST_CHASE
-		host.hunt_t = App.bal.hunt_duration
-		steer_to(host, ppos, delta)
-		return
-	if host.state == host.ST_CHASE or host.state == host.ST_HUNT:
-		host.hunt_t -= delta
-		host.state = host.ST_HUNT
-		if host.hunt_t <= 0.0:
-			host.state = host.ST_RETURN
-			steer_to(host, host.post, delta)
-			return
-		steer_to(host, host.last_seen, delta)
-		var near_last: bool = Vector2(host.last_seen.x - host.global_position.x, host.last_seen.z - host.global_position.z).length() < 0.4
-		if near_last:
-			host.state = host.ST_RETURN
+	if _tick_hunt(host, delta):
 		return
 	idle(host, delta)
 

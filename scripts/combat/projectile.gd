@@ -119,44 +119,62 @@ func _physics_process(delta: float) -> void:
 func _cov_at(host: Node3D) -> float:
 	return Cover.hit_shot(_tip(), dir, _tip_r(), host)
 
-func _strike(delta: float) -> bool:
-	var tip := _tip()
-	var rad := _tip_r()
-	if hurt_player:
-		var tree := get_tree()
-		if tree:
-			var player: PlayerS = tree.get_first_node_in_group("player") as PlayerS
-			if player != null:
-				var cov := _cov_at(player)
-				if Cover.connected(cov):
-					player.take_hit(live_dmg * Cover.dmg_mult(cov), dir, crit and Cover.crit_ok(cov), source, hit_lv)
-					queue_free()
-					return true
+func _strike_player() -> bool:
+	var tree: SceneTree = get_tree()
+	if tree == null:
 		return false
-	_smash_breakables(tip, rad)
+	var player: PlayerS = tree.get_first_node_in_group("player") as PlayerS
+	if player == null:
+		return false
+	var cov: float = _cov_at(player)
+	if Cover.connected(cov):
+		player.take_hit(live_dmg * Cover.dmg_mult(cov), dir, crit and Cover.crit_ok(cov), source, hit_lv)
+		queue_free()
+		return true
+	return false
+
+func _is_strike_target(e: Node, tip: Vector3, rad: float) -> bool:
+	if e == null or not is_instance_valid(e) or not _near_tip(e as Node3D, tip, rad):
+		return false
+	if e.has_method("is_alive") and not e.is_alive():
+		return false
+	if body_hits.has(e.get_instance_id()):
+		return false
+	return true
+
+func _best_enemy(tip: Vector3, rad: float) -> Dictionary:
 	var best: Node = null
 	var best_cov := 0.0
 	for e in Combat.enemies():
-		if e == null or not is_instance_valid(e) or not _near_tip(e as Node3D, tip, rad):
+		if not _is_strike_target(e, tip, rad):
 			continue
-		if e.has_method("is_alive") and not e.is_alive():
-			continue
-		if body_hits.has(e.get_instance_id()):
-			continue
-		var cov := _cov_at(e as Node3D)
+		var cov: float = _cov_at(e as Node3D)
 		if Cover.connected(cov) and cov >= best_cov:
 			best_cov = cov
 			best = e
+	return {"node": best, "cov": best_cov}
+
+func _strike_locked(best: Node, best_cov: float, delta: float) -> bool:
+	if lock_e != null and lock_e != best:
+		if _resolve(lock_e, lock_cov):
+			return true
+	lock_e = best
+	lock_cov = maxf(lock_cov, best_cov)
+	lock_t += delta
+	if lock_cov >= 0.999 or lock_t >= EMBED:
+		return _resolve(lock_e, lock_cov)
+	return false
+
+func _strike(delta: float) -> bool:
+	var tip: Vector3 = _tip()
+	var rad: float = _tip_r()
+	if hurt_player:
+		return _strike_player()
+	_smash_breakables(tip, rad)
+	var found: Dictionary = _best_enemy(tip, rad)
+	var best: Node = found["node"] as Node
 	if best != null:
-		if lock_e != null and lock_e != best:
-			if _resolve(lock_e, lock_cov):
-				return true
-		lock_e = best
-		lock_cov = maxf(lock_cov, best_cov)
-		lock_t += delta
-		if lock_cov >= 0.999 or lock_t >= EMBED:
-			return _resolve(lock_e, lock_cov)
-		return false
+		return _strike_locked(best, float(found["cov"]), delta)
 	if lock_e != null:
 		return _resolve(lock_e, lock_cov)
 	return false
