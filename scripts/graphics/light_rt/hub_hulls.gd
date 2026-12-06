@@ -95,7 +95,22 @@ static func _hull_owner(mi: MeshInstance3D) -> Node:
 
 ## Pushes hulls (plus plant_shift) to the ground materials; returns the hull count.
 static func apply(root: Node, mats: Array) -> int:
-	var hs: Array = build(root)
+	var kept: Array[PackedVector2Array] = _keep_hulls(build(root))
+	_n = kept.size()
+	_mask = _mask_of(kept)
+	if _mask == null:
+		_n = 0
+	var all: Array = []  # untyped: LightRt._mats is Array[ShaderMaterial], scene meshes add StandardMaterial3D
+	all.append_array(mats)
+	_scene_mats(root, all)
+	var set: int = _bind_mats(all)
+	var mw: int = 0 if _mask == null else _mask.get_width()
+	var mh: int = 0 if _mask == null else _mask.get_height()
+	last = "hulls=%d mats=%d/%d mask=%dx%d" % [_n, set, all.size(), mw, mh]
+	return _n
+
+## Hulls that fit the mask budget (MAX_H hulls, MAX_P points), shifted by plant_shift.
+static func _keep_hulls(hs: Array) -> Array[PackedVector2Array]:
 	var kept: Array[PackedVector2Array] = []
 	var pts: int = 0
 	for h: PackedVector2Array in hs:
@@ -106,23 +121,17 @@ static func apply(root: Node, mats: Array) -> int:
 			shifted.append(v + plant_shift)
 		kept.append(shifted)
 		pts += h.size()
-	_n = kept.size()
-	_mask = _mask_of(kept)
-	if _mask == null:
-		_n = 0
-	var all: Array = []  # untyped: LightRt._mats is Array[ShaderMaterial], scene meshes add StandardMaterial3D
-	all.append_array(mats)
-	_scene_mats(root, all)
+	return kept
+
+## Pushes the mask to every ShaderMaterial in the list; returns how many took it.
+static func _bind_mats(all: Array) -> int:
 	var set: int = 0
 	for m in all:
 		if not (m is ShaderMaterial):
 			continue
 		if bind(m):
 			set += 1
-	var mw: int = 0 if _mask == null else _mask.get_width()
-	var mh: int = 0 if _mask == null else _mask.get_height()
-	last = "hulls=%d mats=%d/%d mask=%dx%d" % [_n, set, all.size(), mw, mh]
-	return _n
+	return set
 
 
 ## Pushes the current mask to one material (marks made after apply call this); false if it has no hull uniforms.
@@ -179,7 +188,6 @@ static func _stamp(buf: PackedByteArray, w: int, rows: int, poly: PackedVector2A
 
 ## Cell centres on or inside the convex hull. A horizontal line through the centre crosses two edges.
 static func _fill_inside(buf: PackedByteArray, w: int, rows: int, poly: PackedVector2Array) -> void:
-	var n: int = poly.size()
 	var min_z: float = 1.0e9
 	var max_z: float = -1.0e9
 	for v in poly:
@@ -189,28 +197,33 @@ static func _fill_inside(buf: PackedByteArray, w: int, rows: int, poly: PackedVe
 	var iz1: int = mini(rows - 1, int(floor(max_z * MASK_GRID)) - _oz)
 	for iz in range(iz0, iz1 + 1):
 		var cz: float = (float(iz + _oz) + 0.5) / MASK_GRID
-		var x_lo: float = 1.0e9
-		var x_hi: float = -1.0e9
-		var hits: int = 0
-		for i in n:
-			var a: Vector2 = poly[i]
-			var b: Vector2 = poly[(i + 1) % n]
-			if not ((a.y <= cz and b.y > cz) or (b.y <= cz and a.y > cz)):
-				continue
-			var x: float = a.x + (cz - a.y) / (b.y - a.y) * (b.x - a.x)
-			x_lo = minf(x_lo, x)
-			x_hi = maxf(x_hi, x)
-			hits += 1
-		if hits < 2 or x_hi < x_lo:
+		_fill_row(buf, w, iz, cz, poly)
+
+## One row of the hull fill: the span between the row's two edge crossings, if it has them.
+static func _fill_row(buf: PackedByteArray, w: int, iz: int, cz: float, poly: PackedVector2Array) -> void:
+	var n: int = poly.size()
+	var x_lo: float = 1.0e9
+	var x_hi: float = -1.0e9
+	var hits: int = 0
+	for i in n:
+		var a: Vector2 = poly[i]
+		var b: Vector2 = poly[(i + 1) % n]
+		if not ((a.y <= cz and b.y > cz) or (b.y <= cz and a.y > cz)):
 			continue
-		var ix_a: int = maxi(0, int(ceil(x_lo * MASK_GRID - 0.5)) - _ox)
-		var ix_b: int = mini(w - 1, int(floor(x_hi * MASK_GRID - 0.5)) - _ox)
-		for ix in range(ix_a, ix_b + 1):
-			var at: int = (iz * w + ix) * 4
-			buf[at] = 255
-			buf[at + 1] = 255
-			buf[at + 2] = 255
-			buf[at + 3] = 255
+		var x: float = a.x + (cz - a.y) / (b.y - a.y) * (b.x - a.x)
+		x_lo = minf(x_lo, x)
+		x_hi = maxf(x_hi, x)
+		hits += 1
+	if hits < 2 or x_hi < x_lo:
+		return
+	var ix_a: int = maxi(0, int(ceil(x_lo * MASK_GRID - 0.5)) - _ox)
+	var ix_b: int = mini(w - 1, int(floor(x_hi * MASK_GRID - 0.5)) - _ox)
+	for ix in range(ix_a, ix_b + 1):
+		var at: int = (iz * w + ix) * 4
+		buf[at] = 255
+		buf[at + 1] = 255
+		buf[at + 2] = 255
+		buf[at + 3] = 255
 
 
 ## Cells within FINE_GAP of one edge, still outside every hull, stay in the sun band.
