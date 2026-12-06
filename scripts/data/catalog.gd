@@ -68,24 +68,9 @@ static func set_size(set_id: String) -> int:
 	return n
 
 static func set_bonus_line(set_id: String, n: int) -> String:
-	match set_id:
-		"cinder":
-			return App.tr("set.cinder.bonus") if n >= 2 else ""
-		"tide":
-			return App.tr("set.tide.bonus") if n >= 2 else ""
-		"root":
-			return App.tr("set.root.bonus") if n >= 2 else ""
-		"ash":
-			return App.tr("set.ash.bonus") if n >= 2 else ""
-		"spark":
-			return App.tr("set.spark.bonus") if n >= 2 else ""
-		"bone":
-			return App.tr("set.bone.bonus") if n >= 2 else ""
-		"veil":
-			return App.tr("set.veil.bonus") if n >= 2 else ""
-		"iron":
-			return App.tr("set.iron.bonus") if n >= 2 else ""
-	return ""
+	if n < 2 or not (set_id in SETS):
+		return ""
+	return App.tr("set.%s.bonus" % set_id)
 
 static func set_ids() -> PackedStringArray:
 	return SETS
