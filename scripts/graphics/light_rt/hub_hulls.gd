@@ -7,6 +7,7 @@ extends Object
 ## the bake). The ground and the mark sample that mask. They do not walk hull edges per pixel.
 
 const Shadow := preload("res://scripts/graphics/light_rt/hub_shadow.gd")
+const Parts := preload("res://scripts/graphics/light_rt/rt_parts.gd")
 const MAX_H := 32
 const MAX_P := 256
 ## Debug plant: every hull shifted by this many metres (the edge check must catch it).
@@ -52,46 +53,15 @@ static func build(root: Node) -> Array:
 	owners = []
 	for found in root.find_children("*", "MeshInstance3D", true, false):
 		var mi := found as MeshInstance3D
-		if not _is_shadow_part(mi, fence):
+		if not Parts._is_shadow_part(mi, fence):
 			continue
-		var h: PackedVector2Array = _mesh_hull(mi)
+		var h: PackedVector2Array = Parts._mesh_hull(mi)
 		if h.is_empty():
 			continue
 		out.append(h)
-		owners.append(_hull_owner(mi))
+		owners.append(Parts._hull_owner(mi))
 	hulls = out
 	return out
-
-static func _is_shadow_part(mi: MeshInstance3D, fence: Array) -> bool:
-	# Runtime hub meshes cast no live shadow (the bake does), so pick the building parts directly: every solid mesh
-	# (array walls, gables, awnings, roofs, tarps, kept boxes) at least SKIP_H tall; flat quads (face art, lamps) and
-	# fences stay on the bake.
-	if mi.mesh == null or mi.mesh is PlaneMesh or mi.mesh is QuadMesh or not mi.is_visible_in_tree() or (mi.global_transform * mi.get_aabb()).size.y < Shadow.SKIP_H:
-		return false
-	if fence.any(func(f: Node) -> bool: return f.is_ancestor_of(mi)):
-		return false
-	return true
-
-static func _mesh_hull(mi: MeshInstance3D) -> PackedVector2Array:
-	var pts: PackedVector2Array = PackedVector2Array()
-	for v in mi.mesh.get_faces():
-		pts.append(Shadow._hub_ground(mi.global_transform * v))
-	var h: PackedVector2Array = Geometry2D.convex_hull(pts)
-	if h.size() < 4:
-		return PackedVector2Array()
-	h.remove_at(h.size() - 1)  # convex_hull repeats the first point
-	var area := 0.0
-	for i in h.size():
-		area += h[i].cross(h[(i + 1) % h.size()])
-	if area < 0.0:
-		h.reverse()  # the shader wants positive cross products inside
-	return h
-
-static func _hull_owner(mi: MeshInstance3D) -> Node:
-	var top: Node = mi
-	while top != null and not (top is StaticBody3D):
-		top = top.get_parent()
-	return top if top != null else mi
 
 ## Pushes hulls (plus plant_shift) to the ground materials; returns the hull count.
 static func apply(root: Node, mats: Array) -> int:
@@ -133,7 +103,6 @@ static func _bind_mats(all: Array) -> int:
 			set += 1
 	return set
 
-
 ## Pushes the current mask to one material (marks made after apply call this); false if it has no hull uniforms.
 static func bind(m: ShaderMaterial) -> bool:
 	if m == null or m.shader == null or not m.shader.code.contains("hull_mask"):
@@ -144,7 +113,6 @@ static func bind(m: ShaderMaterial) -> bool:
 		m.set_shader_parameter("hull_mask", _mask)
 		m.set_shader_parameter("hull_ts", _mask.get_size())
 	return true
-
 
 ## One texel per MASK_GRID cell over the shifted hulls. Red 255 inside, 165 within FINE_GAP, 0 farther (the bake decides).
 static func _mask_of(polys: Array[PackedVector2Array]) -> Texture2D:
@@ -176,7 +144,6 @@ static func _mask_of(polys: Array[PackedVector2Array]) -> Texture2D:
 	var img: Image = Image.create_from_data(w, h, false, Image.FORMAT_RGBA8, buf)
 	return ImageTexture.create_from_image(img)
 
-
 static func _stamp(buf: PackedByteArray, w: int, rows: int, poly: PackedVector2Array) -> void:
 	var n: int = poly.size()
 	if n < 3:
@@ -184,7 +151,6 @@ static func _stamp(buf: PackedByteArray, w: int, rows: int, poly: PackedVector2A
 	_fill_inside(buf, w, rows, poly)
 	for i in n:
 		_band(buf, w, rows, poly[i], poly[(i + 1) % n])
-
 
 ## Cell centres on or inside the convex hull. A horizontal line through the centre crosses two edges.
 static func _fill_inside(buf: PackedByteArray, w: int, rows: int, poly: PackedVector2Array) -> void:
@@ -224,7 +190,6 @@ static func _fill_row(buf: PackedByteArray, w: int, iz: int, cz: float, poly: Pa
 		buf[at + 1] = 255
 		buf[at + 2] = 255
 		buf[at + 3] = 255
-
 
 ## Cells within FINE_GAP of one edge, still outside every hull, stay in the sun band.
 static func _band(buf: PackedByteArray, w: int, rows: int, a: Vector2, b: Vector2) -> void:
