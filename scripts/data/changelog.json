@@ -3,6 +3,18 @@
 	"generated_from": "design/changelog",
 	"entries": [
 		{
+			"label": "0.15.1",
+			"points": [
+				{
+					"text": "Cleaned up the game's insides: long, tangled routines across the game, the menus, the dungeon builder and the debug tools were split into small named steps, so the code is easier to follow and safer to change."
+				},
+				{
+					"text": "Fixed a startup warning about the optional helper used by the AI-assisted tooling."
+				}
+			],
+			"summary": "Under-the-hood cleanup: long routines split into named steps, and a startup warning fixed. No gameplay changes."
+		},
+		{
 			"label": "0.15.0",
 			"points": [
 				{
