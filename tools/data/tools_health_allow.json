@@ -600,6 +600,12 @@
       "second": "lib/slice/commit_slice.py",
       "lines": 12,
       "why": "Module-header boilerplate required by the tool contract: docstring tail + imports + sys.path/boot setup (+ argparse/main start). Every tool entry needs this shape; it cannot be deduplicated without breaking the contract."
+    },
+    {
+      "first": "lib/media/clip_edit.py",
+      "second": "lib/shots/run_movie.py",
+      "lines": 15,
+      "why": "Module-header boilerplate (docstring + sys.path + boot import + shared imports); the tool contract requires that shape in every module."
     }
   ],
   "cycles": [
