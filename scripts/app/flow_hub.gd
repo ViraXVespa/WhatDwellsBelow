@@ -9,7 +9,7 @@ const Cover := preload("res://scripts/combat/cover.gd")
 ## Loader milestones: each step's share is its expected time on this platform / machine (loader_weights.gd).
 const LoadW := preload("res://scripts/ui/loader_weights.gd")
 
-static func _warmup_hub(host: Node) -> void:
+static func _warmup_loader_begin(host: Node) -> void:
 	Dbg.lt_mark("warmup_begin")
 	if host.loader:
 		host.loader.set_status(App.tr("flow_hub.warming_things_up_for_you"))
@@ -17,26 +17,22 @@ static func _warmup_hub(host: Node) -> void:
 			host.loader.set_solid(true)
 		host.loader.stage(LoadW.at(&"warm_frame"), LoadW.after(&"warm_frame"))
 	await host.get_tree().process_frame  # draw the milestone before the blocking warm-up frame
-	var scene: Node = App.Touch.scene_host()
-	# Everything the first seconds in camp would add (dummy, aim line, telegraph) is built and drawn here, under the loader.
+
+static func _warmup_scene(scene: Node) -> void:
 	if scene and scene.has_method("ensure_dummy"):
 		scene.ensure_dummy()
 	if scene and scene.has_method("warmup"):
 		scene.warmup()
-	Dbg.lt_mark("warmup_frame")
-	var p: Node = _hub_player(host, scene)
+
+static func _warmup_player(p: Node) -> void:
 	if p and p.body:
 		p.body.visible = true
 	if p:
 		var pin: Vector3 = p.global_position
 		p.warm_physics()
 		p.global_position = Vector3(pin.x, 0.0, pin.z)
-	LoadW.done(&"warm_frame")
-	if host.loader:
-		host.loader.stage(LoadW.at(&"warm_ui"), LoadW.after(&"warm_ui"))
-	Dbg.lt_mark("warmup_gpu")
-	await UiWarm.finish(scene)
-	Dbg.lt_mark("warmup_ui")
+
+static func _warmup_play(host: Node, p: Node, scene: Node) -> void:
 	if scene and scene.has_method("warmup_restore"):
 		scene.warmup_restore()
 	var bench: Node = host.get_node_or_null("HubBench")
@@ -53,7 +49,8 @@ static func _warmup_hub(host: Node) -> void:
 		(load("res://scripts/world/interact.gd") as GDScript).warm()  # first interact compiles interact_act.gd (~8 ms)
 		(load("res://scripts/combat/roster.gd") as GDScript).warm_cover()
 		p.set_physics_process(true)
-	LoadW.done(&"warm_ui")
+
+static func _warmup_settle(host: Node) -> void:
 	if host.loader:
 		host.loader.stage(LoadW.at(&"settle"), LoadW.END)
 	await pump_fps(host, true)
@@ -61,6 +58,24 @@ static func _warmup_hub(host: Node) -> void:
 	if host.loader:
 		host.loader.set_progress(LoadW.END)
 	Dbg.lt_mark("warmup_end")
+
+static func _warmup_hub(host: Node) -> void:
+	await _warmup_loader_begin(host)
+	var scene: Node = App.Touch.scene_host()
+	# Everything the first seconds in camp would add (dummy, aim line, telegraph) is built and drawn here, under the loader.
+	_warmup_scene(scene)
+	Dbg.lt_mark("warmup_frame")
+	var p: Node = _hub_player(host, scene)
+	_warmup_player(p)
+	LoadW.done(&"warm_frame")
+	if host.loader:
+		host.loader.stage(LoadW.at(&"warm_ui"), LoadW.after(&"warm_ui"))
+	Dbg.lt_mark("warmup_gpu")
+	await UiWarm.finish(scene)
+	Dbg.lt_mark("warmup_ui")
+	_warmup_play(host, p, scene)
+	LoadW.done(&"warm_ui")
+	await _warmup_settle(host)
 
 static func _hub_player(host: Node, scene: Node) -> Node:
 	if scene and ("player" in scene) and scene.player:
@@ -140,6 +155,34 @@ static func hub_status_for(path: String) -> String:
 		return App.tr("common.gathering_the_square")
 	return App.tr("flow_hub.crossing_the_veil")
 
+## Last three frame times flat within the plateau tolerance: the frames after it match the steady rate.
+static func _pump_plateau(dts: PackedInt32Array) -> bool:
+	var l3: PackedInt32Array = dts.slice(-3)
+	var lo: int = mini(l3[0], mini(l3[1], l3[2]))
+	var hi: int = maxi(l3[0], maxi(l3[1], l3[2]))
+	return float(hi) <= float(lo) * (1.0 + T.WARM_HUB_PLATEAU_REL) + 4.0
+
+static func _pump_settled(hub: bool, good: int, flat: bool, steady: int) -> bool:
+	if good >= 2 or flat:
+		return true
+	if not hub and steady >= int(T.WARM_STEADY_N):
+		return true
+	return false
+
+static func _pump_report(hub: bool, n: int, last_dt: int, steady: int, good: int, flat: bool) -> void:
+	var ok_s: String = "1" if good >= 2 else "0"
+	if hub:
+		Dbg.lt_note("warm_frames", str(n))
+		Dbg.lt_note("fps_ok", ok_s)
+		Dbg.lt_note("warm_last_dt", str(last_dt))
+		Dbg.lt_note("warm_steady", str(steady))
+		Dbg.lt_note("warm_plateau", "1" if flat and good < 2 else "0")
+	else:
+		Dbg.lt_dnote("warm_frames", str(n))
+		Dbg.lt_dnote("fps_ok", ok_s)
+		Dbg.lt_dnote("warm_last_dt", str(last_dt))
+		Dbg.lt_dnote("warm_steady", str(steady))
+
 static func pump_fps(host: Node, hub: bool) -> void:
 	var t_settle: int = Time.get_ticks_msec()
 	await (load("res://scripts/graphics/dyn_res.gd") as GDScript).warm(host)
@@ -167,24 +210,7 @@ static func pump_fps(host: Node, hub: bool) -> void:
 		# Hub: two frames on the 60 FPS budget, or (w13 web A/B) a flat plateau after the first frames:
 		# the frames after it match the steady rate, so more cover only delays play. A spike breaks it.
 		if hub and n >= int(T.WARM_HUB_PLATEAU_MIN):
-			var l3: PackedInt32Array = dts.slice(-3)
-			var lo: int = mini(l3[0], mini(l3[1], l3[2]))
-			var hi: int = maxi(l3[0], maxi(l3[1], l3[2]))
-			flat = float(hi) <= float(lo) * (1.0 + T.WARM_HUB_PLATEAU_REL) + 4.0
-		var settled: bool = good >= 2 or flat
-		if not hub and steady >= int(T.WARM_STEADY_N):
-			settled = true
-		if settled:
+			flat = _pump_plateau(dts)
+		if _pump_settled(hub, good, flat, steady):
 			break
-	var ok_s: String = "1" if good >= 2 else "0"
-	if hub:
-		Dbg.lt_note("warm_frames", str(n))
-		Dbg.lt_note("fps_ok", ok_s)
-		Dbg.lt_note("warm_last_dt", str(last_dt))
-		Dbg.lt_note("warm_steady", str(steady))
-		Dbg.lt_note("warm_plateau", "1" if flat and good < 2 else "0")
-	else:
-		Dbg.lt_dnote("warm_frames", str(n))
-		Dbg.lt_dnote("fps_ok", ok_s)
-		Dbg.lt_dnote("warm_last_dt", str(last_dt))
-		Dbg.lt_dnote("warm_steady", str(steady))
+	_pump_report(hub, n, last_dt, steady, good, flat)
