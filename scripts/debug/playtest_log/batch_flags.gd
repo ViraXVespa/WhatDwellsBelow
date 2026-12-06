@@ -80,16 +80,18 @@ static func _goal_flow(events: Array) -> String:
 		if tag == last:
 			n += 1
 			continue
-		if last != "":
-			parts.append("%s×%d" % [last, n] if n > 1 else last)
+		_goal_flow_push(parts, last, n)
 		last = tag
 		n = 1
-	if last != "":
-		parts.append("%s×%d" % [last, n] if n > 1 else last)
+	_goal_flow_push(parts, last, n)
 	if parts.size() > 24:
 		parts.resize(24)
 		parts.append("…")
 	return " → ".join(parts)
+
+static func _goal_flow_push(parts: PackedStringArray, last: String, n: int) -> void:
+	if last != "":
+		parts.append("%s×%d" % [last, n] if n > 1 else last)
 
 static func _goal_counts(events: Array) -> Dictionary:
 	var out: Dictionary = {}

@@ -173,17 +173,24 @@ static func _p5_lever(host: Node, player: Variant, props: Dictionary) -> void:
 	# lever, else a pressure plate: the paired gate must flip
 	var lever: Node = props["lever"] as Node
 	var trig: Node = lever if lever else (tree(host).get_nodes_in_group("plates").front() if tree(host).get_nodes_in_group("plates").size() > 0 else null)
+	var gate: Node = _p5_gate_for(host, trig)
+	var gate_open0: bool = gate != null and bool(gate.get("open"))
+	_p5_trigger(trig, lever, player)
+	var gate_open1: bool = gate != null and bool(gate.get("open"))
+	printerr("P5: lever_gate " + str(gate_open0) + "->" + str(gate_open1) + " gate_ok=" + str(gate != null and gate_open0 != gate_open1))
+
+static func _p5_gate_for(host: Node, trig: Node) -> Node:
 	var gate: Node = null
 	for g: Node in tree(host).get_nodes_in_group("gates"):
 		if trig and g != trig and g.get("pair") == trig.get("pair"):
 			gate = g
-	var gate_open0: bool = gate != null and bool(gate.get("open"))
+	return gate
+
+static func _p5_trigger(trig: Node, lever: Node, player: Variant) -> void:
 	if lever:
 		lever.interact(player)
 	elif trig:
 		trig.call("plate_held", true)
-	var gate_open1: bool = gate != null and bool(gate.get("open"))
-	printerr("P5: lever_gate " + str(gate_open0) + "->" + str(gate_open1) + " gate_ok=" + str(gate != null and gate_open0 != gate_open1))
 
 static func _p5_crack_chest(host: Node, player: Variant, props: Dictionary) -> void:
 	var crack: Node = props["crack"] as Node
@@ -199,18 +206,11 @@ static func _p5_crack_chest(host: Node, player: Variant, props: Dictionary) -> v
 	printerr("P5: chest_arts=" + str(App.run_artifacts.size()) + " chest_ok=" + str(chest != null and App.run_artifacts.size() > arts1))
 
 static func _p5_present(counts: Dictionary) -> void:
-	var present: bool = (
-		int(counts.get("mine", 0)) > 0
-		and int(counts.get("wood", 0)) > 0
-		and int(counts.get("break", 0)) > 0
-		and int(counts.get("extract_gate", 0)) > 0
-		and int(counts.get("shrine", 0)) > 0
-		and int(counts.get("campfire", 0)) > 0
-		and int(counts.get("lever", 0)) + int(counts.get("plate", 0)) > 0
-		and int(counts.get("gate", 0)) > 0
-		and int(counts.get("crack", 0)) > 0
-		and int(counts.get("shop", 0)) > 0
-	)
+	var present: bool = true
+	for k: String in ["mine", "wood", "break", "extract_gate", "shrine", "campfire", "gate", "crack", "shop"]:
+		if int(counts.get(k, 0)) <= 0:
+			present = false
+	present = present and int(counts.get("lever", 0)) + int(counts.get("plate", 0)) > 0
 	printerr("P5: present_ok=" + str(present))
 	printerr("P5: extract_ok=" + str(App.extracted and App.bank_ore >= 4))
 

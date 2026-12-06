@@ -266,6 +266,9 @@ func _tick(delta: float) -> void:
 	var p: Node = get_tree().get_first_node_in_group("player")
 	if p == null or not is_instance_valid(p):
 		return
+	_tick_player(p, delta)
+
+func _tick_player(p: Node, delta: float) -> void:
 	ai_on = true
 	act_t += delta
 	if _stall_watch():
