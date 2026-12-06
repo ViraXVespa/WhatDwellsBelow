@@ -38,9 +38,30 @@ static func build(host: Node, props: Array, clip: Rect2i = Rect2i()) -> Array[Di
 	var per: int = maxi(1, int(host.data.get("solid_n", 1)))
 	Spans._prep_spans(spans, per)
 	var rooms: Array = host.data.get("rooms", [])
-	var inside: PackedInt32Array = PackedInt32Array()
-	inside.resize(map_w * map_h)
-	inside.fill(-1)
+	var bounds: Dictionary = _clip_bounds(clip, map_w, map_h)
+	var cx0: int = bounds["x0"]
+	var cy0: int = bounds["y0"]
+	var cx1: int = bounds["x1"]
+	var cy1: int = bounds["y1"]
+	var inside: PackedInt32Array = _room_grid(rooms, map_w, map_h)
+	_room_ix = inside
+	var placed: Dictionary = _room_sites(rooms, per, cx0, cy0, cx1, cy1)
+	var used: Dictionary = placed["used"]
+	out.append_array(placed["sites"])
+	var scanned: Dictionary = _scan_halls(grid, inside, map_w, map_h, cx0, cy0, cx1, cy1)
+	var mouth: PackedByteArray = scanned["mouth"]
+	var hall: PackedByteArray = scanned["hall"]
+	var hall_ix: PackedInt32Array = scanned["hall_ix"]
+	var mouths: Array[Vector2i] = scanned["mouths"]
+	_mouth_sites(mouths, mouth, map_w, map_h, per, used, out)
+	Grid._thin_arr(hall, mouth, map_w, map_h, hall_ix)
+	Hall._hall_rhythm(host, hall, hall_ix, map_w, map_h, per, used, out)
+	_spur_sites(hall, hall_ix, mouth, map_w, map_h, per, used, out)
+	_cache_key = key
+	_cache = out
+	return _apply_lit(host, props, out)
+
+static func _clip_bounds(clip: Rect2i, map_w: int, map_h: int) -> Dictionary:
 	var cx0: int = 1
 	var cy0: int = 1
 	var cx1: int = map_w - 1
@@ -50,22 +71,37 @@ static func build(host: Node, props: Array, clip: Rect2i = Rect2i()) -> Array[Di
 		cy0 = clampi(clip.position.y, 1, map_h - 1)
 		cx1 = clampi(clip.position.x + clip.size.x, 1, map_w - 1)
 		cy1 = clampi(clip.position.y + clip.size.y, 1, map_h - 1)
+	return {"x0": cx0, "y0": cy0, "x1": cx1, "y1": cy1}
+
+static func _room_grid(rooms: Array, map_w: int, map_h: int) -> PackedInt32Array:
+	var inside: PackedInt32Array = PackedInt32Array()
+	inside.resize(map_w * map_h)
+	inside.fill(-1)
 	_stamp_rooms(inside, rooms, map_w, map_h)
-	_room_ix = inside
+	return inside
+
+static func _room_sites(rooms: Array, per: int, cx0: int, cy0: int, cx1: int, cy1: int) -> Dictionary:
 	var used: Dictionary = {}
+	var sites: Array[Dictionary] = []
 	for i2 in rooms.size():
 		var room2: Dictionary = rooms[i2]
 		var rx2: int = int(room2["x"])
 		var ry2: int = int(room2["y"])
 		var rw2: int = int(room2["w"])
 		var rh2: int = int(room2["h"])
-		if rx2 + rw2 < cx0 or ry2 + rh2 < cy0 or rx2 > cx1 or ry2 > cy1:
+		if _room_outside(rx2, ry2, rw2, rh2, cx0, cy0, cx1, cy1):
 			continue
 		var site: Dictionary = Spans._span_in_room(room2, per)
 		if site.is_empty():
 			continue
 		used[Vector2i(int(site["fx"]), int(site["fz"]))] = true
-		out.append(site)
+		sites.append(site)
+	return {"used": used, "sites": sites}
+
+static func _room_outside(rx: int, ry: int, rw: int, rh: int, cx0: int, cy0: int, cx1: int, cy1: int) -> bool:
+	return rx + rw < cx0 or ry + rh < cy0 or rx > cx1 or ry > cy1
+
+static func _scan_halls(grid: PackedByteArray, inside: PackedInt32Array, map_w: int, map_h: int, cx0: int, cy0: int, cx1: int, cy1: int) -> Dictionary:
 	var mouth: PackedByteArray = PackedByteArray()
 	var hall: PackedByteArray = PackedByteArray()
 	mouth.resize(map_w * map_h)
@@ -93,6 +129,9 @@ static func build(host: Node, props: Array, clip: Rect2i = Rect2i()) -> Array[Di
 				mouths.append(Vector2i(x2, y2))
 			x2 += 1
 		y2 += 1
+	return {"mouth": mouth, "hall": hall, "hall_ix": hall_ix, "mouths": mouths}
+
+static func _mouth_sites(mouths: Array[Vector2i], mouth: PackedByteArray, map_w: int, map_h: int, per: int, used: Dictionary, out: Array[Dictionary]) -> void:
 	var seen: PackedByteArray = PackedByteArray()
 	seen.resize(map_w * map_h)
 	seen.fill(0)
@@ -101,22 +140,7 @@ static func build(host: Node, props: Array, clip: Rect2i = Rect2i()) -> Array[Di
 		var si: int = start.y * map_w + start.x
 		if seen[si] != 0:
 			continue
-		var run: Array[Vector2i] = []
-		var q: Array[Vector2i] = [start]
-		seen[si] = 1
-		var head: int = 0
-		while head < q.size():
-			var cur: Vector2i = q[head]
-			head += 1
-			run.append(cur)
-			for d: Vector2i in Grid.DIRS:
-				var nxt: Vector2i = cur + d
-				if nxt.x < 1 or nxt.y < 1 or nxt.x > map_w - 2 or nxt.y > map_h - 2:
-					continue
-				var ni: int = nxt.y * map_w + nxt.x
-				if mouth[ni] != 0 and seen[ni] == 0:
-					seen[ni] = 1
-					q.append(nxt)
+		var run: Array[Vector2i] = _mouth_run(mouth, seen, start, map_w, map_h)
 		if run.is_empty():
 			continue
 		var hall_site: Dictionary = Spans._run_site(run, per)
@@ -127,8 +151,27 @@ static func build(host: Node, props: Array, clip: Rect2i = Rect2i()) -> Array[Di
 			continue
 		used[at] = true
 		out.append(hall_site)
-	Grid._thin_arr(hall, mouth, map_w, map_h, hall_ix)
-	Hall._hall_rhythm(host, hall, hall_ix, map_w, map_h, per, used, out)
+
+static func _mouth_run(mouth: PackedByteArray, seen: PackedByteArray, start: Vector2i, map_w: int, map_h: int) -> Array[Vector2i]:
+	var run: Array[Vector2i] = []
+	var q: Array[Vector2i] = [start]
+	seen[start.y * map_w + start.x] = 1
+	var head: int = 0
+	while head < q.size():
+		var cur: Vector2i = q[head]
+		head += 1
+		run.append(cur)
+		for d: Vector2i in Grid.DIRS:
+			var nxt: Vector2i = cur + d
+			if nxt.x < 1 or nxt.y < 1 or nxt.x > map_w - 2 or nxt.y > map_h - 2:
+				continue
+			var ni: int = nxt.y * map_w + nxt.x
+			if mouth[ni] != 0 and seen[ni] == 0:
+				seen[ni] = 1
+				q.append(nxt)
+	return run
+
+static func _spur_sites(hall: PackedByteArray, hall_ix: PackedInt32Array, mouth: PackedByteArray, map_w: int, map_h: int, per: int, used: Dictionary, out: Array[Dictionary]) -> void:
 	var hi3: int = 0
 	while hi3 < hall_ix.size():
 		var i4: int = hall_ix[hi3]
@@ -153,9 +196,6 @@ static func build(host: Node, props: Array, clip: Rect2i = Rect2i()) -> Array[Di
 			continue
 		used[mounted] = true
 		out.append(spur)
-	_cache_key = key
-	_cache = out
-	return _apply_lit(host, props, out)
 static func _apply_lit(host: Node, props: Array, layout: Array[Dictionary]) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	if host == null or host.data == null or layout.is_empty():
@@ -170,8 +210,12 @@ static func _apply_lit(host: Node, props: Array, layout: Array[Dictionary]) -> A
 		inside.fill(-1)
 		_stamp_rooms(inside, rooms, map_w, map_h)
 		_room_ix = inside
+	var lit: PackedByteArray = _lit_rooms(props, inside, map_w, map_h, rooms.size())
+	return _filter_layout(layout, inside, map_w, map_h, lit)
+
+static func _lit_rooms(props: Array, inside: PackedInt32Array, map_w: int, map_h: int, room_count: int) -> PackedByteArray:
 	var lit: PackedByteArray = PackedByteArray()
-	lit.resize(rooms.size())
+	lit.resize(room_count)
 	lit.fill(0)
 	for node in props:
 		if not is_instance_valid(node):
@@ -182,6 +226,10 @@ static func _apply_lit(host: Node, props: Array, layout: Array[Dictionary]) -> A
 		var ri: int = inside[cell.y * map_w + cell.x]
 		if ri >= 0:
 			lit[ri] = 1
+	return lit
+
+static func _filter_layout(layout: Array[Dictionary], inside: PackedInt32Array, map_w: int, map_h: int, lit: PackedByteArray) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
 	var used: Dictionary = {}
 	for item in layout:
 		var site: Dictionary = item
