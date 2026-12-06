@@ -23,4 +23,4 @@ Outputs include a captioned reel, X/GIF exports, A/B/heat contact sheet and comp
 
 Framing supports crop, zoom, fit, transitions, wipe, picture-in-picture and box/arrow marks. A box may use pixels, fractions or a catalog movie region. Compose/spec paths resolve relative to the spec. Portrait `--size 720x900 --fill track|focus|box --box B` crops each segment before redrawing chips; tall titles are centred. Callouts use owned half-open windows and held/eased slots that avoid comparison identities. Native end cards retain the target size.
 
-Exact schemas/examples and compatibility rules are in `tools/lib/media/clip_compose.py`, `clip_fx.py`, `clip_promo.py` and `clip_track.py`; use `media.py clip --help` rather than guessing flags. The media bot chooses only from the catalog, under its own task/permission rules.
+Exact schemas/examples and compatibility rules are in `tools/lib/media/clip_compose.py`, `clip_fx.py`, `clip_promo.py` and `clip_track.py`; the ffmpeg primitives they share live in `tools/lib/media/clip_base.py`. Use `media.py clip --help` rather than guessing flags. The media bot chooses only from the catalog, under its own task/permission rules.
