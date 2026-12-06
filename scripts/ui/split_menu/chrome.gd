@@ -30,7 +30,7 @@ static func setup_overlay(host: Node, title_text: String, hint_text: String) -> 
 	host._path.position = Vector2(740, 140)
 	host._path.size = Vector2(980, 36)
 	host.add_child(host._path)
-	_mount_columns(host, host, Vector2(192, 190), Vector2(520, 720), Vector2(740, 190), Vector2(980, 720), Vector2(192, 182), Vector2(740, 182))
+	_mount_columns(host, host, Rect2(192, 190, 520, 720), Rect2(740, 190, 980, 720))
 	host._chevron = ThemeS.lab(">", 28, GOLD)
 	host._chevron.position = Vector2(716, 190)
 	host._chevron.size = Vector2(24, 36)
@@ -53,25 +53,25 @@ static func setup_embed(host: Node, parent: Control) -> void:
 	parent.add_child(host._path)
 	host._list_rule = ColorRect.new()
 	host._list_rule.color = RULE_ON
-	_anchor(host._list_rule, 0.0, 0.29, 0.0, 0.0, 0.0, -8.0, 0.0, 6.0)
+	_anchor(host._list_rule, Vector4(0.0, 0.29, 0.0, 0.0), Vector4(0.0, -8.0, 0.0, 6.0))
 	parent.add_child(host._list_rule)
 	host._info_rule = ColorRect.new()
 	host._info_rule.color = RULE_OFF
-	_anchor(host._info_rule, 0.31, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 6.0)
+	_anchor(host._info_rule, Vector4(0.31, 1.0, 0.0, 0.0), Vector4(0.0, 0.0, 0.0, 6.0))
 	parent.add_child(host._info_rule)
 	host._list_root = Control.new()
 	host._list_root.mouse_filter = Control.MOUSE_FILTER_STOP
-	_anchor(host._list_root, 0.0, 0.29, 0.0, 1.0, 0.0, -8.0, 8.0, 0.0)
+	_anchor(host._list_root, Vector4(0.0, 0.29, 0.0, 1.0), Vector4(0.0, -8.0, 8.0, 0.0))
 	parent.add_child(host._list_root)
 	host.list_box = _pane(host, host._list_root, "_list_scroll")
 	host._info_root = Control.new()
 	host._info_root.mouse_filter = Control.MOUSE_FILTER_STOP
-	_anchor(host._info_root, 0.31, 1.0, 0.0, 1.0, 0.0, 0.0, 8.0, 0.0)
+	_anchor(host._info_root, Vector4(0.31, 1.0, 0.0, 1.0), Vector4(0.0, 0.0, 8.0, 0.0))
 	parent.add_child(host._info_root)
 	host.info_box = _pane(host, host._info_root, "_info_scroll")
 	host._chevron = ThemeS.lab(">", 28, GOLD)
 	host._chevron.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_anchor(host._chevron, 0.29, 0.31, 0.0, 0.0, 0.0, 0.0, 8.0, 44.0)
+	_anchor(host._chevron, Vector4(0.29, 0.31, 0.0, 0.0), Vector4(0.0, 0.0, 8.0, 44.0))
 	parent.add_child(host._chevron)
 	host.status = ThemeS.lab("", 16, ThemeS.INK)
 	host.status.visible = false
@@ -95,36 +95,38 @@ static func _pane(host: Node, root: Control, meta: String) -> VBoxContainer:
 	ScrollCue.attach(sc)
 	return box
 
-static func _anchor(n: Control, al: float, ar: float, at: float, ab: float, ol: float, oright: float, ot: float, ob: float) -> void:
-	n.anchor_left = al
-	n.anchor_right = ar
-	n.anchor_top = at
-	n.anchor_bottom = ab
-	n.offset_left = ol
-	n.offset_right = oright
-	n.offset_top = ot
-	n.offset_bottom = ob
+## anchors/offsets as (left, right, top, bottom).
+static func _anchor(n: Control, anchors: Vector4, offsets: Vector4) -> void:
+	n.anchor_left = anchors.x
+	n.anchor_right = anchors.y
+	n.anchor_top = anchors.z
+	n.anchor_bottom = anchors.w
+	n.offset_left = offsets.x
+	n.offset_right = offsets.y
+	n.offset_top = offsets.z
+	n.offset_bottom = offsets.w
 
-static func _mount_columns(host: Node, parent: Node, list_pos: Vector2, list_sz: Vector2, info_pos: Vector2, info_sz: Vector2, list_rule_pos: Vector2, info_rule_pos: Vector2) -> void:
+## The rules sit 8 px above their column, spanning its width.
+static func _mount_columns(host: Node, parent: Node, list: Rect2, info: Rect2) -> void:
 	host._list_rule = ColorRect.new()
-	host._list_rule.position = list_rule_pos
-	host._list_rule.size = Vector2(list_sz.x, 6)
+	host._list_rule.position = Vector2(list.position.x, list.position.y - 8.0)
+	host._list_rule.size = Vector2(list.size.x, 6)
 	host._list_rule.color = RULE_ON
 	parent.add_child(host._list_rule)
 	host._info_rule = ColorRect.new()
-	host._info_rule.position = info_rule_pos
-	host._info_rule.size = Vector2(info_sz.x, 6)
+	host._info_rule.position = Vector2(info.position.x, info.position.y - 8.0)
+	host._info_rule.size = Vector2(info.size.x, 6)
 	host._info_rule.color = RULE_OFF
 	parent.add_child(host._info_rule)
 	host._list_root = Control.new()
-	host._list_root.position = list_pos
-	host._list_root.size = list_sz
+	host._list_root.position = list.position
+	host._list_root.size = list.size
 	host._list_root.mouse_filter = Control.MOUSE_FILTER_STOP
 	parent.add_child(host._list_root)
 	host.list_box = _pane(host, host._list_root, "_list_scroll")
 	host._info_root = Control.new()
-	host._info_root.position = info_pos
-	host._info_root.size = info_sz
+	host._info_root.position = info.position
+	host._info_root.size = info.size
 	host._info_root.mouse_filter = Control.MOUSE_FILTER_STOP
 	parent.add_child(host._info_root)
 	host.info_box = _pane(host, host._info_root, "_info_scroll")
