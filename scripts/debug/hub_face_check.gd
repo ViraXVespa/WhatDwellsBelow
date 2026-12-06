@@ -105,12 +105,24 @@ static func ridge_faults(gs: Array, drop: float, flip_u := false, v_shift := 0.0
 ## Sheet coords of the ridge vertices, south vs north at the same x.
 static func _uv_faults(g: MeshInstance3D, who: String, flip_u: bool, v_shift: float) -> PackedStringArray:
 	var out: PackedStringArray = PackedStringArray()
+	var m: ShaderMaterial = g.material_override as ShaderMaterial
+	if m == null:
+		return PackedStringArray(["%s:no_roof_mat" % who])
+	var rows: Array = _uv_ridge_rows(g, flip_u, v_shift)
+	var south: Dictionary = rows[0]
+	var north: Dictionary = rows[1]
+	if south.is_empty() or south.size() != north.size():
+		out.append("%s:ridge_verts=%d/%d" % [who, south.size(), north.size()])
+		return out
+	out.append_array(_uv_compare(who, south, north))
+	return out
+
+## Ridge-vertex sheet coords per slope: [south, north] keyed by snapped x.
+static func _uv_ridge_rows(g: MeshInstance3D, flip_u: bool, v_shift: float) -> Array:
 	var arr: Array = g.mesh.surface_get_arrays(0)
 	var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
 	var uv: PackedVector2Array = arr[Mesh.ARRAY_TEX_UV]
 	var m: ShaderMaterial = g.material_override as ShaderMaterial
-	if m == null:
-		return PackedStringArray(["%s:no_roof_mat" % who])
 	var sc: Vector2 = m.get_shader_parameter("uv_scale")
 	var off: Vector2 = m.get_shader_parameter("uv_off")
 	var y_top: float = -INF
@@ -130,9 +142,11 @@ static func _uv_faults(g: MeshInstance3D, who: String, flip_u: bool, v_shift: fl
 					t.x = 1.0 - t.x
 				t.y += v_shift / maxf(sc.y, 0.001)
 			(south if cz > 0.0 else north)[snappedf(p.x, 0.01)] = t * sc + off
-	if south.is_empty() or south.size() != north.size():
-		out.append("%s:ridge_verts=%d/%d" % [who, south.size(), north.size()])
-		return out
+	return [south, north]
+
+## Same-x ridge vertices must share their sheet u and v (v past a whole tile, at the mortar band middle).
+static func _uv_compare(who: String, south: Dictionary, north: Dictionary) -> PackedStringArray:
+	var out: PackedStringArray = PackedStringArray()
 	for x in south:
 		var a: Vector2 = south[x]
 		var b: Vector2 = north.get(x, Vector2(INF, INF))

@@ -38,18 +38,17 @@ static func rim_holes(data: Dictionary, drawn: Array) -> Dictionary:
 			if solid[row + x] == 0:
 				continue
 			var open_n: int = 0
-			if _void_side(solid, sw, sh, x, y - 1) and not marked.has(Vector3i(0, y, x)):
-				open_n += 1
-				_note_hole(sample, seen, cells, data, x, y, per, "n", x, y - 1)
-			if _void_side(solid, sw, sh, x, y + 1) and not marked.has(Vector3i(0, y + 1, x)):
-				open_n += 1
-				_note_hole(sample, seen, cells, data, x, y, per, "s", x, y + 1)
-			if _void_side(solid, sw, sh, x - 1, y) and not marked.has(Vector3i(1, x, y)):
-				open_n += 1
-				_note_hole(sample, seen, cells, data, x, y, per, "w", x - 1, y)
-			if _void_side(solid, sw, sh, x + 1, y) and not marked.has(Vector3i(1, x + 1, y)):
-				open_n += 1
-				_note_hole(sample, seen, cells, data, x, y, per, "e", x + 1, y)
+			for sd: Array in [
+				["n", 0, -1, Vector3i(0, y, x)],
+				["s", 0, 1, Vector3i(0, y + 1, x)],
+				["w", -1, 0, Vector3i(1, x, y)],
+				["e", 1, 0, Vector3i(1, x + 1, y)],
+			]:
+				var nx: int = x + int(sd[1])
+				var ny: int = y + int(sd[2])
+				if _void_side(solid, sw, sh, nx, ny) and not marked.has(sd[3]):
+					open_n += 1
+					_note_hole(sample, seen, cells, data, x, y, per, str(sd[0]), nx, ny)
 			if open_n == 0:
 				continue
 			hole_n += open_n

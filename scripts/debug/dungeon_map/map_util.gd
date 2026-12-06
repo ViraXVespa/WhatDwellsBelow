@@ -1,6 +1,7 @@
 extends Object
 
 const Cells := preload("res://scripts/world/dungeon/dungeon_cells.gd")
+const Gen := preload("res://scripts/dungeon/gen.gd")
 
 static func _out(lines: Array[String], text: String) -> void:
 	lines.append(text)
@@ -121,19 +122,21 @@ static func _crystal_buckets(rooms: Array, spawn: Vector2i, crystals: Array[Vect
 		if Cells.cell_manhattan(c, spawn) <= 1:
 			entrance_n += 1
 			continue
-		var in_combat: bool = false
-		for r: Variant in rooms:
-			var k: String = str(r.get("kind", "normal"))
-			if k == "spawn" or k == "boss" or k == "extract_gate" or k == "shop" or k == "puzzle" or k == "stash" or k == "vein":
-				continue
-			if _in_room(r, c):
-				in_combat = true
-				break
-		if in_combat:
+		if _crystal_in_combat(rooms, c):
 			extra_n += 1
 		else:
 			deadend_n += 1
 	return {"entrance": entrance_n, "extra": extra_n, "deadend": deadend_n}
+
+## A crystal inside a combat room (not a safe room: spawn, boss, gate, shop, puzzle, stash or vein).
+static func _crystal_in_combat(rooms: Array, c: Vector2i) -> bool:
+	for r: Variant in rooms:
+		var k: String = str(r.get("kind", "normal"))
+		if Gen.is_safe_kind(k) or k == "boss":
+			continue
+		if _in_room(r, c):
+			return true
+	return false
 
 static func _spec(lines: Array[String], key: String, ok: bool, detail: String) -> int:
 	_out(lines, "spec %s ok=%s %s" % [key, str(ok).to_lower(), detail])
