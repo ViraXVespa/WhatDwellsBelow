@@ -35,8 +35,9 @@ static func _hub_mesh_shadows(img: Image, org: Vector2, layout: Node) -> int:
 	var recv: Array = _roof_receivers(feet, covers)
 	_debug_sprites(root)
 	_debug_casters(casters)
-	var wrote: int = _project_casters(img, org, sub, casters, tops, eaves, feet, recv)
-	var fence_px: int = _project_fences(img, org, sub, root, layout, prot)
+	var wrote: int = _project_casters(img, org, sub, collected, recv)
+	var fence_ctx: Dictionary = {"top": layout.fence_shadow_top(), "cap": layout.fence_shadow_top(), "skip": prot, "recv": []}
+	var fence_px: int = _project_fences(img, org, sub, root, fence_ctx)
 	wrote += fence_px + Roof.slopes(img, org, sub, recv)
 	printerr("bake_camp: fence_px=%d" % fence_px)
 	printerr("bake_camp: shadow_casters=%d" % casters.size())
@@ -88,7 +89,11 @@ static func _debug_casters(casters: Array[GeometryInstance3D]) -> void:
 		var cb: AABB = node.global_transform * node.get_aabb()
 		printerr("bake_dbg: cast %s/%s %.3f %.3f %.3f %.3f %.3f" % [node.get_parent().name, node.name, cb.position.x, cb.position.z, cb.size.x, cb.size.z, cb.end.y])
 
-static func _project_casters(img: Image, org: Vector2, sub: float, casters: Array[GeometryInstance3D], tops: Dictionary, eaves: Dictionary, feet: Dictionary, recv: Array) -> int:
+static func _project_casters(img: Image, org: Vector2, sub: float, collected: Dictionary, recv: Array) -> int:
+	var casters: Array[GeometryInstance3D] = collected["casters"]
+	var tops: Dictionary = collected["tops"]
+	var eaves: Dictionary = collected["eaves"]
+	var feet: Dictionary = collected["feet"]
 	var wrote: int = 0
 	for node in casters:
 		var key: Node = node.get_parent()
@@ -101,9 +106,8 @@ static func _project_casters(img: Image, org: Vector2, sub: float, casters: Arra
 			wrote += _hub_project_sprite(img, org, sub, node, ctx)
 	return wrote
 
-static func _project_fences(img: Image, org: Vector2, sub: float, root: Node, layout: Node, prot: Array) -> int:
+static func _project_fences(img: Image, org: Vector2, sub: float, root: Node, fence_ctx: Dictionary) -> int:
 	# Fence boxes skip live shadows (cast_shadow off) but are real rails and posts: project them as they are.
-	var fence_ctx: Dictionary = {"top": layout.fence_shadow_top(), "cap": layout.fence_shadow_top(), "skip": prot, "recv": []}
 	var fence_px: int = 0
 	for body in root.get_tree().get_nodes_in_group("hub_fence"):
 		for mi in (body as Node).find_children("*", "MeshInstance3D", true, false):
@@ -201,23 +205,43 @@ static func _hub_fill(img: Image, org: Vector2, sub: float, w: Array, ctx: Dicti
 			var wx: float = org.x + (float(x) + 0.5) / sub
 			if _hub_in(ctx["skip"], wx, wz):
 				continue
-			var floor_h: float = 0.0
-			var g := Vector2(wx, wz)
-			var roof: Dictionary = Roof.at(recv, wx, wz) if not recv.is_empty() else {}
-			if not roof.is_empty():
-				floor_h = Roof.height(roof, wz)
-				g += Roof.shift(floor_h)
-			var l0: float = ((b.x - g.x) * (c.y - g.y) - (c.x - g.x) * (b.y - g.y)) / area
-			var l1: float = ((c.x - g.x) * (a.y - g.y) - (a.x - g.x) * (c.y - g.y)) / area
-			var l2: float = 1.0 - l0 - l1
-			if l0 < -0.0001 or l1 < -0.0001 or l2 < -0.0001:
+			var rp: Dictionary = _roof_point(recv, wx, wz)
+			var g: Vector2 = rp["g"]
+			var floor_h: float = rp["floor_h"]
+			var l: Vector3 = _bary(a, b, c, g, area)
+			if l.x < -0.0001 or l.y < -0.0001 or l.z < -0.0001:
 				continue
-			var h: float = maxf(0.0, l0 * w[0].y + l1 * w[1].y + l2 * w[2].y)
-			if not roof.is_empty() and h <= floor_h + 0.001:
+			var h: float = maxf(0.0, l.x * w[0].y + l.y * w[1].y + l.z * w[2].y)
+			if bool(rp["on_roof"]) and h <= floor_h + 0.001:
 				continue
 			var shade: float = HubCast.shade_at(minf(h, cap) / top)
-			var col: Color = img.get_pixel(x, y)
-			if col.r > shade:
-				img.set_pixel(x, y, Color(minf(col.r, shade), minf(col.g, shade), minf(col.b, shade), 1.0))
-				wrote += 1
+			wrote += _darken(img, x, y, shade)
 	return wrote
+
+## Barycentric weights of g in triangle a/b/c (area is its signed double area).
+static func _bary(a: Vector2, b: Vector2, c: Vector2, g: Vector2, area: float) -> Vector3:
+	var l0: float = ((b.x - g.x) * (c.y - g.y) - (c.x - g.x) * (b.y - g.y)) / area
+	var l1: float = ((c.x - g.x) * (a.y - g.y) - (a.x - g.x) * (c.y - g.y)) / area
+	return Vector3(l0, l1, 1.0 - l0 - l1)
+
+## Ground point of a pixel under a receiver roof: the ray meets the roof there, so the point shifts
+## with the roof height; on open ground it is the pixel itself. Returns g, floor_h, on_roof.
+static func _roof_point(recv: Array, wx: float, wz: float) -> Dictionary:
+	var g := Vector2(wx, wz)
+	var floor_h: float = 0.0
+	var on_roof: bool = false
+	if not recv.is_empty():
+		var roof: Dictionary = Roof.at(recv, wx, wz)
+		if not roof.is_empty():
+			floor_h = Roof.height(roof, wz)
+			g += Roof.shift(floor_h)
+			on_roof = true
+	return {"g": g, "floor_h": floor_h, "on_roof": on_roof}
+
+## Darken one pixel to at most shade; returns 1 when it wrote.
+static func _darken(img: Image, x: int, y: int, shade: float) -> int:
+	var col: Color = img.get_pixel(x, y)
+	if col.r > shade:
+		img.set_pixel(x, y, Color(minf(col.r, shade), minf(col.g, shade), minf(col.b, shade), 1.0))
+		return 1
+	return 0
