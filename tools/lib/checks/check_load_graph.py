@@ -261,39 +261,35 @@ def _dfs_cycles(graph: dict[str, set[str]]) -> list[tuple[str, ...]]:
             dfs(node)
     return found
 
+def _citation_graph(routes: dict, texts: dict[str, str], roles, cite) -> dict[str, set[str]]:
+    """Edge posix -> dest for every citation of a file whose role is in `roles`."""
+    graph: dict[str, set[str]] = {}
+    for posix, text in texts.items():
+        if role_of(routes, posix) not in roles:
+            continue
+        graph.setdefault(posix, set())
+        for dest in set(cite(text)):
+            if dest == posix:
+                continue
+            if role_of(routes, dest) in roles:
+                graph[posix].add(dest)
+    return graph
+
 def citation_cycles(
     routes: dict, texts: dict[str, str]
 ) -> list[tuple[str, ...]]:
-    graph: dict[str, set[str]] = {}
-    for posix, text in texts.items():
-        if role_of(routes, posix) not in CYCLE_ROLES:
-            continue
-        graph.setdefault(posix, set())
-        for dest in set(citations(text)):
-            if dest == posix:
-                continue
-            if role_of(routes, dest) in CYCLE_ROLES:
-                graph[posix].add(dest)
-    return _dfs_cycles(graph)
+    return _dfs_cycles(_citation_graph(routes, texts, CYCLE_ROLES, citations))
 
 def topic_cycles(
     routes: dict, texts: dict[str, str], stems: dict[str, str]
 ) -> list[tuple[str, ...]]:
-    graph: dict[str, set[str]] = {}
+    graph = _citation_graph(routes, texts, TOPIC_CYCLE_ROLES, body_citations)
     for posix, text in texts.items():
-        if role_of(routes, posix) not in TOPIC_CYCLE_ROLES:
-            continue
-        graph.setdefault(posix, set())
-        for dest in set(body_citations(text)):
-            if dest == posix:
-                continue
-            if role_of(routes, dest) in TOPIC_CYCLE_ROLES:
-                graph[posix].add(dest)
         if role_of(routes, posix) in {"door", "job"}:
             for hit in skip_door_hits(text, posix, stems):
                 dest = hit.split(" -> ", 1)[-1]
                 if dest and dest != posix:
-                    graph[posix].add(dest)
+                    graph.setdefault(posix, set()).add(dest)
     return _dfs_cycles(graph)
 
 def route_memberships(routes: dict) -> dict[str, list[str]]:

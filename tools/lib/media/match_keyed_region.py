@@ -97,6 +97,19 @@ def is_player(live: str) -> bool:
     text = live.replace("\\", "/")
     return text.startswith("assets/sprites/player/") or "/sprites/player/" in text
 
+def _capped(im: Image.Image, max_side: int) -> Image.Image:
+    """Shrink so the longest side is at most max_side (BOX resample; unchanged when it already fits)."""
+    w, h = im.size
+    m = max(w, h)
+    if m <= max_side:
+        return im
+    scale = max_side / m
+    return im.resize(
+        (max(1, int(round(w * scale))), max(1, int(round(h * scale)))),
+        Image.Resampling.BOX,
+    )
+
+
 def load_rgba(path: Path, max_side: int = MAX_SIDE) -> tuple[np.ndarray, int, int]:
     """Return a capped RGBA array, opaque short side, and opaque pixel count."""
     im = Image.open(path)
@@ -105,15 +118,8 @@ def load_rgba(path: Path, max_side: int = MAX_SIDE) -> tuple[np.ndarray, int, in
     full = np.asarray(im)
     side = opaque_side(full)
     pixels = int((full[:, :, 3] >= 16).sum())
-    w, h = im.size
-    m = max(w, h)
-    if m > max_side:
-        scale = max_side / m
-        im = im.resize(
-            (max(1, int(round(w * scale))), max(1, int(round(h * scale)))),
-            Image.Resampling.BOX,
-        )
-        full = np.asarray(im)
+    im = _capped(im, max_side)
+    full = np.asarray(im)
     return full, side, pixels
 
 def looks_finished_sprite(path: Path) -> bool:
@@ -162,15 +168,7 @@ def key_pipeline(path: Path) -> np.ndarray:
 
     im = imgio.load(path)
     keyed = sp.key_to_alpha(im)
-    w, h = keyed.size
-    m = max(w, h)
-    if m > MAX_SIDE:
-        scale = MAX_SIDE / m
-        keyed = keyed.resize(
-            (max(1, int(round(w * scale))), max(1, int(round(h * scale)))),
-            Image.Resampling.BOX,
-        )
-    return np.asarray(keyed)
+    return np.asarray(_capped(keyed, MAX_SIDE))
 
 def opaque_crop(arr: np.ndarray) -> np.ndarray:
     mask = arr[:, :, 3] >= 16
@@ -632,12 +630,6 @@ def related_videos(origins: list[Path], videos: list[Path]) -> list[Path]:
             seen.add(key)
             kept.append(video)
     return kept
-
-def _primary(rows: list[dict]) -> dict:
-    def sort_key(row: dict) -> tuple:
-        return (row["flip"], row["mad"], len(row["live"]), row["live"])
-
-    return sorted(rows, key=sort_key)[0]
 
 def _dest_for(origin: Path, live: str) -> str:
     return (Path("sources") / Path(live).with_suffix(origin.suffix)).as_posix()

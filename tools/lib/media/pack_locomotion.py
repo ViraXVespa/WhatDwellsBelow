@@ -122,10 +122,6 @@ def _smooth(vals: list[float], radius: int = 2) -> list[float]:
         out.append(sum(w) / len(w))
     return out
 
-def idle_scores(images: list[Image.Image], ref: Image.Image) -> list[float]:
-    stamp = _stamp(ref)
-    return [_mad(_stamp(im), stamp) for im in images]
-
 def _pad(items: list, n: int) -> list:
     if not items:
         return []
@@ -156,12 +152,6 @@ def _leg_wh(im: Image.Image) -> tuple[float, float]:
         band = keep
     ys, xs = np.where(band)
     return float(xs.max() - xs.min() + 1), float(ys.max() - ys.min() + 1)
-
-def _amp(vals: list[float]) -> float:
-    if not vals:
-        return 0.0
-    mid = sum(vals) / len(vals)
-    return (max(vals) - min(vals)) / max(1.0, mid)
 
 def _extent_series(images: list[Image.Image], facing: str) -> tuple[list[float], str]:
     """Width on side/diagonal. Height on front/back so up/down still have a stride."""

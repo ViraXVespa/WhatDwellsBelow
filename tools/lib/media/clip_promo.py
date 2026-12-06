@@ -10,7 +10,7 @@ import json
 import tempfile
 from pathlib import Path
 
-import clip_edit as ce
+import clip_base as cb
 
 INK = (20, 18, 24, 215)
 COL = ((200, 200, 205, 255), (255, 206, 92, 255))
@@ -104,9 +104,9 @@ def _t_at(frac: float, hold: float, sweep: float) -> float:
 def wipe(before: Path, after: Path, out: Path, labels=("BEFORE", "AFTER"), subs=("", ""), hold: float = 1.2, sweep: float = 1.6,
          hold_b: float = 2.2, end: tuple[str, str] | None = None, end_sec: float = 1.8, font: str = "", record: bool = True, identity: bool = True) -> dict:
     """One eased sweep (after revealed from the left), chip crossfade at the middle, optional end card. Returns timings."""
-    a = ce.info(before)
+    a = cb.info(before)
     w, h, fps = a["w"] - a["w"] % 2, a["h"] - a["h"] % 2, round(float(a["fps"])) or 30
-    font = ce._font(font)
+    font = cb._font(font)
     t1 = hold + sweep
     clip = max(t1 + hold_b, 0.5)
     total = clip + (end_sec if end else 0.0)
@@ -140,7 +140,7 @@ def wipe(before: Path, after: Path, out: Path, labels=("BEFORE", "AFTER"), subs=
             total -= 0.4
         fc += ",format=yuv420p[o]"
         loops = [x for p in pngs for x in ("-loop", "1", "-framerate", str(fps), "-t", "%.2f" % (clip + end_sec), "-i", str(p))]
-        ce._run(["-i", str(before), "-i", str(after), *loops, "-filter_complex", fc, "-map", "[o]", "-an", *ce.H264, "-r", str(fps), str(out)])
+        cb._run(["-i", str(before), "-i", str(after), *loops, "-filter_complex", fc, "-map", "[o]", "-an", *cb.H264, "-r", str(fps), str(out)])
     if record:
         recipe(out, before, after, labels=list(labels), subs=list(subs), hold=hold, sweep=sweep,
                hold_b=hold_b, end=list(end) if end else None, end_sec=end_sec, font=font)
@@ -152,50 +152,6 @@ def recipe(out: Path, before: Path, after: Path, **options) -> None:
     out.with_suffix(".comparison.json").write_text(json.dumps({
         "before": str(before.resolve()), "after": str(after.resolve()),
         "source_sha256": _digest(out), "clean_sha256": [_digest(before), _digest(after)], **options}, indent=2) + "\n", encoding="utf-8")
-
-
-def reframe(src: Path, region, out: Path, size, comparison=None, base=Path("."), identity=True) -> bool:
-    """Rebuild a known comparison from clean legs, crop both, THEN draw native identity chips.
-
-    Explicit spec recipes or the producer's sidecar are required; opaque legacy video
-    cannot reveal hidden source pixels or reliable comparison timing. Missing legs fail.
-    """
-    import clip_fx
-    import clip_track
-    sidecar = src.with_suffix(".comparison.json")
-    if comparison is None:
-        if not sidecar.is_file():
-            return False
-        comparison = json.loads(sidecar.read_text(encoding="utf-8"))
-        base = sidecar.parent
-    d = dict(comparison)
-    expected = d.pop("source_sha256", None)
-    if expected and _digest(src) != expected:
-        raise ValueError("comparison recipe is stale for baked source: " + str(src))
-    clean_hashes = d.pop("clean_sha256", None)
-    before, after = [Path(d.pop(key)) for key in ("before", "after")]
-    legs = [p if p.is_absolute() else base / p for p in (before, after)]
-    for leg in legs:
-        if not leg.is_file():
-            raise ValueError("comparison clean source missing: " + str(leg))
-    if clean_hashes and [_digest(leg) for leg in legs] != clean_hashes:
-        raise ValueError("comparison clean sources changed since baking")
-    zoom, zoom_in = d.pop("zoom", None), d.pop("zoom_in", 0.8)
-    start, end = d.pop("trim", (0, None))
-    with tempfile.TemporaryDirectory() as td:
-        T = Path(td)
-        for k, leg in enumerate(legs):
-            if zoom:
-                i = ce.info(leg)
-                leg = clip_fx.zoom(leg, (0, 0, i["w"], i["h"]), zoom, T / ("z%d.mp4" % k), (i["w"], i["h"]), 0, zoom_in)
-            legs[k] = clip_track.portrait(leg, region, T / ("p%d.mp4" % k), size=size, comparison=False)
-        wipe(legs[0], legs[1], T / "native.mp4", record=False, identity=identity, **d)
-        if start or end is not None:
-            ce.trim(T / "native.mp4", start, end if end is not None else ce.info(T / "native.mp4")["sec"], out)
-        else:
-            import shutil
-            shutil.copy2(T / "native.mp4", out)
-    return True
 
 
 def identity_space(w: int, h: int) -> int:
@@ -233,16 +189,31 @@ def _identity_filter(fps, clip, hold, sweep, end, lx, inputs=(3, 4), span=None, 
 
 def identities(src: Path, out: Path, comparison: dict) -> Path:
     """Draw native identity LAST, above callout fallback positions, with original trim timing."""
-    i = ce.info(src); d = comparison
+    i = cb.info(src); d = comparison
     offset = d.get("trim", [0])[0]
     hold, sweep = d.get("hold", 1.2), d.get("sweep", 1.6)
     clip = hold + sweep + d.get("hold_b", 2.2)
     fps = round(i["fps"]) or 30
     with tempfile.TemporaryDirectory() as td:
         T = Path(td)
-        _chips(T, i["w"], i["h"], d.get("labels", ("BEFORE", "AFTER")), d.get("subs", ("", "")), ce._font(d.get("font", "")))
+        _chips(T, i["w"], i["h"], d.get("labels", ("BEFORE", "AFTER")), d.get("subs", ("", "")), cb._font(d.get("font", "")))
         fc = "[0:v]null[w1];" + _identity_filter(fps, clip, hold, sweep, d.get("end"), int(30 * min(i["w"], i["h"]) / 720), (1, 2), span=i["sec"] + offset + 0.1, offset=offset)
         fc += ",setpts=PTS-STARTPTS,format=yuv420p[o]"
         loops = [x for p in (T / "a.png", T / "b.png") for x in ("-loop", "1", "-framerate", str(fps), "-t", str(i["sec"] + offset + 0.1), "-i", str(p))]
-        ce._run(["-i", str(src), *loops, "-filter_complex", fc, "-map", "[o]", "-an", "-t", str(i["sec"]), "-r", str(fps), *ce.H264, str(out)])
+        cb._run(["-i", str(src), *loops, "-filter_complex", fc, "-map", "[o]", "-an", "-t", str(i["sec"]), "-r", str(fps), *cb.H264, str(out)])
     return out
+
+
+def selftest(t: Path) -> list[str]:
+    """Promo wipe on two synthetic clips: the chip crossfades, the after clip is revealed."""
+    bad: list[str] = []
+    cb._run(["-f", "lavfi", "-i", "testsrc2=size=640x360:rate=30:duration=3", *cb.H264, str(t / "a.mp4")])
+    cb._run(["-i", str(t / "a.mp4"), "-vf", "drawbox=x=420:y=60:w=60:h=50:color=white:t=fill", *cb.H264, str(t / "b.mp4")])
+    a, b = t / "a.mp4", t / "b.mp4"
+    near = lambda p, q, d=60: all(abs(x - y) < d for x, y in zip(p, q))
+    pr = wipe(a, b, t / "promo.mp4", ("BEFORE", "AFTER"), ("x", "y"), hold=0.4, sweep=1.0, hold_b=1.0, end=("T", "S"), end_sec=1.0)
+    lab, raw = cb._px(t / "promo.mp4", 0.55, (150, 325)), cb._px(a, 0.55, (150, 325))
+    if abs(cb.info(t / "promo.mp4")["sec"] - pr["sec"]) > 0.2 or not near(cb._px(t / "promo.mp4", 2.0, (450, 85)), (255, 255, 255)) \
+            or sum(lab) > 0.6 * sum(raw):
+        bad.append("promo wipe: %s chip %s over %s" % (pr, lab, raw))
+    return bad

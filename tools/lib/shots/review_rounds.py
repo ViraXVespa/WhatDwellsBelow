@@ -80,9 +80,6 @@ def follow_job(crops: list[str], rejected: list[str], round_no: int, prior: str 
               else protocol_lines()[1:] + ["Otherwise last line is the VERDICT."])
     return "\n".join(lines) + "\n"
 
-def budget_note(first: int) -> str:
-    return f"turns: round 1 {first}, each follow-up <= {FOLLOW_TURNS}, <= {MAX_ROUNDS} rounds, total <= {first + FOLLOW_TURNS * (MAX_ROUNDS - 1)}"
-
 def sizes_of(paths: list[Path]) -> list[tuple[int, int]]:
     from PIL import Image
     return [Image.open(p).size for p in paths]

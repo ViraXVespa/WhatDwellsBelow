@@ -40,11 +40,6 @@ def git_changed(root: Path, *pathspec: str, untracked: bool = True, renames: boo
             paths.append(rel.strip('"').replace("\\", "/"))
     return paths
 
-def unpushed(root: Path) -> list[str]:
-    """Paths the commits not yet on @{u} touch (both sides of a move); [] with no upstream."""
-    code, out = run_git(root, "diff", "--name-only", "--no-renames", "@{u}...HEAD")
-    return out.splitlines() if code == 0 else []
-
 def read_version(root: Path) -> dict:
     return json.loads((root / VERSION_FILE).read_text(encoding="utf-8-sig"))
 
@@ -102,9 +97,6 @@ def next_label(root: Path) -> str:
     """Baked version.json epoch.series.(patch+1). Stamp commits are ignored."""
     v = read_version(root)
     return f"{int(v['epoch'])}.{int(v['series'])}.{int(v['patch']) + 1}"
-
-def changelog_dir(root: Path) -> Path:
-    return root / "design" / "changelog"
 
 def under(path: Path, root: Path) -> bool:
     """True when `path` resolves inside `root`."""

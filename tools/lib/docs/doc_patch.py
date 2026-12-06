@@ -219,12 +219,6 @@ def replace_block(path: Path, start_pred, end_pred, new_src: str) -> None:
         end += 1
     body = new_src if new_src.endswith("\n") else new_src + "\n"
     write_text(path, "".join(lines[:start]) + body + "".join(lines[end:]))
-    _verify_func_landed(path, name)
-
-def run_cmd(argv: list, cwd: Path | None = None):
-    root = repo_root(cwd)
-    proc = subprocess.run(list(argv), cwd=str(root))
-    return proc.returncode, ""
 
 def patch_file(path: Path, old: str, new: str) -> None:
     text = replace_once(read_text(path), old, new, path.as_posix())

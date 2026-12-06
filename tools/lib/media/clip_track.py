@@ -14,7 +14,8 @@ import json
 import tempfile
 from pathlib import Path
 
-import clip_edit as ce
+import clip_base as cb
+import clip_fx
 import clip_promo
 
 # Label and title corners: ba/wipe labels and montage chip titles sit top-left and top-right.
@@ -163,14 +164,14 @@ def tracked(src: Path, rows: list[list[float]], text: str, out: Path, start: flo
     text); legacy 3-tuples are accepted. Other callouts avoid its live records.
     """
     from PIL import Image, ImageColor, ImageDraw
-    i = ce.info(src)
+    i = cb.info(src)
     w, h, fps = i["w"], i["h"], float(i["fps"]) or 30.0
     end = end or i["sec"]
     th = max(2, h // 180)
     rgb = ImageColor.getrgb(color)
     with tempfile.TemporaryDirectory() as td:
         T = Path(td)
-        clip_promo.chip(text, "", rgb + (255,), ce._font(font), int(h * 0.6), T / "c.png")
+        clip_promo.chip(text, "", rgb + (255,), cb._font(font), int(h * 0.6), T / "c.png")
         c = Image.open(T / "c.png")
         from imglib import geom
         if c.width > w or c.height > h:
@@ -193,27 +194,27 @@ def tracked(src: Path, rows: list[list[float]], text: str, out: Path, start: flo
                 if placed is not None:
                     placed.append(((p[0], p[1], c.width, c.height), max(t, start), min((n + 1) / fps, end), owner))
             img.save(T / ("o%05d.png" % n))
-        ce._run(["-i", str(src), "-framerate", "%g" % fps, "-i", str(T / "o%05d.png"),
-                 "-filter_complex", "[0:v][1:v]overlay=0:0:shortest=1,format=yuv420p[o]", "-map", "[o]", "-an", *ce.H264, str(out)])
+        cb._run(["-i", str(src), "-framerate", "%g" % fps, "-i", str(T / "o%05d.png"),
+                 "-filter_complex", "[0:v][1:v]overlay=0:0:shortest=1,format=yuv420p[o]", "-map", "[o]", "-an", *cb.H264, str(out)])
     return out
 
 def hold(src: Path, t: float, dur: float, out: Path) -> Path:
     """Play to t, freeze that frame for dur seconds, play on (total = clip + dur)."""
-    i = ce.info(src)
+    i = cb.info(src)
     with tempfile.TemporaryDirectory() as td:
         T = Path(td)
-        ce._run(["-ss", "%.3f" % t, "-i", str(src), "-frames:v", "1", str(T / "f.png")])
-        ce._run(["-loop", "1", "-framerate", "%g" % i["fps"], "-t", "%.3f" % dur, "-i", str(T / "f.png"), "-vf", "format=yuv420p", *ce.H264, str(T / "h.mp4")])
+        cb._run(["-ss", "%.3f" % t, "-i", str(src), "-frames:v", "1", str(T / "f.png")])
+        cb._run(["-loop", "1", "-framerate", "%g" % i["fps"], "-t", "%.3f" % dur, "-i", str(T / "f.png"), "-vf", "format=yuv420p", *cb.H264, str(T / "h.mp4")])
         parts = [T / "h.mp4", T / "b.mp4"]
-        ce._run(["-i", str(src), "-ss", "%.3f" % t, "-an", *ce.H264, str(T / "b.mp4")])
+        cb._run(["-i", str(src), "-ss", "%.3f" % t, "-an", *cb.H264, str(T / "b.mp4")])
         if t > 0.02:
-            ce._run(["-i", str(src), "-t", "%.3f" % t, "-an", *ce.H264, str(T / "a.mp4")])
+            cb._run(["-i", str(src), "-t", "%.3f" % t, "-an", *cb.H264, str(T / "a.mp4")])
             parts.insert(0, T / "a.mp4")
         join(parts, "cut", 0.0, out)
     return out
 
 def hold_end(src: Path, dur: float, out: Path) -> Path:
-    ce._run(["-i", str(src), "-vf", "tpad=stop_mode=clone:stop_duration=%.3f,format=yuv420p" % dur, "-an", *ce.H264, str(out)])
+    cb._run(["-i", str(src), "-vf", "tpad=stop_mode=clone:stop_duration=%.3f,format=yuv420p" % dur, "-an", *cb.H264, str(out)])
     return out
 
 PLATE_W = 0.44  # lower-third plate width cap, share of the frame width
@@ -248,14 +249,14 @@ def strip_png(title: str, sub: str, w: int, h: int, font: str, path: Path, accen
 
 def lower_third(src: Path, title: str, out: Path, sub: str = "", start: float = 0.1, dur: float = 2.2, font: str = "",
                 sub_k: float = SUB_K, bottom_pad: int = 0) -> Path:
-    i = ce.info(src)
+    i = cb.info(src)
     with tempfile.TemporaryDirectory() as td:
         T = Path(td)
-        strip_png(title, sub, i["w"], i["h"], ce._font(font), T / "s.png", sub_k=sub_k, bottom_pad=bottom_pad)
+        strip_png(title, sub, i["w"], i["h"], cb._font(font), T / "s.png", sub_k=sub_k, bottom_pad=bottom_pad)
         fc = ("[1:v]format=rgba,fade=t=in:st=%.3f:d=0.3:alpha=1,fade=t=out:st=%.3f:d=0.3:alpha=1[l];"
               "[0:v][l]overlay=0:0:shortest=1,format=yuv420p[o]") % (start, start + max(0.4, dur - 0.3))
-        ce._run(["-i", str(src), "-loop", "1", "-framerate", "30", "-t", "%.3f" % i["sec"], "-i", str(T / "s.png"),
-                 "-filter_complex", fc, "-map", "[o]", "-an", *ce.H264, str(out)])
+        cb._run(["-i", str(src), "-loop", "1", "-framerate", "30", "-t", "%.3f" % i["sec"], "-i", str(T / "s.png"),
+                 "-filter_complex", fc, "-map", "[o]", "-an", *cb.H264, str(out)])
     return out
 
 JOINS = {"fade": ("fade", None), "cut": ("cut", 0.0), "dip": ("fadeblack", 0.5), "whip": ("slideleft", 0.25)}
@@ -264,14 +265,14 @@ def join(segs: list[Path], how: str, fade: float, out: Path) -> Path:
     """Montage join: fade (crossfade by `fade`), cut (straight concat), dip (through black) or whip (fast slide)."""
     tr, d = JOINS[how]
     if tr == "cut":
-        first = ce.info(segs[0])
+        first = cb.info(segs[0])
         norm = "scale=%d:%d:force_original_aspect_ratio=decrease,pad=%d:%d:(ow-iw)/2:(oh-ih)/2,fps=%s,format=yuv420p,setsar=1" % (
             first["w"], first["h"], first["w"], first["h"], first["fps"])
         n = len(segs)
         fc = ";".join("[%d:v]%s[v%d]" % (k, norm, k) for k in range(n)) + ";" + "".join("[v%d]" % k for k in range(n)) + "concat=n=%d:v=1:a=0[o]" % n
-        ce._run([a for s in segs for a in ("-i", str(s))] + ["-filter_complex", fc, "-map", "[o]", "-an", *ce.H264, str(out)])
+        cb._run([a for s in segs for a in ("-i", str(s))] + ["-filter_complex", fc, "-map", "[o]", "-an", *cb.H264, str(out)])
         return out
-    return ce.join(segs, d if d is not None else fade, out, tr)
+    return cb.join(segs, d if d is not None else fade, out, tr)
 
 def join_each(segs: list[Path], hows: list[str], fade: float, out: Path) -> Path:
     """Join with one way per seam (hows[k] joins segs[k] to segs[k + 1]); one way for all -> join()."""
@@ -289,11 +290,10 @@ def join_each(segs: list[Path], hows: list[str], fade: float, out: Path) -> Path
 
 def portrait_geometry(region, w: int, h: int, size=(720, 1280)):
     """Shared source crop and native-canvas content rectangle for portrait/map boxes."""
-    import clip_fx
     W, H = size
     ph = min(H, W * 9 // 8) // 2 * 2
     aspect = W / ph
-    x, y, cw, ch = clip_fx.aspect_box(region, aspect, w, h, pad=0.125, min_w=h * 0.6 * aspect)
+    x, y, cw, ch = cb.aspect_box(region, aspect, w, h, pad=0.125, min_w=h * 0.6 * aspect)
     cw, ch = max(2, int(cw) // 2 * 2), max(2, int(ch) // 2 * 2)
     return (int(min(x, w - cw)), int(min(y, h - ch)), cw, ch), (0, (H - ph) // 2, W, ph)
 
@@ -304,6 +304,48 @@ def portrait_box(box, geometry):
     return [(box[0] - x) * dw / cw + dx, (box[1] - y) * dh / ch + dy, box[2] * dw / cw, box[3] * dh / ch]
 
 
+def reframe(src: Path, region, out: Path, size, comparison=None, base=Path("."), identity=True) -> bool:
+    """Rebuild a known comparison from clean legs, crop both, THEN draw native identity chips.
+
+    Explicit spec recipes or the producer's sidecar are required; opaque legacy video
+    cannot reveal hidden source pixels or reliable comparison timing. Missing legs fail.
+    """
+    sidecar = src.with_suffix(".comparison.json")
+    if comparison is None:
+        if not sidecar.is_file():
+            return False
+        comparison = json.loads(sidecar.read_text(encoding="utf-8"))
+        base = sidecar.parent
+    d = dict(comparison)
+    expected = d.pop("source_sha256", None)
+    if expected and clip_promo._digest(src) != expected:
+        raise ValueError("comparison recipe is stale for baked source: " + str(src))
+    clean_hashes = d.pop("clean_sha256", None)
+    before, after = [Path(d.pop(key)) for key in ("before", "after")]
+    legs = [p if p.is_absolute() else base / p for p in (before, after)]
+    for leg in legs:
+        if not leg.is_file():
+            raise ValueError("comparison clean source missing: " + str(leg))
+    if clean_hashes and [clip_promo._digest(leg) for leg in legs] != clean_hashes:
+        raise ValueError("comparison clean sources changed since baking")
+    zoom, zoom_in = d.pop("zoom", None), d.pop("zoom_in", 0.8)
+    start, end = d.pop("trim", (0, None))
+    with tempfile.TemporaryDirectory() as td:
+        T = Path(td)
+        for k, leg in enumerate(legs):
+            if zoom:
+                i = cb.info(leg)
+                leg = clip_fx.zoom(leg, (0, 0, i["w"], i["h"]), zoom, T / ("z%d.mp4" % k), (i["w"], i["h"]), 0, zoom_in)
+            legs[k] = portrait(leg, region, T / ("p%d.mp4" % k), size=size, comparison=False)
+        clip_promo.wipe(legs[0], legs[1], T / "native.mp4", record=False, identity=identity, **d)
+        if start or end is not None:
+            cb.trim(T / "native.mp4", start, end if end is not None else cb.info(T / "native.mp4")["sec"], out)
+        else:
+            import shutil
+            shutil.copy2(T / "native.mp4", out)
+    return True
+
+
 def portrait(src: Path, region, out: Path, title: str = "", sub: str = "", font: str = "", size=(720, 1280), comparison=None, base=Path("."), defer_identity=False) -> Path:
     """Crop source pixels to the native canvas before any chips; optional band text.
 
@@ -311,53 +353,52 @@ def portrait(src: Path, region, out: Path, title: str = "", sub: str = "", font:
     comparisons rebuild clean A/B legs and redraw identity after cropping.
     """
     from PIL import Image, ImageDraw
-    if comparison is not False and clip_promo.reframe(src, region, out, size, comparison, base, identity=not defer_identity):
+    if comparison is not False and reframe(src, region, out, size, comparison, base, identity=not defer_identity):
         return out
-    i = ce.info(src)
+    i = cb.info(src)
     W, H = size
     (cx, cy, cw, ch), (_, top, _, ph) = portrait_geometry(region, i["w"], i["h"], size)
     with tempfile.TemporaryDirectory() as td:
         T = Path(td)
         img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
         d = ImageDraw.Draw(img)
-        f1, f2 = clip_promo._f(ce._font(font), int(0.06 * H)), clip_promo._f(ce._font(font), int(0.032 * H), "Medium")
+        f1, f2 = clip_promo._f(cb._font(font), int(0.06 * H)), clip_promo._f(cb._font(font), int(0.032 * H), "Medium")
         for txt, f, band_y in ((title, f1, top // 2), (sub, f2, top + ph + (H - top - ph) // 2)):
             if txt:
                 b = d.textbbox((0, 0), txt, font=f)
                 while b[2] - b[0] > W * 0.92 and f.size > 12:
-                    f = clip_promo._f(ce._font(font), f.size - 4)
+                    f = clip_promo._f(cb._font(font), f.size - 4)
                     b = d.textbbox((0, 0), txt, font=f)
                 d.text(((W - (b[2] - b[0])) // 2 - b[0], band_y - (b[3] - b[1]) // 2 - b[1]), txt, font=f, fill=(245, 245, 245, 255))
         img.save(T / "bands.png")
         fc = ("[0:v]crop=%d:%d:%d:%d,scale=%d:%d:flags=lanczos,setsar=1,pad=%d:%d:0:%d:color=0x0c0c10[v];"
               "[v][1:v]overlay=0:0:shortest=1,format=yuv420p[o]") % (int(cw) // 2 * 2, int(ch) // 2 * 2, int(cx), int(cy), W, ph, W, H, top)
-        ce._run(["-i", str(src), "-loop", "1", "-framerate", "30", "-t", "%.3f" % i["sec"], "-i", str(T / "bands.png"),
-                 "-filter_complex", fc, "-map", "[o]", "-an", *ce.H264, str(out)])
+        cb._run(["-i", str(src), "-loop", "1", "-framerate", "30", "-t", "%.3f" % i["sec"], "-i", str(T / "bands.png"),
+                 "-filter_complex", fc, "-map", "[o]", "-an", *cb.H264, str(out)])
     return out
 
 def selftest(t: Path) -> list[str]:
-    import clip_fx
     bad: list[str] = []
-    ce._run(["-f", "lavfi", "-i", "color=c=gray:size=640x360:rate=30:duration=3", *ce.H264, str(t / "g.mp4")])
+    cb._run(["-f", "lavfi", "-i", "color=c=gray:size=640x360:rate=30:duration=3", *cb.H264, str(t / "g.mp4")])
     g = t / "g.mp4"
     rows = [[0.0, 40, 40, 80, 60], [2.0, 440, 200, 80, 60]]
     if [round(v) for v in at(rows, 1.0)] != [240, 120, 80, 60]:
         bad.append("track at: %s" % at(rows, 1.0))
     tracked(g, rows, "HERE", t / "tr.mp4", 0.0, 3.0, "#ff0000")
     for s, (bx, by) in ((0.0, (40, 70)), (1.0, (240, 150)), (2.5, (440, 230))):
-        px = clip_fx._px(t / "tr.mp4", s, (bx, by))
+        px = cb._px(t / "tr.mp4", s, (bx, by))
         if not (px[0] > 180 and px[1] < 110):
             bad.append("tracked box edge at %.1fs %s: %s" % (s, (bx, by), px))
     hold(g, 1.0, 1.5, t / "hold.mp4")
-    if abs(ce.info(t / "hold.mp4")["sec"] - 4.5) > 0.15:
-        bad.append("hold: %s" % ce.info(t / "hold.mp4"))
+    if abs(cb.info(t / "hold.mp4")["sec"] - 4.5) > 0.15:
+        bad.append("hold: %s" % cb.info(t / "hold.mp4"))
     hold_end(g, 1.0, t / "he.mp4")
-    if abs(ce.info(t / "he.mp4")["sec"] - 4.0) > 0.15:
-        bad.append("hold_end: %s" % ce.info(t / "he.mp4"))
+    if abs(cb.info(t / "he.mp4")["sec"] - 4.0) > 0.15:
+        bad.append("hold_end: %s" % cb.info(t / "he.mp4"))
     lower_third(g, "Title", t / "lt.mp4", "sub", 0.1, 2.0)
-    y, bh = strip_png("Title", "sub", 640, 360, ce._font(""), t / "s.png")
-    band, top, side = (clip_fx._px(t / "lt.mp4", 1.0, p) for p in ((320, y + 3), (320, 40), (8, y + 3)))
-    if not (sum(band) < sum(top) - 120) or sum(side) < sum(top) - 60 or y < 360 * 0.6 or sum(clip_fx._px(t / "lt.mp4", 1.0, (int(640 * 0.27), y + 3))) < sum(top) - 60:
+    y, bh = strip_png("Title", "sub", 640, 360, cb._font(""), t / "s.png")
+    band, top, side = (cb._px(t / "lt.mp4", 1.0, p) for p in ((320, y + 3), (320, 40), (8, y + 3)))
+    if not (sum(band) < sum(top) - 120) or sum(side) < sum(top) - 60 or y < 360 * 0.6 or sum(cb._px(t / "lt.mp4", 1.0, (int(640 * 0.27), y + 3))) < sum(top) - 60:
         bad.append("lower_third must be a bottom-centre plate clear of the chips: band %s top %s side %s y %d" % (band, top, side, y))
     if strip_png("T", "sub", 640, 720, "", t / "s2.png", sub_k=0.09)[1] <= strip_png("T", "sub", 640, 720, "", t / "s3.png")[1]:
         bad.append("lower_third sub_k must grow the subline")
@@ -365,18 +406,18 @@ def selftest(t: Path) -> list[str]:
     tracked(g, rows, "A", t / "tp.mp4", 0.0, 3.0, placed=pl)
     if len(pl) < 80:
         bad.append("tracked chips must land in placed per frame: %d" % len(pl))
-    if abs(ce.info(join_each([g, g, g], ["cut", "dip"], 0.4, t / "je.mp4"))["sec"] - 8.5) > 0.2:
-        bad.append("per-seam join: %s" % ce.info(t / "je.mp4"))
+    if abs(cb.info(join_each([g, g, g], ["cut", "dip"], 0.4, t / "je.mp4"))["sec"] - 8.5) > 0.2:
+        bad.append("per-seam join: %s" % cb.info(t / "je.mp4"))
     portrait(g, (400, 100, 120, 80), t / "pf.mp4", "Big title", "sub")
-    pi = ce.info(t / "pf.mp4")
-    if (pi["w"], pi["h"]) != (720, 1280) or sum(clip_fx._px(t / "pf.mp4", 1.0, (360, 20))) > 60:
+    pi = cb.info(t / "pf.mp4")
+    if (pi["w"], pi["h"]) != (720, 1280) or sum(cb._px(t / "pf.mp4", 1.0, (360, 20))) > 60:
         bad.append("portrait focus: %s" % pi)
     import subprocess
-    if ce._font("") not in subprocess.run(["fc-list", ":charset=2192", "file"], capture_output=True, text=True).stdout:
-        bad.append("default font lacks the arrow glyph: %s" % ce._font(""))
+    if cb._font("") not in subprocess.run(["fc-list", ":charset=2192", "file"], capture_output=True, text=True).stdout:
+        bad.append("default font lacks the arrow glyph: %s" % cb._font(""))
     for how, want in (("cut", 6.0), ("dip", 5.5), ("whip", 5.75), ("fade", 5.6)):
-        if abs(ce.info(join([g, g], how, 0.4, t / ("j_%s.mp4" % how)))["sec"] - want) > 0.15:
-            bad.append("join %s: %s" % (how, ce.info(t / ("j_%s.mp4" % how))))
+        if abs(cb.info(join([g, g], how, 0.4, t / ("j_%s.mp4" % how)))["sec"] - want) > 0.15:
+            bad.append("join %s: %s" % (how, cb.info(t / ("j_%s.mp4" % how))))
     bad += flicker_selftest(t)
     w, h = 640, 360
     av = corners(w, h)
@@ -391,7 +432,6 @@ def selftest(t: Path) -> list[str]:
 
 def flicker_selftest(t: Path) -> list[str]:
     """Regression: real same-text owners, frame seams, sticky slots, hold/ease/clamp."""
-    import clip_fx
     bad = []
     owner, other = object(), object()
     rect = (10, 10, 20, 20)
@@ -420,7 +460,7 @@ def flicker_selftest(t: Path) -> list[str]:
     if held.slot == "below":
         bad.append("persistent obstruction must eventually switch slot")
     bad += fallback_selftest()
-    ce._run(["-f", "lavfi", "-i", "color=c=gray:size=320x180:rate=30:duration=1", *ce.H264, str(t / "still.mp4")])
+    cb._run(["-f", "lavfi", "-i", "color=c=gray:size=320x180:rate=30:duration=1", *cb.H264, str(t / "still.mp4")])
     placed = []
     rows = [[0, 160, 90, 60, 40]]
     tracked(t / "still.mp4", rows, "SAME", t / "still-one.mp4", 0, 0.5, "#ff0000", placed=placed)
@@ -435,8 +475,8 @@ def flicker_selftest(t: Path) -> list[str]:
         bad.append("different owners must avoid each other")
     if live_chips(placed, 0.5):
         bad.append("callout end frame must have no live records")
-    active = clip_fx._px(t / "still-two.mp4", 0.25, (160, 105))
-    ended = clip_fx._px(t / "still-two.mp4", 0.6, (160, 105))
+    active = cb._px(t / "still-two.mp4", 0.25, (160, 105))
+    ended = cb._px(t / "still-two.mp4", 0.6, (160, 105))
     if not (active[1] > 150 and active[0] < 100) or max(ended) - min(ended) > 20:
         bad.append("rendered callout window: active=%s ended=%s" % (active, ended))
     return bad

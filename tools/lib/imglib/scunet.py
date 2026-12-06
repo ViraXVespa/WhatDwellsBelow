@@ -240,7 +240,6 @@ class SCUNet(nn.Module):
         self.m_up2 = nn.Sequential(*self.m_up2)
         self.m_up1 = nn.Sequential(*self.m_up1)
         self.m_tail = nn.Sequential(*self.m_tail)  
-        #self.apply(self._init_weights)
 
     def forward(self, x0):
 
@@ -262,15 +261,6 @@ class SCUNet(nn.Module):
         x = x[..., :h, :w]
 
         return x
-
-    def _init_weights(self, m):
-        if isinstance(m, nn.Linear):
-            trunc_normal_(m.weight, std=.02)
-            if m.bias is not None:
-                nn.init.constant_(m.bias, 0)
-        elif isinstance(m, nn.LayerNorm):
-            nn.init.constant_(m.bias, 0)
-            nn.init.constant_(m.weight, 1.0)
 
 def _sha(p: Path) -> str:
     h = hashlib.sha256()

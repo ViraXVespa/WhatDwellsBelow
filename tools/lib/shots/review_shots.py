@@ -219,7 +219,8 @@ else:
 """
 
 def selftest() -> int:
-    bad = bundle.selftest()
+    from review_bundle_test import selftest as bundle_selftest
+    bad = bundle_selftest()
     sample = build_job(["01-a.png"], "Is the panel visible?", "- panel")
     if "staged local helper" not in sample or "VERDICT: UNSURE" not in sample or "01-a.png" not in sample:
         bad.append("prompt")
