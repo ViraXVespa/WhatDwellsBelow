@@ -125,8 +125,8 @@ static func _rebuild_reset(host: CanvasLayer) -> void:
 	host.gear_page_left = null
 	host.gear_page_right = null
 
-static func _rebuild_tab_add(host: CanvasLayer, b: Button, journal: bool, i: int, cur: int, count: int) -> void:
-	if journal and i != cur:
+static func _rebuild_tab_add(host: CanvasLayer, b: Button, journal: bool, active: bool, last: bool) -> void:
+	if journal and not active:
 		var hold: MarginContainer = MarginContainer.new()
 		hold.size_flags_vertical = Control.SIZE_SHRINK_END
 		hold.add_theme_constant_override("margin_bottom", 10)
@@ -134,7 +134,7 @@ static func _rebuild_tab_add(host: CanvasLayer, b: Button, journal: bool, i: int
 		host.tabs.add_child(hold)
 	else:
 		host.tabs.add_child(b)
-	if journal and i < count - 1:
+	if journal and not last:
 		var gap: Control = Control.new()
 		gap.custom_minimum_size = Vector2(10, 1)
 		gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -158,7 +158,7 @@ static func _rebuild_tabs(host: CanvasLayer, journal_tabs: bool, count: int, cur
 			ThemeS.paint_bookmark(b, i == cur)
 		else:
 			ThemeS.paint_tab(b, i == cur)
-		_rebuild_tab_add(host, b, journal, i, cur, count)
+		_rebuild_tab_add(host, b, journal, i == cur, i == count - 1)
 
 static func _rebuild_scroll(host: CanvasLayer, cur: int) -> void:
 	if not host.tab_scroll:

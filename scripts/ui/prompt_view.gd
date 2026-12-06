@@ -175,29 +175,34 @@ static func _paint(host: Control, parts: Array, base_size: int, color: Color) ->
 	for row: Variant in parts:
 		if not (row is Dictionary):
 			continue
-		var rec: Dictionary = row
-		var action: String = _row_action(rec)
-		var verb_text := _cap_verb(str(rec.get("verb", "")))
-		var text := str(rec.get("text", ""))
-		if action != "":
-			var chip := Chip.make(host, action)
-			if not bool(host.get_meta("prompt_tap", true)):
-				chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			host.add_child(chip)
-			var tex: Texture2D = Prompts.texture_for(action)
-			if tex:
-				chip.add_child(_col(host, _glyph(tex, font_size)))
-			else:
-				chip.add_child(_col(host, Prompts.word_chip(action, _lab(Prompts.chip_for(action), font_size, color))))
-			if verb_text != "":
-				chip.add_child(_lab(verb_text, font_size, color, _journal_host(host)))
-		elif text != "":
-			host.add_child(_lab(text, font_size, color, _journal_host(host)))
-		if bool(rec.get("gap", false)):
-			var gap := Control.new()
-			gap.custom_minimum_size = Vector2(16, 1)
-			gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			host.add_child(gap)
+		_paint_row(host, row, font_size, color)
+
+static func _paint_row(host: Control, rec: Dictionary, font_size: int, color: Color) -> void:
+	var action: String = _row_action(rec)
+	var verb_text := _cap_verb(str(rec.get("verb", "")))
+	var text := str(rec.get("text", ""))
+	if action != "":
+		_paint_chip(host, action, verb_text, font_size, color)
+	elif text != "":
+		host.add_child(_lab(text, font_size, color, _journal_host(host)))
+	if bool(rec.get("gap", false)):
+		var gap := Control.new()
+		gap.custom_minimum_size = Vector2(16, 1)
+		gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		host.add_child(gap)
+
+static func _paint_chip(host: Control, action: String, verb_text: String, font_size: int, color: Color) -> void:
+	var chip := Chip.make(host, action)
+	if not bool(host.get_meta("prompt_tap", true)):
+		chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	host.add_child(chip)
+	var tex: Texture2D = Prompts.texture_for(action)
+	if tex:
+		chip.add_child(_col(host, _glyph(tex, font_size)))
+	else:
+		chip.add_child(_col(host, Prompts.word_chip(action, _lab(Prompts.chip_for(action), font_size, color))))
+	if verb_text != "":
+		chip.add_child(_lab(verb_text, font_size, color, _journal_host(host)))
 
 ## Same rows, new input scheme: swap each chip's glyph in place. Keeping the chips alive means the click
 ## or tap that flipped the scheme still lands on the chip under the pointer.
