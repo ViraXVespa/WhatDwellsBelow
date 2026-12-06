@@ -61,8 +61,8 @@ static func bind(mat: ShaderMaterial) -> void:
 	mat.set_shader_parameter("light_span", span)
 	if not _mats.has(mat):
 		_mats.append(mat)
-static func rebuild_hub(x0: int, z0: int, x1: int, z1: int, crystal_xz: Vector2, layout: Node = null) -> void:
-	HubBake.rebuild_hub(x0, z0, x1, z1, crystal_xz, layout)
+static func rebuild_hub(rect: Rect2i, crystal_xz: Vector2, layout: Node = null) -> void:
+	HubBake.rebuild_hub(rect, crystal_xz, layout)
 static func rebind_tree(n: Node) -> void:
 	if n == null:
 		return
@@ -76,8 +76,8 @@ static func rebind_tree(n: Node) -> void:
 		i += 1
 static func save_hub_bake() -> void:
 	HubBake.save_hub_bake()
-static func prepare_hub(x0: int, z0: int, x1: int, z1: int, crystal_xz: Vector2, layout: Node = null) -> void:
-	HubBake.prepare_hub(x0, z0, x1, z1, crystal_xz, layout)
+static func prepare_hub(rect: Rect2i, crystal_xz: Vector2, layout: Node = null) -> void:
+	HubBake.prepare_hub(rect, crystal_xz, layout)
 static func note_prop(node: Node) -> void:
 	if node == null:
 		return
