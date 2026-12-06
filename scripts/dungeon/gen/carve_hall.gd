@@ -80,21 +80,20 @@ static func dig_span(grid: PackedByteArray, size: Vector2i, cell: Vector2i, head
 	if heading.y == 0:
 		if cell.x <= 0 or cell.x >= size.x - 1:
 			return
-		var i: int = 0
-		while i < n:
-			var yy: int = cell.y + i
-			if yy > 0 and yy < size.y - 1:
-				grid[yy * size.x + cell.x] = FLOOR
-			i += 1
+		_dig_line(grid, size, cell, Vector2i(0, 1), n)
 	else:
 		if cell.y <= 0 or cell.y >= size.y - 1:
 			return
-		var j: int = 0
-		while j < n:
-			var xx: int = cell.x + j
-			if xx > 0 and xx < size.x - 1:
-				grid[cell.y * size.x + xx] = FLOOR
-			j += 1
+		_dig_line(grid, size, cell, Vector2i(1, 0), n)
+
+## Dig n floor cells from `start` along `along` (inside the map border).
+static func _dig_line(grid: PackedByteArray, size: Vector2i, start: Vector2i, along: Vector2i, n: int) -> void:
+	var i: int = 0
+	while i < n:
+		var c: Vector2i = start + along * i
+		if c.x > 0 and c.x < size.x - 1 and c.y > 0 and c.y < size.y - 1:
+			grid[c.y * size.x + c.x] = FLOOR
+		i += 1
 
 static func _carve_axis(grid: PackedByteArray, size: Vector2i, a: Vector2i, b: Vector2i, width: int) -> void:
 	if a == b:
