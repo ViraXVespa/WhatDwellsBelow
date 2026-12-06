@@ -95,17 +95,36 @@ static func _fly_case_why(kind: String, r: Dictionary, last: Dictionary) -> Stri
 		return "" if why == "hidden" else "glow_casts"  # an all-glow body (wisp) casts no mark
 	if why != "":
 		return why
+	why += _fly_gap_why(r)
+	why += _fly_falloff_why(r, last)
+	why += _fly_along_why(r, last)
+	return why
+
+## Attached to the body, or off to the side of it.
+static func _fly_gap_why(r: Dictionary) -> String:
+	var why := ""
 	if r.gap < MIN_GAP:
 		why = "attached gap=%.1f" % r.gap
 	if r.lift <= 0.0 or r.lateral > r.half + CELL:
 		why += " off_body lat=%.2f" % r.lateral
-	if not last.is_empty() and (r.gap <= last.gap or r.scale > last.scale or r.alpha > last.alpha or r.along <= last.along):
-		why += " no_falloff gap=%.1f/%.1f s=%.2f/%.2f a=%.2f/%.2f" % [last.gap, r.gap, last.scale, r.scale, last.alpha, r.alpha]
-	if not last.is_empty():
-		var d: float = (r.along - last.along) / maxf(r.lift - last.lift, 1e-3)
-		if d < 0.4 or d > 1.4:
-			why += " along/lift=%.2f" % d
 	return why
+
+## The mark must detach further, shrink and dim as the flyer climbs between frames.
+static func _fly_falloff_why(r: Dictionary, last: Dictionary) -> String:
+	if last.is_empty():
+		return ""
+	if r.gap <= last.gap or r.scale > last.scale or r.alpha > last.alpha or r.along <= last.along:
+		return " no_falloff gap=%.1f/%.1f s=%.2f/%.2f a=%.2f/%.2f" % [last.gap, r.gap, last.scale, r.scale, last.alpha, r.alpha]
+	return ""
+
+## The mark travels along the light 0.4-1.4x the lift per unit of lift.
+static func _fly_along_why(r: Dictionary, last: Dictionary) -> String:
+	if last.is_empty():
+		return ""
+	var d: float = (r.along - last.along) / maxf(r.lift - last.lift, 1e-3)
+	if d < 0.4 or d > 1.4:
+		return " along/lift=%.2f" % d
+	return ""
 
 static func _fly_cases(body: Node3D, cam: Camera3D) -> Dictionary:
 	var n: int = 0

@@ -49,7 +49,11 @@ static func _run_pick_list(plant: String) -> Array:
 	return list
 
 ## One frame's foot + mask faults; true when the frame loaded. Appends to rows/info, tiles the sheet.
-static func _run_frame(lit: Node, spr: Sprite3D, cam: Camera3D, sheet: Image, n: int, fr: Array, plant: String) -> bool:
+## `scene` is the live setup: lit (ActorLit), spr (its sprite), cam (the play camera).
+static func _run_frame(scene: Dictionary, sheet: Image, n: int, fr: Array, plant: String) -> bool:
+	var lit: Node = scene["lit"]
+	var spr: Sprite3D = scene["spr"]
+	var cam: Camera3D = scene["cam"]
 	var tex: Texture2D = load(fr[2])
 	if tex == null:
 		return false
@@ -89,13 +93,14 @@ static func run(plant: String = "") -> String:
 		return "no player ActorLit"
 	var spr: Sprite3D = lit.get("spr")
 	var cam: Camera3D = p.get_viewport().get_camera_3d()
+	var scene: Dictionary = {"lit": lit, "spr": spr, "cam": cam}
 	var keep: Array = [spr.texture, spr.pixel_size, spr.flip_h]
 	var sheet: Image = Image.create(TILE.x * 32, TILE.y * 48, false, Image.FORMAT_RGBA8)
 	sheet.fill(Color(0.3, 0.3, 0.3))
 	var n: int = 0
 	var list: Array = _run_pick_list(plant)
 	for fr: Array in list:
-		if _run_frame(lit, spr, cam, sheet, n, fr, plant):
+		if _run_frame(scene, sheet, n, fr, plant):
 			n += 1
 	spr.texture = keep[0]
 	spr.pixel_size = keep[1]
@@ -120,13 +125,20 @@ static func _foot_check(f: int, xf: Transform3D, vs: PackedVector3Array, uv: Pac
 	var dx: float = (mark.x - foot.x) / maxf(cell, 0.01)
 	var dy: float = (mark.y - foot.y) / maxf(cell, 0.01)
 	if lift < RAISED:
-		# Grounded: the pin may tuck up-screen under the boot (Geo tuck, hidden by the boot) but never sit below
-		# it or beside it; what the eye sees is checked on rendered pixels (feet_px.gd).
-		if dy > TOL or dy < -TUCK or absf(dx) > 2.0 * TOL:
-			return "%s_detached gap=%.1f dx=%.1f dy=%.1f" % [foot_name, gap, dx, dy]
-	# Raised: a gap at least half the lift and at most lift plus its sun reach (REACH_K lifts; the shadow of a
-	# lifted point lands along the light as well as below it).
-	elif gap < maxf(MIN_GAP, LIFT_K * lifted) or gap > REACH_K * lifted + TOL:
+		return _grounded_fault(foot_name, gap, dx, dy)
+	return _raised_fault(foot_name, gap, lifted)
+
+## Grounded: the pin may tuck up-screen under the boot (Geo tuck, hidden by the boot) but never sit below
+## it or beside it; what the eye sees is checked on rendered pixels (feet_px.gd).
+static func _grounded_fault(foot_name: String, gap: float, dx: float, dy: float) -> String:
+	if dy > TOL or dy < -TUCK or absf(dx) > 2.0 * TOL:
+		return "%s_detached gap=%.1f dx=%.1f dy=%.1f" % [foot_name, gap, dx, dy]
+	return ""
+
+## Raised: a gap at least half the lift and at most lift plus its sun reach (REACH_K lifts; the shadow of a
+## lifted point lands along the light as well as below it).
+static func _raised_fault(foot_name: String, gap: float, lifted: float) -> String:
+	if gap < maxf(MIN_GAP, LIFT_K * lifted) or gap > REACH_K * lifted + TOL:
 		return "%s_raised gap=%.1f want=%.1f" % [foot_name, gap, lifted]
 	return ""
 
