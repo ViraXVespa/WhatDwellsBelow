@@ -15,10 +15,7 @@ static func _seal_mark_spans(marked: Dictionary, spans: Array) -> void:
 		if d.length() >= 0.5:
 			Edge.mark_axis(marked, part[0], d)
 
-# Solid/void edges the rect pass skipped. Not added to floor loops.
-static func _seal_gaps(solid: PackedByteArray, sw: int, sh: int, spans: Array) -> void:
-	var marked: Dictionary = {}
-	_seal_mark_spans(marked, spans)
+static func _seal_north(solid: PackedByteArray, sw: int, sh: int, spans: Array, marked: Dictionary) -> void:
 	var y: int = 0
 	while y < sh:
 		var row: int = y * sw
@@ -33,7 +30,9 @@ static func _seal_gaps(solid: PackedByteArray, sw: int, sh: int, spans: Array) -
 			else:
 				x += 1
 		y += 1
-	y = 0
+
+static func _seal_south(solid: PackedByteArray, sw: int, sh: int, spans: Array, marked: Dictionary) -> void:
+	var y: int = 0
 	while y < sh:
 		var row_s: int = y * sw
 		var x_s: int = 0
@@ -47,6 +46,8 @@ static func _seal_gaps(solid: PackedByteArray, sw: int, sh: int, spans: Array) -
 			else:
 				x_s += 1
 		y += 1
+
+static func _seal_west(solid: PackedByteArray, sw: int, sh: int, spans: Array, marked: Dictionary) -> void:
 	var x_w: int = 0
 	while x_w < sw:
 		var y_w: int = 0
@@ -60,6 +61,8 @@ static func _seal_gaps(solid: PackedByteArray, sw: int, sh: int, spans: Array) -
 			else:
 				y_w += 1
 		x_w += 1
+
+static func _seal_east(solid: PackedByteArray, sw: int, sh: int, spans: Array, marked: Dictionary) -> void:
 	var x_e: int = 0
 	while x_e < sw:
 		var y_e: int = 0
@@ -73,6 +76,15 @@ static func _seal_gaps(solid: PackedByteArray, sw: int, sh: int, spans: Array) -
 			else:
 				y_e += 1
 		x_e += 1
+
+# Solid/void edges the rect pass skipped. Not added to floor loops.
+static func _seal_gaps(solid: PackedByteArray, sw: int, sh: int, spans: Array) -> void:
+	var marked: Dictionary = {}
+	_seal_mark_spans(marked, spans)
+	_seal_north(solid, sw, sh, spans, marked)
+	_seal_south(solid, sw, sh, spans, marked)
+	_seal_west(solid, sw, sh, spans, marked)
+	_seal_east(solid, sw, sh, spans, marked)
 
 static func _emit_frag_run(spans: Array, a: Vector2, dir: Vector2, t0: float, t1: float, nrm: Vector2) -> void:
 	if t1 - t0 < 0.04:

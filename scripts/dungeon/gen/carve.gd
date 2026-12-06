@@ -159,6 +159,51 @@ static func extra_winding_loops(rng: RandomNumberGenerator, grid: PackedByteArra
 			continue
 		if _attempt_winding(rng, grid, w, h, ra, rb):
 			landed += 1
+static func _spur_walk(rng: RandomNumberGenerator, grid: PackedByteArray, w: int, h: int, start: Vector2i, heading: Vector2i, length: int, width: int, interval: int, src: Dictionary) -> Vector2i:
+	var dirs: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
+	var x: int = start.x
+	var y: int = start.y
+	var last: Vector2i = start
+	var steps: int = 0
+	var run_on: bool = false
+	var run_x: int = x
+	var run_y: int = y
+	var run_h: Vector2i = heading
+	var run_w: int = width
+	for _s in length:
+		if rng.randf() < 0.18:
+			heading = dirs[rng.randi() % dirs.size()]
+		var nx: int = clampi(x + heading.x, 2, w - 3)
+		var ny: int = clampi(y + heading.y, 2, h - 3)
+		if nx == x and ny == y:
+			continue
+		var prev_x: int = x
+		var prev_y: int = y
+		x = nx
+		y = ny
+		steps += 1
+		if steps % interval == 0:
+			width = Hall.roll_hall_width(rng)
+		if Near._cell_hugs(grid, w, h, x, y, Near._hug_gap(), src, src):
+			break
+		Hall.dig_span(grid, w, h, x, y, heading, width)
+		last = Vector2i(x, y)
+		if not run_on:
+			run_x = x
+			run_y = y
+			run_h = heading
+			run_w = width
+			run_on = true
+		elif heading != run_h or width != run_w:
+			Hall._note_rect(w, h, run_x, run_y, prev_x, prev_y, run_h, run_w)
+			run_x = x
+			run_y = y
+			run_h = heading
+			run_w = width
+	if run_on:
+		Hall._note_rect(w, h, run_x, run_y, x, y, run_h, run_w)
+	return last
+
 static func carve_deadend_spurs(rng: RandomNumberGenerator, grid: PackedByteArray, w: int, h: int, rooms: Array, count: int) -> void:
 	var dirs: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
 	var added := 0
@@ -171,49 +216,9 @@ static func carve_deadend_spurs(rng: RandomNumberGenerator, grid: PackedByteArra
 		var src: Dictionary = rooms[rng.randi() % rooms.size()]
 		var start := center(src)
 		var heading: Vector2i = dirs[rng.randi() % dirs.size()]
-		var x := start.x
-		var y := start.y
 		var length := rng.randi_range(10, 16)
-		var last := start
 		var width := Hall.roll_hall_width(rng)
-		var steps := 0
-		var run_on := false
-		var run_x := x
-		var run_y := y
-		var run_h := heading
-		var run_w := width
-		for _s in length:
-			if rng.randf() < 0.18:
-				heading = dirs[rng.randi() % dirs.size()]
-			var nx: int = clampi(x + heading.x, 2, w - 3)
-			var ny: int = clampi(y + heading.y, 2, h - 3)
-			if nx == x and ny == y:
-				continue
-			var prev_x: int = x
-			var prev_y: int = y
-			x = nx
-			y = ny
-			steps += 1
-			if steps % interval == 0:
-				width = Hall.roll_hall_width(rng)
-			if Near._cell_hugs(grid, w, h, x, y, Near._hug_gap(), src, src):
-				break
-			Hall.dig_span(grid, w, h, x, y, heading, width)
-			last = Vector2i(x, y)
-			if not run_on:
-				run_x = x
-				run_y = y
-				run_h = heading
-				run_w = width
-				run_on = true
-			elif heading != run_h or width != run_w:
-				Hall._note_rect(w, h, run_x, run_y, prev_x, prev_y, run_h, run_w)
-				run_x = x
-				run_y = y
-				run_h = heading
-				run_w = width
-		if run_on:
-			Hall._note_rect(w, h, run_x, run_y, x, y, run_h, run_w)
+		var last: Vector2i = _spur_walk(rng, grid, w, h, start, heading, length, width, interval, src)
 		if can_place(rooms, last.x, last.y, 3, 3):
 			var kind := "normal"
 			if rng.randf() < 0.3:
