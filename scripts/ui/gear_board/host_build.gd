@@ -116,7 +116,7 @@ static func _journal_pages(ui: CanvasLayer, fac: GDScript, title_lab: Label) -> 
 		if hit:
 			ui.focus_btn = hit
 
-static func ensure_host(ui: CanvasLayer) -> void:
+static func _ensure_gear_state(ui: CanvasLayer) -> void:
 	if ui.get("gear_stat_page") == null:
 		ui.set("gear_stat_page", 0)
 	if ui.get("gear_tip_mode") == null:
@@ -133,6 +133,8 @@ static func ensure_host(ui: CanvasLayer) -> void:
 		ui.set("inv_sel", "slot:weapon")
 	if str(ui.inv_sel) == "":
 		ui.inv_sel = "slot:weapon"
+
+static func _ensure_forge_state(ui: CanvasLayer) -> void:
 	if ui.get("forge_type") == null:
 		ui.set("forge_type", "")
 	if ui.get("forge_rarity") == null:
@@ -143,6 +145,8 @@ static func ensure_host(ui: CanvasLayer) -> void:
 		ui.set("forge_locks", PackedStringArray())
 	if ui.get("forge_new") == null:
 		ui.set("forge_new", {})
+
+static func _ensure_flags(ui: CanvasLayer) -> void:
 	if not ui.has_meta("gear_hover"):
 		ui.set_meta("gear_hover", false)
 	if not ui.has_meta("gear_tip_ready"):
@@ -150,3 +154,8 @@ static func ensure_host(ui: CanvasLayer) -> void:
 	if not ui.has_meta("gear_booting"):
 		ui.set_meta("gear_booting", false)
 	PromptView.ensure_bar(ui)
+
+static func ensure_host(ui: CanvasLayer) -> void:
+	_ensure_gear_state(ui)
+	_ensure_forge_state(ui)
+	_ensure_flags(ui)
