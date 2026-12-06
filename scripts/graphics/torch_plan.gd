@@ -3,13 +3,11 @@ extends Object
 ## One torch per unlit room. Halls only at doorways, junctions, and dead ends.
 ## Brackets sit on outline spans that face floor. No 1 m face mount.
 
-## Dungeon grid cell code (scripts/dungeon/gen.gd FLOOR); kept local so lighting never loads the generator.
-const FLOOR := 1
-
 const Spans := preload("res://scripts/graphics/torch_plan/spans.gd")
 const Grid := preload("res://scripts/graphics/torch_plan/plan_grid.gd")
 
 const Hall := preload("res://scripts/graphics/torch_plan/hall.gd")
+const Scan := preload("res://scripts/graphics/torch_plan/scan.gd")
 static var _cache_key: String = ""
 static var _cache: Array[Dictionary] = []
 static var _room_ix: PackedInt32Array = PackedInt32Array()
@@ -45,7 +43,7 @@ static func build(host: Node, props: Array, clip: Rect2i = Rect2i()) -> Array[Di
 	## Shared placement state: per (span scale), used (taken cells), out (the sites).
 	var place: Dictionary = {"per": per, "used": {}, "out": out}
 	_room_sites(rooms, bounds, place)
-	var scanned: Dictionary = _scan_halls(grid, inside, map_size, bounds)
+	var scanned: Dictionary = Scan._scan_halls(grid, inside, map_size, bounds)
 	var mouth: PackedByteArray = scanned["mouth"]
 	var hall: PackedByteArray = scanned["hall"]
 	var hall_ix: PackedInt32Array = scanned["hall_ix"]
@@ -97,36 +95,6 @@ static func _room_sites(rooms: Array, bounds: Rect2i, place: Dictionary) -> void
 
 static func _room_outside(rx: int, ry: int, rw: int, rh: int, bounds: Rect2i) -> bool:
 	return rx + rw < bounds.position.x or ry + rh < bounds.position.y or rx > bounds.end.x or ry > bounds.end.y
-
-static func _scan_halls(grid: PackedByteArray, inside: PackedInt32Array, map_size: Vector2i, bounds: Rect2i) -> Dictionary:
-	var mouth: PackedByteArray = PackedByteArray()
-	var hall: PackedByteArray = PackedByteArray()
-	mouth.resize(map_size.x * map_size.y)
-	hall.resize(map_size.x * map_size.y)
-	mouth.fill(0)
-	hall.fill(0)
-	var mouths: Array[Vector2i] = []
-	var hall_ix: PackedInt32Array = PackedInt32Array()
-	var y2: int = bounds.position.y
-	while y2 < bounds.end.y:
-		var row2: int = y2 * map_size.x
-		var x2: int = bounds.position.x
-		while x2 < bounds.end.x:
-			var i3: int = row2 + x2
-			if inside[i3] >= 0:
-				x2 += 1
-				continue
-			if grid[i3] != FLOOR:
-				x2 += 1
-				continue
-			hall[i3] = 1
-			hall_ix.append(i3)
-			if Grid._touches_room_arr(grid, inside, map_size, Vector2i(x2, y2)):
-				mouth[i3] = 1
-				mouths.append(Vector2i(x2, y2))
-			x2 += 1
-		y2 += 1
-	return {"mouth": mouth, "hall": hall, "hall_ix": hall_ix, "mouths": mouths}
 
 static func _mouth_sites(mouths: Array[Vector2i], mouth: PackedByteArray, map_size: Vector2i, place: Dictionary) -> void:
 	var per: int = place["per"]
