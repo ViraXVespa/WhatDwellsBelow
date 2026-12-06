@@ -110,10 +110,6 @@ def _section(text: str, heading: str) -> list[str]:
             lines.append(line)
     return lines
 
-def _index_text(wt: Path) -> str:
-    path = wt / "session-plan.md"
-    return path.read_text(encoding="utf-8") if path.is_file() else ""
-
 def core_has_func(text: str) -> bool:
     return any(" func `" in line for line in _section(text, "Core"))
 
