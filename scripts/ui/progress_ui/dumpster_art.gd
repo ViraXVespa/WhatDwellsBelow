@@ -21,6 +21,14 @@ const ArtCache: GDScript = preload("res://scripts/ui/progress_ui/art_cache.gd")
 const ART := "dumpster"
 static var _images: Dictionary = {}
 
+static func _sticker_px(x: int, y: int, w: int, h: int, face: Color, tape: Color, edge: Color) -> Color:
+	if x < 2 or x >= w - 2 or y < 2 or y >= h - 2:
+		return edge
+	var corner: bool = (x < 8 and y < 8) or (x >= w - 8 and y < 8) or (x < 8 and y >= h - 8) or (x >= w - 8 and y >= h - 8)
+	if corner:
+		return tape
+	return face
+
 static func sticker(pressed: bool) -> Texture2D:
 	var key: String = "sticker-press" if pressed else "sticker-rest"
 	if ArtCache.hit(_images, ART, key):
@@ -35,13 +43,7 @@ static func sticker(pressed: bool) -> Texture2D:
 	var tape: Color = Color(0.78, 0.70, 0.42, 1)
 	for y: int in h:
 		for x: int in w:
-			var px: Color = face
-			var corner: bool = (x < 8 and y < 8) or (x >= w - 8 and y < 8) or (x < 8 and y >= h - 8) or (x >= w - 8 and y >= h - 8)
-			if corner:
-				px = tape
-			if x < 2 or x >= w - 2 or y < 2 or y >= h - 2:
-				px = edge
-			img.set_pixel(x, y, px)
+			img.set_pixel(x, y, _sticker_px(x, y, w, h, face, tape, edge))
 	return UiBuild.keep(_images, key, img)
 
 static func lid() -> Texture2D:
@@ -87,6 +89,24 @@ static func mouth() -> Texture2D:
 			img.set_pixel(x, y, px)
 	return UiBuild.keep(_images, "mouth", img)
 
+static func _body_px(x: int, y: int, w: int, h: int) -> Color:
+	var px: Color = STEEL
+	if x < 4 or x >= w - 4:
+		px = STEEL_DARK
+	var rib: int = y % 18
+	if rib == 0:
+		px = px.lerp(STEEL_DARK, 0.55)
+	elif rib == 1:
+		px = px.lerp(Color(0.85, 0.90, 0.92, 1), 0.35)
+	var stripe: int = (x * 7) % 23
+	if (stripe == 0 or stripe == 1) and y > 10 and (y + x) % 11 < 7:
+		px = px.lerp(RUST, 0.62)
+	if (x - 28) * (x - 28) + (y - 44) * (y - 44) < 28:
+		px = px.lerp(RUST, 0.5)
+	if x < 2 or y < 2 or x >= w - 2:
+		px = px.lerp(ThemeS.INK, 0.35)
+	return px
+
 static func body() -> Texture2D:
 	if ArtCache.hit(_images, ART, "body"):
 		return _images["body"]
@@ -95,22 +115,7 @@ static func body() -> Texture2D:
 	var img: Image = Image.create(w, h, false, Image.FORMAT_RGBA8)
 	for y: int in h:
 		for x: int in w:
-			var px: Color = STEEL
-			if x < 4 or x >= w - 4:
-				px = STEEL_DARK
-			var rib: int = y % 18
-			if rib == 0:
-				px = px.lerp(STEEL_DARK, 0.55)
-			elif rib == 1:
-				px = px.lerp(Color(0.85, 0.90, 0.92, 1), 0.35)
-			var stripe: int = (x * 7) % 23
-			if (stripe == 0 or stripe == 1) and y > 10 and (y + x) % 11 < 7:
-				px = px.lerp(RUST, 0.62)
-			if (x - 28) * (x - 28) + (y - 44) * (y - 44) < 28:
-				px = px.lerp(RUST, 0.5)
-			if x < 2 or y < 2 or x >= w - 2:
-				px = px.lerp(ThemeS.INK, 0.35)
-			img.set_pixel(x, y, px)
+			img.set_pixel(x, y, _body_px(x, y, w, h))
 	_bolt(img, 8, 8)
 	_bolt(img, w - 9, 8)
 	_bolt(img, 8, h - 10)
