@@ -509,10 +509,8 @@ def _allowlisted(finding: dict, allow: dict) -> dict | None:
     """The allowlist entry that covers this finding, or None.
 
     dead_code matches on the function id; cycles match on the sorted node
-    list; clones match on the two file basenames and the line count, in
-    either order (jscpd reports basenames, so a same-name pair in another
-    directory could collide -- the reason field names the pair, and a
-    collision would only hide a clone of the same shape).
+    list; clones match on the two tools-relative file paths and the line
+    count, in either order.
     """
     kind = finding.get("kind")
     if kind == "dead_code":
