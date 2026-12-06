@@ -91,16 +91,15 @@ static func _cell_hugs(grid: PackedByteArray, w: int, h: int, x: int, y: int, ga
 		for xx in range(x0, x1 + 1):
 			if xx == x and yy == y:
 				continue
-			if _floor_outside_rooms(grid, w, xx, yy, ra, rb):
+			if _floor_outside_rooms(grid, Vector2i(w, h), Vector2i(xx, yy), ra, rb):
 				return true
 	return false
 
 ## A floor cell that lies in neither room (a hall hugging another room's wall, not its own).
-static func _floor_outside_rooms(grid: PackedByteArray, w: int, x: int, y: int, ra: Rect2i, rb: Rect2i) -> bool:
-	if grid[y * w + x] != Hall.FLOOR:
+static func _floor_outside_rooms(grid: PackedByteArray, size: Vector2i, cell: Vector2i, ra: Rect2i, rb: Rect2i) -> bool:
+	if grid[cell.y * size.x + cell.x] != Hall.FLOOR:
 		return false
-	var c := Vector2i(x, y)
-	return not ra.has_point(c) and not rb.has_point(c)
+	return not ra.has_point(cell) and not rb.has_point(cell)
 
 static func _axis_heading(a: Vector2i, b: Vector2i) -> Vector2i:
 	if b.x != a.x:

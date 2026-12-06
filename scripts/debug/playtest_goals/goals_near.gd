@@ -39,7 +39,7 @@ static func _clerk_dist(pt: PlayHost, p: Node, n: Node) -> float:
 	if n == null or not is_instance_valid(n):
 		return -1.0
 	var k: String = str(n.get("kind"))
-	if k == "vendor" or k == "shop" or k == "receptionist":
+	if k in ["vendor", "shop", "receptionist"]:
 		return -1.0
 	if pt._clerk_role(n) == "":
 		return -1.0

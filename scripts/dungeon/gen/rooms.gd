@@ -36,6 +36,9 @@ static func _bfs_push(dist: PackedInt32Array, grid: PackedByteArray, q: PackedIn
 		dist[n] = nd
 		q.append(n)
 
+static func _bfs_in_bounds(x: int, y: int, w: int, h: int) -> bool:
+	return x >= 1 and x < w - 1 and y >= 1 and y < h - 1
+
 static func bfs(grid: PackedByteArray, w: int, h: int, start: Vector2i) -> PackedInt32Array:
 	var dist: PackedInt32Array = PackedInt32Array()
 	dist.resize(w * h)
@@ -59,7 +62,7 @@ static func bfs(grid: PackedByteArray, w: int, h: int, start: Vector2i) -> Packe
 		for n: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
 			var nx: int = x + n.x
 			var ny: int = y + n.y
-			if nx >= 1 and nx < w - 1 and ny >= 1 and ny < h - 1:
+			if _bfs_in_bounds(nx, ny, w, h):
 				_bfs_push(dist, grid, q, ny * w + nx, nd)
 	return dist
 
