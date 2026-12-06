@@ -166,19 +166,8 @@ static func _spawn_quest(host: Node, eager: bool) -> void:
 		_queue(host, "quest_item", qc)
 
 static func _queue_scatter(host: Node) -> void:
-	var rooms: Array = []
-	for r: Variant in host.data.get("rooms", []):
-		var k: String = str(r.get("kind", "normal"))
-		if k == "spawn" or k == "boss" or k == "extract_gate" or k == "shop" or k == "puzzle":
-			continue
-		if host._near_spawn(host._center_room(r)):
-			continue
-		if k == "normal" or k == "base":
-			rooms.append(r)
-	if rooms.is_empty():
-		var fallback: Dictionary = host._away_room()
-		if not fallback.is_empty():
-			rooms.append(fallback)
+	var Fac: GDScript = load("res://scripts/world/dungeon_props.gd") as GDScript
+	var rooms: Array = Fac.scatter_rooms(host)
 	_queue_n(host, rooms, int(App.bal.mine_nodes), "mine")
 	_queue_n(host, rooms, int(App.bal.wood_nodes), "wood")
 	_queue_n(host, rooms, int(App.bal.break_count), "break")

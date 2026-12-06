@@ -13,14 +13,18 @@ const Spec := preload("res://scripts/world/camp/layout_spec.gd")
 
 static func guild_hall(host: Node3D) -> void:
 	var lay: Node3D = LayoutS.of(host)
-	_guild(host, lay, "Hall", lay.hall_pos(), lay.hall_box, lay.hall_uv_off)
+	_guild(host, lay, "Hall")
 
 static func guild_wing(host: Node3D) -> void:
 	var lay: Node3D = LayoutS.of(host)
-	_guild(host, lay, "Wing", lay.wing_pos(), lay.wing_box, lay.wing_uv_off)
+	_guild(host, lay, "Wing")
 
 ## One guild building: walls seated to its face art, slide collision, cropped face with its lamps, awning, gable.
-static func _guild(host: Node3D, lay: Node3D, which: String, at: Vector3, box_size: Vector3, uv_off: Vector2) -> void:
+## Position, size and UV offset come from the layout: Hall and Wing differ only in which row they read.
+static func _guild(host: Node3D, lay: Node3D, which: String) -> void:
+	var at: Vector3 = lay.hall_pos() if which == "Hall" else lay.wing_pos()
+	var box_size: Vector3 = lay.hall_box if which == "Hall" else lay.wing_box
+	var uv_off: Vector2 = lay.hall_uv_off if which == "Hall" else lay.wing_uv_off
 	var row: Dictionary = LayoutS.body(which)
 	var tex: String = row["face"]
 	var body: StaticBody3D = Util.box(host, at, box_size, row["wall"])

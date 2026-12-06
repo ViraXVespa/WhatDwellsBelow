@@ -39,19 +39,31 @@ static func refresh(host: Node3D) -> void:
 	host.prompt_locked = _prompt_locked(host)
 	_update_label(host)
 
+static func _stairs_prompt(host: Node3D) -> String:
+	host.locked = not App.boss_dead
+	return App.tr("interact_prompt.locked_defeat_the_guardian") if host.locked else App.tr("interact_prompt.descend")
+
+static func _shrine_prompt(host: Node3D) -> String:
+	return App.tr("interact_prompt.already_used") if host.used else App.tr("interact_prompt.pray_dmg") % int(App.bal.shrine_dmg * 100.0)
+
+static func _campfire_prompt(host: Node3D) -> String:
+	return App.tr("interact_prompt.the_fire_is_spent") if host.used else App.tr("interact_prompt.sit_heal")
+
+static func _gate_prompt(host: Node3D) -> String:
+	return App.tr("interact_prompt.spent_the_portal_is_dark") if host.used else App.tr("common.extraction_gate")
+
 static func _prompt_for(host: Node3D) -> String:
 	if host.kind == "stairs":
-		host.locked = not App.boss_dead
-		return App.tr("interact_prompt.locked_defeat_the_guardian") if host.locked else App.tr("interact_prompt.descend")
+		return _stairs_prompt(host)
 	if host.kind == "loadout_crystal":
 		host.locked = false
 		return App.tr("interact_prompt.loadout_enter_dungeon")
 	if host.kind == "shrine":
-		return App.tr("interact_prompt.already_used") if host.used else App.tr("interact_prompt.pray_dmg") % int(App.bal.shrine_dmg * 100.0)
+		return _shrine_prompt(host)
 	if host.kind == "campfire":
-		return App.tr("interact_prompt.the_fire_is_spent") if host.used else App.tr("interact_prompt.sit_heal")
+		return _campfire_prompt(host)
 	if host.kind == "extract_gate":
-		return App.tr("interact_prompt.spent_the_portal_is_dark") if host.used else App.tr("common.extraction_gate")
+		return _gate_prompt(host)
 	if host.kind == "gate":
 		return ""
 	if host.kind.ends_with("chest"):
