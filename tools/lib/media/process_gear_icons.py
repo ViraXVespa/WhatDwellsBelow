@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # tools/lib; boot adds every area dir
 import boot  # noqa: E402,F401
 import sprite_pipeline as sp  # noqa: E402
+from slice_shop_icons import NAMES  # noqa: E402  (the sheet's cells; EXPECTED is these plus the slots/weapons/food)
 
 _TOOLS = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # tools/lib; boot adds every area dir
@@ -47,31 +48,7 @@ EXPECTED = (
     "stew",
     "trail_bread",
     "potion",
-    "snack",
-    "cinder_ember",
-    "cinder_coil",
-    "tide_pearl",
-    "tide_scale",
-    "root_knot",
-    "root_charm",
-    "root_seed",
-    "ash_mask",
-    "ash_bell",
-    "ash_cloak",
-    "spark_lens",
-    "spark_wire",
-    "bone_ring",
-    "bone_splint",
-    "bone_tooth",
-    "veil_shard",
-    "veil_thread",
-    "veil_coin",
-    "veil_hush",
-    "iron_seal",
-    "iron_nail",
-    "iron_link",
-    "iron_plate",
-    "iron_heart",
+    *NAMES,
 )
 
 def key_still(src: Path) -> Image.Image:
