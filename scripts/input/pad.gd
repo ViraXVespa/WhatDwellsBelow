@@ -21,6 +21,12 @@ static var edge: Dictionary = {}
 static var eat_pause := false
 static var mode := false
 
+static func _mouse_while_touch(event: InputEvent) -> bool:
+	return Touch.wants_device() and (event is InputEventMouseButton or event is InputEventMouseMotion)
+
+static func _joypad_moved(event: InputEvent) -> bool:
+	return event is InputEventJoypadMotion and absf((event as InputEventJoypadMotion).axis_value) >= 0.24
+
 static func note_event(event: InputEvent) -> void:
 	App.input_changed.emit()
 	Touch.note_event(event)
@@ -29,12 +35,12 @@ static func note_event(event: InputEvent) -> void:
 		if Touch.wants_device():
 			_set_mode(true)
 		return
-	if Touch.wants_device() and (event is InputEventMouseButton or event is InputEventMouseMotion):
+	if _mouse_while_touch(event):
 		return
 	if event is InputEventJoypadButton and event.pressed:
 		_set_mode(true)
 		return
-	if event is InputEventJoypadMotion and absf((event as InputEventJoypadMotion).axis_value) >= 0.24:
+	if _joypad_moved(event):
 		_set_mode(true)
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
@@ -201,12 +207,20 @@ static func blocked(action: String) -> bool:
 static func tick() -> void:
 	Touch.tick()
 	Look.tick(_dt(), pad_down("look_mode"))
+	_tick_stick_mode()
+	_tick_edges()
+	_tick_eat_pause()
+	_tick_publish()
+
+static func _tick_stick_mode() -> void:
 	if Touch.active():
 		_set_mode(true)
 	if stick(JOY_AXIS_LEFT_X, JOY_AXIS_LEFT_Y).length() >= 0.24:
 		_set_mode(true)
 	elif stick(JOY_AXIS_RIGHT_X, JOY_AXIS_RIGHT_Y).length() >= 0.24:
 		_set_mode(true)
+
+static func _tick_edges() -> void:
 	edge.clear()
 	for key in TRACKED:
 		var now := held(key)
@@ -217,15 +231,19 @@ static func tick() -> void:
 		else:
 			edge[key] = now and not bool(was.get(key, false))
 		was[key] = now
-	if eat_pause:
-		var held_close := Input.is_action_pressed("pause") or Input.is_action_pressed("ui_cancel") or Input.is_action_pressed("dash")
-		if not held_close:
-			held_close = pad_down("pause") or pad_down("ui_cancel")
-		if not held_close and Touch.held("pause"):
-			held_close = true
-		if not held_close:
-			eat_pause = false
 
+static func _close_held() -> bool:
+	if Input.is_action_pressed("pause") or Input.is_action_pressed("ui_cancel") or Input.is_action_pressed("dash"):
+		return true
+	if pad_down("pause") or pad_down("ui_cancel"):
+		return true
+	return Touch.held("pause")
+
+static func _tick_eat_pause() -> void:
+	if eat_pause and not _close_held():
+		eat_pause = false
+
+static func _tick_publish() -> void:
 	# Publish edges once from the input sampler; UI/world nodes do not poll them.
 	if not App.ui_open:
 		if pause_just():
