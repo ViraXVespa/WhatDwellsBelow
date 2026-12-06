@@ -7,10 +7,7 @@ static var _counted: bool = false
 static var _mesh_n: int = 0
 static var _light_n: int = 0
 
-static func _hub_ctx(host: Node, row: Dictionary) -> void:
-	var tree: SceneTree = host.get_tree()
-	if tree == null:
-		return
+static func _hub_ctx_player(tree: SceneTree, row: Dictionary) -> void:
 	var actor: Node = tree.get_first_node_in_group("player")
 	if actor is Node3D:
 		var at: Vector3 = (actor as Node3D).global_position
@@ -28,9 +25,8 @@ static func _hub_ctx(host: Node, row: Dictionary) -> void:
 		var face: String = str(actor.get("facing_key"))
 		row["face"] = face
 		row["anim"] = loco_name + "_" + face
-	var scn: Node = tree.current_scene
-	if scn == null:
-		return
+
+static func _hub_ctx_panels(scn: Node, row: Dictionary) -> void:
 	var panels: PackedStringArray = PackedStringArray()
 	var ui_v: Variant = scn.get("ui")
 	if ui_v is Node and bool((ui_v as Node).get("open")):
@@ -41,6 +37,8 @@ static func _hub_ctx(host: Node, row: Dictionary) -> void:
 		panels.append("ui")
 	if not panels.is_empty():
 		row["ui"] = ",".join(panels)
+
+static func _hub_ctx_counts(scn: Node, row: Dictionary) -> void:
 	var gen: Node = scn.get_node_or_null("Generated")
 	row["gen"] = gen.get_child_count() if gen != null else 0
 	if not _counted and gen != null:
@@ -49,6 +47,17 @@ static func _hub_ctx(host: Node, row: Dictionary) -> void:
 		_light_n = scn.find_children("*", "Light3D", true, false).size()
 	row["meshes"] = _mesh_n
 	row["lights"] = _light_n
+
+static func _hub_ctx(host: Node, row: Dictionary) -> void:
+	var tree: SceneTree = host.get_tree()
+	if tree == null:
+		return
+	_hub_ctx_player(tree, row)
+	var scn: Node = tree.current_scene
+	if scn == null:
+		return
+	_hub_ctx_panels(scn, row)
+	_hub_ctx_counts(scn, row)
 
 static func _where(host: Node) -> String:
 	if App != null and App.in_dungeon:
