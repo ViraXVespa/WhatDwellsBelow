@@ -100,7 +100,7 @@ static func _store_tip_restore(host: CanvasLayer) -> void:
 	var tip: Control = host.gear_tip_host
 	host.set_meta("gear_tip_restore", tip != null and tip.visible)
 
-static func _rebuild(host: CanvasLayer) -> void:
+static func _rebuild_reset(host: CanvasLayer) -> void:
 	TipHover.hide(host)
 	Board.hide_tip(host)
 	Board._flag(host, "gear_hover", false)
@@ -124,11 +124,23 @@ static func _rebuild(host: CanvasLayer) -> void:
 	host.gear_stats_title = null
 	host.gear_page_left = null
 	host.gear_page_right = null
-	var journal_tabs: bool = host.has_meta("journal_sheet")
-	if journal_tabs:
-		host.tabs.alignment = BoxContainer.ALIGNMENT_BEGIN
-	var count: int = host.TABS.size()
-	var cur: int = tab_index(host, host.tab)
+
+static func _rebuild_tab_add(host: CanvasLayer, b: Button, journal: bool, i: int, cur: int, count: int) -> void:
+	if journal and i != cur:
+		var hold: MarginContainer = MarginContainer.new()
+		hold.size_flags_vertical = Control.SIZE_SHRINK_END
+		hold.add_theme_constant_override("margin_bottom", 10)
+		hold.add_child(b)
+		host.tabs.add_child(hold)
+	else:
+		host.tabs.add_child(b)
+	if journal and i < count - 1:
+		var gap: Control = Control.new()
+		gap.custom_minimum_size = Vector2(10, 1)
+		gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		host.tabs.add_child(gap)
+
+static func _rebuild_tabs(host: CanvasLayer, journal_tabs: bool, count: int, cur: int) -> void:
 	for i: int in count:
 		var id: String = str(host.TABS[i][0])
 		var b: Button = ThemeS.btn(str(host.TABS[i][1]), func():
@@ -146,37 +158,38 @@ static func _rebuild(host: CanvasLayer) -> void:
 			ThemeS.paint_bookmark(b, i == cur)
 		else:
 			ThemeS.paint_tab(b, i == cur)
-		if journal and i != cur:
-			var hold: MarginContainer = MarginContainer.new()
-			hold.size_flags_vertical = Control.SIZE_SHRINK_END
-			hold.add_theme_constant_override("margin_bottom", 10)
-			hold.add_child(b)
-			host.tabs.add_child(hold)
-		else:
-			host.tabs.add_child(b)
-		if journal and i < count - 1:
-			var gap: Control = Control.new()
-			gap.custom_minimum_size = Vector2(10, 1)
-			gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			host.tabs.add_child(gap)
+		_rebuild_tab_add(host, b, journal, i, cur, count)
+
+static func _rebuild_scroll(host: CanvasLayer, cur: int) -> void:
+	if not host.tab_scroll:
+		return
+	var seen: int = 0
+	for child: Node in host.tabs.get_children():
+		var btn: Button = child as Button
+		if child is MarginContainer and child.get_child_count() > 0:
+			btn = child.get_child(0) as Button
+		if btn == null:
+			continue
+		if seen == cur:
+			host.tab_scroll.ensure_control_visible(btn)
+			break
+		seen += 1
+
+static func _rebuild(host: CanvasLayer) -> void:
+	_rebuild_reset(host)
+	var journal_tabs: bool = host.has_meta("journal_sheet")
+	if journal_tabs:
+		host.tabs.alignment = BoxContainer.ALIGNMENT_BEGIN
+	var count: int = host.TABS.size()
+	var cur: int = tab_index(host, host.tab)
+	_rebuild_tabs(host, journal_tabs, count, cur)
 	PromptView.fill(host.tab_left, [{"action": "tab_left"}], 16, ThemeS.INK_SOFT)
 	PromptView.fill(host.tab_right, [{"action": "tab_right"}], 16, ThemeS.INK_SOFT)
 	host.call(str(host.TABS[cur][2]))
 	host._paint_menu_hint()
 	_paint_page(host)
 	host.call_deferred("_focus")
-	if host.tab_scroll:
-		var seen: int = 0
-		for child: Node in host.tabs.get_children():
-			var btn: Button = child as Button
-			if child is MarginContainer and child.get_child_count() > 0:
-				btn = child.get_child(0) as Button
-			if btn == null:
-				continue
-			if seen == cur:
-				host.tab_scroll.ensure_control_visible(btn)
-				break
-			seen += 1
+	_rebuild_scroll(host, cur)
 
 static func _paint_page(host: CanvasLayer) -> void:
 	var page: Node = host.get_node_or_null("journal_page")
@@ -208,22 +221,29 @@ static func _cycle_tab(host: CanvasLayer, dir: int) -> void:
 	host.rebind_action = ""
 	host._rebuild()
 
-static func _focus(host: CanvasLayer) -> void:
-	if host.tab == host.TAB_INV:
-		var hit: Control = host._inv_find_sel()
-		if hit and not hit.is_queued_for_deletion():
-			hit.grab_focus()
-			Board._flag(host, "gear_booting", false)
-			if bool(host.get_meta("gear_tip_restore", false)):
-				Board._arm_tip(host)
-			else:
-				Board.hide_tip(host)
-				Board._flag(host, "gear_tip_ready", false)
-			Board.refresh(host)
-			return
+static func _focus_inv(host: CanvasLayer) -> bool:
+	if host.tab != host.TAB_INV:
+		return false
+	var hit: Control = host._inv_find_sel()
+	if hit and not hit.is_queued_for_deletion():
+		hit.grab_focus()
+		Board._flag(host, "gear_booting", false)
+		if bool(host.get_meta("gear_tip_restore", false)):
+			Board._arm_tip(host)
+		else:
+			Board.hide_tip(host)
+			Board._flag(host, "gear_tip_ready", false)
+		Board.refresh(host)
+		return true
+	return false
+
+static func _focus_btn(host: CanvasLayer) -> bool:
 	if host.focus_btn and not host.focus_btn.is_queued_for_deletion() and not host.tabs.is_ancestor_of(host.focus_btn):
 		host.focus_btn.grab_focus()
-		return
+		return true
+	return false
+
+static func _focus_first_control(host: CanvasLayer) -> bool:
 	for n: Node in host.box.find_children("*", "Control", true, false):
 		if n.is_queued_for_deletion():
 			continue
@@ -234,15 +254,27 @@ static func _focus(host: CanvasLayer) -> void:
 			if n is BaseButton and (n as BaseButton).disabled:
 				continue
 			c.grab_focus()
-			return
-	if host.focus_btn and not host.focus_btn.is_queued_for_deletion():
-		host.focus_btn.grab_focus()
-		return
+			return true
+	return false
+
+static func _focus_any_button(host: CanvasLayer) -> void:
 	for n: Node in host.find_children("*", "Button", true, false):
 		if n.is_queued_for_deletion():
 			continue
 		(n as Button).grab_focus()
 		return
+
+static func _focus(host: CanvasLayer) -> void:
+	if _focus_inv(host):
+		return
+	if _focus_btn(host):
+		return
+	if _focus_first_control(host):
+		return
+	if host.focus_btn and not host.focus_btn.is_queued_for_deletion():
+		host.focus_btn.grab_focus()
+		return
+	_focus_any_button(host)
 
 static func _back(host: CanvasLayer) -> void:
 	if Confirm.is_open(host):
