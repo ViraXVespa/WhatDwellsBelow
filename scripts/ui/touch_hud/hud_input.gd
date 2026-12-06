@@ -49,25 +49,34 @@ static func down(host: CanvasLayer, idx: int, pos: Vector2) -> void:
 	if host._free.size() >= 2 and host._pinch_a < 0:
 		begin_pinch(host)
 
-static func drag(host: CanvasLayer, idx: int, pos: Vector2) -> void:
-	if idx == host._bow_i:
-		var b: Vector2 = pos - host._bow_origin
-		var br: float = float(host._btns[0]["r"]) if not host._btns.is_empty() else 100.0
-		Touch.set_aim(b.limit_length(br) / br)
-		return
-	if idx == host._move_i:
-		var d: Vector2 = pos - host._move_origin
-		if d.length() > host._move_r:
-			d = d.normalized() * host._move_r
-		host._move_knob = host._move_origin + d
-		Touch.set_move(d / host._move_r)
-		return
-	if idx == host._pan_i:
-		var map_host := dungeon()
-		if map_host != null:
-			map_host.call("map_pan_by", pos - host._pan_at)
-		host._pan_at = pos
-		return
+static func _drag_bow(host: CanvasLayer, idx: int, pos: Vector2) -> bool:
+	if idx != host._bow_i:
+		return false
+	var b: Vector2 = pos - host._bow_origin
+	var br: float = float(host._btns[0]["r"]) if not host._btns.is_empty() else 100.0
+	Touch.set_aim(b.limit_length(br) / br)
+	return true
+
+static func _drag_move(host: CanvasLayer, idx: int, pos: Vector2) -> bool:
+	if idx != host._move_i:
+		return false
+	var d: Vector2 = pos - host._move_origin
+	if d.length() > host._move_r:
+		d = d.normalized() * host._move_r
+	host._move_knob = host._move_origin + d
+	Touch.set_move(d / host._move_r)
+	return true
+
+static func _drag_pan(host: CanvasLayer, idx: int, pos: Vector2) -> bool:
+	if idx != host._pan_i:
+		return false
+	var map_host: Node = dungeon()
+	if map_host != null:
+		map_host.call("map_pan_by", pos - host._pan_at)
+	host._pan_at = pos
+	return true
+
+static func _drag_free(host: CanvasLayer, idx: int, pos: Vector2) -> void:
 	if host._free.has(idx):
 		host._free[idx] = pos
 	if host._pinch_a >= 0:
@@ -77,7 +86,7 @@ static func drag(host: CanvasLayer, idx: int, pos: Vector2) -> void:
 	if not host._park.has(idx):
 		return
 	var origin: Vector2 = host._park[idx]
-	var slop := maxf(12.0, Touch.dead * host._move_r)
+	var slop: float = maxf(12.0, Touch.dead * host._move_r)
 	if pos.distance_to(origin) < slop:
 		return
 	if can_pan(host) and host._pan_i < 0:
@@ -88,6 +97,15 @@ static func drag(host: CanvasLayer, idx: int, pos: Vector2) -> void:
 		return
 	if in_move_zone(host, origin) and host._move_i < 0:
 		claim_move(host, idx, origin, pos)
+
+static func drag(host: CanvasLayer, idx: int, pos: Vector2) -> void:
+	if _drag_bow(host, idx, pos):
+		return
+	if _drag_move(host, idx, pos):
+		return
+	if _drag_pan(host, idx, pos):
+		return
+	_drag_free(host, idx, pos)
 
 static func up(host: CanvasLayer, idx: int) -> void:
 	host._free.erase(idx)
