@@ -90,15 +90,18 @@ static func _artifact_path(it: Dictionary) -> String:
 		return ""
 	return DIR + art_id + ".png"
 
-static func _item_key(slot: String, kind: String, it: Dictionary) -> String:
+static func _keyed_item_key(slot: String, kind: String, it: Dictionary) -> String:
 	if slot == "weapon" or kind == "weapon":
 		return "weapon:" + _weapon_key(it)
 	if slot == "tool" or kind == "tool":
 		return "tool:" + _tool_key(it)
-	if slot == "potion" or kind == "potion":
-		return "potion"
 	if slot == "food" or kind == "food":
 		return "food:" + _food_key(it)
+	return ""
+
+static func _fixed_item_key(slot: String, kind: String) -> String:
+	if slot == "potion" or kind == "potion":
+		return "potion"
 	if slot == "head" or kind == "head":
 		return "head"
 	if slot == "body" or kind == "body":
@@ -106,6 +109,12 @@ static func _item_key(slot: String, kind: String, it: Dictionary) -> String:
 	if slot == "legs" or kind == "legs":
 		return "legs"
 	return ""
+
+static func _item_key(slot: String, kind: String, it: Dictionary) -> String:
+	var keyed: String = _keyed_item_key(slot, kind, it)
+	if keyed != "":
+		return keyed
+	return _fixed_item_key(slot, kind)
 
 static func _item_path(it: Dictionary) -> String:
 	if it.is_empty():

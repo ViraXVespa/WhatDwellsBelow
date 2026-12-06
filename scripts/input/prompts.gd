@@ -169,6 +169,13 @@ static func chip_for(action: String) -> String:
 	return id.to_upper()
 
 ## Readable name of one event ("Esc", "Start", "RT", "D-pad Up", "LMB"). Pure text, derived from the bind.
+static func _label_key(id: String) -> String:
+	if id == "lbracket":
+		return "["
+	if id == "rbracket":
+		return "]"
+	return id.to_upper() if id.length() == 1 or (id.length() == 2 and id[1].is_valid_int()) else id.capitalize()
+
 static func label_for_event(e: InputEvent) -> String:
 	var id := id_for_event(e)
 	if e == null or id == "":
@@ -177,11 +184,7 @@ static func label_for_event(e: InputEvent) -> String:
 		return _label_pad(e, id)
 	if id.begins_with("mouse/"):
 		return id.substr(6).to_upper()
-	if id == "lbracket":
-		return "["
-	if id == "rbracket":
-		return "]"
-	return id.to_upper() if id.length() == 1 or (id.length() == 2 and id[1].is_valid_int()) else id.capitalize()
+	return _label_key(id)
 
 static func _label_pad(e: InputEvent, id: String) -> String:
 	const NAMES := {"menu": "Start", "view": "View", "ls": "L3", "rs": "R3"}

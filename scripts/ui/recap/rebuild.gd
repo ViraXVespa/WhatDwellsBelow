@@ -6,27 +6,23 @@ const ThemeS := preload("res://scripts/ui/theme.gd")
 const Prompts := preload("res://scripts/input/prompts.gd")
 const RecapBars := preload("res://scripts/ui/recap/bars.gd")
 
+static func _rebuild_title_late(cond: String, verge: bool) -> Dictionary:
+	if App.extracted:
+		return {"title": App.tr("rebuild.some_of_it_reached_daylight"), "sub": App.tr("rebuild.the_guild_will_keep_it")}
+	if verge:
+		return {"title": App.tr("rebuild.so_close"), "sub": App.tr("common.a_verge_of_success")}
+	if App.floor_n >= 5:
+		return {"title": App.tr("rebuild.deep_enough_to_matter"), "sub": App.tr("rebuild.the_gate_remembers")}
+	return {"title": App.tr("rebuild.the_depths_keep_their_due"), "sub": App.tr("rebuild.a_fragment_remains")}
+
 static func _rebuild_title(cond: String) -> Dictionary:
-	var title: String = App.tr("rebuild.the_depths_keep_their_due")
-	var sub: String = App.tr("rebuild.a_fragment_remains")
 	var empty: bool = App.prog.bag_count() == 0 and App.gold <= 0 and App.ore <= 0 and App.wood <= 0
 	var verge: bool = (not App.extracted) and (App.boss_low or App.saw_stairs)
 	if App.floor_n <= 1 and empty:
-		title = App.tr("rebuild.they_lived_just_to_die")
-		sub = App.tr("rebuild.floor_1_empty_handed")
-	elif cond == "dispel":
-		title = App.tr("rebuild.dispel")
-		sub = App.tr("common.a_verge_of_success") if verge else App.tr("rebuild.you_chose_the_surface")
-	elif App.extracted:
-		title = App.tr("rebuild.some_of_it_reached_daylight")
-		sub = App.tr("rebuild.the_guild_will_keep_it")
-	elif verge:
-		title = App.tr("rebuild.so_close")
-		sub = App.tr("common.a_verge_of_success")
-	elif App.floor_n >= 5:
-		title = App.tr("rebuild.deep_enough_to_matter")
-		sub = App.tr("rebuild.the_gate_remembers")
-	return {"title": title, "sub": sub}
+		return {"title": App.tr("rebuild.they_lived_just_to_die"), "sub": App.tr("rebuild.floor_1_empty_handed")}
+	if cond == "dispel":
+		return {"title": App.tr("rebuild.dispel"), "sub": App.tr("common.a_verge_of_success") if verge else App.tr("rebuild.you_chose_the_surface")}
+	return _rebuild_title_late(cond, verge)
 
 static func _rebuild_stats(host: CanvasLayer, cond: String) -> void:
 	var end_n: String = "“Dispel”" if cond == "dispel" else ("Death" if cond == "death" else cond)

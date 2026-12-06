@@ -21,11 +21,16 @@ const ArtCache: GDScript = preload("res://scripts/ui/progress_ui/art_cache.gd")
 const ART := "dumpster"
 static var _images: Dictionary = {}
 
+static func _sticker_edge(x: int, y: int, w: int, h: int) -> bool:
+	return x < 2 or x >= w - 2 or y < 2 or y >= h - 2
+
+static func _sticker_corner(x: int, y: int, w: int, h: int) -> bool:
+	return (x < 8 and y < 8) or (x >= w - 8 and y < 8) or (x < 8 and y >= h - 8) or (x >= w - 8 and y >= h - 8)
+
 static func _sticker_px(x: int, y: int, w: int, h: int, face: Color, tape: Color, edge: Color) -> Color:
-	if x < 2 or x >= w - 2 or y < 2 or y >= h - 2:
+	if _sticker_edge(x, y, w, h):
 		return edge
-	var corner: bool = (x < 8 and y < 8) or (x >= w - 8 and y < 8) or (x < 8 and y >= h - 8) or (x >= w - 8 and y >= h - 8)
-	if corner:
+	if _sticker_corner(x, y, w, h):
 		return tape
 	return face
 
@@ -89,7 +94,7 @@ static func mouth() -> Texture2D:
 			img.set_pixel(x, y, px)
 	return UiBuild.keep(_images, "mouth", img)
 
-static func _body_px(x: int, y: int, w: int, h: int) -> Color:
+static func _body_base(x: int, y: int, w: int) -> Color:
 	var px: Color = STEEL
 	if x < 4 or x >= w - 4:
 		px = STEEL_DARK
@@ -98,6 +103,9 @@ static func _body_px(x: int, y: int, w: int, h: int) -> Color:
 		px = px.lerp(STEEL_DARK, 0.55)
 	elif rib == 1:
 		px = px.lerp(Color(0.85, 0.90, 0.92, 1), 0.35)
+	return px
+
+static func _body_weather(px: Color, x: int, y: int, w: int) -> Color:
 	var stripe: int = (x * 7) % 23
 	if (stripe == 0 or stripe == 1) and y > 10 and (y + x) % 11 < 7:
 		px = px.lerp(RUST, 0.62)
@@ -106,6 +114,9 @@ static func _body_px(x: int, y: int, w: int, h: int) -> Color:
 	if x < 2 or y < 2 or x >= w - 2:
 		px = px.lerp(ThemeS.INK, 0.35)
 	return px
+
+static func _body_px(x: int, y: int, w: int, h: int) -> Color:
+	return _body_weather(_body_base(x, y, w), x, y, w)
 
 static func body() -> Texture2D:
 	if ArtCache.hit(_images, ART, "body"):

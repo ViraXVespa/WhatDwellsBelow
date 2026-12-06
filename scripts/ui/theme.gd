@@ -193,23 +193,22 @@ static func _knob_tex() -> Texture2D:
 	_knob_tex_v = _stamp(16, true, true)
 	return _knob_tex_v
 
+static func _stamp_inside(x: int, y: int, n: int, disc: bool, dx: float, dy: float, lim: float) -> bool:
+	if disc:
+		return dx * dx + dy * dy <= lim * lim
+	return x >= 1 and y >= 1 and x < n - 1 and y < n - 1
+
+static func _stamp_rim(x: int, y: int, n: int, disc: bool, dx: float, dy: float, lim: float) -> bool:
+	if disc:
+		return absf(dx) > lim - 2.0 or absf(dy) > lim - 2.0
+	return x < 3 or y < 3 or x >= n - 3 or y >= n - 3
+
 static func _stamp_px(x: int, y: int, n: int, disc: bool, ink: bool, dx: float, dy: float, lim: float) -> Color:
-	var inside: bool = false
-	if disc:
-		inside = dx * dx + dy * dy <= lim * lim
-	else:
-		inside = x >= 1 and y >= 1 and x < n - 1 and y < n - 1
-	if not inside:
+	if not _stamp_inside(x, y, n, disc, dx, dy, lim):
 		return Color(0, 0, 0, 0)
-	var rim: bool = false
-	if disc:
-		rim = absf(dx) > lim - 2.0 or absf(dy) > lim - 2.0
-	else:
-		rim = x < 3 or y < 3 or x >= n - 3 or y >= n - 3
-	var mark: bool = ink and absf(dx) < 3.2 and absf(dy) < 3.2
-	if mark:
+	if ink and absf(dx) < 3.2 and absf(dy) < 3.2:
 		return INK
-	if rim:
+	if _stamp_rim(x, y, n, disc, dx, dy, lim):
 		return RULE
 	return PAPER
 

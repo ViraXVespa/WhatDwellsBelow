@@ -27,30 +27,45 @@ static func _mouse_while_touch(event: InputEvent) -> bool:
 static func _joypad_moved(event: InputEvent) -> bool:
 	return event is InputEventJoypadMotion and absf((event as InputEventJoypadMotion).axis_value) >= 0.24
 
+static func _note_screen(event: InputEvent) -> bool:
+	if event is InputEventScreenTouch or event is InputEventScreenDrag:
+		if Touch.wants_device():
+			_set_mode(true)
+		return true
+	return false
+
+static func _note_joypad(event: InputEvent) -> bool:
+	if event is InputEventJoypadButton and event.pressed:
+		_set_mode(true)
+		return true
+	if _joypad_moved(event):
+		_set_mode(true)
+		return true
+	return false
+
+static func _note_key_mouse(event: InputEvent) -> bool:
+	if event is InputEventKey and event.pressed and not event.echo:
+		_set_mode(false)
+		return true
+	if event is InputEventMouseButton and event.pressed:
+		_set_mode(false)
+		return true
+	if event is InputEventMouseMotion and (event as InputEventMouseMotion).relative.length() > 2.0:
+		_set_mode(false)
+		return true
+	return false
+
 static func note_event(event: InputEvent) -> void:
 	App.input_changed.emit()
 	Touch.note_event(event)
 	Look.note_event(event)
-	if event is InputEventScreenTouch or event is InputEventScreenDrag:
-		if Touch.wants_device():
-			_set_mode(true)
+	if _note_screen(event):
 		return
 	if _mouse_while_touch(event):
 		return
-	if event is InputEventJoypadButton and event.pressed:
-		_set_mode(true)
+	if _note_joypad(event):
 		return
-	if _joypad_moved(event):
-		_set_mode(true)
-		return
-	if event is InputEventKey and event.pressed and not event.echo:
-		_set_mode(false)
-		return
-	if event is InputEventMouseButton and event.pressed:
-		_set_mode(false)
-		return
-	if event is InputEventMouseMotion and (event as InputEventMouseMotion).relative.length() > 2.0:
-		_set_mode(false)
+	_note_key_mouse(event)
 
 static func _set_mode(pad_on: bool) -> void:
 	if mode == pad_on:

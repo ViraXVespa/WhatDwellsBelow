@@ -116,13 +116,19 @@ static func _menu_panel(ui: CanvasLayer) -> ColorRect:
 			best_a = a
 	return best
 
+static func _merge_empty(row: Dictionary, action: String) -> bool:
+	return action == "" and str(row.get("text", "")) == "" and not bool(row.get("page_prev", false)) and not bool(row.get("page_next", false))
+
+static func _merge_dropped_action(action: String) -> bool:
+	if action == Prompts.page_prev() or action == Prompts.page_next():
+		return true
+	return action == "tab_left" or action == "tab_right"
+
 static func _merge_keep(row: Dictionary, seen: Dictionary) -> bool:
 	var action := str(row.get("action", ""))
-	if action == "" and str(row.get("text", "")) == "" and not bool(row.get("page_prev", false)) and not bool(row.get("page_next", false)):
+	if _merge_empty(row, action):
 		return false
-	if action == Prompts.page_prev() or action == Prompts.page_next():
-		return false
-	if action == "tab_left" or action == "tab_right":
+	if _merge_dropped_action(action):
 		return false
 	if action != "" and seen.has(action):
 		return false

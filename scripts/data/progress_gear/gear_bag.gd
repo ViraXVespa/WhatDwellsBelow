@@ -89,11 +89,16 @@ static func _fill_potion_slot(p: Object, it: Dictionary) -> bool:
 	p.slots["potion"] = it
 	return true
 
+static func _grant_white_smith(p: Object, it: Dictionary) -> bool:
+	if str(it.get("rarity", "white")) == "white" and _has_white_copy(p, it):
+		Kit.grant_smith(p, it)
+		return true
+	return false
+
 static func add_item(p: Object, it: Dictionary) -> bool:
 	if it.is_empty():
 		return false
-	if str(it.get("rarity", "white")) == "white" and _has_white_copy(p, it):
-		Kit.grant_smith(p, it)
+	if _grant_white_smith(p, it):
 		return true
 	var kind: String = str(it.kind)
 	if kind == "food" and not App.in_dungeon:

@@ -87,18 +87,26 @@ static func _face_stick(host: CanvasLayer, c: Vector2, r: float, ink: Color) -> 
 	knob(host, k, r * 0.34)
 	text(host, App.tr("hud_draw.aim"), c + Vector2(0.0, r * 0.62), r * 0.26, ink)
 
-static func _face_consumable(host: CanvasLayer, action: String, c: Vector2, r: float, dim: bool, ink: Color) -> void:
+static func _face_consumable_icon(host: CanvasLayer, action: String, c: Vector2, r: float, dim: bool) -> void:
 	var hud: Object = _hud()
 	var icon: TextureRect = hud.get("pot_icon" if action == "potion" else "food_icon") as TextureRect if hud else null
 	var tex: Texture2D = icon.texture if icon else Icons.tex_for_slot(action, {})
-	if tex:
-		var s: float = r * 1.1
-		var tint: Color = icon.modulate if icon else Color.WHITE
-		tint.a *= 0.4 if dim else 1.0
-		host.root.draw_texture_rect(tex, Rect2(c - Vector2(s, s) * 0.5, Vector2(s, s)), false, tint)
+	if tex == null:
+		return
+	var s: float = r * 1.1
+	var tint: Color = icon.modulate if icon else Color.WHITE
+	tint.a *= 0.4 if dim else 1.0
+	host.root.draw_texture_rect(tex, Rect2(c - Vector2(s, s) * 0.5, Vector2(s, s)), false, tint)
+
+static func _face_consumable_count(host: CanvasLayer, action: String, c: Vector2, r: float, dim: bool, ink: Color) -> void:
+	var hud: Object = _hud()
 	var cnt: Label = hud.get("pot_lab" if action == "potion" else "food_lab") as Label if hud else null
 	if cnt and cnt.text != "" and not dim:
 		text(host, cnt.text, c + Vector2(r * 0.55, r * 0.62), r * 0.40, ink)
+
+static func _face_consumable(host: CanvasLayer, action: String, c: Vector2, r: float, dim: bool, ink: Color) -> void:
+	_face_consumable_icon(host, action, c, r, dim)
+	_face_consumable_count(host, action, c, r, dim, ink)
 
 static func _face_lock(host: CanvasLayer, c: Vector2, r: float, ink: Color) -> void:
 	var a: float = r * 0.5

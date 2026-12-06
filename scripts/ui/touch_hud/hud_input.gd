@@ -76,13 +76,14 @@ static func _drag_pan(host: CanvasLayer, idx: int, pos: Vector2) -> bool:
 	host._pan_at = pos
 	return true
 
-static func _drag_free(host: CanvasLayer, idx: int, pos: Vector2) -> void:
-	if host._free.has(idx):
-		host._free[idx] = pos
-	if host._pinch_a >= 0:
-		if idx == host._pinch_a or idx == host._pinch_b:
-			tick_pinch(host)
-		return
+static func _drag_pinch(host: CanvasLayer, idx: int) -> bool:
+	if host._pinch_a < 0:
+		return false
+	if idx == host._pinch_a or idx == host._pinch_b:
+		tick_pinch(host)
+	return true
+
+static func _drag_park(host: CanvasLayer, idx: int, pos: Vector2) -> void:
 	if not host._park.has(idx):
 		return
 	var origin: Vector2 = host._park[idx]
@@ -97,6 +98,13 @@ static func _drag_free(host: CanvasLayer, idx: int, pos: Vector2) -> void:
 		return
 	if in_move_zone(host, origin) and host._move_i < 0:
 		claim_move(host, idx, origin, pos)
+
+static func _drag_free(host: CanvasLayer, idx: int, pos: Vector2) -> void:
+	if host._free.has(idx):
+		host._free[idx] = pos
+	if _drag_pinch(host, idx):
+		return
+	_drag_park(host, idx, pos)
 
 static func drag(host: CanvasLayer, idx: int, pos: Vector2) -> void:
 	if _drag_bow(host, idx, pos):

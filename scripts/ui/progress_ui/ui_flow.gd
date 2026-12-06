@@ -173,6 +173,12 @@ static func _unhandled_cancel(host: CanvasLayer, event: InputEvent) -> void:
 			host.close_ui()
 	host.get_viewport().set_input_as_handled()
 
+static func _unhandled_tail(host: CanvasLayer, event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel") or event.is_action_pressed("pause"):
+		_unhandled_cancel(host, event)
+	elif event.is_action_pressed("interact") or event.is_action_pressed("ui_accept"):
+		host.get_viewport().set_input_as_handled()
+
 static func _unhandled_input(host: CanvasLayer, event: InputEvent) -> void:
 	if not host.open:
 		return
@@ -183,7 +189,4 @@ static func _unhandled_input(host: CanvasLayer, event: InputEvent) -> void:
 	if host._gear_busy() and Board.handle_event(host, event):
 		host.get_viewport().set_input_as_handled()
 		return
-	if event.is_action_pressed("ui_cancel") or event.is_action_pressed("pause"):
-		_unhandled_cancel(host, event)
-	elif event.is_action_pressed("interact") or event.is_action_pressed("ui_accept"):
-		host.get_viewport().set_input_as_handled()
+	_unhandled_tail(host, event)
