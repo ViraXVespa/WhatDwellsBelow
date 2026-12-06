@@ -34,6 +34,7 @@ No CLI of their own; new code goes into the owner (`tools.md` rule 6).
 | `lib/godot_slots.py` | Shared box-only Godot launch slots across checkouts; dead holders free automatically. `WDB_GODOT_SLOTS` configures the cap. Not enabled on CI/User PCs; `--selftest`. |
 | `lib/gd_lib.py` | `.gd` func parser shared by `split_funcs`, `summarize_scripts`, `show_func`, `doc_patch` |
 | `lib/run_log_lib.py` | Run-log layout: one `<stamp>-<job>.txt` per run, `index.txt` newest first, keep the last 20, `clear` for the weekly clean |
+| `lib/skills_wrappers.py` | Ollama wrappers that invoke task-ops and changelog-commit via the local Ollama API (same call style as `gather_pick.py`). |
 | `lib/slice/retry_lib.py` | Red-prove instructions in the original Build session; one small corrective edit and rerun. Empty off Build. Does not launch or fork a session; `--selftest`. |
 | `lib/checks/process_cleanup_test.py` | Source-level process-migration event/lifecycle regressions; not a Godot/device/visual proof. |
 | `lib/checks/combat_recovery_test.py` | Source-level special recovery regression with stubbed engine effects; auto-discovered by `check.py selftests`. Does not prove Godot or rendered animation. |

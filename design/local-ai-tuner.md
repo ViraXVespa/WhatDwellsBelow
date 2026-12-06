@@ -39,13 +39,13 @@ The new weights replace the policy file when their held-out rate is at least the
 
 Decide rows are read from `user://playtest/db/decisions.jsonl` and from `user://playtest/runs/*.json`. On Windows that spool is `%APPDATA%\Godot\app_userdata\What Dwells Below\playtest\db`.
 
-The tuner folder is `user://playtest/tuner/` (the same AppData tree, `playtest\tuner`). It holds `policy.json`, `report.txt`, `loop-log.txt`, `recommended.json`, and `recommended-tunables.txt`. `loop-log.txt` grows by one block per gather.
+The tuner folder is `user://playtest/tuner/` (the same AppData tree, `playtest\tuner`). It holds `user://playtest/tuner/policy.json`, `report.txt`, `loop-log.txt`, `recommended.json`, and `recommended-tunables.txt`. `loop-log.txt` grows by one block per gather.
 
 ## Playtester
 
 Reflexes stay scripted: motion, a low-health potion, a foe already in range, a gather that is already busy, unstick, and an existing lock. The learned choice is the next goal after that lock returns. The goals are threat, hunt, gather, clerk, door, and wander. A journal goal `fight` is the label `threat`. A chosen goal with no valid target falls through. A door falls through when the player is not extracted or the stairs are locked, so the campaign depth step can still run. A wander falls through on a campaign while a living guardian or the floor stairs exist, so that depth step still runs. The interact press uses the prop the walker chose when that prop is inside the interact radius or its own reach, so a nearer pickup does not take the press and a wide door still opens.
 
-`policy.json` is `ver` 1, six actions, a 6 by 7 weight matrix, and six biases. The score of an action is its bias plus the dot product with seven features: threat distance, gather distance, clerk distance, hp fraction, extracted, floor divided by 10, and cargo divided by 20. A distance that is missing, negative, or at least 99 becomes 1. The file changes every playtest job that thinks. A missing or invalid file leaves the scripted ladder in place. `--wdb-pt-nopolicy` forces that ladder. `--wdb-pt-rl` reads the bridge goal and wins over the file.
+`user://playtest/tuner/policy.json` is `ver` 1, six actions, a 6 by 7 weight matrix, and six biases. The score of an action is its bias plus the dot product with seven features: threat distance, gather distance, clerk distance, hp fraction, extracted, floor divided by 10, and cargo divided by 20. A distance that is missing, negative, or at least 99 becomes 1. The file changes every playtest job that thinks. A missing or invalid file leaves the scripted ladder in place. `--wdb-pt-nopolicy` forces that ladder. `--wdb-pt-rl` reads the bridge goal and wins over the file.
 
 The report's scripted baseline is the distance ladder: a foe closer than 90, else a gather node within 9, else a clerk within 12 when cargo is held, else a door after extraction, else wander. It is not a replay of every playtest branch. By the time the learned choice runs, a live foe has already been handled, so a model trained on fight rows is choosing among the later goals.
 
