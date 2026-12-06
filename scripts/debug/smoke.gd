@@ -55,6 +55,21 @@ static func hold_player() -> bool:
 
 static func route_boot() -> bool:
 	LoadedDump.maybe_start(App.get_tree(), args())
+	if _route_bake():
+		return true
+	if _route_bench():
+		return true
+	if _route_load_timing():
+		return true
+	if _route_map_shot():
+		return true
+	return _route_phase()
+
+static func _load_char() -> void:
+	App.character_type = "male"
+	App.character_chosen = true
+
+static func _route_bake() -> bool:
 	if "--wdb-bake-soles" in args():
 		SoleBake.run.call_deferred(App.get_tree())
 		return true
@@ -64,6 +79,9 @@ static func route_boot() -> bool:
 	if "--wdb-bake-camp" in args():
 		App.call_deferred("_bake_camp")
 		return true
+	return false
+
+static func _route_bench() -> bool:
 	if PlaytestLive.active():
 		PlaytestLive.start()
 		return true
@@ -76,26 +94,28 @@ static func route_boot() -> bool:
 	if HubBench.active():
 		HubBench.start()
 		return true
+	return false
+
+static func _route_load_timing() -> bool:
 	if LoadTiming.hub_active():
-		App.character_type = "male"
-		App.character_chosen = true
+		_load_char()
 		App.call_deferred("play_from_menu")
 		return true
 	if LoadTiming.dungeon_active():
-		App.character_type = "male"
-		App.character_chosen = true
+		_load_char()
 		App.call_deferred("_dungeon_load_timing_async")
 		return true
+	return false
+
+static func _route_map_shot() -> bool:
 	if DungeonMap.active():
-		App.character_type = "male"
-		App.character_chosen = true
+		_load_char()
 		App.begin_run()
 		App.floor_n = DungeonMap.floor_n()
 		App.run_seed = DungeonMap.run_seed()
 		return true
 	if ShotTool.active():
-		App.character_type = "male"
-		App.character_chosen = true
+		_load_char()
 		ShotTool.hide_window()
 		if not ShotTool.screen_path().is_empty():
 			App.character_chosen = false
@@ -109,6 +129,9 @@ static func route_boot() -> bool:
 			App.run_seed = ShotTool.run_seed()
 			seed(App.run_seed)
 		return true
+	return false
+
+static func _route_phase() -> bool:
 	if phase(1) or phase(2):
 		App.go_foundation()
 		return true

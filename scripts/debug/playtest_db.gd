@@ -173,6 +173,26 @@ static func _seed_weapon(band: Dictionary) -> String:
 	return fewest
 
 static func _furthest_behind(band: Dictionary, level: int) -> String:
+	var maxes: Dictionary = _band_maxes(band, level)
+	var chosen: String = ""
+	var chosen_missing: bool = false
+	var chosen_score: float = -1.0
+	var chosen_runs: int = 0
+	for wpn: String in WEAPONS:
+		var cur: Dictionary = _band_bucket(band, wpn, level)
+		var runs: int = int(cur.get("runs", 0))
+		var missing: bool = runs <= 0
+		var score: float = 0.0
+		if not missing:
+			score = _behind_score(cur, runs, maxes)
+		if chosen == "" or _better_behind(missing, runs, score, chosen_missing, chosen_score, chosen_runs):
+			chosen = wpn
+			chosen_missing = missing
+			chosen_score = score
+			chosen_runs = runs
+	return chosen
+
+static func _band_maxes(band: Dictionary, level: int) -> Dictionary:
 	var max_death: float = 0.0
 	var max_dur: float = 0.0
 	var max_dmg: float = 0.0
@@ -190,42 +210,29 @@ static func _furthest_behind(band: Dictionary, level: int) -> String:
 			max_dur = mean_dur
 		if mean_dmg > max_dmg:
 			max_dmg = mean_dmg
-	var chosen: String = ""
-	var chosen_missing: bool = false
-	var chosen_score: float = -1.0
-	var chosen_runs: int = 0
-	for wpn2: String in WEAPONS:
-		var cur: Dictionary = _band_bucket(band, wpn2, level)
-		var runs2: int = int(cur.get("runs", 0))
-		var missing: bool = runs2 <= 0
-		var score: float = 0.0
-		if not missing:
-			var death_rate2: float = float(cur.get("deaths", 0)) / float(runs2)
-			var mean_dur2: float = float(cur.get("duration", 0.0)) / float(runs2)
-			var mean_dmg2: float = float(cur.get("dmg_taken", 0.0)) / float(runs2)
-			if max_death > 0.0:
-				score += death_rate2 / max_death
-			if max_dur > 0.0:
-				score += mean_dur2 / max_dur
-			if max_dmg > 0.0:
-				score += mean_dmg2 / max_dmg
-		var better: bool = chosen == ""
-		if not better and missing and not chosen_missing:
-			better = true
-		elif not better and missing == chosen_missing:
-			if missing:
-				if runs2 < chosen_runs:
-					better = true
-			elif score > chosen_score:
-				better = true
-			elif is_equal_approx(score, chosen_score) and runs2 < chosen_runs:
-				better = true
-		if better:
-			chosen = wpn2
-			chosen_missing = missing
-			chosen_score = score
-			chosen_runs = runs2
-	return chosen
+	return {"death": max_death, "dur": max_dur, "dmg": max_dmg}
+
+static func _behind_score(cur: Dictionary, runs: int, maxes: Dictionary) -> float:
+	var score: float = 0.0
+	var death_rate: float = float(cur.get("deaths", 0)) / float(runs)
+	var mean_dur: float = float(cur.get("duration", 0.0)) / float(runs)
+	var mean_dmg: float = float(cur.get("dmg_taken", 0.0)) / float(runs)
+	if float(maxes["death"]) > 0.0:
+		score += death_rate / float(maxes["death"])
+	if float(maxes["dur"]) > 0.0:
+		score += mean_dur / float(maxes["dur"])
+	if float(maxes["dmg"]) > 0.0:
+		score += mean_dmg / float(maxes["dmg"])
+	return score
+
+static func _better_behind(missing: bool, runs: int, score: float, chosen_missing: bool, chosen_score: float, chosen_runs: int) -> bool:
+	if missing != chosen_missing:
+		return missing
+	if missing:
+		return runs < chosen_runs
+	if score > chosen_score:
+		return true
+	return is_equal_approx(score, chosen_score) and runs < chosen_runs
 
 static func _total_runs(band: Dictionary, wpn: String) -> int:
 	var by_v: Variant = band.get(wpn, {})

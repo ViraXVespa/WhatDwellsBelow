@@ -171,18 +171,9 @@ static func campaign_depth(pt: PlayHost, p: Node, delta: float) -> bool:
 		var walked: Vector2i = pt._cell_of_node(p)
 		U._mark(pt, walked)
 		U._trail(pt, walked)
-	if App.boss_dead:
-		var stairs_ready: Node = _floor_stairs(pt)
-		if stairs_ready != null and not bool(stairs_ready.get("locked")) and not U._banned(pt, stairs_ready):
-			U._lock(pt, stairs_ready, 4.0)
-			L.decide(pt, p, "extract_stairs", "campaign_stairs", L.target(stairs_ready))
-			use_prop(pt, p, stairs_ready)
-			return true
-	var boss_near: Node = _living_boss(pt, p)
-	if boss_near != null and pt._dist(p, boss_near) <= _see_reach():
-		pt.set_meta("campaign_slip", 0.0)
-		L.decide(pt, p, "hunt", "campaign_boss", L.target(boss_near))
-		A.approach_boss(pt, p, boss_near)
+	if _campaign_stairs(pt, p):
+		return true
+	if _campaign_boss_near(pt, p):
 		return true
 	if _bind_here(pt, p):
 		return true
@@ -191,35 +182,60 @@ static func campaign_depth(pt: PlayHost, p: Node, delta: float) -> bool:
 	if _gather_near(pt, p):
 		return true
 	var door: Node = _known_guardian(pt, p)
-	if door != null:
-		var aim_cell: Vector2i = pt._cell_of_node(door)
-		if _crystal_here(pt, p, aim_cell):
-			return true
-		if _crystal_detour(pt, p, aim_cell):
-			return true
-		var door_open: bool = bool(door.get("open"))
-		if door_open:
-			var boss_live: Node = _living_boss(pt, p)
-			var at_open: bool = pt._dist(p, door) <= 2.2
-			if boss_live != null and (pt._dist(p, boss_live) <= A.SEE or at_open):
-				L.decide(pt, p, "hunt", "campaign_boss", L.target(boss_live))
-				if pt._dist(p, boss_live) > A.SEE:
-					pt._follow_goal(p, boss_live)
-					pt.aim = pt._xz_to(p, boss_live)
-				else:
-					A.approach_boss(pt, p, boss_live)
-				return true
-			if not at_open:
-				L.decide(pt, p, "hunt", "campaign_door", L.target(door))
-				pt._follow_goal(p, door)
-				pt.aim = pt._xz_to(p, door)
-				return true
-		else:
-			pt.set_meta("campaign_slip", 0.0)
-			L.decide(pt, p, "hunt", "campaign_door", L.target(door))
-			use_prop(pt, p, door, 1.85)
-			return true
+	if door != null and _campaign_door(pt, p, door):
+		return true
 	return _explore(pt, p, delta)
+
+static func _campaign_stairs(pt: PlayHost, p: Node) -> bool:
+	if not App.boss_dead:
+		return false
+	var stairs_ready: Node = _floor_stairs(pt)
+	if stairs_ready != null and not bool(stairs_ready.get("locked")) and not U._banned(pt, stairs_ready):
+		U._lock(pt, stairs_ready, 4.0)
+		L.decide(pt, p, "extract_stairs", "campaign_stairs", L.target(stairs_ready))
+		use_prop(pt, p, stairs_ready)
+		return true
+	return false
+
+static func _campaign_boss_near(pt: PlayHost, p: Node) -> bool:
+	var boss_near: Node = _living_boss(pt, p)
+	if boss_near != null and pt._dist(p, boss_near) <= _see_reach():
+		pt.set_meta("campaign_slip", 0.0)
+		L.decide(pt, p, "hunt", "campaign_boss", L.target(boss_near))
+		A.approach_boss(pt, p, boss_near)
+		return true
+	return false
+
+static func _campaign_door(pt: PlayHost, p: Node, door: Node) -> bool:
+	var aim_cell: Vector2i = pt._cell_of_node(door)
+	if _crystal_here(pt, p, aim_cell):
+		return true
+	if _crystal_detour(pt, p, aim_cell):
+		return true
+	if bool(door.get("open")):
+		return _campaign_open_door(pt, p, door)
+	pt.set_meta("campaign_slip", 0.0)
+	L.decide(pt, p, "hunt", "campaign_door", L.target(door))
+	use_prop(pt, p, door, 1.85)
+	return true
+
+static func _campaign_open_door(pt: PlayHost, p: Node, door: Node) -> bool:
+	var boss_live: Node = _living_boss(pt, p)
+	var at_open: bool = pt._dist(p, door) <= 2.2
+	if boss_live != null and (pt._dist(p, boss_live) <= A.SEE or at_open):
+		L.decide(pt, p, "hunt", "campaign_boss", L.target(boss_live))
+		if pt._dist(p, boss_live) > A.SEE:
+			pt._follow_goal(p, boss_live)
+			pt.aim = pt._xz_to(p, boss_live)
+		else:
+			A.approach_boss(pt, p, boss_live)
+		return true
+	if not at_open:
+		L.decide(pt, p, "hunt", "campaign_door", L.target(door))
+		pt._follow_goal(p, door)
+		pt.aim = pt._xz_to(p, door)
+		return true
+	return false
 
 static func _tight(pt: PlayHost, p: Node, delta: float) -> bool:
 	var here: Vector2i = pt._cell_of_node(p)
@@ -269,6 +285,18 @@ static func _crystal_spots(pt: PlayHost) -> Array:
 static func _crystal_here(pt: PlayHost, p: Node, boss_cell: Vector2i) -> bool:
 	if boss_cell.x < 0:
 		return false
+	var found: Dictionary = _crystal_scan(pt, p, boss_cell)
+	var at: Node = found["at"] as Node
+	if at == null:
+		return false
+	if not bool(at.get("crystal_on")):
+		return _activate_crystal(pt, p, at)
+	var jump: Node = found["jump"] as Node
+	if jump == null or jump == at:
+		return false
+	return _warp_crystal(pt, p, jump)
+
+static func _crystal_scan(pt: PlayHost, p: Node, boss_cell: Vector2i) -> Dictionary:
 	var at: Node = null
 	var at_d: float = 1.85
 	var jump: Node = null
@@ -288,19 +316,19 @@ static func _crystal_here(pt: PlayHost, p: Node, boss_cell: Vector2i) -> bool:
 			if cd < jump_d:
 				jump = n
 				jump_d = cd
-	if at == null:
+	return {"at": at, "jump": jump}
+
+static func _activate_crystal(pt: PlayHost, p: Node, at: Node) -> bool:
+	if not Net.volume_clear(at):
 		return false
-	if not bool(at.get("crystal_on")):
-		if not Net.volume_clear(at):
-			return false
-		Net.activate(at)
-		pt.path.clear()
-		pt.path_goal = null
-		pt.move = Vector2.ZERO
-		L.decide(pt, p, "hunt", "campaign_crystal", L.target(at))
-		return true
-	if jump == null or jump == at:
-		return false
+	Net.activate(at)
+	pt.path.clear()
+	pt.path_goal = null
+	pt.move = Vector2.ZERO
+	L.decide(pt, p, "hunt", "campaign_crystal", L.target(at))
+	return true
+
+static func _warp_crystal(pt: PlayHost, p: Node, jump: Node) -> bool:
 	var dung: Node = pt._dungeon()
 	if dung == null or not Net.local_unlocked(dung):
 		return false
@@ -317,6 +345,27 @@ static func _crystal_here(pt: PlayHost, p: Node, boss_cell: Vector2i) -> bool:
 static func _crystal_detour(pt: PlayHost, p: Node, boss_cell: Vector2i, hop_if_lost: bool = true, known_only: bool = false) -> bool:
 	if boss_cell.x < 0:
 		return false
+	var found: Dictionary = _crystal_candidates(pt, p, boss_cell, hop_if_lost, known_only)
+	var dest_n: Node = found["toward"] as Node
+	if dest_n == null and hop_if_lost and found["hop"] != null:
+		var dung: Node = pt._dungeon()
+		if dung != null and Net.local_unlocked(dung):
+			dest_n = found["hop"] as Node
+	if dest_n == null:
+		return false
+	L.decide(pt, p, "hunt", "campaign_crystal", L.target(dest_n))
+	pt._follow_goal(p, dest_n)
+	pt.aim = pt._xz_to(p, dest_n)
+	return true
+
+static func _crystal_reachable(pt: PlayHost, here: Vector2i, cell: Vector2i, closer: bool, bound: bool, hop_if_lost: bool, known_only: bool) -> bool:
+	if not closer and not (hop_if_lost and bound):
+		return false
+	if known_only and not bound and not PathU.revealed(pt, cell):
+		return false
+	return PathU.opens_toward(pt, here, cell)
+
+static func _crystal_candidates(pt: PlayHost, p: Node, boss_cell: Vector2i, hop_if_lost: bool, known_only: bool) -> Dictionary:
 	var here: Vector2i = pt._cell_of_node(p)
 	var here_d: int = _md(here, boss_cell)
 	var toward: Node = null
@@ -332,11 +381,7 @@ static func _crystal_detour(pt: PlayHost, p: Node, boss_cell: Vector2i, hop_if_l
 		var cd: int = _md(cell, boss_cell)
 		var bound: bool = bool(n.get("crystal_on"))
 		var closer: bool = cd + 6 < here_d and cd < toward_d
-		if not closer and not (hop_if_lost and bound):
-			continue
-		if known_only and not bound and not PathU.revealed(pt, cell):
-			continue
-		if not PathU.opens_toward(pt, here, cell):
+		if not _crystal_reachable(pt, here, cell, closer, bound, hop_if_lost, known_only):
 			continue
 		if closer:
 			toward = n
@@ -346,17 +391,7 @@ static func _crystal_detour(pt: PlayHost, p: Node, boss_cell: Vector2i, hop_if_l
 			if walk < hop_d:
 				hop = n
 				hop_d = walk
-	var dest_n: Node = toward
-	if dest_n == null and hop_if_lost and hop != null:
-		var dung: Node = pt._dungeon()
-		if dung != null and Net.local_unlocked(dung):
-			dest_n = hop
-	if dest_n == null:
-		return false
-	L.decide(pt, p, "hunt", "campaign_crystal", L.target(dest_n))
-	pt._follow_goal(p, dest_n)
-	pt.aim = pt._xz_to(p, dest_n)
-	return true
+	return {"toward": toward, "hop": hop}
 
 static func _retreat_move(pt: PlayHost, p: Node) -> bool:
 	var back: Vector2 = Step.retreat_dir(pt, p)
