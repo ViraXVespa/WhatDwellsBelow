@@ -21,9 +21,11 @@ static func _hub_cast_buildings(img: Image, x0: int, z0: int, layout: Node) -> i
 		return 0
 	var b: Dictionary = layout.stall_lid()
 	printerr("bake_dbg: box tarp %.3f %.3f %.3f %.3f %.3f" % [b["x"], b["z"], b["hx"], b["hz"], b["h"]])
-	return _hub_stamp_lid(img, x0, z0, float(load(RT_PATH).HUB_SUB), img.get_width(), img.get_height(), b)
+	return _hub_stamp_lid(img, x0, z0, float(load(RT_PATH).HUB_SUB), b)
 ## The tarp lid samples the atlas, so its footprint takes the near shade; its shadow comes from the meshes.
-static func _hub_stamp_lid(img: Image, x0: int, z0: int, sub: float, w: int, h: int, b: Dictionary) -> int:
+static func _hub_stamp_lid(img: Image, x0: int, z0: int, sub: float, b: Dictionary) -> int:
+	var w: int = img.get_width()
+	var h: int = img.get_height()
 	var px0: int = clampi(int(floor((float(b["x"]) - float(b["hx"]) - float(x0)) * sub)), 0, w - 1)
 	var px1: int = clampi(int(ceil((float(b["x"]) + float(b["hx"]) - float(x0)) * sub)), 0, w)
 	var pz0: int = clampi(int(floor((float(b["z"]) - float(b["hz"]) - float(z0)) * sub)), 0, h - 1)
