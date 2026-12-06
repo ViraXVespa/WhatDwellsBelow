@@ -20,15 +20,17 @@ static func near(panel: Control, src: Control, gap: float = 12.0) -> void:
 	if panel == null or src == null or not is_instance_valid(src) or not src.is_inside_tree():
 		return
 	var src_r: Rect2 = src.get_global_rect()
-	defer_next_frame(panel.get_tree(), func():
-		if not is_instance_valid(panel) or not panel.is_inside_tree():
-			return
-		var view: Vector2 = panel.get_viewport().get_visible_rect().size
-		var sz: Vector2 = panel.size.max(panel.get_combined_minimum_size())
-		var x: float = src_r.end.x + gap
-		if x + sz.x > view.x - 16.0:
-			x = src_r.position.x - sz.x - gap
-		panel.global_position = clamp_pos(Vector2(x, src_r.position.y), sz, view)
-		var ui: Node = panel.get_parent()
-		if ui != null and ui.has_method("place_gear_tip") and ui.get("gear_tip_host") != null:
-			ui.call("place_gear_tip"))
+	defer_next_frame(panel.get_tree(), func(): _place(panel, src_r, gap))
+
+static func _place(panel: Control, src_r: Rect2, gap: float) -> void:
+	if not is_instance_valid(panel) or not panel.is_inside_tree():
+		return
+	var view: Vector2 = panel.get_viewport().get_visible_rect().size
+	var sz: Vector2 = panel.size.max(panel.get_combined_minimum_size())
+	var x: float = src_r.end.x + gap
+	if x + sz.x > view.x - 16.0:
+		x = src_r.position.x - sz.x - gap
+	panel.global_position = clamp_pos(Vector2(x, src_r.position.y), sz, view)
+	var ui: Node = panel.get_parent()
+	if ui != null and ui.has_method("place_gear_tip") and ui.get("gear_tip_host") != null:
+		ui.call("place_gear_tip")

@@ -58,29 +58,38 @@ static func tune_host(host: Node) -> void:
 	tune_scroll(_col_scroll(host, "_info_scroll"))
 	fit_list(host)
 
+static func _list_rows(host: Node) -> Array[Button]:
+	var rows: Array[Button] = []
+	for c: Node in host.list_box.get_children():
+		if c is Button and not c.is_queued_for_deletion():
+			rows.append(c as Button)
+	return rows
+
+## Pack the rows into the pane: tighter gap and shorter rows when the natural height overruns, never under
+## the text plus a margin.
+static func _pack_rows(host: Node, rows: Array[Button], avail: float) -> void:
+	var n: float = float(rows.size())
+	var natural: float = ThemeS.UiText.min_size(0.0, 44.0).y
+	var sep: int = 10
+	if natural * n + 10.0 * (n - 1.0) > avail:
+		sep = 4
+	var h: float = minf(natural, floorf((avail - float(sep) * (n - 1.0)) / n))
+	for b: Button in rows:
+		h = maxf(h, float(b.get_theme_font_size("font_size")) + 12.0)
+	host.list_box.add_theme_constant_override("separation", sep)
+	for b: Button in rows:
+		b.custom_minimum_size.y = h
+
 ## Every list row stays on screen: when the rows at their usual height (ThemeS.btn, which grows with the text scale
 ## on a phone) overrun the list pane, they pack (tighter gap, shorter rows, never under the text plus a margin).
 static func fit_list(host: Node) -> void:
 	var sc: ScrollContainer = _col_scroll(host, "_list_scroll")
 	if sc == null or sc.size.y < 40.0 or host.list_box == null:
 		return
-	var rows: Array[Button] = []
-	for c: Node in host.list_box.get_children():
-		if c is Button and not c.is_queued_for_deletion():
-			rows.append(c as Button)
+	var rows: Array[Button] = _list_rows(host)
 	if rows.is_empty():
 		return
-	var n: float = float(rows.size())
-	var natural: float = ThemeS.UiText.min_size(0.0, 44.0).y
-	var sep: int = 10
-	if natural * n + 10.0 * (n - 1.0) > sc.size.y:
-		sep = 4
-	var h: float = minf(natural, floorf((sc.size.y - float(sep) * (n - 1.0)) / n))
-	for b: Button in rows:
-		h = maxf(h, float(b.get_theme_font_size("font_size")) + 12.0)
-	host.list_box.add_theme_constant_override("separation", sep)
-	for b: Button in rows:
-		b.custom_minimum_size.y = h
+	_pack_rows(host, rows, sc.size.y)
 
 static func rebuild_list(host: Node) -> void:
 	if not _live(host) or host.list_box == null:
@@ -158,21 +167,26 @@ static func place_chevron(host: Node) -> void:
 		y = host._list_root.position.y + b.position.y + maxf(b.size.y, 44.0) * 0.5 - 16.0
 	host._chevron.position.y = y
 
+## Live / dim paint for the two columns, their rules and the chevron.
+static func _paint_col(host: Node, col: String, leaf: bool) -> void:
+	var detail_on: bool = col == "detail" or leaf
+	if host._list_root:
+		host._list_root.modulate = COL_LIVE if col == "list" else COL_DIM
+	if host._info_root:
+		host._info_root.modulate = COL_LIVE if detail_on else COL_DIM
+	if host._list_rule:
+		host._list_rule.color = RULE_ON if col == "list" else RULE_OFF
+	if host._info_rule:
+		host._info_rule.color = RULE_ON if detail_on else RULE_OFF
+	if host._chevron:
+		host._chevron.modulate = GOLD if col == "detail" else Color(0.45, 0.4, 0.3, 1)
+
 static func apply_col(host: Node) -> void:
 	if not _live(host):
 		return
 	var col: String = str(host.get("col"))
 	var leaf: bool = Rows.is_leaf(Rows.current(host))
-	if host._list_root:
-		host._list_root.modulate = COL_LIVE if col == "list" else COL_DIM
-	if host._info_root:
-		host._info_root.modulate = COL_LIVE if (col == "detail" or leaf) else COL_DIM
-	if host._list_rule:
-		host._list_rule.color = RULE_ON if col == "list" else RULE_OFF
-	if host._info_rule:
-		host._info_rule.color = RULE_ON if (col == "detail" or leaf) else RULE_OFF
-	if host._chevron:
-		host._chevron.modulate = GOLD if col == "detail" else Color(0.45, 0.4, 0.3, 1)
+	_paint_col(host, col, leaf)
 	set_col_focus(host)
 	path_text(host)
 	if host.has_method("split_hint"):
@@ -187,22 +201,28 @@ static func _focusable(n: Variant) -> bool:
 		return false
 	return true
 
+static func _set_focus_modes(btns: Array, on: bool) -> void:
+	for b: Variant in btns:
+		if is_instance_valid(b) and b is Control:
+			(b as Control).focus_mode = Control.FOCUS_ALL if on else Control.FOCUS_NONE
+
+static func _set_info_focus(b: Variant, detail_on: bool) -> void:
+	if not _focusable(b):
+		if b is Control and is_instance_valid(b):
+			(b as Control).focus_mode = Control.FOCUS_NONE
+		return
+	(b as Control).focus_mode = Control.FOCUS_ALL if detail_on else Control.FOCUS_NONE
+
 static func set_col_focus(host: Node) -> void:
 	if not _live(host):
 		return
 	var list_on: bool = str(host.get("col")) == "list"
-	for b: Variant in host.list_btns:
-		if is_instance_valid(b) and b is Control:
-			(b as Control).focus_mode = Control.FOCUS_ALL if list_on else Control.FOCUS_NONE
+	_set_focus_modes(host.list_btns, list_on)
 	if host.back_btn and is_instance_valid(host.back_btn):
 		host.back_btn.focus_mode = Control.FOCUS_ALL if list_on else Control.FOCUS_NONE
 	var detail_on: bool = str(host.get("col")) == "detail"
 	for b: Variant in host.info_btns:
-		if not _focusable(b):
-			if b is Control and is_instance_valid(b):
-				(b as Control).focus_mode = Control.FOCUS_NONE
-			continue
-		(b as Control).focus_mode = Control.FOCUS_ALL if detail_on else Control.FOCUS_NONE
+		_set_info_focus(b, detail_on)
 
 static func focus_col(host: Node) -> void:
 	if not _live(host) or not bool(host.get("open")):

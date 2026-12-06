@@ -108,6 +108,26 @@ func hide_overlay() -> void:
 	caption.text = ""
 	_done = Callable()
 
+func _tick_enter() -> void:
+	if _t < 0.45:
+		overlay.color.a = lerpf(0.0, 0.92, _t / 0.45)
+	elif _t < 0.8:
+		overlay.color.a = 0.92
+	else:
+		overlay.color.a = lerpf(0.92, 1.0, clampf((_t - 0.8) / 0.2, 0.0, 1.0))
+	if _t >= 1.0:
+		_finish_enter()
+
+func _tick_enter_fade() -> void:
+	overlay.color.a = lerpf(1.0, 0.0, clampf(_t / 1.05, 0.0, 1.0))
+	if _t >= 1.05:
+		hide_overlay()
+
+func _tick_wake() -> void:
+	overlay.color.a = lerpf(1.0, 0.0, clampf(_t / 1.1, 0.0, 1.0))
+	if _t >= 1.1:
+		_finish_wake()
+
 func _physics_process(delta: float) -> void:
 	if not playing:
 		return
@@ -116,22 +136,11 @@ func _physics_process(delta: float) -> void:
 		return
 	_t += delta
 	if _mode == "enter":
-		if _t < 0.45:
-			overlay.color.a = lerpf(0.0, 0.92, _t / 0.45)
-		elif _t < 0.8:
-			overlay.color.a = 0.92
-		else:
-			overlay.color.a = lerpf(0.92, 1.0, clampf((_t - 0.8) / 0.2, 0.0, 1.0))
-		if _t >= 1.0:
-			_finish_enter()
+		_tick_enter()
 	elif _mode == "enter_fade":
-		overlay.color.a = lerpf(1.0, 0.0, clampf(_t / 1.05, 0.0, 1.0))
-		if _t >= 1.05:
-			hide_overlay()
+		_tick_enter_fade()
 	elif _mode == "wake":
-		overlay.color.a = lerpf(1.0, 0.0, clampf(_t / 1.1, 0.0, 1.0))
-		if _t >= 1.1:
-			_finish_wake()
+		_tick_wake()
 
 func _finish_enter() -> void:
 	if _mode != "enter":
