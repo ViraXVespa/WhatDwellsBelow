@@ -27,9 +27,10 @@ static func _place(host: Node, tex: Texture2D, feet: Vector2) -> void:
 	var gr: bool = _foot_grounded(soles.w, sole_y, up, host.plant_flat)
 	# A grounded foot pins at its own sole (contact) row; the shader (lit_k feet) casts its rows from there.
 	var t_pin: int = host._mark_t()
-	var fl: Vector2 = Geo.pin_xz(host, soles.x, soles.y if gl else sole_y, tw, th, gl, feet)
-	var fr: Vector2 = Geo.pin_xz(host, soles.z, soles.w if gr else sole_y, tw, th, gr, feet)
-	var air: Dictionary = _air_lift(host, soles, sole_y, tw, th, fl, fr, feet)
+	var tex_size := Vector2(tw, th)
+	var fl: Vector2 = Geo.pin_xz(host, Vector2(soles.x, soles.y if gl else sole_y), tex_size, gl, feet)
+	var fr: Vector2 = Geo.pin_xz(host, Vector2(soles.z, soles.w if gr else sole_y), tex_size, gr, feet)
+	var air: Dictionary = _air_lift(host, soles, tex_size, Vector4(fl.x, fl.y, fr.x, fr.y), feet)
 	host.lift = float(air["lift"])
 	fl = air["fl"]
 	fr = air["fr"]
@@ -40,23 +41,31 @@ static func _place(host: Node, tex: Texture2D, feet: Vector2) -> void:
 	var scale: float = _ink_scale(host)
 	var glow: bool = Emis.rule_of(host.get_parent()) == "glow"
 	host._mark_us(2, t0)
+	## One frame's placement state for every slot: the sticker, its pins, and the air/scale/glow lifts.
+	var frame: Dictionary = {
+		"tex": tex, "soles": soles, "pins": Vector4(fl.x, fl.y, fr.x, fr.y), "px": px,
+		"feet": feet, "origin": origin, "s_air": s_air, "a_air": a_air, "scale": scale, "glow": glow,
+	}
 	for slot in K.MARK_N:
-		_place_slot(host, slot, tex, soles, fl, fr, px, feet, origin, s_air, a_air, scale, glow)
+		_place_slot(host, slot, frame)
 
 static func _foot_grounded(sole: float, sole_y: float, up: float, plant_flat: bool) -> bool:
 	return sole_y - sole < up and not (plant_flat and sole < sole_y)
 
-static func _air_lift(host: Node, soles: Vector4, sole_y: float, tw: float, th: float, fl: Vector2, fr: Vector2, feet: Vector2) -> Dictionary:
+static func _air_lift(host: Node, soles: Vector4, tex_size: Vector2, pins: Vector4, feet: Vector2) -> Dictionary:
 	var lift: float = 0.0
+	var fl := Vector2(pins.x, pins.y)
+	var fr := Vector2(pins.z, pins.w)
+	var sole_y: float = maxf(soles.y, soles.w)
 	var kind: Variant = host.get_parent().get("move_kind")
 	if host.air_force or kind == "fly" or kind == "hop":
 		# Straight-down pins (no camera drop, no tuck): the mark stays under the body, detached by the altitude.
-		var wl: Vector3 = Geo._sole_world(host, soles.x, sole_y, tw, th)
-		var wr: Vector3 = Geo._sole_world(host, soles.z, sole_y, tw, th)
+		var wl: Vector3 = Geo._sole_world(host, Vector2(soles.x, sole_y), tex_size)
+		var wr: Vector3 = Geo._sole_world(host, Vector2(soles.z, sole_y), tex_size)
 		if minf(wl.y, wr.y) - T.FLOOR_Y > K.AIR_MIN:
 			lift = minf(wl.y, wr.y) - T.FLOOR_Y
-			fl = Geo.air_pin(host, soles.x, sole_y, tw, th, feet)
-			fr = Geo.air_pin(host, soles.z, sole_y, tw, th, feet)
+			fl = Geo.air_pin(host, Vector2(soles.x, sole_y), tex_size, feet)
+			fr = Geo.air_pin(host, Vector2(soles.z, sole_y), tex_size, feet)
 	return {"lift": lift, "fl": fl, "fr": fr}
 
 static func _ink_scale(host: Node) -> float:
@@ -69,7 +78,8 @@ static func _ink_scale(host: Node) -> float:
 		return host._ink_budget / ink
 	return 1.0
 
-static func _place_slot(host: Node, slot: int, tex: Texture2D, soles: Vector4, fl: Vector2, fr: Vector2, px: float, feet: Vector2, origin: Vector3, s_air: float, a_air: float, scale: float, glow: bool) -> void:
+static func _place_slot(host: Node, slot: int, frame: Dictionary) -> void:
+	var glow: bool = frame["glow"]
 	var live: bool = host._alpha_at[slot] >= K.HIDE_A and not glow
 	if not live:
 		Pool._release(host, slot)
@@ -78,14 +88,15 @@ static func _place_slot(host: Node, slot: int, tex: Texture2D, soles: Vector4, f
 	if node == null:
 		node = Pool._claim(host, slot)
 	var dir: Vector2 = _biased(host, host._away_at[slot])
-	Slots._sync_slot(host, slot, tex, soles, fl, fr, dir, px, feet)
+	Slots._sync_slot(host, slot, dir, frame)
 	var ts: int = host._mark_t()
-	var at: Vector3 = origin
+	var at: Vector3 = frame["origin"]
 	if host.lift > 0.0:
 		var run: Vector2 = dir * Geo._reach(host.lift, host._stretch_at[slot], host._src_at[slot])
 		at += Vector3(run.x, 0.0, run.y)
+	var s_air: float = frame["s_air"]
 	node.global_transform = Transform3D(Basis.IDENTITY.scaled(Vector3(s_air, 1.0, s_air)), at)
-	_apply_shade(host, slot, node, scale, a_air)
+	_apply_shade(host, slot, node, float(frame["scale"]), float(frame["a_air"]))
 	node.visible = true
 	host._mark_us(6, ts)
 
@@ -93,19 +104,35 @@ static func _apply_shade(host: Node, slot: int, node: MeshInstance3D, scale: flo
 	var shade_mat: ShaderMaterial = node.material_override as ShaderMaterial
 	if shade_mat == null:
 		return
+	_push_shade(shade_mat, host, slot, scale, a_air)
+	_push_sun(shade_mat, host, slot)
+	_push_hull(shade_mat, host, slot)
+	_push_grid(shade_mat, host, slot)
+
+## The mark's shade colour (alpha is the slot alpha, scaled by the ink budget and the air fade).
+static func _push_shade(shade_mat: ShaderMaterial, host: Node, slot: int, scale: float, a_air: float) -> void:
 	var shown: float = host._alpha_at[slot] * scale * a_air
 	var shade: Color = Color(0.02, 0.02, 0.02, shown)
 	if not host._shade_set[slot] or shade != host._shade_at[slot]:
 		shade_mat.set_shader_parameter("shade", shade)
 		host._shade_at[slot] = shade
 		host._shade_set[slot] = true
+
+## Slot 0 cancels the hub sun in the dungeon; outside it, the sun is the mark.
+static func _push_sun(shade_mat: ShaderMaterial, host: Node, slot: int) -> void:
 	var sun_c: float = 1.0 if slot == 0 and not App.in_dungeon else 0.0
 	if sun_c != host._sun_at[slot]:
 		shade_mat.set_shader_parameter("sun_cancel", sun_c)
 		host._sun_at[slot] = sun_c
+
+## Slot 0 rebinds the hull mask when the hull set changed.
+static func _push_hull(shade_mat: ShaderMaterial, host: Node, slot: int) -> void:
 	if slot == 0 and host._hull_n != Hulls._n:
 		Hulls.bind(shade_mat)
 		host._hull_n = Hulls._n
+
+## The hub grid overlay, on hub cells only.
+static func _push_grid(shade_mat: ShaderMaterial, host: Node, slot: int) -> void:
 	var grid_v: float = K.HUB_GRID if K.on_grid() else 0.0
 	if grid_v != host._grid_at[slot]:
 		shade_mat.set_shader_parameter("grid", grid_v)
@@ -125,10 +152,8 @@ static func _biased(_host: Node, away: Vector2) -> Vector2:
 
 ## Fill the pin and sun-quad caches for the sticker's current frame. Gameplay lays then only look up.
 static func warm(host: Node) -> void:
-	var spr: Sprite3D = host.spr as Sprite3D
-	if spr == null or spr.texture == null or spr.get_viewport() == null:
-		return
-	if spr.get_viewport().get_camera_3d() == null:
+	var spr: Sprite3D = _warm_sprite(host)
+	if spr == null:
 		return
 	var body: Node3D = host.get_parent() as Node3D
 	if body == null:
@@ -141,9 +166,19 @@ static func warm(host: Node) -> void:
 	var px: float = spr.pixel_size
 	var sole_y: float = maxf(soles.y, soles.w)
 	var up: float = K.RAISED_M / maxf(px, 1e-5)
-	var gl: bool = sole_y - soles.y < up and not (host.plant_flat and soles.y < sole_y)
-	var gr: bool = sole_y - soles.w < up and not (host.plant_flat and soles.w < sole_y)
+	var gl: bool = _foot_grounded(soles.y, sole_y, up, host.plant_flat)
+	var gr: bool = _foot_grounded(soles.w, sole_y, up, host.plant_flat)
 	var feet: Vector2 = Vector2(body.global_position.x, body.global_position.z)
-	var fl: Vector2 = Geo.pin_xz(host, soles.x, soles.y if gl else sole_y, tw, th, gl, feet)
-	var fr: Vector2 = Geo.pin_xz(host, soles.z, soles.w if gr else sole_y, tw, th, gr, feet)
-	Geo.sun_mesh(host, tex, soles, fl, fr, px)
+	var tex_size := Vector2(tw, th)
+	var fl: Vector2 = Geo.pin_xz(host, Vector2(soles.x, soles.y if gl else sole_y), tex_size, gl, feet)
+	var fr: Vector2 = Geo.pin_xz(host, Vector2(soles.z, soles.w if gr else sole_y), tex_size, gr, feet)
+	Geo.sun_mesh(host, tex, soles, fl, fr)
+
+## The sticker, only when it is ready to cache pins for (texture, viewport, camera all live).
+static func _warm_sprite(host: Node) -> Sprite3D:
+	var spr: Sprite3D = host.spr as Sprite3D
+	if spr == null or spr.texture == null or spr.get_viewport() == null:
+		return null
+	if spr.get_viewport().get_camera_3d() == null:
+		return null
+	return spr
