@@ -18,6 +18,7 @@ requires:
 indexes:
   topics: design/README.md
   live: design/code-map.md
+  tools_live: design/tools-code-map.md
   graph: design/load-graph.md
 
 # Root docs for people, not agents: no role may cite them; every other root .md must be routed.

@@ -70,4 +70,8 @@ Used by the Pages workflow. Local testing writes to `_out/graphs/` by default.
 
 gdhealth binary: the latest release, cached in `~/.cache/wdb-graphs/`. If the GitHub API is unreachable or rate-limited, the cached binary runs. If the latest release has no binary for this OS/arch, the tool prints a notice and uses the pinned `GDHEALTH_FALLBACK_TAG` (v0.3.7) in `tools/lib/release/graphs.py`.
 
+py-code-visualizer and jscpd: py-code-visualizer ships on PyPI, not as a release binary, so the command installs it with pip into `~/.cache/wdb-graphs/py-code-visualizer-<version>/`, pinned to the version the Pages workflow uses (`PY_CODE_VISUALIZER_VERSION` in `tools/lib/release/graphs.py`). It prefers a copy already on PATH (the Pages workflow installs it with `pip install --user`) and only installs its own copy when none is found. jscpd is downloaded from its GitHub releases like gdhealth and cached in `~/.cache/wdb-graphs/`.
+
 Game config: `gdhealth.toml` at the repo root (groups, thresholds, allowed self-factory cycles, forbidden dependencies). One group per routes.yaml door, the same files as that door's code map row; a new script joins its door's group in the same change. The game `health.json` `cross_group_dependencies` lists every edge between doors; `policy.json` `forbidden_dependency` findings are wrong-way routes.
+
+Tools config: `design/tools-code-map.md` (one row per routes.yaml gate, the same files as that gate's group in the tools health bundle; a new tools file joins its gate's row in the same change). The tools `health.json` `cross_route_imports` lists every import edge between gates; `graph.json` carries the same plus the route groups.
