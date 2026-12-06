@@ -3,6 +3,9 @@ extends Node
 ## Release smoke driver. Never in the game: `gate.py release` adds it as an autoload in a scratch copy of the
 ## project only. It plays the shipped path with no debug code (title, hub, dungeon) and prints REL: lines.
 
+const Store := preload("res://scripts/data/save_store.gd")
+const AppFlow := preload("res://scripts/app/app_flow.gd")
+
 var _t := 0.0
 var _step := 0
 var _hub_ok := false
@@ -29,15 +32,15 @@ func _tunables_ignored() -> void:
 	var bal0: Object = App.bal
 	var def: Object = (load("res://scripts/data/balance.gd") as GDScript).new()
 	App.bal = (load("res://scripts/data/balance.gd") as GDScript).new()
-	var data: Dictionary = App.Store.collect()
+	var data: Dictionary = Store.collect(App)
 	var clean := not data.has("debug_bal") and not data.has("bal_rev")
 	data["debug_bal"] = {"special_mana": 55.0}
 	data["bal_rev"] = 3
-	App.Store.apply(data)
+	Store.apply(App, data)
 	var ok: bool = clean and is_equal_approx(App.bal.special_mana, def.special_mana) and is_equal_approx(App.bal.dash_cooldown, def.dash_cooldown)
 	var mana: float = App.bal.special_mana
 	App.bal = bal0
-	App.Store.apply(App.Store.collect())
+	Store.apply(App, Store.collect(App))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(OV))
 	if had:
 		DirAccess.rename_absolute(ProjectSettings.globalize_path(keep), ProjectSettings.globalize_path(OV))
@@ -52,7 +55,7 @@ func _process(delta: float) -> void:
 	if _step == 0 and _t > 2.0:
 		_step = 1
 		App.play_from_menu()
-	elif _step == 1 and _scene() == App.CAMP_SCENE:
+	elif _step == 1 and _scene() == AppFlow.CAMP_SCENE:
 		_hub_ok = true
 		_step = 2
 		_t = 0.0
