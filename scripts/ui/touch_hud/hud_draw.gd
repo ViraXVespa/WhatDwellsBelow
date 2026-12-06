@@ -82,32 +82,41 @@ static func knob(host: CanvasLayer, c: Vector2, r: float, idle := false) -> void
 	host.root.draw_circle(c, r, Color(INK, 0.18) if idle else Color(INK, 0.55))
 	host.root.draw_arc(c, r, 0.0, TAU, 32, RING_DIM if idle else RING, 2.0, true)
 
+static func _face_stick(host: CanvasLayer, c: Vector2, r: float, ink: Color) -> void:
+	var k: Vector2 = c + Touch.aim * r * 0.6
+	knob(host, k, r * 0.34)
+	text(host, App.tr("hud_draw.aim"), c + Vector2(0.0, r * 0.62), r * 0.26, ink)
+
+static func _face_consumable(host: CanvasLayer, action: String, c: Vector2, r: float, dim: bool, ink: Color) -> void:
+	var hud: Object = _hud()
+	var icon: TextureRect = hud.get("pot_icon" if action == "potion" else "food_icon") as TextureRect if hud else null
+	var tex: Texture2D = icon.texture if icon else Icons.tex_for_slot(action, {})
+	if tex:
+		var s: float = r * 1.1
+		var tint: Color = icon.modulate if icon else Color.WHITE
+		tint.a *= 0.4 if dim else 1.0
+		host.root.draw_texture_rect(tex, Rect2(c - Vector2(s, s) * 0.5, Vector2(s, s)), false, tint)
+	var cnt: Label = hud.get("pot_lab" if action == "potion" else "food_lab") as Label if hud else null
+	if cnt and cnt.text != "" and not dim:
+		text(host, cnt.text, c + Vector2(r * 0.55, r * 0.62), r * 0.40, ink)
+
+static func _face_lock(host: CanvasLayer, c: Vector2, r: float, ink: Color) -> void:
+	var a: float = r * 0.5
+	host.root.draw_arc(c, a * 0.62, 0.0, TAU, 24, ink, 2.4, true)
+	for v: Vector2 in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]:
+		host.root.draw_line(c + v * a * 0.35, c + v * a, ink, 2.4, true)
+
 static func face(host: CanvasLayer, row: Dictionary, c: Vector2, r: float, dim: bool) -> void:
 	var action := str(row["action"])
 	var ink := INK_DIM if dim else INK
 	if str(row["kind"]) == "stick":
-		var k: Vector2 = c + Touch.aim * r * 0.6
-		knob(host, k, r * 0.34)
-		text(host, App.tr("hud_draw.aim"), c + Vector2(0.0, r * 0.62), r * 0.26, ink)
+		_face_stick(host, c, r, ink)
 		return
 	if action == "potion" or action == "food":
-		var hud: Object = _hud()
-		var icon: TextureRect = hud.get("pot_icon" if action == "potion" else "food_icon") as TextureRect if hud else null
-		var tex: Texture2D = icon.texture if icon else Icons.tex_for_slot(action, {})
-		if tex:
-			var s := r * 1.1
-			var tint: Color = icon.modulate if icon else Color.WHITE
-			tint.a *= 0.4 if dim else 1.0
-			host.root.draw_texture_rect(tex, Rect2(c - Vector2(s, s) * 0.5, Vector2(s, s)), false, tint)
-		var cnt: Label = hud.get("pot_lab" if action == "potion" else "food_lab") as Label if hud else null
-		if cnt and cnt.text != "" and not dim:
-			text(host, cnt.text, c + Vector2(r * 0.55, r * 0.62), r * 0.40, ink)
+		_face_consumable(host, action, c, r, dim, ink)
 		return
 	if action == "target_lock":
-		var a := r * 0.5
-		host.root.draw_arc(c, a * 0.62, 0.0, TAU, 24, ink, 2.4, true)
-		for v: Vector2 in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]:
-			host.root.draw_line(c + v * a * 0.35, c + v * a, ink, 2.4, true)
+		_face_lock(host, c, r, ink)
 		return
 	text(host, App.tr(str(LABELS.get(action, action))), c, r * (0.42 if r < 60.0 else 0.34), ink)
 
