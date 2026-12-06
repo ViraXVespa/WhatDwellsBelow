@@ -85,25 +85,23 @@ func _keep_focus() -> void:
 		return
 	_action.grab_focus()
 
-func _poll_web_pad() -> void:
+## Current web-pad button states (all false when there is no web pad).
+func _pad_now() -> Dictionary:
 	var wp: Node = App.web_pad if App else null
-	var a_now := false
-	var b_now := false
-	var start_now := false
-	var back_now := false
-	if wp:
-		a_now = bool(wp.get("a"))
-		b_now = bool(wp.get("b"))
-		start_now = bool(wp.get("start"))
-		back_now = bool(wp.get("back"))
-	if (a_now and not _was_a) or (start_now and not _was_start):
+	if wp == null:
+		return {"a": false, "b": false, "start": false, "back": false}
+	return {"a": bool(wp.get("a")), "b": bool(wp.get("b")), "start": bool(wp.get("start")), "back": bool(wp.get("back"))}
+
+func _poll_web_pad() -> void:
+	var now: Dictionary = _pad_now()
+	if (now["a"] and not _was_a) or (now["start"] and not _was_start):
 		_activate_focused()
-	elif (b_now and not _was_b) or (back_now and not _was_back):
+	elif (now["b"] and not _was_b) or (now["back"] and not _was_back):
 		_on_continue()
-	_was_a = a_now
-	_was_b = b_now
-	_was_start = start_now
-	_was_back = back_now
+	_was_a = now["a"]
+	_was_b = now["b"]
+	_was_start = now["start"]
+	_was_back = now["back"]
 
 func _unhandled_input(event: InputEvent) -> void:
 	if _leaving:

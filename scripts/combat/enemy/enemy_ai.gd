@@ -95,15 +95,8 @@ static func tick(host: EnemyHost, delta: float) -> void:
 static func _los(host: EnemyHost, ppos: Vector3, dist: float, delta: float) -> bool:
 	var period: float = maxf(0.02, float(App.bal.los_period))
 	host.los_t -= delta
-	var busy: bool = (
-		host.state == host.ST_CHASE
-		or host.state == host.ST_HUNT
-		or host.state == host.ST_WIND
-		or host.state == host.ST_STRIKE
-		or host.state == host.ST_REC
-		or host.state == host.ST_FLEE
-		or host.state == host.ST_RETURN
-	)
+	## Busy is every state but idle: the enemy is doing something, so line of sight stays warm.
+	var busy: bool = host.state != host.ST_IDLE
 	if dist > App.bal.aggro_range + 1.25 and not busy:
 		host.los_ok = false
 		return false

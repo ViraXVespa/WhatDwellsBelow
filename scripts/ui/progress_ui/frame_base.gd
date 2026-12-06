@@ -78,10 +78,13 @@ static func apply(host: CanvasLayer, skins: Array) -> void:
 		var active: bool = mode == str(spec["mode"])
 		chrome.visible = active
 		if active:
-			_fit(host, chrome, spec, plate, edge, scroll)
+			_fit(host, chrome, spec)
 			skin.place(chrome)
 
-static func _fit(host: CanvasLayer, chrome: Control, spec: Dictionary, plate: ColorRect, edge: ColorRect, scroll: ScrollContainer) -> void:
+static func _fit(host: CanvasLayer, chrome: Control, spec: Dictionary) -> void:
+	var plate: ColorRect = host.get_node_or_null("plate") as ColorRect
+	var edge: ColorRect = host.get_node_or_null("plate_edge") as ColorRect
+	var scroll: ScrollContainer = host.get_node_or_null("plate_scroll") as ScrollContainer
 	var pos: Vector2 = spec["pos"]
 	var span: Vector2 = spec["size"]
 	chrome.position = pos

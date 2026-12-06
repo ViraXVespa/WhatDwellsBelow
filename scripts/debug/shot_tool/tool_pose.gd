@@ -41,14 +41,6 @@ static func _pose_rig_zoom(host: Node, player: Node3D, z: float) -> void:
 		cam.size = T.base_size().y / float(T.PX) / maxf(0.01, z)
 		cam.far = maxf(cam.far, cam.size * 3.0)
 		printerr("SHOT: mark=camsize size=%s zoom=%s" % [str(cam.size), str(z)])
-	if cam != null and false:
-		if z != 1.0:
-			cam.fov = clampf(cam.fov / z, 1.0, 170.0)
-			if rig == null or not rig.has_method("apply_size"):
-				cam.size = maxf(0.05, cam.size / z)
-		if player != null:
-			var look: Vector3 = player.global_position + Vector3(Args.cam_x(), 0.0, Args.cam_z())
-			cam.look_at(look, Vector3.UP)
 
 static func _apply_pose(host: Node) -> void:
 	var player: Node3D = host.get("player") as Node3D
@@ -67,19 +59,25 @@ static func _pose_token_player_pos(bits: PackedStringArray, cx: float, cz: float
 
 static func _pose_token_bits(host: Node, token: String) -> Dictionary:
 	var bits: PackedStringArray = token.split(",")
-	var kind: String = bits[0] if bits.size() > 0 else "play"
-	var c: Vector2 = _look(host, bits[1] if bits.size() > 1 else "", bits[2] if bits.size() > 2 else "")
+	var kind: String = _bit_s(bits, 0, "play")
+	var c: Vector2 = _look(host, _bit_s(bits, 1, ""), _bit_s(bits, 2, ""))
 	var cx: float = c.x
 	var cz: float = c.y
-	var ox: float = float(bits[3]) if bits.size() > 3 else 0.0
-	var oz: float = float(bits[4]) if bits.size() > 4 else 0.0
-	var zoom: float = float(bits[5]) if bits.size() > 5 else 1.0
+	var ox: float = _bit_f(bits, 3, 0.0)
+	var oz: float = _bit_f(bits, 4, 0.0)
+	var zoom: float = _bit_f(bits, 5, 1.0)
 	var pos: Vector2 = _pose_token_player_pos(bits, cx, cz)
-	var face: String = bits[8] if bits.size() > 8 else "down"
-	var cy: float = float(bits[9]) if bits.size() > 9 else 4.2
+	var face: String = _bit_s(bits, 8, "down")
+	var cy: float = _bit_f(bits, 9, 4.2)
 	if bits.size() > 12 and bits[12] != "":
 		App.bal.aim_line_on = bits[12] == "1"  # recipe/frame aim_line (shot run only; saves are isolated)
 	return {"kind": kind, "cx": cx, "cz": cz, "ox": ox, "oz": oz, "zoom": zoom, "px": pos.x, "pz": pos.y, "face": face, "cy": cy}
+
+static func _bit_f(bits: PackedStringArray, i: int, dflt: float) -> float:
+	return float(bits[i]) if bits.size() > i else dflt
+
+static func _bit_s(bits: PackedStringArray, i: int, dflt: String) -> String:
+	return bits[i] if bits.size() > i else dflt
 
 static func _pose_token_crystal() -> Vector2:
 	var rt = load("res://scripts/graphics/light_rt.gd")

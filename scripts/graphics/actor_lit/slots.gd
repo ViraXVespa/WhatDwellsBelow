@@ -8,12 +8,19 @@ const Geo := preload("res://scripts/graphics/actor_lit/lit_geo.gd")
 const K := preload("res://scripts/graphics/actor_lit/lit_k.gd")
 const Soles := preload("res://scripts/graphics/actor_lit/soles.gd")
 
-static func _sync_slot(host: Node, slot: int, tex: Texture2D, soles: Vector4, fl: Vector2, fr: Vector2, dir: Vector2, px: float, feet: Vector2) -> void:
+static func _sync_slot(host: Node, slot: int, dir: Vector2, frame: Dictionary) -> void:
 	var t0: int = host._mark_t()
 	var node: MeshInstance3D = host.marks[slot]
 	if node == null:
 		host._mark_us(3, t0)
 		return
+	var tex: Texture2D = frame["tex"]
+	var soles: Vector4 = frame["soles"]
+	var pins: Vector4 = frame["pins"]
+	var fl := Vector2(pins.x, pins.y)
+	var fr := Vector2(pins.z, pins.w)
+	var px: float = frame["px"]
+	var feet: Vector2 = frame["feet"]
 	var src: Vector2 = Vector2.ZERO
 	if host._src_at[slot].length_squared() > 0.0004:
 		src = host._src_at[slot] - feet
@@ -27,20 +34,22 @@ static func _sync_slot(host: Node, slot: int, tex: Texture2D, soles: Vector4, fl
 	]
 	var mat: ShaderMaterial = node.material_override as ShaderMaterial
 	if mat != null:
-		_apply_material(host, slot, tex, px, src, dir)
+		_apply_material(host, slot, src, dir, frame)
 	if key == host._key_at[slot] and node.mesh != null:
 		host._mark_us(3, t0)
 		return
 	host._key_at[slot] = key
 	var tq: int = host._mark_t()
-	node.mesh = Geo.sun_mesh(host, tex, soles, fl, fr, px)
+	node.mesh = Geo.sun_mesh(host, tex, soles, fl, fr)
 	host._mark_us(5, tq)
 	host._mark_us(3, t0)
 
-static func _apply_material(host: Node, slot: int, tex: Texture2D, px: float, src: Vector2, dir: Vector2) -> void:
+static func _apply_material(host: Node, slot: int, src: Vector2, dir: Vector2, frame: Dictionary) -> void:
 	var mat: ShaderMaterial = host.marks[slot].material_override as ShaderMaterial
 	if mat == null:
 		return
+	var tex: Texture2D = frame["tex"]
+	var px: float = frame["px"]
 	var aim: Vector2 = _aim_dir(dir)
 	var elev: float = _aim_elev(src)
 	var shear: float = _slot_shear(host, slot)

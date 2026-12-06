@@ -43,24 +43,9 @@ static func _run(planted: bool, heavy := false) -> Array:
 		var lm: float = FaceLit.lam(nrm)
 		if lm >= SUNWARD:
 			continue
-		var sc: Vector3 = s.global_basis.get_scale()
-		var w: float = s.texture.get_width() * s.pixel_size * sc.x
-		var h: float = s.texture.get_height() * s.pixel_size * sc.y
-		var sum := 0.0
-		var peak := 0.0
-		for i in GRID:
-			var u: float = (i + 0.5) / GRID
-			var x: float = s.global_position.x + w * (u - 0.5)
-			var c: Color = LightRt.sample_xz(Vector2(x, s.global_position.z + FaceLit.AHEAD))
-			var l: float = (c.r + c.g + c.b) / 3.0
-			for j in GRID:
-				var v: float = (j + 0.5) / GRID
-				var base: float = lerpf(1.0, FaceLit.rel(l, planted, lm) * (FaceLit.SHADE / FaceLit.FILL if heavy else 1.0) * FaceLit.band(v) * FaceLit.edge(u, planted), FaceLit.K)
-				var q := Vector3(x, s.global_position.y + h * (0.5 - v), s.global_position.z) + nrm * 0.02
-				var pool: float = Pools.light_at(q, nrm, FaceLit.POOL_WRAP).get_luminance() * (PLANT_POOL if planted else 1.0) + (PLANT_ADD if planted else 0.0)
-				sum += base
-				peak = maxf(peak, FaceLit.lit(base, pool, not planted))
-		var mean: float = sum / (GRID * GRID)
+		var sampled: Array = _face_sample(s, planted, heavy)
+		var mean: float = float(sampled[0]) / (GRID * GRID)
+		var peak: float = sampled[1]
 		rows.append("%s lam=%.2f mean=%.3f peak=%.3f" % [s.name, lm, mean, peak])
 		if mean > SHADE_MAX:
 			bad.append("%s shade=%.3f" % [s.name, mean])
@@ -69,6 +54,29 @@ static func _run(planted: bool, heavy := false) -> Array:
 		if peak > FaceLit.SUN_CAP + 0.001:
 			bad.append("%s peak=%.3f" % [s.name, peak])
 	return [", ".join(bad), " | ".join(rows)]
+
+## [sum, peak] of the face's light over the texel grid (mean light, no pools; pools peak on top).
+static func _face_sample(s: Sprite3D, planted: bool, heavy: bool) -> Array:
+	var nrm: Vector3 = s.global_basis.z.normalized()
+	var lm: float = FaceLit.lam(nrm)
+	var sc: Vector3 = s.global_basis.get_scale()
+	var w: float = s.texture.get_width() * s.pixel_size * sc.x
+	var h: float = s.texture.get_height() * s.pixel_size * sc.y
+	var sum := 0.0
+	var peak := 0.0
+	for i in GRID:
+		var u: float = (i + 0.5) / GRID
+		var x: float = s.global_position.x + w * (u - 0.5)
+		var c: Color = LightRt.sample_xz(Vector2(x, s.global_position.z + FaceLit.AHEAD))
+		var l: float = (c.r + c.g + c.b) / 3.0
+		for j in GRID:
+			var v: float = (j + 0.5) / GRID
+			var base: float = lerpf(1.0, FaceLit.rel(l, planted, lm) * (FaceLit.SHADE / FaceLit.FILL if heavy else 1.0) * FaceLit.band(v) * FaceLit.edge(u, planted), FaceLit.K)
+			var q := Vector3(x, s.global_position.y + h * (0.5 - v), s.global_position.z) + nrm * 0.02
+			var pool: float = Pools.light_at(q, nrm, FaceLit.POOL_WRAP).get_luminance() * (PLANT_POOL if planted else 1.0) + (PLANT_ADD if planted else 0.0)
+			sum += base
+			peak = maxf(peak, FaceLit.lit(base, pool, not planted))
+	return [sum, peak]
 
 static func _walk(n: Node, out: Array) -> void:
 	if n is Sprite3D and (n as Sprite3D).material_override is ShaderMaterial and (n as Sprite3D).texture != null:

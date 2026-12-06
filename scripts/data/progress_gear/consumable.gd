@@ -6,28 +6,22 @@ extends Object
 const Make := preload("res://scripts/data/progress_gear/progress_make.gd")
 
 const Roll := preload("res://scripts/data/progress_gear/consumable_roll.gd")
-const FOOD_IDS: PackedStringArray = ["ration", "trail_bread", "stew"]
+const Food := preload("res://scripts/data/progress_gear/food.gd")
 static func kind_cap() -> int:
 	return maxi(1, int(Roll._f("food_kind_max", 6.0)))
 
 static func stack_cap() -> int:
-	return maxi(1, int(Roll._f("food_bring_max", 20.0)))
+	return Food.stack_cap()
 
 static func potion_cap() -> int:
 	return maxi(1, int(Roll._f("potion_hold_max", 3.0)))
 
-static func _holds(p: Object, slot: String) -> Array:
-	var raw: Variant = p.holds.get(slot, [])
-	if raw is Array:
-		return raw
-	return []
-
 static func grant_starters(p: Object) -> void:
-	if _holds(p, "potion").is_empty() and (p.slots.get("potion", {}) as Dictionary).is_empty():
+	if Food._holds(p, "potion").is_empty() and (p.slots.get("potion", {}) as Dictionary).is_empty():
 		var pot: Dictionary = Make.make_potion(p, 2)
 		_put_hold(p, "potion", pot)
 		p.slots["potion"] = pot.duplicate(true)
-	if _holds(p, "food").is_empty() and (p.slots.get("food", {}) as Dictionary).is_empty():
+	if Food._holds(p, "food").is_empty() and (p.slots.get("food", {}) as Dictionary).is_empty():
 		var fd: Dictionary = Make.make_food(p, "ration", 5)
 		_put_hold(p, "food", fd)
 		p.slots["food"] = fd.duplicate(true)
@@ -49,14 +43,14 @@ static func _adopt_slot(p: Object, slot: String) -> void:
 	_put_hold(p, slot, it.duplicate(true))
 
 static func _put_hold(p: Object, slot: String, it: Dictionary) -> void:
-	var h: Array = _holds(p, slot).duplicate()
+	var h: Array = Food._holds(p, slot).duplicate()
 	h.append(it)
 	p.holds[slot] = h
 
 static func _find_uid(p: Object, slot: String, uid: int) -> int:
 	if uid == 0:
 		return -1
-	var h: Array = _holds(p, slot)
+	var h: Array = Food._holds(p, slot)
 	for i: int in h.size():
 		if int((h[i] as Dictionary).get("uid", 0)) == uid:
 			return i
@@ -65,7 +59,7 @@ static func _find_uid(p: Object, slot: String, uid: int) -> int:
 static func _find_food(p: Object, fid: String) -> int:
 	if fid == "":
 		return -1
-	var h: Array = _holds(p, "food")
+	var h: Array = Food._holds(p, "food")
 	for i: int in h.size():
 		if str((h[i] as Dictionary).get("food", "")) == fid:
 			return i
@@ -85,7 +79,7 @@ static func sync_slots(p: Object) -> void:
 	_write_food(p, fd)
 
 static func _write_potion(p: Object, it: Dictionary) -> void:
-	var h: Array = _holds(p, "potion").duplicate()
+	var h: Array = Food._holds(p, "potion").duplicate()
 	var idx: int = _find_uid(p, "potion", int(it.get("uid", 0)))
 	if idx < 0:
 		h.append(it.duplicate(true))
@@ -97,7 +91,7 @@ static func _write_potion(p: Object, it: Dictionary) -> void:
 	p.holds["potion"] = h
 
 static func _write_food(p: Object, it: Dictionary) -> void:
-	var h: Array = _holds(p, "food").duplicate()
+	var h: Array = Food._holds(p, "food").duplicate()
 	var idx: int = _find_uid(p, "food", int(it.get("uid", 0)))
 	if idx < 0:
 		idx = _find_food(p, str(it.get("food", "")))
@@ -111,7 +105,7 @@ static func _write_food(p: Object, it: Dictionary) -> void:
 
 static func _drop_food(p: Object, fid: String) -> void:
 	var h: Array = []
-	for raw: Variant in _holds(p, "food"):
+	for raw: Variant in Food._holds(p, "food"):
 		if str((raw as Dictionary).get("food", "")) == fid:
 			continue
 		h.append(raw)
@@ -143,20 +137,20 @@ static func restore_return(p: Object) -> void:
 	if uid != 0:
 		var pidx: int = _find_uid(p, "potion", uid)
 		if pidx >= 0:
-			p.slots["potion"] = (_holds(p, "potion")[pidx] as Dictionary).duplicate(true)
+			p.slots["potion"] = (Food._holds(p, "potion")[pidx] as Dictionary).duplicate(true)
 	var want: String = str(p.return_food_id)
 	p.return_food_id = ""
 	p.slots["food"] = {}
 	var fidx: int = _find_food(p, want)
-	if fidx >= 0 and int((_holds(p, "food")[fidx] as Dictionary).get("stack", 0)) > 0:
-		p.slots["food"] = (_holds(p, "food")[fidx] as Dictionary).duplicate(true)
+	if fidx >= 0 and int((Food._holds(p, "food")[fidx] as Dictionary).get("stack", 0)) > 0:
+		p.slots["food"] = (Food._holds(p, "food")[fidx] as Dictionary).duplicate(true)
 		return
 	var nxt: int = _next_food(p)
 	if nxt >= 0:
-		p.slots["food"] = (_holds(p, "food")[nxt] as Dictionary).duplicate(true)
+		p.slots["food"] = (Food._holds(p, "food")[nxt] as Dictionary).duplicate(true)
 
 static func _next_food(p: Object) -> int:
-	var h: Array = _holds(p, "food")
+	var h: Array = Food._holds(p, "food")
 	for i: int in h.size():
 		if int((h[i] as Dictionary).get("stack", 0)) > 0:
 			return i
@@ -182,47 +176,16 @@ static func preview_food(fid: String) -> Dictionary:
 static func decorate_food(it: Dictionary) -> Dictionary:
 	return Roll.decorate_food(it)
 
-static func _classify_food(p: Object) -> Dictionary:
-	var owned: Array[String] = []
-	var not_full: Array[String] = []
-	for raw: Variant in _holds(p, "food"):
-		var row: Dictionary = raw as Dictionary
-		var fid: String = str(row.get("food", ""))
-		if fid == "" or fid == "moldy_bread":
-			if fid == "moldy_bread":
-				owned.append(fid)
-				if int(row.get("stack", 0)) < stack_cap():
-					not_full.append(fid)
-			continue
-		owned.append(fid)
-		if int(row.get("stack", 0)) < stack_cap():
-			not_full.append(fid)
-	return {"owned": owned, "not_full": not_full}
-
-static func _fresh_foods(owned: Array[String]) -> Array[String]:
-	var fresh: Array[String] = []
-	for id: String in FOOD_IDS:
-		if not owned.has(id):
-			fresh.append(id)
-	return fresh
-
-static func _new_rows(fresh: Array[String], limit: int) -> Array:
-	var out: Array = []
-	var n: int = mini(limit, fresh.size())
-	for i: int in n:
-		out.append({"food": fresh[i], "mode": "new"})
-	return out
-
 ## Vendor food rows for this moment. {"food", "mode"} mode is "new" or "stack".
 static func food_rows(p: Object) -> Array:
-	var cls: Dictionary = _classify_food(p)
+	var cls: Dictionary = Food._classify_food(p)
 	var owned: Array[String] = cls["owned"]
 	var not_full: Array[String] = cls["not_full"]
-	var fresh: Array[String] = _fresh_foods(owned)
+	var fresh: Array[String] = Food._fresh_foods(owned)
 	var filled: bool = owned.size() >= kind_cap()
 	var all_full: bool = owned.size() > 0 and not_full.is_empty()
 	if filled and all_full:
-		return _new_rows(fresh, 3)
+		return Food._new_rows(fresh, 3)
 	var out: Array = []
 	for fid2: String in not_full:
 		if fid2 == "moldy_bread":
@@ -232,11 +195,11 @@ static func food_rows(p: Object) -> Array:
 		if fresh.size() > 0:
 			out.append({"food": fresh[0], "mode": "new"})
 		return out
-	out.append_array(_new_rows(fresh, 3))
+	out.append_array(Food._new_rows(fresh, 3))
 	return out
 
 static func hold_potion(p: Object, it: Dictionary) -> bool:
-	if _holds(p, "potion").size() >= potion_cap():
+	if Food._holds(p, "potion").size() >= potion_cap():
 		return false
 	_put_hold(p, "potion", it)
 	var cur: Dictionary = p.slots.get("potion", {})
@@ -255,14 +218,14 @@ static func add_food_item(p: Object, it: Dictionary) -> bool:
 	var add_n: int = maxi(1, int(it.get("stack", 1)))
 	var idx: int = _find_food(p, fid)
 	if idx >= 0:
-		var h: Array = _holds(p, "food").duplicate()
+		var h: Array = Food._holds(p, "food").duplicate()
 		var row: Dictionary = (h[idx] as Dictionary).duplicate(true)
 		row["stack"] = mini(int(row.get("stack", 0)) + add_n, stack_cap())
 		h[idx] = row
 		p.holds["food"] = h
 		_mirror_food_slot(p, row)
 		return true
-	if _holds(p, "food").size() >= kind_cap():
+	if Food._holds(p, "food").size() >= kind_cap():
 		return false
 	var born: Dictionary = it.duplicate(true)
 	born["stack"] = mini(add_n, stack_cap())
@@ -284,7 +247,7 @@ static func _mirror_food_slot(p: Object, row: Dictionary) -> void:
 static func needs_toss(p: Object, fid: String) -> bool:
 	if _find_food(p, fid) >= 0:
 		return false
-	return _holds(p, "food").size() >= kind_cap()
+	return Food._holds(p, "food").size() >= kind_cap()
 
 static func toss_food(p: Object, fid: String) -> void:
 	var cur: Dictionary = p.slots.get("food", {})
@@ -297,9 +260,9 @@ static func scavenge(p: Object) -> String:
 	if not bool(p.moldy_ready):
 		return "common.you_used_to_eat_from"
 	var idx: int = _find_food(p, "moldy_bread")
-	if idx >= 0 and int((_holds(p, "food")[idx] as Dictionary).get("stack", 0)) >= stack_cap():
+	if idx >= 0 and int((Food._holds(p, "food")[idx] as Dictionary).get("stack", 0)) >= stack_cap():
 		return "dumpster.moldy_max"
-	if idx < 0 and _holds(p, "food").size() >= kind_cap():
+	if idx < 0 and Food._holds(p, "food").size() >= kind_cap():
 		return "dumpster.moldy_full"
 	if not give_food(p, "moldy_bread", 1):
 		return "dumpster.moldy_full"

@@ -181,19 +181,19 @@ static func clear_edge() -> void:
 static func set_bench_ms(ms: float) -> void:
 	_bench_ms = ms
 
-static func set_draw_split(obj_3d: int, prim_3d: int, draw_3d: int, obj_shadow: int, prim_shadow: int, draw_shadow: int, obj_canvas: int, prim_canvas: int, draw_canvas: int) -> void:
-	_obj_3d = obj_3d
-	_prim_3d = prim_3d
-	_draw_3d = draw_3d
-	_obj_shadow = obj_shadow
-	_prim_shadow = prim_shadow
-	_draw_shadow = draw_shadow
-	_obj_canvas = obj_canvas
-	_prim_canvas = prim_canvas
-	_draw_canvas = draw_canvas
+static func set_draw_split(counts: Dictionary) -> void:
+	_obj_3d = int(counts.get("obj_3d", -1))
+	_prim_3d = int(counts.get("prim_3d", -1))
+	_draw_3d = int(counts.get("draw_3d", -1))
+	_obj_shadow = int(counts.get("obj_shadow", -1))
+	_prim_shadow = int(counts.get("prim_shadow", -1))
+	_draw_shadow = int(counts.get("draw_shadow", -1))
+	_obj_canvas = int(counts.get("obj_canvas", -1))
+	_prim_canvas = int(counts.get("prim_canvas", -1))
+	_draw_canvas = int(counts.get("draw_canvas", -1))
 
-static func set_lit_mark(lit_ms: float, sample_ms: float, sample_n: int, tint_ms: float = -1.0, drive_ms: float = -1.0, geo_ms: float = -1.0, sync_ms: float = -1.0, foot_ms: float = -1.0, quad_ms: float = -1.0, shade_ms: float = -1.0, albedo_ms: float = -1.0, contact_ms: float = -1.0, sole_ms: float = -1.0, pin_ms: float = -1.0) -> void:
-	Clock.set_lit_mark(lit_ms, sample_ms, sample_n, tint_ms, drive_ms, geo_ms, sync_ms, foot_ms, quad_ms, shade_ms, albedo_ms, contact_ms, sole_ms, pin_ms)
+static func set_lit_mark(m: Dictionary) -> void:
+	Clock.set_lit_mark(m)
 
 static func set_render_ms(cpu_ms: float, gpu_ms: float) -> void:
 	_cpu_ms = cpu_ms

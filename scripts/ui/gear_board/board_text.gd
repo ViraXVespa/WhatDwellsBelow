@@ -35,30 +35,37 @@ static func selected_slot(ui: CanvasLayer) -> String:
 static func slot_item(slot: String) -> Dictionary:
 	return Opts.slot_item(slot)
 
+static func _selected_bag(uid: int) -> Dictionary:
+	for raw: Variant in App.prog.bag:
+		if raw is Dictionary and int(raw.uid) == uid:
+			return raw
+	return {}
+
+static func _selected_opt(ui: CanvasLayer, sel: String) -> Dictionary:
+	var parts := sel.split(":")
+	if parts.size() >= 4:
+		var src := parts[1]
+		var slot := parts[2]
+		var uid := int(parts[3])
+		for row: Dictionary in options_for(slot):
+			if str(row.src) == src and int(row.uid) == uid:
+				return row.it if row.it is Dictionary else {}
+	var Board = load("res://scripts/ui/gear_board.gd")
+	var n: Node = Board.find_sel(ui)
+	if n != null and n.has_meta("inv_it"):
+		var stored: Variant = n.get_meta("inv_it")
+		if stored is Dictionary:
+			return stored
+	return {}
+
 static func selected(ui: CanvasLayer) -> Dictionary:
 	var sel := str(ui.inv_sel)
 	if sel.begins_with("slot:"):
 		return slot_item(sel.substr(5))
 	if sel.begins_with("bag:"):
-		var uid := int(sel.substr(4))
-		for raw: Variant in App.prog.bag:
-			if raw is Dictionary and int(raw.uid) == uid:
-				return raw
+		return _selected_bag(int(sel.substr(4)))
 	if sel.begins_with("opt:"):
-		var parts := sel.split(":")
-		if parts.size() >= 4:
-			var src := parts[1]
-			var slot := parts[2]
-			var uid := int(parts[3])
-			for row: Dictionary in options_for(slot):
-				if str(row.src) == src and int(row.uid) == uid:
-					return row.it if row.it is Dictionary else {}
-		var Board = load("res://scripts/ui/gear_board.gd")
-		var n: Node = Board.find_sel(ui)
-		if n != null and n.has_meta("inv_it"):
-			var stored: Variant = n.get_meta("inv_it")
-			if stored is Dictionary:
-				return stored
+		return _selected_opt(ui, sel)
 	return {}
 
 static func options_for(slot: String) -> Array:
@@ -130,7 +137,8 @@ static func forged_block(it: Dictionary) -> String:
 		return current_block(it) + App.tr("board_text.white_gear_is_starter_only")
 	return current_block(it) + App.tr("board_text.forge_tab_rolls_a_new_hold")
 
-static func stat_bits(it: Dictionary) -> String:
+## Affix lines: listed affixes, then base damage / defense / HP when no affix covers them.
+static func _affix_bits(it: Dictionary) -> PackedStringArray:
 	var bits := PackedStringArray()
 	var listed: Dictionary = {}
 	var raw_aff: Variant = it.get("affixes", [])
@@ -149,6 +157,10 @@ static func stat_bits(it: Dictionary) -> String:
 		var n: float = float(it.get(id, 0))
 		if n != 0.0:
 			bits.append(App.tr("common.text_2") % [Affix.label_of(id), Affix.format_value(id, n)])
+	return bits
+
+static func _potion_bits(it: Dictionary) -> PackedStringArray:
+	var bits := PackedStringArray()
 	if str(it.get("kind", "")) == "potion" or str(it.get("slot", "")) == "potion":
 		bits.append(App.tr("board_text.charges") % [Fmt._charges(it), Fmt._charge_max(it)])
 		var cd := float(it.get("cooldown", 0.0))
@@ -156,6 +168,12 @@ static func stat_bits(it: Dictionary) -> String:
 			cd = float(App.bal.get("potion_cooldown"))
 		if cd > 0.0:
 			bits.append(App.tr("board_text.cooldown_s") % cd)
+	return bits
+
+static func stat_bits(it: Dictionary) -> String:
+	var bits := PackedStringArray()
+	bits.append_array(_affix_bits(it))
+	bits.append_array(_potion_bits(it))
 	if str(it.get("tool", "")) != "":
 		bits.append(App.tr("board_text.tool_name").format({"tool": ItemNames.type_name("tool", str(it.tool))}))
 	if str(it.get("weapon", "")) != "":

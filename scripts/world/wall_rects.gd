@@ -4,6 +4,23 @@ extends Object
 
 const Gen := preload("res://scripts/dungeon/gen.gd")
 
+## Grow the maximal rect from a seed cell: right as far as free, then down while the next row is free.
+static func _grow_rect(used: Dictionary, x: int, y: int) -> Rect2i:
+	var xa: int = x
+	while used.has(Vector2i(xa + 1, y)) and not used[Vector2i(xa + 1, y)]:
+		xa += 1
+	var ya: int = y
+	while _row_free(used, x, xa, ya + 1):
+		ya += 1
+	return Rect2i(x, y, xa - x + 1, ya - y + 1)
+
+static func _row_free(used: Dictionary, x: int, xa: int, y: int) -> bool:
+	for xx in range(x, xa + 1):
+		var below := Vector2i(xx, y)
+		if not used.has(below) or used[below]:
+			return false
+	return true
+
 static func merge(walls: Array[Vector2i]) -> Array[Rect2i]:
 	var rects: Array[Rect2i] = []
 	if walls.is_empty():
@@ -14,25 +31,11 @@ static func merge(walls: Array[Vector2i]) -> Array[Rect2i]:
 	for c in walls:
 		if used[c]:
 			continue
-		var x: int = c.x
-		var y: int = c.y
-		var xa: int = x
-		while used.has(Vector2i(xa + 1, y)) and not used[Vector2i(xa + 1, y)]:
-			xa += 1
-		var ya: int = y
-		var row_ok := true
-		while row_ok:
-			for xx in range(x, xa + 1):
-				var below := Vector2i(xx, ya + 1)
-				if not used.has(below) or used[below]:
-					row_ok = false
-					break
-			if row_ok:
-				ya += 1
-		for yy in range(y, ya + 1):
-			for xx in range(x, xa + 1):
+		var r: Rect2i = _grow_rect(used, c.x, c.y)
+		for yy in range(r.position.y, r.end.y):
+			for xx in range(r.position.x, r.end.x):
 				used[Vector2i(xx, yy)] = true
-		rects.append(Rect2i(x, y, xa - x + 1, ya - y + 1))
+		rects.append(r)
 	return rects
 
 ## Greedy-merged wall faces toward FLOOR: { "origin", "size", "normal" } in tile cells.
@@ -75,8 +78,22 @@ static func _face_span(used: Dictionary, c: Vector2i, i: int, t: Vector2i) -> in
 		span += 1
 	return span
 
+## Chunk clip context, built once per chunk in geo_stream.activate_job and threaded through the clip
+## pipeline: {"solid": PackedByteArray, "sw": int, "sh": int, "n": int, "fine": float,
+## "grid": PackedByteArray, "gw": int, "gh": int, "ox": int, "oy": int, "x1": int, "y1": int}.
+## solid/sw/sh is the fine solid mask; grid/gw/gh the coarse floor grid; ox/oy/x1/y1 the chunk in coarse
+## cells; n fine cells per coarse cell.
+
 ## Fine-mask floor cells inside one coarse chunk. 1 = walkable.
-static func solid_cells(solid: PackedByteArray, sw: int, sh: int, n: int, ox: int, oy: int, x1: int, y1: int) -> Array[Vector2i]:
+static func solid_cells(clip: Dictionary) -> Array[Vector2i]:
+	var solid: PackedByteArray = clip["solid"]
+	var sw: int = int(clip["sw"])
+	var sh: int = int(clip["sh"])
+	var n: int = int(clip["n"])
+	var ox: int = int(clip["ox"])
+	var oy: int = int(clip["oy"])
+	var x1: int = int(clip["x1"])
+	var y1: int = int(clip["y1"])
 	var out: Array[Vector2i] = []
 	var fx0: int = ox * n
 	var fy0: int = oy * n
@@ -92,7 +109,15 @@ static func solid_cells(solid: PackedByteArray, sw: int, sh: int, n: int, ox: in
 	return out
 
 ## One fine cell of void that touches the clipped solid. No coarse slab.
-static func volume_cells(solid: PackedByteArray, sw: int, sh: int, n: int, grid: PackedByteArray, gw: int, gh: int, ox: int, oy: int, x1: int, y1: int) -> Array[Vector2i]:
+static func volume_cells(clip: Dictionary) -> Array[Vector2i]:
+	var solid: PackedByteArray = clip["solid"]
+	var sw: int = int(clip["sw"])
+	var sh: int = int(clip["sh"])
+	var n: int = int(clip["n"])
+	var ox: int = int(clip["ox"])
+	var oy: int = int(clip["oy"])
+	var x1: int = int(clip["x1"])
+	var y1: int = int(clip["y1"])
 	var out: Array[Vector2i] = []
 	var fx_lo: int = ox * n - n
 	var fy_lo: int = oy * n - n
@@ -109,15 +134,16 @@ static func volume_cells(solid: PackedByteArray, sw: int, sh: int, n: int, grid:
 			if solid[row + fx] != 0:
 				continue
 			var cx: int = int(float(fx) / float(n))
-			if not _blocks(solid, sw, sh, grid, gw, gh, fx, fy, cx, cy):
+			if not _blocks(clip, fx, fy):
 				continue
-			if not _owned(solid, sw, sh, n, grid, gw, gh, fx, fy, cx, cy, ox, oy, x1, y1):
+			if not _owned(clip, fx, fy, cx, cy):
 				continue
 			out.append(Vector2i(fx, fy))
 	return out
 
-static func _blocks(solid: PackedByteArray, sw: int, sh: int, _grid: PackedByteArray, _gw: int, _gh: int, fx: int, fy: int, _cx: int, _cy: int) -> bool:
-	return _touches_solid(solid, sw, sh, fx, fy)
+static func _blocks(clip: Dictionary, fx: int, fy: int) -> bool:
+	var solid: PackedByteArray = clip["solid"]
+	return _touches_solid(solid, int(clip["sw"]), int(clip["sh"]), fx, fy)
 
 static func _touches_solid(solid: PackedByteArray, sw: int, sh: int, fx: int, fy: int) -> bool:
 	if fx > 0 and solid[fy * sw + fx - 1] != 0:
@@ -130,14 +156,20 @@ static func _touches_solid(solid: PackedByteArray, sw: int, sh: int, fx: int, fy
 		return true
 	return false
 
-static func _coarse_wall(grid: PackedByteArray, gw: int, gh: int, cx: int, cy: int) -> bool:
+static func _coarse_wall(clip: Dictionary, cx: int, cy: int) -> bool:
+	var grid: PackedByteArray = clip["grid"]
+	var gw: int = int(clip["gw"])
+	var gh: int = int(clip["gh"])
 	if cx < 0 or cy < 0 or cx >= gw or cy >= gh:
 		return false
 	if grid[Gen.idx(cx, cy, gw)] == Gen.FLOOR:
 		return false
-	return _floor_near(grid, gw, gh, cx, cy)
+	return _floor_near(clip, cx, cy)
 
-static func _floor_near(grid: PackedByteArray, gw: int, gh: int, cx: int, cy: int) -> bool:
+static func _floor_near(clip: Dictionary, cx: int, cy: int) -> bool:
+	var grid: PackedByteArray = clip["grid"]
+	var gw: int = int(clip["gw"])
+	var gh: int = int(clip["gh"])
 	var dirs: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
 	for d: Vector2i in dirs:
 		var nx: int = cx + d.x
@@ -148,14 +180,19 @@ static func _floor_near(grid: PackedByteArray, gw: int, gh: int, cx: int, cy: in
 			return true
 	return false
 
-static func _owned(solid: PackedByteArray, sw: int, sh: int, n: int, grid: PackedByteArray, gw: int, gh: int, fx: int, fy: int, cx: int, cy: int, ox: int, oy: int, x1: int, y1: int) -> bool:
-	if _solid_neighbor_in_chunk(solid, sw, sh, n, fx, fy, ox, oy, x1, y1):
+static func _owned(clip: Dictionary, fx: int, fy: int, cx: int, cy: int) -> bool:
+	if _solid_neighbor_in_chunk(clip, fx, fy):
 		return true
-	if not _coarse_wall(grid, gw, gh, cx, cy):
+	if not _coarse_wall(clip, cx, cy):
 		return false
-	return _floor_neighbor_in_chunk(grid, gw, gh, cx, cy, ox, oy, x1, y1)
+	return _floor_neighbor_in_chunk(clip, cx, cy)
 
-static func _solid_neighbor_in_chunk(solid: PackedByteArray, sw: int, sh: int, n: int, fx: int, fy: int, ox: int, oy: int, x1: int, y1: int) -> bool:
+static func _solid_neighbor_in_chunk(clip: Dictionary, fx: int, fy: int) -> bool:
+	var solid: PackedByteArray = clip["solid"]
+	var sw: int = int(clip["sw"])
+	var sh: int = int(clip["sh"])
+	var n: int = int(clip["n"])
+	var chunk := Rect2i(int(clip["ox"]), int(clip["oy"]), int(clip["x1"]) - int(clip["ox"]), int(clip["y1"]) - int(clip["oy"]))
 	var dirs: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
 	for d: Vector2i in dirs:
 		var nx: int = fx + d.x
@@ -166,17 +203,20 @@ static func _solid_neighbor_in_chunk(solid: PackedByteArray, sw: int, sh: int, n
 			continue
 		var ccx: int = int(float(nx) / float(n))
 		var ccy: int = int(float(ny) / float(n))
-		if ccx >= ox and ccy >= oy and ccx < x1 and ccy < y1:
+		if chunk.has_point(Vector2i(ccx, ccy)):
 			return true
 	return false
 
-static func _floor_neighbor_in_chunk(grid: PackedByteArray, gw: int, gh: int, cx: int, cy: int, ox: int, oy: int, x1: int, y1: int) -> bool:
+static func _floor_neighbor_in_chunk(clip: Dictionary, cx: int, cy: int) -> bool:
+	var grid: PackedByteArray = clip["grid"]
+	var gw: int = int(clip["gw"])
+	var gh: int = int(clip["gh"])
+	var chunk := Rect2i(int(clip["ox"]), int(clip["oy"]), int(clip["x1"]) - int(clip["ox"]), int(clip["y1"]) - int(clip["oy"]))
 	var dirs: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
 	for d: Vector2i in dirs:
-		var nx: int = cx + d.x
-		var ny: int = cy + d.y
-		if nx < ox or ny < oy or nx >= x1 or ny >= y1 or nx < 0 or ny < 0 or nx >= gw or ny >= gh:
+		var n := Vector2i(cx + d.x, cy + d.y)
+		if not chunk.has_point(n) or n.x < 0 or n.y < 0 or n.x >= gw or n.y >= gh:
 			continue
-		if grid[Gen.idx(nx, ny, gw)] == Gen.FLOOR:
+		if grid[Gen.idx(n.x, n.y, gw)] == Gen.FLOOR:
 			return true
 	return false

@@ -34,7 +34,15 @@ static func _edge_hide(root: Node) -> Dictionary:
 			hid.append(v)
 	return {"hid": hid, "foot": foot, "y": y}
 
-static func _edge_score_segment(a: Vector2, b: Vector2, hs: Array, hi: int, cam: Camera3D, img: Image, foot: Array, y: float, g: float) -> Array:
+## The edge-scoring setup, built once by run(): hulls, the play camera, the rendered frame, the building
+## footprints, the ground height and the cell size.
+static func _edge_score_segment(a: Vector2, b: Vector2, ctx: Dictionary, hi: int) -> Array:
+	var hs: Array = ctx["hs"]
+	var cam: Camera3D = ctx["cam"]
+	var img: Image = ctx["img"]
+	var foot: Array = ctx["foot"]
+	var y: float = ctx["y"]
+	var g: float = ctx["g"]
 	var tot := 0
 	var good := 0
 	var len: float = a.distance_to(b)
@@ -56,7 +64,8 @@ static func _edge_score_segment(a: Vector2, b: Vector2, hs: Array, hi: int, cam:
 			good += 1
 	return [tot, good]
 
-static func _edge_score(hs: Array, cam: Camera3D, img: Image, foot: Array, y: float, g: float) -> Dictionary:
+static func _edge_score(ctx: Dictionary) -> Dictionary:
+	var hs: Array = ctx["hs"]
 	var bad: PackedStringArray = PackedStringArray()
 	var edges: int = 0
 	for hi in hs.size():
@@ -66,7 +75,7 @@ static func _edge_score(hs: Array, cam: Camera3D, img: Image, foot: Array, y: fl
 			var b: Vector2 = h[(i + 1) % h.size()]
 			if a.distance_to(b) < 0.3:
 				continue
-			var scored: Array = _edge_score_segment(a, b, hs, hi, cam, img, foot, y, g)
+			var scored: Array = _edge_score_segment(a, b, ctx, hi)
 			var tot: int = scored[0]
 			var good: int = scored[1]
 			if tot < 4:
@@ -102,7 +111,7 @@ static func run(plant: String = "") -> String:
 		v.visible = true
 	Hulls.plant_shift = Vector2.ZERO
 	Hulls.apply(root, LightRt._mats)
-	var scored: Dictionary = _edge_score(hs, cam, img, foot, y, g)
+	var scored: Dictionary = _edge_score({"hs": hs, "cam": cam, "img": img, "foot": foot, "y": y, "g": g})
 	var bad: PackedStringArray = scored["bad"]
 	var edges: int = scored["edges"]
 	var hole: Vector2 = _edge_hole(hs, plant)

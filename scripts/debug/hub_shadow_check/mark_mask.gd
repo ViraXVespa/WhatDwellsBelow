@@ -75,12 +75,21 @@ static func _flood_part(on: PackedByteArray, w: int, h: int, v: int, seen: Packe
 		comp_size += 1
 		var x: int = i % w
 		var y: int = int(i / float(w))
-		edge = edge or x == 0 or y == 0 or x == w - 1 or y == h - 1
-		for j in [i - 1 if x > 0 else -1, i + 1 if x < w - 1 else -1, i - w, i + w]:
-			if j >= 0 and j < w * h and on[j] == v and not seen[j]:
+		if _is_border(x, y, w, h):
+			edge = true
+		for d: Vector2i in [Vector2i(-1, 0), Vector2i(1, 0), Vector2i(0, -1), Vector2i(0, 1)]:
+			var nx: int = x + d.x
+			var ny: int = y + d.y
+			if nx < 0 or ny < 0 or nx >= w or ny >= h:
+				continue
+			var j: int = ny * w + nx
+			if on[j] == v and not seen[j]:
 				seen[j] = 1
 				stack.append(j)
 	return [comp_size, edge]
+
+static func _is_border(x: int, y: int, w: int, h: int) -> bool:
+	return x == 0 or y == 0 or x == w - 1 or y == h - 1
 
 ## [size, touches_border] per 4-connected component of value v.
 static func _parts(on: PackedByteArray, w: int, h: int, v: int) -> Array:

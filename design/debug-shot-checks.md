@@ -8,7 +8,7 @@ A shot flow (`tools/data/shot-flows/*.json`, gate `shot_flows`) calls these thro
 
 | Script | Flow | Checks |
 |---|---|---|
-| `hub_shadow_check.gd` + `hub_shadow_check/` (`mark_matrix`, `fly_matrix`, `mark_mask`, `feet_px`, `edge_px`, `mark_px`, `flat_px`) | camp-prop-shadows, camp-mark-matrix | yard prop marks, dumpster wheels, per-foot mark pins, flyer marks (hub door `hub-bake.md`) |
+| `hub_shadow_check.gd` + `hub_shadow_check/` (`mark_matrix`, `fly_matrix`, `mark_mask`, `feet_px`, `edge_px`, `mark_px`, `flat_px`, `prop`, `mark_matrix_foot`, `fly_matrix_probe`) | camp-prop-shadows, camp-mark-matrix | yard prop marks, dumpster wheels, per-foot mark pins, flyer marks (hub door `hub-bake.md`) |
 | `hub_face_check.gd`, `hub_shade_check.gd`, `hub_bond_check.gd`, `hub_awning_check.gd`, `hub_pool_check.gd`, `hub_light_spread.gd`, `hub_mark_light.gd` | camp-prop-shadows | face light, shade caps, running bond, awning hem, lantern pools, light spread, player mark light |
 | `hub_stall_check.gd` | vendor-stall | stall layout |
 | `dungeon_mark_check.gd`, `dungeon_wall_check.gd` | dungeon-marks | dungeon marks, wall light and FOV |

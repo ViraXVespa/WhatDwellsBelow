@@ -187,6 +187,11 @@ func _unhandled_input(event: InputEvent) -> void:
 func _is_back(event: InputEvent) -> bool:
 	return event.is_action("ui_cancel") or event.is_action("pause")
 
+func _capture_other_pool(event: InputEvent) -> void:
+	if _is_back(event):
+		_end_capture()
+		get_viewport().set_input_as_handled()
+
 func _capture(event: InputEvent) -> void:
 	if capture_action == "" or _asking:
 		return
@@ -195,9 +200,7 @@ func _capture(event: InputEvent) -> void:
 	if _stick_axis(event):
 		return
 	if not Binds.event_in_pool(event, pool):
-		if _is_back(event):
-			_end_capture()
-			get_viewport().set_input_as_handled()
+		_capture_other_pool(event)
 		return
 	if event is InputEventJoypadMotion and absf((event as InputEventJoypadMotion).axis_value) < 0.6:
 		return

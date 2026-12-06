@@ -79,7 +79,7 @@ static func dress(button: Button) -> void:
 	UiBuild.states(button, _plank(0.62, 3), _plank(0.78, 3), _plank(0.34, 5), _plank(0.7, 4), _plank(0.4, 1))
 
 static func _plank(lift: float, foot: int) -> StyleBoxTexture:
-	return UiBuild.tex_box(Art.plank(lift, foot), 10, 4, foot, true, 16, 6)
+	return UiBuild.tex_box(Art.plank(lift, foot), Vector3i(10, 4, foot), true, Vector2i(16, 6))
 
 static func _flip(chrome: Control, node_name: String, flip_h: bool, flip_v: bool) -> void:
 	var rect: TextureRect = chrome.get_node(node_name) as TextureRect

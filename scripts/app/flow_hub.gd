@@ -169,19 +169,26 @@ static func _pump_settled(hub: bool, good: int, flat: bool, steady: int) -> bool
 		return true
 	return false
 
-static func _pump_report(hub: bool, n: int, last_dt: int, steady: int, good: int, flat: bool) -> void:
-	var ok_s: String = "1" if good >= 2 else "0"
+## run: {"n": int, "last_dt": int, "steady": int, "good": int, "flat": bool} for this pump run.
+static func _pump_report(hub: bool, run: Dictionary) -> void:
+	var ok_s: String = "1" if int(run["good"]) >= 2 else "0"
 	if hub:
-		Dbg.lt_note("warm_frames", str(n))
+		Dbg.lt_note("warm_frames", str(run["n"]))
 		Dbg.lt_note("fps_ok", ok_s)
-		Dbg.lt_note("warm_last_dt", str(last_dt))
-		Dbg.lt_note("warm_steady", str(steady))
-		Dbg.lt_note("warm_plateau", "1" if flat and good < 2 else "0")
+		Dbg.lt_note("warm_last_dt", str(run["last_dt"]))
+		Dbg.lt_note("warm_steady", str(run["steady"]))
+		Dbg.lt_note("warm_plateau", "1" if bool(run["flat"]) and int(run["good"]) < 2 else "0")
 	else:
-		Dbg.lt_dnote("warm_frames", str(n))
+		Dbg.lt_dnote("warm_frames", str(run["n"]))
 		Dbg.lt_dnote("fps_ok", ok_s)
-		Dbg.lt_dnote("warm_last_dt", str(last_dt))
-		Dbg.lt_dnote("warm_steady", str(steady))
+		Dbg.lt_dnote("warm_last_dt", str(run["last_dt"]))
+		Dbg.lt_dnote("warm_steady", str(run["steady"]))
+
+## Hub only: advance the loader's settle stage by elapsed time, not frame count
+## (frame counts differ by platform: a few short frames on desktop, ~6 slow ones on web).
+static func _pump_stage(host: Node, hub: bool, t_settle: int) -> void:
+	if hub and host.loader and bool(host.loader.get("open")):
+		host.loader.stage_at(LoadW.at(&"settle"), LoadW.END, float(Time.get_ticks_msec() - t_settle) / LoadW.expect(&"settle"))
 
 static func pump_fps(host: Node, hub: bool) -> void:
 	var t_settle: int = Time.get_ticks_msec()
@@ -200,9 +207,7 @@ static func pump_fps(host: Node, hub: bool) -> void:
 		await host.get_tree().process_frame
 		last_dt = int((Time.get_ticks_usec() - t0) / 1000.0)
 		n += 1
-		if hub and host.loader and bool(host.loader.get("open")):
-			# Time-based: frame counts differ by platform (a few short frames on desktop, ~6 slow ones on web).
-			host.loader.stage_at(LoadW.at(&"settle"), LoadW.END, float(Time.get_ticks_msec() - t_settle) / LoadW.expect(&"settle"))
+		_pump_stage(host, hub, t_settle)
 		good = good + 1 if last_dt <= 17 else 0
 		steady = steady + 1 if prev_dt >= 0 and absi(last_dt - prev_dt) <= int(T.WARM_STEADY_MS) else 0
 		prev_dt = last_dt
@@ -213,4 +218,4 @@ static func pump_fps(host: Node, hub: bool) -> void:
 			flat = _pump_plateau(dts)
 		if _pump_settled(hub, good, flat, steady):
 			break
-	_pump_report(hub, n, last_dt, steady, good, flat)
+	_pump_report(hub, {"n": n, "last_dt": last_dt, "steady": steady, "good": good, "flat": flat})

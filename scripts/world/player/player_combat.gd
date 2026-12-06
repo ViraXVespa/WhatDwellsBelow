@@ -30,19 +30,21 @@ static func try_dash(p: CharacterBody3D, move: Vector2) -> void:
 	if App.tel:
 		App.tel.note_dash()
 
+## The special can start: idle, not dashing, off cooldown, mana to pay.
+static func _special_ready(p: CharacterBody3D) -> bool:
+	if p.atk_state != p.ATK_NONE or p.dash_t > 0.0 or p.special_cd > 0.0:
+		return false
+	return float(App.prog.mana) >= float(App.bal.special_mana)
+
 static func try_special(p: CharacterBody3D) -> void:
 	_setup().ensure_combat_fx(p)
-	if App.ui_open:
-		p.special_held = p._ai_held("special") or App.pad_held("special")
-		return
 	var held: bool = p._ai_held("special") or App.pad_held("special")
+	if App.ui_open:
+		p.special_held = held
+		return
 	var pressed: bool = held and not p.special_held
 	p.special_held = held
-	if not pressed:
-		return
-	if p.atk_state != p.ATK_NONE or p.dash_t > 0.0 or p.special_cd > 0.0:
-		return
-	if float(App.prog.mana) < float(App.bal.special_mana):
+	if not pressed or not _special_ready(p):
 		return
 	p.atk_state = p.ATK_WIND
 	p.atk_t = 0.0

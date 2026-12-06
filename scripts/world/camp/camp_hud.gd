@@ -37,24 +37,34 @@ static func _hud(host: Node3D) -> void:
 ## Camp menus (receptionist, vendor, crystal...) own the screen: hide the bar while one is open, restore it after.
 ## process_frame fires while the tree is paused, so this follows menus that pause the hub. The hook follows the layer
 ## in and out of the tree: a hub moved under another viewport (the shot tool's capture mount) keeps hiding the bar.
+## Hide the bar while a camp menu owns the screen, restore it after.
+static func _menu_toggle(layer: CanvasLayer) -> void:
+	if not is_instance_valid(layer):
+		return
+	if App.ui_open and layer.visible:
+		layer.visible = false
+		layer.set_meta("menu_hid", true)
+	elif not App.ui_open and bool(layer.get_meta("menu_hid", false)):
+		layer.visible = true
+		layer.set_meta("menu_hid", false)
+
+static func _hook_menus(layer: CanvasLayer, cb: Callable) -> void:
+	var tree := layer.get_tree()
+	if tree != null and not tree.process_frame.is_connected(cb):
+		tree.process_frame.connect(cb)
+
+static func _unhook_menus(layer: CanvasLayer, cb: Callable) -> void:
+	var tree := layer.get_tree()
+	if tree != null and tree.process_frame.is_connected(cb):
+		tree.process_frame.disconnect(cb)
+
 static func follow_menus(layer: CanvasLayer) -> void:
 	var cb := func():
-		if not is_instance_valid(layer):
-			return
-		if App.ui_open and layer.visible:
-			layer.visible = false
-			layer.set_meta("menu_hid", true)
-		elif not App.ui_open and bool(layer.get_meta("menu_hid", false)):
-			layer.visible = true
-			layer.set_meta("menu_hid", false)
+		_menu_toggle(layer)
 	var hook := func():
-		var tree := layer.get_tree()
-		if tree != null and not tree.process_frame.is_connected(cb):
-			tree.process_frame.connect(cb)
+		_hook_menus(layer, cb)
 	layer.tree_entered.connect(hook)
 	layer.tree_exiting.connect(func():
-		var tree := layer.get_tree()
-		if tree != null and tree.process_frame.is_connected(cb):
-			tree.process_frame.disconnect(cb))
+		_unhook_menus(layer, cb))
 	if layer.is_inside_tree():
 		hook.call()

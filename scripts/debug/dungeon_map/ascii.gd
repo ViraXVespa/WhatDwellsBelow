@@ -16,15 +16,23 @@ static func _emit_ascii(lines: Array[String], data: Dictionary, overlays: Dictio
 	for gy: int in dh:
 		var row: String = ""
 		for gx: int in dw:
-			row += _sample(grid, grid_w, grid_h, overlays, gx * sc, gy * sc, sc)
+			row += _sample(grid, Vector2i(grid_w, grid_h), overlays, Vector2i(gx * sc, gy * sc), sc)
 		Util._out(lines, "ascii=%s" % row)
 
-static func _sample(grid: PackedByteArray, grid_w: int, grid_h: int, overlays: Dictionary, ox: int, oy: int, sc: int) -> String:
+static func _sample(grid: PackedByteArray, size: Vector2i, overlays: Dictionary, origin: Vector2i, sc: int) -> String:
+	var best_kind: String = _block_overlay(overlays, origin, sc)
+	if best_kind != "":
+		return Util._glyph(best_kind)
+	if _block_floor(grid, size, origin, sc):
+		return "."
+	return "#"
+
+## Highest-ranked overlay kind in the block ("" when none).
+static func _block_overlay(overlays: Dictionary, origin: Vector2i, sc: int) -> String:
 	var best_kind: String = ""
 	var best_rank: int = -1
-	var saw_floor: bool = false
-	for y: int in range(oy, oy + sc):
-		for x: int in range(ox, ox + sc):
+	for y: int in range(origin.y, origin.y + sc):
+		for x: int in range(origin.x, origin.x + sc):
 			var cell: Vector2i = Vector2i(x, y)
 			if overlays.has(cell):
 				var k: String = str(overlays[cell])
@@ -32,12 +40,14 @@ static func _sample(grid: PackedByteArray, grid_w: int, grid_h: int, overlays: D
 				if rnk > best_rank:
 					best_rank = rnk
 					best_kind = k
-			if x < 0 or y < 0 or x >= grid_w or y >= grid_h:
+	return best_kind
+
+## True when any cell of the block is floor.
+static func _block_floor(grid: PackedByteArray, size: Vector2i, origin: Vector2i, sc: int) -> bool:
+	for y: int in range(origin.y, origin.y + sc):
+		for x: int in range(origin.x, origin.x + sc):
+			if x < 0 or y < 0 or x >= size.x or y >= size.y:
 				continue
-			if int(grid[Gen.idx(x, y, grid_w)]) == Gen.FLOOR:
-				saw_floor = true
-	if best_kind != "":
-		return Util._glyph(best_kind)
-	if saw_floor:
-		return "."
-	return "#"
+			if int(grid[Gen.idx(x, y, size.x)]) == Gen.FLOOR:
+				return true
+	return false

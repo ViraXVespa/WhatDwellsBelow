@@ -81,26 +81,33 @@ static func consume(p: Object, it: Dictionary, from_slot: bool) -> void:
 					p.bag[i] = it
 					break
 
-static func tick_food(p: Object, delta: float) -> void:
-	p.potion_cd = maxf(0.0, p.potion_cd - delta)
-	p.potion_bonus_t = maxf(0.0, p.potion_bonus_t - delta)
-	if p.potion_bonus_t <= 0.0 and p.potion_bonus_id != "":
-		var was_hp: bool = p.potion_bonus_id == Affix.ID_HP
-		p.potion_bonus_id = ""
-		p.potion_bonus_amt = 0.0
-		if was_hp:
-			p._refresh_player_hp()
-	if p.potion_hot_t > 0.0:
-		var pot_pl: CharacterBody3D = p._player()
-		var pot_step: float = p.potion_hot_left * delta / maxf(0.1, p.potion_hot_t)
-		pot_step = minf(pot_step, p.potion_hot_left)
-		p.potion_hot_left -= pot_step
-		p.potion_hot_t = maxf(0.0, p.potion_hot_t - delta)
-		if pot_pl and pot_pl.has_method("heal"):
-			pot_pl.heal(pot_step)
-		if p.potion_hot_t <= 0.0 or p.potion_hot_left <= 0.0:
-			p.potion_hot_t = 0.0
-			p.potion_hot_left = 0.0
+## Potion bonus expired: clear it, and refresh HP when the bonus was HP.
+static func _tick_potion_bonus(p: Object) -> void:
+	if p.potion_bonus_t > 0.0 or p.potion_bonus_id == "":
+		return
+	var was_hp: bool = p.potion_bonus_id == Affix.ID_HP
+	p.potion_bonus_id = ""
+	p.potion_bonus_amt = 0.0
+	if was_hp:
+		p._refresh_player_hp()
+
+## Potion heal-over-time: a slice of what is left, scaled by the time remaining.
+static func _tick_potion_hot(p: Object, delta: float) -> void:
+	if p.potion_hot_t <= 0.0:
+		return
+	var pl: CharacterBody3D = p._player()
+	var step: float = p.potion_hot_left * delta / maxf(0.1, p.potion_hot_t)
+	step = minf(step, p.potion_hot_left)
+	p.potion_hot_left -= step
+	p.potion_hot_t = maxf(0.0, p.potion_hot_t - delta)
+	if pl and pl.has_method("heal"):
+		pl.heal(step)
+	if p.potion_hot_t <= 0.0 or p.potion_hot_left <= 0.0:
+		p.potion_hot_t = 0.0
+		p.potion_hot_left = 0.0
+
+## Food heal-over-time: the same slice, cleared through clear_food when spent.
+static func _tick_food_hot(p: Object, delta: float) -> void:
 	if p.food_t <= 0.0:
 		return
 	var pl: CharacterBody3D = p._player()
@@ -112,3 +119,10 @@ static func tick_food(p: Object, delta: float) -> void:
 		pl.heal(step)
 	if p.food_t <= 0.0 or p.food_left <= 0.0:
 		p.clear_food()
+
+static func tick_food(p: Object, delta: float) -> void:
+	p.potion_cd = maxf(0.0, p.potion_cd - delta)
+	p.potion_bonus_t = maxf(0.0, p.potion_bonus_t - delta)
+	_tick_potion_bonus(p)
+	_tick_potion_hot(p, delta)
+	_tick_food_hot(p, delta)

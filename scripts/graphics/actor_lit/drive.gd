@@ -66,8 +66,6 @@ static func _drive_many(lit: Variant, feet: Vector2, delta: float) -> void:
 	var hit_n: int = hits.size()
 	var goals: Dictionary = _hit_goals(hits, feet)
 	var srcs: Array[Vector2] = goals["srcs"]
-	var aims: Array[Vector2] = goals["aims"]
-	var goal_s: PackedFloat32Array = goals["goal_s"]
 	var raw_a: PackedFloat32Array = goals["raw_a"]
 	var goal_a: PackedFloat32Array = _split(raw_a)
 	if hit_n > 0:
@@ -75,10 +73,7 @@ static func _drive_many(lit: Variant, feet: Vector2, delta: float) -> void:
 	else:
 		lit._ink_budget = 0.0
 	var claims: Dictionary = _claim_slots(lit, srcs, hit_n)
-	var claim: Array[int] = claims["claim"]
-	var fresh: Array[bool] = claims["fresh"]
-	var k: float = clampf(delta * K.EASE_RATE, 0.0, 1.0)
-	_apply_slots(lit, claim, fresh, srcs, aims, goal_s, goal_a, delta, k)
+	_apply_slots(lit, claims, goals, goal_a, delta)
 
 static func _hit_goals(hits: Array[Dictionary], feet: Vector2) -> Dictionary:
 	var srcs: Array[Vector2] = []
@@ -155,13 +150,19 @@ static func _claim_open(lit: Variant, claim: Array[int], taken: Array[bool], fre
 		taken[hi] = true
 		fresh[open] = true
 
-static func _apply_slots(lit: Variant, claim: Array[int], fresh: Array[bool], srcs: Array[Vector2], aims: Array[Vector2], goal_s: PackedFloat32Array, goal_a: PackedFloat32Array, delta: float, k: float) -> void:
+static func _apply_slots(lit: Variant, claims: Dictionary, goals: Dictionary, goal_a: PackedFloat32Array, delta: float) -> void:
+	var claim: Array[int] = claims["claim"]
+	var fresh: Array[bool] = claims["fresh"]
+	var srcs: Array[Vector2] = goals["srcs"]
+	var aims: Array[Vector2] = goals["aims"]
+	var goal_s: PackedFloat32Array = goals["goal_s"]
+	var k: float = clampf(delta * K.EASE_RATE, 0.0, 1.0)
 	for slot in K.MARK_N:
 		var pick: int = claim[slot]
 		if pick < 0:
 			_fade_slot(lit, slot, k)
 			continue
-		_born_slot(lit, slot, pick, fresh[slot], aims[pick], goal_s[pick])
+		_born_slot(lit, slot, fresh[slot], aims[pick], goal_s[pick])
 		lit._src_at[slot] = srcs[pick]
 		lit._held[slot] = true
 		lit._rank_at[slot] = pick
@@ -176,7 +177,7 @@ static func _fade_slot(lit: Variant, slot: int, k: float) -> void:
 		lit._alpha_at[slot] = 0.0
 		lit._held[slot] = false
 
-static func _born_slot(lit: Variant, slot: int, pick: int, is_fresh: bool, aim: Vector2, goal_stretch: float) -> void:
+static func _born_slot(lit: Variant, slot: int, is_fresh: bool, aim: Vector2, goal_stretch: float) -> void:
 	if not is_fresh or lit._alpha_at[slot] >= K.HIDE_A:
 		return
 	var born: Vector2 = aim

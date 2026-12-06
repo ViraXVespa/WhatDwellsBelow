@@ -63,18 +63,8 @@ static func _payload_check() -> Dictionary:
 	var form := {"summary": " Smoke summary ", "door": "ui", "job": "", "kind": 1, "details": "smoke details", "email": mail, "opt_in": true, "shot": false, "crash": true}
 	var body: Dictionary = Send.payload(form, "", true)
 	var st: Dictionary = body.get("state", {})
-	for k: Variant in st:
-		if not State.KEYS.has(k):
-			fails.append("state key " + str(k))
-	if JSON.stringify(st).find(mail) >= 0 or str(body.get("description", "")).find(mail) >= 0:
-		fails.append("email outside the email field")
-	if body.has("log") or body.has("crash"):
-		fails.append("log without a crash")
-	Crash.crashed_log = "ERROR: smoke crash line"
-	var crash_body: Dictionary = Send.payload(form, "", true)
-	if not bool(crash_body.get("crash", false)) or str(crash_body.get("log", "")) == "":
-		fails.append("crash log not attached")
-	Crash.crashed_log = log0
+	_payload_state_checks(body, st, mail, fails)
+	_payload_crash_check(form, log0, fails)
 	if str(body.get("category", "")) != "ui" or str(st.get("version", "")) == "" or not bool(body.get("dry_run", false)):
 		fails.append("payload category/version/dry_run")
 	if str(body.get("title", "")) != "Smoke summary":
@@ -83,6 +73,22 @@ static func _payload_check() -> Dictionary:
 	if cats != ["", "ui.hud", ""] or str(Send.payload({"door": "nope"}, "", true).category) != "":
 		fails.append("door/job category " + str(cats))
 	return {"fails": fails, "body": body, "st": st}
+
+static func _payload_state_checks(body: Dictionary, st: Dictionary, mail: String, fails: PackedStringArray) -> void:
+	for k: Variant in st:
+		if not State.KEYS.has(k):
+			fails.append("state key " + str(k))
+	if JSON.stringify(st).find(mail) >= 0 or str(body.get("description", "")).find(mail) >= 0:
+		fails.append("email outside the email field")
+	if body.has("log") or body.has("crash"):
+		fails.append("log without a crash")
+
+static func _payload_crash_check(form: Dictionary, log0: String, fails: PackedStringArray) -> void:
+	Crash.crashed_log = "ERROR: smoke crash line"
+	var crash_body: Dictionary = Send.payload(form, "", true)
+	if not bool(crash_body.get("crash", false)) or str(crash_body.get("log", "")) == "":
+		fails.append("crash log not attached")
+	Crash.crashed_log = log0
 
 static func _check_web_keyboard(cfg: ConfigFile, fails: PackedStringArray) -> void:
 	for sec: String in cfg.get_sections():
@@ -116,16 +122,19 @@ static func _picker_faults() -> PackedStringArray:
 	if keys != Doors.DOORS.keys():
 		out.append("picker doors != bug_doors.gd")
 	for d: Dictionary in Pick.doors():
-		var js: Array = (d.jobs as Array).map(func(j: Dictionary) -> String: return str(j.key))
-		if js != Doors.DOORS.get(d.key, []) or str(d.name) == "" or str(d.about) == "":
-			out.append("door " + str(d.key))
-		for j: Dictionary in d.jobs:
-			if str(j.name) == "" or str(j.about) == "" or not Send.valid_category(str(d.key) + "." + str(j.key)):
-				out.append("job %s.%s" % [d.key, j.key])
+		_picker_door_faults(d, out)
 	for k: String in ["bug_report.door", "bug_report.job", "bug_report.summary_hint", "bug_report.job_pick_door"]:
 		if App.tr(k) == k:
 			out.append("text " + k)
 	return out
+
+static func _picker_door_faults(d: Dictionary, out: PackedStringArray) -> void:
+	var js: Array = (d.jobs as Array).map(func(j: Dictionary) -> String: return str(j.key))
+	if js != Doors.DOORS.get(d.key, []) or str(d.name) == "" or str(d.about) == "":
+		out.append("door " + str(d.key))
+	for j: Dictionary in d.jobs:
+		if str(j.name) == "" or str(j.about) == "" or not Send.valid_category(str(d.key) + "." + str(j.key)):
+			out.append("job %s.%s" % [d.key, j.key])
 
 ## Opt-in: off and disabled with no valid email, checks itself once one is typed, a cleared box stays cleared.
 static func _opt_faults() -> PackedStringArray:
@@ -135,22 +144,28 @@ static func _opt_faults() -> PackedStringArray:
 	Page.gate_opt(f, cb, false)
 	if not cb.disabled or cb.button_pressed or bool(f.opt_in):
 		out.append("opt-in on without an email")
-	for t: String in ["a@b", "a@b.co"]:
-		f.email = t
-		Page.gate_opt(f, cb, true)
-	if cb.disabled or not cb.button_pressed or not bool(f.opt_in):
-		out.append("email does not check the opt-in")
+	_opt_typed_email(f, cb, out)
 	cb.button_pressed = false
 	f.opt_in = false
 	f.email = "a@b.com"
 	Page.gate_opt(f, cb, true)
 	if cb.button_pressed:
 		out.append("opt-in re-checked")
-	f.email = ""
-	Page.gate_opt(f, cb, true)
-	if not cb.disabled or bool(f.opt_in):
-		out.append("opt-in kept, no email")
+	_opt_cleared(f, cb, out)
 	if App.tr("bug_report.privacy").find("never sold") < 0:
 		out.append("privacy: never sold")
 	cb.free()
 	return out
+
+static func _opt_typed_email(f: Dictionary, cb: CheckBox, out: PackedStringArray) -> void:
+	for t: String in ["a@b", "a@b.co"]:
+		f.email = t
+		Page.gate_opt(f, cb, true)
+	if cb.disabled or not cb.button_pressed or not bool(f.opt_in):
+		out.append("email does not check the opt-in")
+
+static func _opt_cleared(f: Dictionary, cb: CheckBox, out: PackedStringArray) -> void:
+	f.email = ""
+	Page.gate_opt(f, cb, true)
+	if not cb.disabled or bool(f.opt_in):
+		out.append("opt-in kept, no email")

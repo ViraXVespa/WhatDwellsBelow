@@ -114,14 +114,19 @@ static func _input(host: Node, event: InputEvent) -> void:
 
 ## Outside the world (title, splash, fullscreen gate) accept presses the focused button once, on key / button
 ## down. Taking the event here keeps the GUI's own ui_accept from pressing it a second time on release.
-static func _press_focused(host: Node, event: InputEvent) -> void:
-	var is_button_event = event is InputEventKey or event is InputEventJoypadButton
-	var is_interact_or_accept = event.is_action_pressed("interact") or event.is_action_pressed("ui_accept")
-	if host.ui_open or host._in_world() or not is_button_event:
-		return
+## A press the focused button should take: outside the world, no UI open, a fresh key / pad press
+## of interact or accept.
+static func _pressable_focused(host: Node, event: InputEvent) -> bool:
+	if host.ui_open or host._in_world():
+		return false
+	if not (event is InputEventKey or event is InputEventJoypadButton):
+		return false
 	if not event.is_pressed() or event.is_echo():
-		return
-	if not is_interact_or_accept:
+		return false
+	return event.is_action_pressed("interact") or event.is_action_pressed("ui_accept")
+
+static func _press_focused(host: Node, event: InputEvent) -> void:
+	if not _pressable_focused(host, event):
 		return
 	var f := host.get_viewport().gui_get_focus_owner()
 	if f is BaseButton and not (f as BaseButton).disabled and not (f as BaseButton).toggle_mode:
@@ -144,10 +149,15 @@ static func _unhandled_input(host: Node, event: InputEvent) -> void:
 			host.pause_menu.show_inventory()
 		host.get_viewport().set_input_as_handled()
 
-static func world_action(host: Node, action: String) -> void:
+## The world is busy with something else: not in the world, loading a menu, UI open,
+## or the debug menu / recap open.
+static func _world_busy(host: Node) -> bool:
 	if not host._in_world() or host._menu_loading or host.ui_open:
-		return
-	if (host.debug and host.debug.get("open")) or (host.recap and host.recap.get("open")):
+		return true
+	return (host.debug and host.debug.get("open")) or (host.recap and host.recap.get("open"))
+
+static func world_action(host: Node, action: String) -> void:
+	if _world_busy(host):
 		return
 	var scene: Node = App.Touch.scene_host()
 	if action == "pause" and host.pause_menu:

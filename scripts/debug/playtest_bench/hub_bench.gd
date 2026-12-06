@@ -189,6 +189,9 @@ func _step(delta: float) -> void:
 		return
 	End._sample(self, actor)
 	_blank()
+	_step_tail(actor, delta)
+
+func _step_tail(actor: Node3D, delta: float) -> void:
 	var cap: float = 90.0 if CliArgs.has(WALK_FLAG) else HARD_SEC
 	if _clock >= cap and _state != ST_HOLD and _state != ST_LAYER:
 		End._finish(self, "")

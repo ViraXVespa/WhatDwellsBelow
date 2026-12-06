@@ -26,22 +26,29 @@ static func best_clerk(pt: PlayHost, p: Node) -> Node:
 	if tree == null:
 		return null
 	for n: Node in tree.get_nodes_in_group("interact"):
-		if n == null or not is_instance_valid(n):
+		var d: float = _clerk_dist(pt, p, n)
+		if d < 0.0 or d >= best_d:
 			continue
-		var k: String = str(n.get("kind"))
-		if k == "vendor" or k == "shop" or k == "receptionist":
-			continue
-		if pt._clerk_role(n) == "":
-			continue
-		if not pt._clerk_accepts(n):
-			continue
-		var d: float = pt._dist(p, n)
-		if pt._clerk_role(n) == "patty" and pt._gather_cargo() > 0 and pt._misc_cargo() > 0:
-			d *= 0.55
-		if d < best_d:
-			best_d = d
-			best = n
+		best_d = d
+		best = n
 	return best
+
+## A clerk candidate's distance (-1 when not a clerk, not accepting, or not an interact node).
+## Patty counts closer while the player carries both gather and misc cargo.
+static func _clerk_dist(pt: PlayHost, p: Node, n: Node) -> float:
+	if n == null or not is_instance_valid(n):
+		return -1.0
+	var k: String = str(n.get("kind"))
+	if k in ["vendor", "shop", "receptionist"]:
+		return -1.0
+	if pt._clerk_role(n) == "":
+		return -1.0
+	if not pt._clerk_accepts(n):
+		return -1.0
+	var d: float = pt._dist(p, n)
+	if pt._clerk_role(n) == "patty" and pt._gather_cargo() > 0 and pt._misc_cargo() > 0:
+		d *= 0.55
+	return d
 
 static func nearest_hunt(pt: PlayHost, p: Node) -> Node:
 	var best: Node = null
@@ -52,24 +59,29 @@ static func nearest_hunt(pt: PlayHost, p: Node) -> Node:
 	for i: int in Cache.foe_n.size():
 		var n: Node = Cache.foe_n[i]
 		var d: float = Cache.foe_d[i]
-		if Cache.foe_boss[i] == 1:
-			if d > 10.0:
-				continue
-		elif d > best_d:
+		var score: float = _hunt_score(d, Cache.foe_boss[i] == 1, best_d)
+		if score < 0.0:
 			continue
 		if pt._door_between(p, n):
 			continue
 		if pt._has_los(p, n):
 			continue
-		var score: float = d
-		if Cache.foe_boss[i] == 1:
-			score -= 1.5
 		if score < best_d:
 			best_d = score
 			best = n
 	if best and not pt._has_path(p, best):
 		return null
 	return best
+
+## A hunt target's score (-1 when out of range): bosses count 1.5 closer and are hunted out to 10 m.
+static func _hunt_score(d: float, is_boss: bool, best_d: float) -> float:
+	if is_boss:
+		if d > 10.0:
+			return -1.0
+		return d - 1.5
+	if d > best_d:
+		return -1.0
+	return d
 
 static func dismiss_world_ui(pt: PlayHost) -> bool:
 	var w: Node = pt._world_ui()

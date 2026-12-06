@@ -42,13 +42,18 @@ static func bond_faults(gs: Array, mirror: bool) -> String:
 			out.append("%s:stack c%d/c%d=%.2f" % [g.get_parent().name, cs[0], cs[1], o])
 	return " ".join(out)
 
-static func _courses_y_top(v: PackedVector3Array) -> float:
+static func _courses_y_top(g: MeshInstance3D) -> float:
+	var v: PackedVector3Array = g.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
 	var y_top: float = -INF
 	for p in v:
 		y_top = maxf(y_top, p.y)
 	return y_top
 
-static func _courses_eave(v: PackedVector3Array, uv: PackedVector2Array, y_top: float, mirror: bool, sc: Vector2, off: Vector2) -> Array:
+static func _courses_eave(g: MeshInstance3D, mirror: bool, sc: Vector2, off: Vector2) -> Array:
+	var arr: Array = g.mesh.surface_get_arrays(0)
+	var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	var uv: PackedVector2Array = arr[Mesh.ARRAY_TEX_UV]
+	var y_top: float = _courses_y_top(g)
 	var eave: Array = [NAN, NAN]
 	for i in v.size():
 		if absf(v[i].y - y_top) >= 0.005:
@@ -56,7 +61,11 @@ static func _courses_eave(v: PackedVector3Array, uv: PackedVector2Array, y_top: 
 			eave[s] = (absf(uv[i].y) if s == 1 and mirror else uv[i].y) * sc.y + off.y
 	return eave
 
-static func _courses_ridge(v: PackedVector3Array, uv: PackedVector2Array, y_top: float, mirror: bool, sc: Vector2, off: Vector2) -> Array:
+static func _courses_ridge(g: MeshInstance3D, mirror: bool, sc: Vector2, off: Vector2) -> Array:
+	var arr: Array = g.mesh.surface_get_arrays(0)
+	var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	var uv: PackedVector2Array = arr[Mesh.ARRAY_TEX_UV]
+	var y_top: float = _courses_y_top(g)
 	var ridge: Array = [NAN, NAN]
 	for i in v.size():
 		if absf(v[i].y - y_top) >= 0.005:
@@ -72,15 +81,11 @@ static func _courses_ridge(v: PackedVector3Array, uv: PackedVector2Array, y_top:
 
 ## Sheet course of the first row down each slope from the ridge: [south, north].
 static func _first_courses(g: MeshInstance3D, mirror: bool) -> Array:
-	var arr: Array = g.mesh.surface_get_arrays(0)
-	var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
-	var uv: PackedVector2Array = arr[Mesh.ARRAY_TEX_UV]
 	var m: ShaderMaterial = g.material_override as ShaderMaterial
 	var sc: Vector2 = m.get_shader_parameter("uv_scale")
 	var off: Vector2 = m.get_shader_parameter("uv_off")
-	var y_top: float = _courses_y_top(v)
-	var eave: Array = _courses_eave(v, uv, y_top, mirror, sc, off)
-	var ridge: Array = _courses_ridge(v, uv, y_top, mirror, sc, off)
+	var eave: Array = _courses_eave(g, mirror, sc, off)
+	var ridge: Array = _courses_ridge(g, mirror, sc, off)
 	if is_nan(ridge[0]) or is_nan(ridge[1]) or is_nan(eave[0]) or is_nan(eave[1]):
 		return []
 	var out: Array = []

@@ -9,17 +9,20 @@ static func _center_cell(img: Image) -> Image:
 	var oy: int = int(float(img.get_height() - cell * 3) / 2.0) + cell
 	return img.get_region(Rect2i(ox, oy, cell, cell))
 
+## Pink / magenta keying colour: strong red+blue over green, or a fainter wash of the same hue.
+static func _is_key_color(col: Color) -> bool:
+	var mag: float = minf(col.r, col.b) - col.g
+	var pink: bool = col.r > 0.4 and col.b > 0.4 and col.g < 0.35
+	if (mag > 0.2 and col.g < 0.5) or pink:
+		return true
+	return mag > 0.08 and col.g < 0.5 and col.r > 0.25 and col.b > 0.25
+
 static func _key_plate(img: Image) -> Image:
 	var w: int = img.get_width()
 	var h: int = img.get_height()
 	for y in h:
 		for x in w:
-			var col: Color = img.get_pixel(x, y)
-			var mag: float = minf(col.r, col.b) - col.g
-			var pink: bool = col.r > 0.4 and col.b > 0.4 and col.g < 0.35
-			if (mag > 0.2 and col.g < 0.5) or pink:
-				img.set_pixel(x, y, Color(0, 0, 0, 0))
-			elif mag > 0.08 and col.g < 0.5 and col.r > 0.25 and col.b > 0.25:
+			if _is_key_color(img.get_pixel(x, y)):
 				img.set_pixel(x, y, Color(0, 0, 0, 0))
 	return img
 
@@ -72,9 +75,9 @@ static func _draw_wounds(img: Image, frac: float) -> void:
 	var cuts: float = clampf((dmg - 0.28) / 0.3, 0.0, 1.0)
 	if cuts > 0.0:
 		var cut_col: Color = Color(0.55, 0.05, 0.08, 0.15 + 0.75 * cuts)
-		_line(img, 16, 26, 34, 36, cut_col)
+		_line(img, Vector2i(16, 26), Vector2i(34, 36), cut_col)
 		if cuts > 0.35:
-			_line(img, 34, 18, 50, 30, cut_col)
+			_line(img, Vector2i(34, 18), Vector2i(50, 30), cut_col)
 	var blood: float = clampf((dmg - 0.5) / 0.5, 0.0, 1.0)
 	if blood > 0.0:
 		var blood_col: Color = Color(0.62, 0.02, 0.05, 0.35 + 0.6 * blood)
@@ -108,7 +111,11 @@ static func _blob(img: Image, cx: int, cy: int, rad: int, col: Color) -> void:
 			ink.a = col.a * (1.0 - float(dist2) / float(rad * rad + 1))
 			_plot(img, x, y, ink)
 
-static func _line(img: Image, x0: int, y0: int, x1: int, y1: int, col: Color) -> void:
+static func _line(img: Image, from_pt: Vector2i, to_pt: Vector2i, col: Color) -> void:
+	var x0: int = from_pt.x
+	var y0: int = from_pt.y
+	var x1: int = to_pt.x
+	var y1: int = to_pt.y
 	var dx: int = absi(x1 - x0)
 	var dy: int = -absi(y1 - y0)
 	var sx: int = 1 if x0 < x1 else -1

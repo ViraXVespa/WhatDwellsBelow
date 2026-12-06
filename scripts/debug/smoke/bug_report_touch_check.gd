@@ -32,23 +32,25 @@ static func faults(host: Node) -> PackedStringArray:
 	for c: Variant in h.info_btns:
 		if not (c is LineEdit or c is TextEdit):
 			continue
-		var f: Control = c
-		f.custom_minimum_size.y = maxf(f.custom_minimum_size.y, 40.0)
-		h.notification(Container.NOTIFICATION_SORT_CHILDREN)  # lay out now (the smoke runs in one frame)
-		vp.gui_release_focus()
-		var at: Vector2 = f.get_global_rect().get_center()
-		for down: bool in [true, false]:
-			var e := InputEventMouseButton.new()
-			e.device = InputEvent.DEVICE_ID_EMULATION
-			e.button_index = MOUSE_BUTTON_LEFT
-			e.position = at
-			e.global_position = at
-			e.pressed = down
-			vp.push_input(e, true)
-		var editing: bool = not (f is LineEdit) or (f as LineEdit).is_editing()
-		if not f.has_focus() or not editing:
-			out.append("touch: a tap on %s does not focus and edit it" % f.get_class())
+		_touch_field(vp, h, c as Control, out)
 	vp.gui_release_focus()
 	Page.form = keep
 	h.queue_free()
 	return out
+
+static func _touch_field(vp: Viewport, h: VBoxContainer, f: Control, out: PackedStringArray) -> void:
+	f.custom_minimum_size.y = maxf(f.custom_minimum_size.y, 40.0)
+	h.notification(Container.NOTIFICATION_SORT_CHILDREN)  # lay out now (the smoke runs in one frame)
+	vp.gui_release_focus()
+	var at: Vector2 = f.get_global_rect().get_center()
+	for down: bool in [true, false]:
+		var e := InputEventMouseButton.new()
+		e.device = InputEvent.DEVICE_ID_EMULATION
+		e.button_index = MOUSE_BUTTON_LEFT
+		e.position = at
+		e.global_position = at
+		e.pressed = down
+		vp.push_input(e, true)
+	var editing: bool = not (f is LineEdit) or (f as LineEdit).is_editing()
+	if not f.has_focus() or not editing:
+		out.append("touch: a tap on %s does not focus and edit it" % f.get_class())

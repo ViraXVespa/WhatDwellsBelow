@@ -91,15 +91,20 @@ static func _portal(img: Image) -> void:
 			var px := PORTAL.lerp(PORTAL_LT, wave * (1.0 - clampf(d, 0.0, 1.0)))
 			img.set_pixel(x, y, px)
 
-static func _iron(img: Image) -> void:
-	var outer := Rect2i(56, 32, 308, 284)
-	var inner := Rect2i(78, 54, 264, 248)
+static func _in_inner(x: int, y: int, inner: Rect2i) -> bool:
+	return x >= inner.position.x and x < inner.position.x + inner.size.x and y >= inner.position.y and y < inner.position.y + inner.size.y
+
+static func _on_outer_edge(x: int, y: int, outer: Rect2i) -> bool:
+	return x < outer.position.x + 3 or y < outer.position.y + 3 or x >= outer.position.x + outer.size.x - 3 or y >= outer.position.y + outer.size.y - 3
+
+static func _iron_frame(img: Image, outer: Rect2i, inner: Rect2i) -> void:
 	for y: int in range(outer.position.y, outer.position.y + outer.size.y):
 		for x: int in range(outer.position.x, outer.position.x + outer.size.x):
-			if x >= inner.position.x and x < inner.position.x + inner.size.x and y >= inner.position.y and y < inner.position.y + inner.size.y:
+			if _in_inner(x, y, inner):
 				continue
-			var on_edge := x < outer.position.x + 3 or y < outer.position.y + 3 or x >= outer.position.x + outer.size.x - 3 or y >= outer.position.y + outer.size.y - 3
-			img.set_pixel(x, y, IRON_LT if on_edge else IRON)
+			img.set_pixel(x, y, IRON_LT if _on_outer_edge(x, y, outer) else IRON)
+
+static func _iron_rivets(img: Image, outer: Rect2i) -> void:
 	var span_x := outer.size.x
 	var span_y := outer.size.y
 	for i: int in 8:
@@ -110,6 +115,12 @@ static func _iron(img: Image) -> void:
 		var ry := outer.position.y + 28 + int(float(span_y - 56) * float(i) / 5.0)
 		UiBuild.dot(img, outer.position.x + 12, ry, 3, RIVET)
 		UiBuild.dot(img, outer.position.x + span_x - 13, ry, 3, RIVET)
+
+static func _iron(img: Image) -> void:
+	var outer := Rect2i(56, 32, 308, 284)
+	var inner := Rect2i(78, 54, 264, 248)
+	_iron_frame(img, outer, inner)
+	_iron_rivets(img, outer)
 
 static func _brackets(img: Image) -> void:
 	var spots: Array[Vector2i] = [Vector2i(46, 22), Vector2i(346, 22), Vector2i(46, 286), Vector2i(346, 286)]

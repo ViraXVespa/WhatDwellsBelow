@@ -158,10 +158,12 @@ static func bake_light(camp: Node) -> void:
 	realize_editor(camp, layout)
 	var HubLight = load("res://scripts/graphics/light_rt.gd")
 	HubLight.rebuild_hub(
-		int(layout.aabb_x0()),
-		int(layout.aabb_z0()),
-		int(layout.aabb_x1()),
-		int(layout.aabb_z1()),
+		Rect2i(
+			int(layout.aabb_x0()),
+			int(layout.aabb_z0()),
+			int(layout.aabb_x1()) - int(layout.aabb_x0()),
+			int(layout.aabb_z1()) - int(layout.aabb_z0())
+		),
 		Vector2(layout.spot_pos("Crystal").x, layout.spot_pos("Crystal").z),
 		layout
 	)

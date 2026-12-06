@@ -67,17 +67,17 @@ static func bust() -> Texture2D:
 	img.fill_rect(Rect2i(70, 158, 14, 90), COAT_DK)
 	img.fill_rect(Rect2i(172, 158, 14, 90), COAT_DK)
 	img.fill_rect(Rect2i(108, 150, 40, 18), HAIR)
-	_disc(img, 128, 118, 50, 54, SKIN)
-	_disc(img, 128, 58, 36, 28, HAIR)
-	_disc(img, 96, 78, 14, 22, HAIR_DK)
-	_disc(img, 160, 78, 14, 22, HAIR_DK)
-	_disc(img, 108, 128, 10, 6, SKIN_SH)
-	_disc(img, 148, 128, 10, 6, SKIN_SH)
+	_disc(img, Vector2i(128, 118), Vector2i(50, 54), SKIN)
+	_disc(img, Vector2i(128, 58), Vector2i(36, 28), HAIR)
+	_disc(img, Vector2i(96, 78), Vector2i(14, 22), HAIR_DK)
+	_disc(img, Vector2i(160, 78), Vector2i(14, 22), HAIR_DK)
+	_disc(img, Vector2i(108, 128), Vector2i(10, 6), SKIN_SH)
+	_disc(img, Vector2i(148, 128), Vector2i(10, 6), SKIN_SH)
 	_ring(img, 108, 116, 16, GLASS)
 	_ring(img, 148, 116, 16, GLASS)
 	img.fill_rect(Rect2i(122, 114, 12, 3), GLASS)
-	_disc(img, 108, 116, 3, 3, INK)
-	_disc(img, 148, 116, 3, 3, INK)
+	_disc(img, Vector2i(108, 116), Vector2i(3, 3), INK)
+	_disc(img, Vector2i(148, 116), Vector2i(3, 3), INK)
 	img.fill_rect(Rect2i(118, 148, 20, 3), Color(0.62, 0.36, 0.34, 1))
 	img.fill_rect(Rect2i(96, 168, 64, 8), STRAP)
 	img.fill_rect(Rect2i(122, 186, 8, 8), GOLD)
@@ -85,10 +85,14 @@ static func bust() -> Texture2D:
 	return UiBuild.keep(_images, "bust", img)
 
 static func _well(img: Image) -> void:
-	_disc(img, 64, 128, 52, 58, FELT_DK)
+	_disc(img, Vector2i(64, 128), Vector2i(52, 58), FELT_DK)
 	_ring(img, 64, 128, 52, GOLD)
 
-static func _disc(img: Image, cx: int, cy: int, rx: int, ry: int, col: Color) -> void:
+static func _disc(img: Image, center: Vector2i, radii: Vector2i, col: Color) -> void:
+	var cx: int = center.x
+	var cy: int = center.y
+	var rx: int = radii.x
+	var ry: int = radii.y
 	var y: int = cy - ry
 	while y <= cy + ry:
 		var x: int = cx - rx

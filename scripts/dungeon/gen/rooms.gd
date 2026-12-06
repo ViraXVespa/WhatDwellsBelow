@@ -36,6 +36,9 @@ static func _bfs_push(dist: PackedInt32Array, grid: PackedByteArray, q: PackedIn
 		dist[n] = nd
 		q.append(n)
 
+static func _bfs_in_bounds(x: int, y: int, w: int, h: int) -> bool:
+	return x >= 1 and x < w - 1 and y >= 1 and y < h - 1
+
 static func bfs(grid: PackedByteArray, w: int, h: int, start: Vector2i) -> PackedInt32Array:
 	var dist: PackedInt32Array = PackedInt32Array()
 	dist.resize(w * h)
@@ -56,14 +59,11 @@ static func bfs(grid: PackedByteArray, w: int, h: int, start: Vector2i) -> Packe
 		var nd: int = d + 1
 		var y: int = int(float(i) / float(w))
 		var x: int = i - y * w
-		if x + 1 < w - 1:
-			_bfs_push(dist, grid, q, i + 1, nd)
-		if x - 1 >= 1:
-			_bfs_push(dist, grid, q, i - 1, nd)
-		if y + 1 < h - 1:
-			_bfs_push(dist, grid, q, i + w, nd)
-		if y - 1 >= 1:
-			_bfs_push(dist, grid, q, i - w, nd)
+		for n: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			var nx: int = x + n.x
+			var ny: int = y + n.y
+			if _bfs_in_bounds(nx, ny, w, h):
+				_bfs_push(dist, grid, q, ny * w + nx, nd)
 	return dist
 
 static func cell_dist(dist: PackedInt32Array, w: int, c: Vector2i) -> int:
@@ -126,6 +126,14 @@ static func assign_extract_gates(rooms: Array, rng: RandomNumberGenerator, bal: 
 		spawn = Carve.center(sr)
 	var cands: Array = _gate_candidates(rooms, grid, w, h)
 	shuffle_i(rng, cands)
+	var picked: Array = _gate_pick(cands, rooms, spawn, want)
+	for i in picked:
+		rooms[i].kind = "extract_gate"
+	if picked.is_empty():
+		_gate_fallback(rooms, grid, w, h)
+
+## Greedy picks, farthest from spawn first, relaxing the separation until `want` are picked or the list runs out.
+static func _gate_pick(cands: Array, rooms: Array, spawn: Vector2i, want: int) -> Array:
 	var picked: Array = []
 	var min_sep := 28
 	while min_sep >= 8:
@@ -145,10 +153,7 @@ static func assign_extract_gates(rooms: Array, rng: RandomNumberGenerator, bal: 
 			if picked.has(i):
 				continue
 			picked.append(i)
-	for i in picked:
-		rooms[i].kind = "extract_gate"
-	if picked.is_empty():
-		_gate_fallback(rooms, grid, w, h)
+	return picked
 static func _kinds_spawn(rooms: Array) -> int:
 	var spawn_i: int = 0
 	var best_s: int = 1 << 30

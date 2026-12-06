@@ -14,8 +14,7 @@ const LiveSmoke := preload("res://scripts/debug/playtest/live_smoke.gd")
 const HitchLog := preload("res://scripts/debug/hitch_log.gd")
 const CliArgs := preload("res://scripts/app/cli_args.gd")
 const HumanLog := preload("res://scripts/debug/playtest/human_log.gd")
-const THINK_DT := 0.12
-
+const Tick := preload("res://scripts/debug/playtest/api_tick.gd")
 var history: Array = []
 var recs: Dictionary = {"fresh": [], "progressed": []}
 var coefs: Dictionary = {}
@@ -83,7 +82,7 @@ func _ready() -> void:
 func interrupt() -> void:
 	interrupted = true
 	if live_running:
-		_end_log("interrupted playtest", "interrupted")
+		Tick._end_log(self, "interrupted playtest", "interrupted")
 		PlaytestSim.finish_job(self, "interrupted playtest", true)
 
 func queue_batch() -> String:
@@ -215,24 +214,24 @@ func consume_recap() -> bool:
 		return false
 	recap_taken = true
 	App.tel.recap_drain = true
-	_end_log(str(App.tel.end_cond), str(App.tel.end_cond))
+	Tick._end_log(self, str(App.tel.end_cond), str(App.tel.end_cond))
 	PlaytestSim.finish_job(self, str(App.tel.end_cond), false)
 	return true
 
-func _end_log(cond: String, fail: String) -> void:
-	if PlaytestLog.started:
-		PlaytestLog.finish(self, cond, fail)
-
 func stall_abort(why: String) -> void:
-	# The gate never opened (no dungeon / no player): end the run as stalled instead of waiting forever.
-	_end_log("stalled", "gate_" + why)
-	PlaytestSim.finish_job(self, "stalled", true)
+	Tick.stall_abort(self, why)
 
 func reset_perf() -> void:
-	PtGate.reset(self)
+	Tick.reset_perf(self)
 
 func perf_report() -> Dictionary:
-	return PtGate.report(self)
+	return Tick.perf_report(self)
+
+func _world_ui() -> Node:
+	return Tick._world_ui(self)
+
+func _role_has_cargo(role: String) -> bool:
+	return Tick._role_has_cargo(self, role)
 
 func _physics_process(delta: float) -> void:
 	if process_mode != Node.PROCESS_MODE_ALWAYS:
@@ -241,135 +240,7 @@ func _physics_process(delta: float) -> void:
 		HumanLog.tick(self, delta)
 		return
 	var t0: int = Time.get_ticks_usec()
-	_tick(delta)
+	Tick._tick(self, delta)
 	var us: int = Time.get_ticks_usec() - t0
 	PtGate.note(self, "phys", us)
 	HitchLog.add_harness_us(us)
-
-func _tick(delta: float) -> void:
-	PtGate.release_menu(self)
-	if _campaign_gate(delta):
-		return
-	if not PlaytestLog.started:
-		PlaytestLog.begin(self)
-		last_beat_t = -1.0
-	if perf.is_empty():
-		reset_perf()
-	_reset_tick_inputs(delta)
-	if App.recap and (App.recap.get("open") == true):
-		_handle_recap()
-		return
-	if _dismiss_world_ui():
-		return
-	if _gate_tick(delta):
-		return
-	var p: Node = get_tree().get_first_node_in_group("player")
-	if p == null or not is_instance_valid(p):
-		return
-	ai_on = true
-	act_t += delta
-	if _stall_watch():
-		return
-	PtGate.set_scale(PtGate.acting_scale(self))
-	perf["scale"] = float(Engine.time_scale)
-	if _run_limits():
-		return
-	_think_tick(p)
-	_beat_tick(p)
-
-func _campaign_gate(delta: float) -> bool:
-	if not campaign_enter:
-		return false
-	if Campaign.hub_ready(self):
-		Campaign.hub_enter(self)
-		return true
-	gate_t += delta
-	if gate_t >= PtGate.HARD_MAX:
-		stall_abort("no_camp")
-	return true
-
-func _reset_tick_inputs(delta: float) -> void:
-	just.clear()
-	special = false
-	interact = false
-	dash = false
-	potion = false
-	spec_cd = maxf(0.0, spec_cd - delta)
-	sim_t += delta
-
-func _handle_recap() -> void:
-	PtGate.set_scale(1.0)
-	if (App.recap.get("draining") == true):
-		App.recap.skip_drain()
-	elif not recap_taken:
-		App.recap._finish()
-
-func _gate_tick(delta: float) -> bool:
-	var why: String = PtGate.not_ready(self)
-	if why != "":
-		return PtGate.hold(self, why, delta)
-	gate_why = ""
-	gate_t = 0.0
-	return false
-
-func _stall_watch() -> bool:
-	# Stall watchdog: 45 min in-game (whichever clock hits first) with no death or floor progress
-	if LiveSmoke.stall_sec() > 0.0 and LiveSmoke.campaign_active() and LiveSmoke.until_death():
-		var progressed: bool = int(App.prog.deepest) > last_deepest or Campaign.floor_cleared(int(App.floor_n), bool(App.boss_dead))
-		if progressed:
-			last_progress_t = maxf(sim_t, act_t)
-			last_deepest = int(App.prog.deepest)
-		var stalled: float = maxf(sim_t, act_t) - last_progress_t
-		if stalled >= LiveSmoke.stall_sec():
-			printerr("PT: stall in_game=%.1f" % stalled)
-			LiveSmoke.campaign_stop("stall")
-			return true
-	return false
-
-func _run_limits() -> bool:
-	if smoke_mode and act_t >= 8.0:
-		_end_log("interrupted playtest", "smoke_limit")
-		PlaytestSim.finish_job(self, "interrupted playtest", true)
-		return true
-	var limit: float = float(job.get("limit", App.bal.playtest_limit))
-	if not Campaign.ignores_limit(slot) and not smoke_mode and act_t >= limit:
-		_end_log("interrupted playtest", "time_limit")
-		PlaytestSim.finish_job(self, "interrupted playtest", true)
-		return true
-	if Campaign.ignores_limit(slot) and Campaign.floor_cleared(int(App.floor_n), bool(App.boss_dead)):
-		if not has_meta("campaign_left"):
-			set_meta("campaign_left", true)
-			Campaign.mark(str(App.weapon))
-			App.prog.extract_all("gate")
-			App.end_run("extraction")
-		return true
-	return false
-
-func _think_tick(p: Node) -> void:
-	var due: bool = last_think_t < 0.0 or sim_t - last_think_t >= THINK_DT
-	if due:
-		var el: float = THINK_DT if last_think_t < 0.0 else sim_t - last_think_t
-		attack = false
-		move = Vector2.ZERO
-		last_think_t = sim_t
-		PtGate.repeat_seed(self)
-		var t1: int = Time.get_ticks_usec()
-		PlaytestAI.think(self, p, el)
-		PlaytestLog.act(self, p)
-		PlaytestLog.step(self, p)
-		var us: int = Time.get_ticks_usec() - t1
-		PtGate.note(self, "think", us)
-
-func _beat_tick(p: Node) -> void:
-	if last_beat_t < 0.0 or sim_t - last_beat_t >= 0.5:
-		last_beat_t = sim_t
-		PlaytestLog.beat(self, p)
-
-func _world_ui() -> Node:
-	return PlaytestGoals.world_ui(self)
-
-func _role_has_cargo(role: String) -> bool:
-	return PlaytestGoals.role_has_cargo(self, role)
-
-func _dismiss_world_ui() -> bool:
-	return PlaytestGoals.dismiss_world_ui(self)

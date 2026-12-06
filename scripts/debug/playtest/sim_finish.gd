@@ -91,10 +91,7 @@ static func finish_job(pt: PlayHost, cond: String, force_end: bool) -> void:
 	pt._start_next()
 
 static func _end_notes(pt: PlayHost, cond: String, force_end: bool) -> String:
-	if force_end and App.tel and App.tel.end_cond == "":
-		App.tel.note_end(cond, "")
-	if App.extracted and App.tel.end_cond == "":
-		App.tel.note_end("extraction", "")
+	_note_end_cond(pt, cond, force_end)
 	var end_s: String = cond
 	if end_s == "" and App.tel:
 		end_s = str(App.tel.end_cond)
@@ -103,11 +100,20 @@ static func _end_notes(pt: PlayHost, cond: String, force_end: bool) -> String:
 		fail_s = "time_limit"
 	PlaytestLog.finish(pt, end_s, fail_s)
 	PlaytestLogBatch.note_run()
+	_report_finish(pt)
+	return end_s
+
+static func _note_end_cond(pt: PlayHost, cond: String, force_end: bool) -> void:
+	if force_end and App.tel and App.tel.end_cond == "":
+		App.tel.note_end(cond, "")
+	if App.extracted and App.tel.end_cond == "":
+		App.tel.note_end("extraction", "")
+
+static func _report_finish(pt: PlayHost) -> void:
 	if App.tel:
 		if not PlaytestLog.off():
 			LiveSmoke.note_gather(PlaytestLog.events)
 		PlaytestDb.append_finish(App.tel, "", true)
-	return end_s
 
 static func _finish_campaign(pt: PlayHost, end_s: String) -> bool:
 	if Campaign.floor_cleared(int(App.floor_n), bool(App.boss_dead)):

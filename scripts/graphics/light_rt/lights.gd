@@ -8,32 +8,32 @@ const RT_PATH := "res://scripts/graphics/light_rt.gd"
 ## behind a pending restamp, and the old 32-light cap.
 static var plant_old := false
 
-static func _dungeon_lights(host: Node, x0: int, z0: int, tw: int, th: int) -> Array:
+static func _dungeon_lights(host: Node, rect: Rect2i) -> Array:
 	var rt: Variant = load(RT_PATH)
 	var focus: Vector2i = _focus(host)
 	var cap: int = int(_bal("light_source_cap", T.LIGHT_SOURCE_CAP))
 	if plant_old:
 		cap = 32
-	var ranked: Array = _prop_lights(rt, x0, z0, tw, th, focus)
-	ranked.append_array(_site_lights(rt, x0, z0, tw, th, focus))
+	var ranked: Array = _prop_lights(rt, rect, focus)
+	ranked.append_array(_site_lights(rt, rect, focus))
 	return _pick_lights(ranked, cap)
 
-static func _prop_lights(rt: Variant, x0: int, z0: int, tw: int, th: int, focus: Vector2i) -> Array:
+static func _prop_lights(rt: Variant, rect: Rect2i, focus: Vector2i) -> Array:
 	var ranked: Array = []
 	for node in rt._props:
-		var item: Dictionary = _prop_light(node, x0, z0, tw, th, focus)
+		var item: Dictionary = _prop_light(node, rect, focus)
 		if not item.is_empty():
 			ranked.append(item)
 	return ranked
 
-static func _prop_light(node: Node, x0: int, z0: int, tw: int, th: int, focus: Vector2i) -> Dictionary:
+static func _prop_light(node: Node, rect: Rect2i, focus: Vector2i) -> Dictionary:
 	if not is_instance_valid(node):
 		return {}
 	var kind: String = str(node.get("kind"))
 	if kind != "crystal" and kind != "campfire":
 		return {}
 	var cell: Vector2i = _node_cell(node)
-	if not _inside(cell.x, cell.y, x0, z0, tw, th):
+	if not _inside(cell, rect):
 		return {}
 	var wx: float = float(cell.x) + 0.5
 	var wz: float = float(cell.y) + 0.5
@@ -42,18 +42,18 @@ static func _prop_light(node: Node, x0: int, z0: int, tw: int, th: int, focus: V
 		if body != null:
 			wx = body.global_position.x
 			wz = body.global_position.z
-	var item: Dictionary = _light_at(wx, wz, x0, z0, kind)
+	var item: Dictionary = _light_at(Vector2(wx, wz), rect, kind)
 	item["pri"] = 0
 	item["dist"] = _dist(cell, focus)
 	return item
 
-static func _site_lights(rt: Variant, x0: int, z0: int, tw: int, th: int, focus: Vector2i) -> Array:
+static func _site_lights(rt: Variant, rect: Rect2i, focus: Vector2i) -> Array:
 	var ranked: Array = []
 	for raw_site in rt._sites:
 		var site: Dictionary = raw_site as Dictionary
 		var fx: int = int(site["fx"])
 		var fz: int = int(site["fz"])
-		if not _inside(fx, fz, x0, z0, tw, th):
+		if not _inside(Vector2i(fx, fz), rect):
 			continue
 		var lx: float = float(fx) + 0.5
 		var lz: float = float(fz) + 0.5
@@ -61,7 +61,7 @@ static func _site_lights(rt: Variant, x0: int, z0: int, tw: int, th: int, focus:
 			lx = float(site["lx"])
 		if site.has("lz"):
 			lz = float(site["lz"])
-		var torch: Dictionary = _light_at(lx, lz, x0, z0, "torch")
+		var torch: Dictionary = _light_at(Vector2(lx, lz), rect, "torch")
 		torch["pri"] = 1
 		torch["dist"] = _dist(Vector2i(fx, fz), focus)
 		ranked.append(torch)
@@ -89,12 +89,12 @@ static func _before(a: Dictionary, b: Dictionary) -> bool:
 		return int(a["pri"]) < int(b["pri"])
 	return float(a["dist"]) < float(b["dist"])
 
-static func _light_at(world_x: float, world_z: float, x0: int, z0: int, kind: String) -> Dictionary:
+static func _light_at(pos: Vector2, rect: Rect2i, kind: String) -> Dictionary:
 	return {
-		"tx": int(floor(world_x)) - x0,
-		"tz": int(floor(world_z)) - z0,
-		"mx": world_x,
-		"mz": world_z,
+		"tx": int(floor(pos.x)) - rect.position.x,
+		"tz": int(floor(pos.y)) - rect.position.y,
+		"mx": pos.x,
+		"mz": pos.y,
 		"reach": _reach(kind),
 		"energy": _energy(kind),
 		"col": _color(kind),
@@ -175,8 +175,8 @@ static func _node_cell(node: Node) -> Vector2i:
 	var body: Node3D = node as Node3D
 	return Vector2i(int(round(body.global_position.x - 0.5)), int(round(body.global_position.z - 0.5)))
 
-static func _inside(x: int, z: int, x0: int, z0: int, tw: int, th: int) -> bool:
-	return x >= x0 and z >= z0 and x < x0 + tw and z < z0 + th
+static func _inside(cell: Vector2i, rect: Rect2i) -> bool:
+	return rect.has_point(cell)
 
 static func _dist(cell: Vector2i, focus: Vector2i) -> float:
 	var dx: float = float(cell.x - focus.x)

@@ -50,35 +50,48 @@ static func _near_props() -> Array[Node3D]:
 static func props_fault() -> String:
 	var ps: Array[Node3D] = _near_props()
 	if ps.is_empty():
-		var tree: SceneTree = Engine.get_main_loop() as SceneTree
-		var n: int = 0
-		var d: float = INF
-		var at: Vector3 = (tree.get_first_node_in_group("player") as Node3D).global_position
-		for g in PROPS:
-			for b: Node in tree.get_nodes_in_group(g):
-				n += 1
-				if b is Node3D:
-					d = minf(d, (b as Node3D).global_position.distance_to(at))
-		return "no props within %.0f m (props=%d nearest=%.1f at %s)" % [NEAR, n, d, at]
+		return _props_missing()
 	var live: int = 0
 	for b in ps:
 		var lit: Node = b.get_node_or_null("ActorLit")
 		if lit == null or (b.get("spr") as Sprite3D).cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
 			return "%s off the hub prop mark (lit=%s)" % [b.name, lit != null]
-		for slot in K.MARK_N:
-			var m: MeshInstance3D = lit.get("marks")[slot] as MeshInstance3D
-			if m == null:
-				continue
-			var mat: ShaderMaterial = m.material_override as ShaderMaterial
-			if not m.visible or mat == null:
-				continue
-			live += 1
-			if absf(float(mat.get_shader_parameter("grid")) - K.HUB_GRID) > 0.001:
-				return "%s off grid" % b.name
-			var src: Vector2 = lit.get("_src_at")[slot]
-			if not LightRt._casts.any(func(c: Dictionary) -> bool: return src.distance_to(c["xz"]) < 0.05):
-				return "%s slot%d not sourced at a torch/crystal (src %s)" % [b.name, slot, src]
+		var marks: Dictionary = _prop_marks(b, lit)
+		if str(marks["fault"]) != "":
+			return str(marks["fault"])
+		live += int(marks["live"])
 	return "" if live > 0 else "no live prop marks"
+
+## Why no props are near the player.
+static func _props_missing() -> String:
+	var tree: SceneTree = Engine.get_main_loop() as SceneTree
+	var n: int = 0
+	var d: float = INF
+	var at: Vector3 = (tree.get_first_node_in_group("player") as Node3D).global_position
+	for g in PROPS:
+		for b: Node in tree.get_nodes_in_group(g):
+			n += 1
+			if b is Node3D:
+				d = minf(d, (b as Node3D).global_position.distance_to(at))
+	return "no props within %.0f m (props=%d nearest=%.1f at %s)" % [NEAR, n, d, at]
+
+## One prop's live-mark count and first mark fault ("" when every live mark is on the grid, sourced at a cast).
+static func _prop_marks(b: Node3D, lit: Node) -> Dictionary:
+	var live: int = 0
+	for slot in K.MARK_N:
+		var m: MeshInstance3D = lit.get("marks")[slot] as MeshInstance3D
+		if m == null:
+			continue
+		var mat: ShaderMaterial = m.material_override as ShaderMaterial
+		if not m.visible or mat == null:
+			continue
+		live += 1
+		if absf(float(mat.get_shader_parameter("grid")) - K.HUB_GRID) > 0.001:
+			return {"live": live, "fault": "%s off grid" % b.name}
+		var src: Vector2 = lit.get("_src_at")[slot]
+		if not LightRt._casts.any(func(c: Dictionary) -> bool: return src.distance_to(c["xz"]) < 0.05):
+			return {"live": live, "fault": "%s slot%d not sourced at a torch/crystal (src %s)" % [b.name, slot, src]}
+	return {"live": live, "fault": ""}
 const MIN_DOT := 0.9
 
 ## .light (player by a torch/crystal after .to_torch): a live mark whose source is that cast (drive.gd _drive_many) and
@@ -159,22 +172,35 @@ static func fault() -> String:
 	var live: int = 0
 	var bodies: int = 0
 	var marks: int = 0
+	var player_at: Vector3 = (tree.get_first_node_in_group("player") as Node3D).global_position
 	for g in ["player", "enemies"]:
 		for b: Node in tree.get_nodes_in_group(g):
 			var lit: Node = b.get_node_or_null("ActorLit")
-			if lit == null or (b as Node3D).global_position.distance_to(tree.get_first_node_in_group("player").global_position) > NEAR:
+			if lit == null or (b as Node3D).global_position.distance_to(player_at) > NEAR:
 				continue
 			bodies += 1
 			for m: MeshInstance3D in lit.get("marks"):
 				if m == null:
 					continue
 				marks += 1
-				var mat: ShaderMaterial = m.material_override as ShaderMaterial
-				if not m.visible or mat == null:
+				if not _mark_live(m):
 					continue
 				live += 1
-				if absf(float(mat.get_shader_parameter("grid")) - K.HUB_GRID) > 0.001:
-					return "%s off grid (grid=%s)" % [b.name, mat.get_shader_parameter("grid")]
-				if String(lit.get("solid")) == "" and float(mat.get_shader_parameter("contact_on")) < 0.5:
-					return "%s no per-column contact" % b.name
+				var f: String = _mark_fault(b, m, lit)
+				if f != "":
+					return f
 	return "" if live > 0 else "no live marks (bodies=%d marks=%d)" % [bodies, marks]
+
+## A mark that is drawn (visible, with a material).
+static func _mark_live(m: MeshInstance3D) -> bool:
+	var mat: ShaderMaterial = m.material_override as ShaderMaterial
+	return m.visible and mat != null
+
+## One live mark's fault ("" when it is per-cell on the grid with per-column contact).
+static func _mark_fault(b: Node, m: MeshInstance3D, lit: Node) -> String:
+	var mat: ShaderMaterial = m.material_override as ShaderMaterial
+	if absf(float(mat.get_shader_parameter("grid")) - K.HUB_GRID) > 0.001:
+		return "%s off grid (grid=%s)" % [b.name, mat.get_shader_parameter("grid")]
+	if String(lit.get("solid")) == "" and float(mat.get_shader_parameter("contact_on")) < 0.5:
+		return "%s no per-column contact" % b.name
+	return ""

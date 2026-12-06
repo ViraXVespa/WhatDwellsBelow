@@ -30,15 +30,19 @@ static func maintain(host: Node) -> void:
 	var need_stamp: bool = _stamp_needed(rt, rect, key)
 	if not need_plan and not need_stamp and not need_torch:
 		return
-	if need_plan:
+	_do_step(host, rt, rect, key, entering)
+
+## Plan, then stamp, then refill: the one step maintain takes this tick.
+static func _do_step(host: Node, rt: Variant, rect: Rect2i, key: String, entering: bool) -> void:
+	if _plan_needed(rt, entering):
 		_plan_step(host, rt, rect, entering)
 		return
-	if need_stamp:
+	if _stamp_needed(rt, rect, key):
 		_stamp_step(host, rt, rect, key, entering)
 		return
 	Dbg.hitch("light_refill")
 	Dbg.lt_dnote("light_kind", "refill")
-	rt._live = live
+	rt._live = Lights._live_key(host)
 	_refill(host)
 
 static func _is_entering(rt: Variant) -> bool:
@@ -113,11 +117,14 @@ static func _begin_dungeon(host: Node, rect: Rect2i) -> RefCounted:
 		sw = int(host.data.get("solid_w", 0))
 		sh = int(host.data.get("solid_h", 0))
 		n = maxi(1, int(host.data.get("solid_n", 1)))
-	var lights: Array = Lights._dungeon_lights(host, x0, z0, tw, th)
+	var lights: Array = Lights._dungeon_lights(host, Rect2i(x0, z0, tw, th))
 	var loops: Array = []
 	if host.data.has("outline_loops") and host.data["outline_loops"] is Array:
 		loops = host.data["outline_loops"]
-	return Stamp.begin(tw, th, lights, Stamp.COL_FLOOR, solid, sw, sh, n, x0, z0, loops)
+	return Stamp.begin({
+		"tw": tw, "th": th, "lights": lights, "ambient": Stamp.COL_FLOOR, "solid": solid,
+		"sw": sw, "sh": sh, "n": n, "x0": x0, "z0": z0, "loops": loops,
+	})
 
 ## Every dungeon frame: run STAGE_US of a pending walking restamp (maintain itself only runs on the 0.2 s stream tick).
 static func step() -> void:
@@ -158,10 +165,7 @@ static func _ring_rect(host: Node) -> Rect2i:
 	var stream: GDScript = Grid
 	var pc: Vector2i = Lights._focus(host)
 	var origin_cell: Vector2i = stream.chunk_origin(pc)
-	var mode := ""
-	if App.present:
-		mode = str(App.present.get("_mode"))
-	var entering: bool = mode == "enter_hold" or mode == "enter_fade" or rt._rect.size.x < 1
+	var entering: bool = _is_entering(rt)
 	var ring: int = int(stream.RING_IN) if entering else int(stream.RING_OUT)
 	var chunk: int = int(stream.CHUNK)
 	var map_w: int = int(host.data.w)
@@ -176,15 +180,15 @@ static func _ring_rect(host: Node) -> Rect2i:
 	z1 = clampi(z1, z0 + 1, map_h)
 	var hold: int = chunk
 	if rt._rect.size.x >= chunk and rt._rect.size.y >= chunk:
-		var hx0: int = rt._rect.position.x
-		var hz0: int = rt._rect.position.y
-		var hx1: int = hx0 + rt._rect.size.x
-		var hz1: int = hz0 + rt._rect.size.y
 		if entering:
 			return rt._rect
-		if pc.x >= hx0 + hold and pc.x < hx1 - hold and pc.y >= hz0 + hold and pc.y < hz1 - hold:
+		if _in_hold(pc, rt._rect, hold):
 			return rt._rect
 	return Rect2i(x0, z0, x1 - x0, z1 - z0)
+
+## The player is still this far inside the stamped rect on every side: keep it, no restamp.
+static func _in_hold(pc: Vector2i, rect: Rect2i, hold: int) -> bool:
+	return pc.x >= rect.position.x + hold and pc.x < rect.end.x - hold and pc.y >= rect.position.y + hold and pc.y < rect.end.y - hold
 static func _refill(host: Node) -> void:
 	var rt: Variant = load(RT_PATH)
 	if rt._bill == null:

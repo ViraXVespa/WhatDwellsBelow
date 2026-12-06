@@ -42,9 +42,9 @@ static func body() -> Texture2D:
 	]
 	ArtFill.poly(img, gem, GEM)
 	_shade_gem(img)
-	_line(img, 220, 8, 18, 150, GEM_DARK)
-	_line(img, 220, 8, 422, 150, GEM_DARK)
-	_line(img, 30, 52, 410, 52, GEM_DARK)
+	_line(img, Vector2i(220, 8), Vector2i(18, 150), GEM_DARK)
+	_line(img, Vector2i(220, 8), Vector2i(422, 150), GEM_DARK)
+	_line(img, Vector2i(30, 52), Vector2i(410, 52), GEM_DARK)
 	ArtFill.poly(img, [Vector2i(220, 34), Vector2i(PALE.position.x, PALE.position.y), Vector2i(PALE.position.x, PALE.end.y), Vector2i(PALE.end.x, PALE.end.y), Vector2i(PALE.end.x, PALE.position.y)], FACE)
 	_wash_face(img)
 	_plinth(img)
@@ -86,10 +86,14 @@ static func _wash_face(img: Image) -> void:
 
 static func _plinth(img: Image) -> void:
 	## Two rough slabs, the lower one wider, matching the hub crystal's pedestal.
-	_slab(img, 58, PLINTH_Y, 382, PLINTH_Y + 34, STONE, 4)
-	_slab(img, 22, PLINTH_Y + 26, 418, ART_H - 4, STONE_DARK, 5)
+	_slab(img, Rect2i(58, PLINTH_Y, 382 - 58, 34), STONE, 4)
+	_slab(img, Rect2i(22, PLINTH_Y + 26, 418 - 22, ART_H - 4 - (PLINTH_Y + 26)), STONE_DARK, 5)
 
-static func _slab(img: Image, x0: int, y0: int, x1: int, y1: int, col: Color, stones: int) -> void:
+static func _slab(img: Image, rect: Rect2i, col: Color, stones: int) -> void:
+	var x0: int = rect.position.x
+	var y0: int = rect.position.y
+	var x1: int = rect.end.x
+	var y1: int = rect.end.y
 	var cuts: Array[int] = [x0]
 	@warning_ignore("integer_division")
 	var step: int = maxi(1, (x1 - x0) / stones)
@@ -137,17 +141,22 @@ static func _core(img: Image, cx: int, cy: int) -> void:
 				col = GEM_LIT
 			_px(img, x, y, col)
 
-static func _line(img: Image, x0: int, y0: int, x1: int, y1: int, col: Color) -> void:
-	var steps: int = maxi(absi(x1 - x0), absi(y1 - y0))
+static func _line(img: Image, from_pt: Vector2i, to_pt: Vector2i, col: Color) -> void:
+	var steps: int = maxi(absi(to_pt.x - from_pt.x), absi(to_pt.y - from_pt.y))
 	if steps < 1:
-		_px(img, x0, y0, col)
+		_px(img, from_pt.x, from_pt.y, col)
 		return
 	for i: int in range(steps + 1):
 		var t: float = float(i) / float(steps)
-		var x: int = int(round(lerpf(float(x0), float(x1), t)))
-		var y: int = int(round(lerpf(float(y0), float(y1), t)))
+		var x: int = int(round(lerpf(float(from_pt.x), float(to_pt.x), t)))
+		var y: int = int(round(lerpf(float(from_pt.y), float(to_pt.y), t)))
 		if x >= 0 and y >= 0 and x < ART_W and y < ART_H and img.get_pixel(x, y).a > 0.5:
 			img.set_pixel(x, y, col)
+
+static func _is_rim(img: Image, x: int, y: int) -> bool:
+	if x == 0 or y == 0 or x == ART_W - 1 or y == ART_H - 1:
+		return true
+	return img.get_pixel(x - 1, y).a < 0.5 or img.get_pixel(x + 1, y).a < 0.5 or img.get_pixel(x, y - 1).a < 0.5 or img.get_pixel(x, y + 1).a < 0.5
 
 static func _outline(img: Image) -> void:
 	var mark: Array[Vector2i] = []
@@ -155,10 +164,7 @@ static func _outline(img: Image) -> void:
 		for x: int in ART_W:
 			if img.get_pixel(x, y).a < 0.5:
 				continue
-			var rim: bool = x == 0 or y == 0 or x == ART_W - 1 or y == ART_H - 1
-			if not rim:
-				rim = img.get_pixel(x - 1, y).a < 0.5 or img.get_pixel(x + 1, y).a < 0.5 or img.get_pixel(x, y - 1).a < 0.5 or img.get_pixel(x, y + 1).a < 0.5
-			if rim:
+			if _is_rim(img, x, y):
 				mark.append(Vector2i(x, y))
 	for p: Vector2i in mark:
 		img.set_pixel(p.x, p.y, EDGE)

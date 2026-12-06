@@ -128,20 +128,8 @@ static func _bag_has(uid: int) -> bool:
 	return false
 
 static func _stage_hold(uid: int) -> bool:
-	var copy: Dictionary = {}
-	var found: bool = false
-	for slot_name: String in _SLOTS:
-		var raw: Variant = App.prog.holds.get(slot_name, [])
-		if not (raw is Array):
-			continue
-		for one: Variant in raw:
-			if one is Dictionary and int((one as Dictionary).get("uid", 0)) == uid:
-				copy = (one as Dictionary).duplicate(true)
-				found = true
-				break
-		if found:
-			break
-	if not found:
+	var copy: Dictionary = _find_hold(uid)
+	if copy.is_empty():
 		return false
 	copy["hold"] = false
 	copy["kit_src"] = ""
@@ -151,6 +139,17 @@ static func _stage_hold(uid: int) -> bool:
 		if moved is Dictionary:
 			App.prog.bank_items.append(moved)
 	return App.prog.add_to_bag(copy)
+
+## The held roll with this uid, duplicated ({} when no slot holds it).
+static func _find_hold(uid: int) -> Dictionary:
+	for slot_name: String in _SLOTS:
+		var raw: Variant = App.prog.holds.get(slot_name, [])
+		if not (raw is Array):
+			continue
+		for one: Variant in raw:
+			if one is Dictionary and int((one as Dictionary).get("uid", 0)) == uid:
+				return (one as Dictionary).duplicate(true)
+	return {}
 
 static func _point_hold(uid: int) -> void:
 	for slot_name: String in _SLOTS:

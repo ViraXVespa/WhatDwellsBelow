@@ -47,7 +47,7 @@ static func shelf(lift: float, foot: int) -> Texture2D:
 	var face: Color = PAGE_COL.lerp(Color(1, 1, 1, 1), clampf(lift - 0.7, 0.0, 0.3))
 	if lift < 0.75:
 		face = CLOTH_DK.lerp(PAGE_COL, 0.35)
-	var img: Image = UiBuild.row_card(w, h, foot, face, CLOTH, STITCH)
+	var img: Image = UiBuild.row_card(Vector2i(w, h), foot, face, CLOTH, STITCH)
 	if foot > 0:
 		_fill(img, Rect2i(4, h, w - 8, foot), Color(NIGHT, 0.45))
 	return UiBuild.keep(_images, key, img)

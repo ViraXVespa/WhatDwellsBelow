@@ -78,23 +78,30 @@ static func _collect_groups(host: Node, tree: SceneTree, out: Array) -> void:
 	for n: Node in tree.get_nodes_in_group("pickups"):
 		_add(host, out, n, _pickup_kind(n))
 
+## A cell on the revealed map (in bounds and visited).
+static func _on_map(host: Node, x: int, y: int) -> bool:
+	if x < 0 or y < 0 or x >= int(host.data.w) or y >= int(host.data.h):
+		return false
+	return host.visited[Gen.idx(x, y, int(host.data.w))] != 0
+
 static func _collect_enemies(host: Node, tree: SceneTree, out: Array, pc: Vector2) -> void:
 	var rng: float = float(App.bal.map_enemy_range)
 	for n: Node in tree.get_nodes_in_group("enemies"):
-		if not (n is Node3D) or n.get("dead") == true or n.is_queued_for_deletion():
-			continue
-		var p: Vector3 = (n as Node3D).global_position
-		var at := Vector2(p.x, p.z)
-		if at.distance_to(pc) > rng and not plant_no_range:
-			continue
-		var x: int = floori(p.x)
-		var y: int = floori(p.z)
-		var w: int = int(host.data.w)
-		if x < 0 or y < 0 or x >= w or y >= int(host.data.h):
-			continue
-		if host.visited[Gen.idx(x, y, w)] == 0:
-			continue
-		out.append([at.snapped(SNAP), _enemy_kind(n)])
+		var mark: Array = _enemy_mark(host, n, pc, rng)
+		if not mark.is_empty():
+			out.append(mark)
+
+## One enemy's mark, or [] when it does not show (dead, out of range, off the revealed map).
+static func _enemy_mark(host: Node, n: Node, pc: Vector2, rng: float) -> Array:
+	if not (n is Node3D) or n.get("dead") == true or n.is_queued_for_deletion():
+		return []
+	var p: Vector3 = (n as Node3D).global_position
+	var at := Vector2(p.x, p.z)
+	if at.distance_to(pc) > rng and not plant_no_range:
+		return []
+	if not _on_map(host, floori(p.x), floori(p.z)):
+		return []
+	return [at.snapped(SNAP), _enemy_kind(n)]
 
 static func _enemy_kind(n: Node) -> int:
 	if n.get("is_boss") == true:
@@ -107,13 +114,18 @@ static func _add(host: Node, out: Array, n: Node, kind: int) -> void:
 	if kind < 0 or not (n is Node3D) or n.is_queued_for_deletion():
 		return
 	var p: Vector3 = (n as Node3D).global_position
-	var x: int = floori(p.x)
-	var y: int = floori(p.z)
-	if x < 0 or y < 0 or x >= int(host.data.w) or y >= int(host.data.h):
-		return
-	if host.visited[Gen.idx(x, y, int(host.data.w))] == 0:
+	if not _on_map(host, floori(p.x), floori(p.z)):
 		return
 	out.append([Vector2(p.x, p.z).snapped(SNAP), kind])
+
+## A spent thing shows nothing; a live one shows its kind.
+static func _unless_spent(spent: bool, kind: int) -> int:
+	return -1 if spent else kind
+
+static func _gather_kind(n: Node, k: String) -> int:
+	if int(n.get("hits")) <= 0:
+		return -1
+	return ViewS.ORE if k == "mine" else ViewS.WOOD
 
 static func _interact_kind(n: Node) -> int:
 	if n.get("hidden") == true:
@@ -121,17 +133,15 @@ static func _interact_kind(n: Node) -> int:
 	var k: String = str(n.get("kind"))
 	var spent: bool = n.get("used") == true
 	if k == "extract_gate" or k.begins_with("clerk"):
-		return -1 if spent else ViewS.GATE
+		return _unless_spent(spent, ViewS.GATE)
 	if k.ends_with("chest"):
-		return -1 if spent else ViewS.CHEST
+		return _unless_spent(spent, ViewS.CHEST)
 	if k == "shrine":
-		return -1 if spent else ViewS.SHRINE
+		return _unless_spent(spent, ViewS.SHRINE)
 	if k == "campfire":
-		return -1 if spent else ViewS.CAMPFIRE
+		return _unless_spent(spent, ViewS.CAMPFIRE)
 	if k == "mine" or k == "wood":
-		if int(n.get("hits")) <= 0:
-			return -1
-		return ViewS.ORE if k == "mine" else ViewS.WOOD
+		return _gather_kind(n, k)
 	var fixed: Dictionary = {"shop": ViewS.SHOP, "quest_item": ViewS.QUEST, "lever": ViewS.LEVER}
 	return int(fixed.get(k, -1))
 

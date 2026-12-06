@@ -40,14 +40,19 @@ static func _mask_run(plant: bool) -> String:
 		while x <= v.x + v.w + 0.3:
 			var z: float = v.z - v.w - 0.3
 			while z <= v.z + v.w + 0.3:
-				if Pools.light_at(Vector3(x, 0.0, z), Vector3.UP, 0.0).get_luminance() > 0.0:
-					lit += 1
-					if not Pools.mask_at(Vector2(x, z)) and bad.size() < 4:
-						bad.append("%.2f,%.2f" % [x, z])
+				lit += _mask_point(bad, x, z)
 				z += 0.07
 			x += 0.07
 	LampPools.apply(App.Touch.scene_host(), [])
 	return "no lit points" if lit == 0 else ", ".join(bad)
+
+## One sample point: 1 when lit (and noted when the mask would skip it), else 0.
+static func _mask_point(bad: PackedStringArray, x: float, z: float) -> int:
+	if Pools.light_at(Vector3(x, 0.0, z), Vector3.UP, 0.0).get_luminance() <= 0.0:
+		return 0
+	if not Pools.mask_at(Vector2(x, z)) and bad.size() < 4:
+		bad.append("%.2f,%.2f" % [x, z])
+	return 1
 
 static func _run(plant: bool) -> Array:
 	var root: Node = App.Touch.scene_host()

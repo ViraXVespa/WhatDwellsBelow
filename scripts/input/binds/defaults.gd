@@ -8,6 +8,13 @@ static func register() -> void:
 	for extra in ["weapon_1", "weapon_2", "weapon_3"]:
 		if InputMap.has_action(extra):
 			InputMap.erase_action(extra)
+	_register_rows()
+	_register_menu()
+	strip_key("ui_accept", KEY_SPACE)
+	strip_key("ui_select", KEY_SPACE)
+	load("res://scripts/input/binds/letter_fit.gd").fit()
+
+static func _register_rows() -> void:
 	for r: Dictionary in Table.ROWS:
 		var a: String = str(r.id)
 		if InputMap.has_action(a):
@@ -17,6 +24,8 @@ static func register() -> void:
 		for pool in ["kb", "pad"]:
 			for e: InputEvent in Table.stock(r, pool):
 				InputMap.action_add_event(a, e)
+
+static func _register_menu() -> void:
 	for m: Dictionary in Table.MENU:
 		var a: String = str(m.id)
 		if not InputMap.has_action(a):
@@ -24,9 +33,6 @@ static func register() -> void:
 		for pool in ["kb", "pad"]:
 			for e: InputEvent in Table.stock(m, pool):
 				_ensure(a, e)
-	strip_key("ui_accept", KEY_SPACE)
-	strip_key("ui_select", KEY_SPACE)
-	load("res://scripts/input/binds/letter_fit.gd").fit()
 
 ## Adds the event unless the action already has an equal one (the engine ships its own ui_* events).
 static func _ensure(action: String, ev: InputEvent) -> void:

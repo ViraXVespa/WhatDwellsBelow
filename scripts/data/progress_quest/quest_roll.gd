@@ -2,8 +2,17 @@ extends Object
 
 ## Quest board offer roll / accept / abandon.
 
+## The active quest is still unfinished: keep it, do not re-roll over it.
+static func _active_unfinished(p: Object) -> bool:
+	return not p.quest_active.is_empty() and int(p.quest_active.get("have", 0)) < int(p.quest_active.get("need", 1))
+
+## Name a named quest: "Gra" + a suffix, title from the name and type.
+static func _name_quest(q: Dictionary, pick: int) -> void:
+	q.nname = "Gra" + ["tok", "nash", "rath"][pick]
+	q.title = App.tr("common.vanquish_the") % [q.nname, q.type]
+
 static func roll_quests(p: Object, keep_active: bool) -> void:
-	if keep_active and not p.quest_active.is_empty() and int(p.quest_active.get("have", 0)) < int(p.quest_active.get("need", 1)):
+	if keep_active and _active_unfinished(p):
 		return
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	rng.randomize()
@@ -27,10 +36,9 @@ static func roll_quests(p: Object, keep_active: bool) -> void:
 			continue
 		used[q.kind] = true
 		if str(q.kind) == "named":
-			q.nname = "Gra" + ["tok", "nash", "rath"][rng.randi() % 3]
-			q.title = App.tr("common.vanquish_the") % [q.nname, q.type]
+			_name_quest(q, rng.randi() % 3)
 		p.quests_offered.append(q)
-	if keep_active and not p.quest_active.is_empty() and int(p.quest_active.get("have", 0)) < int(p.quest_active.get("need", 1)):
+	if keep_active and _active_unfinished(p):
 		pass
 	elif not keep_active:
 		p.quest_active = {}
@@ -50,8 +58,7 @@ static func accept_quest(p: Object, i: int) -> String:
 	p.quests_offered.remove_at(i)
 	if str(p.quest_active.kind) == "named":
 		if str(p.quest_active.get("nname", "")) == "":
-			p.quest_active.nname = "Gra" + ["tok", "nash", "rath"][randi() % 3]
-			p.quest_active.title = App.tr("common.vanquish_the") % [p.quest_active.nname, p.quest_active.type]
+			_name_quest(p.quest_active, randi() % 3)
 		App.quest_named_type = str(p.quest_active.type)
 		App.quest_named_name = str(p.quest_active.nname)
 	else:

@@ -37,21 +37,29 @@ static func migrate(rows: Array) -> Array:
 	for a: String in NEW_IN_2:
 		out.append({"action": a, "type": "none"})  # Binds.apply clears the action first, then adds what survives
 	for pool: String in ["kb", "pad"]:
-		var mine: Array = _pool_rows(rows, pool)
-		if untouched(mine, pool):
-			for r: Dictionary in Table.ROWS:
-				for e: InputEvent in Table.stock(r, pool):
-					out.append(row_of(str(r.id), e, pool))
-			continue
-		out.append_array(mine)
-		var taken: Dictionary = {}
-		for m: Dictionary in mine:
-			taken[sig_row(m)] = true
-		for a: String in NEW_IN_2:
-			for e: InputEvent in Table.stock(Table.row(a), pool):
-				var nr: Dictionary = row_of(a, e, pool)
-				if not taken.has(sig_row(nr)):
-					out.append(nr)
+		out.append_array(_migrate_pool(rows, pool))
+	return out
+
+## One pool's migrated rows: untouched pools take the current defaults whole; a changed pool keeps its saved
+## rows, plus the new actions' defaults that do not collide with them.
+static func _migrate_pool(rows: Array, pool: String) -> Array:
+	var mine: Array = _pool_rows(rows, pool)
+	if untouched(mine, pool):
+		var out: Array = []
+		for r: Dictionary in Table.ROWS:
+			for e: InputEvent in Table.stock(r, pool):
+				out.append(row_of(str(r.id), e, pool))
+		return out
+	var out: Array = []
+	out.append_array(mine)
+	var taken: Dictionary = {}
+	for m: Dictionary in mine:
+		taken[sig_row(m)] = true
+	for a: String in NEW_IN_2:
+		for e: InputEvent in Table.stock(Table.row(a), pool):
+			var nr: Dictionary = row_of(a, e, pool)
+			if not taken.has(sig_row(nr)):
+				out.append(nr)
 	return out
 
 ## True when the saved pool is exactly the layout-1 defaults (any order).

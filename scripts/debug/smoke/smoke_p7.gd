@@ -14,6 +14,24 @@ static func p7(host: Node) -> void:
 	var hud: Variant = host.get("hud")
 	printerr("P7: res=" + ProjectSettings.globalize_path("res://"))
 	printerr("P7: hud=" + str(hud != null))
+	_p7_pause(host, hud)
+	Binds7.run()
+	printerr("P7: binds_flows=true")
+	UiPrep.run(host)
+	_p7_playtest(host)
+	_p7_recap()
+	printerr("P7: pause_themed=" + str(true))
+	printerr("P7: hud_ok=" + str(hud != null and hud.get("hp_lab") != null and hud.get("food_lab") != null))
+	printerr("P7: playtest_ok=" + str((App.debug.play.recs["fresh"] as Array).size() == 3 and (App.debug.play.recs["progressed"] as Array).size() == 3 and App.debug.play.history.size() >= 6))
+	printerr("P7: anim_ok=" + str(App.debug.anim_btn != null))
+	store_check()
+	campaign_check()
+	hub_check()
+	var Process := load("res://scripts/debug/smoke/smoke_process.gd") as GDScript
+	Process.run_p7(host)
+	tree(host).create_timer(0.4, true, false, true).timeout.connect(func(): tree(host).quit())
+
+static func _p7_pause(host: Node, hud: Variant) -> void:
 	var bits: PackedStringArray = PackedStringArray()
 	if hud:
 		for n: String in ["portrait", "hp_lab", "pot_lab", "dash_fill", "spec_fill", "lvl", "res", "floor_lab", "food_lab", "shrine_lab", "boss_lab"]:
@@ -35,9 +53,8 @@ static func p7(host: Node) -> void:
 			sys = true
 	printerr("P7: system_dispel_aim=" + str(sys))
 	App.pause_menu.close_ui()
-	Binds7.run()
-	printerr("P7: binds_flows=true")
-	UiPrep.run(host)
+
+static func _p7_playtest(host: Node) -> void:
 	App.debug.show_menu()
 	printerr("P7: debug_open=" + str(App.debug.open))
 	App.debug.page = "anim"
@@ -56,6 +73,8 @@ static func p7(host: Node) -> void:
 	App.debug.play.apply_rec("fresh", 0)
 	printerr("P7: applied_fresh_ideal")
 	App.debug.hide_menu()
+
+static func _p7_recap() -> void:
 	App.prog.bag.clear()
 	App.gold = 0
 	App.ore = 0
@@ -67,16 +86,6 @@ static func p7(host: Node) -> void:
 	App.recap.skip_drain()
 	printerr("P7: recap_drain=" + str(App.tel.recap_drain) + " waste=" + str(App.recap.last_title.find("waste") >= 0))
 	App.recap._finish()
-	printerr("P7: pause_themed=" + str(true))
-	printerr("P7: hud_ok=" + str(hud != null and hud.get("hp_lab") != null and hud.get("food_lab") != null))
-	printerr("P7: playtest_ok=" + str((App.debug.play.recs["fresh"] as Array).size() == 3 and (App.debug.play.recs["progressed"] as Array).size() == 3 and App.debug.play.history.size() >= 6))
-	printerr("P7: anim_ok=" + str(App.debug.anim_btn != null))
-	store_check()
-	campaign_check()
-	hub_check()
-	var Process := load("res://scripts/debug/smoke/smoke_process.gd") as GDScript
-	Process.run_p7(host)
-	tree(host).create_timer(0.4, true, false, true).timeout.connect(func(): tree(host).quit())
 static func store_check() -> void:
 	StoreS.store_check()
 

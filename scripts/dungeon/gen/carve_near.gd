@@ -81,32 +81,25 @@ static func _hug_gap() -> int:
 
 static func _cell_hugs(grid: PackedByteArray, w: int, h: int, x: int, y: int, gap: int, a: Dictionary, b: Dictionary) -> bool:
 	var r: int = maxi(1, gap)
-	var ax0: int = int(a["x"])
-	var ay0: int = int(a["y"])
-	var ax1: int = ax0 + int(a["w"])
-	var ay1: int = ay0 + int(a["h"])
-	var bx0: int = int(b["x"])
-	var by0: int = int(b["y"])
-	var bx1: int = bx0 + int(b["w"])
-	var by1: int = by0 + int(b["h"])
+	var ra := Rect2i(int(a["x"]), int(a["y"]), int(a["w"]), int(a["h"]))
+	var rb := Rect2i(int(b["x"]), int(b["y"]), int(b["w"]), int(b["h"]))
 	var y0: int = maxi(1, y - r)
 	var y1: int = mini(h - 2, y + r)
 	var x0: int = maxi(1, x - r)
 	var x1: int = mini(w - 2, x + r)
-	var yy: int = y0
-	while yy <= y1:
-		var row: int = yy * w
-		var xx: int = x0
-		while xx <= x1:
-			if xx != x or yy != y:
-				if grid[row + xx] == Hall.FLOOR:
-					var in_a: bool = xx >= ax0 and xx < ax1 and yy >= ay0 and yy < ay1
-					var in_b: bool = xx >= bx0 and xx < bx1 and yy >= by0 and yy < by1
-					if not in_a and not in_b:
-						return true
-			xx += 1
-		yy += 1
+	for yy in range(y0, y1 + 1):
+		for xx in range(x0, x1 + 1):
+			if xx == x and yy == y:
+				continue
+			if _floor_outside_rooms(grid, Vector2i(w, h), Vector2i(xx, yy), ra, rb):
+				return true
 	return false
+
+## A floor cell that lies in neither room (a hall hugging another room's wall, not its own).
+static func _floor_outside_rooms(grid: PackedByteArray, size: Vector2i, cell: Vector2i, ra: Rect2i, rb: Rect2i) -> bool:
+	if grid[cell.y * size.x + cell.x] != Hall.FLOOR:
+		return false
+	return not ra.has_point(cell) and not rb.has_point(cell)
 
 static func _axis_heading(a: Vector2i, b: Vector2i) -> Vector2i:
 	if b.x != a.x:

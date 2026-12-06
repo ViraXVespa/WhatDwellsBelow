@@ -165,14 +165,18 @@ class StrikeBar extends Control:
 		if what == NOTIFICATION_RESIZED or what == NOTIFICATION_TRANSFORM_CHANGED:
 			queue_redraw()
 
-	func _draw() -> void:
-		if line == null or not is_instance_valid(line):
-			return
+	func _strike_font() -> Font:
 		var font: Font = line.get_theme_font("font")
 		if font == null:
 			font = ThemeDB.fallback_font
 		if font == null:
 			font = get_theme_default_font()
+		return font
+
+	func _draw() -> void:
+		if line == null or not is_instance_valid(line):
+			return
+		var font: Font = _strike_font()
 		if font == null:
 			return
 		var fs: int = line.get_theme_font_size("font_size")
@@ -182,6 +186,9 @@ class StrikeBar extends Control:
 		var full: Vector2 = font.get_string_size(line.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs)
 		if full.x <= 1.0 or proud.x <= 1.0:
 			return
+		_draw_strike(font, fs, proud, full)
+
+	func _draw_strike(font: Font, fs: int, proud: Vector2, full: Vector2) -> void:
 		var origin := line.global_position - global_position
 		var text_top := 0.0
 		if line.vertical_alignment == VERTICAL_ALIGNMENT_CENTER:

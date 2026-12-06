@@ -5,6 +5,7 @@ extends Object
 const WALL := 0
 const FLOOR := 1
 const Carve := preload("res://scripts/dungeon/gen/carve.gd")
+const NBS: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
 
 static func idx(x: int, y: int, w: int) -> int:
 	return y * w + x
@@ -27,41 +28,40 @@ static func in_room(r: Dictionary, c: Vector2i) -> bool:
 
 static func room_exits(grid: PackedByteArray, w: int, h: int, r: Dictionary) -> int:
 	var seen := {}
-	var nbs: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
 	for yy in range(int(r.y), int(r.y) + int(r.h)):
 		for xx in range(int(r.x), int(r.x) + int(r.w)):
-			for d in nbs:
-				var nx: int = xx + d.x
-				var ny: int = yy + d.y
-				if nx < 1 or ny < 1 or nx >= w - 1 or ny >= h - 1:
-					continue
-				if grid[idx(nx, ny, w)] != FLOOR:
-					continue
-				var c := Vector2i(nx, ny)
-				if in_room(r, c) or seen.has(c):
-					continue
-				seen[c] = true
+			_exit_cell(grid, Vector2i(w, h), r, Vector2i(xx, yy), seen)
 	return seen.size()
+
+## One room cell's outside floor neighbours, added to `seen` (an exit is a floor cell just outside the room).
+static func _exit_cell(grid: PackedByteArray, size: Vector2i, r: Dictionary, cell: Vector2i, seen: Dictionary) -> void:
+	for d in NBS:
+		var nx: int = cell.x + d.x
+		var ny: int = cell.y + d.y
+		if nx < 1 or ny < 1 or nx >= size.x - 1 or ny >= size.y - 1:
+			continue
+		if grid[idx(nx, ny, size.x)] != FLOOR:
+			continue
+		var c := Vector2i(nx, ny)
+		if in_room(r, c) or seen.has(c):
+			continue
+		seen[c] = true
+
+## Fill a rect of a cell mask, clamped to the map (1 = in/near a room).
+static func _fill_mask(mask: PackedByteArray, size: Vector2i, rect: Rect2i) -> void:
+	for yy in range(rect.position.y, rect.end.y):
+		if yy >= 0 and yy < size.y:
+			var row: int = yy * size.x
+			for xx in range(rect.position.x, rect.end.x):
+				if xx >= 0 and xx < size.x:
+					mask[row + xx] = 1
 
 static func _ambush_roomish(w: int, h: int, rooms: Array) -> PackedByteArray:
 	var roomish: PackedByteArray = PackedByteArray()
 	roomish.resize(w * h)
 	roomish.fill(0)
 	for r in rooms:
-		var x0: int = int(r.x) - 1
-		var y0: int = int(r.y) - 1
-		var x1: int = int(r.x) + int(r.w)
-		var y1: int = int(r.y) + int(r.h)
-		var yy: int = y0
-		while yy <= y1:
-			if yy >= 0 and yy < h:
-				var row: int = yy * w
-				var xx: int = x0
-				while xx <= x1:
-					if xx >= 0 and xx < w:
-						roomish[row + xx] = 1
-					xx += 1
-			yy += 1
+		_fill_mask(roomish, Vector2i(w, h), Rect2i(int(r.x) - 1, int(r.y) - 1, int(r.w) + 2, int(r.h) + 2))
 	return roomish
 
 static func _ambush_halls(grid: PackedByteArray, w: int, h: int, roomish: PackedByteArray) -> Array[Vector2i]:
@@ -112,20 +112,7 @@ static func _deadend_inside(w: int, h: int, rooms: Array) -> PackedByteArray:
 	inside.resize(w * h)
 	inside.fill(0)
 	for r in rooms:
-		var ry: int = int(r.y)
-		var rx: int = int(r.x)
-		var rh: int = int(r.h)
-		var rw: int = int(r.w)
-		var y0: int = ry
-		while y0 < ry + rh:
-			if y0 >= 0 and y0 < h:
-				var row: int = y0 * w
-				var x0: int = rx
-				while x0 < rx + rw:
-					if x0 >= 0 and x0 < w:
-						inside[row + x0] = 1
-					x0 += 1
-			y0 += 1
+		_fill_mask(inside, Vector2i(w, h), Rect2i(int(r.x), int(r.y), int(r.w), int(r.h)))
 	return inside
 
 static func _deadend_room_cells(grid: PackedByteArray, w: int, h: int, rooms: Array) -> Array:

@@ -54,12 +54,42 @@ static func run(st: Dictionary, step: Dictionary) -> void:
 	var player: Node3D = host.get("player") as Node3D
 	var rig: Node = host.get_tree().get_first_node_in_group("camera_rig")
 	var cam: Camera3D = host.get_viewport().get_camera_3d()
-	if rig == null and cam != null and cam.get_parent().has_method("follow"):
-		rig = cam.get_parent()
+	rig = _sweep_rig(rig, cam)
 	if player == null or rig == null or cam == null or host.get("data") == null:
 		printerr("SHOT: fail op=sweep why=needs a dungeon floor with player and camera")
 		st.fail = "sweep: needs a dungeon floor with player and camera"
 		return
+	var ctx: Dictionary = await _sweep_ctx(st, step, player, rig, cam)
+	var tiles: Array = []
+	if not await _sweep_tiles(ctx, tiles):
+		return
+	_sweep_write(host, ctx, tiles)
+
+static func _sweep_rig(rig: Node, cam: Camera3D) -> Node:
+	if rig == null and cam != null and cam.get_parent().has_method("follow"):
+		rig = cam.get_parent()
+	return rig
+
+static func _sweep_tiles(ctx: Dictionary, tiles: Array) -> bool:
+	for r in int(ctx["rows"]):
+		for c in int(ctx["cols"]):
+			if not await _sweep_tile(ctx, r, c, tiles):
+				return false
+	return true
+
+static func _sweep_write(host: Node, ctx: Dictionary, tiles: Array) -> void:
+	var area: Rect2i = ctx["area"]
+	var size: Vector2 = ctx["size"]
+	var meta: Dictionary = {"x0": area.position.x, "z0": area.position.y, "w": area.size.x, "h": area.size.y, "ppu": float(ctx["ppu"]),
+		"sinp": float(ctx["sinp"]), "tile_w": int(size.x), "tile_h": int(size.y), "crop_x": int(ctx["mx"]), "crop_y": int(ctx["my"]), "cols": int(ctx["cols"]), "rows": int(ctx["rows"]), "tiles": tiles}
+	meta["marks"] = Marks.collect(host)
+	var f: FileAccess = FileAccess.open(Args.frames_dir().path_join("sweep.json"), FileAccess.WRITE)
+	if f != null:
+		f.store_string(JSON.stringify(meta, "  "))
+	printerr("SHOT: sweep tiles=%d cols=%d rows=%d canvas=%dx%d" % [tiles.size(), int(ctx["cols"]), int(ctx["rows"]), int(ctx["cw"]), int(ctx["ch"])])
+
+static func _sweep_ctx(st: Dictionary, step: Dictionary, player: Node3D, rig: Node, cam: Camera3D) -> Dictionary:
+	var host: Node = st.host
 	var stream: GDScript = load("res://scripts/world/dungeon_stream.gd") as GDScript
 	var margin: int = int(step.get("margin", 3))
 	var frames: int = int(step.get("frames", 8))
@@ -85,32 +115,42 @@ static func run(st: Dictionary, step: Dictionary) -> void:
 	var rows: int = maxi(1, int(ceil(float(ch - 2 * my) / float(sy))))
 	var dir: String = Args.frames_dir().path_join("tiles")
 	DirAccess.make_dir_recursive_absolute(dir)
-	var tiles: Array = []
-	for r in rows:
-		for c in cols:
-			var px: float = float(area.position.x) + (float(c * sx + mx) + (size.x - 2.0 * mx) * 0.5) / ppu
-			var pz: float = float(area.position.y) + (float(r * sy + my) + (size.y - 2.0 * my) * 0.5 + c0) / (sinp * ppu)
-			var at := Vector3(px, base.y, pz)
-			player.global_position = at
-			rig.call("follow", at)
-			await _frames(host, frames if tiles.size() > 0 else frames * 4, stream)
-			_hide_actors(host)
-			rig.call("follow", at)
-			await host.get_tree().process_frame
-			await RenderingServer.frame_post_draw
-			var img: Image = Capture._read_frame(host)
-			if img == null:
-				st.fail = "sweep: no_image"
-				return
-			img.convert(Image.FORMAT_RGB8)
-			var name: String = "t%02d-%02d.png" % [r, c]
-			img.save_png(dir.path_join(name))
-			var u: Vector2 = cam.unproject_position(Vector3(at.x, 0.0, at.z))
-			tiles.append({"file": name, "r": r, "c": c, "px": px, "pz": pz, "ux": u.x, "uy": u.y})
-	var meta: Dictionary = {"x0": area.position.x, "z0": area.position.y, "w": area.size.x, "h": area.size.y, "ppu": ppu,
-		"sinp": sinp, "tile_w": int(size.x), "tile_h": int(size.y), "crop_x": mx, "crop_y": my, "cols": cols, "rows": rows, "tiles": tiles}
-	meta["marks"] = Marks.collect(host)
-	var f: FileAccess = FileAccess.open(Args.frames_dir().path_join("sweep.json"), FileAccess.WRITE)
-	if f != null:
-		f.store_string(JSON.stringify(meta, "  "))
-	printerr("SHOT: sweep tiles=%d cols=%d rows=%d canvas=%dx%d" % [tiles.size(), cols, rows, cw, ch])
+	return {"st": st, "host": host, "player": player, "rig": rig, "cam": cam, "stream": stream, "frames": frames, "area": area, "size": size, "ppu": ppu, "sinp": sinp, "base": base, "c0": c0, "mx": mx, "my": my, "sx": sx, "sy": sy, "cols": cols, "rows": rows, "cw": cw, "ch": ch, "dir": dir}
+
+static func _sweep_tile(ctx: Dictionary, r: int, c: int, tiles: Array) -> bool:
+	var host: Node = ctx["host"]
+	var player: Node3D = ctx["player"]
+	var rig: Node = ctx["rig"]
+	var cam: Camera3D = ctx["cam"]
+	var stream: GDScript = ctx["stream"]
+	var area: Rect2i = ctx["area"]
+	var size: Vector2 = ctx["size"]
+	var ppu: float = float(ctx["ppu"])
+	var sinp: float = float(ctx["sinp"])
+	var base: Vector3 = ctx["base"]
+	var c0: float = float(ctx["c0"])
+	var mx: int = int(ctx["mx"])
+	var my: int = int(ctx["my"])
+	var sx: int = int(ctx["sx"])
+	var sy: int = int(ctx["sy"])
+	var frames: int = int(ctx["frames"])
+	var px: float = float(area.position.x) + (float(c * sx + mx) + (size.x - 2.0 * mx) * 0.5) / ppu
+	var pz: float = float(area.position.y) + (float(r * sy + my) + (size.y - 2.0 * my) * 0.5 + c0) / (sinp * ppu)
+	var at := Vector3(px, base.y, pz)
+	player.global_position = at
+	rig.call("follow", at)
+	await _frames(host, frames if tiles.size() > 0 else frames * 4, stream)
+	_hide_actors(host)
+	rig.call("follow", at)
+	await host.get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	var img: Image = Capture._read_frame(host)
+	if img == null:
+		(ctx["st"] as Dictionary)["fail"] = "sweep: no_image"
+		return false
+	img.convert(Image.FORMAT_RGB8)
+	var name: String = "t%02d-%02d.png" % [r, c]
+	img.save_png((ctx["dir"] as String).path_join(name))
+	var u: Vector2 = cam.unproject_position(Vector3(at.x, 0.0, at.z))
+	tiles.append({"file": name, "r": r, "c": c, "px": px, "pz": pz, "ux": u.x, "uy": u.y})
+	return true

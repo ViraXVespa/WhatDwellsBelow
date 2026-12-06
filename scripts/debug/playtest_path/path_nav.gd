@@ -78,19 +78,7 @@ static func los_reposition(pt: PlayHost, p: Node, target: Node) -> Vector2:
 	for dy: int in range(-6, 7):
 		for dx: int in range(-6, 7):
 			var c: Vector2i = Vector2i(here.x + dx, here.y + dy)
-			if not pt._steer_floor(c) or pt._prop_cell(c):
-				continue
-			var pos: Vector3 = Vector3(float(c.x) + 0.5, 0.0, float(c.y) + 0.5)
-			if pt._is_bow():
-				if not pt._has_los_from_wide(pos, target):
-					continue
-			elif not pt._has_los_from(pos, target):
-				continue
-			var td: float = Vector2(pos.x - (target as Node3D).global_position.x, pos.z - (target as Node3D).global_position.z).length()
-			if td > rng + 0.4:
-				continue
-			var walk: float = float(absi(dx) + absi(dy))
-			var score: float = 12.0 - walk - absf(td - rng * 0.65)
+			var score: float = _los_cell_score(pt, target, here, c, rng)
 			if score > best_score:
 				best_score = score
 				best = c
@@ -102,6 +90,21 @@ static func los_reposition(pt: PlayHost, p: Node, target: Node) -> Vector2:
 	if v.length() < 0.16 or not pt._dir_open(p, v):
 		return Vector2.ZERO
 	return v.normalized()
+
+static func _los_cell_score(pt: PlayHost, target: Node, here: Vector2i, c: Vector2i, rng: float) -> float:
+	if not pt._steer_floor(c) or pt._prop_cell(c):
+		return -9999.0
+	var pos: Vector3 = Vector3(float(c.x) + 0.5, 0.0, float(c.y) + 0.5)
+	if pt._is_bow():
+		if not pt._has_los_from_wide(pos, target):
+			return -9999.0
+	elif not pt._has_los_from(pos, target):
+		return -9999.0
+	var td: float = Vector2(pos.x - (target as Node3D).global_position.x, pos.z - (target as Node3D).global_position.z).length()
+	if td > rng + 0.4:
+		return -9999.0
+	var walk: float = float(Util._manh(c, here))
+	return 12.0 - walk - absf(td - rng * 0.65)
 
 static func step_dir(pt: PlayHost, p: Node, desired: Vector2) -> Vector2:
 	if desired.length() < 0.001:
@@ -124,6 +127,9 @@ static func step_dir(pt: PlayHost, p: Node, desired: Vector2) -> Vector2:
 		if gap != Vector2.ZERO:
 			return gap
 		return Vector2.ZERO
+	return _step_dir_blocked(pt, p, here, desired)
+
+static func _step_dir_blocked(pt: PlayHost, p: Node, here: Vector2i, desired: Vector2) -> Vector2:
 	var best: Vector2 = Vector2.ZERO
 	var best_score: float = 0.2
 	var dirs: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 1), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(-1, -1)]

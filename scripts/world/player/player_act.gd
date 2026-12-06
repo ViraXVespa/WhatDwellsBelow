@@ -5,19 +5,31 @@ const FloatS := preload("res://scripts/combat/float_num.gd")
 const Near := preload("res://scripts/world/player/near_interact.gd")
 const Ground := preload("res://scripts/world/player/ground.gd")
 
+## Who hit the player, for the death recap: source name and the killer's level.
+static func _note_hit_source(host: Node, src: String, hit_lv: int) -> void:
+	if src != "":
+		host.last_hit = src
+	if hit_lv >= 0:
+		host.last_hit_lv = hit_lv
+		host.last_hit_lv_set = true
+	else:
+		host.last_hit_lv = -1
+		host.last_hit_lv_set = false
+
+## Damage number over the player: a glance shows as a glance, never as a crit.
+static func _hit_float(host: Node, dmg: float, crit: bool) -> void:
+	var glance := false
+	if host.get("last_glance") != null:
+		glance = bool(host.get("last_glance"))
+		host.set("last_glance", false)
+	_float(host, int(round(dmg)), crit, glance and not crit)
+
 static func take_hit(host: Node, raw: float, from_dir: Vector2, crit: bool, src := "", hit_lv := -1) -> void:
 	if host.hp <= 0.0 or host.exiting:
 		return
 	if host.iframe > 0.0:
 		return
-	if src != "":
-		host.last_hit = src
-	if int(hit_lv) >= 0:
-		host.last_hit_lv = int(hit_lv)
-		host.last_hit_lv_set = true
-	else:
-		host.last_hit_lv = -1
-		host.last_hit_lv_set = false
+	_note_hit_source(host, src, hit_lv)
 	var dmg: float = App.bal.apply_defense(raw, App.prog.gear_def() + App.prog.skill_def())
 	if crit:
 		dmg *= App.bal.crit_mult
@@ -27,11 +39,7 @@ static func take_hit(host: Node, raw: float, from_dir: Vector2, crit: bool, src 
 	host.velocity += Vector3(from_dir.x, 0.0, from_dir.y) * App.bal.knockback * 0.45
 	App.sfx("hurt")
 	stop_gather(host)
-	var glance := false
-	if host.get("last_glance") != null:
-		glance = bool(host.get("last_glance"))
-		host.set("last_glance", false)
-	_float(host, int(round(dmg)), crit, glance and not crit)
+	_hit_float(host, dmg, crit)
 	if App.tel:
 		App.tel.note_damage_taken(dmg, host.hp, host.max_hp)
 	App.prog.add_run_xp("def", App.bal.xp_def_hit)
@@ -98,11 +106,23 @@ static func stop_gather(host: Node) -> void:
 	host.gathering = null
 	host.gather_t = 0.0
 
+## Something interrupted the gather: moved, dashed, attacked, or pressed special.
+static func _gather_broken(move: Vector2) -> bool:
+	return move.length() > 0.22 or Input.is_action_just_pressed("dash") or Input.is_action_pressed("attack") or Input.is_action_just_pressed("special")
+
+## Strike the node once; a finished node ends the gather.
+static func _gather_strike(host: Node) -> void:
+	if not host.gathering.has_method("strike"):
+		return
+	var r: Dictionary = host.gathering.strike()
+	if r.get("done", false):
+		stop_gather(host)
+
 static func tick_gather(host: Node, delta: float, move: Vector2) -> void:
 	if host.gathering == null or not is_instance_valid(host.gathering):
 		stop_gather(host)
 		return
-	if move.length() > 0.22 or Input.is_action_just_pressed("dash") or Input.is_action_pressed("attack") or Input.is_action_just_pressed("special"):
+	if _gather_broken(move):
 		stop_gather(host)
 		return
 	host.gather_t += delta
@@ -113,10 +133,7 @@ static func tick_gather(host: Node, delta: float, move: Vector2) -> void:
 		wait = float(host.gathering.interval)
 	if host.gather_t >= wait:
 		host.gather_t = 0.0
-		if host.gathering.has_method("strike"):
-			var r: Dictionary = host.gathering.strike()
-			if r.get("done", false):
-				stop_gather(host)
+		_gather_strike(host)
 
 static func refresh_prompt(host: Node) -> void:
 	if App.ui_open:
@@ -131,17 +148,26 @@ static func refresh_prompt(host: Node) -> void:
 	else:
 		App.interact_prompt = ""
 
+## Playtest path goal: the node the AI is walking to, if any.
+static func _playtest_goal() -> Node3D:
+	var pt: Node = App.playtest as Node
+	if pt != null and bool(pt.get("ai_on")) and pt.get("path_goal") is Node3D:
+		return pt.get("path_goal") as Node3D
+	return null
+
+static func _goal_radius(goal: Node3D) -> float:
+	var radius: float = 1.85
+	if goal.get("reach") != null:
+		radius = maxf(radius, float(goal.get("reach")))
+	return radius
+
 static func try_interact(host: Node) -> void:
 	if App.ui_open or host.interact_lock > 0.0:
 		return
+	var goal: Node3D = _playtest_goal()
 	var radius: float = 1.25
-	var goal: Node3D = null
-	var pt: Node = App.playtest as Node
-	if pt != null and bool(pt.get("ai_on")) and pt.get("path_goal") is Node3D:
-		goal = pt.get("path_goal") as Node3D
-		radius = 1.85
-		if goal.get("reach") != null:
-			radius = maxf(radius, float(goal.get("reach")))
+	if goal != null:
+		radius = _goal_radius(goal)
 	var best: Node = Near.aimed(host as Node3D, radius)
 	if best == null and goal == null:
 		best = Near.nearest(host as Node3D, 1.25)

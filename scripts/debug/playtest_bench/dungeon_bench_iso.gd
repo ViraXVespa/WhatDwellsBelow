@@ -74,19 +74,22 @@ static func _gather(host: Node) -> void:
 	var stack: Array[Node] = [tree.root]
 	var covered: Array[bool] = [false]
 	while stack.size() > 0:
-		var n: Node = stack.pop_back()
-		var under: bool = covered.pop_back()
-		var tag: String = Util._tag(n)
-		if tag != "":
-			BU.iso_add(host, n, tag)
-		elif not under:
-			_note_rest(n)
-		if tag == "floor" or tag == "walls" or tag == "sprites" or tag == "hud":
-			continue
-		var child_under: bool = Util._child_covered(n, tag, under)
-		for c in n.get_children():
-			stack.append(c)
-			covered.append(child_under)
+		_gather_step(host, stack, covered)
+
+static func _gather_step(host: Node, stack: Array[Node], covered: Array[bool]) -> void:
+	var n: Node = stack.pop_back()
+	var under: bool = covered.pop_back()
+	var tag: String = Util._tag(n)
+	if tag != "":
+		BU.iso_add(host, n, tag)
+	elif not under:
+		_note_rest(n)
+	if tag == "floor" or tag == "walls" or tag == "sprites" or tag == "hud":
+		return
+	var child_under: bool = Util._child_covered(n, tag, under)
+	for c in n.get_children():
+		stack.append(c)
+		covered.append(child_under)
 
 static func _counts(host: Node) -> String:
 	var tc: String = BU.tag_counts(host._iso_tag, PackedStringArray(["floor", "walls", "sprites", "props", "lights", "hud"]))
@@ -184,6 +187,12 @@ static func _hide_rest() -> void:
 
 static func _apply(host: Node, kind: String) -> void:
 	_restore(host)
+	_apply_hide(host, kind)
+	_apply_env_rest(kind)
+	_apply_scale_pin(kind)
+	pin_draw(host)
+
+static func _apply_hide(host: Node, kind: String) -> void:
 	var hide_kind: String = kind
 	if kind == "base2":
 		hide_kind = "base"
@@ -191,17 +200,20 @@ static func _apply(host: Node, kind: String) -> void:
 		Util._hide(host, "bare")
 	elif hide_kind != "base":
 		Util._hide(host, hide_kind)
+
+static func _apply_env_rest(kind: String) -> void:
 	if kind == "noenv" or Util._empty_kind(kind):
 		_clear_env()
 	if kind == "linear":
 		_set_linear()
 	if kind == "rest" or Util._empty_kind(kind):
 		_hide_rest()
+
+static func _apply_scale_pin(kind: String) -> void:
 	if kind == "empty1":
 		_scale_pin = 1.0
 	elif kind == "empty05":
 		_scale_pin = 0.5
-	pin_draw(host)
 
 static func _report(host: Node, kind: String) -> void:
 	var n: int = host._iso_dts.size()

@@ -133,12 +133,6 @@ var plant_ends: String:
 
 static func ends_fault(sites: Array) -> String:
 	var sp: GDScript = load("res://scripts/graphics/torch_plan/spans.gd") as GDScript
-	var ori: PackedVector2Array = sp.get("_sori")
-	var nrm: PackedVector2Array = sp.get("_snrm")
-	var ux: PackedFloat32Array = sp.get("_sux")
-	var uy: PackedFloat32Array = sp.get("_suy")
-	var slen: PackedFloat32Array = sp.get("_slen")
-	var pn: int = int(sp.get("_pn"))
 	var host: Node = _host()
 	var scale: float = float(maxi(1, int(host.data.get("solid_n", 1))))
 	var n_bad: int = 0
@@ -147,20 +141,7 @@ static func ends_fault(sites: Array) -> String:
 		var nx: float = float(site["nx"])
 		var nz: float = float(site["nz"])
 		var wall := Vector2(float(site["px"]) - nx * 0.12, float(site["pz"]) - nz * 0.12) * scale
-		var best_room: float = -INF
-		for i in pn:
-			if nrm[i].dot(Vector2(nx, nz)) < 0.99:
-				continue
-			var u := Vector2(ux[i], uy[i])
-			var along: float = (wall - ori[i]).dot(u)
-			if along < -0.01 or along > slen[i] + 0.01:
-				continue
-			if (wall - ori[i] - u * along).length() > 0.02 * scale:
-				continue
-			# Collinear runs can share the point: judge it on the run it sits deepest in.
-			var room: float = minf(along, slen[i] - along) - minf(0.5 * scale, slen[i] * 0.5 - 0.01)
-			if room > best_room:
-				best_room = room
+		var best_room: float = _ends_room(wall, Vector2(nx, nz), sp, scale)
 		if best_room == -INF:
 			continue
 		if best_room < 0.0:
@@ -168,3 +149,27 @@ static func ends_fault(sites: Array) -> String:
 			if first == "":
 				first = "%.2f,%.2f" % [float(site["px"]), float(site["pz"])]
 	return "" if n_bad == 0 else "on_end=%d first=%s" % [n_bad, first]
+
+## How far a torch site sits from the ends of the wall run it is on (negative = past an end, -INF = on no run).
+## Collinear runs can share the point: judge it on the run it sits deepest in.
+static func _ends_room(wall: Vector2, dir: Vector2, sp: GDScript, scale: float) -> float:
+	var ori: PackedVector2Array = sp.get("_sori")
+	var nrm: PackedVector2Array = sp.get("_snrm")
+	var ux: PackedFloat32Array = sp.get("_sux")
+	var uy: PackedFloat32Array = sp.get("_suy")
+	var slen: PackedFloat32Array = sp.get("_slen")
+	var pn: int = int(sp.get("_pn"))
+	var best_room: float = -INF
+	for i in pn:
+		if nrm[i].dot(dir) < 0.99:
+			continue
+		var u := Vector2(ux[i], uy[i])
+		var along: float = (wall - ori[i]).dot(u)
+		if along < -0.01 or along > slen[i] + 0.01:
+			continue
+		if (wall - ori[i] - u * along).length() > 0.02 * scale:
+			continue
+		var room: float = minf(along, slen[i] - along) - minf(0.5 * scale, slen[i] * 0.5 - 0.01)
+		if room > best_room:
+			best_room = room
+	return best_room

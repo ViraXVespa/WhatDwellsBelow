@@ -19,6 +19,19 @@ static func run(host: Node) -> bool:
 	sky.set_meta("btn_skin", "crystal")
 	sky.set_meta("prompt_ink", true)
 	host.add_child(sky)
+	var good: bool = _skins_crystal(sky, want)
+	var plain := CanvasLayer.new()
+	host.add_child(plain)
+	good = _skins_plain(plain, want) and good
+	var maps: Dictionary = {"loadout": "crystal", "extract": "crystal", "anvil": "neutral"}
+	var mapped: Dictionary = _skins_modes(maps)
+	good = good and mapped == maps
+	sky.queue_free()
+	plain.queue_free()
+	printerr("P7: host_skin=" + str(good) + " " + str(mapped))
+	return good
+
+static func _skins_crystal(sky: CanvasLayer, want: Dictionary) -> bool:
 	var tip: PanelContainer = UiBuild.tip_panel(80)
 	sky.add_child(tip)
 	var good: bool = _bg(tip).is_equal_approx(want["panel"])
@@ -44,20 +57,18 @@ static func run(host: Node) -> bool:
 	UiBuild.bars(sc, true)
 	var thumb: StyleBox = sc.get_v_scroll_bar().get_theme_stylebox("grabber")
 	good = good and thumb is StyleBoxFlat and (thumb as StyleBoxFlat).bg_color.is_equal_approx(want["edge"])
-	var plain := CanvasLayer.new()
-	host.add_child(plain)
+	return good
+
+static func _skins_plain(plain: CanvasLayer, want: Dictionary) -> bool:
 	var paper_tip: PanelContainer = UiBuild.tip_panel(80)
 	plain.add_child(paper_tip)
-	good = good and not _bg(paper_tip).is_equal_approx(want["panel"])
-	var maps: Dictionary = {"loadout": "crystal", "extract": "crystal", "anvil": "neutral"}
+	return not _bg(paper_tip).is_equal_approx(want["panel"])
+
+static func _skins_modes(maps: Dictionary) -> Dictionary:
 	var mapped: Dictionary = {}
 	for mode: String in maps:
 		mapped[mode] = _mode_skin(mode)
-	good = good and mapped == maps
-	sky.queue_free()
-	plain.queue_free()
-	printerr("P7: host_skin=" + str(good) + " " + str(mapped))
-	return good
+	return mapped
 
 ## Dark text never carries an outline (UiBuild.halo): a dark halo smudges dark ink.
 static func _no_dark_halo(root: Node) -> bool:

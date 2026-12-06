@@ -111,13 +111,7 @@ static func _use_fields(pt: PlayHost, _p: Node) -> Dictionary:
 	var out: Dictionary = {}
 	if not pt.interact:
 		return out
-	var n: Node = null
-	if pt.path_goal != null and is_instance_valid(pt.path_goal):
-		n = pt.path_goal
-	elif pt.has_meta("lock_n"):
-		var v: Variant = pt.get_meta("lock_n")
-		if v != null and is_instance_valid(v):
-			n = v
+	var n: Node = _use_target(pt)
 	if n == null:
 		return out
 	var k: String = str(n.get("kind"))
@@ -130,6 +124,15 @@ static func _use_fields(pt: PlayHost, _p: Node) -> Dictionary:
 	else:
 		out["use_ok"] = 0 if n.get("used") == true else 1
 	return out
+
+static func _use_target(pt: PlayHost) -> Node:
+	if pt.path_goal != null and is_instance_valid(pt.path_goal):
+		return pt.path_goal
+	if pt.has_meta("lock_n"):
+		var v: Variant = pt.get_meta("lock_n")
+		if v != null and is_instance_valid(v):
+			return v
+	return null
 
 static func _beat_perf() -> Dictionary:
 	var out: Dictionary = {}
@@ -225,22 +228,10 @@ static func _flush(file_name: String, events: Array, end_cond: String, end_fail:
 	if file_name == "":
 		file_name = "unknown.json"
 	var path: String = _dir().path_join(file_name)
-	var header: Dictionary = {}
-	if events.size() > 0 and events[0] is Dictionary and str(events[0].get("ev", "")) == "begin":
-		header = events[0]
+	var header: Dictionary = _flush_header(events)
 	var tel: Dictionary = _tel_slim()
-	var cond: String = end_cond
-	var fail: String = end_fail
-	if cond == "" and tel.has("end_cond"):
-		cond = str(tel.get("end_cond", ""))
-	if fail == "" and cond != "":
-		fail = cond
-	if App.tel != null:
-		var rid: String = str(App.tel.run_id)
-		if rid != "":
-			for ev: Variant in events:
-				if ev is Dictionary:
-					(ev as Dictionary)["run_id"] = rid
+	var cond_fail: Array = _flush_cond(tel, end_cond, end_fail)
+	_flush_stamp_run_id(events, tel)
 	var body: Dictionary = {
 		"kind": "wdb_playtest_journal",
 		"ver": 2,
@@ -250,8 +241,8 @@ static func _flush(file_name: String, events: Array, end_cond: String, end_fail:
 		"events": events,
 		"godot": _godot(),
 		"written": Time.get_datetime_string_from_system(false, true),
-		"end_cond": cond,
-		"fail": fail,
+		"end_cond": cond_fail[0],
+		"fail": cond_fail[1],
 	}
 	if not tel.is_empty():
 		body["tel"] = tel
@@ -259,3 +250,27 @@ static func _flush(file_name: String, events: Array, end_cond: String, end_fail:
 	if f:
 		f.store_string(JSON.stringify(body))
 		f.close()
+
+static func _flush_header(events: Array) -> Dictionary:
+	if events.size() > 0 and events[0] is Dictionary and str(events[0].get("ev", "")) == "begin":
+		return events[0]
+	return {}
+
+static func _flush_cond(tel: Dictionary, end_cond: String, end_fail: String) -> Array:
+	var cond: String = end_cond
+	var fail: String = end_fail
+	if cond == "" and tel.has("end_cond"):
+		cond = str(tel.get("end_cond", ""))
+	if fail == "" and cond != "":
+		fail = cond
+	return [cond, fail]
+
+static func _flush_stamp_run_id(events: Array, tel: Dictionary) -> void:
+	if App.tel == null:
+		return
+	var rid: String = str(App.tel.run_id)
+	if rid == "":
+		return
+	for ev: Variant in events:
+		if ev is Dictionary:
+			(ev as Dictionary)["run_id"] = rid

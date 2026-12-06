@@ -15,12 +15,12 @@ static func take_halls() -> Array:
 	_halls = []
 	return out
 
-static func _note_rect(map_w: int, map_h: int, x0: int, y0: int, x1: int, y1: int, heading: Vector2i, width: int) -> void:
+static func _note_rect(size: Vector2i, a: Vector2i, b: Vector2i, heading: Vector2i, width: int) -> void:
 	var span_n: int = maxi(1, width)
-	var xa: int = mini(x0, x1)
-	var xb: int = maxi(x0, x1)
-	var ya: int = mini(y0, y1)
-	var yb: int = maxi(y0, y1)
+	var xa: int = mini(a.x, b.x)
+	var xb: int = maxi(a.x, b.x)
+	var ya: int = mini(a.y, b.y)
+	var yb: int = maxi(a.y, b.y)
 	var rx0: int = xa
 	var ry0: int = ya
 	var rx1: int = xb
@@ -29,12 +29,12 @@ static func _note_rect(map_w: int, map_h: int, x0: int, y0: int, x1: int, y1: in
 		ry1 = ya + span_n - 1
 	else:
 		rx1 = xa + span_n - 1
-	if xb < 1 or xa > map_w - 2 or yb < 1 or ya > map_h - 2:
+	if xb < 1 or xa > size.x - 2 or yb < 1 or ya > size.y - 2:
 		return
-	rx0 = clampi(rx0, 1, map_w - 2)
-	ry0 = clampi(ry0, 1, map_h - 2)
-	rx1 = clampi(rx1, 1, map_w - 2)
-	ry1 = clampi(ry1, 1, map_h - 2)
+	rx0 = clampi(rx0, 1, size.x - 2)
+	ry0 = clampi(ry0, 1, size.y - 2)
+	rx1 = clampi(rx1, 1, size.x - 2)
+	ry1 = clampi(ry1, 1, size.y - 2)
 	if rx1 < rx0 or ry1 < ry0:
 		return
 	_halls.append({"k": "rect", "x0": rx0, "y0": ry0, "x1": rx1, "y1": ry1})
@@ -75,31 +75,30 @@ static func roll_hall_width(rng: RandomNumberGenerator) -> int:
 		return mid
 	return hi
 
-static func dig_span(grid: PackedByteArray, w: int, h: int, x: int, y: int, heading: Vector2i, width: int) -> void:
+static func dig_span(grid: PackedByteArray, size: Vector2i, cell: Vector2i, heading: Vector2i, width: int) -> void:
 	var n: int = maxi(1, width)
 	if heading.y == 0:
-		if x <= 0 or x >= w - 1:
+		if cell.x <= 0 or cell.x >= size.x - 1:
 			return
-		var i: int = 0
-		while i < n:
-			var yy: int = y + i
-			if yy > 0 and yy < h - 1:
-				grid[yy * w + x] = FLOOR
-			i += 1
+		_dig_line(grid, size, cell, Vector2i(0, 1), n)
 	else:
-		if y <= 0 or y >= h - 1:
+		if cell.y <= 0 or cell.y >= size.y - 1:
 			return
-		var j: int = 0
-		while j < n:
-			var xx: int = x + j
-			if xx > 0 and xx < w - 1:
-				grid[y * w + xx] = FLOOR
-			j += 1
+		_dig_line(grid, size, cell, Vector2i(1, 0), n)
 
-static func _carve_axis(grid: PackedByteArray, w: int, h: int, a: Vector2i, b: Vector2i, width: int) -> void:
+## Dig n floor cells from `start` along `along` (inside the map border).
+static func _dig_line(grid: PackedByteArray, size: Vector2i, start: Vector2i, along: Vector2i, n: int) -> void:
+	var i: int = 0
+	while i < n:
+		var c: Vector2i = start + along * i
+		if c.x > 0 and c.x < size.x - 1 and c.y > 0 and c.y < size.y - 1:
+			grid[c.y * size.x + c.x] = FLOOR
+		i += 1
+
+static func _carve_axis(grid: PackedByteArray, size: Vector2i, a: Vector2i, b: Vector2i, width: int) -> void:
 	if a == b:
-		dig_span(grid, w, h, a.x, a.y, Vector2i(1, 0), width)
-		_note_rect(w, h, a.x, a.y, a.x, a.y, Vector2i(1, 0), width)
+		dig_span(grid, size, a, Vector2i(1, 0), width)
+		_note_rect(size, a, a, Vector2i(1, 0), width)
 		return
 	var heading: Vector2i = Vector2i(0, 0)
 	if b.x != a.x:
@@ -112,8 +111,8 @@ static func _carve_axis(grid: PackedByteArray, w: int, h: int, a: Vector2i, b: V
 	var limit: int = absi(a.x - b.x) + absi(a.y - b.y) + 4
 	while (x != b.x or y != b.y) and guard < limit:
 		guard += 1
-		dig_span(grid, w, h, x, y, heading, width)
-		x = clampi(x + heading.x, 1, w - 3)
-		y = clampi(y + heading.y, 1, h - 3)
-	dig_span(grid, w, h, b.x, b.y, heading, width)
-	_note_rect(w, h, a.x, a.y, b.x, b.y, heading, width)
+		dig_span(grid, size, Vector2i(x, y), heading, width)
+		x = clampi(x + heading.x, 1, size.x - 3)
+		y = clampi(y + heading.y, 1, size.y - 3)
+	dig_span(grid, size, b, heading, width)
+	_note_rect(size, a, b, heading, width)

@@ -54,12 +54,31 @@ func _draw() -> void:
 			continue
 		_shape(p, r, int(e[1]))
 
-func _shape(p: Vector2, r: float, kind: int) -> void:
+## One kind's paint parameters: [colour, size, edge, shape].
+func _style(kind: int, r: float) -> Array:
 	var st: Array = STYLE.get(kind, STYLE[ENEMY])
-	var col: Color = st[1]
-	var s: float = r * float(st[2])
-	var edge: Color = LIGHT if bool(st[3]) else EDGE
-	match int(st[0]):
+	return [st[1], r * float(st[2]), LIGHT if bool(st[3]) else EDGE, int(st[0])]
+
+func _plus_shape(p: Vector2, s: float, col: Color, edge: Color) -> void:
+	_bar(p, Vector2(s, s * 0.3), col, edge)
+	_bar(p, Vector2(s * 0.3, s), col, edge)
+	draw_rect(Rect2(p - Vector2(s, s * 0.3), Vector2(s, s * 0.3) * 2.0), col)
+
+func _x_lines(p: Vector2, a: float, col: Color, width: float) -> void:
+	for seg: Array in [[Vector2(-a, -a), Vector2(a, a)], [Vector2(a, -a), Vector2(-a, a)]]:
+		draw_line(p + seg[0], p + seg[1], col, width)
+
+func _cross_shape(p: Vector2, s: float, col: Color, edge: Color) -> void:
+	var a: float = s * 0.75
+	_x_lines(p, a, edge, 3.0)
+	_x_lines(p, a, col, 1.5)
+
+func _shape(p: Vector2, r: float, kind: int) -> void:
+	var st: Array = _style(kind, r)
+	var col: Color = st[0]
+	var s: float = st[1]
+	var edge: Color = st[2]
+	match int(st[3]):
 		TRI:
 			_poly([p + Vector2(0, -s), p + Vector2(s * 0.95, s * 0.8), p + Vector2(-s * 0.95, s * 0.8)], col, edge)
 		DIAMOND:
@@ -82,15 +101,9 @@ func _shape(p: Vector2, r: float, kind: int) -> void:
 			draw_polyline(d, edge, 3.0)
 			draw_polyline(d, col, 1.5)
 		PLUS:
-			_bar(p, Vector2(s, s * 0.3), col, edge)
-			_bar(p, Vector2(s * 0.3, s), col, edge)
-			draw_rect(Rect2(p - Vector2(s, s * 0.3), Vector2(s, s * 0.3) * 2.0), col)
+			_plus_shape(p, s, col, edge)
 		CROSS:
-			var a: float = s * 0.75
-			for seg: Array in [[Vector2(-a, -a), Vector2(a, a)], [Vector2(a, -a), Vector2(-a, a)]]:
-				draw_line(p + seg[0], p + seg[1], edge, 3.0)
-			for seg: Array in [[Vector2(-a, -a), Vector2(a, a)], [Vector2(a, -a), Vector2(-a, a)]]:
-				draw_line(p + seg[0], p + seg[1], col, 1.5)
+			_cross_shape(p, s, col, edge)
 
 func _poly(pts: Array, col: Color, edge: Color) -> void:
 	var a := PackedVector2Array(pts)

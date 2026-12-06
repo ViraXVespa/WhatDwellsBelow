@@ -3,7 +3,7 @@ extends Object
 ## Baked actor soles. Play looks up scripts/data/actor_soles.json. The pixel scan runs only in the bake.
 
 const Scan := preload("res://scripts/graphics/actor_lit/soles_scan.gd")
-const SOLE_BAKE_STAMP := "69e1e86544b5a793"
+const SOLE_BAKE_STAMP := "483813963f9fe62f"
 const BAKE_PATH := "res://scripts/data/actor_soles.json"
 
 static var _spans: Dictionary = {}
@@ -140,7 +140,7 @@ static func _solid(tex: Texture2D, shape: String = "profile") -> Texture2D:
 	if shape == "profile":
 		_fill_profile(out, img, lo, hi, h)
 	else:
-		_fill_raised(out, img, lo, hi, w, h, shape)
+		_fill_raised(out, img, lo, hi, shape)
 	var t: ImageTexture = ImageTexture.create_from_image(out)
 	_solid_at[key] = t
 	return t
@@ -172,18 +172,14 @@ static func _fill_profile(out: Image, img: Image, lo: PackedInt32Array, hi: Pack
 		if lo[y] >= 0:
 			out.fill_rect(Rect2i(lo[y], y + sole_p - base, hi[y] - lo[y] + 1, 1), Color(0, 0, 0, 1))
 
-static func _fill_raised(out: Image, img: Image, lo: PackedInt32Array, hi: PackedInt32Array, w: int, h: int, shape: String) -> void:
+static func _fill_raised(out: Image, img: Image, lo: PackedInt32Array, hi: PackedInt32Array, shape: String) -> void:
+	var w: int = img.get_width()
+	var h: int = img.get_height()
 	var body_end: int = _body_end(img)
 	var posts: Array[Vector2i] = _wheels(img, body_end)
-	var sole: int = body_end - 1
-	var rim: int = 0
-	var left: int = w
-	for y in h:
-		if lo[y] >= 0:
-			sole = y
-			if y < body_end and lo[y] < left:
-				left = lo[y]
-				rim = y
+	var found: Dictionary = _raised_rim(lo, w, h, body_end)
+	var sole: int = found["sole"]
+	var rim: int = found["rim"]
 	# Card rows are height above the ground: the box is rim..body_end (the drawn front face; rows above it are
 	# the 3/4 top face, depth not height), dropped onto posts WHEEL_K of its height tall. "stilts" keeps the
 	# drawn wheel band (planted fault for hub_shadow_check.wheels).
@@ -193,9 +189,31 @@ static func _fill_raised(out: Image, img: Image, lo: PackedInt32Array, hi: Packe
 		rim = 0
 		shift = 0
 		k = sole - body_end + 1
-	for y in range(rim, body_end):
+	_fill_body_rows(out, lo, hi, Vector2i(rim, body_end), shift)
+	_fill_posts(out, posts, sole, k)
+
+## The lowest opaque row (sole) and the topmost row of the body's front face (rim), from the row spans.
+static func _raised_rim(lo: PackedInt32Array, w: int, h: int, body_end: int) -> Dictionary:
+	var sole: int = body_end - 1
+	var rim: int = 0
+	var left: int = w
+	for y in h:
+		if lo[y] >= 0:
+			sole = y
+			if y < body_end and lo[y] < left:
+				left = lo[y]
+				rim = y
+	return {"sole": sole, "rim": rim}
+
+## The body's front face (span.x..span.y), dropped onto the posts by shift.
+static func _fill_body_rows(out: Image, lo: PackedInt32Array, hi: PackedInt32Array, span: Vector2i, shift: int) -> void:
+	var h: int = out.get_height()
+	for y in range(span.x, span.y):
 		if lo[y] >= 0 and y + shift < h:
 			out.fill_rect(Rect2i(lo[y], y + shift, hi[y] - lo[y] + 1, 1), Color(0, 0, 0, 1))
+
+## The wheel posts under the body, k rows tall above the sole.
+static func _fill_posts(out: Image, posts: Array[Vector2i], sole: int, k: int) -> void:
 	for y in range(sole - k + 1, sole + 1):
 		for p in posts:
 			out.fill_rect(Rect2i(p.x, y, p.y - p.x + 1, 1), Color(0, 0, 0, 1))

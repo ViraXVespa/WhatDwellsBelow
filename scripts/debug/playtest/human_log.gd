@@ -17,19 +17,12 @@ static func tick(pt: PlayHost, delta: float) -> void:
 		return
 	if not App.in_dungeon:
 		return
-	var tree: SceneTree = pt.get_tree()
-	if tree == null:
+	var p: Node = _tick_player(pt)
+	if p == null:
 		return
-	var p: Node = tree.get_first_node_in_group("player")
-	if p == null or not is_instance_valid(p):
+	var clock: float = _tick_due(pt, delta)
+	if clock < 0.0:
 		return
-	var clock: float = float(pt.get_meta("human_log_t", 0.0)) + delta
-	pt.set_meta("human_log_t", clock)
-	var acc: float = float(pt.get_meta("human_log_acc", 0.0)) + delta
-	if acc < STEP:
-		pt.set_meta("human_log_acc", acc)
-		return
-	pt.set_meta("human_log_acc", 0.0)
 	var goal: String = _infer(pt, p)
 	if goal == "":
 		return
@@ -37,6 +30,25 @@ static func tick(pt: PlayHost, delta: float) -> void:
 		return
 	pt.set_meta("human_log_goal", goal)
 	Db.append_decisions("human", [_row(pt, p, goal, clock)], "")
+
+static func _tick_player(pt: PlayHost) -> Node:
+	var tree: SceneTree = pt.get_tree()
+	if tree == null:
+		return null
+	var p: Node = tree.get_first_node_in_group("player")
+	if p == null or not is_instance_valid(p):
+		return null
+	return p
+
+static func _tick_due(pt: PlayHost, delta: float) -> float:
+	var clock: float = float(pt.get_meta("human_log_t", 0.0)) + delta
+	pt.set_meta("human_log_t", clock)
+	var acc: float = float(pt.get_meta("human_log_acc", 0.0)) + delta
+	if acc < STEP:
+		pt.set_meta("human_log_acc", acc)
+		return -1.0
+	pt.set_meta("human_log_acc", 0.0)
+	return clock
 
 static func _on(pt: PlayHost) -> bool:
 	if pt.has_meta("human_log_on"):

@@ -45,11 +45,8 @@ static func note_enemy_hit(host: Node, e: Node, dmg: float) -> void:
 	if float(g.hp) <= float(g.max_hp) * (1.0 - App.bal.flee_hp_frac):
 		trigger_flee(host, gid)
 
-static func trigger_flee(host: Node, gid: int) -> Node:
-	if not host.groups.has(gid):
-		return null
-	if host.groups[gid].fled:
-		return null
+## The flee candidate: the fastest living non-boss member of the pack.
+static func _flee_pick(host: Node, gid: int) -> Node:
 	var best: Node = null
 	var best_spd := -1.0
 	for n in host.get_tree().get_nodes_in_group("enemies"):
@@ -65,6 +62,14 @@ static func trigger_flee(host: Node, gid: int) -> Node:
 		if spd > best_spd:
 			best_spd = spd
 			best = n
+	return best
+
+static func trigger_flee(host: Node, gid: int) -> Node:
+	if not host.groups.has(gid):
+		return null
+	if host.groups[gid].fled:
+		return null
+	var best: Node = _flee_pick(host, gid)
 	if best and best.has_method("start_flee"):
 		best.start_flee()
 		host.groups[gid].fled = true

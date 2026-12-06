@@ -84,13 +84,13 @@ func _unit() -> void:
 			_phase_blit(fn)
 
 func _phase_walk_begin() -> void:
-	rows = ih if Grid._walk_begin(solid, sw, sh, n, iw, ih) else 0
+	rows = ih if Grid._walk_begin(solid, Vector3i(sw, sh, n), Vector2i(iw, ih)) else 0
 	phase = 1
 
 func _phase_walk_rows(_fn: int) -> void:
 	if cur < rows:
 		var to: int = mini(cur + ROWS, rows)
-		Grid._walk_rows(solid, sw, sh, n, x0, z0, iw, cur, to)
+		Grid._walk_rows(solid, Vector3i(sw, sh, n), Vector2i(x0, z0), iw, Vector2i(cur, to))
 		cur = to
 	if cur >= rows:
 		var pxn: int = iw * ih
@@ -113,21 +113,21 @@ func _phase_clear(fn: int) -> void:
 
 func _phase_disc() -> void:
 	if cur < lights.size():
-		Fov._disc(_rr, _gg, _bb, Grid._walk_buf, iw, ih, lights[cur], x0, z0, loops, n)
+		Fov._disc([_rr, _gg, _bb], Vector2i(iw, ih), lights[cur], Vector2i(x0, z0), n)
 		cur += 1
 	if cur >= lights.size():
 		_go(4, "light_disc")
 
 func _phase_lift(fn: int) -> void:
 	var to4: int = mini(cur + RANGE, fn)
-	Grid._lift_floor(_rr, _gg, _bb, Grid._walk_buf, iw, ih, ambient, n, cur, to4)
+	Grid._lift_floor([_rr, _gg, _bb], ambient, n, Vector2i(cur, to4))
 	cur = to4
 	if cur >= fn:
 		_go(5, "light_lift")
 
 func _phase_walls(fn: int) -> void:
 	var to5: int = mini(cur + RANGE, fn)
-	Grid._walls(_rr, _gg, _bb, Grid._walk_buf, iw, ih, n, cur, to5)
+	Grid._walls([_rr, _gg, _bb], Grid._walk_buf, Vector2i(iw, ih), n, Vector2i(cur, to5))
 	cur = to5
 	if cur >= fn:
 		_go(6, "light_walls")
@@ -137,7 +137,7 @@ func _phase_blit(fn: int) -> void:
 		_go(DONE, "light_blit")
 		return
 	var to6: int = mini(cur + RANGE, fn)
-	Grid._blit_range(_rr, _gg, _bb, Grid._walk_buf, iw, ih, cur, to6)
+	Grid._blit_range([_rr, _gg, _bb], Grid._walk_buf, Vector2i(iw, ih), Vector2i(cur, to6))
 	cur = to6
 	if cur >= fn:
 		_go(DONE, "light_blit")

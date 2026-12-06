@@ -21,26 +21,24 @@ static func handle_input(host: CanvasLayer, event: InputEvent) -> void:
 		drag(host, d.index, d.position)
 		host.get_viewport().set_input_as_handled()
 
-static func down(host: CanvasLayer, idx: int, pos: Vector2) -> void:
-	var vp := host.get_viewport().get_visible_rect().size
-	var row: Dictionary = TouchLayout.hit(host._btns, pos, TouchLayout.scale_for(vp))
-	if not row.is_empty():
-		var action := str(row["action"])
-		if Touch.in_camp() and action in ["map_view", "food", "potion", "target_lock"]:
-			return
-		if str(row["kind"]) == "stick":
-			host._bow_i = idx
-			host._bow_origin = row["pos"]
-			Touch.set_held("aim", true)
-			Touch.set_held("fire", true)
-			Touch.set_aim(Vector2.ZERO)
-			return
-		host._btn_i[idx] = action
-		if action == "attack":
-			Touch.attack_press(now())
-		else:
-			Touch.set_held(action, true)
+static func _down_button(host: CanvasLayer, idx: int, row: Dictionary) -> void:
+	var action := str(row["action"])
+	if Touch.in_camp() and action in ["map_view", "food", "potion", "target_lock"]:
 		return
+	if str(row["kind"]) == "stick":
+		host._bow_i = idx
+		host._bow_origin = row["pos"]
+		Touch.set_held("aim", true)
+		Touch.set_held("fire", true)
+		Touch.set_aim(Vector2.ZERO)
+		return
+	host._btn_i[idx] = action
+	if action == "attack":
+		Touch.attack_press(now())
+	else:
+		Touch.set_held(action, true)
+
+static func _down_free(host: CanvasLayer, idx: int, pos: Vector2, vp: Vector2) -> void:
 	if not host._move_live and host._move_i < 0 and TouchLayout.in_move_zone(vp, pos) and host._pinch_a < 0:
 		claim_move(host, idx, pos, pos)
 		return
@@ -48,6 +46,14 @@ static func down(host: CanvasLayer, idx: int, pos: Vector2) -> void:
 	host._park[idx] = pos
 	if host._free.size() >= 2 and host._pinch_a < 0:
 		begin_pinch(host)
+
+static func down(host: CanvasLayer, idx: int, pos: Vector2) -> void:
+	var vp := host.get_viewport().get_visible_rect().size
+	var row: Dictionary = TouchLayout.hit(host._btns, pos, TouchLayout.scale_for(vp))
+	if not row.is_empty():
+		_down_button(host, idx, row)
+		return
+	_down_free(host, idx, pos, vp)
 
 static func _drag_bow(host: CanvasLayer, idx: int, pos: Vector2) -> bool:
 	if idx != host._bow_i:

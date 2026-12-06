@@ -88,12 +88,14 @@ static func _span_in_room(room: Dictionary, per: int) -> Dictionary:
 	var ry: int = int(room["y"])
 	var rw: int = int(room["w"])
 	var rh: int = int(room["h"])
-	var cx: int = rx + int(float(rw) / 2.0)
-	var cy: int = ry + int(float(rh) / 2.0)
-	var best: Dictionary = {}
-	var best_s: int = 1 << 30
 	var scale: float = float(maxi(1, per))
 	var inset: float = 0.45 * scale
+	var hits: PackedInt32Array = _edge_hits(rx, ry, rw, rh)
+	var center := Vector2i(rx + int(float(rw) / 2.0), ry + int(float(rh) / 2.0))
+	return _best_hit(hits, Rect2i(rx, ry, rw, rh), scale, inset, center)
+
+## Span indices binned on the room's edge cells (top/bottom rows, left/right columns).
+static func _edge_hits(rx: int, ry: int, rw: int, rh: int) -> PackedInt32Array:
 	var seen: Dictionary = {}
 	var hits: PackedInt32Array = PackedInt32Array()
 	var x: int = rx
@@ -106,6 +108,12 @@ static func _span_in_room(room: Dictionary, per: int) -> Dictionary:
 		_collect_bin(hits, seen, Vector2i(rx, y))
 		_collect_bin(hits, seen, Vector2i(rx + rw - 1, y))
 		y += 1
+	return hits
+
+## The hit whose floor sample lands in the room and nearest the room centre (ties: lowest fx, then fz).
+static func _best_hit(hits: PackedInt32Array, room_rect: Rect2i, scale: float, inset: float, center: Vector2i) -> Dictionary:
+	var best: Dictionary = {}
+	var best_s: int = 1 << 30
 	var hi: int = 0
 	while hi < hits.size():
 		var i: int = hits[hi]
@@ -115,9 +123,9 @@ static func _span_in_room(room: Dictionary, per: int) -> Dictionary:
 		var sample: Vector2 = mid + nrm * inset
 		var sx: int = int(floor(sample.x / scale))
 		var sz: int = int(floor(sample.y / scale))
-		if sx < rx or sz < ry or sx >= rx + rw or sz >= ry + rh:
+		if not room_rect.has_point(Vector2i(sx, sz)):
 			continue
-		var score: int = absi(sx - cx) + absi(sz - cy)
+		var score: int = absi(sx - center.x) + absi(sz - center.y)
 		var better: bool = score < best_s
 		if not better and score == best_s and not best.is_empty():
 			var bx: int = int(best["fx"])

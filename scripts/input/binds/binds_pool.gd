@@ -13,20 +13,24 @@ static func events_equal(a: InputEvent, b: InputEvent) -> bool:
 	if a == null or b == null:
 		return false
 	if a is InputEventKey and b is InputEventKey:
-		var ak: InputEventKey = a as InputEventKey
-		var bk: InputEventKey = b as InputEventKey
-		var ac: int = ak.physical_keycode if ak.physical_keycode != 0 else ak.keycode
-		var bc: int = bk.physical_keycode if bk.physical_keycode != 0 else bk.keycode
-		return ac != 0 and ac == bc
+		return _keys_equal(a as InputEventKey, b as InputEventKey)
 	if a is InputEventMouseButton and b is InputEventMouseButton:
 		return (a as InputEventMouseButton).button_index == (b as InputEventMouseButton).button_index
 	if a is InputEventJoypadButton and b is InputEventJoypadButton:
 		return (a as InputEventJoypadButton).button_index == (b as InputEventJoypadButton).button_index
 	if a is InputEventJoypadMotion and b is InputEventJoypadMotion:
-		var am: InputEventJoypadMotion = a as InputEventJoypadMotion
-		var bm: InputEventJoypadMotion = b as InputEventJoypadMotion
-		return am.axis == bm.axis and signf(am.axis_value) == signf(bm.axis_value)
+		return _motion_equal(a as InputEventJoypadMotion, b as InputEventJoypadMotion)
 	return false
+
+static func _key_code(k: InputEventKey) -> int:
+	return int(k.physical_keycode) if k.physical_keycode != 0 else int(k.keycode)
+
+static func _keys_equal(a: InputEventKey, b: InputEventKey) -> bool:
+	var code: int = _key_code(a)
+	return code != 0 and code == _key_code(b)
+
+static func _motion_equal(a: InputEventJoypadMotion, b: InputEventJoypadMotion) -> bool:
+	return a.axis == b.axis and signf(a.axis_value) == signf(b.axis_value)
 
 static func pool_events(action: String, pool: String) -> Array:
 	var out: Array = []

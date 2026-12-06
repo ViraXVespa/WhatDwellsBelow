@@ -3,29 +3,33 @@ extends Object
 const Affix := preload("res://scripts/data/affixes.gd")
 const ItemNames := preload("res://scripts/data/item_names.gd")
 
+## One equipped/consumable slot, normalized in place.
+static func _norm_slot(p: Object, slot: String) -> void:
+	var eq: Variant = p.slots.get(slot, {})
+	if eq is Dictionary and not eq.is_empty():
+		p.slots[slot] = normalize_item(eq)
+
+## The lists stored under one key of the progress record (holds, starters): each value is a list to normalize.
+static func _norm_lists_in(p: Object, key: String) -> void:
+	var d: Variant = p.get(key)
+	if not (d is Dictionary):
+		return
+	for k: Variant in (d as Dictionary).keys():
+		var v: Variant = (d as Dictionary)[k]
+		if v is Array:
+			_norm_list(v)
+
 static func normalize_prog(p: Object) -> void:
 	if p == null:
 		return
 	for s: String in Affix.FORGE_SLOTS:
-		var eq: Variant = p.slots.get(s, {})
-		if eq is Dictionary and not eq.is_empty():
-			p.slots[s] = normalize_item(eq)
-	var pot: Variant = p.slots.get("potion", {})
-	if pot is Dictionary and not pot.is_empty():
-		p.slots["potion"] = normalize_item(pot)
+		_norm_slot(p, s)
+	_norm_slot(p, "potion")
 	_norm_list(p.bag)
 	if p.get("bank_items") is Array:
 		_norm_list(p.bank_items)
-	if p.get("holds") is Dictionary:
-		for s2: Variant in p.holds.keys():
-			var h: Variant = p.holds[s2]
-			if h is Array:
-				_norm_list(h)
-	if p.get("starters") is Dictionary:
-		for s3: Variant in p.starters.keys():
-			var st: Variant = p.starters[s3]
-			if st is Array:
-				_norm_list(st)
+	_norm_lists_in(p, "holds")
+	_norm_lists_in(p, "starters")
 
 static func _norm_list(arr: Array) -> void:
 	for i: int in arr.size():

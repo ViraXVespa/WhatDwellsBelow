@@ -32,7 +32,7 @@ static func _on_post_draw(host: Node) -> void:
 	HitchLog.set_tree_ms(host._tree_ms)
 	HitchLog.set_tree_split(host._script_ms, host._queue_ms, host._tail_ms)
 	var parts: PackedFloat32Array = ActorLit.parts_ms()
-	HitchLog.set_lit_mark(ActorLit.mark_ms(), LightRt.mark_ms(), LightRt.mark_n, parts[0], parts[1], parts[2], parts[3], parts[4], parts[5], parts[6], parts[7], parts[8], parts[9], parts[10])
+	HitchLog.set_lit_mark({"lit_ms": ActorLit.mark_ms(), "sample_ms": LightRt.mark_ms(), "sample_n": LightRt.mark_n, "tint_ms": parts[0], "drive_ms": parts[1], "geo_ms": parts[2], "sync_ms": parts[3], "foot_ms": parts[4], "quad_ms": parts[5], "shade_ms": parts[6], "albedo_ms": parts[7], "contact_ms": parts[8], "sole_ms": parts[9], "pin_ms": parts[10]})
 	HitchLog.set_lit_peak(ActorLit.max_ms(), ActorLit.max_who())
 	HitchLog.set_submit_ms(float(now - host._pre_us) / 1000.0)
 	HitchLog.set_idle_ms(DungeonBoot.floor_ms(), HpBar.bar_ms())
@@ -65,20 +65,20 @@ static func _stamp_render(host: Node) -> void:
 static func _stamp_draw(host: Node) -> void:
 	var vp: Viewport = host.get_viewport()
 	if vp == null:
-		HitchLog.set_draw_split(-1, -1, -1, -1, -1, -1, -1, -1, -1)
+		HitchLog.set_draw_split({})
 		return
 	var rid: RID = vp.get_viewport_rid()
-	HitchLog.set_draw_split(
-		_draw_info(host, rid, RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE, RenderingServer.VIEWPORT_RENDER_INFO_OBJECTS_IN_FRAME),
-		_draw_info(host, rid, RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE, RenderingServer.VIEWPORT_RENDER_INFO_PRIMITIVES_IN_FRAME),
-		_draw_info(host, rid, RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE, RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME),
-		_draw_info(host, rid, RenderingServer.VIEWPORT_RENDER_INFO_TYPE_SHADOW, RenderingServer.VIEWPORT_RENDER_INFO_OBJECTS_IN_FRAME),
-		_draw_info(host, rid, RenderingServer.VIEWPORT_RENDER_INFO_TYPE_SHADOW, RenderingServer.VIEWPORT_RENDER_INFO_PRIMITIVES_IN_FRAME),
-		_draw_info(host, rid, RenderingServer.VIEWPORT_RENDER_INFO_TYPE_SHADOW, RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME),
-		_draw_info(host, rid, RenderingServer.VIEWPORT_RENDER_INFO_TYPE_CANVAS, RenderingServer.VIEWPORT_RENDER_INFO_OBJECTS_IN_FRAME),
-		_draw_info(host, rid, RenderingServer.VIEWPORT_RENDER_INFO_TYPE_CANVAS, RenderingServer.VIEWPORT_RENDER_INFO_PRIMITIVES_IN_FRAME),
-		_draw_info(host, rid, RenderingServer.VIEWPORT_RENDER_INFO_TYPE_CANVAS, RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME)
-	)
+	HitchLog.set_draw_split({
+		"obj_3d": _draw_info(host, rid, RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE, RenderingServer.VIEWPORT_RENDER_INFO_OBJECTS_IN_FRAME),
+		"prim_3d": _draw_info(host, rid, RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE, RenderingServer.VIEWPORT_RENDER_INFO_PRIMITIVES_IN_FRAME),
+		"draw_3d": _draw_info(host, rid, RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE, RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME),
+		"obj_shadow": _draw_info(host, rid, RenderingServer.VIEWPORT_RENDER_INFO_TYPE_SHADOW, RenderingServer.VIEWPORT_RENDER_INFO_OBJECTS_IN_FRAME),
+		"prim_shadow": _draw_info(host, rid, RenderingServer.VIEWPORT_RENDER_INFO_TYPE_SHADOW, RenderingServer.VIEWPORT_RENDER_INFO_PRIMITIVES_IN_FRAME),
+		"draw_shadow": _draw_info(host, rid, RenderingServer.VIEWPORT_RENDER_INFO_TYPE_SHADOW, RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME),
+		"obj_canvas": _draw_info(host, rid, RenderingServer.VIEWPORT_RENDER_INFO_TYPE_CANVAS, RenderingServer.VIEWPORT_RENDER_INFO_OBJECTS_IN_FRAME),
+		"prim_canvas": _draw_info(host, rid, RenderingServer.VIEWPORT_RENDER_INFO_TYPE_CANVAS, RenderingServer.VIEWPORT_RENDER_INFO_PRIMITIVES_IN_FRAME),
+		"draw_canvas": _draw_info(host, rid, RenderingServer.VIEWPORT_RENDER_INFO_TYPE_CANVAS, RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME),
+	})
 
 static func _draw_info(_host: Node, rid: RID, kind: RenderingServer.ViewportRenderInfoType, info: RenderingServer.ViewportRenderInfo) -> int:
 	return int(RenderingServer.viewport_get_render_info(rid, kind, info))

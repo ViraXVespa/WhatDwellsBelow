@@ -37,6 +37,25 @@ static func md_inline(t: String) -> String:
 		i += 1
 	return out
 
+## One changelog point as BBCode lines: a dict point has text plus indented subs, a plain point is one line.
+static func _point_lines(p: Variant) -> PackedStringArray:
+	var lines: PackedStringArray = []
+	if typeof(p) == TYPE_DICTIONARY:
+		var text := str((p as Dictionary).get("text", "")).strip_edges()
+		if text != "":
+			lines.append("• %s" % md_inline(text))
+		var subs: Variant = (p as Dictionary).get("subs", [])
+		if subs is Array:
+			for sub in subs:
+				var st := str(sub).strip_edges()
+				if st != "":
+					lines.append("\t◦ %s" % md_inline(st))
+	else:
+		var pt := str(p).strip_edges()
+		if pt != "":
+			lines.append("• %s" % md_inline(pt))
+	return lines
+
 static func entry_bbcode(e: Dictionary, is_new: bool) -> String:
 	var lab := str(e.get("label", "")).strip_edges()
 	if lab == "":
@@ -48,20 +67,7 @@ static func entry_bbcode(e: Dictionary, is_new: bool) -> String:
 	var points: Variant = e.get("points", [])
 	if points is Array:
 		for p in points:
-			if typeof(p) == TYPE_DICTIONARY:
-				var text := str((p as Dictionary).get("text", "")).strip_edges()
-				if text != "":
-					lines.append("• %s" % md_inline(text))
-				var subs: Variant = (p as Dictionary).get("subs", [])
-				if subs is Array:
-					for sub in subs:
-						var st := str(sub).strip_edges()
-						if st != "":
-							lines.append("\t◦ %s" % md_inline(st))
-			else:
-				var pt := str(p).strip_edges()
-				if pt != "":
-					lines.append("• %s" % md_inline(pt))
+			lines.append_array(_point_lines(p))
 	var summary := str(e.get("summary", "")).strip_edges()
 	if summary != "":
 		lines.append("")

@@ -14,7 +14,6 @@ const Def := preload("res://scripts/data/save_store/store_def.gd")
 const DEF: Dictionary = Def.DEF
 
 static func apply(data: Dictionary) -> bool:
-	var migrated: bool = false
 	App.character_type = str(data.get("character_type", DEF.character_type))
 	App.character_chosen = bool(data.get("character_chosen", DEF.character_chosen))
 	App.cam_zoom = float(data.get("cam_zoom", DEF.cam_zoom))
@@ -53,26 +52,41 @@ static func apply(data: Dictionary) -> bool:
 	App.bank_root = int(data.get("bank_root", DEF.bank_root))
 	App.last_seen_game_ver = str(data.get("last_seen_game_ver", DEF.last_seen_game_ver))
 	LocS.apply_saved(str(data.get("locale", "")))
-	# Saves never carry balance (code defaults win); an old save's keys are dropped by the migrated rewrite.
-	if data.has("debug_bal") or data.has("bal_rev"):
-		migrated = true
+	return _apply_rest(data)
+
+## The rest of a save: progress, binds, prefs. Returns whether an old save carried balance keys
+## (code defaults win now; the migrated rewrite drops them).
+static func _apply_rest(data: Dictionary) -> bool:
+	var migrated: bool = data.has("debug_bal") or data.has("bal_rev")
 	_debug_overrides()
-	var p: Variant = data.get("prog", {})
-	if p is Dictionary:
-		App.prog.from_meta(p)
-	Norm.normalize_prog(App.prog)
-	Talk.from_save(data.get("talk"))
-	if not App.character_chosen and (App.bank_gold > 0 or App.bank_ore > 0 or App.prog.deepest > 1):
-		App.character_chosen = true
-	var binds: Variant = data.get("binds", [])
-	if binds is Array and (binds as Array).size() > 0:
-		App.apply_binds(binds)
+	_apply_prog(data)
+	_fix_character_chosen()
+	_apply_binds(data)
 	_apply_prefs()
 	if App.has_method("set_sprite_mip_sharp"):
 		App.set_sprite_mip_sharp(App.sprite_mip_sharp)
 	if App.has_method("set_sprite_mip_bias"):
 		App.set_sprite_mip_bias(App.sprite_mip_bias)
 	return migrated
+
+static func _apply_prog(data: Dictionary) -> void:
+	var p: Variant = data.get("prog", {})
+	if p is Dictionary:
+		App.prog.from_meta(p)
+	Norm.normalize_prog(App.prog)
+	Talk.from_save(data.get("talk"))
+
+## A save with banked progress or depth was a chosen delver, even if the flag never landed.
+static func _fix_character_chosen() -> void:
+	if App.character_chosen:
+		return
+	if App.bank_gold > 0 or App.bank_ore > 0 or App.prog.deepest > 1:
+		App.character_chosen = true
+
+static func _apply_binds(data: Dictionary) -> void:
+	var binds: Variant = data.get("binds", [])
+	if binds is Array and (binds as Array).size() > 0:
+		App.apply_binds(binds)
 
 static func display_mode(raw: String) -> String:
 	if raw == "windowed" or raw == "exclusive":

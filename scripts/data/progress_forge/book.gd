@@ -79,6 +79,23 @@ static func can_analyze(p: Object, it: Dictionary) -> bool:
 		return false
 	return true
 
+## Every trait of the item is already in the book at equal or better luck.
+static func _traits_known(ent: Dictionary, traits: Array) -> bool:
+	var lucks: Dictionary = {}
+	var raw_l: Variant = ent.get("luck", {})
+	if raw_l is Dictionary:
+		lucks = raw_l
+	var ids: Array = ent.get("ids", [])
+	for row: Variant in traits:
+		if not (row is Dictionary):
+			return false
+		var id := str(row.get("id", ""))
+		if id == "" or ids.find(id) < 0:
+			return false
+		if float(lucks.get(id, 0.0)) < float(row.get("luck", 0.0)):
+			return false
+	return true
+
 static func is_duplicate(p: Object, it: Dictionary) -> bool:
 	if it.is_empty() or not can_analyze(p, it):
 		return false
@@ -97,20 +114,30 @@ static func is_duplicate(p: Object, it: Dictionary) -> bool:
 	var traits: Array = _traits_of(it)
 	if traits.is_empty():
 		return false
+	return _traits_known(ent, traits)
+
+## The stored ids and lucks of a book entry, as [ids, lucks].
+static func _load_ids_lucks(ent: Dictionary) -> Array:
+	var ids: Array = []
+	for raw_id: Variant in ent.get("ids", []):
+		ids.append(str(raw_id))
 	var lucks: Dictionary = {}
 	var raw_l: Variant = ent.get("luck", {})
 	if raw_l is Dictionary:
-		lucks = raw_l
-	var ids: Array = ent.get("ids", [])
+		lucks = raw_l.duplicate(true)
+	return [ids, lucks]
+
+## Fold an item's traits into the entry's ids and lucks (best luck wins).
+static func _merge_traits(ids: Array, lucks: Dictionary, traits: Array) -> void:
 	for row: Variant in traits:
 		if not (row is Dictionary):
-			return false
+			continue
 		var id := str(row.get("id", ""))
-		if id == "" or ids.find(id) < 0:
-			return false
-		if float(lucks.get(id, 0.0)) < float(row.get("luck", 0.0)):
-			return false
-	return true
+		if id == "":
+			continue
+		if ids.find(id) < 0:
+			ids.append(id)
+		lucks[id] = maxf(float(lucks.get(id, 0.0)), float(row.get("luck", 0.0)))
 
 static func grant(p: Object, it: Dictionary) -> void:
 	if it.is_empty():
@@ -124,25 +151,13 @@ static func grant(p: Object, it: Dictionary) -> void:
 	if ent.is_empty():
 		ent = {"ilvl": 0, "ids": [], "luck": {}}
 	ent["ilvl"] = maxi(int(ent.get("ilvl", 0)), maxi(1, int(it.get("ilvl", 1))))
-	var ids: Array = []
-	for raw_id: Variant in ent.get("ids", []):
-		ids.append(str(raw_id))
-	var lucks: Dictionary = {}
-	var raw_l: Variant = ent.get("luck", {})
-	if raw_l is Dictionary:
-		lucks = raw_l.duplicate(true)
+	var loaded: Array = _load_ids_lucks(ent)
+	var ids: Array = loaded[0]
+	var lucks: Dictionary = loaded[1]
 	var prim := Affix.primary_id(slot)
 	if prim != "" and ids.find(prim) < 0:
 		ids.append(prim)
-	for row: Variant in _traits_of(it):
-		if not (row is Dictionary):
-			continue
-		var id := str(row.get("id", ""))
-		if id == "":
-			continue
-		if ids.find(id) < 0:
-			ids.append(id)
-		lucks[id] = maxf(float(lucks.get(id, 0.0)), float(row.get("luck", 0.0)))
+	_merge_traits(ids, lucks, _traits_of(it))
 	ent["ids"] = ids
 	ent["luck"] = lucks
 	var b: Dictionary = book(p)

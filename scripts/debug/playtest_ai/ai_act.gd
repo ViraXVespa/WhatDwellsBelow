@@ -9,24 +9,32 @@ static func approach_boss(pt: PlayHost, p: Node, boss: Node) -> void:
 	if boss == null or not is_instance_valid(boss) or pt._dist(p, boss) > SEE:
 		pt.move = Vector2.ZERO
 		return
-	var gate: Node = pt._closed_door()
-	if gate != null and is_instance_valid(gate) and (pt._door_between(p, boss) or pt._near_closed_door(p) or not pt._has_path(p, boss)):
-		PlaytestLog.decide(pt, p, "door", "boss_gate", PlaytestLog.target(gate))
-		pt._go_open_door(p, gate)
+	if _boss_gate(pt, p, boss):
 		return
 	if pt._has_los(p, boss) and pt._dist(p, boss) <= 6.5:
 		fight(pt, p, boss)
 		return
 	if pt._has_path(p, boss):
-		if Util.spinning(pt):
-			pt.path.clear()
-			pt.path_i = 0
-			pt.move = pt._safe_step(p, Vector2(-pt.wander_dir.y, pt.wander_dir.x))
-		else:
-			pt._follow_goal(p, boss)
-		pt._lock_aim(p, boss)
+		_boss_chase(pt, p, boss)
 		return
 	pt.move = Vector2.ZERO
+
+static func _boss_gate(pt: PlayHost, p: Node, boss: Node) -> bool:
+	var gate: Node = pt._closed_door()
+	if gate != null and is_instance_valid(gate) and (pt._door_between(p, boss) or pt._near_closed_door(p) or not pt._has_path(p, boss)):
+		PlaytestLog.decide(pt, p, "door", "boss_gate", PlaytestLog.target(gate))
+		pt._go_open_door(p, gate)
+		return true
+	return false
+
+static func _boss_chase(pt: PlayHost, p: Node, boss: Node) -> void:
+	if Util.spinning(pt):
+		pt.path.clear()
+		pt.path_i = 0
+		pt.move = pt._safe_step(p, Vector2(-pt.wander_dir.y, pt.wander_dir.x))
+	else:
+		pt._follow_goal(p, boss)
+	pt._lock_aim(p, boss)
 
 static func fight(pt: PlayHost, p: Node, enemy: Node) -> void:
 	if enemy == null or not is_instance_valid(enemy):
@@ -34,31 +42,36 @@ static func fight(pt: PlayHost, p: Node, enemy: Node) -> void:
 		pt.attack = false
 		return
 	Util.stop_gather(p)
+	var s: Dictionary = _fight_setup(pt, p, enemy)
+	if _door_blocked(pt, p, enemy):
+		return
+	pt._lock_aim(p, enemy)
+	if App.tel and App.tel.dmg_dealt > 0.0:
+		pt.hit_something = true
+	_fight_specials(pt, s, enemy)
+	var can_shot: bool = float(s["d"]) <= float(s["rng"]) + 0.12 and (bool(s["wide"]) if pt._is_bow() else bool(s["los"]))
+	if can_shot:
+		_hold_shot(pt, p, enemy, s)
+		return
+	pt.attack = false
+	if _no_clear_shot(pt, p, enemy, s):
+		_reposition_fight(pt, p, enemy)
+		return
+	_close_in(pt, p, enemy, s)
+
+static func _fight_setup(pt: PlayHost, p: Node, enemy: Node) -> Dictionary:
 	var d: float = pt._dist(p, enemy)
 	var rng: float = pt._weapon_range()
 	var boss: bool = pt._is_boss(enemy)
 	var los: bool = pt._has_los(p, enemy)
 	var wide: bool = pt._has_wide_los(p, enemy) if pt._is_bow() else los
-	if _door_blocked(pt, p, enemy):
-		return
 	var ranges: Dictionary = _hold_range(pt, rng, boss)
-	var hold: float = float(ranges["hold"])
-	var too_close: float = float(ranges["too_close"])
-	pt._lock_aim(p, enemy)
-	if App.tel and App.tel.dmg_dealt > 0.0:
-		pt.hit_something = true
-	Util.try_staff_special(pt, d, los)
-	Util.try_bow_special(pt, d, wide)
-	Util.try_axe_special(pt, d, los, enemy)
-	var can_shot: bool = d <= rng + 0.12 and (wide if pt._is_bow() else los)
-	if can_shot:
-		_hold_shot(pt, p, enemy, d, too_close, boss)
-		return
-	pt.attack = false
-	if _no_clear_shot(pt, p, enemy, d, hold, rng, los):
-		_reposition_fight(pt, p, enemy)
-		return
-	_close_in(pt, p, enemy, d, hold)
+	return {"d": d, "rng": rng, "boss": boss, "los": los, "wide": wide, "hold": float(ranges["hold"]), "too_close": float(ranges["too_close"])}
+
+static func _fight_specials(pt: PlayHost, s: Dictionary, enemy: Node) -> void:
+	Util.try_staff_special(pt, float(s["d"]), bool(s["los"]))
+	Util.try_bow_special(pt, float(s["d"]), bool(s["wide"]))
+	Util.try_axe_special(pt, float(s["d"]), bool(s["los"]), enemy)
 
 static func _door_blocked(pt: PlayHost, p: Node, enemy: Node) -> bool:
 	if not pt._door_between(p, enemy):
@@ -86,7 +99,11 @@ static func _hold_range(pt: PlayHost, rng: float, boss: bool) -> Dictionary:
 		too_close = 3.2
 	return {"hold": hold, "too_close": too_close}
 
-static func _no_clear_shot(pt: PlayHost, p: Node, enemy: Node, d: float, hold: float, rng: float, los: bool) -> bool:
+static func _no_clear_shot(pt: PlayHost, p: Node, enemy: Node, s: Dictionary) -> bool:
+	var d: float = float(s["d"])
+	var hold: float = float(s["hold"])
+	var rng: float = float(s["rng"])
+	var los: bool = bool(s["los"])
 	return (not los) or (d > hold and not pt._walk_clear(p, enemy)) or (pt._is_axe() and not pt._walk_clear(p, enemy) and d > rng)
 
 static func _reposition_fight(pt: PlayHost, p: Node, enemy: Node) -> void:
@@ -106,7 +123,9 @@ static func _reposition_fight(pt: PlayHost, p: Node, enemy: Node) -> void:
 	if pt.stuck_t > 0.7:
 		Util.want_dash(pt)
 
-static func _close_in(pt: PlayHost, p: Node, enemy: Node, d: float, hold: float) -> void:
+static func _close_in(pt: PlayHost, p: Node, enemy: Node, s: Dictionary) -> void:
+	var d: float = float(s["d"])
+	var hold: float = float(s["hold"])
 	if d > hold:
 		pt.move = pt._safe_step(p, pt.aim)
 		pt._lock_aim(p, enemy)
@@ -116,7 +135,10 @@ static func _close_in(pt: PlayHost, p: Node, enemy: Node, d: float, hold: float)
 		Human.flip_strafe(pt)
 	pt._lock_aim(p, enemy)
 
-static func _hold_shot(pt: PlayHost, p: Node, enemy: Node, d: float, too_close: float, boss: bool) -> void:
+static func _hold_shot(pt: PlayHost, p: Node, enemy: Node, s: Dictionary) -> void:
+	var d: float = float(s["d"])
+	var too_close: float = float(s["too_close"])
+	var boss: bool = bool(s["boss"])
 	pt.path.clear()
 	pt.path_goal = null
 	if pt._is_staff():

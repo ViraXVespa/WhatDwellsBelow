@@ -87,22 +87,25 @@ static func bag_cell(ui: CanvasLayer, it: Dictionary) -> Button:
 		)
 	return b
 
+## First live control under root carrying inv_key, else null.
+static func _find_in(root: Node, type: String, key: String) -> Control:
+	for n: Node in root.find_children("*", type, true, false):
+		if n.is_queued_for_deletion():
+			continue
+		if str(n.get_meta("inv_key", "")) == key:
+			return n as Control
+	return null
+
 static func find_sel(ui: CanvasLayer) -> Control:
 	if str(ui.inv_sel) == "":
 		return null
 	var sub: Node = ui.get_node_or_null("gear_sub_panel")
 	if sub and not sub.is_queued_for_deletion():
-		for n2: Node in sub.find_children("*", "Button", true, false):
-			if n2.is_queued_for_deletion():
-				continue
-			if str(n2.get_meta("inv_key", "")) == ui.inv_sel:
-				return n2 as Control
+		var hit: Control = _find_in(sub, "Button", str(ui.inv_sel))
+		if hit:
+			return hit
 	if ui.box:
-		for n: Node in ui.box.find_children("*", "Control", true, false):
-			if n.is_queued_for_deletion():
-				continue
-			if str(n.get_meta("inv_key", "")) == ui.inv_sel:
-				return n as Control
+		return _find_in(ui.box, "Control", str(ui.inv_sel))
 	return null
 
 static func refresh(ui: CanvasLayer) -> void:

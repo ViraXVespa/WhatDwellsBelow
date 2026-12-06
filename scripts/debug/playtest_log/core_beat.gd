@@ -10,9 +10,7 @@ static func decide(pt: PlayHost, p: Node, name: String, why: String, extra: Dict
 	_fac.last_goal = name
 	_fac.last_decide_t = t
 	pt.set_meta("decide_why", why)
-	var near: Array = PlaytestLogUtil._near(pt, p)
-	var scanned: Dictionary = load("res://scripts/debug/playtest_log.gd")._scan_dists(near)
-	var ev: Dictionary = _decide_event(pt, p, name, why, t, near, scanned, extra)
+	var ev: Dictionary = _decide_event(pt, p, name, why, extra)
 	_fac.events.append(ev)
 
 static func _same_decide(_fac: Variant, pt: PlayHost, name: String, why: String, t: float) -> bool:
@@ -64,7 +62,10 @@ static func _add_wander_fields(pt: PlayHost, p: Node, ev: Dictionary, name: Stri
 	if seen_n > 0:
 		ev["seen"] = seen_n
 
-static func _decide_event(pt: PlayHost, p: Node, name: String, why: String, t: float, near: Array, scanned: Dictionary, extra: Dictionary) -> Dictionary:
+static func _decide_event(pt: PlayHost, p: Node, name: String, why: String, extra: Dictionary) -> Dictionary:
+	var t: float = PlaytestLogUtil._t(pt)
+	var near: Array = PlaytestLogUtil._near(pt, p)
+	var scanned: Dictionary = load("res://scripts/debug/playtest_log.gd")._scan_dists(near)
 	var cargo: int = _cargo()
 	var dists: Dictionary = _decide_dists(pt, scanned, extra)
 	var clerk_d: float = float(dists["clerk_d"])
@@ -109,13 +110,12 @@ static func step(pt: PlayHost, p: Node) -> void:
 	var t: float = PlaytestLogUtil._t(pt)
 	var here: Vector2i = pt._cell_of_node(p)
 	var pos: Vector3 = (p as Node3D).global_position
-	var moved: float = _moved(_fac, pos)
 	if _same_step_cell(_fac, here, t):
 		return
 	_fac.last_step_t = t
 	_fac.last_step_cell = here
 	_fac.last_step_pos = pos
-	var ev: Dictionary = _step_event(pt, p, _fac, t, here, moved)
+	var ev: Dictionary = _step_event(pt, p, _fac, t)
 	if ev.is_empty():
 		return
 	if PlaytestLogUtil._coalesce_step(_fac.events, ev):
@@ -136,7 +136,10 @@ static func _step_want(pt: PlayHost) -> Vector2:
 		want = pt.wander_dir
 	return want
 
-static func _step_event(pt: PlayHost, p: Node, _fac: Variant, t: float, here: Vector2i, moved: float) -> Dictionary:
+static func _step_event(pt: PlayHost, p: Node, _fac: Variant, t: float) -> Dictionary:
+	var here: Vector2i = pt._cell_of_node(p)
+	var pos: Vector3 = (p as Node3D).global_position
+	var moved: float = _moved(_fac, pos)
 	var cards: Dictionary = PlaytestLogUtil._card_open(pt, p)
 	var want: Vector2 = _step_want(pt)
 	var cmd: String = PlaytestLogUtil._cmd(want)

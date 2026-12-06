@@ -47,6 +47,21 @@ static func _cells_for(tex: Texture2D) -> PackedByteArray:
 	_cells[key] = cells
 	return cells
 
+## Any texel in the cell's block opaque enough to count as cover.
+## scan: {"img": Image, "bytes": PackedByteArray, "rgba": bool, "tw": int, "alpha": float}.
+static func _cell_hit(scan: Dictionary, x0: int, x1: int, y0: int, y1: int) -> bool:
+	var img: Image = scan["img"]
+	var bytes: PackedByteArray = scan["bytes"]
+	var rgba: bool = bool(scan["rgba"])
+	var tw: int = int(scan["tw"])
+	var alpha: float = float(scan["alpha"])
+	for y in range(y0, maxi(y0 + 1, y1)):
+		for x in range(x0, maxi(x0 + 1, x1)):
+			var a: float = float(bytes[(y * tw + x) * 4 + 3]) / 255.0 if rgba else img.get_pixel(x, y).a
+			if a >= alpha:
+				return true
+	return false
+
 static func _fill_cells(img: Image, cells: PackedByteArray, cols: int, rows: int, alpha: float) -> void:
 	var tw: int = img.get_width()
 	var th: int = img.get_height()
@@ -54,26 +69,14 @@ static func _fill_cells(img: Image, cells: PackedByteArray, cols: int, rows: int
 		return
 	var bytes: PackedByteArray = img.get_data()
 	var rgba: bool = img.get_format() == Image.FORMAT_RGBA8 and bytes.size() >= tw * th * 4
+	var scan: Dictionary = {"img": img, "bytes": bytes, "rgba": rgba, "tw": tw, "alpha": alpha}
 	for r in rows:
 		var y0: int = int(float(r) / float(rows) * float(th))
 		var y1: int = int(float(r + 1) / float(rows) * float(th))
 		for col in cols:
 			var x0: int = int(float(col) / float(cols) * float(tw))
 			var x1: int = int(float(col + 1) / float(cols) * float(tw))
-			var hit: int = 0
-			for y in range(y0, maxi(y0 + 1, y1)):
-				for x in range(x0, maxi(x0 + 1, x1)):
-					var a: float = 0.0
-					if rgba:
-						a = float(bytes[(y * tw + x) * 4 + 3]) / 255.0
-					else:
-						a = img.get_pixel(x, y).a
-					if a >= alpha:
-						hit = 1
-						break
-				if hit == 1:
-					break
-			cells[r * cols + col] = hit
+			cells[r * cols + col] = 1 if _cell_hit(scan, x0, x1, y0, y1) else 0
 
 static func _locals(cells: PackedByteArray, cols: int, rows: int, w: float, h: float) -> PackedVector3Array:
 	var locals := PackedVector3Array()
