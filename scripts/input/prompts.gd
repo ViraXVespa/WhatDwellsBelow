@@ -2,6 +2,7 @@ extends Object
 
 const Pad := preload("res://scripts/input/pad.gd")
 const TouchPad := preload("res://scripts/input/touch_pad.gd")
+const LocS := preload("res://scripts/localization/app_loc.gd")
 
 const DIR := "res://assets/ui/prompts/"
 const DEBOUNCE := 0.12
@@ -125,7 +126,7 @@ static func touch_word(action: String) -> String:
 	if not TouchPad.wants_show():
 		return ""
 	var labels: Dictionary = TouchPad.LABELS
-	return App.tr(labels[action]) if labels.has(action) else ""
+	return LocS.translate(labels[action]) if labels.has(action) else ""
 
 ## A prompt chip's word label: in touch play a touch-button action gets the button's ring (hud_draw.gd look).
 static func word_chip(action: String, l: Label) -> Label:

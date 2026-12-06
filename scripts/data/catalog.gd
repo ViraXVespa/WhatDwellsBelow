@@ -70,7 +70,7 @@ static func set_size(set_id: String) -> int:
 static func set_bonus_line(set_id: String, n: int) -> String:
 	if n < 2 or not (set_id in SETS):
 		return ""
-	return App.tr("set.%s.bonus" % set_id)
+	return LocS.translate("set.%s.bonus" % set_id)
 
 static func set_ids() -> PackedStringArray:
 	return SETS

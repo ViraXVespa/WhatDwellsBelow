@@ -3,6 +3,7 @@ extends Object
 const Bag := preload("res://scripts/data/progress_gear/gear_bag.gd")
 const Norm := preload("res://scripts/data/gear_rules/rules_norm.gd")
 const Affix := preload("res://scripts/data/affixes.gd")
+const LocS := preload("res://scripts/localization/app_loc.gd")
 
 static func use_from_bag(p: Object, uid: int) -> String:
 	var it: Dictionary = {}
@@ -11,7 +12,7 @@ static func use_from_bag(p: Object, uid: int) -> String:
 			it = b
 			break
 	if it.is_empty():
-		return App.tr("common.gone")
+		return LocS.translate("common.gone")
 	if str(it.kind) == "food":
 		return eat(p, it, false)
 	return Bag.equip_uid(p, uid)
@@ -19,19 +20,19 @@ static func use_from_bag(p: Object, uid: int) -> String:
 static func use_potion(p: Object) -> String:
 	var it: Dictionary = p.slots.get("potion", {})
 	if it.is_empty():
-		App.toast(App.tr("common.no_potion_equipped"))
-		return App.tr("common.no_potion_equipped")
+		App.toast(LocS.translate("common.no_potion_equipped"))
+		return LocS.translate("common.no_potion_equipped")
 	var ch: int = int(it.get("charges", it.get("stack", 0)))
 	if ch <= 0:
-		App.toast(App.tr("common.no_charges_left_this_run"))
-		return App.tr("common.empty")
+		App.toast(LocS.translate("common.no_charges_left_this_run"))
+		return LocS.translate("common.empty")
 	return drink(p, it, true)
 
 static func use_food(p: Object) -> String:
 	var it: Dictionary = p.slots.get("food", {})
 	if it.is_empty() or int(it.get("stack", 0)) <= 0:
-		App.toast(App.tr("common.no_food_equipped"))
-		return App.tr("common.no_food_equipped")
+		App.toast(LocS.translate("common.no_food_equipped"))
+		return LocS.translate("common.no_food_equipped")
 	return eat(p, it, true)
 
 static func drink(p: Object, it: Dictionary, from_slot: bool) -> String:
@@ -40,8 +41,8 @@ static func drink(p: Object, it: Dictionary, from_slot: bool) -> String:
 static func eat(p: Object, it: Dictionary, from_slot: bool) -> String:
 	var fid: String = str(it.get("food", "ration"))
 	if p.food_t > 0.0 and fid == p.food_id:
-		App.toast(App.tr("gear_use.that_food_is_already_working"))
-		return App.tr("gear_use.already_eating_that")
+		App.toast(LocS.translate("gear_use.that_food_is_already_working"))
+		return LocS.translate("gear_use.already_eating_that")
 	if p.food_t > 0.0 and fid != p.food_id:
 		p.clear_food()
 	p.food_id = fid
@@ -59,11 +60,11 @@ static func eat(p: Object, it: Dictionary, from_slot: bool) -> String:
 		p._refresh_player_hp()
 	p.add_mana(p.food_mana(fid))
 	App.sfx("food")
-	App.toast(App.tr("gear_use.food_healing_over_time"))
+	App.toast(LocS.translate("gear_use.food_healing_over_time"))
 	consume(p, it, from_slot)
 	if from_slot:
 		load("res://scripts/data/progress_gear/consumable.gd").sync_slots(p)
-	return App.tr("gear_use.food")
+	return LocS.translate("gear_use.food")
 
 static func consume(p: Object, it: Dictionary, from_slot: bool) -> void:
 	it.stack = int(it.stack) - 1

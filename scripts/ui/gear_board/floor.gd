@@ -3,10 +3,11 @@ extends Object
 const ThemeS := preload("res://scripts/ui/theme.gd")
 const Act := preload("res://scripts/ui/gear_board/board_act.gd")
 const StepRow := preload("res://scripts/ui/step_row.gd")
+const LocS := preload("res://scripts/localization/app_loc.gd")
 
 static func footer(ui: CanvasLayer) -> void:
 	var row: HBoxContainer = StepRow.make("Floor:", func(): Act.floor_step(ui, -1), func(): Act.floor_step(ui, 1))
-	var enter: Button = ThemeS.btn(App.tr("floor.enter_dungeon"), func(): Act.enter(ui), true, "primary")
+	var enter: Button = ThemeS.btn(LocS.translate("floor.enter_dungeon"), func(): Act.enter(ui), true, "primary")
 	enter.set_meta("inv_key", "enter")
 	ui.set_meta("loadout_floor_row", row)
 	ui.set_meta("loadout_floor_lab", StepRow.value_of(row))

@@ -7,6 +7,7 @@ const Confirm: GDScript = preload("res://scripts/ui/confirm_dlg.gd")
 const Journal: GDScript = preload("res://scripts/ui/pause_menu/journal_page.gd")
 const JournalSpread: GDScript = preload("res://scripts/ui/journal_spread.gd")
 const Board: GDScript = preload("res://scripts/ui/progress_ui/quest_board.gd")
+const LocS := preload("res://scripts/localization/app_loc.gd")
 
 static func build(ui: CanvasLayer) -> void:
 	var pair: Array = JournalSpread.cols(ui, Journal.EVEN_LEFT)
@@ -30,7 +31,7 @@ static func build(ui: CanvasLayer) -> void:
 	sheet.add_child(right)
 	var raw: Variant = App.prog.quest_active
 	if not (raw is Dictionary) or (raw as Dictionary).is_empty():
-		right.add_child(ThemeS.lab(App.tr("quest_tab.none"), 28, ThemeS.INK))
+		right.add_child(ThemeS.lab(LocS.translate("quest_tab.none"), 28, ThemeS.INK))
 		return
 	var q: Dictionary = raw as Dictionary
 	var paper: Control = Control.new()
@@ -40,11 +41,11 @@ static func build(ui: CanvasLayer) -> void:
 	left.add_child(paper)
 	Board.pinned(paper, q, Vector2(320, 420))
 	right.add_child(ThemeS.lab(str(q.get("title", "")), 32, ThemeS.INK))
-	right.add_child(ThemeS.lab(App.tr(Board.seal_key(str(q.get("kind", "")))), 20, ThemeS.INK_SOFT))
-	right.add_child(ThemeS.lab(App.tr("quest_tab.progress") % [int(q.get("have", 0)), int(q.get("need", 1))], 22, ThemeS.INK))
-	right.add_child(ThemeS.lab(App.tr("quest_tab.reward") % str(q.get("reward", "")), 22, ThemeS.INK))
-	var cancel: Button = ThemeS.btn(App.tr("ui_hub.abandon_active_task"), func() -> void:
-		Confirm.open(ui, App.tr("ui_hub.abandon_task"), App.tr("ui_hub.abandon_the_active_guild_task"), func() -> void:
+	right.add_child(ThemeS.lab(LocS.translate(Board.seal_key(str(q.get("kind", "")))), 20, ThemeS.INK_SOFT))
+	right.add_child(ThemeS.lab(LocS.translate("quest_tab.progress") % [int(q.get("have", 0)), int(q.get("need", 1))], 22, ThemeS.INK))
+	right.add_child(ThemeS.lab(LocS.translate("quest_tab.reward") % str(q.get("reward", "")), 22, ThemeS.INK))
+	var cancel: Button = ThemeS.btn(LocS.translate("ui_hub.abandon_active_task"), func() -> void:
+		Confirm.open(ui, LocS.translate("ui_hub.abandon_task"), LocS.translate("ui_hub.abandon_the_active_guild_task"), func() -> void:
 			ui._st(App.prog.abandon_quest())
 			ui._rebuild()
 		, Callable(), "danger")

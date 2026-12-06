@@ -3,8 +3,10 @@ extends Object
 ## Interaction handlers for world interactables.
 
 const Dbg := preload("res://scripts/app/dbg.gd")
+const Touch := preload("res://scripts/input/touch_pad.gd")
 const InteractFx := preload("res://scripts/world/interact/interact_fx.gd")
 const Prompt := preload("res://scripts/world/interact/interact_prompt.gd")
+const LocS := preload("res://scripts/localization/app_loc.gd")
 
 const UI_OPEN: Dictionary = {
 	"loadout_crystal": ["open_loadout", "ui_open_loadout", "interact_act.choose_your_loadout"],
@@ -53,15 +55,15 @@ static func _act(host: Node3D, who: Node) -> String:
 static func _take_quest_item(host: Node3D) -> String:
 	App.prog.note_fetch()
 	host.used = true
-	App.toast(App.tr("interact_act.cache_recovered"))
+	App.toast(LocS.translate("interact_act.cache_recovered"))
 	host.queue_free()
-	return App.tr("interact_act.the_guild_cache_is_yours")
+	return LocS.translate("interact_act.the_guild_cache_is_yours")
 
 static func _pull_lever(host: Node3D) -> String:
 	toggle_gates(host)
 	App.sfx("ui")
-	App.toast(App.tr("common.the_gate_shifts"))
-	return App.tr("interact_act.the_gate_answers")
+	App.toast(LocS.translate("common.the_gate_shifts"))
+	return LocS.translate("interact_act.the_gate_answers")
 
 static func _open_ui(host: Node3D) -> String:
 	var spec: Array = UI_OPEN[host.kind]
@@ -70,14 +72,14 @@ static func _open_ui(host: Node3D) -> String:
 		ui.call(str(spec[0]))
 	if str(spec[1]) != "":
 		Dbg.hitch(str(spec[1]))
-	return App.tr(str(spec[2]))
+	return LocS.translate(str(spec[2]))
 
 static func _open_dumpster(host: Node3D) -> String:
 	var ui := ui_node(host)
 	var key: String = load("res://scripts/data/progress_gear/consumable.gd").scavenge(App.prog)
-	var line: String = App.tr(key)
+	var line: String = LocS.translate(key)
 	if ui and ui.has_method("open_flavor"):
-		ui.open_flavor(App.tr("interact_act.dumpster"), line)
+		ui.open_flavor(LocS.translate("interact_act.dumpster"), line)
 	else:
 		App.toast(line)
 	App.save_now()
@@ -86,7 +88,7 @@ static func _open_dumpster(host: Node3D) -> String:
 static func _descend(host: Node3D) -> String:
 	if not host.pending:
 		host.pending = true
-		return App.tr("interact_act.confirm_descend_to_f") % (App.floor_n + 1)
+		return LocS.translate("interact_act.confirm_descend_to_f") % (App.floor_n + 1)
 	host.pending = false
 	App.next_floor()
 	return ""
@@ -113,9 +115,9 @@ static func shrine(host: Node3D) -> String:
 	host.used = true
 	App.shrine_t = App.bal.shrine_time
 	App.sfx("warcry")
-	App.toast(App.tr("interact_act.damage_up"))
+	App.toast(LocS.translate("interact_act.damage_up"))
 	Prompt.refresh(host)
-	return App.tr("interact_act.a_blessing_takes_hold")
+	return LocS.translate("interact_act.a_blessing_takes_hold")
 
 static func campfire(host: Node3D, who: Node) -> String:
 	if host.used:
@@ -124,9 +126,9 @@ static func campfire(host: Node3D, who: Node) -> String:
 	if who and who.has_method("heal"):
 		who.heal(App.bal.player_max_hp * App.bal.campfire_heal)
 	App.sfx("pickup")
-	App.toast(App.tr("interact_act.warmth_returns"))
+	App.toast(LocS.translate("interact_act.warmth_returns"))
 	Prompt.refresh(host)
-	return App.tr("interact_act.you_sit_hp_restored")
+	return LocS.translate("interact_act.you_sit_hp_restored")
 
 static func open_extract_gate(host: Node3D) -> String:
 	if host.used:
@@ -135,7 +137,7 @@ static func open_extract_gate(host: Node3D) -> String:
 	var ui := ui_node(host)
 	if ui and ui.has_method("open_extract"):
 		ui.open_extract("gate", host)
-	return App.tr("interact_act.feed_the_gate")
+	return LocS.translate("interact_act.feed_the_gate")
 
 static func mark_spent(host: Node3D) -> void:
 	host.used = true
@@ -146,10 +148,10 @@ static func open_shop(host: Node3D) -> String:
 	var ui := ui_node(host)
 	if ui and ui.has_method("open_shop"):
 		ui.open_shop(host)
-	return App.tr("interact_act.a_pale_shopkeep_waits")
+	return LocS.translate("interact_act.a_pale_shopkeep_waits")
 
 static func ui_node(host: Node3D) -> Node:
-	var s := App.Touch.scene_host()
+	var s := Touch.scene_host()
 	if s and s.has_method("world_ui"):
 		return s.world_ui()
 	return null
@@ -180,7 +182,7 @@ static func plate_held(host: Node3D, on: bool) -> void:
 	if on and not was:
 		toggle_gates(host)
 		App.sfx("ui")
-		App.toast(App.tr("common.the_gate_shifts"))
+		App.toast(LocS.translate("common.the_gate_shifts"))
 
 static func open_chest(host: Node3D) -> String:
 	var ChestS: GDScript = load("res://scripts/world/interact/interact_chest.gd") as GDScript

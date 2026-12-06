@@ -12,6 +12,7 @@ const UiText := preload("res://scripts/ui/ui_text.gd")
 const Send := preload("res://scripts/app/bug_report/bug_send.gd")
 const Crash := preload("res://scripts/app/bug_report/crash_mark.gd")
 const Pick := preload("res://scripts/ui/pause_settings/report_pick.gd")
+const LocS := preload("res://scripts/localization/app_loc.gd")
 
 static var form := {"summary": "", "door": "", "job": "", "kind": 0, "details": "", "email": "", "opt_in": false, "shot": true, "crash": true}
 static var status := ""
@@ -20,7 +21,7 @@ static var busy := false
 static func build(host: Node) -> void:
 	var sm := LineEdit.new()
 	sm.name = "report_summary"
-	sm.placeholder_text = App.tr("bug_report.summary_hint")
+	sm.placeholder_text = LocS.translate("bug_report.summary_hint")
 	sm.text = str(form.summary)
 	sm.max_length = 80
 	sm.text_changed.connect(func(t: String) -> void: form.summary = t)
@@ -29,7 +30,7 @@ static func build(host: Node) -> void:
 	Pick.build(host, form, func(c: Control) -> void: _field(host, c))
 	_cycle(host, "bug_report.kind", Send.KINDS[int(form.kind)], "kind", Send.KINDS.size())
 	var te := TextEdit.new()
-	te.placeholder_text = App.tr("bug_report.details_hint")
+	te.placeholder_text = LocS.translate("bug_report.details_hint")
 	te.text = str(form.details)
 	te.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
 	te.custom_minimum_size = Vector2(560, 120)
@@ -37,7 +38,7 @@ static func build(host: Node) -> void:
 	te.text_changed.connect(func() -> void: form.details = te.text)
 	_field(host, te)
 	var em := LineEdit.new()
-	em.placeholder_text = App.tr("bug_report.email_hint")
+	em.placeholder_text = LocS.translate("bug_report.email_hint")
 	em.text = str(form.email)
 	em.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_EMAIL_ADDRESS
 	guard_backspace(em)
@@ -52,9 +53,9 @@ static func build(host: Node) -> void:
 	_toggle(host, "bug_report.shot", "shot")
 	if Crash.crashed_log != "":
 		_toggle(host, "bug_report.crash", "crash")
-	var go: Button = ThemeS.btn(App.tr("bug_report.send"), func() -> void: send(host), not busy)
+	var go: Button = ThemeS.btn(LocS.translate("bug_report.send"), func() -> void: send(host), not busy)
 	View.add_page_btn(host, go)
-	var note: Label = ThemeS.lab(App.tr("bug_report.privacy"), 16, ThemeS.INK_SOFT, HORIZONTAL_ALIGNMENT_CENTER)
+	var note: Label = ThemeS.lab(LocS.translate("bug_report.privacy"), 16, ThemeS.INK_SOFT, HORIZONTAL_ALIGNMENT_CENTER)
 	note.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	host.info_box.add_child(note)
 	if status != "":
@@ -67,10 +68,10 @@ static func send(host: Node, dry_run: bool = false) -> void:
 	if busy:
 		return
 	if not Send.email_ok(str(form.email)):
-		_done(host, App.tr("bug_report.bad_email"))
+		_done(host, LocS.translate("bug_report.bad_email"))
 		return
 	busy = true
-	_done(host, App.tr("bug_report.sending"))
+	_done(host, LocS.translate("bug_report.sending"))
 	var shot := ""
 	if bool(form.shot) and host.get("pause") is CanvasLayer:
 		shot = await Send.capture(host.pause)
@@ -93,13 +94,13 @@ static func _done(host: Node, text: String) -> void:
 
 static func _focus_send(host: Node) -> void:
 	for b: Variant in host.info_btns:
-		if b is Button and str((b as Button).text) == App.tr("bug_report.send"):
+		if b is Button and str((b as Button).text) == LocS.translate("bug_report.send"):
 			(b as Button).grab_focus()
 			return
 
 static func _cycle(host: Node, key: String, val_key: String, field: String, n: int) -> void:
 	var i: int = host.info_btns.size()
-	View.add_page_btn(host, ThemeS.btn(App.tr(key) % App.tr(val_key), func() -> void:
+	View.add_page_btn(host, ThemeS.btn(LocS.translate(key) % LocS.translate(val_key), func() -> void:
 		form[field] = (int(form[field]) + 1) % n
 		host.split_build_page("report")
 		View.apply_col(host)
@@ -123,7 +124,7 @@ static func guard_backspace(le: LineEdit) -> void:
 	)
 
 static func _toggle(host: Node, key: String, field: String) -> CheckBox:
-	var b: CheckBox = Pages._check(App.tr(key), bool(form[field]), func(on: bool) -> void: form[field] = on)
+	var b: CheckBox = Pages._check(LocS.translate(key), bool(form[field]), func(on: bool) -> void: form[field] = on)
 	Pages._add_check_centered(host, b)
 	return b
 

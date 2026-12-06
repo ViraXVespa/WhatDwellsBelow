@@ -1,6 +1,7 @@
 extends CanvasLayer
 
 const Plate := preload("res://scripts/ui/plate_chrome.gd")
+const Touch := preload("res://scripts/input/touch_pad.gd")
 const CrystalNet := preload("res://scripts/world/crystal/net.gd")
 const Util := preload("res://scripts/ui/crystal_ui/ui_util.gd")
 const PromptView := preload("res://scripts/ui/prompt_view.gd")
@@ -30,12 +31,12 @@ static func open(from: Node) -> void:
 	if old:
 		old.queue_free()
 	var ui := new()
-	App.Touch.scene_host().add_child(ui)
+	Touch.scene_host().add_child(ui)
 	ui.begin(from)
 
 func begin(from: Node) -> void:
 	spot = from
-	host = App.Touch.scene_host()
+	host = Touch.scene_host()
 	add_to_group("crystal_ui")
 	set_meta("btn_skin", "crystal")
 	layer = 46

@@ -3,6 +3,7 @@ const Env := preload("res://scripts/display_mode/mode_env.gd")
 const Hooks := preload("res://scripts/display_mode/mode_hooks.gd")
 const Web := preload("res://scripts/display_mode/mode_web.gd")
 const Desk := preload("res://scripts/display_mode/mode_desk.gd")
+const LocS := preload("res://scripts/localization/app_loc.gd")
 
 ## Desktop window modes, web fullscreen / PWA, session gate, landscape lock.
 
@@ -64,10 +65,10 @@ static func cycle_desktop() -> void:
 static func desktop_label() -> String:
 	var cur: String = str(App.display_mode)
 	if cur == "windowed":
-		return App.tr("display_mode.display_windowed")
+		return LocS.translate("display_mode.display_windowed")
 	if cur == "exclusive":
-		return App.tr("display_mode.display_true_fullscreen")
-	return App.tr("display_mode.display_borderless_fullscreen")
+		return LocS.translate("display_mode.display_true_fullscreen")
+	return LocS.translate("display_mode.display_borderless_fullscreen")
 
 static func toggle_web_fullscreen() -> void:
 	var on: bool = not bool(App.web_fullscreen)
@@ -77,10 +78,10 @@ static func toggle_web_fullscreen() -> void:
 
 static func web_label() -> String:
 	if is_web() and Env.is_fullscreen_now():
-		return App.tr("common.fullscreen_on")
+		return LocS.translate("common.fullscreen_on")
 	if bool(App.web_fullscreen):
-		return App.tr("common.fullscreen_on")
-	return App.tr("display_mode.fullscreen_off")
+		return LocS.translate("common.fullscreen_on")
+	return LocS.translate("display_mode.fullscreen_off")
 
 static func try_fullscreen_gesture() -> bool:
 	return Desk.try_fullscreen_gesture()

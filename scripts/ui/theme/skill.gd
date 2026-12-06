@@ -5,6 +5,7 @@ extends Object
 const UiText := preload("res://scripts/ui/ui_text.gd")
 const Box := preload("res://scripts/ui/theme/box.gd")
 const Ink := preload("res://scripts/ui/theme/ink.gd")
+const LocS := preload("res://scripts/localization/app_loc.gd")
 
 static func skill_row_sb(lit: bool) -> StyleBoxFlat:
 	var s: StyleBoxFlat = Box._box(Ink.PAPER_DEEP, Ink.INK, 1, 3) if lit else Box._box(Ink.PAPER, Ink.RULE_QUIET, 1, 1)
@@ -40,7 +41,7 @@ const _NAME_KEY := {
 static func skill_name(id: String) -> String:
 	if not _NAME_KEY.has(id):
 		return id
-	return App.tr(String(_NAME_KEY[id]))
+	return LocS.translate(String(_NAME_KEY[id]))
 
 static func _pct(v: float) -> String:
 	return "%d%%" % int(round(v * 100.0))
@@ -68,39 +69,39 @@ static func _tip_weapon(id: String, ranks: int) -> Array:
 	var wk: Array = _WEAPON_TIP[id]
 	var wpn := float(App.bal.skill_dmg_weapon)
 	var spec := float(App.bal.skill_special_bonus)
-	var now: String = App.tr("common.now_no_damage_bonus_yet") if ranks <= 0 else App.tr(wk[0]) % [_pct(ranks * wpn), _pct(ranks * spec)]
-	var per: String = App.tr(wk[1]) % [_pct(wpn), _pct(spec)]
+	var now: String = LocS.translate("common.now_no_damage_bonus_yet") if ranks <= 0 else LocS.translate(wk[0]) % [_pct(ranks * wpn), _pct(ranks * spec)]
+	var per: String = LocS.translate(wk[1]) % [_pct(wpn), _pct(spec)]
 	return [now, per]
 
 ## [now, per] for one style skill.
 static func _tip_style(id: String, ranks: int) -> Array:
 	var sty := float(App.bal.skill_dmg_style)
-	var now: String = App.tr("common.now_no_style_bonus_yet") if ranks <= 0 else App.tr(_STYLE_TIP[id]) % _pct(ranks * sty)
-	var per: String = App.tr("common.each_level_after_1_style") % _pct(sty)
+	var now: String = LocS.translate("common.now_no_style_bonus_yet") if ranks <= 0 else LocS.translate(_STYLE_TIP[id]) % _pct(ranks * sty)
+	var per: String = LocS.translate("common.each_level_after_1_style") % _pct(sty)
 	return [now, per]
 
 ## [now, per] for one gather skill.
 static func _tip_gather(id: String, lv: int) -> Array:
 	var gk: Array = _GATHER_TIP[id]
 	var chance: float = float(App.bal.skill_gather)
-	return [App.tr(gk[0]) % _pct(float(lv) * chance), App.tr(gk[1]) % _pct(chance)]
+	return [LocS.translate(gk[0]) % _pct(float(lv) * chance), LocS.translate(gk[1]) % _pct(chance)]
 
 ## [now, per] for def / hp / smith and anything unlisted.
 static func _tip_other(id: String, ranks: int, lv: int) -> Array:
 	match id:
 		"def":
 			var dnow := float(ranks) * float(App.bal.skill_def_per_lv)
-			var now: String = App.tr("theme.now_no_defense_bonus_yet") if ranks <= 0 else App.tr("theme.now_defense") % dnow
-			return [now, App.tr("theme.each_level_after_1_defense") % float(App.bal.skill_def_per_lv)]
+			var now: String = LocS.translate("theme.now_no_defense_bonus_yet") if ranks <= 0 else LocS.translate("theme.now_defense") % dnow
+			return [now, LocS.translate("theme.each_level_after_1_defense") % float(App.bal.skill_def_per_lv)]
 		"hp":
 			var hnow := int(round(float(ranks) * float(App.bal.skill_hp_per_lv)))
-			var now_hp: String = App.tr("theme.now_no_hitpoints_bonus_yet") if ranks <= 0 else App.tr("theme.now_max_hp") % hnow
-			return [now_hp, App.tr("theme.each_level_after_1_max") % int(round(float(App.bal.skill_hp_per_lv)))]
+			var now_hp: String = LocS.translate("theme.now_no_hitpoints_bonus_yet") if ranks <= 0 else LocS.translate("theme.now_max_hp") % hnow
+			return [now_hp, LocS.translate("theme.each_level_after_1_max") % int(round(float(App.bal.skill_hp_per_lv)))]
 		"smith":
 			var speed := 1.0 + float(ranks) * 0.12
 			var extra := int(lv / 4.0)
-			return [App.tr("theme.now_forge_cost_g_ore") % [lv * 2, lv, speed, extra], App.tr("theme.each_level_2g_1_ore")]
-	return [App.tr("theme.now_no_listed_bonus"), App.tr("theme.no_per_level_bonus_is")]
+			return [LocS.translate("theme.now_forge_cost_g_ore") % [lv * 2, lv, speed, extra], LocS.translate("theme.each_level_2g_1_ore")]
+	return [LocS.translate("theme.now_no_listed_bonus"), LocS.translate("theme.no_per_level_bonus_is")]
 
 static func skill_tip(id: String, lv: int) -> String:
 	lv = maxi(1, lv)
@@ -114,4 +115,4 @@ static func skill_tip(id: String, lv: int) -> String:
 		pair = _tip_gather(id, lv)
 	else:
 		pair = _tip_other(id, ranks, lv)
-	return App.tr("theme.level") % [skill_name(id), lv, pair[0], pair[1]]
+	return LocS.translate("theme.level") % [skill_name(id), lv, pair[0], pair[1]]

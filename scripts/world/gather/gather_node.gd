@@ -74,7 +74,7 @@ func strike() -> Dictionary:
 	return {"ok": ok, "done": done, "ore": int(yields["ore"]), "wood": int(yields["wood"]), "gold": int(yields["gold"])}
 
 func _roll_chance() -> float:
-	var chance := App.bal.wood_chance if kind == "wood" else App.bal.mine_chance
+	var chance: float = App.bal.wood_chance if kind == "wood" else App.bal.mine_chance
 	var tap: float = App.prog.tool_quality() * App.bal.tool_gather + float(App.prog.set_stats().gather) + App.prog.gear_stat("yield_chance")
 	if kind == "wood":
 		chance += float(App.prog.skill_lv("wood")) * App.bal.skill_gather + tap

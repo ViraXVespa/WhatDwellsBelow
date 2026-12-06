@@ -11,13 +11,13 @@ static func hub_check() -> void:
 	if OS.has_feature("web"):
 		printerr("P7: hub_skip=web")
 		return
-	var mem: Dictionary = Store.collect()
+	var mem: Dictionary = Store.collect(App)
 	var camp: Dictionary = Campaign._campaign_snap()
 	var smoke: Dictionary = Campaign._files_snap("smoke")
 	var forged: bool = _hub_forge()
-	Store.apply(mem)
+	Store.apply(App, mem)
 	var skipped: bool = _hub_skip()
-	Store.apply(mem)
+	Store.apply(App, mem)
 	Campaign._campaign_restore(camp)
 	Campaign._files_restore(smoke)
 	if forged and skipped:
@@ -61,8 +61,8 @@ static func _hub_forge() -> bool:
 	if uid <= 0 or int(App.prog.slots["weapon"].get("ilvl", 0)) != 1 or App.bank_gold >= 50000:
 		printerr("P7: hub_forge uid=%s ilvl=%s gold=%s" % [str(uid), str(App.prog.slots["weapon"].get("ilvl", 0)), str(App.bank_gold)])
 		return false
-	Store.save_slot("campaign")
-	Store.load_slot("campaign")
+	Store.save_slot(App, "campaign")
+	Store.load_slot(App, "campaign")
 	App.tel.reset("campaign", true)
 	PlaytestHub.equip_pending(uid)
 	var piece: Dictionary = App.prog.slots.get("weapon", {})

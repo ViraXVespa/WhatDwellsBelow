@@ -10,6 +10,7 @@ const BowMode := preload("res://scripts/world/bow_mode.gd")
 const Icons := preload("res://scripts/ui/gear_icons.gd")
 const ThemeS := preload("res://scripts/ui/theme.gd")
 const Tok: GDScript = preload("res://scripts/ui/ui_tokens.gd")
+const LocS := preload("res://scripts/localization/app_loc.gd")
 
 const INK := Color(0.98, 0.95, 0.88, 0.97)
 const INK_DIM := Color(0.80, 0.76, 0.70, 0.40)
@@ -89,7 +90,7 @@ static func _face_stick(host: CanvasLayer, c: Vector2, r: float, dim: bool) -> v
 	var ink: Color = _ink(dim)
 	var k: Vector2 = c + Touch.aim * r * 0.6
 	knob(host, k, r * 0.34)
-	text(host, App.tr("hud_draw.aim"), c + Vector2(0.0, r * 0.62), r * 0.26, ink)
+	text(host, LocS.translate("hud_draw.aim"), c + Vector2(0.0, r * 0.62), r * 0.26, ink)
 
 static func _face_consumable_icon(host: CanvasLayer, action: String, c: Vector2, r: float, dim: bool) -> void:
 	var hud: Object = _hud()
@@ -130,7 +131,7 @@ static func face(host: CanvasLayer, row: Dictionary, c: Vector2, r: float, dim: 
 	if action == "target_lock":
 		_face_lock(host, c, r, dim)
 		return
-	text(host, App.tr(str(LABELS.get(action, action))), c, r * (0.42 if r < 60.0 else 0.34), _ink(dim))
+	text(host, LocS.translate(str(LABELS.get(action, action))), c, r * (0.42 if r < 60.0 else 0.34), _ink(dim))
 
 static func text(host: CanvasLayer, s: String, c: Vector2, px: float, ink: Color) -> void:
 	var font: Font = ThemeS.ink_font()

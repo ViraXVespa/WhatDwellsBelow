@@ -3,6 +3,7 @@ extends Object
 const Make := preload("res://scripts/data/progress_gear/progress_make.gd")
 const Kit := preload("res://scripts/data/gear_rules/rules_kit.gd")
 const Req := preload("res://scripts/data/progress_gear/gear_req.gd")
+const LocS := preload("res://scripts/localization/app_loc.gd")
 
 static func make_weapon(p: Object, wpn: String, rarity: String, ilvl: int = 0) -> Dictionary:
 	return Make.make_weapon(p, wpn, rarity, ilvl)
@@ -131,7 +132,7 @@ static func add_to_bag(p: Object, it: Dictionary) -> bool:
 		p.bag[idx] = b
 		return true
 	if p.bag_full():
-		App.toast(App.tr("common.bag_full"))
+		App.toast(LocS.translate("common.bag_full"))
 		return false
 	p.bag.append(it)
 	if str(it.kind) == "artifact":
@@ -175,18 +176,18 @@ static func _apply_weapon(p: Object, it: Dictionary) -> void:
 static func equip_uid(p: Object, uid: int) -> String:
 	var it: Dictionary = remove_uid(p, uid)
 	if it.is_empty():
-		return App.tr("common.gone")
+		return LocS.translate("common.gone")
 	var slot: String = str(it.get("slot", ""))
 	if p.SLOTS.find(slot) < 0:
 		add_to_bag(p, it)
-		return App.tr("common.can_t_equip_that")
+		return LocS.translate("common.can_t_equip_that")
 	if slot == "tool":
 		var t: String = str(it.get("tool", ""))
 		if t != "" and t != p.tool_type:
 			add_to_bag(p, it)
-			return App.tr("gear_bag.tool_locked_to_this_run") % p.tool_type
+			return LocS.translate("gear_bag.tool_locked_to_this_run") % p.tool_type
 	if not _swap_out(p, slot, it):
-		return App.tr("common.bag_full")
+		return LocS.translate("common.bag_full")
 	p.slots[slot] = it
 	if slot == "food":
 		p._clamp_food_slot()
@@ -194,38 +195,38 @@ static func equip_uid(p: Object, uid: int) -> String:
 		_apply_weapon(p, it)
 	p._sync_artifacts()
 	p._refresh_player_hp()
-	return App.tr("gear_bag.equipped_name").format({"name": str(it.name)})
+	return LocS.translate("gear_bag.equipped_name").format({"name": str(it.name)})
 
 static func drop_uid(p: Object, uid: int) -> String:
 	var it: Dictionary = remove_uid(p, uid)
 	if it.is_empty():
-		return App.tr("common.gone")
+		return LocS.translate("common.gone")
 	App.spawn_floor_item(it)
-	App.toast(App.tr("gear_bag.dropped_name").format({"name": str(it.name)}))
-	return App.tr("common.dropped")
+	App.toast(LocS.translate("gear_bag.dropped_name").format({"name": str(it.name)}))
+	return LocS.translate("common.dropped")
 
 static func unequip_slot(p: Object, slot: String) -> String:
 	if p.SLOTS.find(slot) < 0:
-		return App.tr("common.no_slot")
+		return LocS.translate("common.no_slot")
 	if Kit.locked_equip_slot(slot):
-		return App.tr("common.weapon_and_tool_stay_equipped")
+		return LocS.translate("common.weapon_and_tool_stay_equipped")
 	var it: Dictionary = p.slots.get(slot, {})
 	if it.is_empty():
-		return App.tr("common.empty")
+		return LocS.translate("common.empty")
 	if slot == "potion" or slot == "food":
 		load("res://scripts/data/progress_gear/consumable.gd").sync_slots(p)
 		p.slots[slot] = {}
-		return App.tr("gear_bag.unequipped_name").format({"name": str(it.name)})
+		return LocS.translate("gear_bag.unequipped_name").format({"name": str(it.name)})
 	if not bag_can_accept(p, it):
-		App.toast(App.tr("common.bag_full"))
-		return App.tr("common.bag_full")
+		App.toast(LocS.translate("common.bag_full"))
+		return LocS.translate("common.bag_full")
 	p.slots[slot] = {}
 	if not add_to_bag(p, it):
 		p.slots[slot] = it
-		return App.tr("common.bag_full")
+		return LocS.translate("common.bag_full")
 	p._sync_artifacts()
 	p._refresh_player_hp()
-	return App.tr("gear_bag.unequipped_name").format({"name": str(it.name)})
+	return LocS.translate("gear_bag.unequipped_name").format({"name": str(it.name)})
 
 static func fill_slot_after_remove(p: Object, slot: String) -> void:
 	if slot == "weapon":
@@ -241,17 +242,17 @@ static func fill_slot_after_remove(p: Object, slot: String) -> void:
 
 static func drop_slot(p: Object, slot: String) -> String:
 	if p.SLOTS.find(slot) < 0:
-		return App.tr("common.no_slot")
+		return LocS.translate("common.no_slot")
 	if Kit.locked_equip_slot(slot):
-		return App.tr("common.weapon_and_tool_stay_equipped")
+		return LocS.translate("common.weapon_and_tool_stay_equipped")
 	var it: Dictionary = p.slots.get(slot, {})
 	if it.is_empty():
-		return App.tr("common.empty")
+		return LocS.translate("common.empty")
 	fill_slot_after_remove(p, slot)
 	p._refresh_player_hp()
 	App.spawn_floor_item(it)
-	App.toast(App.tr("gear_bag.dropped_name").format({"name": str(it.name)}))
-	return App.tr("common.dropped")
+	App.toast(LocS.translate("gear_bag.dropped_name").format({"name": str(it.name)}))
+	return LocS.translate("common.dropped")
 
 static func take_slot(p: Object, slot: String) -> Dictionary:
 	if p.SLOTS.find(slot) < 0:
@@ -270,6 +271,6 @@ static func drop_stash(p: Object, uid: int) -> String:
 		if int(p.bank_items[i].uid) == uid:
 			var it: Dictionary = p.bank_items[i]
 			p.bank_items.remove_at(i)
-			App.toast(App.tr("gear_bag.discarded_name").format({"name": str(it.name)}))
-			return App.tr("gear_bag.discarded")
-	return App.tr("common.gone")
+			App.toast(LocS.translate("gear_bag.discarded_name").format({"name": str(it.name)}))
+			return LocS.translate("gear_bag.discarded")
+	return LocS.translate("common.gone")

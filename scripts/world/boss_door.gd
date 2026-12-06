@@ -1,6 +1,7 @@
 extends StaticBody3D
 
 const T := preload("res://scripts/data/tunables.gd")
+const LocS := preload("res://scripts/localization/app_loc.gd")
 
 var vis: MeshInstance3D
 var shape: CollisionShape3D
@@ -141,7 +142,7 @@ func occupies_cell(c: Vector2i) -> bool:
 
 class Hotspot extends Node3D:
 	var host: Node
-	var prompt := App.tr("boss_door.open_the_guardian_door")
+	var prompt := LocS.translate("boss_door.open_the_guardian_door")
 	var kind := "boss_door"
 
 	func _ready() -> void:

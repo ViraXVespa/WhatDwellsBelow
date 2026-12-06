@@ -8,6 +8,7 @@ const FrameBase: GDScript = preload("res://scripts/ui/progress_ui/frame_base.gd"
 ## Fixed board art: text scales up to this on small screens (ui_text.gd cap), then the board would overflow.
 const TEXT_CAP := 1.4
 const Art: GDScript = preload("res://scripts/ui/progress_ui/poster_art.gd")
+const LocS := preload("res://scripts/localization/app_loc.gd")
 
 const BTN_SKIN := "neutral"
 const FRAME_POS: Vector2 = Vector2(360, 100)
@@ -23,7 +24,7 @@ static func spec() -> Dictionary:
 static func build(chrome: Control) -> void:
 	var body: TextureRect = UiBuild.piece(chrome, "board_body", Art.tex("board.png"))
 	body.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-	var title: Label = ThemeS.lab(App.tr("ui_hub.guild_tasks"), 28, ThemeS.INK, HORIZONTAL_ALIGNMENT_CENTER, false, false)
+	var title: Label = ThemeS.lab(LocS.translate("ui_hub.guild_tasks"), 28, ThemeS.INK, HORIZONTAL_ALIGNMENT_CENTER, false, false)
 	title.name = "board_title"
 	title.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	chrome.add_child(title)

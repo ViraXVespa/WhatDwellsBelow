@@ -111,16 +111,16 @@ static func add_hold(p: Object, it: Dictionary) -> String:
 	var slot := str(it.get("slot", ""))
 	var type_id := type_of(it)
 	if slot == "" or type_id == "":
-		return App.tr("forge_act.the_anvil_won_t_take")
+		return LocS.translate("forge_act.the_anvil_won_t_take")
 	var h: Array = p.holds.get(slot, [])
 	if holds_of(p, slot, type_id).size() >= HOLD_CAP:
-		return App.tr("common.holds_full")
+		return LocS.translate("common.holds_full")
 	h.append(it)
 	p.holds[slot] = h
 	p.forge_count += 1
 	p.add_perm_xp("smith", Balance.f("xp_smith", 12.0))
 	App.save_now()
-	return App.tr("common.forged_into_a_hold") % [holds_of(p, slot, type_id).size(), HOLD_CAP]
+	return LocS.translate("common.forged_into_a_hold") % [holds_of(p, slot, type_id).size(), HOLD_CAP]
 
 static func type_of(it: Dictionary) -> String:
 	return Affix.type_of(it)

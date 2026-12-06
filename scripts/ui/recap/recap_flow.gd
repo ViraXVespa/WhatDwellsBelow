@@ -7,6 +7,7 @@ const TipHover := preload("res://scripts/ui/tip_hover.gd")
 const PromptView := preload("res://scripts/ui/prompt_view.gd")
 const UiSession := preload("res://scripts/ui/ui_session.gd")
 const Rebuild := preload("res://scripts/ui/recap/rebuild.gd")
+const LocS := preload("res://scripts/localization/app_loc.gd")
 
 static func play(host: CanvasLayer, cond: String) -> void:
 	host.open = true
@@ -89,19 +90,19 @@ static func mailed_line(_host: CanvasLayer) -> String:
 	var r: int = int(App.prog.mailed_root)
 	var names: PackedStringArray = App.prog.mailed_names
 	if g + o + w + r + names.size() <= 0:
-		return App.tr("recap_flow.nothing_reached_the_surface")
+		return LocS.translate("recap_flow.nothing_reached_the_surface")
 	var bits: PackedStringArray = PackedStringArray()
 	if g > 0:
 		bits.append("%dg" % g)
 	if o > 0:
-		bits.append(App.tr("recap_flow.ore") % o)
+		bits.append(LocS.translate("recap_flow.ore") % o)
 	if w > 0:
-		bits.append(App.tr("recap_flow.wood") % w)
+		bits.append(LocS.translate("recap_flow.wood") % w)
 	if r > 0:
-		bits.append(App.tr("recap_flow.root") % r)
+		bits.append(LocS.translate("recap_flow.root") % r)
 	if names.size() > 0:
 		bits.append(", ".join(names))
-	return App.tr("recap_flow.extracted_bits").format({"bits": ", ".join(bits)})
+	return LocS.translate("recap_flow.extracted_bits").format({"bits": ", ".join(bits)})
 
 static func skip_drain(host: CanvasLayer) -> void:
 	for id in App.prog.SKILLS:
@@ -115,7 +116,7 @@ static func _lock_in(host: CanvasLayer) -> Button:
 	mark_starting(host)
 	RecapBars.refresh(host)
 	if host.flavor:
-		host.flavor.text = App.tr("recap_flow.permanent_totals_locked_in")
+		host.flavor.text = LocS.translate("recap_flow.permanent_totals_locked_in")
 	if host.mailed_lab:
 		host.mailed_lab.text = mailed_line(host)
 	var cont := continue_btn(host)
@@ -145,7 +146,7 @@ static func finish(host: CanvasLayer) -> void:
 
 static func mark_starting(host: CanvasLayer) -> void:
 	if host.head_right:
-		host.head_right.text = App.tr("recap_flow.starting_xp")
+		host.head_right.text = LocS.translate("recap_flow.starting_xp")
 
 static func handle_unhandled(host: CanvasLayer, event: InputEvent) -> void:
 	if not host.open:

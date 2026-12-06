@@ -12,7 +12,7 @@ static func skill_title(_ui: CanvasLayer, id: String) -> String:
 	return LocS.tr_or("skill." + id, id)
 
 static func perm_line(ui: CanvasLayer, id: String, perm: float) -> String:
-	return App.tr("common.lv_next_level_xp_total") % [
+	return LocS.translate("common.lv_next_level_xp_total") % [
 		skill_title(ui, id),
 		CombatP.level_from_xp(App.prog, perm),
 		int(round(CombatP.xp_to_next(App.prog, perm))),
@@ -21,7 +21,7 @@ static func perm_line(ui: CanvasLayer, id: String, perm: float) -> String:
 
 static func run_line(ui: CanvasLayer, id: String, perm: float, runx: float) -> String:
 	var live: float = perm + runx
-	return App.tr("common.lv_this_run_xp_next") % [
+	return LocS.translate("common.lv_this_run_xp_next") % [
 		skill_title(ui, id),
 		CombatP.level_from_xp(App.prog, live),
 		int(round(runx)),
@@ -88,20 +88,20 @@ static func _show_first(ui: CanvasLayer, row: PanelContainer) -> void:
 
 static func build(ui: CanvasLayer) -> void:
 	var left: VBoxContainer = _left_col(ui)
-	left.add_child(ui._cap(App.tr("pause_skills.combat_level") % App.prog.combat_lv(), 24, ThemeS.INK))
-	left.add_child(ui._cap(App.tr("pause_skills.highlight_a_skill_for_its"), 16, ThemeS.INK_SOFT))
+	left.add_child(ui._cap(LocS.translate("pause_skills.combat_level") % App.prog.combat_lv(), 24, ThemeS.INK))
+	left.add_child(ui._cap(LocS.translate("pause_skills.highlight_a_skill_for_its"), 16, ThemeS.INK_SOFT))
 	var perm_col: Color = Color(0.72, 0.56, 0.28)
 	var run_col: Color = Color(0.86, 0.74, 0.32)
 	var first: PanelContainer = null
 	if App.in_dungeon:
-		left.add_child(skill_lab(App.tr("pause_skills.permanent"), 18, ThemeS.INK))
+		left.add_child(skill_lab(LocS.translate("pause_skills.permanent"), 18, ThemeS.INK))
 		for id: String in App.prog.SKILLS:
 			var perm: float = float(App.prog.skills_perm.get(id, 0.0))
 			var block: PanelContainer = skill_block(ui, id, "perm", perm_line(ui, id, perm), CombatP.xp_ratio(App.prog, perm), perm_col)
 			left.add_child(block)
 			if first == null:
 				first = block
-		left.add_child(skill_lab(App.tr("common.dungeon_xp"), 18, ThemeS.INK))
+		left.add_child(skill_lab(LocS.translate("common.dungeon_xp"), 18, ThemeS.INK))
 		for id2: String in App.prog.SKILLS:
 			var perm_d: float = float(App.prog.skills_perm.get(id2, 0.0))
 			var runx: float = float(App.prog.skills_run.get(id2, 0.0))

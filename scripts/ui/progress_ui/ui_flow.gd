@@ -12,6 +12,7 @@ const ScrollBox: GDScript = preload("res://scripts/ui/scroll_box.gd")
 const DumpsterFrame: GDScript = preload("res://scripts/ui/progress_ui/dumpster_frame.gd")
 const ScrollCue: GDScript = preload("res://scripts/ui/scroll_cue.gd")
 const Reception := preload("res://scripts/ui/progress_ui/receptionist.gd")
+const LocS := preload("res://scripts/localization/app_loc.gd")
 
 static func _ready(host: CanvasLayer) -> void:
 	host.layer = 45
@@ -101,7 +102,7 @@ static func open_flavor(host: CanvasLayer, title: String, body: String) -> void:
 	host._drop_sub()
 	host._clear()
 	DumpsterFrame.prepare(host, title, body)
-	host.focus_btn = ThemeS.btn(App.tr("common.leave"), func(): host.close_ui())
+	host.focus_btn = ThemeS.btn(LocS.translate("common.leave"), func(): host.close_ui())
 	DumpsterFrame.dress(host.focus_btn)
 	host.box.add_child(host.focus_btn)
 	host._show()
@@ -118,7 +119,7 @@ static func _process(host: CanvasLayer, delta: float) -> void:
 	host.forge_t = maxf(0.0, host.forge_t - delta)
 	if host.status:
 		var done: int = maxi(0, host.forge_need - host.forge_left) + 1
-		host.status.text = App.tr("ui_flow.forging_of_s") % [mini(done, maxi(1, host.forge_need)), maxi(1, host.forge_need), host.forge_t]
+		host.status.text = LocS.translate("ui_flow.forging_of_s") % [mini(done, maxi(1, host.forge_need)), maxi(1, host.forge_need), host.forge_t]
 	if host.forge_t > 0.0:
 		if host.gear_sub:
 			Board.forge_refresh_bar(host)
@@ -168,7 +169,7 @@ static func _unhandled_cancel(host: CanvasLayer, event: InputEvent) -> void:
 	elif host.forge_t > 0.0:
 		Board.forge_cancel(host)
 		App.sfx("ui_cancel")
-		host._st(App.tr("common.forge_cancelled_materials_stay_s"))
+		host._st(LocS.translate("common.forge_cancelled_materials_stay_s"))
 	else:
 		App.sfx("ui_cancel")
 		if (str(host.mode) == "receptionist" or str(host.mode) == "guide") and Reception.back(host):

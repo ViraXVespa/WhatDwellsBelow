@@ -35,12 +35,12 @@ func rebuild() -> void:
 	host.bind_pool = pool
 	View.clear_page(host)
 	_sel_row()
-	var reset: Button = ThemeS.btn(App.tr("binds_page.reset_controls"), func() -> void:
+	var reset: Button = ThemeS.btn(LocS.translate("binds_page.reset_controls"), func() -> void:
 		var ui: Node = host.get("pause") as Node if host else null
 		if ui == null:
 			ui = host
-		var which: String = App.tr("binds_page.keyboard") if pool == "kb" else App.tr("binds_page.gamepad")
-		Confirm.open(ui, App.tr("binds_page.reset_controls"), App.tr("binds_page.restore_default_controls").format({"which": which}), func() -> void:
+		var which: String = LocS.translate("binds_page.keyboard") if pool == "kb" else LocS.translate("binds_page.gamepad")
+		Confirm.open(ui, LocS.translate("binds_page.reset_controls"), LocS.translate("binds_page.restore_default_controls").format({"which": which}), func() -> void:
 			Binds.reset_pool(pool)
 			App.save_now()
 			_end_capture()
@@ -60,7 +60,7 @@ func _label(id: String) -> String:
 	return LocS.tr_or("controls." + id, str(Binds.row(id).get("label", id)))
 
 func _sel_row() -> void:
-	var lab: String = App.tr("binds_page.keyboard_cycle") if pool == "kb" else App.tr("binds_page.gamepad_cycle")
+	var lab: String = LocS.translate("binds_page.keyboard_cycle") if pool == "kb" else LocS.translate("binds_page.gamepad_cycle")
 	var b: Button = ThemeS.btn(lab, func() -> void: _cycle_pool(1))
 	b.gui_input.connect(_on_sel_input)
 	View.add_page_btn(host, b)
@@ -217,7 +217,7 @@ func _ask(event: InputEvent) -> void:
 	if ui == null:
 		ui = host
 	var args := {"input_name": Prompts.label_for_event(event), "action_name": _label(capture_action)}
-	Confirm.open(ui, App.tr("binds_page.back_key_title").format(args), App.tr("binds_page.back_key_body").format(args), func() -> void:
+	Confirm.open(ui, LocS.translate("binds_page.back_key_title").format(args), LocS.translate("binds_page.back_key_body").format(args), func() -> void:
 		_asking = false
 		_apply(event)
 	, func() -> void:
@@ -232,8 +232,8 @@ func _apply(event: InputEvent) -> void:
 	if res != Binds.REFUSED:
 		App.save_now()
 	if res == Binds.SWAPPED:
-		_note(App.tr("binds_page.swapped").format(args))
+		_note(LocS.translate("binds_page.swapped").format(args))
 	elif res == Binds.REFUSED and other != "":
 		args["action_name"] = _label(other)
-		_note(App.tr("binds_page.swap_refused").format(args))
+		_note(LocS.translate("binds_page.swap_refused").format(args))
 	_end_capture()

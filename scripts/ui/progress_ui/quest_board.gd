@@ -7,6 +7,7 @@ const UiBuild: GDScript = preload("res://scripts/ui/ui_build.gd")
 const TipHover: GDScript = preload("res://scripts/ui/tip_hover.gd")
 const Art: GDScript = preload("res://scripts/ui/progress_ui/poster_art.gd")
 const QuestFrame: GDScript = preload("res://scripts/ui/progress_ui/quest_frame.gd")
+const LocS := preload("res://scripts/localization/app_loc.gd")
 
 const OFFER_SPAN: Vector2 = Vector2(210, 270)
 
@@ -77,7 +78,7 @@ static func paint_tip(ui: CanvasLayer) -> void:
 		TipHover.hide(ui)
 		return
 	var q: Dictionary = raw as Dictionary
-	ui.tip_lab.text = App.tr("quest_board.tip") % [str(q.get("title", "")), str(q.get("reward", "")), int(q.get("have", 0)), int(q.get("need", 1))]
+	ui.tip_lab.text = LocS.translate("quest_board.tip") % [str(q.get("title", "")), str(q.get("reward", "")), int(q.get("have", 0)), int(q.get("need", 1))]
 	ui.tip_lab.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var from: Control = ui.tip_from
 	var above: float = from.get_global_rect().position.y + 1.0
@@ -174,7 +175,7 @@ static func _seal(parent: Control, kind: String, span: Vector2) -> void:
 	seal.position = Vector2(span.x * 0.5 - 40.0, 28)
 	seal.size = Vector2(80, 30)
 	parent.add_child(seal)
-	var word: Label = ThemeS.lab(App.tr(seal_key(kind)), 14, ThemeS.PAPER, HORIZONTAL_ALIGNMENT_CENTER, false, false)
+	var word: Label = ThemeS.lab(LocS.translate(seal_key(kind)), 14, ThemeS.PAPER, HORIZONTAL_ALIGNMENT_CENTER, false, false)
 	word.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	word.position = Vector2(0, 4)
 	word.size = Vector2(80, 22)

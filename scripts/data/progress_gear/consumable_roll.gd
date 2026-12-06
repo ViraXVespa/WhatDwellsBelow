@@ -5,6 +5,7 @@ extends Object
 const Affix := preload("res://scripts/data/affixes.gd")
 const Make := preload("res://scripts/data/progress_gear/progress_make.gd")
 const Food := preload("res://scripts/data/progress_gear/food_prof.gd")
+const LocS := preload("res://scripts/localization/app_loc.gd")
 
 const BREWS: PackedStringArray = ["pale", "green", "amber", "ink", "milk", "red"]
 
@@ -23,7 +24,7 @@ static func roll_potion(p: Object) -> Dictionary:
 	var brew: String = BREWS[randi() % BREWS.size()]
 	it["brew"] = brew
 	it["nk"] = ["potion." + brew]
-	it["name"] = App.tr("potion." + brew)
+	it["name"] = LocS.translate("potion." + brew)
 	if randf() < _f("potion_bonus_chance", 0.35):
 		var defs: Array = Affix.defs()
 		if defs.size() > 0:
@@ -41,7 +42,7 @@ static func preview_food(fid: String) -> Dictionary:
 	var key: String = "trail_bread" if fid == "bread" else fid
 	var prof: Dictionary = Food.FOOD_PROF.get(key, Food.FOOD_PROF["ration"])
 	var nk: String = str(prof["nk"])
-	var it: Dictionary = {"kind": "food", "slot": "food", "food": fid, "nk": [nk], "name": App.tr(nk), "stack": 1}
+	var it: Dictionary = {"kind": "food", "slot": "food", "food": fid, "nk": [nk], "name": LocS.translate(nk), "stack": 1}
 	return decorate_food(it)
 
 static func decorate_food(it: Dictionary) -> Dictionary:

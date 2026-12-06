@@ -59,8 +59,10 @@ static func reset() -> void:
 
 ## Debug-menu "Reset to defaults": a fresh balance (player aim-line settings kept) and no override file.
 static func reset_bal() -> void:
-	var fresh: Object = (load("res://scripts/data/balance.gd") as GDScript).new()
+	var bal_script: GDScript = load("res://scripts/data/balance.gd") as GDScript
+	var fresh: Object = bal_script.new()
 	for k: String in PREFS:
 		fresh.set(k, App.bal.get(k))
 	App.bal = fresh
+	bal_script.active = fresh
 	reset()

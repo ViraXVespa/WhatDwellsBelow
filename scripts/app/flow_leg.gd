@@ -3,6 +3,8 @@ extends Object
 ## Shared steps of the scene legs (title -> Placeholdia, Placeholdia -> dungeon, dungeon -> Placeholdia).
 ## Owner: app_flow.gd / app_run.gd. Only the steps the legs really repeat live here.
 
+const Touch := preload("res://scripts/input/touch_pad.gd")
+
 ## Deferred scene change (packed when loaded, else by path), then wake the web pad on the new scene.
 static func change_scene(host: Node, packed: PackedScene, path: String) -> void:
 	if packed != null:
@@ -17,7 +19,7 @@ static func wait_scene(host: Node, stem: String, node_name: String, on_wait: Cal
 	var guard: int = 0
 	while guard < 240:
 		guard += 1
-		var s: Node = App.Touch.scene_host()
+		var s: Node = Touch.scene_host()
 		if s and s.is_node_ready() and (str(s.scene_file_path).find(stem) >= 0 or str(s.name) == node_name):
 			break
 		if on_wait.is_valid():

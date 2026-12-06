@@ -84,7 +84,7 @@ static func _campaign_seed(pt: Node) -> void:
 	App.prog.bank_items.append(App.prog.make_weapon("great_axe", "blue", 3))
 	App.prog.bank_items.append(App.prog.make_weapon("staff", "blue", 3))
 	App.prog.bank_items.append(App.prog.make_weapon("longbow", "blue", 3))
-	Store.save_slot("campaign")
+	Store.save_slot(App, "campaign")
 
 static func _campaign_levels() -> Dictionary:
 	var levels: Dictionary = PlaytestDb.owned_levels()

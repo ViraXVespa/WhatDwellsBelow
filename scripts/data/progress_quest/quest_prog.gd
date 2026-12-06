@@ -3,6 +3,7 @@ extends Object
 ## Quest kill/fetch/ore notes and completion.
 
 const Affix := preload("res://scripts/data/affixes.gd")
+const LocS := preload("res://scripts/localization/app_loc.gd")
 
 static func note_kill(p: Object, type_id: String, named: String) -> void:
 	if p.quest_active.is_empty():
@@ -34,14 +35,14 @@ static func try_complete(p: Object) -> void:
 		var sb: String = p.SKILLS[randi() % p.SKILLS.size()]
 		p.skills_perm[sa] = float(p.skills_perm.get(sa, 0.0)) + App.bal.quest_xp_a
 		p.skills_perm[sb] = float(p.skills_perm.get(sb, 0.0)) + App.bal.quest_xp_b
-		App.toast(App.tr("quest_prog.quest_complete_xp") % [sa, sb])
+		App.toast(LocS.translate("quest_prog.quest_complete_xp") % [sa, sb])
 		p._refresh_player_hp()
 	elif rw == "gear":
 		p.bank_items.append(unowned_gear(p))
-		App.toast(App.tr("quest_prog.quest_complete_gear_mailed_to"))
+		App.toast(LocS.translate("quest_prog.quest_complete_gear_mailed_to"))
 	else:
 		App.bank_gold += int(App.bal.quest_gold)
-		App.toast(App.tr("quest_prog.quest_complete_g_banked") % int(App.bal.quest_gold))
+		App.toast(LocS.translate("quest_prog.quest_complete_g_banked") % int(App.bal.quest_gold))
 	var restore: bool = not bool(p.quest_delved) and p.quest_pinned.size() > 0
 	var pinned: Array = p.quest_pinned.duplicate(true)
 	p.quest_active = {}

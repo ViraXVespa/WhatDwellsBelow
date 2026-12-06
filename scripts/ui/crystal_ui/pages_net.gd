@@ -6,6 +6,7 @@ const ThemeS := preload("res://scripts/ui/theme.gd")
 const CrystalNet := preload("res://scripts/world/crystal/net.gd")
 const Util := preload("res://scripts/ui/crystal_ui/ui_util.gd")
 const PromptView := preload("res://scripts/ui/prompt_view.gd")
+const LocS := preload("res://scripts/localization/app_loc.gd")
 
 static func net_tabs(host, box: VBoxContainer) -> void:
 	var shell := HBoxContainer.new()
@@ -28,8 +29,8 @@ static func net_tabs(host, box: VBoxContainer) -> void:
 	var local_ok := CrystalNet.local_unlocked(host.host)
 	var floor_ok := CrystalNet.floor_unlocked()
 	var on_local: bool = str(host.page) == "local"
-	var b1 := ThemeS.btn(App.tr("pages_net.local"), func(): go_local(host), local_ok)
-	var b2 := ThemeS.btn(App.tr("pages_net.floors"), func(): go_floors(host), floor_ok)
+	var b1 := ThemeS.btn(LocS.translate("pages_net.local"), func(): go_local(host), local_ok)
+	var b2 := ThemeS.btn(LocS.translate("pages_net.floors"), func(): go_floors(host), floor_ok)
 	b1.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b2.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b1.custom_minimum_size = Vector2(160, 44)
@@ -65,25 +66,25 @@ static func page_root(host) -> void:
 	var box: VBoxContainer = Util.column(host, Rect2(face.position.x + (face.size.x - 816.0) * 0.5, face.position.y, 816.0, face.size.y), 10)
 	box.alignment = BoxContainer.ALIGNMENT_CENTER
 	box.custom_minimum_size.y = face.size.y
-	box.add_child(ThemeS.lab(App.tr("pages_net.floor_crystal"), 30, ThemeS.INK))
+	box.add_child(ThemeS.lab(LocS.translate("pages_net.floor_crystal"), 30, ThemeS.INK))
 	var cl := 1
 	if host.spot:
 		cl = int(host.spot.get("crystal_cl"))
-	box.add_child(ThemeS.lab(App.tr("pages_net.f_cl") % [App.floor_n, cl], 20, ThemeS.INK_SOFT))
+	box.add_child(ThemeS.lab(LocS.translate("pages_net.f_cl") % [App.floor_n, cl], 20, ThemeS.INK_SOFT))
 	var local_ok := CrystalNet.local_unlocked(host.host)
 	var floor_ok := CrystalNet.floor_unlocked()
-	var b1 := ThemeS.btn(App.tr("common.local_transport_network"), func(): go_local(host), local_ok)
+	var b1 := ThemeS.btn(LocS.translate("common.local_transport_network"), func(): go_local(host), local_ok)
 	if not local_ok:
-		b1.text = App.tr("pages_net.local_transport_network_bind_ano")
+		b1.text = LocS.translate("pages_net.local_transport_network_bind_ano")
 	box.add_child(b1)
 	host.focus_btn = b1 if local_ok else null
-	var b2 := ThemeS.btn(App.tr("common.floor_transport_network"), func(): go_floors(host), floor_ok)
+	var b2 := ThemeS.btn(LocS.translate("common.floor_transport_network"), func(): go_floors(host), floor_ok)
 	if not floor_ok:
-		b2.text = App.tr("pages_net.floor_transport_network_reach_a")
+		b2.text = LocS.translate("pages_net.floor_transport_network_reach_a")
 	box.add_child(b2)
 	if host.focus_btn == null and floor_ok:
 		host.focus_btn = b2
-	var back := ThemeS.btn(App.tr("common.back"), func(): host.close_ui())
+	var back := ThemeS.btn(LocS.translate("common.back"), func(): host.close_ui())
 	box.add_child(back)
 	if host.focus_btn == null:
 		host.focus_btn = back

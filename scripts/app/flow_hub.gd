@@ -3,16 +3,18 @@ extends Object
 ## Split from app_flow.gd: _warmup_hub, _hub_player, hub_preload_paths....
 
 const Dbg := preload("res://scripts/app/dbg.gd")
+const Touch := preload("res://scripts/input/touch_pad.gd")
 const T := preload("res://scripts/data/tunables.gd")
 const UiWarm := preload("res://scripts/ui/ui_warm.gd")
 const Cover := preload("res://scripts/combat/cover.gd")
 ## Loader milestones: each step's share is its expected time on this platform / machine (loader_weights.gd).
 const LoadW := preload("res://scripts/ui/loader_weights.gd")
+const LocS := preload("res://scripts/localization/app_loc.gd")
 
 static func _warmup_loader_begin(host: Node) -> void:
 	Dbg.lt_mark("warmup_begin")
 	if host.loader:
-		host.loader.set_status(App.tr("flow_hub.warming_things_up_for_you"))
+		host.loader.set_status(LocS.translate("flow_hub.warming_things_up_for_you"))
 		if host.loader.has_method("set_solid"):
 			host.loader.set_solid(true)
 		host.loader.stage(LoadW.at(&"warm_frame"), LoadW.after(&"warm_frame"))
@@ -61,7 +63,7 @@ static func _warmup_settle(host: Node) -> void:
 
 static func _warmup_hub(host: Node) -> void:
 	await _warmup_loader_begin(host)
-	var scene: Node = App.Touch.scene_host()
+	var scene: Node = Touch.scene_host()
 	# Everything the first seconds in camp would add (dummy, aim line, telegraph) is built and drawn here, under the loader.
 	_warmup_scene(scene)
 	Dbg.lt_mark("warmup_frame")
@@ -135,7 +137,7 @@ static func preload_hub(host: Node, _t0: int = 0) -> void:
 		Dbg.hitch("preload_" + path.get_file().get_basename())
 		var t_file: int = Time.get_ticks_msec()
 		ResourceLoader.load(path)
-		Dbg.lt_note("file", App.tr("flow_hub.dt") % [path.get_file(), Time.get_ticks_msec() - t_file])
+		Dbg.lt_note("file", LocS.translate("flow_hub.dt") % [path.get_file(), Time.get_ticks_msec() - t_file])
 		if host.loader:
 			host.loader.stage_at(0.0, LoadW.after(&"preload"), float(i + 1) / float(n))
 		i += 1
@@ -144,16 +146,16 @@ static func preload_hub(host: Node, _t0: int = 0) -> void:
 
 static func hub_status_for(path: String) -> String:
 	if path.ends_with("camp.tscn") or path.ends_with("camp.gd"):
-		return App.tr("flow_hub.unfolding_placeholdia")
+		return LocS.translate("flow_hub.unfolding_placeholdia")
 	if path.find("/player/") >= 0:
-		return App.tr("flow_hub.waking_a_delver")
+		return LocS.translate("flow_hub.waking_a_delver")
 	if path.find("music_hub") >= 0:
-		return App.tr("flow_hub.tuning_the_square")
+		return LocS.translate("flow_hub.tuning_the_square")
 	if path.find("buildings") >= 0 or path.find("banner") >= 0:
-		return App.tr("flow_hub.raising_the_guild_row")
+		return LocS.translate("flow_hub.raising_the_guild_row")
 	if path.find("tiles") >= 0:
-		return App.tr("common.gathering_the_square")
-	return App.tr("flow_hub.crossing_the_veil")
+		return LocS.translate("common.gathering_the_square")
+	return LocS.translate("flow_hub.crossing_the_veil")
 
 ## Last three frame times flat within the plateau tolerance: the frames after it match the steady rate.
 static func _pump_plateau(dts: PackedInt32Array) -> bool:

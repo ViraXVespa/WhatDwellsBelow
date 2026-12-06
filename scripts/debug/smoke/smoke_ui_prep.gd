@@ -56,13 +56,13 @@ static func _talk() -> bool:
 	var keep_seen: Dictionary = Talk.seen.duplicate(true)
 	var keep_cur: Dictionary = Talk.cur.duplicate()
 	var good: bool = _talk_cycle(keys)
-	var save: Dictionary = Store.collect()
+	var save: Dictionary = Store.collect(App)
 	var want: Dictionary = Talk.to_save()
 	Talk.reset()
-	Store.apply(save)
+	Store.apply(App, save)
 	good = _say("talk_save_round_trip", Talk.to_save() == want and save.has("talk")) and good
 	save.erase("talk")
-	Store.apply(save)
+	Store.apply(App, save)
 	good = _say("talk_old_save", Talk.seen.is_empty() and Talk.cur.is_empty()) and good
 	good = _say("talk_bad_rejected", _talk_rejects(want)) and good
 	Talk.extra.erase("smoke_npc")

@@ -4,10 +4,17 @@ const Dbg := preload("res://scripts/app/dbg.gd")
 const CliArgs := preload("res://scripts/app/cli_args.gd")
 const UiWarm := preload("res://scripts/ui/ui_warm.gd")
 const AppRunS := preload("res://scripts/app/app_run.gd")
+const Touch := preload("res://scripts/input/touch_pad.gd")
+
+const TITLE_SCENE := "res://scenes/title.tscn"
+const FOUNDATION_SCENE := "res://scenes/foundation.tscn"
+const DUNGEON_SCENE := "res://scenes/dungeon.tscn"
+const CAMP_SCENE := "res://scenes/camp.tscn"
 
 const Hub := preload("res://scripts/app/flow_hub.gd")
 const Soles := preload("res://scripts/graphics/actor_lit/soles.gd")
 const Leg := preload("res://scripts/app/flow_leg.gd")
+const LocS := preload("res://scripts/localization/app_loc.gd")
 static func _enter_blocked(host: Node) -> bool:
 	if host.present and str(host.present.get("_mode")) == "enter":
 		return true
@@ -73,7 +80,7 @@ static func enter_dungeon(host: Node) -> void:
 		_enter_direct(host)
 
 static func _close_hub_ui(host: Node) -> void:
-	var scene: Node = App.Touch.scene_host()
+	var scene: Node = Touch.scene_host()
 	if scene == null:
 		return
 	var raw: Variant = scene.get("ui")
@@ -83,6 +90,7 @@ static func _close_hub_ui(host: Node) -> void:
 			ui.close_ui()
 
 static func go_title(host: Node) -> void:
+	Touch.clear_world()
 	host.in_dungeon = false
 	host.ui_open = false
 	if host.present and host.present.has_method("hide_overlay"):
@@ -91,15 +99,17 @@ static func go_title(host: Node) -> void:
 		host.music.stop_music()
 	host.get_tree().paused = false
 	Engine.time_scale = 1.0
-	Leg.change_scene(host, null, host.TITLE_SCENE)
+	Leg.change_scene(host, null, TITLE_SCENE)
 
 static func go_foundation(host: Node) -> void:
+	Touch.clear_world()
 	host.in_dungeon = true
 	host.get_tree().paused = false
 	Engine.time_scale = 1.0
-	host.get_tree().call_deferred("change_scene_to_file", host.FOUNDATION_SCENE)
+	host.get_tree().call_deferred("change_scene_to_file", FOUNDATION_SCENE)
 
 static func go_camp(host: Node) -> void:
+	Touch.clear_world()
 	host.in_dungeon = false
 	if host.recap == null or not bool(host.recap.get("open")):
 		host.ui_open = false
@@ -108,7 +118,7 @@ static func go_camp(host: Node) -> void:
 	Engine.time_scale = 1.0
 	if host.music and host.music.has_method("play_hub"):
 		host.music.play_hub()
-	Leg.change_scene(host, ResourceLoader.load(host.CAMP_SCENE) as PackedScene, host.CAMP_SCENE)
+	Leg.change_scene(host, ResourceLoader.load(CAMP_SCENE) as PackedScene, CAMP_SCENE)
 
 static func play_from_menu(host: Node) -> void:
 	if host._menu_loading:
@@ -123,7 +133,7 @@ static func _play_begin(host: Node) -> void:
 	Dbg.hitch("load_play")
 	Dbg.lt_mark("play_begin")
 	if host.loader:
-		host.loader.begin("Placeholdia", App.tr("common.gathering_the_square"))
+		host.loader.begin("Placeholdia", LocS.translate("common.gathering_the_square"))
 	Hub.LoadW.begin()
 	if host.loader:
 		host.loader.stage(0.0, Hub.LoadW.after(&"preload"))
@@ -136,25 +146,25 @@ static func _play_begin(host: Node) -> void:
 	Dbg.hitch("load_preload")
 	preload_hub(host)
 	if host.loader:
-		host.loader.set_status(App.tr("app_flow.raising_placeholdia"))
+		host.loader.set_status(LocS.translate("app_flow.raising_placeholdia"))
 	Hub.LoadW.done(&"preload")
 	if host.loader:
 		host.loader.stage(Hub.LoadW.at(&"camp"), Hub.LoadW.after(&"camp"))
 	await host.get_tree().process_frame
 
 static func _play_wait_build(host: Node) -> int:
-	var scene_b: Node = App.Touch.scene_host()
+	var scene_b: Node = Touch.scene_host()
 	var built_n: int = 0
 	while built_n < 240 and scene_b != null and scene_b.get("build_done") != true:
 		built_n += 1
 		if host.loader:
 			host.loader.stage(Hub.LoadW.at(&"camp"), Hub.LoadW.after(&"camp"))
 		await host.get_tree().process_frame
-		scene_b = App.Touch.scene_host()
+		scene_b = Touch.scene_host()
 	return built_n
 
 static func _play_finish(host: Node) -> void:
-	var scene: Node = App.Touch.scene_host()
+	var scene: Node = Touch.scene_host()
 	if host.loader:
 		host.loader.finish()
 	Hub.LoadW.save()
@@ -228,3 +238,6 @@ static func launch_archive(host: Node, id: String) -> void:
 
 static func launch_archive_async(host: Node, id: String) -> void:
 	await load("res://scripts/data/archives/launch.gd").run(host, id)
+
+static func open_crystal(spot: Node) -> void:
+	(load("res://scripts/ui/crystal_ui.gd") as GDScript).open(spot)

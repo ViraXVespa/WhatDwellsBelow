@@ -3,6 +3,7 @@ extends Object
 const ForgeP := preload("res://scripts/data/progress_forge.gd")
 const View := preload("res://scripts/ui/gear_board/anvil_view.gd")
 const ForgeUI := preload("res://scripts/ui/gear_board/anvil_forge.gd")
+const LocS := preload("res://scripts/localization/app_loc.gd")
 
 static func tab(ui: CanvasLayer) -> String:
 	var t := str(ui.get("anvil_tab"))
@@ -73,7 +74,7 @@ static func analyze(ui: CanvasLayer, slot: String, row: Dictionary) -> void:
 	var it: Dictionary = row.it.duplicate(true) if row.get("it") is Dictionary else {}
 	if it.is_empty() or not ForgeP.can_analyze(App.prog, it):
 		var Act = load("res://scripts/ui/gear_board/board_act.gd")
-		Act.st(ui, App.tr("common.can_t_analyze_that"))
+		Act.st(ui, LocS.translate("common.can_t_analyze_that"))
 		return
 	ui.anvil_item = it
 	ui.anvil_src = str(row.get("src", ""))
@@ -83,15 +84,15 @@ static func _commit_analyze(ui: CanvasLayer, slot: String, row: Dictionary) -> v
 	var taken: Dictionary = App.prog.analyze_destroy(row)
 	if taken.is_empty():
 		var Act = load("res://scripts/ui/gear_board/board_act.gd")
-		Act.st(ui, App.tr("common.can_t_analyze_that"))
+		Act.st(ui, LocS.translate("common.can_t_analyze_that"))
 		ui.anvil_item = {}
 		ui.anvil_src = ""
 		return
 	ui.anvil_item = {}
 	ui.anvil_src = ""
 	var Act2 = load("res://scripts/ui/gear_board/board_act.gd")
-	Act2.st(ui, App.tr("anvil.analyzed_unlocks_ready_on_the"))
-	App.toast(App.tr("anvil.analyzed_name").format({"name": str(taken.get("name", "item"))}))
+	Act2.st(ui, LocS.translate("anvil.analyzed_unlocks_ready_on_the"))
+	App.toast(LocS.translate("anvil.analyzed_name").format({"name": str(taken.get("name", "item"))}))
 	var Sub = load("res://scripts/ui/gear_board/board_sub.gd")
 	if bool(ui.get("gear_sub")):
 		Sub.open_sub(ui, slot)

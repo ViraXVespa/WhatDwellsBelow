@@ -3,6 +3,7 @@ extends Object
 const ItemNames := preload("res://scripts/data/item_names.gd")
 const Affix := preload("res://scripts/data/affixes.gd")
 const Balance := preload("res://scripts/data/balance.gd")
+const LocS := preload("res://scripts/localization/app_loc.gd")
 
 static func roll_dungeon(slot: String, type_id: String, rarity: String, ilvl: int) -> Dictionary:
 	var lv: int = maxi(1, ilvl)
@@ -183,10 +184,10 @@ static func _roll_value(id: String, ilvl: int, quality: float, luck: float) -> f
 static func _wpn_name(type_id: String) -> String:
 	match type_id:
 		"great_axe":
-			return App.tr("common.great_axe")
+			return LocS.translate("common.great_axe")
 		"staff":
-			return App.tr("gear.staff")
+			return LocS.translate("gear.staff")
 		"longbow":
-			return App.tr("gear.longbow")
+			return LocS.translate("gear.longbow")
 		_:
 			return type_id

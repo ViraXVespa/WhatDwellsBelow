@@ -3,6 +3,7 @@ extends CanvasLayer
 ## Title Archives browser. Shared two-column shell.
 
 const BtnSkin := preload("res://scripts/ui/btn_skin.gd")
+const Touch := preload("res://scripts/input/touch_pad.gd")
 const Docs := preload("res://scripts/data/archives/docs.gd")
 const Catalog := preload("res://scripts/data/archives/archives_catalog.gd")
 const ArchView := preload("res://scripts/ui/archives_ui/ui_view.gd")
@@ -10,6 +11,7 @@ const Act := preload("res://scripts/ui/archives_ui/ui_act.gd")
 const Split := preload("res://scripts/ui/split_menu.gd")
 const UiSession := preload("res://scripts/ui/ui_session.gd")
 const SplitView := preload("res://scripts/ui/split_menu/split_menu_view.gd")
+const LocS := preload("res://scripts/localization/app_loc.gd")
 
 var open := false
 var selected := 0
@@ -68,7 +70,7 @@ func hide_browser() -> void:
 	mode = "info"
 	col = "list"
 	if App.pause_menu == null or not bool(App.pause_menu.get("open")):
-		var scn: Node = App.Touch.scene_host()
+		var scn: Node = Touch.scene_host()
 		if scn == null or str(scn.scene_file_path).find("title") < 0:
 			App.ui_open = false
 		App.wake_web_pad()
@@ -89,16 +91,16 @@ func split_rows() -> Array:
 	return out
 
 func split_back_label() -> String:
-	return App.tr("common.back")
+	return LocS.translate("common.back")
 
 func split_close() -> void:
 	hide_browser()
 
 func split_path_text() -> String:
 	var e: Dictionary = _cur()
-	var lab: String = str(e.get("label", App.tr("archives_ui.snapshot")))
+	var lab: String = str(e.get("label", LocS.translate("archives_ui.snapshot")))
 	if col == "list":
-		return App.tr("ui_view.snapshots")
+		return LocS.translate("ui_view.snapshots")
 	if mode == "docs":
 		return tr("archives_ui.snapshots_documents") % lab
 	if mode == "read":

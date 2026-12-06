@@ -1,19 +1,23 @@
 extends Object
 
 const CliArgs := preload("res://scripts/app/cli_args.gd")
+const LocS := preload("res://scripts/localization/app_loc.gd")
+const Dbg := preload("res://scripts/app/dbg.gd")
+const AppFlow := preload("res://scripts/app/app_flow.gd")
+const Touch := preload("res://scripts/input/touch_pad.gd")
 
 static var _dungeon_packed: PackedScene = null
 
 static func ensure_dungeon_packed(host: Node) -> PackedScene:
 	if _dungeon_packed != null:
 		return _dungeon_packed
-	var packed: Resource = ResourceLoader.load(str(host.DUNGEON_SCENE))
+	var packed: Resource = ResourceLoader.load(str(AppFlow.DUNGEON_SCENE))
 	if packed is PackedScene:
 		_dungeon_packed = packed as PackedScene
 	return _dungeon_packed
 
 static func begin_run(host: Node) -> void:
-	App.Dbg.lt_dmark("begin_run")
+	Dbg.lt_dmark("begin_run")
 	host.floor_n = maxi(1, host.prog.start_floor)
 	host.run_seed = randi()
 	if host.run_seed == 0:
@@ -50,7 +54,7 @@ static func begin_run(host: Node) -> void:
 	host.go_dungeon()
 
 static func go_dungeon(host: Node) -> void:
-	App.Dbg.lt_dmark("go_dungeon")
+	Dbg.lt_dmark("go_dungeon")
 	host.in_dungeon = true
 	host.interact_prompt = ""
 	host.get_tree().paused = false
@@ -58,10 +62,10 @@ static func go_dungeon(host: Node) -> void:
 		Engine.time_scale = 1.0
 	if host.music and host.music.has_method("play_dungeon") and str(host.music.get("kind")) != "dungeon":
 		host.music.play_dungeon()
-	App.Dbg.lt_dmark("dungeon_music")
+	Dbg.lt_dmark("dungeon_music")
 	var packed: PackedScene = ensure_dungeon_packed(host)
-	App.Dbg.lt_dmark("dungeon_packed")
-	App.AppFlow.Leg.change_scene(host, packed, host.DUNGEON_SCENE)
+	Dbg.lt_dmark("dungeon_packed")
+	AppFlow.Leg.change_scene(host, packed, AppFlow.DUNGEON_SCENE)
 
 static func next_floor(host: Node) -> void:
 	var p := host.get_tree().get_first_node_in_group("player")
@@ -77,15 +81,16 @@ static func next_floor(host: Node) -> void:
 
 static func notify_boss_dead(host: Node) -> void:
 	host.boss_dead = true
-	var s := App.Touch.scene_host()
+	var s := Touch.scene_host()
 	if s and s.has_method("_on_boss_dead"):
 		s._on_boss_dead()
 
 static func end_run(host: Node, cond: String, killer := "") -> void:
+	Touch.clear_world()
 	if host.recap and bool(host.recap.get("open")):
 		return
 	if not host.in_dungeon:
-		host.toast(App.tr("app_run.already_on_the_surface"))
+		host.toast(LocS.translate("app_run.already_on_the_surface"))
 		return
 	if host.playtest and bool(host.playtest.get("live_running")):
 		host.finish_end(cond, killer)
@@ -100,11 +105,12 @@ static func _spool_human(tel: Object) -> void:
 	# Through the Dbg shim: null in a release build or with scripts/debug removed.
 	if OS.has_feature("web"):
 		return
-	var db: GDScript = App.Dbg.script("playtest_db")
+	var db: GDScript = Dbg.script("playtest_db")
 	if db:
 		db.call("append_finish", tel, "", false)
 
 static func finish_end(host: Node, cond: String, killer := "") -> void:
+	Touch.clear_world()
 	if host.recap and bool(host.recap.get("open")):
 		return
 	if cond == "dispel":

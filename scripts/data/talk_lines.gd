@@ -1,12 +1,13 @@
 extends RefCounted
 
-## NPC Talk lines with seen tracking. Lines are en.po keys (`talk.<npc>.<nn>`, shown through App.tr), registered per
+## NPC Talk lines with seen tracking. Lines are en.po keys (`talk.<npc>.<nn>`, shown through LocS.translate), registered per
 ## NPC id in LINES (or with register()). Each hub entry (camp _ready -> on_hub_entry) picks a new current line per NPC,
 ## never one already seen this cycle; when every line has been seen the cycle restarts (the last line is not repeated
 ## first). ONCE is a line that plays on the first Talk and then stays in `seen` across every restart. Save field
 ## `talk` (store_collect / store_data): {"v": SAVE_V, "seen": {npc: [key...]}, "cur": {npc: key}}.
 ## A save without it loads empty (older saves); a malformed field is an error, never guessed at.
 
+const LocS := preload("res://scripts/localization/app_loc.gd")
 const SAVE_V := 1
 ## npc id -> Array of en.po keys. The receptionist once-line is ONCE, not in this pool.
 const LINES: Dictionary = {
@@ -95,7 +96,7 @@ static func commit_once(npc: String) -> void:
 ## Current line shown in the player's language.
 static func text(npc: String) -> String:
 	var key: String = current(npc)
-	return App.tr(key) if key != "" else ""
+	return LocS.translate(key) if key != "" else ""
 
 ## Move an NPC to a line not yet seen this cycle and mark it seen.
 static func advance(npc: String) -> String:

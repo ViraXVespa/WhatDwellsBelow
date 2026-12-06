@@ -16,16 +16,16 @@ static func one_run(pt: PlayHost, kind: String, progressed: bool, wpn: String, t
 	for k: Variant in tw.keys():
 		App.bal.setv(str(k), float(tw[k]))
 	if progressed:
-		Store.fresh_delver()
+		Store.fresh_delver(App)
 		for id: String in App.prog.SKILLS:
 			App.prog.skills_perm[id] = 400.0
-		Store.save_slot("progressed")
-		Store.load_slot("progressed")
+		Store.save_slot(App, "progressed")
+		Store.load_slot(App, "progressed")
 	else:
 		Store.wipe_slot("fresh")
-		Store.fresh_delver()
-		Store.save_slot("fresh")
-		Store.load_slot("fresh")
+		Store.fresh_delver(App)
+		Store.save_slot(App, "fresh")
+		Store.load_slot(App, "fresh")
 	App.prog.pick_weapon = wpn
 	App.prog.tool_type = "pickaxe"
 	App.weapon = wpn
@@ -121,26 +121,26 @@ static func _finish_campaign(pt: PlayHost, end_s: String) -> bool:
 	if not pt.interrupted and end_s != "stalled":
 		Engine.time_scale = 1.0
 		return _campaign_continue(pt, end_s)
-	Store.save_slot("campaign")
+	Store.save_slot(App, "campaign")
 	LiveSmoke.campaign_stop("stalled" if end_s == "stalled" else "interrupt")
 	return true
 
 static func _campaign_continue(pt: PlayHost, end_s: String) -> bool:
 	if LiveSmoke.until_death() and end_s == "death":
-		Store.save_slot("campaign")
+		Store.save_slot(App, "campaign")
 		LiveSmoke.campaign_stop("death")
 		return true
 	if LiveSmoke.until_live() and end_s != "" and end_s != "death" and end_s != "dispel":
-		Store.save_slot("campaign")
+		Store.save_slot(App, "campaign")
 		LiveSmoke.campaign_stop("lived")
 		return true
 	if LiveSmoke.gather_full():
-		Store.save_slot("campaign")
+		Store.save_slot(App, "campaign")
 		LiveSmoke.campaign_stop("gather")
 		return true
 	var follow: Dictionary = _campaign_follow(pt)
 	if str(follow.get("weapon", "")) == "":
-		Store.save_slot("campaign")
+		Store.save_slot(App, "campaign")
 		LiveSmoke.campaign_stop("cleared")
 		return true
 	_enqueue_follow(pt, follow)
@@ -156,7 +156,7 @@ static func _enqueue_follow(pt: PlayHost, follow: Dictionary) -> void:
 	if hub_uid > 0:
 		follow["hub_equip_uid"] = hub_uid
 	follow["hub_forged"] = true
-	Store.save_slot("campaign")
+	Store.save_slot(App, "campaign")
 	pt.enqueue(follow)
 
 static func stop_live(pt: PlayHost) -> void:
@@ -167,7 +167,7 @@ static func stop_live(pt: PlayHost) -> void:
 	Engine.time_scale = pt.scale_backup if pt.scale_backup > 0.0 else 1.0
 	pt._restore_bal(pt.bal_backup)
 	if not pt.live_backup.is_empty():
-		Store.apply(pt.live_backup)
+		Store.apply(App, pt.live_backup)
 	pt._compute_coefs()
 	pt._build_recs()
 	pt._save_coefs()

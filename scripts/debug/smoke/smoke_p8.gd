@@ -4,6 +4,7 @@ const StoreS := preload("res://scripts/data/save_store.gd")
 const Norm := preload("res://scripts/data/gear_rules/rules_norm.gd")
 const CatS := preload("res://scripts/data/archives/archives_catalog.gd")
 const ItemNames := preload("res://scripts/data/item_names.gd")
+const LocS := preload("res://scripts/localization/app_loc.gd")
 
 static var enter_flag: bool = false
 
@@ -58,12 +59,12 @@ static func _p8_saves() -> String:
 	App.bank_ore = 7
 	App.prog.deepest = 4
 	App.prog.skills_perm["axe"] = 120.0
-	StoreS.save_slot("smoke")
-	StoreS.save_slot("smoke")
+	StoreS.save_slot(App, "smoke")
+	StoreS.save_slot(App, "smoke")
 	App.bank_gold = 1
 	App.prog.deepest = 1
 	StoreS.corrupt_primary("smoke")
-	var how: String = StoreS.load_slot("smoke")
+	var how: String = StoreS.load_slot(App, "smoke")
 	printerr("P8: load_after_corrupt=" + how + " gold=" + str(App.bank_gold) + " deep=" + str(App.prog.deepest) + " axe_perm=" + str(App.prog.skills_perm.get("axe", 0)))
 	printerr("P8: backup_ok=" + str(how == "backup" and App.bank_gold == 42 and App.prog.deepest == 4))
 	StoreS.corrupt_primary("smoke")
@@ -71,17 +72,17 @@ static func _p8_saves() -> String:
 	var bf: FileAccess = FileAccess.open(bakp, FileAccess.WRITE)
 	if bf:
 		bf.store_string("%%%")
-	var how2: String = StoreS.load_slot("smoke")
+	var how2: String = StoreS.load_slot(App, "smoke")
 	printerr("P8: both_fail=" + how2 + " fresh_ok=" + str(how2 == "fresh"))
 	StoreS.wipe_slot("fresh")
 	StoreS.wipe_slot("progressed")
 	App.prog.skills_perm["str"] = 0.0
-	StoreS.save_slot("fresh")
+	StoreS.save_slot(App, "fresh")
 	App.prog.skills_perm["str"] = 400.0
-	StoreS.save_slot("progressed")
-	StoreS.load_slot("progressed")
+	StoreS.save_slot(App, "progressed")
+	StoreS.load_slot(App, "progressed")
 	var pt_str: float = float(App.prog.skills_perm.get("str", 0))
-	StoreS.load_slot("fresh")
+	StoreS.load_slot(App, "fresh")
 	var fr_str: float = float(App.prog.skills_perm.get("str", 0))
 	printerr("P8: playtest_isolated=" + str(pt_str >= 400.0 and fr_str < 50.0 and StoreS.dir_for("fresh") != StoreS.dir_for("live")))
 	printerr("P8: live_dir=" + StoreS.dir_for("live") + " fresh_dir=" + StoreS.dir_for("fresh") + " prog_dir=" + StoreS.dir_for("progressed"))
@@ -92,7 +93,7 @@ static func _p8_items() -> void:
 	var d_ok: bool = _p8_item_descs()
 	printerr("P8: item_desc_derived=" + str(d_ok))
 	assert(d_ok)
-	printerr("P8: item_names_migrate=" + str(names_ok) + " locale=" + str(StoreS.collect().get("locale", "")))
+	printerr("P8: item_names_migrate=" + str(names_ok) + " locale=" + str(StoreS.collect(App).get("locale", "")))
 	assert(names_ok)
 	printerr("P8: arch_n=" + str(CatS.all().size()))
 	printerr("P8: arch_classic=" + str(not CatS.by_id("classic_2d").is_empty()))
@@ -113,7 +114,7 @@ static func _p8_item_descs() -> bool:
 	var d_ok: bool = str(d_pot.desc) == "Instant heal. 3 charges per run." and str(d_gear.desc) == "Blue Longbow."
 	d_ok = d_ok and str(d_art.desc) != "" and str(d_art.desc) != "item.cinder_ember.desc" and str(d_art.desc) != "Old English text."
 	d_ok = d_ok and str(ItemNames.desc_of(App.prog.make_food("ration", 1))) == "Heal-over-time."
-	d_ok = d_ok and ItemNames.rarity_name("blue") == "Blue" and ItemNames.rarity_name("zz") == "zz" and App.tr("board_text.level").format({"n": 3}) == "Lv3"
+	d_ok = d_ok and ItemNames.rarity_name("blue") == "Blue" and ItemNames.rarity_name("zz") == "zz" and LocS.translate("board_text.level").format({"n": 3}) == "Lv3"
 	d_ok = d_ok and load("res://scripts/data/catalog.gd").set_title("cinder") == "Cinder"
 	return d_ok
 

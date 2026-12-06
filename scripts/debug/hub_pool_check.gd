@@ -7,6 +7,7 @@ extends RefCounted
 ## plant_mask: the mask shifted 1 m, must be "caught".
 
 const Pools := preload("res://scripts/graphics/light_rt/pools.gd")
+const Touch := preload("res://scripts/input/touch_pad.gd")
 const LampPools := preload("res://scripts/world/camp/lamp_pools.gd")
 const MIN_CORE := 0.08
 
@@ -29,7 +30,7 @@ var plant_mask: String:
 		return "caught" if _mask_run(true) != "" else "missed"
 
 static func _mask_run(plant: bool) -> String:
-	LampPools.apply(App.Touch.scene_host(), [])
+	LampPools.apply(Touch.scene_host(), [])
 	if plant:
 		Pools._mask_rect.x += 1.0
 	var bad := PackedStringArray()
@@ -43,7 +44,7 @@ static func _mask_run(plant: bool) -> String:
 				lit += _mask_point(bad, x, z)
 				z += 0.07
 			x += 0.07
-	LampPools.apply(App.Touch.scene_host(), [])
+	LampPools.apply(Touch.scene_host(), [])
 	return "no lit points" if lit == 0 else ", ".join(bad)
 
 ## One sample point: 1 when lit (and noted when the mask would skip it), else 0.
@@ -55,7 +56,7 @@ static func _mask_point(bad: PackedStringArray, x: float, z: float) -> int:
 	return 1
 
 static func _run(plant: bool) -> Array:
-	var root: Node = App.Touch.scene_host()
+	var root: Node = Touch.scene_host()
 	Pools.plant_flip = plant
 	LampPools.apply(root, [])
 	Pools.plant_flip = false

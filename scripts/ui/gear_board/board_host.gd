@@ -5,6 +5,7 @@ const Act := preload("res://scripts/ui/gear_board/board_act.gd")
 const Build := preload("res://scripts/ui/gear_board/board_build.gd")
 const HostBuild := preload("res://scripts/ui/gear_board/host_build.gd")
 const Sync := preload("res://scripts/ui/gear_board/host_sync.gd")
+const LocS := preload("res://scripts/localization/app_loc.gd")
 
 static func _watch_hover(ui: CanvasLayer, b: Control, key: String) -> void:
 	b.mouse_entered.connect(func():
@@ -43,7 +44,7 @@ static func bag_grid(ui: CanvasLayer) -> void:
 	var column: Node = ui.box
 	if ui.has_meta("journal_column") and ui.get_meta("journal_column") is Node:
 		column = ui.get_meta("journal_column")
-	column.add_child(ThemeS.lab(App.tr("board_host.bag"), 20, ThemeS.INK))
+	column.add_child(ThemeS.lab(LocS.translate("board_host.bag"), 20, ThemeS.INK))
 	var grid := GridContainer.new()
 	grid.columns = 7
 	var gap: int = 6 if ui.has_meta("journal_sheet") else 8

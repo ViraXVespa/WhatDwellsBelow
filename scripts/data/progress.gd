@@ -14,6 +14,10 @@ var bag: Array = []
 var slots: Dictionary = {}
 var holds: Dictionary = {}
 var starters: Dictionary = {}
+## The services progress reads, wired by Boot right after construction (fresh_delver re-wires
+## bal when it replaces the balance instance). Held directly so progress never references the App autoload.
+var bal: RefCounted
+var tel: RefCounted
 var tool_type := "pickaxe"
 var pick_weapon := "great_axe"
 var skills_run: Dictionary = {}
@@ -108,7 +112,7 @@ func bag_count() -> int:
 	return bag.size()
 
 func bag_full() -> bool:
-	return bag.size() >= int(App.bal.bag_cap)
+	return bag.size() >= int(bal.bag_cap)
 
 func add_item(it: Dictionary) -> bool:
 	return Gear.add_item(self, it)
@@ -122,8 +126,8 @@ func remove_uid(uid: int) -> Dictionary:
 func equip_uid(uid: int) -> String:
 	var before: Array = gear_snap()
 	var msg: String = Gear.equip_uid(self, uid)
-	if App.tel:
-		App.tel.note_equip_changes(before, gear_snap())
+	if tel:
+		tel.note_equip_changes(before, gear_snap())
 	return msg
 
 func drop_uid(uid: int) -> String:
@@ -213,12 +217,12 @@ func add_perm_xp(id: String, amt: float) -> void:
 	_note_skill(id, before)
 
 func _note_skill(id: String, before: int) -> void:
-	if App.tel == null:
+	if tel == null:
 		return
 	var after: int = skill_lv(id)
 	if after == before:
 		return
-	App.tel.note_skill_change(id, before, after)
+	tel.note_skill_change(id, before, after)
 
 func skill_dmg_mult(is_special := false) -> float:
 	return CombatP.skill_dmg_mult(self, is_special)

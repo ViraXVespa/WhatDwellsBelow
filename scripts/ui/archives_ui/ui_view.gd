@@ -4,6 +4,7 @@ const Docs := preload("res://scripts/data/archives/docs.gd")
 const ThemeS := preload("res://scripts/ui/theme.gd")
 const PromptView := preload("res://scripts/ui/prompt_view.gd")
 const SplitView := preload("res://scripts/ui/split_menu/split_menu_view.gd")
+const LocS := preload("res://scripts/localization/app_loc.gd")
 
 static func rebuild_info(host: Node) -> void:
 	for c: Node in host.info_box.get_children():
@@ -53,32 +54,32 @@ static func path_text(host: Node) -> void:
 	if host.has_method("split_path_text"):
 		host._path.text = str(host.split_path_text())
 		return
-	host._path.text = App.tr("ui_view.snapshots")
+	host._path.text = LocS.translate("ui_view.snapshots")
 
 static func info_panel(host: Node) -> void:
 	var e: Dictionary = host._cur()
 	if e.is_empty():
-		host.info_box.add_child(ThemeS.lab(App.tr("ui_view.no_archives"), 22, ThemeS.INK_SOFT))
+		host.info_box.add_child(ThemeS.lab(LocS.translate("ui_view.no_archives"), 22, ThemeS.INK_SOFT))
 		return
 	host.info_box.add_child(ThemeS.lab(str(e.label), 28, ThemeS.INK))
 	host.info_box.add_child(ThemeS.lab(str(e.desc), 20, ThemeS.INK_SOFT))
 	var docs: PackedStringArray = host._docs_of(e)
 	var has_video: bool = str(e.get("video", "")) != ""
-	add_info_btn(host, ThemeS.btn(App.tr("ui_view.video"), host._on_video, has_video))
-	add_info_btn(host, ThemeS.btn(App.tr("ui_view.documents"), host._on_docs, docs.size() > 0))
-	add_info_btn(host, ThemeS.btn(App.tr("common.play"), host._on_play, true, "primary"))
+	add_info_btn(host, ThemeS.btn(LocS.translate("ui_view.video"), host._on_video, has_video))
+	add_info_btn(host, ThemeS.btn(LocS.translate("ui_view.documents"), host._on_docs, docs.size() > 0))
+	add_info_btn(host, ThemeS.btn(LocS.translate("common.play"), host._on_play, true, "primary"))
 
 static func docs_panel(host: Node) -> void:
 	var e: Dictionary = host._cur()
-	host.info_box.add_child(ThemeS.lab(App.tr("ui_view.documents_2") % str(e.label), 26, ThemeS.INK))
+	host.info_box.add_child(ThemeS.lab(LocS.translate("ui_view.documents_2") % str(e.label), 26, ThemeS.INK))
 	var docs: PackedStringArray = host._docs_of(e)
 	if docs.is_empty():
-		host.info_box.add_child(ThemeS.lab(App.tr("common.no_documents_for_this_build"), 20, ThemeS.INK_SOFT))
+		host.info_box.add_child(ThemeS.lab(LocS.translate("common.no_documents_for_this_build"), 20, ThemeS.INK_SOFT))
 	var n: int = docs.size()
 	for i: int in n:
 		var ii: int = i
 		add_info_btn(host, ThemeS.btn(Docs.display_name(str(docs[i])), func() -> void: host._open_read(ii)))
-	add_info_btn(host, ThemeS.btn(App.tr("ui_view.back_to_info"), host._back))
+	add_info_btn(host, ThemeS.btn(LocS.translate("ui_view.back_to_info"), host._back))
 
 static func read_panel(host: Node) -> void:
 	var e: Dictionary = host._cur()
@@ -87,4 +88,4 @@ static func read_panel(host: Node) -> void:
 	var name: String = str(docs[doc_i]) if doc_i >= 0 and doc_i < docs.size() else ""
 	host.info_box.add_child(ThemeS.lab(Docs.display_name(name), 24, ThemeS.INK))
 	host.info_box.add_child(ThemeS.lab(host._read_doc(str(e.get("id", "")), name), 16, ThemeS.INK_SOFT))
-	add_info_btn(host, ThemeS.btn(App.tr("ui_view.back_to_documents"), host._back))
+	add_info_btn(host, ThemeS.btn(LocS.translate("ui_view.back_to_documents"), host._back))

@@ -4,6 +4,13 @@ extends Node
 ## then loop from measure 10 beat 1 (~15.52s on the supplied master).
 
 const Dbg := preload("res://scripts/app/dbg.gd")
+## The App instance, bound by Boot at construction (before this node enters the tree); the
+## volume and balance reads go through it, never the App autoload.
+var host: Node
+
+func bind(h: Node) -> void:
+	host = h
+
 var player: AudioStreamPlayer
 var kind := ""
 var passed_intro := false
@@ -88,13 +95,13 @@ func stop_music() -> void:
 
 func _apply_vol() -> void:
 	if web:
-		web.volume(clampf(App.vol_music * App.vol_master, 0.0, 1.0))
+		web.volume(clampf(host.vol_music * host.vol_master, 0.0, 1.0))
 	if player == null:
 		return
-	player.volume_db = linear_to_db(maxf(0.001, App.vol_music * App.vol_master))
+	player.volume_db = linear_to_db(maxf(0.001, host.vol_music * host.vol_master))
 
 func loop_offset() -> float:
-	return maxf(0.0, App.bal.bitter_loop_offset)
+	return maxf(0.0, host.bal.bitter_loop_offset)
 
 func _on_finished() -> void:
 	if kind != "dungeon":

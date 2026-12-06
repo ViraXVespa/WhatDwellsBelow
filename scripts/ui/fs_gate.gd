@@ -7,6 +7,7 @@ const ThemeS := preload("res://scripts/ui/theme.gd")
 const Prompts := preload("res://scripts/input/prompts.gd")
 const SplitView := preload("res://scripts/ui/split_menu/split_menu_view.gd")
 const UiBuild := preload("res://scripts/ui/ui_build.gd")
+const LocS := preload("res://scripts/localization/app_loc.gd")
 
 var _kind: String = "web"
 var _action: Button
@@ -150,7 +151,7 @@ func _headline() -> String:
 
 func _body() -> String:
 	if _kind == "ios":
-		return App.tr("fs_gate.iphone_safari_cannot_hide")
+		return LocS.translate("fs_gate.iphone_safari_cannot_hide")
 	if _kind == "android":
 		return tr("fs_gate.tap_fullscreen_to_hide_the")
 	return tr("fs_gate.click_fullscreen_to_hide_browser")
@@ -160,7 +161,7 @@ func _action_label() -> String:
 		return tr("fs_gate.try_fullscreen")
 	if _kind == "android":
 		return tr("fs_gate.fullscreen_install")
-	return App.tr("fs_gate.fullscreen")
+	return LocS.translate("fs_gate.fullscreen")
 
 func _rotate_line() -> String:
 	if Disp.viewport_portrait():

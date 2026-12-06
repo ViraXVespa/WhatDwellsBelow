@@ -28,19 +28,19 @@ const ARMOR_SLOTS: PackedStringArray = ["head", "body", "legs"]
 
 static func defs() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
-	out.append(_row(ID_DMG, App.tr("affix.dmg.label"), KIND_FLAT, GROUP_COMBAT, true))
-	out.append(_row(ID_DEF, App.tr("affix.def.label"), KIND_FLAT, GROUP_COMBAT, true))
-	out.append(_row(ID_HP, App.tr("affix.hp.label"), KIND_FLAT, GROUP_COMBAT, true))
-	out.append(_row(ID_CRIT_CHANCE, App.tr("affix.crit_chance.label"), KIND_PCT, GROUP_COMBAT, false))
-	out.append(_row(ID_CRIT_DMG, App.tr("affix.crit_dmg.label"), KIND_PCT, GROUP_COMBAT, false))
-	out.append(_row(ID_MOVE, App.tr("affix.move_spd.label"), KIND_PCT, GROUP_COMBAT, false))
-	out.append(_row(ID_ATK_SPD, App.tr("affix.atk_spd.label"), KIND_PCT, GROUP_COMBAT, false))
-	out.append(_row(ID_ATK_RANGE, App.tr("affix.atk_range.label"), KIND_FLAT, GROUP_COMBAT, false))
-	out.append(_row(ID_HP_HIT, App.tr("affix.hp_on_hit.label"), KIND_FLAT, GROUP_COMBAT, false))
-	out.append(_row(ID_HP_KILL, App.tr("affix.hp_on_kill.label"), KIND_FLAT, GROUP_COMBAT, false))
-	out.append(_row(ID_GATHER_SPD, App.tr("affix.gather_spd.label"), KIND_PCT, GROUP_TOOL, true))
-	out.append(_row(ID_GATHER_POW, App.tr("affix.gather_pow.label"), KIND_FLAT, GROUP_TOOL, false))
-	out.append(_row(ID_YIELD, App.tr("affix.yield_chance.label"), KIND_PCT, GROUP_TOOL, false))
+	out.append(_row(ID_DMG, LocS.translate("affix.dmg.label"), KIND_FLAT, GROUP_COMBAT, true))
+	out.append(_row(ID_DEF, LocS.translate("affix.def.label"), KIND_FLAT, GROUP_COMBAT, true))
+	out.append(_row(ID_HP, LocS.translate("affix.hp.label"), KIND_FLAT, GROUP_COMBAT, true))
+	out.append(_row(ID_CRIT_CHANCE, LocS.translate("affix.crit_chance.label"), KIND_PCT, GROUP_COMBAT, false))
+	out.append(_row(ID_CRIT_DMG, LocS.translate("affix.crit_dmg.label"), KIND_PCT, GROUP_COMBAT, false))
+	out.append(_row(ID_MOVE, LocS.translate("affix.move_spd.label"), KIND_PCT, GROUP_COMBAT, false))
+	out.append(_row(ID_ATK_SPD, LocS.translate("affix.atk_spd.label"), KIND_PCT, GROUP_COMBAT, false))
+	out.append(_row(ID_ATK_RANGE, LocS.translate("affix.atk_range.label"), KIND_FLAT, GROUP_COMBAT, false))
+	out.append(_row(ID_HP_HIT, LocS.translate("affix.hp_on_hit.label"), KIND_FLAT, GROUP_COMBAT, false))
+	out.append(_row(ID_HP_KILL, LocS.translate("affix.hp_on_kill.label"), KIND_FLAT, GROUP_COMBAT, false))
+	out.append(_row(ID_GATHER_SPD, LocS.translate("affix.gather_spd.label"), KIND_PCT, GROUP_TOOL, true))
+	out.append(_row(ID_GATHER_POW, LocS.translate("affix.gather_pow.label"), KIND_FLAT, GROUP_TOOL, false))
+	out.append(_row(ID_YIELD, LocS.translate("affix.yield_chance.label"), KIND_PCT, GROUP_TOOL, false))
 	return out
 
 static func _row(id: String, label: String, kind: String, group: String, primary: bool) -> Dictionary:

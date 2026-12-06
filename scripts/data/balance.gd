@@ -24,10 +24,15 @@ func _ensure_enemies() -> void:
 static func enemy_defaults() -> Dictionary:
 	return Enemies.defaults()
 
-## Static reader: `App.bal` value of `key` as float, else `fallback` (no bal yet, or no such tunable).
+## The live balance instance. Whoever creates or replaces the balance on the App instance points this at the same
+## instance (Boot at boot, fresh_delver on a fresh save, the debug bal swaps), so the static
+## reader below can reach the tunables without balance.gd referencing the App autoload.
+static var active: RefCounted = null
+
+## Static reader: the active balance's value of `key` as float, else `fallback` (no bal yet, or no such tunable).
 static func f(key: String, fallback: float) -> float:
-	if App.bal != null and App.bal.get(key) != null:
-		return float(App.bal.get(key))
+	if active != null and active.get(key) != null:
+		return float(active.get(key))
 	return fallback
 
 func getv(name: String) -> float:

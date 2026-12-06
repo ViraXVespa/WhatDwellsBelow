@@ -21,7 +21,7 @@ static func fly(host, name: String) -> void:
 	if host.play.has_method("ideal_for"):
 		f = host.play.ideal_for(name, "fresh")
 		p = host.play.ideal_for(name, "progressed")
-	var cur := App.bal.getv(name)
+	var cur: float = App.bal.getv(name)
 	if host.val_edit and host.val_i >= 0 and host.val_i < host.val_rows.size() and str(host.val_rows[host.val_i].name) == name:
 		cur = float(host.val_rows[host.val_i].sp.value)
 	host.fly.text = "%s  ·  fresh ideal %.2f  ·  progressed ideal %.2f  ·  current %.2f" % [name, f, p, cur]
