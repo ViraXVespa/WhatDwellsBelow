@@ -89,15 +89,25 @@ static func probe(body: Node3D, cam: Camera3D, lay: bool = true) -> Dictionary:
 	out.stale = m.global_transform.origin.distance_to(want) / CELL
 	return out
 
-## "" when every case passes, else "n bad of m: rows".
-static func run(plant: String = "") -> String:
-	rows.clear()
-	var tree := Engine.get_main_loop() as SceneTree
-	var host: Node = App.Touch.scene_host()
-	var cam: Camera3D = (host.get_viewport() if host else tree.root).get_camera_3d()
-	var pl: Node3D = tree.get_first_node_in_group("player") as Node3D
-	var body: Node3D = stand_in(pl.global_position + Vector3(1.2, 0.0, 0.0), "bat", "down")
-	body.get_node("ActorLit").set("air_force", plant != "glued")
+static func _fly_case_why(kind: String, r: Dictionary, last: Dictionary) -> String:
+	var why: String = r.why
+	if str(K.GLOW.get(kind, "")) == "glow":
+		return "" if why == "hidden" else "glow_casts"  # an all-glow body (wisp) casts no mark
+	if why != "":
+		return why
+	if r.gap < MIN_GAP:
+		why = "attached gap=%.1f" % r.gap
+	if r.lift <= 0.0 or r.lateral > r.half + CELL:
+		why += " off_body lat=%.2f" % r.lateral
+	if not last.is_empty() and (r.gap <= last.gap or r.scale > last.scale or r.alpha > last.alpha or r.along <= last.along):
+		why += " no_falloff gap=%.1f/%.1f s=%.2f/%.2f a=%.2f/%.2f" % [last.gap, r.gap, last.scale, r.scale, last.alpha, r.alpha]
+	if not last.is_empty():
+		var d: float = (r.along - last.along) / maxf(r.lift - last.lift, 1e-3)
+		if d < 0.4 or d > 1.4:
+			why += " along/lift=%.2f" % d
+	return why
+
+static func _fly_cases(body: Node3D, cam: Camera3D) -> Dictionary:
 	var n: int = 0
 	var log: PackedStringArray = PackedStringArray()
 	for kind in flyers():
@@ -107,25 +117,15 @@ static func run(plant: String = "") -> String:
 				_face(body, kind, face, alt)
 				var r: Dictionary = probe(body, cam)
 				n += 1
-				var why: String = r.why
-				if str(K.GLOW.get(kind, "")) == "glow":
-					why = "" if why == "hidden" else "glow_casts"  # an all-glow body (wisp) casts no mark
-				elif why == "":
-					if r.gap < MIN_GAP:
-						why = "attached gap=%.1f" % r.gap
-					if r.lift <= 0.0 or r.lateral > r.half + CELL:
-						why += " off_body lat=%.2f" % r.lateral
-					if not last.is_empty() and (r.gap <= last.gap or r.scale > last.scale or r.alpha > last.alpha or r.along <= last.along):
-						why += " no_falloff gap=%.1f/%.1f s=%.2f/%.2f a=%.2f/%.2f" % [last.gap, r.gap, last.scale, r.scale, last.alpha, r.alpha]
-					if not last.is_empty():
-						var d: float = (r.along - last.along) / maxf(r.lift - last.lift, 1e-3)
-						if d < 0.4 or d > 1.4:
-							why += " along/lift=%.2f" % d
+				var why: String = _fly_case_why(kind, r, last)
 				log.append("%s/%s@%.2f gap=%.1f along=%.2f lat=%.2f s=%.2f a=%.2f lift=%.2f %s" % [kind, face, alt, r.get("gap", -1.0), r.get("along", 0.0), r.get("lateral", 0.0), r.get("scale", 0.0), r.get("alpha", 0.0), r.get("lift", 0.0), why])
 				if why != "":
 					rows.append("%s/%s@%.2f %s" % [kind, face, alt, why.strip_edges()])
 				last = r
-	# Erratic flight: a random facing, flip and altitude every frame; the mark must sit on this frame's spot.
+	return {"n": n, "log": log}
+
+static func _fly_erratic(body: Node3D, cam: Camera3D, plant: String) -> int:
+	var n: int = 0
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
 	var ks: Array[String] = flyers()
@@ -139,12 +139,32 @@ static func run(plant: String = "") -> String:
 			continue
 		if r.why != "" or r.stale > 1.0:
 			rows.append("erratic#%d %s stale=%.1f" % [i, r.why, r.get("stale", -1.0)])
+	return n
+
+static func _fly_save_log(log: PackedStringArray, plant: String) -> void:
+	if plant != "":
+		return
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://_logs/mark-matrix/"))
+	var f: FileAccess = FileAccess.open(ProjectSettings.globalize_path("res://_logs/mark-matrix/fly.txt"), FileAccess.WRITE)
+	if f != null:
+		f.store_string("\n".join(log + rows) + "\n")
+
+## "" when every case passes, else "n bad of m: rows".
+static func run(plant: String = "") -> String:
+	rows.clear()
+	var tree := Engine.get_main_loop() as SceneTree
+	var host: Node = App.Touch.scene_host()
+	var cam: Camera3D = (host.get_viewport() if host else tree.root).get_camera_3d()
+	var pl: Node3D = tree.get_first_node_in_group("player") as Node3D
+	var body: Node3D = stand_in(pl.global_position + Vector3(1.2, 0.0, 0.0), "bat", "down")
+	body.get_node("ActorLit").set("air_force", plant != "glued")
+	var cases: Dictionary = _fly_cases(body, cam)
+	var n: int = int(cases["n"])
+	var log: PackedStringArray = cases["log"]
+	# Erratic flight: a random facing, flip and altitude every frame; the mark must sit on this frame's spot.
+	n += _fly_erratic(body, cam, plant)
 	body.queue_free()
-	if plant == "":
-		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://_logs/mark-matrix/"))
-		var f := FileAccess.open(ProjectSettings.globalize_path("res://_logs/mark-matrix/fly.txt"), FileAccess.WRITE)
-		if f != null:
-			f.store_string("\n".join(log + rows) + "\n")
+	_fly_save_log(log, plant)
 	return "" if rows.is_empty() else "%d bad of %d: %s" % [rows.size(), n, "; ".join(rows.slice(0, 6))]
 
 ## usec per frame for n bats (bob + a facing change every 8 frames), air off (old glued mark) vs on.

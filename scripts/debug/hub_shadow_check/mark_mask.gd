@@ -64,6 +64,24 @@ static func _count(src: Image, f: float, plant: bool, cut: float) -> Array:
 			r[1] += 1; r[3] = maxi(r[3], hole[0])
 	return r
 
+## One 4-connected component of value v from `start`: [size, touches_border].
+static func _flood_part(on: PackedByteArray, w: int, h: int, v: int, seen: PackedByteArray, start: int) -> Array:
+	var stack: Array[int] = [start]
+	seen[start] = 1
+	var comp_size: int = 0
+	var edge: bool = false
+	while not stack.is_empty():
+		var i: int = stack.pop_back()
+		comp_size += 1
+		var x: int = i % w
+		var y: int = int(i / float(w))
+		edge = edge or x == 0 or y == 0 or x == w - 1 or y == h - 1
+		for j in [i - 1 if x > 0 else -1, i + 1 if x < w - 1 else -1, i - w, i + w]:
+			if j >= 0 and j < w * h and on[j] == v and not seen[j]:
+				seen[j] = 1
+				stack.append(j)
+	return [comp_size, edge]
+
 ## [size, touches_border] per 4-connected component of value v.
 static func _parts(on: PackedByteArray, w: int, h: int, v: int) -> Array:
 	var seen: PackedByteArray = PackedByteArray()
@@ -72,21 +90,7 @@ static func _parts(on: PackedByteArray, w: int, h: int, v: int) -> Array:
 	for start in w * h:
 		if on[start] != v or seen[start]:
 			continue
-		var stack: Array[int] = [start]
-		seen[start] = 1
-		var size := 0
-		var edge := false
-		while not stack.is_empty():
-			var i: int = stack.pop_back()
-			size += 1
-			var x: int = i % w
-			var y: int = i / w
-			edge = edge or x == 0 or y == 0 or x == w - 1 or y == h - 1
-			for j in [i - 1 if x > 0 else -1, i + 1 if x < w - 1 else -1, i - w, i + w]:
-				if j >= 0 and j < w * h and on[j] == v and not seen[j]:
-					seen[j] = 1
-					stack.append(j)
-		out.append([size, edge])
+		out.append(_flood_part(on, w, h, v, seen, start))
 	return out
 
 static func tile(sheet: Image, n: int, tex: Texture2D, ok: bool, TILE: Vector2i) -> void:

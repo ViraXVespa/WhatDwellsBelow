@@ -18,18 +18,12 @@ const MAX_POCKET := 0.02  # m2 of lit ground allowed inside one building's whole
 
 static var last := ""
 
-static func run(plant: String = "") -> String:
-	var root: Node = App.Touch.scene_host()
-	var cam: Camera3D = root.get_viewport().get_camera_3d()
-	var hs: Array = Hulls.build(root)
-	var g: float = Chunky.GRID_M
-	Hulls.plant_shift = Vector2(SHIFT * g, SHIFT * g) if plant == "shift" else Vector2.ZERO
-	Hulls.apply(root, LightRt._mats)
+static func _edge_hide(root: Node) -> Dictionary:
 	var hid: Array = []
 	var foot: Array = []  # building footprints: edges there are the wall base, under the building
 	var y: float = 0.0
 	for n in root.find_children("*", "VisualInstance3D", true, false):
-		var v := n as VisualInstance3D
+		var v: VisualInstance3D = n as VisualInstance3D
 		if v.is_in_group("hub_ground"):
 			y = maxf(y, v.global_position.y)
 		elif v.visible and (v is MeshInstance3D or v is SpriteBase3D):
@@ -38,51 +32,80 @@ static func run(plant: String = "") -> String:
 				foot.append(Rect2(bb.position.x, bb.position.z, bb.size.x, bb.size.z).grow(0.05))
 			v.visible = false
 			hid.append(v)
-	RenderingServer.force_draw(false)
-	var img: Image = root.get_viewport().get_texture().get_image()
-	for v in hid:
-		v.visible = true
-	Hulls.plant_shift = Vector2.ZERO
-	Hulls.apply(root, LightRt._mats)
+	return {"hid": hid, "foot": foot, "y": y}
+
+static func _edge_score_segment(a: Vector2, b: Vector2, hs: Array, hi: int, cam: Camera3D, img: Image, foot: Array, y: float, g: float) -> Array:
+	var tot := 0
+	var good := 0
+	var len: float = a.distance_to(b)
+	var nrm: Vector2 = -(b - a).normalized().orthogonal()  # positive-area hull: left of the edge is inside
+	for k in range(1, int(len / STEP)):
+		var p: Vector2 = a.lerp(b, k * STEP / len)
+		var pi: Vector2 = p + nrm * OFF * g
+		var po: Vector2 = p - nrm * OFF * g
+		if foot.any(func(r: Rect2) -> bool: return r.has_point(pi)):
+			continue
+		if _in_any(hs, po, hi) or _in_any(hs, pi, -1) == false:
+			continue
+		var si: Vector2 = cam.unproject_position(Vector3(pi.x, y, pi.y))
+		var so: Vector2 = cam.unproject_position(Vector3(po.x, y, po.y))
+		if cam.is_position_behind(Vector3(pi.x, y, pi.y)) or not _on(img, si) or not _on(img, so):
+			continue
+		tot += 1
+		if img.get_pixelv(so).get_luminance() - img.get_pixelv(si).get_luminance() > DIFF:
+			good += 1
+	return [tot, good]
+
+static func _edge_score(hs: Array, cam: Camera3D, img: Image, foot: Array, y: float, g: float) -> Dictionary:
 	var bad: PackedStringArray = PackedStringArray()
-	var edges := 0
+	var edges: int = 0
 	for hi in hs.size():
 		var h: PackedVector2Array = hs[hi]
 		for i in h.size():
 			var a: Vector2 = h[i]
 			var b: Vector2 = h[(i + 1) % h.size()]
-			var len: float = a.distance_to(b)
-			if len < 0.3:
+			if a.distance_to(b) < 0.3:
 				continue
-			var nrm: Vector2 = -(b - a).normalized().orthogonal()  # positive-area hull: left of the edge is inside
-			var tot := 0
-			var good := 0
-			for k in range(1, int(len / STEP)):
-				var p: Vector2 = a.lerp(b, k * STEP / len)
-				var pi: Vector2 = p + nrm * OFF * g
-				var po: Vector2 = p - nrm * OFF * g
-				if foot.any(func(r: Rect2) -> bool: return r.has_point(pi)):
-					continue
-				if _in_any(hs, po, hi) or _in_any(hs, pi, -1) == false:
-					continue
-				var si: Vector2 = cam.unproject_position(Vector3(pi.x, y, pi.y))
-				var so: Vector2 = cam.unproject_position(Vector3(po.x, y, po.y))
-				if cam.is_position_behind(Vector3(pi.x, y, pi.y)) or not _on(img, si) or not _on(img, so):
-					continue
-				tot += 1
-				if img.get_pixelv(so).get_luminance() - img.get_pixelv(si).get_luminance() > DIFF:
-					good += 1
+			var scored: Array = _edge_score_segment(a, b, hs, hi, cam, img, foot, y, g)
+			var tot: int = scored[0]
+			var good: int = scored[1]
 			if tot < 4:
 				continue
 			edges += 1
 			if float(good) / tot < OK:
 				bad.append("h%d.e%d=%d/%d" % [hi, i, good, tot])
+	return {"bad": bad, "edges": edges}
+
+static func _edge_hole(hs: Array, plant: String) -> Vector2:
 	var hole := Vector2.INF
 	if plant == "gap":
 		hole = Vector2.ZERO
 		for v in hs[0]:
 			hole += v / float((hs[0] as PackedVector2Array).size())
 		hole += Vector2(0.0, 0.6)  # off the footprint, inside the cast
+	return hole
+
+static func run(plant: String = "") -> String:
+	var root: Node = App.Touch.scene_host()
+	var cam: Camera3D = root.get_viewport().get_camera_3d()
+	var hs: Array = Hulls.build(root)
+	var g: float = Chunky.GRID_M
+	Hulls.plant_shift = Vector2(SHIFT * g, SHIFT * g) if plant == "shift" else Vector2.ZERO
+	Hulls.apply(root, LightRt._mats)
+	var hidden: Dictionary = _edge_hide(root)
+	var hid: Array = hidden["hid"]
+	var foot: Array = hidden["foot"]
+	var y: float = hidden["y"]
+	RenderingServer.force_draw(false)
+	var img: Image = root.get_viewport().get_texture().get_image()
+	for v in hid:
+		v.visible = true
+	Hulls.plant_shift = Vector2.ZERO
+	Hulls.apply(root, LightRt._mats)
+	var scored: Dictionary = _edge_score(hs, cam, img, foot, y, g)
+	var bad: PackedStringArray = scored["bad"]
+	var edges: int = scored["edges"]
+	var hole: Vector2 = _edge_hole(hs, plant)
 	var pk: PackedStringArray = pockets(hs, foot, hole)
 	print("EDGE_POCKETS ", plant, " n=", pk.size(), " ", " ".join(pk.slice(0, 12)))
 	if pk.size() * POCKET_M * POCKET_M > MAX_POCKET:
@@ -116,14 +139,14 @@ static func _in_any(hs: Array, p: Vector2, skip: int) -> bool:
 ## or between adjacent buildings' shadows. plant "gap" opens a 0.2 m lit hole in the first building's cast. Flood fill on a POCKET_M grid over the hulls' bounds; rows "x,z:cells".
 const POCKET_M := 0.05
 
-static func pockets(hs: Array, foot: Array, hole := Vector2.INF) -> PackedStringArray:
+static func _pocket_bounds(hs: Array) -> Rect2:
 	var r := Rect2((hs[0] as PackedVector2Array)[0], Vector2.ZERO)
 	for h: PackedVector2Array in hs:
 		for v in h:
 			r = r.expand(v)
-	r = r.grow(0.5)
-	var w: int = int(r.size.x / POCKET_M)
-	var d: int = int(r.size.y / POCKET_M)
+	return r.grow(0.5)
+
+static func _pocket_lit(r: Rect2, w: int, d: int, foot: Array, hole: Vector2) -> PackedByteArray:
 	var lit := PackedByteArray()
 	lit.resize(w * d)
 	for j in d:
@@ -136,6 +159,9 @@ static func pockets(hs: Array, foot: Array, hole := Vector2.INF) -> PackedString
 			if q.distance_to(hole) < 0.2:
 				on = 1  # planted: a lit hole inside a shadow
 			lit[j * w + i] = on
+	return lit
+
+static func _pocket_flood(lit: PackedByteArray, w: int, d: int) -> void:
 	var stack: Array[int] = []
 	for i in w:
 		stack.append(i)
@@ -149,13 +175,23 @@ static func pockets(hs: Array, foot: Array, hole := Vector2.INF) -> PackedString
 			continue
 		lit[k] = 2  # reaches open ground
 		var x: int = k % w
-		var z: int = k / w
+		var z: int = int(k / float(w))
 		if x > 0: stack.append(k - 1)
 		if x < w - 1: stack.append(k + 1)
 		if z > 0: stack.append(k - w)
 		if z < d - 1: stack.append(k + w)
+
+static func _pocket_collect(lit: PackedByteArray, r: Rect2, w: int) -> PackedStringArray:
 	var out: PackedStringArray = PackedStringArray()
 	for k in lit.size():
 		if lit[k] == 1:
-			out.append("%.2f,%.2f" % [r.position.x + (k % w + 0.5) * POCKET_M, r.position.y + (k / w + 0.5) * POCKET_M])
+			out.append("%.2f,%.2f" % [r.position.x + (k % w + 0.5) * POCKET_M, r.position.y + (int(k / float(w)) + 0.5) * POCKET_M])
 	return out
+
+static func pockets(hs: Array, foot: Array, hole := Vector2.INF) -> PackedStringArray:
+	var r: Rect2 = _pocket_bounds(hs)
+	var w: int = int(r.size.x / POCKET_M)
+	var d: int = int(r.size.y / POCKET_M)
+	var lit: PackedByteArray = _pocket_lit(r, w, d, foot, hole)
+	_pocket_flood(lit, w, d)
+	return _pocket_collect(lit, r, w)
