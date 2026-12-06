@@ -48,21 +48,44 @@ static func _finish(host: Node, extra: String) -> void:
 	if host._done:
 		return
 	host._done = true
+	_stop_measure(host)
+	_stop_playtest()
+	_restore_hub_zoom(host)
+	_close_open_seg(host)
+	var missing: PackedStringArray = _missing(host, extra)
+	var ok: bool = missing.is_empty()
+	var miss: String = "-" if ok else ",".join(missing)
+	var sec: float = _wall_s(host)
+	_report_finish(host, sec, ok, miss)
+	HitchLog.bench_done(sec, ok, miss)
+	var tree: SceneTree = host.get_tree()
+	if tree != null:
+		tree.quit(0 if ok else 1)
+
+static func _stop_measure(host: Node) -> void:
 	if host._measure_rid.is_valid():
 		RenderingServer.viewport_set_measure_render_time(host._measure_rid, false)
 		host._measure_rid = RID()
+
+static func _stop_playtest() -> void:
 	if App.playtest != null:
 		App.playtest.ai_on = false
 		App.playtest.move = Vector2.ZERO
 		App.playtest.attack = false
+
+static func _restore_hub_zoom(host: Node) -> void:
 	var hub: Node = App.get_node_or_null("HubBench")
 	if hub != null:
 		var zoom: float = float(hub.get("_saved_zoom"))
 		if zoom >= 0.0:
 			App.set_zoom(zoom)
+
+static func _close_open_seg(host: Node) -> void:
 	if host._seg_place != "":
 		_close_seg(host)
 		host._seg_place = ""
+
+static func _missing(host: Node, extra: String) -> PackedStringArray:
 	var missing: PackedStringArray = PackedStringArray()
 	if extra != "":
 		missing.append(extra)
@@ -74,17 +97,13 @@ static func _finish(host: Node, extra: String) -> void:
 		missing.append("dispel")
 	if HitchLog.frame_n <= 0:
 		missing.append("frames")
-	var ok: bool = missing.is_empty()
-	var miss: String = "-" if ok else ",".join(missing)
-	var sec: float = _wall_s(host)
+	return missing
+
+static func _report_finish(host: Node, sec: float, ok: bool, miss: String) -> void:
 	host._hb("HB: seg=total frames=%d slow=%d fps_pct=%.1f" % [HitchLog.frame_n, HitchLog.slow_n, HitchLog.fps_pct()])
 	host._hb("HB: sec=%.1f hitches=%d frames=%d slow=%d pause_slow=%d fps_pct=%.1f worst=%.1f %s path=%s" % [sec, HitchLog.hitch_n, HitchLog.frame_n, HitchLog.slow_n, HitchLog.pause_slow_n, HitchLog.fps_pct(), HitchLog.worst_ms, HitchLog.present_text(), HitchLog.file_path])
 	host._hb("HB: missing=%s" % miss)
 	host._hb("HB: ok=%d" % (1 if ok else 0))
-	HitchLog.bench_done(sec, ok, miss)
-	var tree: SceneTree = host.get_tree()
-	if tree != null:
-		tree.quit(0 if ok else 1)
 
 static func _scoring_place(host: Node) -> String:
 	if _scene_up(host, "Dungeon", "dungeon.tscn"):

@@ -9,12 +9,30 @@ static func _finish(host: Node, extra: String) -> void:
 	if host._done:
 		return
 	host._done = true
+	_stop_playtest()
+	_restore_zoom(host)
+	var missing: PackedStringArray = _missing(host, extra)
+	var ok: bool = missing.is_empty()
+	var miss: String = "-" if ok else ",".join(missing)
+	if Sweep.active() and Sweep.claim_hub(host, miss):
+		return
+	_report_finish(host, ok, miss)
+	HitchLog.bench_done(host._clock, ok, miss)
+	var tree: SceneTree = host.get_tree()
+	if tree != null:
+		tree.quit(0 if ok else 1)
+
+static func _stop_playtest() -> void:
 	if App.playtest != null:
 		App.playtest.ai_on = false
 		App.playtest.move = Vector2.ZERO
 		App.playtest.attack = false
+
+static func _restore_zoom(host: Node) -> void:
 	if host._saved_zoom >= 0.0:
 		App.set_zoom(host._saved_zoom)
+
+static func _missing(host: Node, extra: String) -> PackedStringArray:
 	var missing: PackedStringArray = PackedStringArray()
 	if extra != "":
 		missing.append(extra)
@@ -28,17 +46,12 @@ static func _finish(host: Node, extra: String) -> void:
 	for need: String in host._need:
 		if not bool(host._got.get(need, false)):
 			missing.append(need)
-	var ok: bool = missing.is_empty()
-	var miss: String = "-" if ok else ",".join(missing)
-	if Sweep.active() and Sweep.claim_hub(host, miss):
-		return
+	return missing
+
+static func _report_finish(host: Node, ok: bool, miss: String) -> void:
 	host._hb("HB: sec=%.1f hitches=%d frames=%d slow=%d pause_slow=%d fps_pct=%.1f worst=%.1f %s path=%s" % [host._clock, HitchLog.hitch_n, HitchLog.frame_n, HitchLog.slow_n, HitchLog.pause_slow_n, HitchLog.fps_pct(), HitchLog.worst_ms, HitchLog.present_text(), HitchLog.file_path])
 	host._hb("HB: missing=%s" % miss)
 	host._hb("HB: ok=%d" % (1 if ok else 0))
-	HitchLog.bench_done(host._clock, ok, miss)
-	var tree: SceneTree = host.get_tree()
-	if tree != null:
-		tree.quit(0 if ok else 1)
 
 static func _faces_done(host: Node) -> bool:
 	if not host._to_walk or not host._to_idle:

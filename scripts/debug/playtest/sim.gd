@@ -15,9 +15,18 @@ static func reset_ai_state(pt: PlayHost) -> void:
 	Finish.reset_ai_state(pt)
 
 static func start_next(pt: PlayHost) -> void:
+	if not _begin_job(pt):
+		return
+	if not _pick_campaign_weapon(pt):
+		return
+	_apply_job_config(pt)
+	_equip_job(pt)
+	_enter_job(pt)
+
+static func _begin_job(pt: PlayHost) -> bool:
 	if pt.interrupted or pt.queue.is_empty():
 		pt._stop_live()
-		return
+		return false
 	if not pt.live_running:
 		pt.live_backup = Store.collect()
 		pt.bal_backup = pt._snap_bal()
@@ -29,15 +38,21 @@ static func start_next(pt: PlayHost) -> void:
 	reset_ai_state(pt)
 	pt.slot = str(pt.job.get("save", "fresh"))
 	pt._prep_slot()
+	return true
+
+static func _pick_campaign_weapon(pt: PlayHost) -> bool:
 	if pt.slot == "campaign" and str(pt.job.get("weapon", "")) == "":
 		var picked: String = Campaign.next_weapon()
 		if picked == "":
 			pt._stop_live()
 			LiveSmoke.campaign_stop("cleared")
-			return
+			return false
 		pt.job["weapon"] = picked
 		if picked == "staff":
 			pt.job["tool"] = "hatchet"
+	return true
+
+static func _apply_job_config(pt: PlayHost) -> void:
 	var cfg: Dictionary = pt.job.get("cfg", {})
 	for k: Variant in cfg.keys():
 		App.bal.setv(str(k), float(cfg[k]))
@@ -45,6 +60,8 @@ static func start_next(pt: PlayHost) -> void:
 	App.prog.pick_weapon = str(pt.job.get("weapon", "great_axe"))
 	App.prog.tool_type = str(pt.job.get("tool", "pickaxe"))
 	App.weapon = App.prog.pick_weapon
+
+static func _equip_job(pt: PlayHost) -> void:
 	var hub_uid: int = int(pt.job.get("hub_equip_uid", 0))
 	if pt.slot == "campaign" and hub_uid <= 0:
 		_wear_campaign_weapon()
@@ -59,6 +76,8 @@ static func start_next(pt: PlayHost) -> void:
 		App.prog.begin_run_loadout()
 		App.tel.reset(pt.slot, true)
 		App.tel.start_weapon = App.weapon
+
+static func _enter_job(pt: PlayHost) -> void:
 	Engine.time_scale = 1.0  # the job scale only applies once the AI is acting (playtest_api _tick), never during loads
 	if App.debug and bool(App.debug.get("open")):
 		App.debug.hide_menu()
