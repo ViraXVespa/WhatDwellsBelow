@@ -58,19 +58,28 @@ static func do_attack(host: EnemyHost, delta: float) -> void:
 			if host.telegraph:
 				host.telegraph.hide_now()
 
+## Mage (and a boss shaman): a circle at the blast point. True when handled.
+static func _tele_mage(host: EnemyHost, active: bool) -> bool:
+	if host.role != "mage" and not (host.is_boss and host.type_id == "shaman"):
+		return false
+	var col: Color = Color(0.55, 0.35, 1.0, 0.5) if active else Color(0.7, 0.55, 1.0, 0.38)
+	var at: Vector3 = host.spec_point if host.role == "mage" else host.global_position
+	var rad: float = host.atk_range if host.is_boss and host.role == "mage" else 1.65
+	host.telegraph.show_circle(at, rad, col)
+	return true
+
+static func _tele_ranged(host: EnemyHost, active: bool) -> void:
+	var col: Color = Color(0.95, 0.55, 0.2, 0.5) if active else Color(1.0, 0.82, 0.28, 0.4)
+	host.telegraph.show_line(host.global_position, host.locked_aim, host.atk_range, 0.16, col)
+
 static func draw_tele(host: EnemyHost, active: bool) -> void:
 	if host.telegraph == null:
 		return
-	var wind_col: Color = Color(1.0, 0.82, 0.28, 0.42)
-	var act_col: Color = Color(1.0, 0.25, 0.18, 0.55)
-	var col: Color = act_col if active else wind_col
-	if host.role == "mage" or (host.is_boss and host.type_id == "shaman"):
-		col = Color(0.55, 0.35, 1.0, 0.5) if active else Color(0.7, 0.55, 1.0, 0.38)
-		host.telegraph.show_circle(host.spec_point if host.role == "mage" else host.global_position, host.atk_range if host.is_boss and host.role == "mage" else 1.65, col)
+	var col: Color = Color(1.0, 0.25, 0.18, 0.55) if active else Color(1.0, 0.82, 0.28, 0.42)
+	if _tele_mage(host, active):
 		return
 	if host.role == "ranged":
-		col = Color(0.95, 0.55, 0.2, 0.5) if active else Color(1.0, 0.82, 0.28, 0.4)
-		host.telegraph.show_line(host.global_position, host.locked_aim, host.atk_range, 0.16, col)
+		_tele_ranged(host, active)
 		return
 	if host.is_boss and host.role == "melee":
 		host.telegraph.show_circle(host.global_position, host.atk_range, col)

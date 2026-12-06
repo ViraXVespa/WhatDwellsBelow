@@ -53,6 +53,18 @@ static func spawn_arrow(host: Node, dir: Vector2, dmg: float, rng: float, spd: f
 	var crit := Combat.roll_crit(App.bal.crit_chance + App.gear("crit_chance"))
 	p.setup(host.global_position, dir, spd, rng, dmg, need_los, crit, false, "", true)
 
+## Telemetry for a hit: damage dealt, plus the special-hit count while winding up or acting.
+static func _note_damage(host: Node, dmg: float, crit: bool) -> void:
+	if not App.tel:
+		return
+	var shown: float = dmg if not crit else dmg * (App.bal.crit_mult + App.gear("crit_dmg"))
+	App.tel.note_damage_dealt(shown, crit)
+	if host.atk_state == host.ATK_ACT or host.atk_state == host.ATK_WIND:
+		App.tel.spec_hit += 1
+		var key := App.weapon
+		if App.tel.wpn.has(key):
+			App.tel.wpn[key].spec_hit = int(App.tel.wpn[key].spec_hit) + 1
+
 static func damage_enemy(host: Node, e: Node, dmg: float, stagger: bool, xp := "auto", _is_special := false, glance := false, can_crit := true) -> void:
 	if xp == "magic":
 		_is_special = true
@@ -64,13 +76,6 @@ static func damage_enemy(host: Node, e: Node, dmg: float, stagger: bool, xp := "
 	if e.has_method("take_hit"):
 		e.take_hit(dmg, host.aim_dir, crit)
 	_life_tap(host, e)
-	if App.tel:
-		var shown: float = dmg if not crit else dmg * (App.bal.crit_mult + App.gear("crit_dmg"))
-		App.tel.note_damage_dealt(shown, crit)
-		if host.atk_state == host.ATK_ACT or host.atk_state == host.ATK_WIND:
-			App.tel.spec_hit += 1
-			var key := App.weapon
-			if App.tel.wpn.has(key):
-				App.tel.wpn[key].spec_hit = int(App.tel.wpn[key].spec_hit) + 1
+	_note_damage(host, dmg, crit)
 	if stagger and e.has_method("apply_stagger"):
 		e.apply_stagger(App.bal.slam_stagger)
