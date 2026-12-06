@@ -2,6 +2,13 @@ extends RefCounted
 
 ## Capped Section 13 telemetry. One row per run.
 
+## The App instance, bound by Boot at construction; every run-state read goes through it, so
+## telemetry never references the App autoload.
+var host: Node
+
+func bind(h: Node) -> void:
+	host = h
+
 var end_cond := ""
 var duration := 0.0
 var deepest := 1
@@ -66,9 +73,9 @@ func reset(save_kind: String, is_playtest: bool) -> void:
 	duration = 0.0
 	deepest = 1
 	cycle = 0
-	start_weapon = App.weapon
-	tool = App.prog.tool_type
-	char_type = App.character_type
+	start_weapon = host.weapon
+	tool = host.prog.tool_type
+	char_type = host.character_type
 	clerk_t = -1.0
 	extract_t = -1.0
 	deaths_before_extract = 0
@@ -111,9 +118,9 @@ func reset(save_kind: String, is_playtest: bool) -> void:
 	save_type = save_kind
 	cfg = _snap()
 	cfg_hash = _hash()
-	run_start = App.clock
+	run_start = host.clock
 	floors = []
-	floor_n = int(App.floor_n)
+	floor_n = int(host.floor_n)
 	floor_dt = 0.0
 	floor_dmg = 0.0
 	floor_deaths = 0
@@ -127,8 +134,8 @@ func reset(save_kind: String, is_playtest: bool) -> void:
 
 func _snap() -> Dictionary:
 	var d := {}
-	for row in App.bal.schema():
-		d[str(row[0])] = App.bal.getv(str(row[0]))
+	for row in host.bal.schema():
+		d[str(row[0])] = host.bal.getv(str(row[0]))
 	return d
 
 func _w() -> Dictionary:
@@ -144,34 +151,34 @@ func tick(delta: float, fighting: bool) -> void:
 	else:
 		out_t += delta
 		in_combat = false
-	var key := App.weapon
+	var key: String = host.weapon
 	if wpn.has(key):
 		wpn[key].time = float(wpn[key].time) + delta
-	if App.adrenaline:
+	if host.adrenaline:
 		adrenaline_t += delta
-	deepest = maxi(deepest, App.floor_n)
-	cycle = int((maxi(1, App.floor_n) - 1) / 5.0)
+	deepest = maxi(deepest, host.floor_n)
+	cycle = int((maxi(1, host.floor_n) - 1) / 5.0)
 
 func note_damage_dealt(n: float, crit: bool) -> void:
 	dmg_dealt += n
 	if crit:
 		crits += 1
-	var key := App.weapon
+	var key: String = host.weapon
 	if wpn.has(key):
 		wpn[key].dmg = float(wpn[key].dmg) + n
 
 func note_damage_taken(n: float, hp: float, max_hp: float) -> void:
 	if floor_n == 0:
-		floor_n = int(App.floor_n)
+		floor_n = int(host.floor_n)
 	dmg_taken += n
 	floor_dmg += n
-	if max_hp > 0.0 and hp / max_hp <= App.bal.near_death_hp:
+	if max_hp > 0.0 and hp / max_hp <= host.bal.near_death_hp:
 		near_death += 1
 		floor_near += 1
 
 func note_kill() -> void:
 	kills += 1
-	var key := App.weapon
+	var key: String = host.weapon
 	if wpn.has(key):
 		wpn[key].kills = int(wpn[key].kills) + 1
 
@@ -180,7 +187,7 @@ func note_dash() -> void:
 
 func note_special(hit: bool) -> void:
 	spec_n += 1
-	var key := App.weapon
+	var key: String = host.weapon
 	if wpn.has(key):
 		wpn[key].spec = int(wpn[key].spec) + 1
 		if hit:
@@ -255,30 +262,30 @@ func note_end(cond: String, killer: String) -> void:
 	death_by = killer
 	if cond == "death" or cond == "dispel":
 		if floor_n == 0:
-			floor_n = int(App.floor_n)
+			floor_n = int(host.floor_n)
 		floor_deaths += 1
 		if extract_t < 0.0:
 			deaths_before_extract += 1
-		gold_lost += App.gold
-		ore_lost += App.ore
-		wood_lost += App.wood
-		var key := App.weapon
+		gold_lost += host.gold
+		ore_lost += host.ore
+		wood_lost += host.wood
+		var key: String = host.weapon
 		if wpn.has(key):
 			wpn[key].deaths = int(wpn[key].deaths) + 1
 
 func _hash() -> String:
 	var s := ""
-	for row in App.bal.schema():
-		s += str(row[0]) + "=" + str(App.bal.getv(str(row[0]))) + ";"
+	for row in host.bal.schema():
+		s += str(row[0]) + "=" + str(host.bal.getv(str(row[0]))) + ";"
 	return str(s.hash())
 
 func _phase() -> String:
-	if App.in_dungeon:
+	if host.in_dungeon:
 		return "run"
 	return "hub"
 
 func _sync_floor() -> void:
-	var n: int = int(App.floor_n)
+	var n: int = int(host.floor_n)
 	if floor_n == 0:
 		floor_n = n
 		return

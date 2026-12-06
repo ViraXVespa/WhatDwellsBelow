@@ -31,6 +31,7 @@ static func run(_host: Node) -> void:
 static func _override_checks(def: Object, fails: PackedStringArray) -> void:
 	# Override file: clamped to the schema max, prefs and unknown keys skipped, save() writes only non-defaults.
 	App.bal = Bal.new()
+	Bal.active = App.bal
 	var f := FileAccess.open(Ov.path, FileAccess.WRITE)
 	f.store_string(JSON.stringify({"special_mana": 9999.0, "aim_line_on": 0.0, "no_such_key": 1.0}))
 	f.close()
@@ -50,6 +51,7 @@ static func _override_checks(def: Object, fails: PackedStringArray) -> void:
 static func _old_save_checks(def: Object, fails: PackedStringArray, pri: String, bak: String) -> void:
 	# Old save: bad debug_bal values and bal_rev are ignored, defaults win, the rewrite drops them, prefs stay.
 	App.bal = Bal.new()
+	Bal.active = App.bal
 	var data: Dictionary = Store.collect(App)
 	var keep_on: bool = not bool(data.get("aim_line_on", true))
 	data["debug_bal"] = {"special_mana": -50.0, "move_speed": "junk", "dash_cooldown": 99.0}
@@ -70,6 +72,7 @@ static func _old_save_checks(def: Object, fails: PackedStringArray, pri: String,
 static func _restore(bal0: Object, pri: String, pri0: Dictionary, bak: String, bak0: Dictionary) -> void:
 	# Restore: the live state, the smoke slot files and the real override path.
 	App.bal = bal0
+	Bal.active = App.bal
 	Store.apply(App, Store.collect(App))
 	for pair: Array in [[pri, pri0], [bak, bak0]]:
 		if (pair[1] as Dictionary).is_empty():

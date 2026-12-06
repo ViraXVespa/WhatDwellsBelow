@@ -8,6 +8,7 @@ const DynRes := preload("res://scripts/graphics/dyn_res.gd")
 const Talk := preload("res://scripts/data/talk_lines.gd")
 const Dbg := preload("res://scripts/app/dbg.gd")
 const BowMode := preload("res://scripts/world/bow_mode.gd")
+const Balance := preload("res://scripts/data/balance.gd")
 const T := preload("res://scripts/data/tunables.gd")
 
 ## Pref/bank defaults live in store_def.gd (a leaf, so balance can read them without loading save code).
@@ -107,7 +108,9 @@ static func fresh_delver(host: Node) -> void:
 	host.bank_ore = DEF.bank_ore
 	host.bank_wood = DEF.bank_wood
 	host.bank_root = DEF.bank_root
-	host.bal = (load("res://scripts/data/balance.gd") as GDScript).new()
+	host.bal = Balance.new()
+	Balance.active = host.bal
+	host.prog.bal = host.bal
 	_debug_overrides(host)
 	host.character_type = DEF.character_type
 	host.character_chosen = DEF.character_chosen

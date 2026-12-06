@@ -37,12 +37,17 @@ static func _ready(host: Node) -> void:
 	host.process_mode = Node.PROCESS_MODE_ALWAYS
 	host.world_action.connect(func(action: String): world_action(host, action))
 	host.bal = BalanceS.new()
+	BalanceS.active = host.bal
 	host.prog = ProgressS.new()
 	Binds.register()
 	Pad.mode_changed = pad_mode_changed  # plain Callable (ObjectID); a stored lambda crashed at exit
 	host.sfx_node = SfxS.new()
+	host.sfx_node.bind(host)
 	host.add_child(host.sfx_node)
 	host.tel = TelS.new()
+	host.tel.bind(host)
+	host.prog.bal = host.bal
+	host.prog.tel = host.tel
 	host.playtest = Dbg.make("playtest")
 	if host.playtest:
 		host.add_child(host.playtest)
@@ -56,6 +61,7 @@ static func _ready(host: Node) -> void:
 	host.present = PresentS.new()
 	host.add_child(host.present)
 	host.music = MusicS.new()
+	host.music.bind(host)
 	host.add_child(host.music)
 	host.archives_ui = ArchS.new()
 	host.add_child(host.archives_ui)

@@ -2,6 +2,13 @@ extends Node
 
 ## Appendix E SFX. Gendered VO uses the active character type.
 
+## The App instance, bound by Boot at construction (before this node enters the tree); the
+## character type, volume and adrenaline reads go through it, never the App autoload.
+var host: Node
+
+func bind(h: Node) -> void:
+	host = h
+
 var players: Dictionary = {}
 var loop_player: AudioStreamPlayer
 var adrenaline_loop := false
@@ -82,7 +89,7 @@ func _play_key(sfx_id: String, alt: String) -> void:
 ## Voiced cues take the character's variant, a cue with an alt flips a coin onto it, and a missing wood cue falls back to mine.
 func _pick_key(sfx_id: String, alt: String) -> String:
 	if sfx_id == "hurt" or sfx_id == "warcry" or sfx_id == "hurk":
-		return "%s_%s" % [sfx_id, App.character_type]
+		return "%s_%s" % [sfx_id, host.character_type]
 	if alt != "" and _rng.randf() < 0.5 and _can_play(alt):
 		return alt
 	if sfx_id == "wood" and not _can_play("wood"):
@@ -114,10 +121,10 @@ func _apply_vol() -> void:
 		_apply_one(loop_player)
 
 func _apply_one(p: AudioStreamPlayer) -> void:
-	p.volume_db = linear_to_db(maxf(0.001, App.vol_sfx * App.vol_master))
+	p.volume_db = linear_to_db(maxf(0.001, host.vol_sfx * host.vol_master))
 
 func _restart_adrenaline() -> void:
-	if App.adrenaline and adrenaline_loop and loop_player.stream and not loop_player.playing:
+	if host.adrenaline and adrenaline_loop and loop_player.stream and not loop_player.playing:
 		loop_player.play()
 
 func _exit_tree() -> void:
