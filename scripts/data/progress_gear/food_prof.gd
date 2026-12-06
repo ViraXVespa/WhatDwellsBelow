@@ -1,6 +1,6 @@
 extends Object
 
-## Food profiles and the food stat fill, shared by item make (progress_make) and the consumable helpers. Leaf: no preloads.
+## Food profiles and the food stat fill, shared by item make (progress_make) and the consumable helpers. Leaf: its only preload is the localization leaf.
 
 const LocS := preload("res://scripts/localization/app_loc.gd")
 const FOOD_PROF := {

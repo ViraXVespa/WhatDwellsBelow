@@ -1,6 +1,6 @@
 extends RefCounted
 
-## NPC Talk lines with seen tracking. Lines are en.po keys (`talk.<npc>.<nn>`, shown through App.tr), registered per
+## NPC Talk lines with seen tracking. Lines are en.po keys (`talk.<npc>.<nn>`, shown through LocS.translate), registered per
 ## NPC id in LINES (or with register()). Each hub entry (camp _ready -> on_hub_entry) picks a new current line per NPC,
 ## never one already seen this cycle; when every line has been seen the cycle restarts (the last line is not repeated
 ## first). ONCE is a line that plays on the first Talk and then stays in `seen` across every restart. Save field
