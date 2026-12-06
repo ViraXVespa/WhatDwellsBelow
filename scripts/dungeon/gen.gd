@@ -62,7 +62,7 @@ static func _try_gen(rng: RandomNumberGenerator, w: int, h: int, bal: Object) ->
 	Dbg.lt_dmark("gen_tree")
 	Carve.connect_winding_tree(rng, grid, w, h, rooms)
 	Dbg.lt_dmark("gen_loops")
-	Carve.extra_winding_loops(rng, grid, w, h, rooms, loops)
+	Carve.extra_winding_loops(rng, grid, Vector2i(w, h), rooms, loops)
 	var stubs: int = mini(12, maxi(4, int(want / 8.0)))
 	if bal:
 		stubs = maxi(0, int(bal.get("hall_stub_count")))
@@ -144,9 +144,9 @@ static func _fallback(floor_n: int, w: int, h: int, bal: Object) -> Dictionary:
 		Carve.carve_room(grid, w, h, r)
 	Carve.begin_halls()
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
-	Carve.carve_winding(rng, grid, w, h, Carve.center(rooms[0]), Carve.center(rooms[1]))
-	Carve.carve_winding(rng, grid, w, h, Carve.center(rooms[0]), Carve.center(rooms[2]))
-	Carve.carve_winding(rng, grid, w, h, Carve.center(rooms[1]), Carve.center(rooms[3]))
+	Carve.carve_winding(rng, grid, Vector2i(w, h), Carve.center(rooms[0]), Carve.center(rooms[1]))
+	Carve.carve_winding(rng, grid, Vector2i(w, h), Carve.center(rooms[0]), Carve.center(rooms[2]))
+	Carve.carve_winding(rng, grid, Vector2i(w, h), Carve.center(rooms[1]), Carve.center(rooms[3]))
 	var boss_r: Dictionary = rooms[3]
 	var spawn: Vector2i = Carve.center(rooms[0])
 	var door: Vector2i = Doors.boss_door_cell(grid, w, h, boss_r, spawn)

@@ -123,21 +123,21 @@ static func connect_winding_tree(rng: RandomNumberGenerator, grid: PackedByteArr
 		if best_a < 0:
 			break
 		used[best_b] = 1
-		carve_winding(rng, grid, w, h, Vector2i(cx[best_a], cy[best_a]), Vector2i(cx[best_b], cy[best_b]))
-static func _attempt_winding(rng: RandomNumberGenerator, grid: PackedByteArray, w: int, h: int, ra: Dictionary, rb: Dictionary) -> bool:
+		carve_winding(rng, grid, Vector2i(w, h), Vector2i(cx[best_a], cy[best_a]), Vector2i(cx[best_b], cy[best_b]))
+static func _attempt_winding(rng: RandomNumberGenerator, grid: PackedByteArray, size: Vector2i, ra: Dictionary, rb: Dictionary) -> bool:
 	var gap: int = Near._hug_gap()
 	var ca: Vector2i = center(ra)
 	var cb: Vector2i = center(rb)
-	var mid: Vector2i = Near._dogleg_mid(grid, w, h, ca, cb, gap, ra, rb)
+	var mid: Vector2i = Near._dogleg_mid(grid, size.x, size.y, ca, cb, gap, ra, rb)
 	if mid.x < -9000:
 		return false
 	var width: int = Hall.roll_hall_width(rng)
-	Hall._carve_axis(grid, w, h, ca, mid, width)
-	Hall._carve_axis(grid, w, h, mid, cb, width)
-	Near._near_paint_axis(w, h, ca, mid, gap)
-	Near._near_paint_axis(w, h, mid, cb, gap)
+	Hall._carve_axis(grid, size, ca, mid, width)
+	Hall._carve_axis(grid, size, mid, cb, width)
+	Near._near_paint_axis(size.x, size.y, ca, mid, gap)
+	Near._near_paint_axis(size.x, size.y, mid, cb, gap)
 	return true
-static func extra_winding_loops(rng: RandomNumberGenerator, grid: PackedByteArray, w: int, h: int, rooms: Array, extra: int) -> void:
+static func extra_winding_loops(rng: RandomNumberGenerator, grid: PackedByteArray, size: Vector2i, rooms: Array, extra: int) -> void:
 	if extra <= 0 or rooms.size() < 3:
 		return
 	var n: int = rooms.size()
@@ -145,8 +145,8 @@ static func extra_winding_loops(rng: RandomNumberGenerator, grid: PackedByteArra
 	var landed: int = 0
 	var tries: int = 0
 	var cap: int = want * 6
-	if Near._near.size() != w * h:
-		Near._near_build(grid, w, h, Near._hug_gap(), rooms)
+	if Near._near.size() != size.x * size.y:
+		Near._near_build(grid, size.x, size.y, Near._hug_gap(), rooms)
 	while landed < want and tries < cap:
 		tries += 1
 		var ia: int = rng.randi() % n
@@ -157,10 +157,16 @@ static func extra_winding_loops(rng: RandomNumberGenerator, grid: PackedByteArra
 		var rb: Dictionary = rooms[ib]
 		if dist(ra, rb) < 18:
 			continue
-		if _attempt_winding(rng, grid, w, h, ra, rb):
+		if _attempt_winding(rng, grid, size, ra, rb):
 			landed += 1
+## A spur sometimes turns: 18% per step it picks a fresh cardinal heading.
+static func _spur_pick_heading(rng: RandomNumberGenerator, heading: Vector2i) -> Vector2i:
+	if rng.randf() < 0.18:
+		var dirs: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
+		return dirs[rng.randi() % dirs.size()]
+	return heading
+
 static func _spur_walk(rng: RandomNumberGenerator, grid: PackedByteArray, w: int, h: int, start: Vector2i, heading: Vector2i, length: int, width: int, interval: int, src: Dictionary) -> Vector2i:
-	var dirs: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
 	var x: int = start.x
 	var y: int = start.y
 	var last: Vector2i = start
@@ -171,8 +177,7 @@ static func _spur_walk(rng: RandomNumberGenerator, grid: PackedByteArray, w: int
 	var run_h: Vector2i = heading
 	var run_w: int = width
 	for _s in length:
-		if rng.randf() < 0.18:
-			heading = dirs[rng.randi() % dirs.size()]
+		heading = _spur_pick_heading(rng, heading)
 		var nx: int = clampi(x + heading.x, 2, w - 3)
 		var ny: int = clampi(y + heading.y, 2, h - 3)
 		if nx == x and ny == y:
@@ -186,7 +191,7 @@ static func _spur_walk(rng: RandomNumberGenerator, grid: PackedByteArray, w: int
 			width = Hall.roll_hall_width(rng)
 		if Near._cell_hugs(grid, w, h, x, y, Near._hug_gap(), src, src):
 			break
-		Hall.dig_span(grid, w, h, x, y, heading, width)
+		Hall.dig_span(grid, Vector2i(w, h), Vector2i(x, y), heading, width)
 		last = Vector2i(x, y)
 		if not run_on:
 			run_x = x
@@ -195,13 +200,13 @@ static func _spur_walk(rng: RandomNumberGenerator, grid: PackedByteArray, w: int
 			run_w = width
 			run_on = true
 		elif heading != run_h or width != run_w:
-			Hall._note_rect(w, h, run_x, run_y, prev_x, prev_y, run_h, run_w)
+			Hall._note_rect(Vector2i(w, h), Vector2i(run_x, run_y), Vector2i(prev_x, prev_y), run_h, run_w)
 			run_x = x
 			run_y = y
 			run_h = heading
 			run_w = width
 	if run_on:
-		Hall._note_rect(w, h, run_x, run_y, x, y, run_h, run_w)
+		Hall._note_rect(Vector2i(w, h), Vector2i(run_x, run_y), Vector2i(x, y), run_h, run_w)
 	return last
 
 static func carve_deadend_spurs(rng: RandomNumberGenerator, grid: PackedByteArray, w: int, h: int, rooms: Array, count: int) -> void:
@@ -230,13 +235,13 @@ static func carve_deadend_spurs(rng: RandomNumberGenerator, grid: PackedByteArra
 			carve_room(grid, w, h, spur)
 		added += 1
 
-static func carve_winding(rng: RandomNumberGenerator, grid: PackedByteArray, w: int, h: int, a: Vector2i, b: Vector2i) -> void:
+static func carve_winding(rng: RandomNumberGenerator, grid: PackedByteArray, size: Vector2i, a: Vector2i, b: Vector2i) -> void:
 	var width: int = Hall.roll_hall_width(rng)
 	var mid: Vector2i = Vector2i(b.x, a.y)
 	if rng.randf() < 0.5:
 		mid = Vector2i(a.x, b.y)
-	Hall._carve_axis(grid, w, h, a, mid, width)
-	Hall._carve_axis(grid, w, h, mid, b, width)
-	if Near._near.size() == w * h:
-		Near._near_paint_axis(w, h, a, mid, Near._hug_gap())
-		Near._near_paint_axis(w, h, mid, b, Near._hug_gap())
+	Hall._carve_axis(grid, size, a, mid, width)
+	Hall._carve_axis(grid, size, mid, b, width)
+	if Near._near.size() == size.x * size.y:
+		Near._near_paint_axis(size.x, size.y, a, mid, Near._hug_gap())
+		Near._near_paint_axis(size.x, size.y, mid, b, Near._hug_gap())
