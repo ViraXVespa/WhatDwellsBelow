@@ -84,16 +84,13 @@ static func tap(st: Dictionary, step: Dictionary) -> void:
 static func mark(_st: Dictionary, step: Dictionary) -> void:
 	printerr("SHOT: mark name=%s frame=%d" % [str(step.get("name", "mark")), Engine.get_frames_drawn()])
 
-static func camera(st: Dictionary, step: Dictionary) -> void:
-	var host: Node = st.host
-	var player: Node3D = host.get("player") as Node3D
+static func _camera_rig(host: Node, player: Node3D) -> Node3D:
 	var rig: Node3D = (player.get("rig") if player != null else null) as Node3D
 	if rig == null:
 		rig = host.get_tree().get_first_node_in_group("camera_rig") as Node3D
-	if rig == null or rig.get("cam") == null:
-		Ops.fail(st, "camera", "no camera rig")
-		return
-	var from_c: Vector3 = rig.global_position
+	return rig
+
+static func _camera_target(st: Dictionary, host: Node, step: Dictionary, from_c: Vector3) -> Array:
 	var to_c: Vector3 = from_c
 	if step.has("at"):
 		var a: Vector2 = _vec(step.at, Vector2(from_c.x, from_c.z))
@@ -102,21 +99,41 @@ static func camera(st: Dictionary, step: Dictionary) -> void:
 		var n: Variant = Ref.get_value(host, str(step.target))
 		if not (n is Node3D):
 			Ops.fail(st, "camera", "target %s is not a Node3D" % str(step.target))
-			return
+			return [false, to_c]
 		to_c = Vector3((n as Node3D).global_position.x, from_c.y, (n as Node3D).global_position.z)
-	var off: Vector2 = _vec(step.get("offset", null), Vector2.ZERO)
-	to_c += Vector3(off.x, 0.0, off.y)
-	var from_s: float = (rig.get("cam") as Camera3D).size
+	return [true, to_c]
+
+## [to_s, pin]: the zoom to glide to, and the rig's size pin (the step's zoom when one is given).
+static func _camera_zoom(step: Dictionary, rig: Node3D, from_s: float) -> Array:
 	# follow hands back: without its own zoom it eases to the size the rig returns to (its pin, else the user zoom)
 	# older commits' rigs have no size_pin (get -> null): treat as unpinned instead of crashing
 	var pin_v: Variant = rig.get("size_pin") if "size_pin" in rig else null
 	var pin: float = float(pin_v) if (pin_v is float or pin_v is int) else 0.0
 	var home: float = pin if pin > 0.0 else T.base_size().y / float(T.PX) / clampf(App.cam_zoom, T.ZOOM_MIN, T.ZOOM_MAX)
-	var to_s: float = from_s
 	if step.has("zoom"):
-		to_s = T.base_size().y / float(T.PX) / maxf(0.01, float(step.zoom))
-	elif bool(step.get("follow", false)):
-		to_s = home
+		return [T.base_size().y / float(T.PX) / maxf(0.01, float(step.zoom)), pin]
+	if bool(step.get("follow", false)):
+		return [home, pin]
+	return [from_s, pin]
+
+static func camera(st: Dictionary, step: Dictionary) -> void:
+	var host: Node = st.host
+	var player: Node3D = host.get("player") as Node3D
+	var rig: Node3D = _camera_rig(host, player)
+	if rig == null or rig.get("cam") == null:
+		Ops.fail(st, "camera", "no camera rig")
+		return
+	var from_c: Vector3 = rig.global_position
+	var target: Array = _camera_target(st, host, step, from_c)
+	if not bool(target[0]):
+		return
+	var to_c: Vector3 = target[1]
+	var off: Vector2 = _vec(step.get("offset", null), Vector2.ZERO)
+	to_c += Vector3(off.x, 0.0, off.y)
+	var from_s: float = (rig.get("cam") as Camera3D).size
+	var zoomed: Array = _camera_zoom(step, rig, from_s)
+	var to_s: float = zoomed[0]
+	var pin: float = zoomed[1]
 	_cam_gen += 1
 	rig.set("warm_hold", true)
 	printerr("SHOT: camera at=%.2f,%.2f size=%.2f ms=%d follow=%s" % [to_c.x, to_c.z, to_s, int(step.get("ms", 0)), str(step.get("follow", false))])
