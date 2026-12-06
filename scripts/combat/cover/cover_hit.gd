@@ -127,14 +127,20 @@ static func hit_shot(origin: Vector3, dir: Vector2, radius: float, host: Node3D)
 	var aim := dir.normalized() if dir.length_squared() > 0.0001 else Vector2.ZERO
 	var depth := maxf(radius * 3.2, 0.45)
 	if cam == null:
-		var hit := 0
-		var tot := 6
-		for i in tot:
-			var u := (float(i) + 0.5) / float(tot)
-			var p := Vector2(origin.x, origin.z) + aim * (depth * u)
-			if Shape._near_pts(p, radius, pts):
-				hit += 1
-		return 0.0 if hit <= 0 else clampf(float(hit) / float(tot), 0.0, 1.0)
+		return _hit_no_cam(origin, aim, depth, radius, pts)
+	return _hit_with_cam(cam, origin, aim, depth, pts)
+
+static func _hit_no_cam(origin: Vector3, aim: Vector2, depth: float, radius: float, pts: Array[Vector3]) -> float:
+	var hit := 0
+	var tot := 6
+	for i in tot:
+		var u := (float(i) + 0.5) / float(tot)
+		var p := Vector2(origin.x, origin.z) + aim * (depth * u)
+		if Shape._near_pts(p, radius, pts):
+			hit += 1
+	return 0.0 if hit <= 0 else clampf(float(hit) / float(tot), 0.0, 1.0)
+
+static func _hit_with_cam(cam: Camera3D, origin: Vector3, aim: Vector2, depth: float, pts: Array[Vector3]) -> float:
 	var screens: Array[Vector2] = []
 	for p in pts:
 		screens.append(cam.unproject_position(p))
