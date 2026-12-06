@@ -77,14 +77,14 @@ static func mark_cell(host: Node, c: Vector2i) -> void:
 	if c.x >= 0 and c.y >= 0:
 		host.occupied[c] = true
 
-static func is_floor_cell(host: Node, c: Vector2i) -> bool:
-	var w: int = host.data.w
-	var h: int = host.data.h
-	if c.x < 1 or c.y < 1 or c.x >= w - 1 or c.y >= h - 1:
+## One fine cell of the solid bake, if the bake exists at all.
+static func _solid_cell(bake: PackedByteArray, sw: int, sh: int, fx: int, fy: int) -> bool:
+	if fx < 0 or fy < 0 or fx >= sw or fy >= sh:
 		return false
-	var grid: PackedByteArray = host.data.grid
-	if grid[Gen.idx(c.x, c.y, w)] != Gen.FLOOR:
-		return false
+	return bake[fy * sw + fx] != 0
+
+## The solid bake (if any) does not block the cell.
+static func _solid_clear(host: Node, c: Vector2i) -> bool:
 	var raw: Variant = host.data.get("solid", PackedByteArray())
 	if not (raw is PackedByteArray):
 		return true
@@ -98,9 +98,17 @@ static func is_floor_cell(host: Node, c: Vector2i) -> bool:
 		return true
 	var fx: int = c.x * n + int(n / 2.0)
 	var fy: int = c.y * n + int(n / 2.0)
-	if fx < 0 or fy < 0 or fx >= sw or fy >= sh:
+	return _solid_cell(bake, sw, sh, fx, fy)
+
+static func is_floor_cell(host: Node, c: Vector2i) -> bool:
+	var w: int = host.data.w
+	var h: int = host.data.h
+	if c.x < 1 or c.y < 1 or c.x >= w - 1 or c.y >= h - 1:
 		return false
-	return bake[fy * sw + fx] != 0
+	var grid: PackedByteArray = host.data.grid
+	if grid[Gen.idx(c.x, c.y, w)] != Gen.FLOOR:
+		return false
+	return _solid_clear(host, c)
 
 static func is_safe_cell(host: Node, c: Vector2i) -> bool:
 	if near_spawn(host, c, 8):
@@ -126,11 +134,8 @@ static func cell_clear(host: Node, c: Vector2i, gap: int = -1) -> bool:
 			return false
 	return true
 
-static func free_cell(host: Node, r: Dictionary, gap: int = -1) -> Vector2i:
-	if gap < 0:
-		gap = host.PROP_GAP
-	if r.is_empty():
-		return Vector2i(-1, -1)
+## All clear cells inside a room at the given gap.
+static func _clear_cells_in(host: Node, r: Dictionary, gap: int) -> Array[Vector2i]:
 	var rx := int(r.x)
 	var ry := int(r.y)
 	var rw := int(r.w)
@@ -141,21 +146,23 @@ static func free_cell(host: Node, r: Dictionary, gap: int = -1) -> Vector2i:
 			var c := Vector2i(x, y)
 			if cell_clear(host, c, gap):
 				opts.append(c)
+	return opts
+
+static func free_cell(host: Node, r: Dictionary, gap: int = -1) -> Vector2i:
+	if gap < 0:
+		gap = host.PROP_GAP
+	if r.is_empty():
+		return Vector2i(-1, -1)
+	var opts: Array[Vector2i] = _clear_cells_in(host, r, gap)
 	if not opts.is_empty():
 		return opts[host.floor_rng.randi() % opts.size()]
-	opts.clear()
-	for y in range(ry + 1, ry + maxi(2, rh) - 1):
-		for x in range(rx + 1, rx + maxi(2, rw) - 1):
-			var c2 := Vector2i(x, y)
-			if cell_clear(host, c2, 1):
-				opts.append(c2)
+	opts = _clear_cells_in(host, r, 1)
 	if not opts.is_empty():
 		return opts[host.floor_rng.randi() % opts.size()]
 	return rand_cell(host, r)
 
-static func free_cell_world(host: Node, prefer: Dictionary, gap: int = -1) -> Vector2i:
-	if gap < 0:
-		gap = host.PROP_GAP
+## Rooms a prop may spawn in: the preferred room first, then every non-spawn room away from spawn.
+static func _spawn_rooms(host: Node, prefer: Dictionary) -> Array:
 	var rooms: Array = []
 	if not prefer.is_empty() and str(prefer.get("kind", "")) != "spawn" and not near_spawn(host, center_room(prefer)):
 		rooms.append(prefer)
@@ -165,6 +172,12 @@ static func free_cell_world(host: Node, prefer: Dictionary, gap: int = -1) -> Ve
 		if str(r.get("kind", "")) == "spawn" or near_spawn(host, center_room(r)):
 			continue
 		rooms.append(r)
+	return rooms
+
+static func free_cell_world(host: Node, prefer: Dictionary, gap: int = -1) -> Vector2i:
+	if gap < 0:
+		gap = host.PROP_GAP
+	var rooms: Array = _spawn_rooms(host, prefer)
 	for g in [gap, 1]:
 		for r in rooms:
 			var c := free_cell(host, r, g)
@@ -175,11 +188,8 @@ static func free_cell_world(host: Node, prefer: Dictionary, gap: int = -1) -> Ve
 		return rand_cell(host, away)
 	return Vector2i(int(host.data.spawn.x) + 8, int(host.data.spawn.y) + 8)
 
-static func free_near(host: Node, center: Vector2i, gap: int = -1) -> Vector2i:
-	if gap < 0:
-		gap = host.PROP_GAP
-	if cell_clear(host, center, gap):
-		return center
+## The nearest clear cell in rings around the centre, or the centre itself when none is clear.
+static func _clear_ring(host: Node, center: Vector2i, gap: int) -> Vector2i:
 	for rad in range(1, 7):
 		var opts: Array[Vector2i] = []
 		for y in range(center.y - rad, center.y + rad + 1):
@@ -189,16 +199,17 @@ static func free_near(host: Node, center: Vector2i, gap: int = -1) -> Vector2i:
 					opts.append(c)
 		if not opts.is_empty():
 			return opts[host.floor_rng.randi() % opts.size()]
-	for rad in range(1, 7):
-		var opts2: Array[Vector2i] = []
-		for y in range(center.y - rad, center.y + rad + 1):
-			for x in range(center.x - rad, center.x + rad + 1):
-				var c2 := Vector2i(x, y)
-				if cell_clear(host, c2, 1):
-					opts2.append(c2)
-		if not opts2.is_empty():
-			return opts2[host.floor_rng.randi() % opts2.size()]
 	return center
+
+static func free_near(host: Node, center: Vector2i, gap: int = -1) -> Vector2i:
+	if gap < 0:
+		gap = host.PROP_GAP
+	if cell_clear(host, center, gap):
+		return center
+	var c := _clear_ring(host, center, gap)
+	if c != center:
+		return c
+	return _clear_ring(host, center, 1)
 
 static func seed_occupied(host: Node) -> void:
 	host.occupied.clear()
@@ -215,6 +226,14 @@ static func seed_occupied(host: Node) -> void:
 	for n in host.get_tree().get_nodes_in_group("interact"):
 		if n is Node3D:
 			mark_cell(host, world_cell((n as Node3D).global_position))
+
+## A BFS neighbour is worth collecting: far enough out, and not a safe cell when safe cells are banned.
+static func _walkable_collect(host: Node, n: Vector2i, dist: int, allow_safe: bool) -> bool:
+	if dist + 1 < 2:
+		return false
+	if not allow_safe and is_safe_cell(host, n):
+		return false
+	return true
 
 static func walkable_near(host: Node, center: Vector2i, radius: int, allow_safe: bool) -> Vector2i:
 	var rad := maxi(1, radius)
@@ -240,11 +259,8 @@ static func walkable_near(host: Node, center: Vector2i, radius: int, allow_safe:
 				continue
 			seen[n] = dist + 1
 			q.append(n)
-			if dist + 1 < 2:
-				continue
-			if not allow_safe and is_safe_cell(host, n):
-				continue
-			opts.append(n)
+			if _walkable_collect(host, n, dist, allow_safe):
+				opts.append(n)
 	if opts.is_empty():
 		return Vector2i(-1, -1)
 	return opts[host.floor_rng.randi() % opts.size()]

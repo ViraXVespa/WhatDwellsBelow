@@ -54,10 +54,8 @@ static func apply_pref(host: Node) -> void:
 	else:
 		host.lock_target = null
 
-static func lock_and_aim(host: Node, move: Vector2, delta: float) -> void:
-	if not bool(host.get_meta("lock_pref_applied", false)):
-		apply_pref(host)
-		host.set_meta("lock_pref_applied", true)
+## Target-lock button: arm and acquire, or disarm and clear.
+static func _toggle_lock(host: Node) -> void:
 	if Input.is_action_just_pressed("target_lock") or App.pad_just("target_lock"):
 		if host.lock_armed:
 			host.lock_armed = false
@@ -65,28 +63,39 @@ static func lock_and_aim(host: Node, move: Vector2, delta: float) -> void:
 		else:
 			host.lock_armed = true
 			acquire_lock(host)
+
+## Locked on: face the target, or fall back to free aim when the lock is gone;
+## a held stick past the deadzone cycles the lock.
+static func _aim_locked(host: Node, move: Vector2, delta: float) -> void:
+	if not valid_lock(host, host.lock_target):
+		acquire_lock(host)
+	if valid_lock(host, host.lock_target):
+		var tp: Vector3 = (host.lock_target as Node3D).global_position
+		var d := Vector2(tp.x - host.global_position.x, tp.z - host.global_position.z)
+		if d.length() > 0.001:
+			host.aim_dir = d.normalized()
+	else:
+		update_aim(host, move)
+	var stick := ai_or_vec(host, "aim")
+	if stick.length() > App.bal.lock_stick_deadzone:
+		host.stick_hold += delta
+		if host.stick_hold >= App.bal.lock_stick_delay:
+			cycle_lock(host, stick.normalized())
+			host.stick_hold = 0.0
+	else:
+		host.stick_hold = 0.0
+
+static func lock_and_aim(host: Node, move: Vector2, delta: float) -> void:
+	if not bool(host.get_meta("lock_pref_applied", false)):
+		apply_pref(host)
+		host.set_meta("lock_pref_applied", true)
+	_toggle_lock(host)
 	if BowMode.aiming():
 		BowMode.steer(host, ai_or_vec(host, "aim"), Vector2.ZERO if App.using_pad() else mouse_aim_dir(host))
 		host.stick_hold = 0.0
 		return
 	if host.lock_armed:
-		if not valid_lock(host, host.lock_target):
-			acquire_lock(host)
-		if valid_lock(host, host.lock_target):
-			var tp: Vector3 = (host.lock_target as Node3D).global_position
-			var d := Vector2(tp.x - host.global_position.x, tp.z - host.global_position.z)
-			if d.length() > 0.001:
-				host.aim_dir = d.normalized()
-		else:
-			update_aim(host, move)
-		var stick := ai_or_vec(host, "aim")
-		if stick.length() > App.bal.lock_stick_deadzone:
-			host.stick_hold += delta
-			if host.stick_hold >= App.bal.lock_stick_delay:
-				cycle_lock(host, stick.normalized())
-				host.stick_hold = 0.0
-		else:
-			host.stick_hold = 0.0
+		_aim_locked(host, move, delta)
 		return
 	update_aim(host, move)
 
