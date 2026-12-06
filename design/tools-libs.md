@@ -26,7 +26,7 @@ No CLI of their own; new code goes into the owner (`tools.md` rule 6).
 
 | File (under `tools/`) | Owns |
 |---|---|
-| `lib/boot.py` | Entry dispatch: `entries()` (every entry's table), `cmd(stem, *args)` child argv, `display(stem)` (`shots.py capture`), area dirs on `sys.path` |
+| `lib/boot.py` | Entry dispatch: `entries()` (every entry's table), `cmd(stem, *args)` child argv, area dirs on `sys.path` |
 | `lib/agent_log.py` | Common parser, root resolution, bounded stdout, RESULT/summary writers, guarded operations and generator run helpers. |
 | `lib/md_format_lib.py` | Text I/O for every tool: `read_text`, `write_text` (BOM and EOL kept), `detect_eol`; markdown format checks |
 | `lib/repo_lib.py` | Git/version helpers, branch classification and diff bases; isolated git test fixtures. |
@@ -40,6 +40,7 @@ No CLI of their own; new code goes into the owner (`tools.md` rule 6).
 | `lib/checks/prove_scope.py` | Scope/cache relevant Bot checks. Visual changes require a tip-compatible wide/detail review covering touched areas and observed findings, not bare answers. `--full` bypasses the pass cache. |
 | `lib/bot_gate_lib.py` | Bot-mode switch for the Bot's own checks (`--bot`, `WDB_BOT`, CI) and the Bot budgets in `bot_budgets.json` |
 | `data/bot_budgets.json` | Budgets and the `no_budget` boot files, read by `bot_gate_lib` in Bot mode |
+| `data/tools_health_allow.json` | Tools-health findings verified as legit, each with its reason; read by `lib/release/graphs.py`, which excludes them from the tools health bundle's findings |
 | `lib/gates/bot_warnscan_lib.py` | Log parser for `gate.py warnscan` |
 | `lib/gates/phase_loads.py` | Which smoke phases load each live file (`tools/data/phase_loads.json`, written by `gate.py bot-smokes --record-loads`); `changed_areas` picks phases from it |
 | `lib/bake/bake_inputs.py` | Hub bake inputs (`tools/data/hub_bake_inputs.json`): `bake.py check` fails when a light code file or `layout_spec.gd` const changed since the bake; `bake.py camp` records it |
