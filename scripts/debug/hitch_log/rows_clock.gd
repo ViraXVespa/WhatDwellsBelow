@@ -47,8 +47,22 @@ static func clear_edge() -> void:
 	rt._floor_ms = -1.0
 	rt._bar_ms = -1.0
 
-static func set_lit_mark(lit_ms: float, sample_ms: float, sample_n: int, tint_ms: float = -1.0, drive_ms: float = -1.0, geo_ms: float = -1.0, sync_ms: float = -1.0, foot_ms: float = -1.0, quad_ms: float = -1.0, shade_ms: float = -1.0, albedo_ms: float = -1.0, contact_ms: float = -1.0, sole_ms: float = -1.0, pin_ms: float = -1.0) -> void:
+static func set_lit_mark(m: Dictionary) -> void:
 	var rt: Variant = load("res://scripts/debug/hitch_log/rows.gd")
+	var lit_ms: float = float(m.get("lit_ms", -1.0))
+	var sample_ms: float = float(m.get("sample_ms", -1.0))
+	var sample_n: int = int(m.get("sample_n", -1))
+	var tint_ms: float = float(m.get("tint_ms", -1.0))
+	var drive_ms: float = float(m.get("drive_ms", -1.0))
+	var geo_ms: float = float(m.get("geo_ms", -1.0))
+	var sync_ms: float = float(m.get("sync_ms", -1.0))
+	var foot_ms: float = float(m.get("foot_ms", -1.0))
+	var quad_ms: float = float(m.get("quad_ms", -1.0))
+	var shade_ms: float = float(m.get("shade_ms", -1.0))
+	var albedo_ms: float = float(m.get("albedo_ms", -1.0))
+	var contact_ms: float = float(m.get("contact_ms", -1.0))
+	var sole_ms: float = float(m.get("sole_ms", -1.0))
+	var pin_ms: float = float(m.get("pin_ms", -1.0))
 	rt._lit_ms = lit_ms
 	rt._sample_ms = sample_ms
 	rt._sample_n = sample_n
@@ -63,33 +77,20 @@ static func set_lit_mark(lit_ms: float, sample_ms: float, sample_n: int, tint_ms
 	rt._contact_ms = contact_ms
 	rt._sole_ms = sole_ms
 	rt._pin_ms = pin_ms
-	rt._sync_rest_ms = _rest4(sync_ms, albedo_ms, contact_ms, foot_ms, quad_ms)
-	rt._geo_rest_ms = _rest2(geo_ms, sole_ms, pin_ms)
-	rt._lit_rest_ms = _rest_lit(lit_ms, tint_ms, drive_ms, geo_ms, sync_ms, shade_ms)
+	rt._sync_rest_ms = _rest(sync_ms, [albedo_ms, contact_ms, foot_ms, quad_ms])
+	rt._geo_rest_ms = _rest(geo_ms, [sole_ms, pin_ms])
+	rt._lit_rest_ms = _rest(lit_ms, [tint_ms, drive_ms, geo_ms, sync_ms, shade_ms])
 
-static func _rest2(total: float, a: float, b: float) -> float:
-	if total < 0.0 or a < 0.0 or b < 0.0:
+## The part of a total the named pieces do not cover. -1 when any input is missing.
+static func _rest(total: float, parts: Array) -> float:
+	if total < 0.0:
 		return -1.0
-	var rest: float = total - a - b
-	if rest < 0.0:
-		return 0.0
-	return rest
-
-static func _rest4(total: float, a: float, b: float, c: float, d: float) -> float:
-	if total < 0.0 or a < 0.0 or b < 0.0 or c < 0.0 or d < 0.0:
-		return -1.0
-	var rest: float = total - a - b - c - d
-	if rest < 0.0:
-		return 0.0
-	return rest
-
-static func _rest_lit(total: float, tint_ms: float, drive_ms: float, geo_ms: float, sync_ms: float, shade_ms: float) -> float:
-	if total < 0.0 or tint_ms < 0.0 or drive_ms < 0.0 or geo_ms < 0.0 or sync_ms < 0.0 or shade_ms < 0.0:
-		return -1.0
-	var rest: float = total - tint_ms - drive_ms - geo_ms - sync_ms - shade_ms
-	if rest < 0.0:
-		return 0.0
-	return rest
+	var rest: float = total
+	for p: Variant in parts:
+		if float(p) < 0.0:
+			return -1.0
+		rest -= float(p)
+	return maxf(rest, 0.0)
 
 ## Once per idle frame, before the bench closes after_ms. Godot samples delta at the
 ## start of the iteration, then runs physics, then idle. This delta therefore holds

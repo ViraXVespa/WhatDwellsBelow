@@ -19,16 +19,10 @@ static func _trim_file() -> void:
 	while i > 0:
 		i -= 1
 		var line: String = parts[i].strip_edges()
-		if line == "" or not line.begins_with("{"):
+		var kept_found: int = _trim_should_keep(line, hl, found)
+		if kept_found < 0:
 			continue
-		var parsed: Variant = JSON.parse_string(line)
-		if parsed == null:
-			continue
-		var is_hitch: bool = parsed is Dictionary and str((parsed as Dictionary).get("ev", "")) == "hitch"
-		if is_hitch:
-			if found >= hl.CAP:
-				continue
-			found += 1
+		found = kept_found
 		kept.push_front(line)
 	var out: FileAccess = FileAccess.open(file_path, FileAccess.WRITE)
 	if out == null:
@@ -36,6 +30,19 @@ static func _trim_file() -> void:
 	for line: String in kept:
 		out.store_line(line)
 	out.close()
+
+## -1 drops the line; otherwise the hitch count after keeping it.
+static func _trim_should_keep(line: String, hl: Variant, found: int) -> int:
+	if line == "" or not line.begins_with("{"):
+		return -1
+	var parsed: Variant = JSON.parse_string(line)
+	if parsed == null:
+		return -1
+	if parsed is Dictionary and str((parsed as Dictionary).get("ev", "")) == "hitch":
+		if found >= hl.CAP:
+			return -1
+		return found + 1
+	return found
 
 static func _count_hitches() -> int:
 	var raw: String = _read_all()
