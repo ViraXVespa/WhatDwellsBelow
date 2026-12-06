@@ -12,6 +12,12 @@ static func tree(host: Node) -> SceneTree:
 
 static func p8(host: Node) -> void:
 	var player: Variant = host.get("player")
+	_p8_hub(host)
+	var how: String = _p8_saves()
+	_p8_items()
+	_p8_present_dumpster(host, player, how)
+
+static func _p8_hub(host: Node) -> void:
 	printerr("P8: res=" + ProjectSettings.globalize_path("res://"))
 	var kinds: PackedStringArray = PackedStringArray()
 	for n: Node in tree(host).get_nodes_in_group("interact"):
@@ -25,7 +31,12 @@ static func p8(host: Node) -> void:
 		if kinds.find(k2) < 0:
 			hub_ok = false
 	printerr("P8: hub_ok=" + str(hub_ok))
-	var depth_ok: bool = false
+	printerr("P8: building_depth=" + str(_p8_depth(host)))
+	var ban_path: String = "res://assets/sprites/props/welcome_banner.png"
+	var ban: bool = ResourceLoader.exists(ban_path) or FileAccess.file_exists(ban_path)
+	printerr("P8: banner_asset=" + str(ban))
+
+static func _p8_depth(host: Node) -> bool:
 	for n2: Node in host.get_children():
 		if n2 is StaticBody3D:
 			for c: Node in n2.get_children():
@@ -34,11 +45,10 @@ static func p8(host: Node) -> void:
 					if sh is BoxShape3D:
 						var b: BoxShape3D = sh as BoxShape3D
 						if b.size.z >= 3.0 and b.size.y >= 2.0:
-							depth_ok = true
-	printerr("P8: building_depth=" + str(depth_ok))
-	var ban_path: String = "res://assets/sprites/props/welcome_banner.png"
-	var ban: bool = ResourceLoader.exists(ban_path) or FileAccess.file_exists(ban_path)
-	printerr("P8: banner_asset=" + str(ban))
+							return true
+	return false
+
+static func _p8_saves() -> String:
 	App.bank_gold = 42
 	App.bank_ore = 7
 	App.prog.deepest = 4
@@ -70,6 +80,9 @@ static func p8(host: Node) -> void:
 	var fr_str: float = float(App.prog.skills_perm.get("str", 0))
 	printerr("P8: playtest_isolated=" + str(pt_str >= 400.0 and fr_str < 50.0 and StoreS.dir_for("fresh") != StoreS.dir_for("live")))
 	printerr("P8: live_dir=" + StoreS.dir_for("live") + " fresh_dir=" + StoreS.dir_for("fresh") + " prog_dir=" + StoreS.dir_for("progressed"))
+	return how
+
+static func _p8_items() -> void:
 	var old_item: Dictionary = Norm.normalize_item({"name": "Forged Longbow", "kind": "gear", "slot": "weapon", "weapon": "longbow", "id": "weapon_9"})
 	var names_ok: bool = old_item.get("nk", []) == ["gear.longbow"] and bool(old_item.get("forged", false)) and str(old_item.name) == "Forged Longbow"
 	var odd_item: Dictionary = Norm.normalize_item({"name": "Rusty Thing", "kind": "gear", "slot": "weapon", "id": "weapon_8"})
@@ -90,6 +103,8 @@ static func p8(host: Node) -> void:
 	printerr("P8: arch_classic=" + str(not CatS.by_id("classic_2d").is_empty()))
 	printerr("P8: arch_art=" + str(not CatS.by_id("art_experiment").is_empty()))
 	printerr("P8: arch_full=" + str(not CatS.by_id("full_3d_pass").is_empty()))
+
+static func _p8_present_dumpster(host: Node, player: Variant, how: String) -> void:
 	App.wake_pending = true
 	if App.present and App.present.has_method("play_wake"):
 		App.present.play_wake()
