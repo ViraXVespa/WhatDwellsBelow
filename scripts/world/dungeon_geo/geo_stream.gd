@@ -109,6 +109,32 @@ static func tick(host: Node, delta: float) -> void:
 		if str(job.state) == "live" and chunk_ring(Vector2i(job.origin), origin) > RING_OUT:
 			sleep_job(host, job)
 
+## Floors for one chunk: outline lips when the floor has outlines, else merged floor rects.
+## Returns the lip pieces for the wall shell. Only runs when floor_cells is non-empty.
+static func _build_floors(host: Node, root: Node3D, clip: Dictionary, floor_cells: Array[Vector2i], outlined: bool) -> Array:
+	var pieces: Array = []
+	if floor_cells.is_empty():
+		return pieces
+	if outlined:
+		pieces = Emit._lip_pieces(Clip._outline_loops(host), int(clip["ox"]) * int(clip["n"]), int(clip["oy"]) * int(clip["n"]), int(clip["x1"]) * int(clip["n"]), int(clip["y1"]) * int(clip["n"]))
+	else:
+		var fm: MultiMeshInstance3D = Emit._emit_floors(WallRects.merge(floor_cells), float(clip["fine"]), host.floor_mat)
+		root.add_child(fm)
+		if host.floor_mm == null:
+			host.floor_mm = fm
+		host.floor_mm = fm
+	Dbg.hitch("geo_lip")
+	return pieces
+
+## Wall shell for one chunk: nothing when there are no runs and no lip pieces.
+static func _build_walls(host: Node, root: Node3D, runs: Array[Dictionary], pieces: Array, fine_m: float) -> void:
+	if runs.is_empty() and pieces.is_empty():
+		return
+	var wall_inst: MeshInstance3D = Emit._emit_shell(host, runs, pieces, fine_m)
+	if wall_inst != null:
+		root.add_child(wall_inst)
+	Dbg.hitch("geo_walls")
+
 static func activate_job(host: Node, job: Dictionary) -> void:
 	if str(job.state) != "pending":
 		return
@@ -119,14 +145,14 @@ static func activate_job(host: Node, job: Dictionary) -> void:
 	var x1 := mini(w, ox + CHUNK)
 	var y1 := mini(h, oy + CHUNK)
 	var mask: Dictionary = Emit._mask(host)
-	var solid: PackedByteArray = mask["solid"]
-	var sw: int = int(mask["sw"])
-	var sh: int = int(mask["sh"])
-	var n: int = int(mask["n"])
-	var fine_m: float = float(mask["fine"])
-	var grid: PackedByteArray = host.data.grid
-	var floor_cells: Array[Vector2i] = WallRects.solid_cells(solid, sw, sh, n, ox, oy, x1, y1)
-	var wall_cells: Array[Vector2i] = WallRects.volume_cells(solid, sw, sh, n, grid, w, h, ox, oy, x1, y1)
+	var clip: Dictionary = {
+		"solid": mask["solid"], "sw": int(mask["sw"]), "sh": int(mask["sh"]),
+		"n": int(mask["n"]), "fine": float(mask["fine"]),
+		"grid": host.data.grid, "gw": w, "gh": h,
+		"ox": ox, "oy": oy, "x1": x1, "y1": y1,
+	}
+	var floor_cells: Array[Vector2i] = WallRects.solid_cells(clip)
+	var wall_cells: Array[Vector2i] = WallRects.volume_cells(clip)
 	Dbg.hitch("geo_cells")
 	if floor_cells.is_empty() and wall_cells.is_empty():
 		job.state = "cleared"
@@ -137,24 +163,10 @@ static func activate_job(host: Node, job: Dictionary) -> void:
 	var outlined: bool = not Clip._outline_spans(host).is_empty()
 	var runs: Array[Dictionary] = []
 	if outlined or not wall_cells.is_empty():
-		runs = Clip._wall_runs(host, solid, sw, sh, wall_cells, ox, oy, x1, y1, n)
+		runs = Clip._wall_runs(host, clip, wall_cells)
 	Dbg.hitch("geo_runs")
-	var pieces: Array = []
-	if not floor_cells.is_empty():
-		if outlined:
-			pieces = Emit._lip_pieces(Clip._outline_loops(host), ox * n, oy * n, x1 * n, y1 * n)
-		else:
-			var fm: MultiMeshInstance3D = Emit._emit_floors(WallRects.merge(floor_cells), fine_m, host.floor_mat)
-			root.add_child(fm)
-			if host.floor_mm == null:
-				host.floor_mm = fm
-			host.floor_mm = fm
-		Dbg.hitch("geo_lip")
-	if not runs.is_empty() or not pieces.is_empty():
-		var wall_inst: MeshInstance3D = Emit._emit_shell(host, runs, pieces, fine_m)
-		if wall_inst != null:
-			root.add_child(wall_inst)
-		Dbg.hitch("geo_walls")
+	var pieces: Array = _build_floors(host, root, clip, floor_cells, outlined)
+	_build_walls(host, root, runs, pieces, float(clip["fine"]))
 	job.node = root
 	job.state = "live"
 

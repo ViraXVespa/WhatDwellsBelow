@@ -5,19 +5,20 @@ extends Object
 const WallRects := preload("res://scripts/world/wall_rects.gd")
 const WallMesh: GDScript = preload("res://scripts/graphics/wall_mesh.gd")
 
-static func _wall_runs(host: Node, solid: PackedByteArray, sw: int, sh: int, wall_cells: Array[Vector2i], ox: int, oy: int, x1: int, y1: int, n: int) -> Array[Dictionary]:
+static func _wall_runs(host: Node, clip: Dictionary, wall_cells: Array[Vector2i]) -> Array[Dictionary]:
 	var raw: Array = _outline_spans(host)
+	var n: int = int(clip["n"])
+	var fx0: int = int(clip["ox"]) * n
+	var fy0: int = int(clip["oy"]) * n
+	var fx1: int = int(clip["x1"]) * n
+	var fy1: int = int(clip["y1"]) * n
 	if raw.is_empty():
-		return _faces_on_chunk(solid, sw, sh, wall_cells, ox * n, oy * n, x1 * n, y1 * n)
-	var fx0: int = ox * n
-	var fy0: int = oy * n
-	var fx1: int = x1 * n
-	var fy1: int = y1 * n
+		return _faces_on_chunk(clip, wall_cells)
 	var hit: Array = []
 	for run: Dictionary in _runs(raw):
 		var o: Vector2 = run["origin"] as Vector2
 		var d: Vector2 = run["delta"] as Vector2
-		if _clip_span(o, d, float(fx0) - 2.0, float(fy0) - 2.0, float(fx1) + 2.0, float(fy1) + 2.0).is_empty():
+		if _clip_span(o, d, Rect2(float(fx0) - 2.0, float(fy0) - 2.0, float(fx1 - fx0) + 4.0, float(fy1 - fy0) + 4.0)).is_empty():
 			continue
 		hit.append(run)
 	return _spans_on_chunk(WallMesh.prepare(hit), fx0, fy0, fx1, fy1)
@@ -57,9 +58,9 @@ static func _spans_on_chunk(spans: Array, fx0: int, fy0: int, fx1: int, fy1: int
 	for run: Dictionary in _runs(spans):
 		var o: Vector2 = run["origin"] as Vector2
 		var d: Vector2 = run["delta"] as Vector2
-		if _clip_span(o, d, ix0, iy0, ix1, iy1).is_empty():
+		if _clip_span(o, d, Rect2(ix0, iy0, ix1 - ix0, iy1 - iy0)).is_empty():
 			continue
-		var piece: Dictionary = _clip_span(o, d, x0, y0, x1, y1)
+		var piece: Dictionary = _clip_span(o, d, Rect2(x0, y0, x1 - x0, y1 - y0))
 		if piece.is_empty():
 			continue
 		var t0: float = float(piece["t0"])
@@ -74,11 +75,11 @@ static func _spans_on_chunk(spans: Array, fx0: int, fy0: int, fx1: int, fy1: int
 		})
 	return kept
 
-static func _clip_span(o: Vector2, d: Vector2, x0: float, y0: float, x1: float, y1: float) -> Dictionary:
+static func _clip_span(o: Vector2, d: Vector2, r: Rect2) -> Dictionary:
 	var ts: Array = [0.0, 1.0]
-	if not _clip_axis(o.x, d.x, x0, x1, ts):
+	if not _clip_axis(o.x, d.x, r.position.x, r.end.x, ts):
 		return {}
-	if not _clip_axis(o.y, d.y, y0, y1, ts):
+	if not _clip_axis(o.y, d.y, r.position.y, r.end.y, ts):
 		return {}
 	var t0: float = float(ts[0])
 	var t1: float = float(ts[1])
@@ -114,24 +115,20 @@ static func _clip_axis(p: float, dp: float, min_v: float, max_v: float, ts: Arra
 	ts[1] = t1
 	return true
 
-static func _faces_on_chunk(
-	grid: PackedByteArray,
-	w: int,
-	h: int,
-	wall_cells: Array[Vector2i],
-	ox: int,
-	oy: int,
-	x1: int,
-	y1: int
-) -> Array[Dictionary]:
-	var runs: Array[Dictionary] = WallRects.faces(grid, w, h, wall_cells)
+static func _faces_on_chunk(clip: Dictionary, wall_cells: Array[Vector2i]) -> Array[Dictionary]:
+	var grid: PackedByteArray = clip["grid"]
+	var gw: int = int(clip["gw"])
+	var gh: int = int(clip["gh"])
+	var n: int = int(clip["n"])
+	var runs: Array[Dictionary] = WallRects.faces(grid, gw, gh, wall_cells)
+	var chunk := Rect2i(int(clip["ox"]) * n, int(clip["oy"]) * n, (int(clip["x1"]) - int(clip["ox"])) * n, (int(clip["y1"]) - int(clip["oy"])) * n)
 	var kept: Array[Dictionary] = []
 	for run: Dictionary in runs:
-		if _run_looks_in(run, ox, oy, x1, y1):
+		if _run_looks_in(run, chunk):
 			kept.append(run)
 	return kept
 
-static func _run_looks_in(run: Dictionary, ox: int, oy: int, x1: int, y1: int) -> bool:
+static func _run_looks_in(run: Dictionary, chunk: Rect2i) -> bool:
 	var origin: Vector2i = run["origin"] as Vector2i
 	var span_cells: Vector2i = run["size"] as Vector2i
 	var n2: Vector2i = run["normal"] as Vector2i
@@ -139,7 +136,6 @@ static func _run_looks_in(run: Dictionary, ox: int, oy: int, x1: int, y1: int) -
 	var length: int = maxi(span_cells.x, span_cells.y)
 	for k in length:
 		var wall: Vector2i = origin + Vector2i(along.x * k, along.y * k)
-		var floor_cell: Vector2i = wall + n2
-		if floor_cell.x >= ox and floor_cell.y >= oy and floor_cell.x < x1 and floor_cell.y < y1:
+		if chunk.has_point(wall + n2):
 			return true
 	return false

@@ -28,12 +28,12 @@ static func interact(host: Node3D, who: Node) -> String:
 		return _open_dumpster(host)
 	if UI_OPEN.has(host.kind):
 		return _open_ui(host)
+	return _act(host, who)
+
+## The kind dispatch: what interacting with this thing does.
+static func _act(host: Node3D, who: Node) -> String:
 	if host.kind == "quest_item":
-		App.prog.note_fetch()
-		host.used = true
-		App.toast(App.tr("interact_act.cache_recovered"))
-		host.queue_free()
-		return App.tr("interact_act.the_guild_cache_is_yours")
+		return _take_quest_item(host)
 	if host.kind == "stairs":
 		return _descend(host)
 	if host.kind == "shrine":
@@ -45,13 +45,23 @@ static func interact(host: Node3D, who: Node) -> String:
 	if host.kind == "shop":
 		return open_shop(host)
 	if host.kind == "lever":
-		toggle_gates(host)
-		App.sfx("ui")
-		App.toast(App.tr("common.the_gate_shifts"))
-		return App.tr("interact_act.the_gate_answers")
+		return _pull_lever(host)
 	if host.kind.ends_with("chest"):
 		return open_chest(host)
 	return host.prompt
+
+static func _take_quest_item(host: Node3D) -> String:
+	App.prog.note_fetch()
+	host.used = true
+	App.toast(App.tr("interact_act.cache_recovered"))
+	host.queue_free()
+	return App.tr("interact_act.the_guild_cache_is_yours")
+
+static func _pull_lever(host: Node3D) -> String:
+	toggle_gates(host)
+	App.sfx("ui")
+	App.toast(App.tr("common.the_gate_shifts"))
+	return App.tr("interact_act.the_gate_answers")
 
 static func _open_ui(host: Node3D) -> String:
 	var spec: Array = UI_OPEN[host.kind]
