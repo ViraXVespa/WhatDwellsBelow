@@ -38,10 +38,9 @@ static func _toward(pt: PlayHost, start: Vector2i, goal: Vector2i) -> Vector2i:
 		head += 1
 		if cur == goal and _floor_step(pt, cur):
 			return goal
-		var md: int = _manh(cur, goal)
-		if _floor_step(pt, cur) and (md < best_d or (md == best_d and _manh(cur, start) < _manh(best, start))):
+		if _toward_better(pt, cur, goal, start, best, best_d):
 			best = cur
-			best_d = md
+			best_d = _manh(cur, goal)
 		if _manh(cur, start) >= REACH:
 			continue
 		for n: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
@@ -52,6 +51,10 @@ static func _toward(pt: PlayHost, start: Vector2i, goal: Vector2i) -> Vector2i:
 			q.append(nxt)
 	return best
 
+static func _toward_better(pt: PlayHost, cur: Vector2i, goal: Vector2i, start: Vector2i, best: Vector2i, best_d: int) -> bool:
+	var md: int = _manh(cur, goal)
+	return _floor_step(pt, cur) and (md < best_d or (md == best_d and _manh(cur, start) < _manh(best, start)))
+
 static func _travel_axis(pt: PlayHost, start: Vector2i) -> Vector2i:
 	if not pt.has_meta("trail") or not (pt.get_meta("trail") is Array):
 		return Vector2i.ZERO
@@ -61,14 +64,15 @@ static func _travel_axis(pt: PlayHost, start: Vector2i) -> Vector2i:
 		var c: Variant = trail[i]
 		if c is Vector2i and (c as Vector2i) != start:
 			var prev: Vector2i = c as Vector2i
-			var dx: int = start.x - prev.x
-			var dy: int = start.y - prev.y
-			if absi(dx) >= absi(dy) and dx != 0:
-				return Vector2i(1 if dx > 0 else -1, 0)
-			if dy != 0:
-				return Vector2i(0, 1 if dy > 0 else -1)
-			return Vector2i.ZERO
+			return _axis_from_delta(start.x - prev.x, start.y - prev.y)
 		i -= 1
+	return Vector2i.ZERO
+
+static func _axis_from_delta(dx: int, dy: int) -> Vector2i:
+	if absi(dx) >= absi(dy) and dx != 0:
+		return Vector2i(1 if dx > 0 else -1, 0)
+	if dy != 0:
+		return Vector2i(0, 1 if dy > 0 else -1)
 	return Vector2i.ZERO
 
 static func _fog_now(pt: PlayHost) -> void:
@@ -212,31 +216,38 @@ static func frontier_goal(pt: PlayHost, start: Vector2i) -> Vector2i:
 
 static func _locked_goal(pt: PlayHost, start: Vector2i) -> Vector2i:
 	var locked: Vector2i = _seek_lock(pt)
-	if locked.x <= -900 or locked == start or not _floor_step(pt, locked) or _seek_banned(pt, locked):
-		return Vector2i(-999, -999)
-	if not revealed(pt, locked) and _manh(locked, start) > 1:
-		pt.remove_meta("seek_goal")
+	if not _locked_usable(pt, locked, start):
 		return Vector2i(-999, -999)
 	var cell_t: float = 0.0
 	if pt.has_meta("cell_t"):
 		cell_t = float(pt.get_meta("cell_t"))
 	if cell_t < 2.0 or _manh(locked, start) > 2:
-		var crumb: Array = _meta_arr(pt, "crumb")
-		var leaving: bool = false
-		if crumb.size() > 0:
-			var tail: Variant = crumb[crumb.size() - 1]
-			leaving = tail is Vector2i and (tail as Vector2i) == locked
-		if not leaving:
+		if not _leaving_locked(pt, locked):
 			_crumb_note(pt, start)
 		return locked
 	_seek_ban(pt, locked)
 	return Vector2i(-999, -999)
 
-static func _rank_frontier(fwd_d: int, side_d: int, cur: Vector2i, start: Vector2i, md: int, travel: Vector2i) -> int:
+static func _locked_usable(pt: PlayHost, locked: Vector2i, start: Vector2i) -> bool:
+	if locked.x <= -900 or locked == start or not _floor_step(pt, locked) or _seek_banned(pt, locked):
+		return false
+	if not revealed(pt, locked) and _manh(locked, start) > 1:
+		pt.remove_meta("seek_goal")
+		return false
+	return true
+
+static func _leaving_locked(pt: PlayHost, locked: Vector2i) -> bool:
+	var crumb: Array = _meta_arr(pt, "crumb")
+	if crumb.is_empty():
+		return false
+	var tail: Variant = crumb[crumb.size() - 1]
+	return tail is Vector2i and (tail as Vector2i) == locked
+
+static func _rank_frontier(cur: Vector2i, start: Vector2i, md: int, travel: Vector2i, best_d: Dictionary) -> int:
 	var along: int = (cur.x - start.x) * travel.x + (cur.y - start.y) * travel.y
-	if along > 0 and (fwd_d < 0 or md < fwd_d):
+	if along > 0 and (int(best_d["fwd"]) < 0 or md < int(best_d["fwd"])):
 		return 1
-	if along == 0 and md >= SIDE_LEAVE and (side_d < 0 or md < side_d):
+	if along == 0 and md >= SIDE_LEAVE and (int(best_d["side"]) < 0 or md < int(best_d["side"])):
 		return 2
 	return 0
 
@@ -253,9 +264,8 @@ static func _expand_frontier(pt: PlayHost, q: Array[Vector2i], walked: Dictionar
 static func _scan_frontier(pt: PlayHost, start: Vector2i) -> Vector2i:
 	var travel: Vector2i = _travel_axis(pt, start)
 	var best_fwd: Vector2i = start
-	var best_fwd_d: int = -1
 	var best_side: Vector2i = start
-	var best_side_d: int = -1
+	var best_d: Dictionary = {"fwd": -1, "side": -1}
 	var q: Array[Vector2i] = [start]
 	var walked: Dictionary = {start: true}
 	var head: int = 0
@@ -266,21 +276,21 @@ static func _scan_frontier(pt: PlayHost, start: Vector2i) -> Vector2i:
 		head += 1
 		var md: int = _manh(cur, start)
 		if cur != start and _is_frontier(pt, cur) and not _seek_banned(pt, cur):
-			var rank: int = _rank_frontier(best_fwd_d, best_side_d, cur, start, md, travel)
+			var rank: int = _rank_frontier(cur, start, md, travel, best_d)
 			if rank == 1:
 				best_fwd = cur
-				best_fwd_d = md
+				best_d["fwd"] = md
 			elif rank == 2:
 				best_side = cur
-				best_side_d = md
+				best_d["side"] = md
 		if md >= REACH:
 			continue
 		_expand_frontier(pt, q, walked, cur)
-	if best_fwd_d >= 0:
+	if int(best_d["fwd"]) >= 0:
 		_crumb_note(pt, start)
 		pt.set_meta("seek_goal", best_fwd)
 		return best_fwd
-	if best_side_d >= 0:
+	if int(best_d["side"]) >= 0:
 		_crumb_note(pt, start)
 		pt.set_meta("seek_goal", best_side)
 		return best_side

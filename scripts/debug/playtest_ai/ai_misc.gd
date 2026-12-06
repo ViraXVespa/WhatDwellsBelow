@@ -62,11 +62,14 @@ static func _wants_clerk(pt: PlayHost, n: Node) -> bool:
 	if (n.get("used") == true):
 		return false
 	var k: String = str(n.get("kind"))
-	if k != "extract_gate" and k.find("clerk") < 0 and k != "patty" and k != "receptionist":
+	if not _clerk_kind(k):
 		return false
 	if k.find("gather") >= 0:
 		return int(pt._gather_cargo()) > 0
 	return int(App.gold) > 0 or int(pt._gather_cargo()) > 0 or int(pt._misc_cargo()) > 0
+
+static func _clerk_kind(k: String) -> bool:
+	return k == "extract_gate" or k.find("clerk") >= 0 or k == "patty" or k == "receptionist"
 
 static func _is_junk(pt: PlayHost, n: Node) -> bool:
 	if n == null or not is_instance_valid(n):
@@ -78,6 +81,9 @@ static func _is_junk(pt: PlayHost, n: Node) -> bool:
 		return true
 	if n.get("used") == true:
 		return true
+	return _spent_node(pt, n, k)
+
+static func _spent_node(pt: PlayHost, n: Node, k: String) -> bool:
 	if (k == "mine" or k == "wood") and not U.tool_ok(n):
 		return true
 	if (k == "mine" or k == "wood") and int(n.get("hits")) <= 0:
@@ -281,16 +287,28 @@ static func _retreat_move(pt: PlayHost, p: Node) -> bool:
 	return true
 
 static func _known_guardian(pt: PlayHost, p: Node) -> Node:
-	if pt.has_meta("guardian_door"):
-		var kept: Variant = pt.get_meta("guardian_door")
-		if kept is Node and is_instance_valid(kept):
-			var kept_door: Node = kept as Node
-			if bool(kept_door.get("open")) and _living_boss(pt, p) == null:
-				pt.remove_meta("guardian_door")
-			else:
-				return kept_door
-		else:
+	var kept: Node = _kept_guardian(pt, p)
+	if kept != null:
+		return kept
+	var best: Node = _nearest_guardian_door(pt, p)
+	if best != null:
+		pt.set_meta("guardian_door", best)
+	return best
+
+static func _kept_guardian(pt: PlayHost, p: Node) -> Node:
+	if not pt.has_meta("guardian_door"):
+		return null
+	var kept: Variant = pt.get_meta("guardian_door")
+	if kept is Node and is_instance_valid(kept):
+		var kept_door: Node = kept as Node
+		if bool(kept_door.get("open")) and _living_boss(pt, p) == null:
 			pt.remove_meta("guardian_door")
+			return null
+		return kept_door
+	pt.remove_meta("guardian_door")
+	return null
+
+static func _nearest_guardian_door(pt: PlayHost, p: Node) -> Node:
 	var tree: SceneTree = pt.get_tree()
 	if tree == null:
 		return null
@@ -303,8 +321,6 @@ static func _known_guardian(pt: PlayHost, p: Node) -> Node:
 		if dist <= best_d:
 			best = n
 			best_d = dist
-	if best != null:
-		pt.set_meta("guardian_door", best)
 	return best
 
 static func _bind_here(pt: PlayHost, p: Node) -> bool:
