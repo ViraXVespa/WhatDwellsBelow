@@ -231,32 +231,6 @@ def collapse_blanks(lines: list[str]) -> str:
         text += "\n"
     return text
 
-def apply_unused(root: Path, unused: list[tuple[str, int, str, int]]) -> int:
-    by_file: dict[str, list[int]] = defaultdict(list)
-    for rel, lineno, _name, _nbytes in unused:
-        by_file[rel].append(lineno)
-    deleted = 0
-    for rel, linenos in by_file.items():
-        path = root / rel
-        lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
-        for lineno in sorted(set(linenos), reverse=True):
-            idx = lineno - 1
-            if idx < 0 or idx >= len(lines):
-                print("skip\t%s:%s\tmissing" % (rel, lineno))
-                continue
-            head = lines[idx].split("#", 1)[0]
-            is_func = FUNC_RE.match(head) is not None
-            if not is_func and DECL_RE.match(head) is None:
-                print("skip\t%s:%s\tnot a func/const/signal line" % (rel, lineno))
-                continue
-            start = span_start(lines, idx)
-            end = span_end(lines, idx)
-            del lines[start:end]
-            deleted += 1
-        text = collapse_blanks(lines)
-        path.write_text(text, encoding="utf-8", newline=chr(10))
-    return deleted
-
 def facade_auto(root: Path) -> list[tuple[str, int, str, int]]:
     """One-line private forwarders whose twin in a preloaded sibling is live and never calls back: report only."""
     import re

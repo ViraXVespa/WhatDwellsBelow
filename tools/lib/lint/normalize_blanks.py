@@ -24,7 +24,7 @@ SKIP_REL = ("design/changelog/", "scripts/data/changelog.json")
 TRIPLE = re.compile(r'"""|\'\'\'')
 
 def collapse(text: str, suffix: str) -> str:
-    """md_format_lib.collapse_blanks outside protected regions: py/gd triple-quoted strings, md ``` fences."""
+    """Collapse blank runs outside protected regions: py/gd triple-quoted strings, md ``` fences."""
     lines = md_format_lib.force_lf(text).split("\n")
     out: list[str] = []
     blank, inside = 0, ""

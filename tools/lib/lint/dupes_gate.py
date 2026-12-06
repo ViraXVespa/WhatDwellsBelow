@@ -71,9 +71,6 @@ def row_line(r: dict) -> str:
     return "%-6s score=%-4d lines=%-3d copies=%-2d key=%s  %s" % (
         r["kind"], r["score"], r["lines"], r["copies"], r.get("key", ""), " | ".join(r["where"]))
 
-def allow_rows(rows: list[dict], why: str) -> list[dict]:
-    return [{"key": r["key"], "kind": r["kind"], "where": r["where"], "why": why} for r in rows]
-
 def selftest(root: Path, build) -> list[str]:
     """Copy the pre-fix stall builder (two files) into a scratch repo; the sweep must flag the four
     _post calls (run), the four wall builders (clone, one file) and the post body (clone across files);
