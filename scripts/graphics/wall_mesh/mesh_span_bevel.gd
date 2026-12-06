@@ -4,7 +4,7 @@ extends Object
 
 const Quad := preload("res://scripts/graphics/wall_mesh/mesh_quad.gd")
 
-static func _bevel_if_gap(raw_a: Dictionary, raw_b: Dictionary, floor_angs: Array[float], h: float, verts: PackedVector3Array, norms: PackedVector3Array, uvs: PackedVector2Array, indices: PackedInt32Array) -> bool:
+static func _bevel_if_gap(raw_a: Dictionary, raw_b: Dictionary, floor_angs: Array[float], h: float, sink: Dictionary) -> bool:
 	var b0: Vector2 = raw_a["back"] as Vector2
 	var b1: Vector2 = raw_b["back"] as Vector2
 	if b0.distance_squared_to(b1) < 0.0004:
@@ -18,7 +18,7 @@ static func _bevel_if_gap(raw_a: Dictionary, raw_b: Dictionary, floor_angs: Arra
 		return false
 	if not _wedge_clear(start, sweep, floor_angs):
 		return false
-	_emit_bevel(raw_a["p"] as Vector2, b0, b1, h, verts, norms, uvs, indices)
+	_emit_bevel(raw_a["p"] as Vector2, b0, b1, h, sink)
 	return true
 
 static func _wedge_clear(start: float, sweep: float, floor_angs: Array[float]) -> bool:
@@ -30,7 +30,7 @@ static func _wedge_clear(start: float, sweep: float, floor_angs: Array[float]) -
 		i += 1
 	return true
 
-static func _emit_bevel(p: Vector2, b0: Vector2, b1: Vector2, h: float, verts: PackedVector3Array, norms: PackedVector3Array, uvs: PackedVector2Array, indices: PackedInt32Array) -> void:
+static func _emit_bevel(p: Vector2, b0: Vector2, b1: Vector2, h: float, sink: Dictionary) -> void:
 	if absf((b0 - p).cross(b1 - p)) < 0.0001:
 		return
 	var edge: Vector2 = b1 - b0
@@ -52,8 +52,8 @@ static func _emit_bevel(p: Vector2, b0: Vector2, b1: Vector2, h: float, verts: P
 	side.append(Vector3(b1.x, 0.0, b1.y))
 	side.append(Vector3(b1.x, h, b1.y))
 	side.append(Vector3(b0.x, h, b0.y))
-	Quad._quad(side, Vector3(face_n.x, 0.0, face_n.y), verts, norms, uvs, indices)
-	Quad._uv4(uvs, Vector2(0.0, 0.0), Vector2(span_w, 0.0), Vector2(span_w, h), Vector2(0.0, h))
+	Quad._quad(side, Vector3(face_n.x, 0.0, face_n.y), sink)
+	Quad._uv4(sink, Vector2(0.0, 0.0), Vector2(span_w, 0.0), Vector2(span_w, h), Vector2(0.0, h))
 	var t0: Vector2 = b0
 	var t1: Vector2 = b1
 	if (t0 - p).cross(t1 - p) < 0.0:
@@ -63,10 +63,14 @@ static func _emit_bevel(p: Vector2, b0: Vector2, b1: Vector2, h: float, verts: P
 	top.append(Vector3(p.x, h, p.y))
 	top.append(Vector3(t0.x, h, t0.y))
 	top.append(Vector3(t1.x, h, t1.y))
-	_tri(top, Vector3.UP, verts, norms, uvs, indices)
-	_uv3(uvs, Vector2(0.0, 0.0), Vector2(span_w, 0.0), Vector2(0.0, span_w))
+	_tri(top, Vector3.UP, sink)
+	_uv3(sink, Vector2(0.0, 0.0), Vector2(span_w, 0.0), Vector2(0.0, span_w))
 
-static func _tri(corners: PackedVector3Array, n: Vector3, verts: PackedVector3Array, norms: PackedVector3Array, uvs: PackedVector2Array, indices: PackedInt32Array) -> void:
+static func _tri(corners: PackedVector3Array, n: Vector3, sink: Dictionary) -> void:
+	var verts: PackedVector3Array = sink["verts"]
+	var norms: PackedVector3Array = sink["norms"]
+	var uvs: PackedVector2Array = sink["uvs"]
+	var indices: PackedInt32Array = sink["indices"]
 	var base: int = verts.size()
 	var i: int = 0
 	while i < corners.size():
@@ -79,7 +83,8 @@ static func _tri(corners: PackedVector3Array, n: Vector3, verts: PackedVector3Ar
 	indices.append(base + 1)
 	indices.append(base + 2)
 
-static func _uv3(uvs: PackedVector2Array, a: Vector2, b: Vector2, c: Vector2) -> void:
+static func _uv3(sink: Dictionary, a: Vector2, b: Vector2, c: Vector2) -> void:
+	var uvs: PackedVector2Array = sink["uvs"]
 	var base: int = uvs.size() - 3
 	uvs[base] = a
 	uvs[base + 1] = b

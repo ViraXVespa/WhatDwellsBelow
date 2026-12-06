@@ -29,13 +29,30 @@ static func _lat(rel: Vector2, chord: Vector2) -> float:
 static func _can_fold(runs: Array[Dictionary], chain: Array[int], a: int, b: int) -> bool:
 	if b <= a:
 		return false
-	var origin: Vector2 = runs[chain[a]]["origin"]
-	var last: Dictionary = runs[chain[b]]
-	var endp: Vector2 = (last["origin"] as Vector2) + (last["delta"] as Vector2)
-	var chord: Vector2 = endp - origin
+	var ends: Dictionary = _ends(runs, chain, a, b)
+	var origin: Vector2 = ends["origin"]
+	var chord: Vector2 = ends["delta"]
 	var cl: float = chord.length()
 	if cl < 0.5:
 		return false
+	if _max_dev(runs, chain, a, b, origin, chord) > 1.25:
+		return false
+	var dir: Vector2 = chord / cl
+	if _is_colinear(runs, chain, a, b, dir):
+		return true
+	if not _is_teeth(runs, chain, a, b):
+		return false
+	return absf(chord.x) > 0.75 and absf(chord.y) > 0.75
+
+## A chain slice's endpoints: first origin, last end, and the chord between them.
+static func _ends(runs: Array[Dictionary], chain: Array[int], a: int, b: int) -> Dictionary:
+	var origin: Vector2 = runs[chain[a]]["origin"]
+	var last: Dictionary = runs[chain[b]]
+	var endp: Vector2 = (last["origin"] as Vector2) + (last["delta"] as Vector2)
+	return {"origin": origin, "endp": endp, "delta": endp - origin}
+
+## The farthest any run in the slice strays from the chord.
+static func _max_dev(runs: Array[Dictionary], chain: Array[int], a: int, b: int, origin: Vector2, chord: Vector2) -> float:
 	var dev: float = 0.0
 	for k in range(a, b + 1):
 		var run: Dictionary = runs[chain[k]]
@@ -43,29 +60,30 @@ static func _can_fold(runs: Array[Dictionary], chain: Array[int], a: int, b: int
 		var far: Vector2 = o + (run["delta"] as Vector2)
 		dev = maxf(dev, _lat(o - origin, chord))
 		dev = maxf(dev, _lat(far - origin, chord))
-	if dev > 1.25:
-		return false
-	var dir: Vector2 = chord / cl
-	var teeth: bool = true
-	var colinear: bool = true
-	for k2 in range(a, b + 1):
-		var step: Vector2 = runs[chain[k2]]["delta"]
+	return dev
+
+## Stair teeth: every step short and axis-aligned.
+static func _is_teeth(runs: Array[Dictionary], chain: Array[int], a: int, b: int) -> bool:
+	for k in range(a, b + 1):
+		var step: Vector2 = runs[chain[k]]["delta"]
+		if step.length() > 6.0 or not _axis_run(step):
+			return false
+	return true
+
+## Every step in the slice runs along the chord direction.
+static func _is_colinear(runs: Array[Dictionary], chain: Array[int], a: int, b: int, dir: Vector2) -> bool:
+	for k in range(a, b + 1):
+		var step: Vector2 = runs[chain[k]]["delta"]
 		var sl: float = step.length()
-		if sl > 6.0 or not _axis_run(step):
-			teeth = false
 		if sl > 0.001 and absf(step.x * dir.y - step.y * dir.x) / sl > 0.2:
-			colinear = false
-	if colinear:
-		return true
-	if not teeth:
-		return false
-	return absf(chord.x) > 0.75 and absf(chord.y) > 0.75
+			return false
+	return true
 static func _chord(runs: Array[Dictionary], chain: Array[int], a: int, b: int) -> Dictionary:
 	var first: Dictionary = runs[chain[a]]
 	var last: Dictionary = runs[chain[b]]
-	var origin: Vector2 = first["origin"]
-	var endp: Vector2 = (last["origin"] as Vector2) + (last["delta"] as Vector2)
-	var delta: Vector2 = endp - origin
+	var ends: Dictionary = _ends(runs, chain, a, b)
+	var origin: Vector2 = ends["origin"]
+	var delta: Vector2 = ends["delta"]
 	var nrm: Vector2 = Vector2(-delta.y, delta.x)
 	if nrm.length_squared() > 0.0001:
 		nrm = nrm.normalized()
@@ -202,17 +220,18 @@ static func _merge_opposite(runs: Array[Dictionary]) -> Array[Dictionary]:
 		var al: float = ad.length()
 		if al < 0.2:
 			continue
-		_merge_one(runs, drop, i, a, ad, al)
+		_merge_one(runs, drop, i)
 	var kept: Array[Dictionary] = []
 	for i in n:
 		if drop[i] == 0:
 			kept.append(runs[i])
 	return kept
 
-static func _merge_one(runs: Array[Dictionary], drop: PackedByteArray, i: int, a: Dictionary, ad: Vector2, al: float) -> void:
+static func _merge_one(runs: Array[Dictionary], drop: PackedByteArray, i: int) -> void:
 	var n: int = runs.size()
-	var ao: Vector2 = a["origin"]
-	var at: Vector2 = ad / al
+	var a: Dictionary = runs[i]
+	var ad: Vector2 = a["delta"]
+	var al: float = ad.length()
 	var an: Vector2 = _unit2(a["normal"] as Vector2)
 	for j in range(i + 1, n):
 		if drop[j] != 0:
@@ -221,10 +240,14 @@ static func _merge_one(runs: Array[Dictionary], drop: PackedByteArray, i: int, a
 		var bn: Vector2 = _unit2(b["normal"] as Vector2)
 		if an.dot(bn) > -0.85:
 			continue
-		if _drops_opposite(drop, i, j, ao, at, al, b):
+		if _drops_opposite(drop, i, j, a, b):
 			break
 
-static func _drops_opposite(drop: PackedByteArray, i: int, j: int, ao: Vector2, at: Vector2, al: float, b: Dictionary) -> bool:
+static func _drops_opposite(drop: PackedByteArray, i: int, j: int, a: Dictionary, b: Dictionary) -> bool:
+	var ao: Vector2 = a["origin"]
+	var ad: Vector2 = a["delta"]
+	var al: float = ad.length()
+	var at: Vector2 = ad / al
 	var bo: Vector2 = b["origin"]
 	var bd: Vector2 = b["delta"]
 	var bl: float = bd.length()

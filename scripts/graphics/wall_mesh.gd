@@ -29,19 +29,21 @@ static func from_faces(runs: Array[Dictionary]) -> ArrayMesh:
 	var faced: Dictionary = {}
 	var topped: Dictionary = {}
 	var cells: Dictionary = {}
+	## One sink for every emitter: the four arrays are shared references, so appends land in the locals below.
+	var sink: Dictionary = {"verts": verts, "norms": norms, "uvs": uvs, "indices": indices}
 	for run in ortho:
 		Faces._mark_faces(run, faced)
 		Faces._mark_cells(run, cells)
-	Span._weld_joins(ribbons, verts, norms, uvs, indices)
+	Span._weld_joins(ribbons, sink)
 	for run in ribbons:
-		Span._push_span(run, verts, norms, uvs, indices)
+		Span._push_span(run, sink)
 	if ribbons.is_empty():
 		for run in ortho:
-			Faces._push_face(run, verts, norms, uvs, indices)
-			Faces._push_top(run, topped, verts, norms, uvs, indices)
-			Faces._push_ends(run, faced, verts, norms, uvs, indices)
+			Faces._push_face(run, sink)
+			Faces._push_top(run, topped, sink)
+			Faces._push_ends(run, faced, sink)
 		if not ortho.is_empty():
-			Faces._push_void(cells, faced, verts, norms, uvs, indices)
+			Faces._push_void(cells, faced, sink)
 	return Commit.commit(verts, norms, uvs, indices, Quad._uv2_buf)
 ## Fold stair teeth and duplicate opposite spans before the chunk is skinned.
 static func prepare(raw: Array) -> Array[Dictionary]:
