@@ -15,37 +15,44 @@ static func run(tree: SceneTree, menus: Array) -> bool:
 	for m: Array in menus:
 		for depth: int in [1, 2, 3]:
 			var scene0: int = tree.current_scene.get_instance_id()
-			(m[1] as Callable).call()
-			for i: int in 3:
-				await tree.process_frame
-			for d: int in depth:
-				if _leaving(tree, scene0):
-					break
-				var f: Control = tree.root.gui_get_focus_owner()
-				if f is BaseButton:
-					(f as BaseButton).pressed.emit()
-				await tree.create_timer(0.15, true, false, true).timeout
-			if _leaving(tree, scene0):
+			if await _deep_press(tree, m, scene0, depth):
 				var back: String = await _round_trip(tree, scene0)
 				printerr("P6: deep_%s_%d left_scene=true %s" % [m[0], depth, back])
 				ok = ok and back == "dungeon=true camp=true"
 				continue
-			var lost: bool = App.ui_open and tree.root.gui_get_focus_owner() == null
-			var n: int = 0
-			while App.ui_open and n < 6:
-				var a := InputEventAction.new()
-				a.action = "ui_cancel"
-				ESC._send(a, true)
-				await tree.process_frame
-				ESC._send(a, false)
-				await tree.create_timer(0.15, true, false, true).timeout
-				n += 1
-			printerr("P6: deep_%s_%d closed=%s backs=%d focus_lost=%s" % [m[0], depth, not App.ui_open, n, lost])
-			ok = ok and not App.ui_open and n <= depth + 1
+			var close: Dictionary = await _deep_close(tree, depth)
+			printerr("P6: deep_%s_%d closed=%s backs=%d focus_lost=%s" % [m[0], depth, close["closed"], close["backs"], close["lost"]])
+			ok = ok and bool(close["closed"]) and int(close["backs"]) <= depth + 1
 			ESC._force_close(tree)
 			for i: int in 2:
 				await tree.process_frame
 	return ok
+
+static func _deep_press(tree: SceneTree, m: Array, scene0: int, depth: int) -> bool:
+	(m[1] as Callable).call()
+	for i: int in 3:
+		await tree.process_frame
+	for d: int in depth:
+		if _leaving(tree, scene0):
+			break
+		var f: Control = tree.root.gui_get_focus_owner()
+		if f is BaseButton:
+			(f as BaseButton).pressed.emit()
+		await tree.create_timer(0.15, true, false, true).timeout
+	return _leaving(tree, scene0)
+
+static func _deep_close(tree: SceneTree, depth: int) -> Dictionary:
+	var lost: bool = App.ui_open and tree.root.gui_get_focus_owner() == null
+	var n: int = 0
+	while App.ui_open and n < 6:
+		var a := InputEventAction.new()
+		a.action = "ui_cancel"
+		ESC._send(a, true)
+		await tree.process_frame
+		ESC._send(a, false)
+		await tree.create_timer(0.15, true, false, true).timeout
+		n += 1
+	return {"closed": not App.ui_open, "backs": n, "lost": lost}
 
 ## The enter cover is up, the dungeon flag is set, or the scene already changed.
 static func _leaving(tree: SceneTree, scene0: int) -> bool:
@@ -54,21 +61,28 @@ static func _leaving(tree: SceneTree, scene0: int) -> bool:
 
 ## Wait for the dungeon scene, send the player back to camp, wait for a ready camp with its ui.
 static func _round_trip(tree: SceneTree, scene0: int) -> String:
+	var dungeon: bool = await _round_trip_dungeon(tree, scene0)
+	var left: int = _sid(tree)
+	App.go_camp()
+	var camp: bool = await _round_trip_camp(tree, left)
+	for i: int in 10:
+		await tree.process_frame
+	ESC._force_close(tree)
+	return "dungeon=%s camp=%s" % [dungeon, camp and not App.in_dungeon]
+
+static func _round_trip_dungeon(tree: SceneTree, scene0: int) -> bool:
 	var n: int = 0
 	while n < WAIT and not (_sid(tree) != scene0 and _ready(tree) and App.in_dungeon):
 		await tree.process_frame
 		n += 1
-	var dungeon: bool = n < WAIT
-	var left: int = _sid(tree)
-	App.go_camp()
-	n = 0
+	return n < WAIT
+
+static func _round_trip_camp(tree: SceneTree, left: int) -> bool:
+	var n: int = 0
 	while n < WAIT and not (_sid(tree) != left and _ready(tree) and tree.current_scene.get("ui") != null):
 		await tree.process_frame
 		n += 1
-	for i: int in 10:
-		await tree.process_frame
-	ESC._force_close(tree)
-	return "dungeon=%s camp=%s" % [dungeon, n < WAIT and not App.in_dungeon]
+	return n < WAIT
 
 static func _ready(tree: SceneTree) -> bool:
 	return tree.current_scene != null and tree.current_scene.is_node_ready()
