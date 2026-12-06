@@ -236,13 +236,6 @@ def fmt_halo(d: dict) -> str:
     return (f"rim {d['rim_px']} px | halo (plate-hue rim) {d['halo_px']} px = {d['halo_pct']}% vs interior {d['interior_tint_pct']}% | "
             f"leftover plate-coloured opaque {d['plate_like_px']} px in {d['plate_like_blobs']} blobs -> {verdict}")
 
-def edges(im: Image.Image) -> dict:
-    """Edge density (share of pixels on a Canny edge); needs OpenCV."""
-    require_cv2("edges")
-    g = cv2.cvtColor(np.asarray(im.convert("RGB")), cv2.COLOR_RGB2GRAY)
-    e = cv2.Canny(g, 80, 160)
-    return {"edge_pct": round(100.0 * float((e > 0).mean()), 2)}
-
 # ---------------------------------------------------------------- motion
 
 def motion(frames: list, tol: int = 8) -> dict:

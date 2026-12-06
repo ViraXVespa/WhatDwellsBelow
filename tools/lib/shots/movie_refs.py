@@ -20,9 +20,10 @@ import subprocess
 import tempfile
 from pathlib import Path
 
+import clip_compose
 import clip_edit
 import clip_fx
-import run_movie
+import movie_lib
 import run_shots
 
 INJECT = ("scripts/debug/shot_tool", "scripts/debug/shot_tool.gd", "scripts/debug/shot_views.gd")
@@ -108,7 +109,7 @@ STILL = [{"op": "call", "target": "script:debug/shot_views", "method": "still_hu
 def view_flow(root: Path, data: dict, name: str) -> dict:
     v = data["views"][name]
     sc = data["scenarios"][v["scenario"]] if v.get("scenario") else v
-    base = run_movie.scenario_flow(root, sc)
+    base = movie_lib.scenario_flow(root, sc)
     return {"about": "view %s: %s" % (name, v.get("about", "")), **{k: x for k, x in base.items() if k != "steps"},
             "steps": base["steps"] + list(v.get("steps", [])) + STILL + [{"op": "shot", "name": "view"}]}
 
@@ -117,7 +118,7 @@ def record(root: Path, data: dict, wt: Path, name: str, kind: str, out: Path) ->
     out.mkdir(parents=True, exist_ok=True)
     if kind == "movie":
         mp4 = out / (name + ".mp4")
-        rc = run_movie.main([name, "--game", str(wt), "--out", str(mp4)])
+        rc = movie_lib.record_movie(root, data, name, wt, mp4)
         return (mp4 if rc == 0 and mp4.is_file() else None), "rc=%d" % rc
     v = data["views"][name]
     png = out / (name + ".png")
@@ -235,7 +236,7 @@ def reel(rows: list[dict], labels: tuple[str, str], out: Path) -> dict:
             else:
                 ia, ib = peak_frames(a, b, td)
             seg = td / (r["name"] + "-ba.mp4")
-            pick = clip_fx.ba(a, b, seg, labels=labels, style="promo")
+            pick = clip_compose.ba(a, b, seg, labels=labels, style="promo")
             r["layout"] = pick["layout"]
             capt = td / (r["name"] + "-cap.mp4")
             clip_edit.caption(seg, short("%s: %s" % (r["name"], r["about"])), capt, pos="top" if "promo" in pick else "bottom")
@@ -305,7 +306,7 @@ def selftest(root: Path) -> list[str]:
     """Catalog entries resolve and compose; worktree + injection + cleanup on HEAD; still diff and reel on synthetic pairs."""
     from PIL import Image, ImageDraw
     bad: list[str] = []
-    data = run_movie.load(root)
+    data = movie_lib.load(root)
     for s in data.get("sets", {}):
         try:
             for n, k in expand(data, s):

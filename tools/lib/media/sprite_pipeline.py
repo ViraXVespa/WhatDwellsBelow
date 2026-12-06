@@ -16,7 +16,6 @@ MAGENTA = imgio.MAGENTA_RGBA
 KEY_RGB = imgio.MAGENTA
 CANVAS = 128
 PAD = 8
-WAND_DIST = key.WAND_DIST
 TIGHT_DIST = key.TIGHT_DIST
 MATTE_CUT = key.MATTE_CUT
 
@@ -97,40 +96,6 @@ def extract_seeds(src: Path, dest_dir: Path) -> dict:
         cell.save(p)
         out[name] = str(p)
     return out
-
-def composite_bible(cell_paths: dict[str, Path], dest: Path, cell: int = 256) -> None:
-    sheet = Image.new("RGBA", (cell * 3, cell * 3), MAGENTA)
-    order = CELL_NAMES
-    for i, name in enumerate(order):
-        p = cell_paths[name]
-        im = imgio.load(p)
-        im = fit_canvas(im, cell)
-        bg = Image.new("RGBA", (cell, cell), MAGENTA)
-        bg.paste(im, (0, 0), im)
-        col, row = i % 3, i // 3
-        sheet.paste(bg, (col * cell, row * cell))
-    dest.parent.mkdir(parents=True, exist_ok=True)
-    sheet.save(dest)
-
-def write_palette(im: Image.Image, dest: Path) -> None:
-    arr = np.asarray(im.convert("RGBA"))
-    rgb = arr[:, :, :3]
-    a = arr[:, :, 3]
-    key_d = key.rgb_dist(rgb, [KEY_RGB])
-    keep = (a >= 16) & (key_d > WAND_DIST)
-    if not keep.any():
-        dest.write_text(json.dumps({"colors": []}, indent=2))
-        return
-    pix = rgb[keep]
-    # packed RGB as int for a cheap unique count
-    pack = pix[:, 0].astype(np.int32) << 16 | pix[:, 1].astype(np.int32) << 8 | pix[:, 2]
-    vals, counts = np.unique(pack, return_counts=True)
-    order = np.argsort(-counts)[:32]
-    colors = []
-    for v in vals[order]:
-        colors.append([int((v >> 16) & 255), int((v >> 8) & 255), int(v & 255)])
-    dest.write_text(json.dumps({"colors": colors}, indent=2))
-
 def main(argv: list[str] | None = None) -> int:
     ap = agent_log.std_parser("Sprite pipeline: seeds | key (matte + 128 fit) | matte | flatten.")
     sub = ap.add_subparsers(dest="cmd", required=True)
