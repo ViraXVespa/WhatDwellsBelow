@@ -30,6 +30,12 @@ static func requested(args: PackedStringArray) -> String:
 			return arg.substr(13)
 	return ""
 
+## Translated text for `key`; a missing key returns the key itself (same lookup as `Object.tr`).
+## Named `translate`, not `tr`: a static `tr` cannot exist here — `Object.tr` is native, so a static
+## override fails to parse (signature mismatch) and the only parseable override is non-static.
+static func translate(key: String) -> String:
+	return TranslationServer.translate(key)
+
 ## Translated text for `key`, or a safe `fallback` (an id, never English prose) when the key has no entry.
 static func tr_or(key: String, fallback: String) -> String:
 	var t: String = TranslationServer.translate(key)
@@ -55,4 +61,4 @@ static func name_of(code: String) -> String:
 
 ## Plural form of `key` for `n` (PO msgid_plural entry); use `% n` on the result.
 static func plural(key: String, n: int) -> String:
-	return App.tr_n(key, key, n)
+	return TranslationServer.translate_plural(key, key, n)
