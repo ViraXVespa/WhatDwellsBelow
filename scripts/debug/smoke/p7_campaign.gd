@@ -44,14 +44,26 @@ static func _campaign_body() -> bool:
 	return _campaign_tail(picked)
 
 static func _campaign_gates() -> bool:
+	if not _campaign_sanity():
+		return false
+	if not App.debug.play.has_method("queue_campaign"):
+		return false
+	if not _campaign_flags():
+		return false
+	if Store.dir_for("campaign") != "user://playtest/campaign":
+		return false
+	return true
+
+static func _campaign_sanity() -> bool:
 	var depth_ok: bool = Policy.yields_for_depth("campaign", true) and not Policy.yields_for_depth("campaign", false) and not Policy.yields_for_depth("fresh", true)
 	var reach_ok: bool = is_equal_approx(Misc.press_at(1.7), 1.7) and is_equal_approx(Misc.press_at(0.4), 1.18)
 	var aim_ok: bool = _aim_press_ok()
 	if not depth_ok or not reach_ok or not aim_ok:
 		printerr("P7: campaign_depth=%s reach=%s aim=%s" % [str(depth_ok), str(reach_ok), str(aim_ok)])
 		return false
-	if not App.debug.play.has_method("queue_campaign"):
-		return false
+	return true
+
+static func _campaign_flags() -> bool:
 	if LiveSmoke.CAMPAIGN_FLAG != "--wdb-pt-campaign":
 		return false
 	if LiveSmoke.GATHER_FLAG != "--wdb-pt-gather" or LiveSmoke.gather_limit() != 0 or LiveSmoke.gather_full():
@@ -59,8 +71,6 @@ static func _campaign_gates() -> bool:
 	if LiveSmoke.UNTIL_DEATH_FLAG != "--wdb-pt-until-death" or LiveSmoke.until_death():
 		return false
 	if LiveSmoke.UNTIL_LIVE_FLAG != "--wdb-pt-until-live" or LiveSmoke.until_live():
-		return false
-	if Store.dir_for("campaign") != "user://playtest/campaign":
 		return false
 	return true
 
@@ -121,6 +131,15 @@ static func _campaign_start_ok() -> bool:
 	App.prog.deepest = was_deep
 	return start_low and start_high
 
+static func _campaign_gather_ok() -> bool:
+	return LiveSmoke.GATHER_FLAG == "--wdb-pt-gather" and LiveSmoke.gather_limit() == 0 and not LiveSmoke.gather_full()
+
+static func _campaign_until_ok() -> bool:
+	return LiveSmoke.UNTIL_DEATH_FLAG == "--wdb-pt-until-death" and not LiveSmoke.until_death() and LiveSmoke.UNTIL_LIVE_FLAG == "--wdb-pt-until-live" and not LiveSmoke.until_live()
+
+static func _campaign_tail_ok(counts: Dictionary, marks: Dictionary, picked: String, seeded: String, start_ok: bool) -> bool:
+	return bool(counts["skill_ok"]) and bool(counts["gold_ok"]) and int(counts["gear_n"]) == 3 and picked == "longbow" and seeded == "great_axe" and bool(marks["floor_ok"]) and bool(marks["limit_ok"]) and bool(marks["skip_ok"]) and bool(marks["done_ok"]) and start_ok
+
 static func _campaign_tail(picked: String) -> bool:
 	var counts: Dictionary = _campaign_counts()
 	var empty_dir: String = "user://playtest/smoke-band-empty"
@@ -130,9 +149,9 @@ static func _campaign_tail(picked: String) -> bool:
 	Campaign.reset(clear_dir)
 	var marks: Dictionary = _campaign_marks(clear_dir)
 	var start_ok: bool = _campaign_start_ok()
-	var gather_ok: bool = LiveSmoke.GATHER_FLAG == "--wdb-pt-gather" and LiveSmoke.gather_limit() == 0 and not LiveSmoke.gather_full()
-	var until_ok: bool = LiveSmoke.UNTIL_DEATH_FLAG == "--wdb-pt-until-death" and not LiveSmoke.until_death() and LiveSmoke.UNTIL_LIVE_FLAG == "--wdb-pt-until-live" and not LiveSmoke.until_live()
-	var ok: bool = bool(counts["skill_ok"]) and bool(counts["gold_ok"]) and int(counts["gear_n"]) == 3 and picked == "longbow" and seeded == "great_axe" and bool(marks["floor_ok"]) and bool(marks["limit_ok"]) and bool(marks["skip_ok"]) and bool(marks["done_ok"]) and start_ok and gather_ok and until_ok
+	var gather_ok: bool = _campaign_gather_ok()
+	var until_ok: bool = _campaign_until_ok()
+	var ok: bool = _campaign_tail_ok(counts, marks, picked, seeded, start_ok) and gather_ok and until_ok
 	if not ok:
 		printerr("P7: campaign_skill=%s gold=%s gear=%d weapon=%s seed=%s floor=%s limit=%s skip=%s done=%s start=%s gather=%s until=%s" % [str(counts["skill_ok"]), str(counts["gold_ok"]), int(counts["gear_n"]), picked, seeded, str(marks["floor_ok"]), str(marks["limit_ok"]), str(marks["skip_ok"]), str(marks["done_ok"]), str(start_ok), str(gather_ok), str(until_ok)])
 	return ok
