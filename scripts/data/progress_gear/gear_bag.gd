@@ -95,6 +95,15 @@ static func _grant_white_smith(p: Object, it: Dictionary) -> bool:
 		return true
 	return false
 
+## In-dungeon slot route: food stacks on the food slot, a potion fills the empty potion slot.
+## False means the item did not land and goes to the bag instead.
+static func _add_to_slot(p: Object, it: Dictionary, kind: String) -> bool:
+	if kind == "food":
+		return _stack_food_slot(p, it)
+	if kind == "potion":
+		return _fill_potion_slot(p, it)
+	return false
+
 static func add_item(p: Object, it: Dictionary) -> bool:
 	if it.is_empty():
 		return false
@@ -105,9 +114,7 @@ static func add_item(p: Object, it: Dictionary) -> bool:
 		return load("res://scripts/data/progress_gear/consumable.gd").add_food_item(p, it)
 	if kind == "potion" and not App.in_dungeon:
 		return load("res://scripts/data/progress_gear/consumable.gd").hold_potion(p, it)
-	if kind == "food" and _stack_food_slot(p, it):
-		return true
-	if kind == "potion" and _fill_potion_slot(p, it):
+	if _add_to_slot(p, it, kind):
 		return true
 	return add_to_bag(p, it)
 
@@ -143,6 +150,28 @@ static func remove_uid(p: Object, uid: int) -> Dictionary:
 			return it
 	return {}
 
+## Move the currently worn piece to the bag so the slot is free. False when it cannot move:
+## the new piece goes back to the bag and the equip fails.
+static func _swap_out(p: Object, slot: String, it: Dictionary) -> bool:
+	var cur: Dictionary = p.slots.get(slot, {})
+	if cur.is_empty():
+		return true
+	if not bag_can_accept(p, cur):
+		add_to_bag(p, it)
+		return false
+	p.slots[slot] = {}
+	if not add_to_bag(p, cur):
+		p.slots[slot] = cur
+		add_to_bag(p, it)
+		return false
+	return true
+
+static func _apply_weapon(p: Object, it: Dictionary) -> void:
+	App.weapon = str(it.get("weapon", "great_axe"))
+	var pl: CharacterBody3D = p._player()
+	if pl and pl.has_method("set_weapon"):
+		pl.set_weapon(App.weapon)
+
 static func equip_uid(p: Object, uid: int) -> String:
 	var it: Dictionary = remove_uid(p, uid)
 	if it.is_empty():
@@ -156,24 +185,13 @@ static func equip_uid(p: Object, uid: int) -> String:
 		if t != "" and t != p.tool_type:
 			add_to_bag(p, it)
 			return App.tr("gear_bag.tool_locked_to_this_run") % p.tool_type
-	var cur: Dictionary = p.slots.get(slot, {})
-	if not cur.is_empty():
-		if not bag_can_accept(p, cur):
-			add_to_bag(p, it)
-			return App.tr("common.bag_full")
-		p.slots[slot] = {}
-		if not add_to_bag(p, cur):
-			p.slots[slot] = cur
-			add_to_bag(p, it)
-			return App.tr("common.bag_full")
+	if not _swap_out(p, slot, it):
+		return App.tr("common.bag_full")
 	p.slots[slot] = it
 	if slot == "food":
 		p._clamp_food_slot()
 	if slot == "weapon":
-		App.weapon = str(it.get("weapon", "great_axe"))
-		var pl: CharacterBody3D = p._player()
-		if pl and pl.has_method("set_weapon"):
-			pl.set_weapon(App.weapon)
+		_apply_weapon(p, it)
 	p._sync_artifacts()
 	p._refresh_player_hp()
 	return App.tr("gear_bag.equipped_name").format({"name": str(it.name)})

@@ -61,10 +61,7 @@ static func _take_equipped(p: Object, slot: String) -> Dictionary:
 		p._refresh_player_hp()
 	return copy
 
-static func extractable(p: Object, role: String = "") -> Array:
-	var out: Array = []
-	var gather: bool = _full_mail(role) or role == "gather"
-	var misc: bool = _full_mail(role) or role == "misc"
+static func _resource_rows(p: Object, gather: bool, misc: bool, out: Array) -> void:
 	if gather:
 		if App.ore > 0:
 			out.append({"kind": "ore", "name": "Ore", "n": App.ore})
@@ -72,20 +69,32 @@ static func extractable(p: Object, role: String = "") -> Array:
 			out.append({"kind": "wood", "name": "Wood", "n": App.wood})
 		if p.root > 0:
 			out.append({"kind": "root", "name": "Root", "n": p.root})
+	if misc and App.gold > 0:
+		out.append({"kind": "gold", "name": "Gold", "n": App.gold})
+
+static func _bag_rows(p: Object, out: Array) -> void:
+	for it: Variant in p.bag:
+		if _bag_mailable(it):
+			out.append(it)
+
+static func _worn_rows(p: Object, out: Array) -> void:
+	for slot_name: String in p.SLOTS:
+		var worn: Dictionary = p.slots.get(slot_name, {})
+		if not _equipped_listed(worn, slot_name):
+			continue
+		var copy: Dictionary = worn.duplicate(true)
+		copy["from_slot"] = slot_name
+		out.append(copy)
+
+static func extractable(p: Object, role: String = "") -> Array:
+	var out: Array = []
+	var gather: bool = _full_mail(role) or role == "gather"
+	var misc: bool = _full_mail(role) or role == "misc"
+	_resource_rows(p, gather, misc, out)
 	if misc:
-		if App.gold > 0:
-			out.append({"kind": "gold", "name": "Gold", "n": App.gold})
-		for it: Variant in p.bag:
-			if _bag_mailable(it):
-				out.append(it)
+		_bag_rows(p, out)
 		if _full_mail(role):
-			for slot_name: String in p.SLOTS:
-				var worn: Dictionary = p.slots.get(slot_name, {})
-				if not _equipped_listed(worn, slot_name):
-					continue
-				var copy: Dictionary = worn.duplicate(true)
-				copy["from_slot"] = slot_name
-				out.append(copy)
+			_worn_rows(p, out)
 	return out
 
 static func _beats_keep(it: Dictionary) -> bool:
@@ -113,49 +122,68 @@ static func _mail_item(p: Object, it: Dictionary) -> String:
 	p.mailed_names.append(str(it.name))
 	return App.tr("extract.sent_name").format({"name": str(it.name)})
 
-static func extract_all(p: Object, role: String) -> String:
-	var g: int = 0
-	var o: int = 0
-	var w: int = 0
-	var r: int = 0
+## Gather mail: ore, wood, root to the bank. Returns [ore, wood, root] mailed.
+static func _extract_gather(p: Object, role: String) -> Array:
+	if not (_full_mail(role) or role == "gather"):
+		return [0, 0, 0]
+	var o: int = App.ore
+	var w: int = App.wood
+	var r: int = p.root
+	App.bank_ore += App.ore
+	App.bank_wood += App.wood
+	App.bank_root += p.root
+	p.call("note_extract_ore", App.ore)
+	App.ore = 0
+	App.wood = 0
+	p.root = 0
+	p.mailed_ore += o
+	p.mailed_wood += w
+	p.mailed_root += r
+	return [o, w, r]
+
+## Worn pieces the gate takes, mailed one by one. Returns how many were mailed.
+static func _extract_worn(p: Object) -> int:
 	var items: int = 0
-	if _full_mail(role) or role == "gather":
-		o = App.ore
-		w = App.wood
-		r = p.root
-		App.bank_ore += App.ore
-		App.bank_wood += App.wood
-		App.bank_root += p.root
-		p.call("note_extract_ore", App.ore)
-		App.ore = 0
-		App.wood = 0
-		p.root = 0
-		p.mailed_ore += o
-		p.mailed_wood += w
-		p.mailed_root += r
-	if _full_mail(role) or role == "misc":
-		g = App.gold
-		App.bank_gold += App.gold
-		App.gold = 0
-		p.mailed_gold += g
-		var keep: Array = []
-		for it: Variant in p.bag:
-			if _bag_mailable(it):
-				_mail_item(p, it)
-				items += 1
-			else:
-				keep.append(it)
-		p.bag = keep
-		if _full_mail(role):
-			for slot_name: String in p.SLOTS:
-				var worn: Dictionary = p.slots.get(slot_name, {})
-				if not _equipped_listed(worn, slot_name):
-					continue
-				var taken := _take_equipped(p, slot_name)
-				if taken.is_empty():
-					continue
-				_mail_item(p, taken)
-				items += 1
+	for slot_name: String in p.SLOTS:
+		var worn: Dictionary = p.slots.get(slot_name, {})
+		if not _equipped_listed(worn, slot_name):
+			continue
+		var taken := _take_equipped(p, slot_name)
+		if taken.is_empty():
+			continue
+		_mail_item(p, taken)
+		items += 1
+	return items
+
+## Misc mail: gold plus the mailable bag, plus worn pieces on a full mail. Returns [gold, items].
+static func _extract_misc(p: Object, role: String) -> Array:
+	if not (_full_mail(role) or role == "misc"):
+		return [0, 0]
+	var g: int = App.gold
+	App.bank_gold += App.gold
+	App.gold = 0
+	p.mailed_gold += g
+	var items: int = 0
+	var keep: Array = []
+	for it: Variant in p.bag:
+		if _bag_mailable(it):
+			_mail_item(p, it)
+			items += 1
+		else:
+			keep.append(it)
+	p.bag = keep
+	if _full_mail(role):
+		items += _extract_worn(p)
+	return [g, items]
+
+static func extract_all(p: Object, role: String) -> String:
+	var res: Array = _extract_gather(p, role)
+	var o: int = res[0]
+	var w: int = res[1]
+	var r: int = res[2]
+	var misc: Array = _extract_misc(p, role)
+	var g: int = misc[0]
+	var items: int = misc[1]
 	App.extracted = g + o + w + r + items > 0
 	if App.extracted:
 		App.toast(App.tr("extract.sent_to_the_surface"))
