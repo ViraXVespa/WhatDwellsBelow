@@ -22,7 +22,8 @@ static func _scan(tex: Texture2D) -> Dictionary:
 	if max_x < 0:
 		return _none(w, h)
 	var mid: int = int(float(min_x + max_x) * 0.5)
-	var feet: Dictionary = _foot_means(bytes, w, min_x, max_x, min_y, max_y, mid)
+	var bounds := Rect2i(min_x, min_y, max_x - min_x + 1, max_y - min_y + 1)
+	var feet: Dictionary = _foot_means(bytes, w, bounds, mid)
 	var sole: Vector4 = _bottom_span(bytes, w, max_y, min_x, max_x)
 	sole = _foot_sole(sole, feet)
 	return {
@@ -61,16 +62,16 @@ static func _opaque_bounds(bytes: PackedByteArray, w: int, h: int) -> Array[int]
 				max_y = y
 	return [min_x, min_y, max_x, max_y]
 
-static func _foot_means(bytes: PackedByteArray, w: int, min_x: int, max_x: int, min_y: int, max_y: int, mid: int) -> Dictionary:
+static func _foot_means(bytes: PackedByteArray, w: int, bounds: Rect2i, mid: int) -> Dictionary:
 	var ly: int = -1
 	var ry: int = -1
 	var ls: float = 0.0
 	var ln: int = 0
 	var rs: float = 0.0
 	var rn: int = 0
-	for y2 in range(min_y, max_y + 1):
+	for y2 in range(bounds.position.y, bounds.end.y):
 		var row2: int = y2 * w * 4
-		var sums: Array = _row_foot_sums(bytes, row2, min_x, max_x, mid)
+		var sums: Array = _row_foot_sums(bytes, row2, bounds, mid)
 		if int(sums[1]) > 0:
 			ly = y2
 			ls = float(sums[0])
@@ -81,12 +82,12 @@ static func _foot_means(bytes: PackedByteArray, w: int, min_x: int, max_x: int, 
 			rn = int(sums[3])
 	return {"ly": ly, "ry": ry, "ls": ls, "ln": ln, "rs": rs, "rn": rn}
 
-static func _row_foot_sums(bytes: PackedByteArray, row: int, min_x: int, max_x: int, mid: int) -> Array:
+static func _row_foot_sums(bytes: PackedByteArray, row: int, bounds: Rect2i, mid: int) -> Array:
 	var lsum: float = 0.0
 	var lnum: int = 0
 	var rsum: float = 0.0
 	var rnum: int = 0
-	for x2 in range(min_x, max_x + 1):
+	for x2 in range(bounds.position.x, bounds.end.x):
 		if bytes[row + x2 * 4 + 3] < 51:
 			continue
 		if x2 <= mid:

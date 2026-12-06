@@ -28,21 +28,33 @@ static func tex(t: Texture2D, soles: Vector4, px: float, flat := false) -> Textu
 	var up: float = K.RAISED_M / maxf(px, 1e-5)
 	var sole_y: float = maxf(soles.y, soles.w)
 	var split: float = (soles.x + soles.z) * 0.5
+	var ctx: Dictionary = {
+		"soles": soles, "sole_y": sole_y, "split": split, "up": up, "flat": flat, "rows": rows,
+	}
 	var out: Image = Image.create(w, 1, false, Image.FORMAT_RF)
 	for x in w:
-		var left: bool = (float(x) < split) == (soles.x <= soles.z)
-		var fy: float = soles.y if left else soles.w
-		var dv: float = 0.0
-		if sole_y - fy < up and not (flat and fy < sole_y):  # this side's foot is grounded
-			var low: int = int(lows[x])
-			if low >= 0 and fy - float(low) < up:
-				dv = (sole_y - float(low)) / float(rows)
-		out.set_pixel(x, 0, Color(dv, 0.0, 0.0))
+		out.set_pixel(x, 0, Color(_col_dv(lows, x, ctx), 0.0, 0.0))
 	var made: ImageTexture = ImageTexture.create_from_image(out)
 	if _cache.size() > 512:
 		_cache.clear()
 	_cache[key] = made
 	return made
+
+
+## This column's contact lift: 0 unless its side's foot is grounded and its lowest texel is near it.
+static func _col_dv(lows: PackedInt32Array, x: int, ctx: Dictionary) -> float:
+	var soles: Vector4 = ctx["soles"]
+	var sole_y: float = ctx["sole_y"]
+	var split: float = ctx["split"]
+	var up: float = ctx["up"]
+	var left: bool = (float(x) < split) == (soles.x <= soles.z)
+	var fy: float = soles.y if left else soles.w
+	if sole_y - fy >= up or (bool(ctx["flat"]) and fy < sole_y):
+		return 0.0
+	var low: int = int(lows[x])
+	if low < 0 or fy - float(low) >= up:
+		return 0.0
+	return (sole_y - float(low)) / float(int(ctx["rows"]))
 
 
 ## One pass over the sticker bytes. A repeat of the same texture does not call get_pixel.
