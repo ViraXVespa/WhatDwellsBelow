@@ -16,6 +16,23 @@ const ArtCache: GDScript = preload("res://scripts/ui/progress_ui/art_cache.gd")
 const ART := "vendor"
 static var _images: Dictionary = {}
 
+static func _grain_row(y: int, row_h: int, face: Color, seam: Color) -> Color:
+	var band: int = y % row_h
+	if band == 0:
+		return seam
+	if band < 3:
+		return face.lerp(Color(1, 1, 1, 1), 0.12)
+	return face
+
+static func _grain_px(x: int, y: int, w: int, row: Color) -> Color:
+	var n: int = (x * 17 + y * 5) % 9 - 4
+	var px: Color = row
+	px.r = clampf(px.r + float(n) * 0.012, 0.0, 1.0)
+	px.g = clampf(px.g + float(n) * 0.008, 0.0, 1.0)
+	if x < 2 or x >= w - 2 or y < 2:
+		px = px.lerp(ThemeS.INK, 0.45)
+	return px
+
 static func grain(w: int, h: int, lift: float, foot: int) -> Texture2D:
 	var key: String = "g-%d-%d-%d-%d" % [w, h, int(round(lift * 100.0)), foot]
 	if ArtCache.hit(_images, ART, key):
@@ -25,24 +42,31 @@ static func grain(w: int, h: int, lift: float, foot: int) -> Texture2D:
 	var seam: Color = face.lerp(ThemeS.INK, 0.42)
 	var row_h: int = 8
 	for y: int in h:
-		var band: int = y % row_h
-		var row: Color = face
-		if band == 0:
-			row = seam
-		elif band < 3:
-			row = face.lerp(Color(1, 1, 1, 1), 0.12)
+		var row: Color = _grain_row(y, row_h, face, seam)
 		for x: int in w:
-			var n: int = (x * 17 + y * 5) % 9 - 4
-			var px: Color = row
-			px.r = clampf(px.r + float(n) * 0.012, 0.0, 1.0)
-			px.g = clampf(px.g + float(n) * 0.008, 0.0, 1.0)
-			if x < 2 or x >= w - 2 or y < 2:
-				px = px.lerp(ThemeS.INK, 0.45)
-			img.set_pixel(x, y, px)
+			img.set_pixel(x, y, _grain_px(x, y, w, row))
 	for y: int in foot:
 		for x: int in w:
 			img.set_pixel(x, h + y, ThemeS.INK)
 	return UiBuild.keep(_images, key, img)
+
+static func _post_px(x: int, y: int, w: int, face: Color) -> Color:
+	var px: Color = face
+	var n: int = (x * 3 + y) % 7 - 3
+	px.r = clampf(px.r + float(n) * 0.01, 0.0, 1.0)
+	if x < 2 or x >= w - 2:
+		px = px.lerp(ThemeS.INK, 0.55)
+	if y % 18 == 0:
+		px = px.lerp(ThemeS.INK, 0.28)
+	return px
+
+static func _post_band(img: Image, band_y: int, w: int) -> void:
+	for y: int in 8:
+		for x: int in w:
+			var iron: Color = Color(0.45, 0.48, 0.50, 1)
+			if y == 0 or y == 7 or x < 1 or x >= w - 1:
+				iron = iron.lerp(ThemeS.INK, 0.6)
+			img.set_pixel(x, band_y + y, iron)
 
 static func post(flip: bool) -> Texture2D:
 	var key: String = "post-r" if flip else "post-l"
@@ -54,21 +78,9 @@ static func post(flip: bool) -> Texture2D:
 	var face: Color = WOOD.lerp(PAPER, 0.18)
 	for y: int in h:
 		for x: int in w:
-			var px: Color = face
-			var n: int = (x * 3 + y) % 7 - 3
-			px.r = clampf(px.r + float(n) * 0.01, 0.0, 1.0)
-			if x < 2 or x >= w - 2:
-				px = px.lerp(ThemeS.INK, 0.55)
-			if y % 18 == 0:
-				px = px.lerp(ThemeS.INK, 0.28)
-			img.set_pixel(x, y, px)
+			img.set_pixel(x, y, _post_px(x, y, w, face))
 	for band_y: int in [18, 124]:
-		for y: int in 8:
-			for x: int in w:
-				var iron: Color = Color(0.45, 0.48, 0.50, 1)
-				if y == 0 or y == 7 or x < 1 or x >= w - 1:
-					iron = iron.lerp(ThemeS.INK, 0.6)
-				img.set_pixel(x, band_y + y, iron)
+		_post_band(img, band_y, w)
 	return UiBuild.keep(_images, key, img)
 
 static func awning(w: int, h: int) -> Texture2D:
@@ -187,6 +199,12 @@ static func _icon_file(path: String) -> Image:
 		img.resize(64, 64, Image.INTERPOLATE_NEAREST)
 	return img
 
+static func _crate_px(x: int, y: int, face: Color) -> Color:
+	var px: Color = face
+	if x == 3 or y == 3 or x == 28 or y == 28 or absi(x - y) < 2 or absi(x - (31 - y)) < 2:
+		px = px.lerp(ThemeS.INK, 0.45)
+	return px
+
 static func crate() -> Texture2D:
 	if ArtCache.hit(_images, ART, "crate"):
 		return _images["crate"]
@@ -198,10 +216,7 @@ static func crate() -> Texture2D:
 	img.fill(face.lerp(ThemeS.INK, 0.55))
 	for y: int in range(3, 29):
 		for x: int in range(3, 29):
-			var px: Color = face
-			if x == 3 or y == 3 or x == 28 or y == 28 or absi(x - y) < 2 or absi(x - (31 - y)) < 2:
-				px = px.lerp(ThemeS.INK, 0.45)
-			img.set_pixel(x, y, px)
+			img.set_pixel(x, y, _crate_px(x, y, face))
 	return UiBuild.keep(_images, "crate", img)
 
 static func pot() -> Texture2D:

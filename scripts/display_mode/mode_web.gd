@@ -65,6 +65,9 @@ static func cycle_desktop() -> void:
 		nxt = "windowed"
 	set_desktop_mode(nxt)
 
+static func _is_alt_enter(k: InputEventKey) -> bool:
+	return (k.keycode == KEY_ENTER or k.keycode == KEY_KP_ENTER) and k.alt_pressed
+
 static func handle_input(event: InputEvent) -> bool:
 	if Env.is_xbox():
 		return false
@@ -78,7 +81,7 @@ static func handle_input(event: InputEvent) -> bool:
 	if _is_quit_chord(k):
 		request_quit()
 		return true
-	if (k.keycode == KEY_ENTER or k.keycode == KEY_KP_ENTER) and k.alt_pressed:
+	if _is_alt_enter(k):
 		toggle_alt_enter()
 		return true
 	return false

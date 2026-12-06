@@ -150,6 +150,17 @@ static func _tool_key(it: Dictionary) -> String:
 		return "hatchet"
 	return "pickaxe"
 
+static func _food_key_by_name(n: String) -> String:
+	if n.find("mold") >= 0:
+		return "moldy_bread"
+	if n.find("stew") >= 0:
+		return "stew"
+	if n.find("ration") >= 0:
+		return "ration"
+	if n.find("bread") >= 0:
+		return "trail_bread"
+	return ""
+
 static func _food_key(it: Dictionary) -> String:
 	var f: String = str(it.get("food", "")).to_lower()
 	if f == "ration":
@@ -160,16 +171,7 @@ static func _food_key(it: Dictionary) -> String:
 		return "stew"
 	if f == "moldy_bread" or f == "moldy":
 		return "moldy_bread"
-	var n: String = str(it.get("name", "")).to_lower()
-	if n.find("mold") >= 0:
-		return "moldy_bread"
-	if n.find("stew") >= 0:
-		return "stew"
-	if n.find("ration") >= 0:
-		return "ration"
-	if n.find("bread") >= 0:
-		return "trail_bread"
-	return ""
+	return _food_key_by_name(str(it.get("name", "")).to_lower())
 
 static func _load_path(path: String) -> Texture2D:
 	if path == "":

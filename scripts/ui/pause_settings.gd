@@ -133,6 +133,14 @@ func split_activate_leaf(id: String) -> void:
 
 func split_build_page(id: String) -> void:
 	View.clear_page(self)
+	if not _build_page(id):
+		_leaf_page(id)
+	View.wire_vert(info_btns)
+	View.path_text(self)
+	_sync_leaf()
+	View.tune_host(self)
+
+func _build_page(id: String) -> bool:
 	match id:
 		"gameplay":
 			PageGameplay.page_gameplay(self)
@@ -146,6 +154,12 @@ func split_build_page(id: String) -> void:
 			BindsPage.build(self)
 		"report":
 			Report.build(self)
+		_:
+			return false
+	return true
+
+func _leaf_page(id: String) -> void:
+	match id:
 		"patreon":
 			_leaf_copy(tr("pause_settings.support_development_on_patreon_o"))
 		"leave":
@@ -157,10 +171,6 @@ func split_build_page(id: String) -> void:
 			_leaf_copy(tr("pause_settings.close_the_game"))
 		_:
 			pass
-	View.wire_vert(info_btns)
-	View.path_text(self)
-	_sync_leaf()
-	View.tune_host(self)
 
 func _fit_journal_columns() -> void:
 	var span: float = size.x

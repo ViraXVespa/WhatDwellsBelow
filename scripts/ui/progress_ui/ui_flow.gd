@@ -54,18 +54,22 @@ static func close_ui(host: CanvasLayer) -> void:
 	App.swallow_close_pad()
 	App.wake_web_pad()
 
+## Grab focus on a control that is alive, in the tree and focusable; false when there is nothing to grab.
+static func _grab_if_focusable(c: Control) -> bool:
+	if c == null or not is_instance_valid(c) or not c.is_inside_tree() or c.is_queued_for_deletion():
+		return false
+	if c.focus_mode == Control.FOCUS_NONE:
+		return false
+	c.grab_focus()
+	return true
+
 static func _focus(host: CanvasLayer) -> void:
 	if host._sub_up():
 		return
 	if host.mode == "loadout" or host.mode == "inv" or host.mode == "anvil":
-		var hit: Control = Board.find_sel(host)
-		if hit and is_instance_valid(hit) and hit.is_inside_tree() and not hit.is_queued_for_deletion():
-			if hit.focus_mode != Control.FOCUS_NONE:
-				hit.grab_focus()
-				return
-	if host.focus_btn and is_instance_valid(host.focus_btn) and host.focus_btn.is_inside_tree() and not host.focus_btn.is_queued_for_deletion():
-		if host.focus_btn.focus_mode != Control.FOCUS_NONE:
-			host.focus_btn.grab_focus()
+		if _grab_if_focusable(Board.find_sel(host)):
+			return
+	_grab_if_focusable(host.focus_btn)
 
 static func open_anvil(host: CanvasLayer) -> void:
 	host.mode = "anvil"
