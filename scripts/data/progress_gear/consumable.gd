@@ -182,8 +182,7 @@ static func preview_food(fid: String) -> Dictionary:
 static func decorate_food(it: Dictionary) -> Dictionary:
 	return Roll.decorate_food(it)
 
-## Vendor food rows for this moment. {"food", "mode"} mode is "new" or "stack".
-static func food_rows(p: Object) -> Array:
+static func _classify_food(p: Object) -> Dictionary:
 	var owned: Array[String] = []
 	var not_full: Array[String] = []
 	for raw: Variant in _holds(p, "food"):
@@ -198,18 +197,33 @@ static func food_rows(p: Object) -> Array:
 		owned.append(fid)
 		if int(row.get("stack", 0)) < stack_cap():
 			not_full.append(fid)
+	return {"owned": owned, "not_full": not_full}
+
+static func _fresh_foods(owned: Array[String]) -> Array[String]:
 	var fresh: Array[String] = []
 	for id: String in FOOD_IDS:
 		if not owned.has(id):
 			fresh.append(id)
+	return fresh
+
+static func _new_rows(fresh: Array[String], limit: int) -> Array:
+	var out: Array = []
+	var n: int = mini(limit, fresh.size())
+	for i: int in n:
+		out.append({"food": fresh[i], "mode": "new"})
+	return out
+
+## Vendor food rows for this moment. {"food", "mode"} mode is "new" or "stack".
+static func food_rows(p: Object) -> Array:
+	var cls: Dictionary = _classify_food(p)
+	var owned: Array[String] = cls["owned"]
+	var not_full: Array[String] = cls["not_full"]
+	var fresh: Array[String] = _fresh_foods(owned)
 	var filled: bool = owned.size() >= kind_cap()
 	var all_full: bool = owned.size() > 0 and not_full.is_empty()
-	var out: Array = []
 	if filled and all_full:
-		var n: int = mini(3, fresh.size())
-		for i: int in n:
-			out.append({"food": fresh[i], "mode": "new"})
-		return out
+		return _new_rows(fresh, 3)
+	var out: Array = []
 	for fid2: String in not_full:
 		if fid2 == "moldy_bread":
 			continue
@@ -218,12 +232,7 @@ static func food_rows(p: Object) -> Array:
 		if fresh.size() > 0:
 			out.append({"food": fresh[0], "mode": "new"})
 		return out
-	var added: int = 0
-	for fid3: String in fresh:
-		out.append({"food": fid3, "mode": "new"})
-		added += 1
-		if added >= 3:
-			break
+	out.append_array(_new_rows(fresh, 3))
 	return out
 
 static func hold_potion(p: Object, it: Dictionary) -> bool:

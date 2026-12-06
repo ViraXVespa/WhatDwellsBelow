@@ -108,13 +108,22 @@ static func _cell_hugs(grid: PackedByteArray, w: int, h: int, x: int, y: int, ga
 		yy += 1
 	return false
 
-static func _axis_hugs(grid: PackedByteArray, w: int, h: int, a: Vector2i, b: Vector2i, gap: int, ra: Dictionary, rb: Dictionary) -> bool:
-	var heading: Vector2i = Vector2i(0, 0)
+static func _axis_heading(a: Vector2i, b: Vector2i) -> Vector2i:
 	if b.x != a.x:
-		heading = Vector2i(1 if b.x > a.x else -1, 0)
-	elif b.y != a.y:
-		heading = Vector2i(0, 1 if b.y > a.y else -1)
-	else:
+		return Vector2i(1 if b.x > a.x else -1, 0)
+	if b.y != a.y:
+		return Vector2i(0, 1 if b.y > a.y else -1)
+	return Vector2i.ZERO
+
+static func _axis_cell_hugs(grid: PackedByteArray, w: int, h: int, x: int, y: int, gap: int, ra: Dictionary, rb: Dictionary, use_near: bool) -> bool:
+	var i: int = y * w + x
+	if grid[i] != Hall.FLOOR and (not use_near or _near[i] != 0):
+		return _cell_hugs(grid, w, h, x, y, gap, ra, rb)
+	return false
+
+static func _axis_hugs(grid: PackedByteArray, w: int, h: int, a: Vector2i, b: Vector2i, gap: int, ra: Dictionary, rb: Dictionary) -> bool:
+	var heading: Vector2i = _axis_heading(a, b)
+	if heading == Vector2i.ZERO:
 		return false
 	var use_near: bool = _near.size() == w * h
 	var x: int = a.x
@@ -125,10 +134,8 @@ static func _axis_hugs(grid: PackedByteArray, w: int, h: int, a: Vector2i, b: Ve
 		guard += 1
 		if x < 1 or y < 1 or x > w - 3 or y > h - 3:
 			return true
-		var i: int = y * w + x
-		if grid[i] != Hall.FLOOR and (not use_near or _near[i] != 0):
-			if _cell_hugs(grid, w, h, x, y, gap, ra, rb):
-				return true
+		if _axis_cell_hugs(grid, w, h, x, y, gap, ra, rb, use_near):
+			return true
 		if x == b.x and y == b.y:
 			return false
 		x += heading.x

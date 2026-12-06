@@ -42,31 +42,40 @@ static func to_meta(p: Object) -> Dictionary:
 static func run_live() -> bool:
 	return App != null and bool(App.in_dungeon)
 
-static func from_meta(p: Object, d: Dictionary) -> void:
-	p.reset_meta()
+static func _restore_holds(p: Object, d: Dictionary) -> void:
 	var hv: Variant = d.get("holds", {})
 	if hv is Dictionary:
 		for s: String in p.SLOTS:
 			if hv.has(s) and hv[s] is Array:
 				p.holds[s] = (hv[s] as Array).duplicate(true)
+
+static func _restore_skills(p: Object, d: Dictionary) -> void:
 	var sp: Variant = d.get("skills_perm", {})
 	if sp is Dictionary:
 		for id: String in p.SKILLS:
 			p.skills_perm[id] = float(sp.get(id, 0.0))
+
+static func _restore_scalars(p: Object, d: Dictionary) -> void:
 	p.deepest = maxi(1, int(d.get("deepest", 1)))
 	p.start_floor = clampi(int(d.get("start_floor", 1)), 1, p.deepest)
 	p.tool_type = str(d.get("tool_type", "pickaxe"))
 	p.pick_weapon = str(d.get("pick_weapon", "great_axe"))
 	p.root = int(d.get("root", 0))
 	p.next_uid = maxi(1, int(d.get("next_uid", 1)))
+
+static func _restore_slots(p: Object, d: Dictionary) -> void:
 	var slv: Variant = d.get("slots", {})
 	if slv is Dictionary:
 		for s3: String in p.SLOTS:
 			if slv.has(s3) and slv[s3] is Dictionary:
 				p.slots[s3] = (slv[s3] as Dictionary).duplicate(true)
+
+static func _restore_bank(p: Object, d: Dictionary) -> void:
 	var bi: Variant = d.get("bank_items", [])
 	if bi is Array:
 		p.bank_items = bi.duplicate(true)
+
+static func _restore_quests(p: Object, d: Dictionary) -> void:
 	var qa: Variant = d.get("quest_active", {})
 	if qa is Dictionary:
 		p.quest_active = qa.duplicate(true)
@@ -80,6 +89,16 @@ static func from_meta(p: Object, d: Dictionary) -> void:
 		p.quest_pinned = []
 	p.quest_delved = bool(d.get("quest_delved", false))
 	p.forge_count = int(d.get("forge_count", 0))
+
+static func _restore_named_quest(p: Object) -> void:
+	if str(p.quest_active.get("kind", "")) == "named":
+		App.quest_named_type = str(p.quest_active.get("type", ""))
+		App.quest_named_name = str(p.quest_active.get("nname", ""))
+	else:
+		App.quest_named_type = ""
+		App.quest_named_name = ""
+
+static func _restore_meta_tail(p: Object, d: Dictionary) -> void:
 	var hpicks: Variant = d.get("hold_pick", {})
 	if hpicks is Dictionary:
 		p.hold_pick = (hpicks as Dictionary).duplicate(true)
@@ -88,9 +107,14 @@ static func from_meta(p: Object, d: Dictionary) -> void:
 		p.starters = (st as Dictionary).duplicate(true)
 	else:
 		p.starters = {}
-	if str(p.quest_active.get("kind", "")) == "named":
-		App.quest_named_type = str(p.quest_active.get("type", ""))
-		App.quest_named_name = str(p.quest_active.get("nname", ""))
-	else:
-		App.quest_named_type = ""
-		App.quest_named_name = ""
+	_restore_named_quest(p)
+
+static func from_meta(p: Object, d: Dictionary) -> void:
+	p.reset_meta()
+	_restore_holds(p, d)
+	_restore_skills(p, d)
+	_restore_scalars(p, d)
+	_restore_slots(p, d)
+	_restore_bank(p, d)
+	_restore_quests(p, d)
+	_restore_meta_tail(p, d)

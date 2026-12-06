@@ -9,7 +9,7 @@ const View := preload("res://scripts/ui/hud/hud_view.gd")
 const Icons := preload("res://scripts/ui/gear_icons.gd")
 const Threat := preload("res://scripts/combat/threat.gd")
 
-static func refresh(host: CanvasLayer, player: Node, dungeon: Node) -> void:
+static func _refresh_layout(host: CanvasLayer) -> void:
 	var lay_key: Vector3 = Vector3(App.hud_scale * View.UiText.play_scale(), host.get_viewport().get_visible_rect().size.x, host.get_viewport().get_visible_rect().size.y)
 	var chrome_key: Vector2 = Vector2(float(App.mini_px), float(App.mini_opacity))
 	if lay_key != host._lay_key or chrome_key != host._chrome_key:
@@ -17,44 +17,44 @@ static func refresh(host: CanvasLayer, player: Node, dungeon: Node) -> void:
 		host._chrome_key = chrome_key
 		View.layout(host)
 		host._state.clear()
-	View.load_portrait(host)
+
+static func _sample_player(player: Node) -> Dictionary:
 	var hp := 1.0
 	var maxh := 1.0
 	var dash := 0.0
 	var spec := 0.0
+	var atk_now := 0
 	if player:
 		hp = float(player.get("hp"))
 		maxh = maxf(1.0, float(player.get("max_hp")))
 		var dcd := float(player.get("dash_cd"))
 		dash = 1.0 - clampf(dcd / maxf(0.05, App.bal.dash_cooldown), 0.0, 1.0)
-		var atk := int(player.get("atk_state"))
-		if atk == 2 or atk == 3:
+		atk_now = int(player.get("atk_state"))
+		if atk_now == 2 or atk_now == 3:
 			spec = 0.0
 		else:
 			spec = 1.0 - clampf(float(player.get("special_cd")) / maxf(0.05, App.bal.special_recovery), 0.0, 1.0)
-	var inner: float = View.BAR_INSET * 2.0
-	var hp_frac: float = hp / maxh
-	fill(host.hp_fill, host.HP_W - inner, hp_frac)
 	var mana_now: float = float(App.prog.mana)
 	var mana_cap: float = maxf(1.0, App.prog.mana_max())
-	fill(host.mana_fill, host.MANA_W - inner, mana_now / mana_cap)
-	var atk_now: int = 0
-	if player:
-		atk_now = int(player.get("atk_state"))
 	if atk_now == 0:
 		spec = minf(spec, mana_now / maxf(1.0, float(App.bal.special_mana)))
+	return {"hp": hp, "maxh": maxh, "dash": dash, "spec": spec, "mana_now": mana_now, "mana_cap": mana_cap}
+
+static func _paint_bars(host: CanvasLayer, s: Dictionary, hp_frac: float) -> void:
+	var inner: float = View.BAR_INSET * 2.0
+	fill(host.hp_fill, host.HP_W - inner, hp_frac)
+	fill(host.mana_fill, host.MANA_W - inner, float(s["mana_now"]) / float(s["mana_cap"]))
+	fill(host.dash_fill, host.DASH_W - inner, float(s["dash"]))
+	fill(host.spec_fill, host.SPEC_W - inner, float(s["spec"]))
+
+static func _paint_labels(host: CanvasLayer, s: Dictionary) -> void:
 	var locale: String = TranslationServer.get_locale()
-	var pot: Dictionary = App.prog.slots.get("potion", {})
-	var pn: int = int(pot.get("stack", 0))
-	var pcd: float = App.prog.potion_cd
-	var pmax: float = maxf(0.05, App.bal.potion_cooldown)
-	if changed(host, "potion", [pn, pot.is_empty(), locale]):
-		paint_potion(host, pot, pn)
-	paint_sweep(host.pot_timer, 0.0 if pcd <= 0.0 else pcd / pmax)
-	fill(host.dash_fill, host.DASH_W - inner, dash)
-	fill(host.spec_fill, host.SPEC_W - inner, spec)
-	var clv := App.prog.combat_lv()
-	var slv := App.prog.style_lv()
+	var hp: float = float(s["hp"])
+	var maxh: float = float(s["maxh"])
+	var mana_now: float = float(s["mana_now"])
+	var mana_cap: float = float(s["mana_cap"])
+	var clv: int = App.prog.combat_lv()
+	var slv: int = App.prog.style_lv()
 	if changed(host, "hp", [int(hp), int(maxh), locale]):
 		host.hp_lab.text = App.tr("hud_act.text") % [int(hp), int(maxh)]
 	if changed(host, "mana", [int(mana_now), int(mana_cap), locale]):
@@ -70,18 +70,40 @@ static func refresh(host: CanvasLayer, player: Node, dungeon: Node) -> void:
 		host.shrine_lab.visible = App.shrine_t > 0.0
 		if App.shrine_t > 0.0:
 			host.shrine_lab.text = App.tr("hud_act.shrine_s") % [int(App.bal.shrine_dmg * 100.0), ceili(App.shrine_t)]
+
+static func _paint_consumables(host: CanvasLayer) -> void:
+	var locale: String = TranslationServer.get_locale()
+	var pot: Dictionary = App.prog.slots.get("potion", {})
+	var pn: int = int(pot.get("stack", 0))
+	var pcd: float = App.prog.potion_cd
+	var pmax: float = maxf(0.05, App.bal.potion_cooldown)
+	if changed(host, "potion", [pn, pot.is_empty(), locale]):
+		paint_potion(host, pot, pn)
+	paint_sweep(host.pot_timer, 0.0 if pcd <= 0.0 else pcd / pmax)
 	var food_it: Dictionary = _shown_food()
 	var food_stack: int = int(food_it.get("stack", 0))
 	var food_remain: float = float(App.prog.food_t)
 	if changed(host, "food", [food_stack, str(food_it.get("food", "")), food_it.is_empty(), locale]):
 		paint_food(host, food_it, food_stack)
 	paint_sweep(host.food_timer, 0.0 if food_remain <= 0.0 else food_remain / maxf(0.05, _food_span(food_it, food_remain)))
-	paint_prompt(host)
-	paint_gem(host, dungeon)
-	paint_look(host)
+
+static func _paint_toast(host: CanvasLayer) -> void:
 	var toast: String = App.toast_msg if App.toast_t > 0.0 else ""
 	if changed(host, "toast", toast):
 		host.toast.text = toast
+
+static func refresh(host: CanvasLayer, player: Node, dungeon: Node) -> void:
+	_refresh_layout(host)
+	View.load_portrait(host)
+	var s: Dictionary = _sample_player(player)
+	var hp_frac: float = float(s["hp"]) / float(s["maxh"])
+	_paint_bars(host, s, hp_frac)
+	_paint_labels(host, s)
+	_paint_consumables(host)
+	paint_prompt(host)
+	paint_gem(host, dungeon)
+	paint_look(host)
+	_paint_toast(host)
 	View.paint_wounds(host, hp_frac)
 	View.paint_border(host, hp_frac)
 	boss(host, dungeon, player)

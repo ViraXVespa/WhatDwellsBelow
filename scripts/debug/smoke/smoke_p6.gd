@@ -13,6 +13,16 @@ static func quit_in(host: Node, sec: float) -> void:
 static func p6(host: Node) -> void:
 	var player: Variant = host.get("player")
 	var ui: Variant = host.get("ui")
+	_p6_sets()
+	_p6_consumables(player)
+	_p6_forge_extract()
+	_p6_menus(ui)
+	_p6_bag()
+	var t: SceneTree = host.get_tree()
+	await Escape.run(host)
+	quit_in(t.current_scene, 0.4)  # the escape sweep may have replaced the camp scene
+
+static func _p6_sets() -> void:
 	printerr("P6: res=" + ProjectSettings.globalize_path("res://"))
 	printerr("P6: sets=" + str(App.prog.SETS.size()) + " " + ", ".join(App.prog.SETS))
 	var sizes: PackedStringArray = PackedStringArray()
@@ -27,6 +37,8 @@ static func p6(host: Node) -> void:
 	printerr("P6: cinder=" + str(c.get("cinder", 0)) + " bonus_dmg=" + str(st.dmg))
 	printerr("P6: set_bonus_ok=" + str(int(c.get("cinder", 0)) >= 2 and float(st.dmg) > 0.0))
 	printerr("P6: bonus_text=" + App.prog.set_bonus_text("cinder").replace("\n", " / "))
+
+static func _p6_consumables(player: Variant) -> void:
 	App.prog.add_item(App.prog.make_food("ration", 3))
 	App.prog.add_item(App.prog.make_food("bread", 2))
 	App.prog.add_item(App.prog.make_potion(2))
@@ -66,6 +78,8 @@ static func p6(host: Node) -> void:
 	printerr("P6: stew_max_hp %.1f->%.1f->%.1f stew_hp_ok=%s" % [mh0, mh1, mh2, str(is_equal_approx(mh1 - mh0, float(stew.get("bonus_amt", 0.0))) and is_equal_approx(mh2, mh0))])
 	App.prog.slots["food"] = App.prog.make_food("bread", 2)
 	App.prog.use_food()
+
+static func _p6_forge_extract() -> void:
 	App.gold = 80
 	App.ore = 12
 	App.prog.root = 6
@@ -98,6 +112,8 @@ static func p6(host: Node) -> void:
 			named_q = App.quest_named_type != ""
 			break
 	printerr("P6: named_lock=" + App.quest_named_type + " named_ok=" + str(named_q))
+
+static func _p6_menus(ui: Variant) -> void:
 	App.prog.tool_type = "hatchet"
 	printerr("P6: tool_lock=" + App.prog.tool_type)
 	ui.open_loadout()
@@ -113,6 +129,8 @@ static func p6(host: Node) -> void:
 	printerr("P6: quest_open=" + str(ui.open) + " focus=" + str(ui.focus_btn != null))
 	ui.close_ui()
 	printerr("P6: food_hot_left=" + str(App.prog.food_left))
+
+static func _p6_bag() -> void:
 	printerr("P6: loop_ok=" + str(App.extracted and ForgeP.holds_of(App.prog, "weapon", "great_axe").size() > 0 and App.prog.SETS.size() == 8))
 	var cap: int = int(App.bal.bag_cap)
 	App.prog.bag.clear()
@@ -128,6 +146,3 @@ static func p6(host: Node) -> void:
 	var extra2: Dictionary = {"kind": "loot", "name": "Spare", "uid": 9002}
 	var blocked2: bool = not App.prog.add_to_bag(extra2)
 	printerr("P6: toast_hold=" + str(App.toast_t) + " hold_ok=" + str(is_equal_approx(App.toast_t, hold) and blocked2 and App.toast_msg == "Bag full."))
-	var t: SceneTree = host.get_tree()
-	await Escape.run(host)
-	quit_in(t.current_scene, 0.4)  # the escape sweep may have replaced the camp scene

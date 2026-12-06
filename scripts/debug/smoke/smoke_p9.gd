@@ -11,6 +11,29 @@ static func tree(host: Node) -> SceneTree:
 
 static func p9(host: Node) -> void:
 	var player: Variant = host.get("player")
+	_p9_media()
+	_p9_models()
+	_p9_playtest(host, player)
+	var skills: int = App.prog.SKILLS.size()
+	printerr("P9: skills=" + str(skills) + " sets=" + str(App.prog.SETS.size()))
+	printerr("P9: splash=" + str(ResourceLoader.exists("res://scenes/splash.tscn")))
+	tree(host).create_timer(1.2, true, false, true).timeout.connect(func():
+		var fps: float = Engine.get_frames_per_second()
+		printerr("P9: fps=" + str(fps))
+		printerr("P9: fps_ok=" + str(fps >= 55.0 or fps <= 5.0 or fps > 200.0))
+		printerr("P9: bitter_ok=" + str(App.bal.bitter_loop_offset > 15.0 and App.bal.bitter_loop_offset < 16.0))
+		printerr("P9: checklist_skills=" + str(skills == 11))
+		printerr("P9: checklist_sets=" + str(App.prog.SETS.size() == 8))
+		printerr("P9: archives_ok=" + str(CatS.ok()))
+		if App.playtest:
+			printerr("P9: playtest_live=" + str(App.playtest.live_running))
+			printerr("P9: playtest_moved=" + str(App.playtest.moved))
+			printerr("P9: playtest_sim=" + str(snapped(App.playtest.sim_t, 0.01)))
+			printerr("P9: playtest_live_ok=" + str(App.playtest.moved or App.playtest.sim_t > 0.2))
+		tree(host).quit()
+	)
+
+static func _p9_media() -> void:
 	printerr("P9: res=" + ProjectSettings.globalize_path("res://"))
 	printerr("P9: bitter_loop=" + str(App.bal.bitter_loop_offset))
 	printerr("P9: bitter_yt=" + str(T.BITTER_YT != ""))
@@ -25,6 +48,8 @@ static func p9(host: Node) -> void:
 		if not ResourceLoader.exists(n) and not FileAccess.file_exists(n):
 			sfx_ok = false
 	printerr("P9: sfx_ok=" + str(sfx_ok))
+
+static func _p9_models() -> void:
 	var models: Array = AnimS.catalog_models()
 	printerr("P9: anim_models=" + str(models.size()))
 	var need_ids: PackedStringArray = PackedStringArray(["player_male", "player_female", "slime", "guardian", "gate_master"])
@@ -50,6 +75,8 @@ static func p9(host: Node) -> void:
 	printerr("P9: arch_full=" + str(not CatS.by_id("full_3d_pass").is_empty()))
 	printerr("P9: arch_classic=" + str(not CatS.by_id("classic_2d").is_empty()))
 	printerr("P9: arch_art=" + str(not CatS.by_id("art_experiment").is_empty()))
+
+static func _p9_playtest(host: Node, player: Variant) -> void:
 	var sum: String = App.debug.play.run_medium()
 	printerr("P9: playtest=" + sum.replace("\n", " | "))
 	var extra: int = 0
@@ -65,21 +92,3 @@ static func p9(host: Node) -> void:
 		App.playtest.begin_smoke()
 		if App.playtest.has_method("advance_smoke"):
 			App.playtest.advance_smoke(1.0)
-	var skills: int = App.prog.SKILLS.size()
-	printerr("P9: skills=" + str(skills) + " sets=" + str(App.prog.SETS.size()))
-	printerr("P9: splash=" + str(ResourceLoader.exists("res://scenes/splash.tscn")))
-	tree(host).create_timer(1.2, true, false, true).timeout.connect(func():
-		var fps: float = Engine.get_frames_per_second()
-		printerr("P9: fps=" + str(fps))
-		printerr("P9: fps_ok=" + str(fps >= 55.0 or fps <= 5.0 or fps > 200.0))
-		printerr("P9: bitter_ok=" + str(App.bal.bitter_loop_offset > 15.0 and App.bal.bitter_loop_offset < 16.0))
-		printerr("P9: checklist_skills=" + str(skills == 11))
-		printerr("P9: checklist_sets=" + str(App.prog.SETS.size() == 8))
-		printerr("P9: archives_ok=" + str(CatS.ok()))
-		if App.playtest:
-			printerr("P9: playtest_live=" + str(App.playtest.live_running))
-			printerr("P9: playtest_moved=" + str(App.playtest.moved))
-			printerr("P9: playtest_sim=" + str(snapped(App.playtest.sim_t, 0.01)))
-			printerr("P9: playtest_live_ok=" + str(App.playtest.moved or App.playtest.sim_t > 0.2))
-		tree(host).quit()
-	)

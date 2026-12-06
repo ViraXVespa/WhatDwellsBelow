@@ -39,12 +39,37 @@ static func fight(pt: PlayHost, p: Node, enemy: Node) -> void:
 	var boss: bool = pt._is_boss(enemy)
 	var los: bool = pt._has_los(p, enemy)
 	var wide: bool = pt._has_wide_los(p, enemy) if pt._is_bow() else los
-	if pt._door_between(p, enemy):
-		var bypass: Vector2 = pt._door_bypass(p, enemy)
-		pt.move = pt._steer(p, bypass if bypass != Vector2.ZERO else pt._door_away(p))
-		pt.attack = false
-		pt._lock_aim(p, enemy)
+	if _door_blocked(pt, p, enemy):
 		return
+	var ranges: Dictionary = _hold_range(pt, rng, boss)
+	var hold: float = float(ranges["hold"])
+	var too_close: float = float(ranges["too_close"])
+	pt._lock_aim(p, enemy)
+	if App.tel and App.tel.dmg_dealt > 0.0:
+		pt.hit_something = true
+	Util.try_staff_special(pt, d, los)
+	Util.try_bow_special(pt, d, wide)
+	Util.try_axe_special(pt, d, los, enemy)
+	var can_shot: bool = d <= rng + 0.12 and (wide if pt._is_bow() else los)
+	if can_shot:
+		_hold_shot(pt, p, enemy, d, too_close, boss)
+		return
+	pt.attack = false
+	if _no_clear_shot(pt, p, enemy, d, hold, rng, los):
+		_reposition_fight(pt, p, enemy)
+		return
+	_close_in(pt, p, enemy, d, hold)
+
+static func _door_blocked(pt: PlayHost, p: Node, enemy: Node) -> bool:
+	if not pt._door_between(p, enemy):
+		return false
+	var bypass: Vector2 = pt._door_bypass(p, enemy)
+	pt.move = pt._steer(p, bypass if bypass != Vector2.ZERO else pt._door_away(p))
+	pt.attack = false
+	pt._lock_aim(p, enemy)
+	return true
+
+static func _hold_range(pt: PlayHost, rng: float, boss: bool) -> Dictionary:
 	var hold: float = clampf(rng * 0.86, 1.12, maxf(1.12, rng - 0.08))
 	var too_close: float = minf(hold * 0.52, maxf(0.78, rng * 0.34))
 	if pt._is_bow():
@@ -59,34 +84,29 @@ static func fight(pt: PlayHost, p: Node, enemy: Node) -> void:
 	elif boss:
 		hold = 3.9
 		too_close = 3.2
-	pt._lock_aim(p, enemy)
-	if App.tel and App.tel.dmg_dealt > 0.0:
-		pt.hit_something = true
-	Util.try_staff_special(pt, d, los)
-	Util.try_bow_special(pt, d, wide)
-	Util.try_axe_special(pt, d, los, enemy)
-	var can_shot: bool = d <= rng + 0.12 and (wide if pt._is_bow() else los)
-	if can_shot:
-		_hold_shot(pt, p, enemy, d, too_close, boss)
-		return
-	pt.attack = false
-	if (not los) or (d > hold and not pt._walk_clear(p, enemy)) or (pt._is_axe() and not pt._walk_clear(p, enemy) and d > rng):
-		if pt._has_path(p, enemy) and not Util.spinning(pt):
-			pt._follow_goal(p, enemy)
-			pt._lock_aim(p, enemy)
-			return
-		pt.path.clear()
-		pt.path_goal = null
-		var slide: Vector2 = pt._los_reposition(p, enemy)
-		if slide == Vector2.ZERO or Util.spinning(pt):
-			slide = Vector2(-pt.aim.y, pt.aim.x) * pt.strafe_sign
-			if pt.stuck_t > 0.45:
-				Human.flip_strafe(pt)
-		pt.move = pt._steer(p, slide)
+	return {"hold": hold, "too_close": too_close}
+
+static func _no_clear_shot(pt: PlayHost, p: Node, enemy: Node, d: float, hold: float, rng: float, los: bool) -> bool:
+	return (not los) or (d > hold and not pt._walk_clear(p, enemy)) or (pt._is_axe() and not pt._walk_clear(p, enemy) and d > rng)
+
+static func _reposition_fight(pt: PlayHost, p: Node, enemy: Node) -> void:
+	if pt._has_path(p, enemy) and not Util.spinning(pt):
+		pt._follow_goal(p, enemy)
 		pt._lock_aim(p, enemy)
-		if pt.stuck_t > 0.7:
-			Util.want_dash(pt)
 		return
+	pt.path.clear()
+	pt.path_goal = null
+	var slide: Vector2 = pt._los_reposition(p, enemy)
+	if slide == Vector2.ZERO or Util.spinning(pt):
+		slide = Vector2(-pt.aim.y, pt.aim.x) * pt.strafe_sign
+		if pt.stuck_t > 0.45:
+			Human.flip_strafe(pt)
+	pt.move = pt._steer(p, slide)
+	pt._lock_aim(p, enemy)
+	if pt.stuck_t > 0.7:
+		Util.want_dash(pt)
+
+static func _close_in(pt: PlayHost, p: Node, enemy: Node, d: float, hold: float) -> void:
 	if d > hold:
 		pt.move = pt._safe_step(p, pt.aim)
 		pt._lock_aim(p, enemy)

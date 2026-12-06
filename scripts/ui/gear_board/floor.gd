@@ -85,19 +85,12 @@ static func _live(minus: Control, plus: Control, prefer_plus: bool) -> Control:
 			return plus
 	return null
 
-static func _wire(ui: CanvasLayer) -> void:
-	var minus := _meta(ui, "loadout_floor_minus")
-	var plus := _meta(ui, "loadout_floor_plus")
-	var enter := _meta(ui, "loadout_enter")
-	var potion := _slot(ui, "potion")
-	var legs := _slot(ui, "legs")
-	var food := _slot(ui, "food")
-	var left_step := _live(minus, plus, false)
-	var right_step := _live(minus, plus, true)
-	var any_step := right_step if right_step else left_step
+static func _wire_slots(potion: Control, legs: Control, food: Control, enter: Control, left_step: Control, right_step: Control) -> void:
 	_nb(potion, "d", left_step if left_step else enter)
 	_nb(legs, "d", right_step if right_step else enter)
 	_nb(food, "d", right_step if right_step else enter)
+
+static func _wire_steps(minus: Control, plus: Control, enter: Control, potion: Control, legs: Control, food: Control) -> void:
 	if minus:
 		_nb(minus, "u", potion if potion else legs)
 		_nb(minus, "d", enter)
@@ -108,8 +101,24 @@ static func _wire(ui: CanvasLayer) -> void:
 		_nb(plus, "d", enter)
 		_nb(plus, "l", minus if minus and minus.focus_mode != Control.FOCUS_NONE else (legs if legs else potion))
 		_nb(plus, "r", enter)
+
+static func _wire_enter(enter: Control, any_step: Control, legs: Control) -> void:
 	if enter:
 		_nb(enter, "u", any_step if any_step else legs)
+
+static func _wire(ui: CanvasLayer) -> void:
+	var minus: Control = _meta(ui, "loadout_floor_minus")
+	var plus: Control = _meta(ui, "loadout_floor_plus")
+	var enter: Control = _meta(ui, "loadout_enter")
+	var potion: Control = _slot(ui, "potion")
+	var legs: Control = _slot(ui, "legs")
+	var food: Control = _slot(ui, "food")
+	var left_step: Control = _live(minus, plus, false)
+	var right_step: Control = _live(minus, plus, true)
+	var any_step: Control = right_step if right_step else left_step
+	_wire_slots(potion, legs, food, enter, left_step, right_step)
+	_wire_steps(minus, plus, enter, potion, legs, food)
+	_wire_enter(enter, any_step, legs)
 
 static func _restore(ui: CanvasLayer, was: Control) -> void:
 	var minus := _meta(ui, "loadout_floor_minus")

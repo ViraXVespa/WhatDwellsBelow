@@ -76,9 +76,7 @@ static func begin(pt: PlayHost) -> void:
 static func beat(pt: PlayHost, p: Node) -> void:
 	var gold: int = int(App.gold)
 	var kills: int = int(App.tel.kills) if App.tel else 0
-	var hp: float = 0.0
-	if p != null and p.get("hp") != null:
-		hp = float(p.hp)
+	var hp: float = _beat_hp(p)
 	var same: bool = gold == last_beat_gold and kills == last_beat_kills and last_goal == last_beat_goal and is_equal_approx(hp, last_beat_hp)
 	last_beat_gold = gold
 	last_beat_kills = kills
@@ -87,6 +85,19 @@ static func beat(pt: PlayHost, p: Node) -> void:
 	if same:
 		load("res://scripts/debug/playtest_log.gd")._check_combat(pt)
 		return
+	var ev: Dictionary = _beat_event(pt, p, gold, kills, hp)
+	events.append(ev)
+	load("res://scripts/debug/playtest_log.gd")._check_combat(pt)
+	flush_n += 1
+	if flush_n >= 24:
+		load("res://scripts/debug/playtest_log.gd")._flush(pt)
+
+static func _beat_hp(p: Node) -> float:
+	if p != null and p.get("hp") != null:
+		return float(p.hp)
+	return 0.0
+
+static func _beat_event(pt: PlayHost, p: Node, gold: int, kills: int, hp: float) -> Dictionary:
 	var ev: Dictionary = {
 		"ev": "beat",
 		"t": PlaytestLogUtil._t(pt),
@@ -107,11 +118,7 @@ static func beat(pt: PlayHost, p: Node) -> void:
 	if App.get("wood") != null and int(App.wood) != 0:
 		ev["wood"] = int(App.wood)
 	ev.merge(PlaytestLogUtil._beat_perf())
-	events.append(ev)
-	load("res://scripts/debug/playtest_log.gd")._check_combat(pt)
-	flush_n += 1
-	if flush_n >= 24:
-		load("res://scripts/debug/playtest_log.gd")._flush(pt)
+	return ev
 
 static func decide(pt: PlayHost, p: Node, name: String, why: String, extra: Dictionary = {}) -> void:
 	Beat.decide(pt, p, name, why, extra)

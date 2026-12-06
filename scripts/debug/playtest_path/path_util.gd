@@ -190,30 +190,67 @@ static func _into_dark(pt: PlayHost, cell: Vector2i) -> Vector2i:
 	return fallback
 
 static func frontier_goal(pt: PlayHost, start: Vector2i) -> Vector2i:
-	var locked: Vector2i = _seek_lock(pt)
-	if locked.x > -900 and locked != start and _floor_step(pt, locked) and not _seek_banned(pt, locked):
-		if not revealed(pt, locked) and _manh(locked, start) > 1:
-			pt.remove_meta("seek_goal")
-		else:
-			var cell_t: float = 0.0
-			if pt.has_meta("cell_t"):
-				cell_t = float(pt.get_meta("cell_t"))
-			if cell_t < 2.0 or _manh(locked, start) > 2:
-				var crumb: Array = _meta_arr(pt, "crumb")
-				var leaving: bool = false
-				if crumb.size() > 0:
-					var tail: Variant = crumb[crumb.size() - 1]
-					leaving = tail is Vector2i and (tail as Vector2i) == locked
-				if not leaving:
-					_crumb_note(pt, start)
-				return locked
-			_seek_ban(pt, locked)
+	var locked: Vector2i = _locked_goal(pt, start)
+	if locked.x > -900:
+		return locked
 	if _is_frontier(pt, start):
 		var into: Vector2i = _into_dark(pt, start)
 		if into != start:
 			_crumb_note(pt, start)
 			pt.set_meta("seek_goal", into)
 			return into
+	var found: Vector2i = _scan_frontier(pt, start)
+	if found != start:
+		return found
+	var back: Vector2i = _crumb_leave(pt, start)
+	if back != start:
+		pt.set_meta("seek_goal", back)
+		return back
+	if pt.has_meta("seek_goal"):
+		pt.remove_meta("seek_goal")
+	return start
+
+static func _locked_goal(pt: PlayHost, start: Vector2i) -> Vector2i:
+	var locked: Vector2i = _seek_lock(pt)
+	if locked.x <= -900 or locked == start or not _floor_step(pt, locked) or _seek_banned(pt, locked):
+		return Vector2i(-999, -999)
+	if not revealed(pt, locked) and _manh(locked, start) > 1:
+		pt.remove_meta("seek_goal")
+		return Vector2i(-999, -999)
+	var cell_t: float = 0.0
+	if pt.has_meta("cell_t"):
+		cell_t = float(pt.get_meta("cell_t"))
+	if cell_t < 2.0 or _manh(locked, start) > 2:
+		var crumb: Array = _meta_arr(pt, "crumb")
+		var leaving: bool = false
+		if crumb.size() > 0:
+			var tail: Variant = crumb[crumb.size() - 1]
+			leaving = tail is Vector2i and (tail as Vector2i) == locked
+		if not leaving:
+			_crumb_note(pt, start)
+		return locked
+	_seek_ban(pt, locked)
+	return Vector2i(-999, -999)
+
+static func _rank_frontier(fwd_d: int, side_d: int, cur: Vector2i, start: Vector2i, md: int, travel: Vector2i) -> int:
+	var along: int = (cur.x - start.x) * travel.x + (cur.y - start.y) * travel.y
+	if along > 0 and (fwd_d < 0 or md < fwd_d):
+		return 1
+	if along == 0 and md >= SIDE_LEAVE and (side_d < 0 or md < side_d):
+		return 2
+	return 0
+
+static func _expand_frontier(pt: PlayHost, q: Array[Vector2i], walked: Dictionary, cur: Vector2i) -> void:
+	for n2: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+		var nxt: Vector2i = cur + n2
+		if walked.has(nxt) or not _floor_step(pt, nxt):
+			continue
+		if not revealed(pt, nxt) and not _is_frontier(pt, nxt):
+			continue
+		walked[nxt] = true
+		q.append(nxt)
+
+static func _scan_frontier(pt: PlayHost, start: Vector2i) -> Vector2i:
 	var travel: Vector2i = _travel_axis(pt, start)
 	var best_fwd: Vector2i = start
 	var best_fwd_d: int = -1
@@ -229,23 +266,16 @@ static func frontier_goal(pt: PlayHost, start: Vector2i) -> Vector2i:
 		head += 1
 		var md: int = _manh(cur, start)
 		if cur != start and _is_frontier(pt, cur) and not _seek_banned(pt, cur):
-			var along: int = (cur.x - start.x) * travel.x + (cur.y - start.y) * travel.y
-			if along > 0 and (best_fwd_d < 0 or md < best_fwd_d):
+			var rank: int = _rank_frontier(best_fwd_d, best_side_d, cur, start, md, travel)
+			if rank == 1:
 				best_fwd = cur
 				best_fwd_d = md
-			elif along == 0 and md >= SIDE_LEAVE and (best_side_d < 0 or md < best_side_d):
+			elif rank == 2:
 				best_side = cur
 				best_side_d = md
 		if md >= REACH:
 			continue
-		for n2: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
-			var nxt: Vector2i = cur + n2
-			if walked.has(nxt) or not _floor_step(pt, nxt):
-				continue
-			if not revealed(pt, nxt) and not _is_frontier(pt, nxt):
-				continue
-			walked[nxt] = true
-			q.append(nxt)
+		_expand_frontier(pt, q, walked, cur)
 	if best_fwd_d >= 0:
 		_crumb_note(pt, start)
 		pt.set_meta("seek_goal", best_fwd)
@@ -254,12 +284,6 @@ static func frontier_goal(pt: PlayHost, start: Vector2i) -> Vector2i:
 		_crumb_note(pt, start)
 		pt.set_meta("seek_goal", best_side)
 		return best_side
-	var back: Vector2i = _crumb_leave(pt, start)
-	if back != start:
-		pt.set_meta("seek_goal", back)
-		return back
-	if pt.has_meta("seek_goal"):
-		pt.remove_meta("seek_goal")
 	return start
 
 static func opens_toward(pt: PlayHost, start: Vector2i, goal: Vector2i) -> bool:
@@ -276,6 +300,17 @@ static func astar(pt: PlayHost, p: Node, dest: Node, known_only: bool = false) -
 	var grid: PackedByteArray = dim.grid
 	var w: int = dim.w
 	var h: int = dim.h
+	var ends: Array[Vector2i] = _astar_endpoints(pt, p, dest)
+	var start: Vector2i = ends[0]
+	var goal: Vector2i = ends[1]
+	if not pt._steer_floor(goal) or pt._prop_cell(goal):
+		return out
+	if start == goal:
+		out.append(goal)
+		return out
+	return _astar_search(pt, start, goal, grid, w, h, known_only)
+
+static func _astar_endpoints(pt: PlayHost, p: Node, dest: Node) -> Array[Vector2i]:
 	var start: Vector2i = pt._cell_of_pos((p as Node3D).global_position)
 	var raw_goal: Vector2i = pt._stand_cell(p, dest)
 	if not pt._steer_floor(start) or pt._prop_cell(start):
@@ -284,11 +319,19 @@ static func astar(pt: PlayHost, p: Node, dest: Node, known_only: bool = false) -
 				start += n
 				break
 	var goal: Vector2i = _toward(pt, start, raw_goal)
-	if not pt._steer_floor(goal) or pt._prop_cell(goal):
-		return out
-	if start == goal:
-		out.append(goal)
-		return out
+	return [start, goal]
+
+static func _astar_best(open: Array[Vector2i], fscore: Dictionary) -> int:
+	var best_i: int = 0
+	var best_f: float = float(fscore.get(open[0], 1e9))
+	for i: int in open.size():
+		var f: float = float(fscore.get(open[i], 1e9))
+		if f < best_f:
+			best_f = f
+			best_i = i
+	return best_i
+
+static func _astar_search(pt: PlayHost, start: Vector2i, goal: Vector2i, grid: PackedByteArray, w: int, h: int, known_only: bool) -> Array[Vector2i]:
 	var open: Array[Vector2i] = [start]
 	var came: Dictionary = {}
 	var gscore: Dictionary = {}
@@ -303,39 +346,39 @@ static func astar(pt: PlayHost, p: Node, dest: Node, known_only: bool = false) -
 	var max_y: int = start.y + REACH + 1
 	while not open.is_empty() and guard < ASTAR_GUARD:
 		guard += 1
-		var best_i: int = 0
-		var best_f: float = float(fscore.get(open[0], 1e9))
-		for i: int in open.size():
-			var f: float = float(fscore.get(open[i], 1e9))
-			if f < best_f:
-				best_f = f
-				best_i = i
+		var best_i: int = _astar_best(open, fscore)
 		var cur: Vector2i = open[best_i]
 		open.remove_at(best_i)
 		if cur == goal:
-			var step: Vector2i = cur
-			var rev: Array[Vector2i] = []
-			while step != start:
-				rev.append(step)
-				if not came.has(step):
-					break
-				step = came[step]
-			rev.reverse()
-			return rev
+			return _astar_reconstruct(came, start, cur)
 		closed[cur] = true
-		for n2: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
-			var nxt: Vector2i = cur + n2
-			if nxt.x < min_x or nxt.x > max_x or nxt.y < min_y or nxt.y > max_y:
-				continue
-			if closed.has(nxt) or not pt._floor_cell(grid, w, h, nxt):
-				continue
-			if known_only and nxt != goal and not revealed(pt, nxt):
-				continue
-			var tg: int = int(gscore.get(cur, 0)) + 1
-			if tg < int(gscore.get(nxt, 1 << 30)):
-				came[nxt] = cur
-				gscore[nxt] = tg
-				fscore[nxt] = float(tg) + nxt.distance_to(goal)
-				if open.find(nxt) < 0:
-					open.append(nxt)
-	return out
+		_astar_expand(pt, open, came, gscore, fscore, closed, cur, goal, grid, w, h, min_x, max_x, min_y, max_y, known_only)
+	return []
+
+static func _astar_expand(pt: PlayHost, open: Array[Vector2i], came: Dictionary, gscore: Dictionary, fscore: Dictionary, closed: Dictionary, cur: Vector2i, goal: Vector2i, grid: PackedByteArray, w: int, h: int, min_x: int, max_x: int, min_y: int, max_y: int, known_only: bool) -> void:
+	for n2: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+		var nxt: Vector2i = cur + n2
+		if nxt.x < min_x or nxt.x > max_x or nxt.y < min_y or nxt.y > max_y:
+			continue
+		if closed.has(nxt) or not pt._floor_cell(grid, w, h, nxt):
+			continue
+		if known_only and nxt != goal and not revealed(pt, nxt):
+			continue
+		var tg: int = int(gscore.get(cur, 0)) + 1
+		if tg < int(gscore.get(nxt, 1 << 30)):
+			came[nxt] = cur
+			gscore[nxt] = tg
+			fscore[nxt] = float(tg) + nxt.distance_to(goal)
+			if open.find(nxt) < 0:
+				open.append(nxt)
+
+static func _astar_reconstruct(came: Dictionary, start: Vector2i, goal: Vector2i) -> Array[Vector2i]:
+	var step: Vector2i = goal
+	var rev: Array[Vector2i] = []
+	while step != start:
+		rev.append(step)
+		if not came.has(step):
+			break
+		step = came[step]
+	rev.reverse()
+	return rev

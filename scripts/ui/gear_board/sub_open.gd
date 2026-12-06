@@ -7,7 +7,7 @@ const ThemeS := preload("res://scripts/ui/theme.gd")
 const Icons := preload("res://scripts/ui/gear_icons.gd")
 const TipPlace := preload("res://scripts/ui/tip_place.gd")
 
-static func open_sub(ui: CanvasLayer, slot: String) -> void:
+static func _sub_panel(ui: CanvasLayer, slot: String) -> VBoxContainer:
 	var src: Control = Board.find_sel(ui)
 	if src == null:
 		src = ui.get_viewport().gui_get_focus_owner()
@@ -30,10 +30,13 @@ static func open_sub(ui: CanvasLayer, slot: String) -> void:
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 6)
 	panel.add_child(box)
+	return box
+
+static func _sub_head(ui: CanvasLayer, box: Control, slot: String, anvil: bool) -> void:
 	var head := App.tr("sub_open.reequip_slot").format({"slot": Fmt.slot_name(slot)})
 	var blurb := App.tr("sub_open.at_risk_gear_is_lost")
 	var blurb_col := ThemeS.INK_SOFT
-	if load("res://scripts/ui/gear_board/board_sub.gd")._is_anvil(ui):
+	if anvil:
 		if str(ui.get("anvil_tab")) == "forge":
 			head = App.tr("sub_open.forge_slot").format({"slot": Fmt.slot_name(slot)})
 			blurb = App.tr("sub_open.set_type_rarity_level_and")
@@ -43,17 +46,15 @@ static func open_sub(ui: CanvasLayer, slot: String) -> void:
 			blurb_col = ThemeS.DANGER
 	box.add_child(ThemeS.lab(head, 22, ThemeS.INK))
 	box.add_child(ThemeS.lab(blurb, 16, blurb_col))
-	if load("res://scripts/ui/gear_board/board_sub.gd")._is_anvil(ui) and str(ui.get("anvil_tab")) == "forge":
-		load("res://scripts/ui/gear_board/board_sub.gd")._open_forge(ui, box, slot)
-		return
-	var first: Button = null
+
+static func _sub_rows(ui: CanvasLayer, box: Control, slot: String, anvil: bool) -> Array[Button]:
 	var rows: Array
-	if load("res://scripts/ui/gear_board/board_sub.gd")._is_anvil(ui):
+	if anvil:
 		rows = load("res://scripts/ui/gear_board/board_sub.gd")._anvil().options_for(slot, ui)
 	else:
 		rows = Text.options_for(slot)
 	if rows.is_empty():
-		if load("res://scripts/ui/gear_board/board_sub.gd")._is_anvil(ui):
+		if anvil:
 			box.add_child(ThemeS.lab(App.tr("sub_open.no_at_risk_pieces_for"), 18, ThemeS.INK_SOFT))
 		else:
 			box.add_child(ThemeS.lab(App.tr("sub_open.nothing_else_for_this_slot"), 18, ThemeS.INK_SOFT))
@@ -63,10 +64,10 @@ static func open_sub(ui: CanvasLayer, slot: String) -> void:
 	var opts: Array[Button] = []
 	for row: Dictionary in rows:
 		var it: Dictionary = row.it
-		var key := "opt:%s:%s:%d" % [str(row.src), slot, int(row.uid)]
+		var key: String = "opt:%s:%s:%d" % [str(row.src), slot, int(row.uid)]
 		var pick_row: Dictionary = row.duplicate(true)
 		pick_row.it = it.duplicate(true)
-		var b := Icons.pick_btn(it)
+		var b: Button = Icons.pick_btn(it)
 		load("res://scripts/ui/gear_board/board_sub.gd")._paint_opt(b, it)
 		b.set_meta("inv_key", key)
 		b.set_meta("inv_it", it.duplicate(true))
@@ -74,21 +75,23 @@ static func open_sub(ui: CanvasLayer, slot: String) -> void:
 		b.pressed.connect(func(): pick(ui, slot, pick_row))
 		grid.add_child(b)
 		opts.append(b)
-		if first == null:
-			first = b
-	if load("res://scripts/ui/gear_board/board_sub.gd")._is_anvil(ui):
-		load("res://scripts/ui/gear_board/board_sub.gd")._add_strip(box, [
-			{"action": "ui_accept", "verb": "analyze", "gap": true},
-			{"action": "ui_cancel", "verb": "close", "gap": true},
-		])
-		if first == null:
-			ui.focus_btn = null
-			return
-		ui.inv_sel = str(first.get_meta("inv_key", "slot:" + slot))
-		ui.focus_btn = first
-		first.grab_focus()
-		Board.refresh(ui)
+	return opts
+
+static func _sub_anvil_tail(ui: CanvasLayer, box: Control, slot: String, opts: Array[Button]) -> void:
+	load("res://scripts/ui/gear_board/board_sub.gd")._add_strip(box, [
+		{"action": "ui_accept", "verb": "analyze", "gap": true},
+		{"action": "ui_cancel", "verb": "close", "gap": true},
+	])
+	var first: Button = opts[0] if not opts.is_empty() else null
+	if first == null:
+		ui.focus_btn = null
 		return
+	ui.inv_sel = str(first.get_meta("inv_key", "slot:" + slot))
+	ui.focus_btn = first
+	first.grab_focus()
+	Board.refresh(ui)
+
+static func _sub_back_tail(ui: CanvasLayer, box: Control, slot: String, opts: Array[Button]) -> void:
 	var back := Button.new()
 	back.text = App.tr("common.back")
 	back.custom_minimum_size = Vector2(0, 40)
@@ -110,8 +113,7 @@ static func open_sub(ui: CanvasLayer, slot: String) -> void:
 		)
 	box.add_child(back)
 	_wire_opt_focus(opts, back)
-	if first == null:
-		first = back
+	var first: Button = opts[0] if not opts.is_empty() else back
 	ui.inv_sel = str(first.get_meta("inv_key", "slot:" + slot))
 	ui.focus_btn = first
 	first.grab_focus()
@@ -122,6 +124,19 @@ static func open_sub(ui: CanvasLayer, slot: String) -> void:
 			if is_instance_valid(ui):
 				Board.place_tip(ui)
 		, CONNECT_ONE_SHOT)
+
+static func open_sub(ui: CanvasLayer, slot: String) -> void:
+	var box: VBoxContainer = _sub_panel(ui, slot)
+	var anvil: bool = load("res://scripts/ui/gear_board/board_sub.gd")._is_anvil(ui)
+	_sub_head(ui, box, slot, anvil)
+	if anvil and str(ui.get("anvil_tab")) == "forge":
+		load("res://scripts/ui/gear_board/board_sub.gd")._open_forge(ui, box, slot)
+		return
+	var opts: Array[Button] = _sub_rows(ui, box, slot, anvil)
+	if anvil:
+		_sub_anvil_tail(ui, box, slot, opts)
+		return
+	_sub_back_tail(ui, box, slot, opts)
 
 static func _wire_opt_focus(opts: Array[Button], back: Button) -> void:
 	var n: int = opts.size()

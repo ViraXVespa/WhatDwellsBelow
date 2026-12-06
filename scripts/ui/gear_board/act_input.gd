@@ -46,25 +46,22 @@ static func tick_x(ui: CanvasLayer, delta: float) -> void:
 static func input_tick(ui: CanvasLayer, event: InputEvent) -> bool:
 	return handle_event(ui, event)
 
-static func handle_event(ui: CanvasLayer, event: InputEvent) -> bool:
-	if event is InputEventMouse:
-		return false
-	if swallowing() and Pad.is_back(event):
+static func _handle_sub(ui: CanvasLayer, event: InputEvent) -> bool:
+	if is_tip(event):
+		cycle_tip(ui)
 		return true
-	if bool(ui.get("gear_sub")):
-		if is_tip(event):
-			cycle_tip(ui)
-			return true
-		if Pad.is_back(event):
-			back_sub(ui)
-			return true
-		if Pad.tab_delta(event) != 0:
-			return true
-		if Pad.page_delta(event) != 0:
-			if str(ui.get("forge_phase")) == "pick":
-				cycle_stats(ui, Pad.page_delta(event))
-			return true
-		return false
+	if Pad.is_back(event):
+		back_sub(ui)
+		return true
+	if Pad.tab_delta(event) != 0:
+		return true
+	if Pad.page_delta(event) != 0:
+		if str(ui.get("forge_phase")) == "pick":
+			cycle_stats(ui, Pad.page_delta(event))
+		return true
+	return false
+
+static func _handle_board(ui: CanvasLayer, event: InputEvent) -> bool:
 	if is_tip(event):
 		cycle_tip(ui)
 		return true
@@ -79,6 +76,15 @@ static func handle_event(ui: CanvasLayer, event: InputEvent) -> bool:
 		cycle_stats(ui, 1)
 		return true
 	return false
+
+static func handle_event(ui: CanvasLayer, event: InputEvent) -> bool:
+	if event is InputEventMouse:
+		return false
+	if swallowing() and Pad.is_back(event):
+		return true
+	if bool(ui.get("gear_sub")):
+		return _handle_sub(ui, event)
+	return _handle_board(ui, event)
 
 static func back_sub(ui: CanvasLayer) -> void:
 	var phase := str(ui.get("forge_phase"))

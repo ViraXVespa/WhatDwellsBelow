@@ -3,6 +3,49 @@ extends Object
 const Cat := preload("res://scripts/data/archives/archives_catalog.gd")
 const Prompts := preload("res://scripts/input/prompts.gd")
 
+static func _must_open_pages() -> bool:
+	return OS.has_feature("web") or not can_spawn_local() or not git_repo() or not have_git()
+
+static func _checkout_snapshot(host: Node, wt: String, sha: String) -> bool:
+	if not worktree_ready(wt, sha):
+		set_status(host, Prompts.fmt(App.tr("launch.checking_out_sha").format({"sha": sha.substr(0, 7)})), 0.08)
+		var ok: bool = await ensure_worktree(host, wt, sha)
+		if host.archive_cancel:
+			await cancel(host)
+			return false
+		if not ok:
+			await fail(host, App.tr("launch.checkout_failed"))
+			return false
+	else:
+		set_status(host, App.tr("launch.opening_snapshot"), 0.4)
+		await beat(host, 0.2)
+	return true
+
+static func _import_snapshot(host: Node, wt: String) -> bool:
+	if imported(wt):
+		return true
+	set_status(host, Prompts.fmt(App.tr("launch.importing_archived_project")), 0.48)
+	var ok2: bool = await run_wait(host, OS.get_executable_path(), PackedStringArray(["--headless", "--path", wt, "--import"]), 0.48, 0.9)
+	if host.archive_cancel:
+		await cancel(host)
+		return false
+	if not ok2 or not imported(wt):
+		await fail(host, App.tr("launch.import_failed"))
+		return false
+	return true
+
+static func _launch_snapshot(host: Node, wt: String) -> void:
+	set_status(host, "Launching…", 1.0)
+	await beat(host, 0.15)
+	var pid: int = OS.create_process(OS.get_executable_path(), PackedStringArray(["--path", wt]))
+	if pid == -1:
+		await fail(host, App.tr("launch.could_not_launch"))
+		return
+	if host.loader:
+		host.loader.finish()
+	host._menu_loading = false
+	await watch_child(host, pid)
+
 static func run(host: Node, id: String) -> void:
 	host.archive_cancel = false
 	host.archive_job_pid = -1
@@ -15,54 +58,28 @@ static func run(host: Node, id: String) -> void:
 	if e.is_empty():
 		await fail(host, App.tr("launch.unknown_archive"))
 		return
-	if OS.has_feature("web") or not can_spawn_local() or not git_repo() or not have_git():
+	if _must_open_pages():
 		await open_pages(host, e)
 		return
-	var wt := worktree_dir(id)
-	var sha := str(e.get("commit", ""))
+	var wt: String = worktree_dir(id)
+	var sha: String = str(e.get("commit", ""))
 	if host.archive_cancel:
 		await cancel(host)
 		return
-	if not worktree_ready(wt, sha):
-		set_status(host, Prompts.fmt(App.tr("launch.checking_out_sha").format({"sha": sha.substr(0, 7)})), 0.08)
-		var ok := await ensure_worktree(host, wt, sha)
-		if host.archive_cancel:
-			await cancel(host)
-			return
-		if not ok:
-			await fail(host, App.tr("launch.checkout_failed"))
-			return
-	else:
-		set_status(host, App.tr("launch.opening_snapshot"), 0.4)
-		await beat(host, 0.2)
+	if not await _checkout_snapshot(host, wt, sha):
+		return
 	if host.archive_cancel:
 		await cancel(host)
 		return
 	set_status(host, App.tr("launch.isolating_save_data"), 0.45)
 	stamp_name(wt, label)
 	await host.get_tree().process_frame
-	if not imported(wt):
-		set_status(host, Prompts.fmt(App.tr("launch.importing_archived_project")), 0.48)
-		var ok2 := await run_wait(host, OS.get_executable_path(), PackedStringArray(["--headless", "--path", wt, "--import"]), 0.48, 0.9)
-		if host.archive_cancel:
-			await cancel(host)
-			return
-		if not ok2 or not imported(wt):
-			await fail(host, App.tr("launch.import_failed"))
-			return
+	if not await _import_snapshot(host, wt):
+		return
 	if host.archive_cancel:
 		await cancel(host)
 		return
-	set_status(host, "Launching…", 1.0)
-	await beat(host, 0.15)
-	var pid := OS.create_process(OS.get_executable_path(), PackedStringArray(["--path", wt]))
-	if pid == -1:
-		await fail(host, App.tr("launch.could_not_launch"))
-		return
-	if host.loader:
-		host.loader.finish()
-	host._menu_loading = false
-	await watch_child(host, pid)
+	await _launch_snapshot(host, wt)
 
 static func watch_child(host: Node, pid: int) -> void:
 	host.archive_job_pid = pid

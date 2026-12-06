@@ -55,6 +55,25 @@ func strike() -> Dictionary:
 	if hits <= 0:
 		return {"ok": false, "done": true}
 	hits -= 1
+	var chance: float = _roll_chance()
+	var ok := randf() < clampf(chance, 0.05, 0.95)
+	var yields: Dictionary = {"ore": 0, "wood": 0, "gold": 0}
+	if ok:
+		yields = _grant_yield()
+	App.sfx("wood" if kind == "wood" else "mine")
+	var msg: String = _strike_message(ok, int(yields["gold"]))
+	App.toast(msg)
+	_flash()
+	var done := hits <= 0
+	if done:
+		_break()
+	else:
+		refresh()
+		if label:
+			label.text = (tr("gather_node.text") % [label.text, hits])
+	return {"ok": ok, "done": done, "ore": int(yields["ore"]), "wood": int(yields["wood"]), "gold": int(yields["gold"])}
+
+func _roll_chance() -> float:
 	var chance := App.bal.wood_chance if kind == "wood" else App.bal.mine_chance
 	var tap: float = App.prog.tool_quality() * App.bal.tool_gather + float(App.prog.set_stats().gather) + App.prog.gear_stat("yield_chance")
 	if kind == "wood":
@@ -67,49 +86,44 @@ func strike() -> Dictionary:
 		App.mine_hits_landed += 1
 		if App.tel:
 			App.tel.mine_hits += 1
-	var ok := randf() < clampf(chance, 0.05, 0.95)
-	var gold := 0
+	return chance
+
+func _grant_yield() -> Dictionary:
 	var ore := 0
 	var wood := 0
-	if ok:
-		if kind == "wood":
-			wood = 1
-			App.wood += wood
-			App.wood_success += 1
-			App.prog.add_run_xp("wood", App.bal.xp_gather)
-			if App.tel:
-				App.tel.wood_ok += 1
-			if randf() < 0.18:
-				App.prog.root += 1
-		else:
-			ore = 1
-			App.ore += ore
-			App.mine_success += 1
-			App.prog.add_run_xp("mine", App.bal.xp_gather)
-			if App.tel:
-				App.tel.mine_ok += 1
-		if randf() < 0.25:
-			gold = 1 + randi() % 3
-			App.gain_gold(gold)
-	App.sfx("wood" if kind == "wood" else "mine")
-	var msg := tr("gather_node.clink")
-	if ok:
-		if kind == "wood":
-			msg = tr("gather_node.1_wood")
-		else:
-			msg = tr("gather_node.1_ore")
-		if gold > 0:
-			msg += "  +%dg" % gold
-	App.toast(msg)
-	_flash()
-	var done := hits <= 0
-	if done:
-		_break()
+	var gold := 0
+	if kind == "wood":
+		wood = 1
+		App.wood += wood
+		App.wood_success += 1
+		App.prog.add_run_xp("wood", App.bal.xp_gather)
+		if App.tel:
+			App.tel.wood_ok += 1
+		if randf() < 0.18:
+			App.prog.root += 1
 	else:
-		refresh()
-		if label:
-			label.text = (tr("gather_node.text") % [label.text, hits])
-	return {"ok": ok, "done": done, "ore": ore, "wood": wood, "gold": gold}
+		ore = 1
+		App.ore += ore
+		App.mine_success += 1
+		App.prog.add_run_xp("mine", App.bal.xp_gather)
+		if App.tel:
+			App.tel.mine_ok += 1
+	if randf() < 0.25:
+		gold = 1 + randi() % 3
+		App.gain_gold(gold)
+	return {"ore": ore, "wood": wood, "gold": gold}
+
+func _strike_message(ok: bool, gold: int) -> String:
+	var msg := tr("gather_node.clink")
+	if not ok:
+		return msg
+	if kind == "wood":
+		msg = tr("gather_node.1_wood")
+	else:
+		msg = tr("gather_node.1_ore")
+	if gold > 0:
+		msg += "  +%dg" % gold
+	return msg
 
 func _sync_interval() -> void:
 	interval = GatherRules.interval_for(kind)

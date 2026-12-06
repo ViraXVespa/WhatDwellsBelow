@@ -46,6 +46,55 @@ static func accept_pressed(event: InputEvent) -> bool:
 		return true
 	return false
 
+static func _handle_values_page(host, event: InputEvent) -> bool:
+	if event.is_action_pressed("ui_down"):
+		DebugMenuVal.val_nudge(host, 1)
+		host.get_viewport().set_input_as_handled()
+		return true
+	if event.is_action_pressed("ui_up"):
+		DebugMenuVal.val_nudge(host, -1)
+		host.get_viewport().set_input_as_handled()
+		return true
+	if event.is_action_pressed("ui_left"):
+		DebugMenuVal.val_nudge_col(host, -1)
+		host.get_viewport().set_input_as_handled()
+		return true
+	if event.is_action_pressed("ui_right"):
+		DebugMenuVal.val_nudge_col(host, 1)
+		host.get_viewport().set_input_as_handled()
+		return true
+	if accept_pressed(event):
+		DebugMenuVal.val_accept(host)
+		host.get_viewport().set_input_as_handled()
+		return true
+	if event.is_action_pressed("ui_cancel") or event.is_action_pressed("pause"):
+		if DebugMenuVal.val_cancel(host):
+			host.get_viewport().set_input_as_handled()
+			return true
+	return false
+
+static func _handle_focus_keys(host, event: InputEvent) -> bool:
+	if event.is_action_pressed("ui_down"):
+		host._nudge_focus(1)
+		host.get_viewport().set_input_as_handled()
+		return true
+	if event.is_action_pressed("ui_up"):
+		host._nudge_focus(-1)
+		host.get_viewport().set_input_as_handled()
+		return true
+	return false
+
+static func _handle_cancel(host, event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel") or event.is_action_pressed("pause"):
+		if str(host.page) != "values":
+			host.page = "values"
+			host._rebuild()
+		else:
+			host.hide_menu()
+		if App.has_method("swallow_close_pad"):
+			App.swallow_close_pad()
+		host.get_viewport().set_input_as_handled()
+
 static func handle_input(host, event: InputEvent) -> void:
 	if not host.open or host._busy_anim():
 		return
@@ -60,44 +109,8 @@ static func handle_input(host, event: InputEvent) -> void:
 		host.get_viewport().set_input_as_handled()
 		return
 	if str(host.page) == "values":
-		if event.is_action_pressed("ui_down"):
-			DebugMenuVal.val_nudge(host, 1)
-			host.get_viewport().set_input_as_handled()
+		if _handle_values_page(host, event):
 			return
-		if event.is_action_pressed("ui_up"):
-			DebugMenuVal.val_nudge(host, -1)
-			host.get_viewport().set_input_as_handled()
-			return
-		if event.is_action_pressed("ui_left"):
-			DebugMenuVal.val_nudge_col(host, -1)
-			host.get_viewport().set_input_as_handled()
-			return
-		if event.is_action_pressed("ui_right"):
-			DebugMenuVal.val_nudge_col(host, 1)
-			host.get_viewport().set_input_as_handled()
-			return
-		if accept_pressed(event):
-			DebugMenuVal.val_accept(host)
-			host.get_viewport().set_input_as_handled()
-			return
-		if event.is_action_pressed("ui_cancel") or event.is_action_pressed("pause"):
-			if DebugMenuVal.val_cancel(host):
-				host.get_viewport().set_input_as_handled()
-				return
-	elif event.is_action_pressed("ui_down"):
-		host._nudge_focus(1)
-		host.get_viewport().set_input_as_handled()
+	elif _handle_focus_keys(host, event):
 		return
-	elif event.is_action_pressed("ui_up"):
-		host._nudge_focus(-1)
-		host.get_viewport().set_input_as_handled()
-		return
-	if event.is_action_pressed("ui_cancel") or event.is_action_pressed("pause"):
-		if str(host.page) != "values":
-			host.page = "values"
-			host._rebuild()
-		else:
-			host.hide_menu()
-		if App.has_method("swallow_close_pad"):
-			App.swallow_close_pad()
-		host.get_viewport().set_input_as_handled()
+	_handle_cancel(host, event)

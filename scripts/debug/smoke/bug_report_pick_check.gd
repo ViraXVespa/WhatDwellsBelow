@@ -27,8 +27,14 @@ static func faults(host: Node) -> PackedStringArray:
 	var dob: OptionButton = obs[0]
 	var job: OptionButton = obs[1]
 	var desc: Label = h.find_child("report_about", true, false)
+	_pad_walk(out, form, h, dob, job, desc, host.get_viewport())
+	var pop: PopupMenu = dob.get_popup()
+	_tap_checks(out, form, h, dob, job, pop, desc, host.get_viewport())
+	h.queue_free()
+	return out
+
+static func _pad_walk(out: PackedStringArray, form: Dictionary, h: VBoxContainer, dob: OptionButton, job: OptionButton, desc: Label, vp: Viewport) -> void:
 	_need(out, job.disabled and h.info_btns.size() == 2, "pad: Job starts disabled, two picker buttons")
-	var vp: Viewport = host.get_viewport()
 	h.position.y = vp.get_visible_rect().end.y - 300.0  # near the bottom: the Door list must cap
 	dob.grab_focus()
 	for a: String in ["ui_accept", "ui_down", "ui_down"]:
@@ -56,6 +62,8 @@ static func faults(host: Node) -> PackedStringArray:
 		for a: String in ["ui_accept", "ui_down", "ui_accept"]:
 			_tap(vp, a)
 		_need(out, form.job == str(withjobs[0].jobs[0].key) and Send.category(form) == str(withjobs[0].key) + "." + form.job, "pad: A, down, A picks the first job")
+
+static func _tap_checks(out: PackedStringArray, form: Dictionary, h: VBoxContainer, dob: OptionButton, job: OptionButton, pop: PopupMenu, desc: Label, vp: Viewport) -> void:
 	dob.select(0)
 	dob.item_selected.emit(0)
 	_need(out, form.door == "" and form.job == "" and job.disabled, "pad: changing the door resets the job")
@@ -65,8 +73,6 @@ static func faults(host: Node) -> PackedStringArray:
 	_need(out, pop.visible and form.door == str(Pick.doors()[2].key) and desc.text == str(Pick.doors()[2].about), "tap: the 1st tap picks and describes, list open")
 	_click(vp, pop, 3)
 	_need(out, not pop.visible and form.door == str(Pick.doors()[2].key), "tap: the 2nd tap closes the list")
-	h.queue_free()
-	return out
 
 static func _need(out: PackedStringArray, ok: bool, what: String) -> void:
 	if not ok:

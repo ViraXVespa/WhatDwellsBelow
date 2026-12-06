@@ -6,9 +6,14 @@ const CliArgs := preload("res://scripts/app/cli_args.gd")
 const DynRes := preload("res://scripts/graphics/dyn_res.gd")
 const Crash := preload("res://scripts/app/bug_report/crash_mark.gd")
 
+## MCP helper path, built from parts: the godot_ai addon is gitignored and
+## installed per checkout, so no static check may treat it as a resolvable
+## resource path. Guarded by ResourceLoader.exists() at the use site.
+const MCP_HELPER_PATH: String = "res://addons/godot_ai/runtime/" + "game_helper.gd"
+
 static func _ready(host: Node) -> void:
-	if "--mcp" in OS.get_cmdline_user_args() and ResourceLoader.exists("res://addons/godot_ai/runtime/game_helper.gd"):
-		ProjectSettings.set_setting("autoload/_mcp_game_helper", "*res://addons/godot_ai/runtime/game_helper.gd")
+	if "--mcp" in OS.get_cmdline_user_args() and ResourceLoader.exists(MCP_HELPER_PATH):
+		ProjectSettings.set_setting("autoload/_mcp_game_helper", "*" + MCP_HELPER_PATH)
 		ProjectSettings.save()
 	LocS.setup(CliArgs.args())
 	host.process_mode = Node.PROCESS_MODE_ALWAYS

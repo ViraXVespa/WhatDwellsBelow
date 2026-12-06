@@ -42,36 +42,29 @@ static func build(host: Node3D) -> void:
 		return
 	sprite(host, tex_path(kind), spr_h(kind), spr_y(kind))
 
+const TEX_PATHS: Dictionary = {
+	"crystal": "res://assets/sprites/props/crystal.png",
+	"loadout_crystal": "res://assets/sprites/props/crystal.png",
+	"anvil": "res://assets/sprites/props/anvil.png",
+	"quest_board": "res://assets/sprites/props/notice_board.png",
+	"receptionist": "res://assets/sprites/npcs/receptionist.png",
+	"vendor": "res://assets/sprites/npcs/vendor.png",
+	"dumpster": "res://assets/sprites/props/dumpster.png",
+	"billboard": "res://assets/sprites/props/sign.png",
+	"quest_item": "res://assets/sprites/props/chest.png",
+	"shrine": "res://assets/sprites/props/shrine.png",
+	"campfire": "res://assets/sprites/props/campfire.png",
+	"shop": "res://assets/sprites/npcs/shopkeep.png",
+	"extract_gate": "res://assets/sprites/props/extract_gate_on.png",
+	"lever": "res://assets/sprites/props/lever.png",
+	"chest": "res://assets/sprites/props/chest.png",
+	"base_chest": "res://assets/sprites/props/chest.png",
+	"puzzle_chest": "res://assets/sprites/props/chest.png",
+}
+
 static func tex_path(kind: String) -> String:
-	match kind:
-		"crystal", "loadout_crystal":
-			return "res://assets/sprites/props/crystal.png"
-		"anvil":
-			return "res://assets/sprites/props/anvil.png"
-		"quest_board":
-			return "res://assets/sprites/props/notice_board.png"
-		"receptionist":
-			return "res://assets/sprites/npcs/receptionist.png"
-		"vendor":
-			return "res://assets/sprites/npcs/vendor.png"
-		"dumpster":
-			return "res://assets/sprites/props/dumpster.png"
-		"billboard":
-			return "res://assets/sprites/props/sign.png"
-		"quest_item":
-			return "res://assets/sprites/props/chest.png"
-		"shrine":
-			return "res://assets/sprites/props/shrine.png"
-		"campfire":
-			return "res://assets/sprites/props/campfire.png"
-		"shop":
-			return "res://assets/sprites/npcs/shopkeep.png"
-		"extract_gate":
-			return "res://assets/sprites/props/extract_gate_on.png"
-		"lever":
-			return "res://assets/sprites/props/lever.png"
-		"chest", "base_chest", "puzzle_chest":
-			return "res://assets/sprites/props/chest.png"
+	if TEX_PATHS.has(kind):
+		return str(TEX_PATHS[kind])
 	return "res://assets/props/sort_crate.png"
 
 static func spr_h(kind: String) -> float:

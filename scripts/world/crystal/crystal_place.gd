@@ -174,10 +174,18 @@ static func place_extras(host: Node) -> void:
 	var spawn: Vector2i = host.data.spawn
 	for raw: Variant in host.data.get("crystals", []):
 		spots.append({"cell": Vector2i(raw), "cl": 1, "gate": false})
+	var by_band: Dictionary = _band_candidates(host, spawn)
+	_place_band_crystals(host, spots, by_band)
+	var hubs: Array = _hub_rooms(host)
+	var hub_cells: Dictionary = _hub_cells(host, hubs)
+	_place_deadend_crystals(host, spots, hub_cells, spawn)
+	_spawn_spots(host, spots, false)
+
+static func _band_candidates(host: Node, spawn: Vector2i) -> Dictionary:
 	var by_band: Dictionary = {}
 	for r: Variant in host.data.get("rooms", []):
 		var kind: String = str(r.get("kind", "normal"))
-		if kind == "spawn" or kind == "boss" or kind == "extract_gate" or kind == "shop" or kind == "puzzle" or kind == "stash" or kind == "vein":
+		if _skips_crystal_room(kind):
 			continue
 		var c: Vector2i = host._center_room(r)
 		if not host._is_floor_cell(c):
@@ -192,6 +200,12 @@ static func place_extras(host: Node) -> void:
 		var cur: Dictionary = by_band.get(band, {})
 		if cur.is_empty() or closer_to_target_band(host, cand, cur, _band_target(band)):
 			by_band[band] = cand
+	return by_band
+
+static func _skips_crystal_room(kind: String) -> bool:
+	return kind in ["spawn", "boss", "extract_gate", "shop", "puzzle", "stash", "vein"]
+
+static func _place_band_crystals(host: Node, spots: Array, by_band: Dictionary) -> void:
 	var bands: Array = by_band.keys()
 	bands.sort()
 	var extra: int = 0
@@ -203,8 +217,8 @@ static func place_extras(host: Node) -> void:
 			continue
 		if _try_add(host, spots, pick, _sep()):
 			extra += 1
-	var hubs: Array = _hub_rooms(host)
-	var hub_cells: Dictionary = _hub_cells(host, hubs)
+
+static func _place_deadend_crystals(host: Node, spots: Array, hub_cells: Dictionary, spawn: Vector2i) -> void:
 	var min_spur: int = _deadend_len()
 	var dsep: int = _deadend_sep()
 	var sep: int = _sep()
@@ -217,7 +231,6 @@ static func place_extras(host: Node) -> void:
 		if not _spur_long_enough(host, dc, hub_cells, min_spur):
 			continue
 		_try_add(host, spots, {"cell": dc, "cl": cl_at(host, dc), "gate": false}, sep)
-	_spawn_spots(host, spots, false)
 
 static func _spawn_spots(host: Node, spots: Array, reset: bool) -> void:
 	if reset or not (host.data.get("crystals", []) is Array):

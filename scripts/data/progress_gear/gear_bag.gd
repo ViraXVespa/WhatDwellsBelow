@@ -66,35 +66,49 @@ static func _has_white_copy(p: Object, it: Dictionary) -> bool:
 			return true
 	return Kit.is_starter(p, it)
 
-static func add_item(p: Object, it: Dictionary) -> bool:
-	if it.is_empty():
+static func _stack_food_slot(p: Object, it: Dictionary) -> bool:
+	var slot_it: Dictionary = p.slots.get("food", {})
+	if slot_it.is_empty() or str(slot_it.get("food", "")) != str(it.get("food", "")):
 		return false
+	var nxt: int = int(slot_it.stack) + int(it.stack)
+	if not App.in_dungeon:
+		nxt = mini(nxt, int(App.bal.food_bring_max))
+	slot_it.stack = nxt
+	p.slots["food"] = slot_it
+	return true
+
+static func _fill_potion_slot(p: Object, it: Dictionary) -> bool:
+	var pot: Dictionary = p.slots.get("potion", {})
+	if not pot.is_empty():
+		return false
+	it.stack = 1
+	if int(it.get("charge_max", 0)) <= 0:
+		it.charge_max = maxi(2, int(it.get("charges", 2)))
+	if int(it.get("charges", 0)) <= 0:
+		it.charges = int(it.charge_max)
+	p.slots["potion"] = it
+	return true
+
+static func _grant_white_smith(p: Object, it: Dictionary) -> bool:
 	if str(it.get("rarity", "white")) == "white" and _has_white_copy(p, it):
 		Kit.grant_smith(p, it)
 		return true
-	if str(it.kind) == "food" and not App.in_dungeon:
+	return false
+
+static func add_item(p: Object, it: Dictionary) -> bool:
+	if it.is_empty():
+		return false
+	if _grant_white_smith(p, it):
+		return true
+	var kind: String = str(it.kind)
+	if kind == "food" and not App.in_dungeon:
 		return load("res://scripts/data/progress_gear/consumable.gd").add_food_item(p, it)
-	if str(it.kind) == "potion" and not App.in_dungeon:
+	if kind == "potion" and not App.in_dungeon:
 		return load("res://scripts/data/progress_gear/consumable.gd").hold_potion(p, it)
-	if str(it.kind) == "food":
-		var slot_it: Dictionary = p.slots.get("food", {})
-		if not slot_it.is_empty() and str(slot_it.get("food", "")) == str(it.get("food", "")):
-			var nxt: int = int(slot_it.stack) + int(it.stack)
-			if not App.in_dungeon:
-				nxt = mini(nxt, int(App.bal.food_bring_max))
-			slot_it.stack = nxt
-			p.slots["food"] = slot_it
-			return true
-	if str(it.kind) == "potion":
-		var pot: Dictionary = p.slots.get("potion", {})
-		if pot.is_empty():
-			it.stack = 1
-			if int(it.get("charge_max", 0)) <= 0:
-				it.charge_max = maxi(2, int(it.get("charges", 2)))
-			if int(it.get("charges", 0)) <= 0:
-				it.charges = int(it.charge_max)
-			p.slots["potion"] = it
-			return true
+	if kind == "food" and _stack_food_slot(p, it):
+		return true
+	if kind == "potion" and _fill_potion_slot(p, it):
+		return true
 	return add_to_bag(p, it)
 
 static func add_to_bag(p: Object, it: Dictionary) -> bool:

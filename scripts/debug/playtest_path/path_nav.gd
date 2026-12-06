@@ -6,14 +6,31 @@ const REACH := 36
 static func follow_or_direct(pt: PlayHost, p: Node, dest: Node) -> Vector2:
 	var _fac = load("res://scripts/debug/playtest_path.gd")
 	var known_only: bool = dest != null and str(dest.name) == "CampaignSeekMark"
-	if pt._dist(p, dest) < 1.55 and not Util.seek_unreached(pt, p, dest):
+	if _arrived(pt, p, dest):
 		pt.path.clear()
 		return Vector2.ZERO
+	_refresh_path(pt, p, dest, known_only)
+	if pt.path.is_empty() or pt.path.size() <= 1:
+		return _fac._cut(pt, p, dest)
+	_advance_past_here(pt, p)
+	_refresh_path(pt, p, dest, known_only)
+	if pt.path.is_empty() or pt.path.size() <= 1:
+		return _fac._cut(pt, p, dest)
+	_skip_here_cells(pt, p)
+	if pt.path_i >= pt.path.size():
+		pt.path.clear()
+		return _fac._cut(pt, p, dest)
+	return _step_along_path(pt, p, dest)
+
+static func _arrived(pt: PlayHost, p: Node, dest: Node) -> bool:
+	return pt._dist(p, dest) < 1.55 and not Util.seek_unreached(pt, p, dest)
+
+static func _refresh_path(pt: PlayHost, p: Node, dest: Node, known_only: bool) -> void:
 	if pt.path.is_empty() or pt.path_i >= pt.path.size():
 		pt.path = Util.astar(pt, p, dest, known_only)
 		pt.path_i = 0
-	if pt.path.is_empty() or pt.path.size() <= 1:
-		return _fac._cut(pt, p, dest)
+
+static func _advance_past_here(pt: PlayHost, p: Node) -> void:
 	var here: Vector2i = pt._cell_of_pos((p as Node3D).global_position)
 	var i: int = pt.path_i
 	while i < pt.path.size():
@@ -21,16 +38,13 @@ static func follow_or_direct(pt: PlayHost, p: Node, dest: Node) -> Vector2:
 			pt.path_i = i + 1
 			break
 		i += 1
-	if pt.path.is_empty() or pt.path_i >= pt.path.size():
-		pt.path = Util.astar(pt, p, dest, known_only)
-		pt.path_i = 0
-	if pt.path.is_empty() or pt.path.size() <= 1:
-		return _fac._cut(pt, p, dest)
+
+static func _skip_here_cells(pt: PlayHost, p: Node) -> void:
+	var here: Vector2i = pt._cell_of_pos((p as Node3D).global_position)
 	while pt.path_i < pt.path.size() and pt.path[pt.path_i] == here:
 		pt.path_i += 1
-	if pt.path_i >= pt.path.size():
-		pt.path.clear()
-		return _fac._cut(pt, p, dest)
+
+static func _step_along_path(pt: PlayHost, p: Node, dest: Node) -> Vector2:
 	var aim_i: int = pt.path_i
 	var last_ok: int = aim_i
 	var cap: int = mini(pt.path.size() - 1, pt.path_i + 5)

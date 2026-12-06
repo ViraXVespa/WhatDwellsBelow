@@ -136,6 +136,29 @@ static func _side_runs(side: String, cells: Array) -> Array:
 		runs.append(make_opening(side, cur))
 	return runs
 
+static func _door_is_edge(boss: Dictionary, x: int, y: int) -> bool:
+	var bx: int = _ri(boss, "x")
+	var by: int = _ri(boss, "y")
+	var bw: int = _ri(boss, "w")
+	var bh: int = _ri(boss, "h")
+	return x == bx or y == by or x == bx + bw - 1 or y == by + bh - 1
+
+static func _door_has_outside(grid: PackedByteArray, w: int, h: int, boss: Dictionary, x: int, y: int) -> bool:
+	var bx: int = _ri(boss, "x")
+	var by: int = _ri(boss, "y")
+	var bw: int = _ri(boss, "w")
+	var bh: int = _ri(boss, "h")
+	var nbs: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
+	for n: Vector2i in nbs:
+		var nx: int = x + n.x
+		var ny: int = y + n.y
+		if nx < 0 or ny < 0 or nx >= w or ny >= h:
+			continue
+		if nx < bx or ny < by or nx >= bx + bw or ny >= by + bh:
+			if grid[idx(nx, ny, w)] == FLOOR:
+				return true
+	return false
+
 static func boss_door_cell(grid: PackedByteArray, w: int, h: int, boss: Dictionary, spawn: Vector2i) -> Vector2i:
 	var best: Vector2i = Vector2i(-1, -1)
 	var best_d: int = 1 << 30
@@ -143,24 +166,13 @@ static func boss_door_cell(grid: PackedByteArray, w: int, h: int, boss: Dictiona
 	var by: int = _ri(boss, "y")
 	var bw: int = _ri(boss, "w")
 	var bh: int = _ri(boss, "h")
-	var nbs: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
 	for y: int in range(by, by + bh):
 		for x: int in range(bx, bx + bw):
 			if grid[idx(x, y, w)] != FLOOR:
 				continue
-			var edge: bool = x == bx or y == by or x == bx + bw - 1 or y == by + bh - 1
-			if not edge:
+			if not _door_is_edge(boss, x, y):
 				continue
-			var outside: bool = false
-			for n: Vector2i in nbs:
-				var nx: int = x + n.x
-				var ny: int = y + n.y
-				if nx < 0 or ny < 0 or nx >= w or ny >= h:
-					continue
-				if nx < bx or ny < by or nx >= bx + bw or ny >= by + bh:
-					if grid[idx(nx, ny, w)] == FLOOR:
-						outside = true
-			if not outside:
+			if not _door_has_outside(grid, w, h, boss, x, y):
 				continue
 			var d: int = absi(x - spawn.x) + absi(y - spawn.y)
 			if d < best_d:

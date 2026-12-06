@@ -15,7 +15,7 @@ static var _cache: Dictionary = {}
 static func tex(t: Texture2D, px_m: float, fast := false) -> Texture2D:
 	if not PIXEL_ART:
 		return t  # Vira's A/B pick (A): all art at native detail; only light, shadow and transitions use GRID_M
-	if t == null or px_m <= 0.0 or CHARS.any(func(d: String) -> bool: return t.resource_path.contains(d)):
+	if t == null or px_m <= 0.0 or _is_character_art(t):
 		return t  # characters are drawn at their own sprite pixel: never re-gridded (faces keep eyes and mouth)
 	var f: float = GRID_M / px_m
 	if f < 1.3:
@@ -23,29 +23,14 @@ static func tex(t: Texture2D, px_m: float, fast := false) -> Texture2D:
 	var key: String = "%d:%.4f%s" % [t.get_rid().get_id(), f, "f" if fast else ""]
 	if _cache.has(key):
 		return _cache[key]
-	var img: Image = t.get_image()
+	var img: Image = _prepare_image(t)
 	if img == null:
 		return t
-	img = img.duplicate()
-	if img.is_compressed():
-		img.decompress()
-	img.convert(Image.FORMAT_RGBA8)
 	var w: int = img.get_width()
 	var h: int = img.get_height()
 	var tw: int = maxi(1, roundi(w / f))
 	var th: int = maxi(1, roundi(h / f))
-	var small: Image
-	if fast:
-		small = img.duplicate()
-		small.resize(tw, th, Image.INTERPOLATE_BILINEAR)
-		var pick: Image = img.duplicate()
-		pick.resize(tw, th, Image.INTERPOLATE_NEAREST)
-		for y in th:
-			for x in tw:
-				var p: Color = pick.get_pixel(x, y)
-				small.set_pixel(x, y, Color(p.r, p.g, p.b, 1.0) if small.get_pixel(x, y).a >= 0.5 and p.a >= 0.5 else Color(0, 0, 0, 0))
-	else:
-		small = _detail(img, tw, th)
+	var small: Image = _fast_shrink(img, tw, th) if fast else _detail(img, tw, th)
 	small.resize(w, h, Image.INTERPOLATE_NEAREST)
 	var out := ImageTexture.create_from_image(small)
 	# Keeps the source name readable (checks find the face art by path) without stealing the source's cache slot.
@@ -53,6 +38,30 @@ static func tex(t: Texture2D, px_m: float, fast := false) -> Texture2D:
 		out.resource_path = "%s::chunky_%s" % [t.resource_path, key.replace(":", "_").replace(".", "_")]
 	_cache[key] = out
 	return out
+
+static func _is_character_art(t: Texture2D) -> bool:
+	return CHARS.any(func(d: String) -> bool: return t.resource_path.contains(d))
+
+static func _prepare_image(t: Texture2D) -> Image:
+	var img: Image = t.get_image()
+	if img == null:
+		return null
+	img = img.duplicate()
+	if img.is_compressed():
+		img.decompress()
+	img.convert(Image.FORMAT_RGBA8)
+	return img
+
+static func _fast_shrink(img: Image, tw: int, th: int) -> Image:
+	var small: Image = img.duplicate()
+	small.resize(tw, th, Image.INTERPOLATE_BILINEAR)
+	var pick: Image = img.duplicate()
+	pick.resize(tw, th, Image.INTERPOLATE_NEAREST)
+	for y in th:
+		for x in tw:
+			var p: Color = pick.get_pixel(x, y)
+			small.set_pixel(x, y, Color(p.r, p.g, p.b, 1.0) if small.get_pixel(x, y).a >= 0.5 and p.a >= 0.5 else Color(0, 0, 0, 0))
+	return small
 
 ## Mirrors tools imglib geom.shrink_detail: alpha = the cell's mean coverage, snapped at 0.5 (hard pixel edges);
 ## colour = the opaque pixel furthest in luminance from the cell mean when over DETAIL_L (thin dark bands and

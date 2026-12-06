@@ -43,7 +43,7 @@ static func room_exits(grid: PackedByteArray, w: int, h: int, r: Dictionary) -> 
 				seen[c] = true
 	return seen.size()
 
-static func mark_ambushes(grid: PackedByteArray, w: int, h: int, rooms: Array, bal: Object = null) -> Array:
+static func _ambush_roomish(w: int, h: int, rooms: Array) -> PackedByteArray:
 	var roomish: PackedByteArray = PackedByteArray()
 	roomish.resize(w * h)
 	roomish.fill(0)
@@ -62,6 +62,9 @@ static func mark_ambushes(grid: PackedByteArray, w: int, h: int, rooms: Array, b
 						roomish[row + xx] = 1
 					xx += 1
 			yy += 1
+	return roomish
+
+static func _ambush_halls(grid: PackedByteArray, w: int, h: int, roomish: PackedByteArray) -> Array[Vector2i]:
 	var halls: Array[Vector2i] = []
 	for y in range(1, h - 1):
 		var row2: int = y * w
@@ -73,17 +76,13 @@ static func mark_ambushes(grid: PackedByteArray, w: int, h: int, rooms: Array, b
 				continue
 			if floor_nbs(grid, w, h, x, y) >= 2:
 				halls.append(Vector2i(x, y))
-	var rng := RandomNumberGenerator.new()
-	rng.seed = w * 73856093 + h * 19349663 + halls.size()
-	shuffle_i(rng, halls)
-	var spacing := 10
-	var cap := 40
-	if bal:
-		spacing = maxi(4, int(bal.get("ambush_spacing")))
-		cap = maxi(4, int(bal.get("ambush_cap")))
+	return halls
+
+## First-come cells kept at least `spacing` apart (manhattan); cap > 0 stops at that many.
+static func _spaced_pick(cells: Array, spacing: int, cap: int) -> Array:
 	var out: Array = []
-	for c in halls:
-		if out.size() >= cap:
+	for c in cells:
+		if cap > 0 and out.size() >= cap:
 			break
 		var ok := true
 		for p in out:
@@ -95,13 +94,24 @@ static func mark_ambushes(grid: PackedByteArray, w: int, h: int, rooms: Array, b
 			out.append(c)
 	return out
 
-static func mark_deadends(grid: PackedByteArray, w: int, h: int, rooms: Array) -> Array:
-	var out: Array = []
+static func mark_ambushes(grid: PackedByteArray, w: int, h: int, rooms: Array, bal: Object = null) -> Array:
+	var roomish: PackedByteArray = _ambush_roomish(w, h, rooms)
+	var halls: Array[Vector2i] = _ambush_halls(grid, w, h, roomish)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = w * 73856093 + h * 19349663 + halls.size()
+	shuffle_i(rng, halls)
+	var spacing := 10
+	var cap := 40
+	if bal:
+		spacing = maxi(4, int(bal.get("ambush_spacing")))
+		cap = maxi(4, int(bal.get("ambush_cap")))
+	return _spaced_pick(halls, spacing, cap)
+
+static func _deadend_inside(w: int, h: int, rooms: Array) -> PackedByteArray:
 	var inside: PackedByteArray = PackedByteArray()
 	inside.resize(w * h)
 	inside.fill(0)
 	for r in rooms:
-		var kind: String = str(r.get("kind", "normal"))
 		var ry: int = int(r.y)
 		var rx: int = int(r.x)
 		var rh: int = int(r.h)
@@ -116,9 +126,19 @@ static func mark_deadends(grid: PackedByteArray, w: int, h: int, rooms: Array) -
 						inside[row + x0] = 1
 					x0 += 1
 			y0 += 1
+	return inside
+
+static func _deadend_room_cells(grid: PackedByteArray, w: int, h: int, rooms: Array) -> Array:
+	var out: Array = []
+	for r in rooms:
+		var kind: String = str(r.get("kind", "normal"))
 		if kind != "spawn" and kind != "boss":
 			if room_exits(grid, w, h, r) <= 1:
 				out.append(Carve.center(r))
+	return out
+
+static func _deadend_hall_cells(grid: PackedByteArray, w: int, h: int, inside: PackedByteArray) -> Array:
+	var out: Array = []
 	for y in range(1, h - 1):
 		var row2: int = y * w
 		for x in range(1, w - 1):
@@ -130,17 +150,13 @@ static func mark_deadends(grid: PackedByteArray, w: int, h: int, rooms: Array) -
 			if inside[i] != 0:
 				continue
 			out.append(Vector2i(x, y))
-	var cleaned: Array = []
-	for c in out:
-		var ok := true
-		for p in cleaned:
-			var q: Vector2i = p
-			if absi(q.x - c.x) + absi(q.y - c.y) < 8:
-				ok = false
-				break
-		if ok:
-			cleaned.append(c)
-	return cleaned
+	return out
+
+static func mark_deadends(grid: PackedByteArray, w: int, h: int, rooms: Array) -> Array:
+	var inside: PackedByteArray = _deadend_inside(w, h, rooms)
+	var out: Array = _deadend_room_cells(grid, w, h, rooms)
+	out.append_array(_deadend_hall_cells(grid, w, h, inside))
+	return _spaced_pick(out, 8, 0)
 
 ## Fisher-Yates on rng (rooms.gd delegates here so this helper never loads its facade).
 static func shuffle_i(rng: RandomNumberGenerator, arr: Array) -> void:

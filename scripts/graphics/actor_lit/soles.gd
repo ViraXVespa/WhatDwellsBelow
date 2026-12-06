@@ -133,6 +133,19 @@ static func _solid(tex: Texture2D, shape: String = "profile") -> Texture2D:
 	img.convert(Image.FORMAT_RGBA8)
 	var w: int = img.get_width()
 	var h: int = img.get_height()
+	var spans: Dictionary = _row_spans(img, w, h)
+	var lo: PackedInt32Array = spans["lo"]
+	var hi: PackedInt32Array = spans["hi"]
+	var out: Image = Image.create(w, h, false, Image.FORMAT_RGBA8)
+	if shape == "profile":
+		_fill_profile(out, img, lo, hi, h)
+	else:
+		_fill_raised(out, img, lo, hi, w, h, shape)
+	var t: ImageTexture = ImageTexture.create_from_image(out)
+	_solid_at[key] = t
+	return t
+
+static func _row_spans(img: Image, w: int, h: int) -> Dictionary:
 	var lo: PackedInt32Array = PackedInt32Array()
 	var hi: PackedInt32Array = PackedInt32Array()
 	for y in h:
@@ -145,48 +158,47 @@ static func _solid(tex: Texture2D, shape: String = "profile") -> Texture2D:
 				r = x
 		lo.append(l)
 		hi.append(r)
-	var out: Image = Image.create(w, h, false, Image.FORMAT_RGBA8)
-	if shape == "profile":
-		# Rows under the base's widest row are the 3/4 footprint (depth, not height): drop the solid onto the sole
-		# so the mark is full width at the contact (no daylight under the stump's front edge).
-		var base: int = _body_end(img, PROFILE_BASE) - 1
-		var sole_p: int = base
-		for y in h:
-			if lo[y] >= 0:
-				sole_p = y
-		for y in base + 1:
-			if lo[y] >= 0:
-				out.fill_rect(Rect2i(lo[y], y + sole_p - base, hi[y] - lo[y] + 1, 1), Color(0, 0, 0, 1))
-	else:
-		var body_end: int = _body_end(img)
-		var posts: Array[Vector2i] = _wheels(img, body_end)
-		var sole: int = body_end - 1
-		var rim: int = 0
-		var left: int = w
-		for y in h:
-			if lo[y] >= 0:
-				sole = y
-				if y < body_end and lo[y] < left:
-					left = lo[y]
-					rim = y
-		# Card rows are height above the ground: the box is rim..body_end (the drawn front face; rows above it are
-		# the 3/4 top face, depth not height), dropped onto posts WHEEL_K of its height tall. "stilts" keeps the
-		# drawn wheel band (planted fault for hub_shadow_check.wheels).
-		var k: int = maxi(2, roundi(WHEEL_K * float(body_end - rim)))
-		var shift: int = maxi(0, sole - k - (body_end - 1))
-		if shape == "stilts":
-			rim = 0
-			shift = 0
-			k = sole - body_end + 1
-		for y in range(rim, body_end):
-			if lo[y] >= 0 and y + shift < h:
-				out.fill_rect(Rect2i(lo[y], y + shift, hi[y] - lo[y] + 1, 1), Color(0, 0, 0, 1))
-		for y in range(sole - k + 1, sole + 1):
-			for p in posts:
-				out.fill_rect(Rect2i(p.x, y, p.y - p.x + 1, 1), Color(0, 0, 0, 1))
-	var t: ImageTexture = ImageTexture.create_from_image(out)
-	_solid_at[key] = t
-	return t
+	return {"lo": lo, "hi": hi}
+
+static func _fill_profile(out: Image, img: Image, lo: PackedInt32Array, hi: PackedInt32Array, h: int) -> void:
+	# Rows under the base's widest row are the 3/4 footprint (depth, not height): drop the solid onto the sole
+	# so the mark is full width at the contact (no daylight under the stump's front edge).
+	var base: int = _body_end(img, PROFILE_BASE) - 1
+	var sole_p: int = base
+	for y in h:
+		if lo[y] >= 0:
+			sole_p = y
+	for y in base + 1:
+		if lo[y] >= 0:
+			out.fill_rect(Rect2i(lo[y], y + sole_p - base, hi[y] - lo[y] + 1, 1), Color(0, 0, 0, 1))
+
+static func _fill_raised(out: Image, img: Image, lo: PackedInt32Array, hi: PackedInt32Array, w: int, h: int, shape: String) -> void:
+	var body_end: int = _body_end(img)
+	var posts: Array[Vector2i] = _wheels(img, body_end)
+	var sole: int = body_end - 1
+	var rim: int = 0
+	var left: int = w
+	for y in h:
+		if lo[y] >= 0:
+			sole = y
+			if y < body_end and lo[y] < left:
+				left = lo[y]
+				rim = y
+	# Card rows are height above the ground: the box is rim..body_end (the drawn front face; rows above it are
+	# the 3/4 top face, depth not height), dropped onto posts WHEEL_K of its height tall. "stilts" keeps the
+	# drawn wheel band (planted fault for hub_shadow_check.wheels).
+	var k: int = maxi(2, roundi(WHEEL_K * float(body_end - rim)))
+	var shift: int = maxi(0, sole - k - (body_end - 1))
+	if shape == "stilts":
+		rim = 0
+		shift = 0
+		k = sole - body_end + 1
+	for y in range(rim, body_end):
+		if lo[y] >= 0 and y + shift < h:
+			out.fill_rect(Rect2i(lo[y], y + shift, hi[y] - lo[y] + 1, 1), Color(0, 0, 0, 1))
+	for y in range(sole - k + 1, sole + 1):
+		for p in posts:
+			out.fill_rect(Rect2i(p.x, y, p.y - p.x + 1, 1), Color(0, 0, 0, 1))
 
 ## Row after the body box: the last row with at least RAISED_BODY of the fullest row's opaque texels.
 static func _body_end(img: Image, share: float = RAISED_BODY) -> int:
