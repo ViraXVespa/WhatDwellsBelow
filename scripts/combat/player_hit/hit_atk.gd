@@ -62,6 +62,19 @@ static func fx(host: Node, path: String, pos: Vector3, h: float, ybill: bool) ->
 	tw.tween_property(s, "modulate:a", 0.0, 0.45)
 	tw.finished.connect(s.queue_free)
 
+## Warm the telegraph once so its first real show does not hitch: draw a circle, then hide it.
+static func _warm_tele(host: Node, rad: float) -> void:
+	if host.telegraph != null and host.telegraph.has_method("show_circle"):
+		host.telegraph.show_circle(host.global_position, rad, Color(1.0, 0.92, 0.35, 0.42))
+	RenderingServer.force_draw()
+	if host.telegraph != null and host.telegraph.has_method("hide_now"):
+		host.telegraph.hide_now()
+
+static func _free_fx(s: Sprite3D) -> void:
+	if s != null:
+		s.visible = false
+		s.queue_free()
+
 static func warm_shown(host: Node) -> void:
 	if host == null or not is_instance_valid(host) or not host.is_inside_tree():
 		return
@@ -70,17 +83,9 @@ static func warm_shown(host: Node) -> void:
 	var rad: float = 2.2
 	if App.bal:
 		rad = float(App.bal.slam_radius)
-	if host.telegraph != null and host.telegraph.has_method("show_circle"):
-		host.telegraph.show_circle(host.global_position, rad, Color(1.0, 0.92, 0.35, 0.42))
-	RenderingServer.force_draw()
-	if host.telegraph != null and host.telegraph.has_method("hide_now"):
-		host.telegraph.hide_now()
-	if crack != null:
-		crack.visible = false
-		crack.queue_free()
-	if bolt != null:
-		bolt.visible = false
-		bolt.queue_free()
+	_warm_tele(host, rad)
+	_free_fx(crack)
+	_free_fx(bolt)
 	RenderingServer.force_draw()
 
 static func _spawn_fx(host: Node, path: String, pos: Vector3, h: float, ybill: bool) -> Sprite3D:
