@@ -69,16 +69,18 @@ static func _drop_batch(dir_path: String, json_name: String) -> void:
 		var parsed: Variant = JSON.parse_string(f.get_as_text())
 		f.close()
 		if parsed is Dictionary:
-			var body: Dictionary = parsed
-			for fn: Variant in body.get("files", []):
-				_rm(dir_path.path_join(str(fn)))
-			for row: Variant in body.get("runs", []):
-				if row is Dictionary:
-					var rf: String = str((row as Dictionary).get("file", ""))
-					if rf != "":
-						_rm(dir_path.path_join(rf))
+			_drop_batch_files(dir_path, parsed)
 	_rm(json_path)
 	_rm(dir_path.path_join(json_name.trim_suffix(".json") + ".txt"))
+
+static func _drop_batch_files(dir_path: String, body: Dictionary) -> void:
+	for fn: Variant in body.get("files", []):
+		_rm(dir_path.path_join(str(fn)))
+	for row: Variant in body.get("runs", []):
+		if row is Dictionary:
+			var rf: String = str((row as Dictionary).get("file", ""))
+			if rf != "":
+				_rm(dir_path.path_join(rf))
 
 static func _rm(path: String) -> void:
 	if path == "" or not FileAccess.file_exists(path):
