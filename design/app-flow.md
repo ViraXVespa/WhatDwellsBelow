@@ -16,5 +16,5 @@ The title menu card and its news overlay are the ui title_web job; the Report Bu
 
 - `App` is the top of the game: it may call any system, and no system reaches into `scripts/app/` helpers. Others call `App.*` (`App.sfx`, `App.go_camp`, `App.end_run`, ...).
 - Two files here are shared shims any code may preload: `scripts/app/cli_args.gd` (`CliArgs`, launch and `?wdb-` URL args) and `scripts/app/dbg.gd` (`Dbg`, the only way live code reaches `scripts/debug/`). Neither preloads anything above it.
-- `app.gd` holds state and one-line delegates. Bodies live in a helper by cluster: `app_boot` (start-up, input), `app_set` (settings), `app_flow` + `flow_hub` + `flow_leg` (scene legs), `app_run` (run state), `app_bake` (editor hub bake).
+- `app.gd` holds state and one-line delegates. Bodies live in a helper by cluster: `app_boot` (start-up, input), `app_set` (settings), `app_flow` + `flow_hub` + `flow_leg` (scene legs), `app_run` (run state), `app_bake` (editor hub bake), `enter` (enter path, node-added, world checks).
 - Live code never preloads `scripts/debug/`; it asks `Dbg.script(name)` / `Dbg.make(name)`, which return null in a release build.
