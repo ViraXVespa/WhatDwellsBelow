@@ -18,6 +18,26 @@ const TouchCheck := preload("res://scripts/debug/smoke/bug_report_touch_check.gd
 
 static func run(_host: Node) -> void:
 	var fails: PackedStringArray = []
+	fails.append_array(_setup_faults())
+	var checked: Dictionary = _payload_check()
+	fails.append_array(checked["fails"])
+	fails.append_array(PickCheck.faults(_host))
+	fails.append_array(TouchCheck.faults(_host))
+	if not _backspace_ok(_host):
+		fails.append("Backspace in the email field does not delete")
+	fails.append_array(_opt_faults())
+	var cfg := ConfigFile.new()
+	if cfg.load("res://export_presets.cfg") == OK:
+		_check_web_keyboard(cfg, fails)
+	var body: Dictionary = checked["body"]
+	var st: Dictionary = checked["st"]
+	printerr("P1: bug_report payload_keys=" + ",".join(PackedStringArray(body.keys())) + " state_keys=" + str(st.size()))
+	printerr("P1: bug_report_ok=" + str(fails.is_empty()))
+	if fails.size():
+		printerr("SMOKE FAIL: Report Bug (bug_report_check.gd): " + "; ".join(fails))
+
+static func _setup_faults() -> PackedStringArray:
+	var fails: PackedStringArray = []
 	var s: Control = Settings.new()
 	var ids: Array = (s.split_rows() as Array).map(func(r: Dictionary) -> String: return str(r.get("id", "")))
 	s.free()
@@ -33,6 +53,10 @@ static func run(_host: Node) -> void:
 	Send._id = ""
 	if id1 != Send.install_id() or not Send.valid_id(id1):
 		fails.append("install id not stable")
+	return fails
+
+static func _payload_check() -> Dictionary:
+	var fails: PackedStringArray = []
 	var mail := "smoke.player@example.com"
 	var log0: String = Crash.crashed_log
 	Crash.crashed_log = ""
@@ -58,20 +82,12 @@ static func run(_host: Node) -> void:
 	var cats: Array = [Send.category({}), Send.category({"door": "ui", "job": "hud"}), Send.category({"door": "", "job": "hud"})]
 	if cats != ["", "ui.hud", ""] or str(Send.payload({"door": "nope"}, "", true).category) != "":
 		fails.append("door/job category " + str(cats))
-	fails.append_array(PickCheck.faults(_host))
-	fails.append_array(TouchCheck.faults(_host))
-	if not _backspace_ok(_host):
-		fails.append("Backspace in the email field does not delete")
-	fails.append_array(_opt_faults())
-	var cfg := ConfigFile.new()
-	if cfg.load("res://export_presets.cfg") == OK:
-		for sec: String in cfg.get_sections():
-			if str(cfg.get_value(sec, "platform", "")) == "Web" and not bool(cfg.get_value(sec + ".options", "html/experimental_virtual_keyboard", false)):
-				fails.append("no web virtual keyboard " + sec)
-	printerr("P1: bug_report payload_keys=" + ",".join(PackedStringArray(body.keys())) + " state_keys=" + str(st.size()))
-	printerr("P1: bug_report_ok=" + str(fails.is_empty()))
-	if fails.size():
-		printerr("SMOKE FAIL: Report Bug (bug_report_check.gd): " + "; ".join(fails))
+	return {"fails": fails, "body": body, "st": st}
+
+static func _check_web_keyboard(cfg: ConfigFile, fails: PackedStringArray) -> void:
+	for sec: String in cfg.get_sections():
+		if str(cfg.get_value(sec, "platform", "")) == "Web" and not bool(cfg.get_value(sec + ".options", "html/experimental_virtual_keyboard", false)):
+			fails.append("no web virtual keyboard " + sec)
 
 ## Backspace is bound to ui_cancel too; in a focused, editing LineEdit it must delete a character.
 static func _backspace_ok(host: Node) -> bool:

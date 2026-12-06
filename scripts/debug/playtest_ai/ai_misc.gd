@@ -358,6 +358,13 @@ static func _crystal_detour(pt: PlayHost, p: Node, boss_cell: Vector2i, hop_if_l
 	pt.aim = pt._xz_to(p, dest_n)
 	return true
 
+static func _crystal_reachable(pt: PlayHost, here: Vector2i, cell: Vector2i, closer: bool, bound: bool, hop_if_lost: bool, known_only: bool) -> bool:
+	if not closer and not (hop_if_lost and bound):
+		return false
+	if known_only and not bound and not PathU.revealed(pt, cell):
+		return false
+	return PathU.opens_toward(pt, here, cell)
+
 static func _crystal_candidates(pt: PlayHost, p: Node, boss_cell: Vector2i, hop_if_lost: bool, known_only: bool) -> Dictionary:
 	var here: Vector2i = pt._cell_of_node(p)
 	var here_d: int = _md(here, boss_cell)
@@ -374,11 +381,7 @@ static func _crystal_candidates(pt: PlayHost, p: Node, boss_cell: Vector2i, hop_
 		var cd: int = _md(cell, boss_cell)
 		var bound: bool = bool(n.get("crystal_on"))
 		var closer: bool = cd + 6 < here_d and cd < toward_d
-		if not closer and not (hop_if_lost and bound):
-			continue
-		if known_only and not bound and not PathU.revealed(pt, cell):
-			continue
-		if not PathU.opens_toward(pt, here, cell):
+		if not _crystal_reachable(pt, here, cell, closer, bound, hop_if_lost, known_only):
 			continue
 		if closer:
 			toward = n

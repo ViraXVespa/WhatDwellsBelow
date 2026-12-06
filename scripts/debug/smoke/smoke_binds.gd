@@ -38,6 +38,11 @@ static func _click(ui: Node, idx: int) -> void:
 static func run() -> void:
 	Binds.reset_pool("kb")
 	Binds.reset_pool("pad")
+	_table_and_results()
+	_hint_tokens()
+	_controls_page()
+
+static func _table_and_results() -> void:
 	# One table: sticks and ui_* stay fixed, everything else is rebindable in its pools.
 	var ok_table: bool = Table.can_rebind("pause", "kb") and Table.can_rebind("pause", "pad") and Table.can_rebind("crystal_zoom", "kb")
 	ok_table = ok_table and not Table.can_rebind("ui_accept", "kb") and not Table.can_rebind("aim_left", "pad") and not Table.can_rebind("look_mode", "kb")
@@ -53,11 +58,15 @@ static func run() -> void:
 	assert(_key(KEY_ESCAPE).is_action("ui_cancel"))
 	Binds.reset_pool("kb")
 	Binds.reset_pool("pad")
+
+static func _hint_tokens() -> void:
 	# Hint tokens follow the bind.
 	Binds.bind_slot("dash", "kb", 0, _key(KEY_F9))
 	Pad.mode = false
 	assert(Prompts.fmt("Hit {dash} {sha}") == "Hit F9 {sha}")
 	Binds.reset_pool("kb")
+
+static func _controls_page() -> void:
 	# Controls page: Back key asks, Confirm binds, Cancel keeps; other-pool Back cancels; toasts.
 	App.pause_menu.show_menu()
 	App.pause_menu.tab = App.pause_menu.TAB_SETTINGS
