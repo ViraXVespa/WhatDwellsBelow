@@ -10,7 +10,7 @@ const Pages := preload("res://scripts/ui/pause_settings/settings_pages.gd")
 const MenuFade := preload("res://scripts/ui/menu_fade.gd")
 
 static func page_ui(host: Node) -> void:
-	Pages._slider(host, App.tr("settings_pages.hud_scale"), float(App.hud_scale), T.HUD_SCALE_MIN, T.HUD_SCALE_MAX, 0.05, func(v: float) -> void:
+	Pages._slider(host, App.tr("settings_pages.hud_scale"), float(App.hud_scale), Vector3(T.HUD_SCALE_MIN, T.HUD_SCALE_MAX, 0.05), func(v: float) -> void:
 		if App.has_method("set_hud_scale"):
 			App.set_hud_scale(v)
 		else:
@@ -21,7 +21,7 @@ static func page_ui(host: Node) -> void:
 	, func(v: float) -> void:
 		App.set_mini_px(v)
 	)
-	Pages._slider(host, App.tr("settings_pages.minimap_opacity"), float(App.mini_opacity), 0.0, 1.0, 0.01, func(v: float) -> void:
+	Pages._slider(host, App.tr("settings_pages.minimap_opacity"), float(App.mini_opacity), Vector3(0.0, 1.0, 0.01), func(v: float) -> void:
 		App.set_mini_opacity(v)
 	)
 	Pages._span_slider(host, App.tr("settings_pages.minimap_zoom"), float(App.mini_zoom), T.MINI_ZOOM_MIN, T.MINI_ZOOM_DEFAULT, T.MINI_ZOOM_MAX, func(v: float) -> String:

@@ -22,8 +22,8 @@ static func _scan(tex: Texture2D) -> Dictionary:
 	if max_x < 0:
 		return _none(w, h)
 	var mid: int = int(float(min_x + max_x) * 0.5)
-	var bounds := Rect2i(min_x, min_y, max_x - min_x + 1, max_y - min_y + 1)
-	var feet: Dictionary = _foot_means(bytes, w, bounds, mid)
+	var foot_bounds := Rect2i(min_x, min_y, max_x - min_x + 1, max_y - min_y + 1)
+	var feet: Dictionary = _foot_means(bytes, w, foot_bounds, mid)
 	var sole: Vector4 = _bottom_span(bytes, w, max_y, min_x, max_x)
 	sole = _foot_sole(sole, feet)
 	return {

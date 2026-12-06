@@ -32,7 +32,7 @@ Small scripts callers preload directly; a change here reaches every screen that 
 
 ## Builders (`scripts/ui/ui_build.gd`)
 - Labels and pictures: `chrome_label`, `piece`, `place`, `keep` (texture cache), `dot` (pixel brush).
-- Boxes and buttons: `blank_box`, `tex_box` (textured state box), `button_base`, `ink_text`, `states` (the five states).
+- Boxes and buttons: `blank_box`, `tex_box(tex, margins: Vector3i, tile, pad: Vector2i)` (textured state box), `button_base`, `ink_text`, `states` (the five states).
 - Scroll bars: `bars(scroll, shown)`. Bars are hidden on object frames (the rows still scroll with the pad), shown on the cream plate.
 - Tooltips: `tip_panel`, `tip_text` (used by the scroll box and the gear board). Show and hide on focus or hover through `scripts/ui/tip_hover.gd` (`TipHover.attach`, `show`, `blur`, `place_below`); the pause Skills tab and the recap bars use it. The gear board keeps its own (`gear_board/tip.gd`).
 - Icon grids (consumables, ghost shop, pawn): `scripts/ui/item_board.gd`. Two-sheet journal layouts on any host: `scripts/ui/journal_spread.gd`.
