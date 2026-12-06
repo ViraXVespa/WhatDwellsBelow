@@ -95,4 +95,4 @@ static func dress(button: Button) -> void:
 	UiBuild.states(button, _sticker(false), _sticker(false), _sticker(true), _sticker(false), _sticker(false))
 
 static func _sticker(pressed: bool) -> StyleBoxTexture:
-	return UiBuild.tex_box(Art.sticker(pressed), 8, 6, 2, false, 16, 6)
+	return UiBuild.tex_box(Art.sticker(pressed), Vector3i(8, 6, 2), false, Vector2i(16, 6))

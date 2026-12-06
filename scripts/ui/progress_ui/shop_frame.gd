@@ -33,7 +33,7 @@ static func place(chrome: Control) -> void:
 static func dress(button: Button) -> void:
 	UiBuild.button_base(button)
 	var face: Texture2D = Art.bar()
-	var box: StyleBoxTexture = UiBuild.tex_box(face, 6, 4, 2, false, 12, 6)
+	var box: StyleBoxTexture = UiBuild.tex_box(face, Vector3i(6, 4, 2), false, Vector2i(12, 6))
 	UiBuild.states(button, box, box, box, box, box)
 	var ink := Color(0.93, 0.96, 0.97, 1)
 	ThemeS.text_tones(button, ink, Color(1, 1, 1, 1), Color(1, 1, 1, 1), ink, Color(ink, 0.45))
@@ -46,7 +46,7 @@ static func dress_shelf(button: Button) -> void:
 	UiBuild.states(button, _shelf(0.92, 2), _shelf(0.98, 2), _shelf(0.62, 4), _focus_ring(), _shelf(0.5, 2))
 
 static func _shelf(lift: float, foot: int) -> StyleBoxTexture:
-	return UiBuild.tex_box(Art.shelf(lift, foot), 8, 6, foot, false, 12, 6)
+	return UiBuild.tex_box(Art.shelf(lift, foot), Vector3i(8, 6, foot), false, Vector2i(12, 6))
 
 ## Gold focus ring (neutral skin glow), thicker than the default so it reads on the pale shelf.
 static func _focus_ring() -> StyleBoxFlat:

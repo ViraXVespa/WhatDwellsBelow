@@ -110,10 +110,10 @@ static func refresh_bank(host: CanvasLayer) -> void:
 		_fit(chrome.get_node("stall_title") as Label, bank)
 
 static func _plank(lift: float, foot: int) -> StyleBoxTexture:
-	return UiBuild.tex_box(Art.grain(96, 28, lift, foot), 8, 6, foot, true, 16, 8)
+	return UiBuild.tex_box(Art.grain(96, 28, lift, foot), Vector3i(8, 6, foot), true, Vector2i(16, 8))
 
 static func _shelf(lift: float, foot: int) -> StyleBoxTexture:
-	return UiBuild.tex_box(Art.shelf(lift, foot), 8, 6, foot, false, 12, 6)
+	return UiBuild.tex_box(Art.shelf(lift, foot), Vector3i(8, 6, foot), false, Vector2i(12, 6))
 
 ## Name board text stays inside the board (long locales or bank totals shrink instead of overflowing).
 static func _fit(title: Label, bank: Label) -> void:

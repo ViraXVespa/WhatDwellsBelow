@@ -119,7 +119,7 @@ static func _offer(layer: Control, q: Dictionary, at: Vector2, idx: int, ui: Can
 	btn.text = ""
 	btn.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	UiBuild.button_base(btn)
-	var face: StyleBoxTexture = UiBuild.tex_box(Art.tex("poster.png"), 28, 40, 28, false, 16, 16)
+	var face: StyleBoxTexture = UiBuild.tex_box(Art.tex("poster.png"), Vector3i(28, 40, 28), false, Vector2i(16, 16))
 	face.content_margin_top = 8
 	UiBuild.states(btn, face, face, face, face, face)
 	btn.set_meta("quest_poster", true)
