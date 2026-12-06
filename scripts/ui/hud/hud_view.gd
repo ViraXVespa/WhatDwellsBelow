@@ -10,11 +10,11 @@ const BAR_TEX := "res://assets/ui/hud/bar.png"
 const GEM_TEX := "res://assets/ui/hud/gem.png"
 const BIBLE_MALE := preload("res://assets/ui/hud/portrait_male.png")
 const BIBLE_FEMALE := preload("res://assets/ui/hud/portrait_female.png")
+const Portrait := preload("res://scripts/ui/hud/view_portrait.gd")
 const BAR_INSET := 3.0
 const STRIP_INK := Color(0.93, 0.88, 0.76)
 
 ## HUD chrome. Host is the CanvasLayer at scripts/ui/hud.gd.
-
 
 static func _build_border(host: CanvasLayer) -> void:
 	host.border = Control.new()
@@ -138,7 +138,6 @@ static func build(host: CanvasLayer) -> void:
 	layout(host)
 	load_portrait(host)
 
-
 static func layout(host: CanvasLayer) -> void:
 	var sc: float = App.hud_scale * UiText.play_scale()
 	var vp: Vector2 = host.get_viewport().get_visible_rect().size
@@ -162,7 +161,6 @@ static func layout(host: CanvasLayer) -> void:
 	host.look_lab.scale = Vector2(sc, sc)
 	host.look_lab.position = Vector2(host.mini_wrap.position.x, under + 24.0 * sc)
 
-
 static func load_portrait(host: CanvasLayer) -> void:
 	# Center cell of the live bible lock. _src is gdignored, so the runtime path is the asset copy.
 	var kind: String = str(App.character_type)
@@ -184,9 +182,8 @@ static func load_portrait(host: CanvasLayer) -> void:
 	var img: Image = raw.duplicate()
 	if img.get_format() != Image.FORMAT_RGBA8:
 		img.convert(Image.FORMAT_RGBA8)
-	var face: Image = _fit_square(_key_plate(_center_cell(img)), int(host.PORTRAIT_PX))
+	var face: Image = Portrait._fit_square(Portrait._key_plate(Portrait._center_cell(img)), int(host.PORTRAIT_PX))
 	host.portrait.texture = ImageTexture.create_from_image(face)
-
 
 static func _bible(kind: String) -> Texture2D:
 	if kind == "female":
@@ -194,7 +191,6 @@ static func _bible(kind: String) -> Texture2D:
 	if kind == "male":
 		return BIBLE_MALE
 	return null
-
 
 static func fit_prompt_back(host: CanvasLayer) -> void:
 	var back: ColorRect = host.prompt_back
@@ -208,7 +204,6 @@ static func fit_prompt_back(host: CanvasLayer) -> void:
 	back.position = row.position - Vector2(4, 2)
 	back.size = Vector2(minf(used.x + 8.0, row.size.x), maxf(used.y, row.size.y) + 4.0)
 
-
 static func paint_wounds(host: CanvasLayer, frac: float) -> void:
 	if host.wound == null:
 		return
@@ -220,13 +215,12 @@ static func paint_wounds(host: CanvasLayer, frac: float) -> void:
 	var img: Image = Image.create(side, side, false, Image.FORMAT_RGBA8)
 	img.fill(Color(0, 0, 0, 0))
 	if frac <= 0.88:
-		_draw_wounds(img, frac)
+		Portrait._draw_wounds(img, frac)
 	if host.wound.texture is ImageTexture:
 		(host.wound.texture as ImageTexture).set_image(img)
 	else:
 		host.wound.texture = ImageTexture.create_from_image(img)
 	host.wound.visible = frac <= 0.88
-
 
 static func paint_border(host: CanvasLayer, frac: float) -> void:
 	if host.border == null:
@@ -251,7 +245,6 @@ static func paint_border(host: CanvasLayer, frac: float) -> void:
 	host.border_right.position = Vector2(vp.x - depth, 0)
 	host.border_right.size = Vector2(depth, vp.y)
 
-
 static func meter(owner: Control, pos: Vector2, sz: Vector2, col: Color, metal := true) -> ColorRect:
 	if metal:
 		var frame := _patch(BAR_TEX, pos, sz, 10, 4, 10, 4)
@@ -271,7 +264,6 @@ static func meter(owner: Control, pos: Vector2, sz: Vector2, col: Color, metal :
 	owner.add_child(fill)
 	return fill
 
-
 static func lab(owner: Node, pos: Vector2, sz: Vector2, fs: int, over_world: bool = false) -> Label:
 	var l := Label.new()
 	l.position = pos
@@ -288,7 +280,6 @@ static func lab(owner: Node, pos: Vector2, sz: Vector2, fs: int, over_world: boo
 	owner.add_child(l)
 	return l
 
-
 static func _tex(path: String) -> Texture2D:
 	if not ResourceLoader.exists(path):
 		push_error("HUD art missing: %s" % path)
@@ -297,7 +288,6 @@ static func _tex(path: String) -> Texture2D:
 	if tex == null:
 		push_error("HUD art failed to load: %s" % path)
 	return tex
-
 
 static func _patch(path: String, pos: Vector2, sz: Vector2, left: int, top: int, right: int, bottom: int, tile: bool = false) -> NinePatchRect:
 	var patch := NinePatchRect.new()
@@ -314,7 +304,6 @@ static func _patch(path: String, pos: Vector2, sz: Vector2, left: int, top: int,
 	patch.size = sz
 	return patch
 
-
 static func _icon(parent_ctrl: Control, pos: Vector2, tex: Texture2D) -> TextureRect:
 	var icon: TextureRect = TextureRect.new()
 	icon.position = pos
@@ -326,7 +315,6 @@ static func _icon(parent_ctrl: Control, pos: Vector2, tex: Texture2D) -> Texture
 	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	parent_ctrl.add_child(icon)
 	return icon
-
 
 static func _sweep(parent_ctrl: Control, icon: TextureRect) -> TextureProgressBar:
 	var bar: TextureProgressBar = TextureProgressBar.new()
@@ -346,12 +334,10 @@ static func _sweep(parent_ctrl: Control, icon: TextureRect) -> TextureProgressBa
 	parent_ctrl.add_child(bar)
 	return bar
 
-
 static func _veil() -> Texture2D:
 	var img: Image = Image.create(32, 32, false, Image.FORMAT_RGBA8)
 	img.fill(Color.WHITE)
 	return ImageTexture.create_from_image(img)
-
 
 static func _edge(host: CanvasLayer, edge: String) -> TextureRect:
 	var rect: TextureRect = TextureRect.new()
@@ -362,7 +348,6 @@ static func _edge(host: CanvasLayer, edge: String) -> TextureRect:
 	rect.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	host.border.add_child(rect)
 	return rect
-
 
 static func _vignette(edge: String) -> GradientTexture2D:
 	var g: Gradient = Gradient.new()
@@ -385,145 +370,3 @@ static func _vignette(edge: String) -> GradientTexture2D:
 		tex.fill_from = Vector2(0, 0)
 		tex.fill_to = Vector2(1, 0)
 	return tex
-
-
-static func _center_cell(img: Image) -> Image:
-	var side: int = mini(img.get_width(), img.get_height())
-	var cell: int = int(float(side) / 3.0)
-	var ox: int = int(float(img.get_width() - cell * 3) / 2.0) + cell
-	var oy: int = int(float(img.get_height() - cell * 3) / 2.0) + cell
-	return img.get_region(Rect2i(ox, oy, cell, cell))
-
-
-static func _key_plate(img: Image) -> Image:
-	var w: int = img.get_width()
-	var h: int = img.get_height()
-	for y in h:
-		for x in w:
-			var col: Color = img.get_pixel(x, y)
-			var mag: float = minf(col.r, col.b) - col.g
-			var pink: bool = col.r > 0.4 and col.b > 0.4 and col.g < 0.35
-			if (mag > 0.2 and col.g < 0.5) or pink:
-				img.set_pixel(x, y, Color(0, 0, 0, 0))
-			elif mag > 0.08 and col.g < 0.5 and col.r > 0.25 and col.b > 0.25:
-				img.set_pixel(x, y, Color(0, 0, 0, 0))
-	return img
-
-
-static func _opaque_bounds(img: Image) -> Rect2i:
-	var w: int = img.get_width()
-	var h: int = img.get_height()
-	var min_x: int = w
-	var min_y: int = h
-	var max_x: int = -1
-	var max_y: int = -1
-	for y in h:
-		for x in w:
-			if img.get_pixel(x, y).a <= 0.08:
-				continue
-			if x < min_x:
-				min_x = x
-			if y < min_y:
-				min_y = y
-			if x > max_x:
-				max_x = x
-			if y > max_y:
-				max_y = y
-	if max_x < min_x:
-		return Rect2i(0, 0, w, h)
-	var pad: int = 2
-	min_x = maxi(0, min_x - pad)
-	min_y = maxi(0, min_y - pad)
-	max_x = mini(w - 1, max_x + pad)
-	max_y = mini(h - 1, max_y + pad)
-	return Rect2i(min_x, min_y, max_x - min_x + 1, max_y - min_y + 1)
-
-
-static func _fit_square(src: Image, side: int) -> Image:
-	var bounds: Rect2i = _opaque_bounds(src)
-	var crop: Image = src.get_region(bounds)
-	var long_side: int = maxi(bounds.size.x, bounds.size.y)
-	var square: Image = Image.create(long_side, long_side, false, Image.FORMAT_RGBA8)
-	square.fill(Color(0, 0, 0, 0))
-	var ox: int = int(float(long_side - bounds.size.x) / 2.0)
-	var oy: int = int(float(long_side - bounds.size.y) / 2.0)
-	square.blit_rect(crop, Rect2i(0, 0, bounds.size.x, bounds.size.y), Vector2i(ox, oy))
-	square.resize(side, side, Image.INTERPOLATE_LANCZOS)
-	return square
-
-
-static func _draw_wounds(img: Image, frac: float) -> void:
-	var dmg: float = clampf(1.0 - frac, 0.0, 1.0)
-	var bruise: float = clampf((dmg - 0.12) / 0.35, 0.0, 1.0)
-	if bruise > 0.0:
-		_blob(img, 24, 30, 9, Color(0.42, 0.22, 0.55, 0.45 * bruise))
-		_blob(img, 42, 38, 7, Color(0.32, 0.18, 0.48, 0.4 * bruise))
-	var cuts: float = clampf((dmg - 0.28) / 0.3, 0.0, 1.0)
-	if cuts > 0.0:
-		var cut_col: Color = Color(0.55, 0.05, 0.08, 0.15 + 0.75 * cuts)
-		_line(img, 16, 26, 34, 36, cut_col)
-		if cuts > 0.35:
-			_line(img, 34, 18, 50, 30, cut_col)
-	var blood: float = clampf((dmg - 0.5) / 0.5, 0.0, 1.0)
-	if blood > 0.0:
-		var blood_col: Color = Color(0.62, 0.02, 0.05, 0.35 + 0.6 * blood)
-		_drip(img, 28, 34, int(6.0 + 16.0 * blood), blood_col)
-		_blob(img, 30, 52, int(3.0 + 7.0 * blood), blood_col)
-		if blood > 0.45:
-			_drip(img, 44, 28, int(8.0 + 12.0 * blood), blood_col)
-			_blob(img, 18, 48, int(4.0 + 5.0 * blood), blood_col)
-
-
-static func _plot(img: Image, x: int, y: int, col: Color) -> void:
-	if x < 0 or y < 0 or x >= img.get_width() or y >= img.get_height():
-		return
-	var under: Color = img.get_pixel(x, y)
-	var a: float = col.a + under.a * (1.0 - col.a)
-	if a <= 0.001:
-		img.set_pixel(x, y, Color(0, 0, 0, 0))
-		return
-	var rgb: Color = (col * col.a + under * under.a * (1.0 - col.a)) / a
-	rgb.a = a
-	img.set_pixel(x, y, rgb)
-
-
-static func _blob(img: Image, cx: int, cy: int, rad: int, col: Color) -> void:
-	for y in range(cy - rad, cy + rad + 1):
-		for x in range(cx - rad, cx + rad + 1):
-			var dx: int = x - cx
-			var dy: int = y - cy
-			var dist2: int = dx * dx + dy * dy
-			if dist2 > rad * rad:
-				continue
-			var ink: Color = col
-			ink.a = col.a * (1.0 - float(dist2) / float(rad * rad + 1))
-			_plot(img, x, y, ink)
-
-
-static func _line(img: Image, x0: int, y0: int, x1: int, y1: int, col: Color) -> void:
-	var dx: int = absi(x1 - x0)
-	var dy: int = -absi(y1 - y0)
-	var sx: int = 1 if x0 < x1 else -1
-	var sy: int = 1 if y0 < y1 else -1
-	var err: int = dx + dy
-	while true:
-		_plot(img, x0, y0, col)
-		_plot(img, x0 + 1, y0, col)
-		if x0 == x1 and y0 == y1:
-			return
-		var e2: int = 2 * err
-		if e2 >= dy:
-			err += dy
-			x0 += sx
-		if e2 <= dx:
-			err += dx
-			y0 += sy
-
-
-static func _drip(img: Image, x: int, y0: int, length: int, col: Color) -> void:
-	for i in length:
-		var ink: Color = col
-		ink.a = col.a * (1.0 - float(i) / float(length + 1))
-		_plot(img, x, y0 + i, ink)
-		if i > 2:
-			_plot(img, x + 1, y0 + i, ink)
