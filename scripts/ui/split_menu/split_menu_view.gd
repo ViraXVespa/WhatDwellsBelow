@@ -167,17 +167,25 @@ static func place_chevron(host: Node) -> void:
 		y = host._list_root.position.y + b.position.y + maxf(b.size.y, 44.0) * 0.5 - 16.0
 	host._chevron.position.y = y
 
+## Live / dim paint for the list column and its rule.
+static func _paint_list_col(host: Node, col: String) -> void:
+	if host._list_root:
+		host._list_root.modulate = COL_LIVE if col == "list" else COL_DIM
+	if host._list_rule:
+		host._list_rule.color = RULE_ON if col == "list" else RULE_OFF
+
+## Live / dim paint for the detail column and its rule.
+static func _paint_info_col(host: Node, detail_on: bool) -> void:
+	if host._info_root:
+		host._info_root.modulate = COL_LIVE if detail_on else COL_DIM
+	if host._info_rule:
+		host._info_rule.color = RULE_ON if detail_on else RULE_OFF
+
 ## Live / dim paint for the two columns, their rules and the chevron.
 static func _paint_col(host: Node, col: String, leaf: bool) -> void:
 	var detail_on: bool = col == "detail" or leaf
-	if host._list_root:
-		host._list_root.modulate = COL_LIVE if col == "list" else COL_DIM
-	if host._info_root:
-		host._info_root.modulate = COL_LIVE if detail_on else COL_DIM
-	if host._list_rule:
-		host._list_rule.color = RULE_ON if col == "list" else RULE_OFF
-	if host._info_rule:
-		host._info_rule.color = RULE_ON if detail_on else RULE_OFF
+	_paint_list_col(host, col)
+	_paint_info_col(host, detail_on)
 	if host._chevron:
 		host._chevron.modulate = GOLD if col == "detail" else Color(0.45, 0.4, 0.3, 1)
 
