@@ -19,35 +19,32 @@ static func collect() -> Array:
 		if not InputMap.has_action(a):
 			continue
 		for e in InputMap.action_get_events(a):
-			var row: Dictionary = {"action": a}
-			if e is InputEventKey:
-				var k: InputEventKey = e as InputEventKey
-				row["type"] = "key"
-				row["code"] = k.physical_keycode if k.physical_keycode != 0 else k.keycode
-				var fit: Array = LetterFit.fitted.get(a, [])
-				if not fit.is_empty() and int(k.physical_keycode) == int(fit[1]):
-					row["code"] = int(fit[0])  # a fitted letter default saves as its letter (refits on load)
-				if k.physical_keycode == 0 or not fit.is_empty() and int(k.physical_keycode) == int(fit[1]):
-					row["letter"] = true
-				row["pool"] = "kb"
-			elif e is InputEventJoypadButton:
-				row["type"] = "joy"
-				row["code"] = (e as InputEventJoypadButton).button_index
-				row["pool"] = "pad"
-			elif e is InputEventJoypadMotion:
-				var m: InputEventJoypadMotion = e as InputEventJoypadMotion
-				row["type"] = "axis"
-				row["code"] = m.axis
-				row["value"] = m.axis_value
-				row["pool"] = "pad"
-			elif e is InputEventMouseButton:
-				row["type"] = "mouse"
-				row["code"] = (e as InputEventMouseButton).button_index
-				row["pool"] = "kb"
-			else:
-				continue
-			out.append(row)
+			var row: Dictionary = _row_for(a, e)
+			if not row.is_empty():
+				out.append(row)
 	return out
+
+static func _row_for(a: String, e: InputEvent) -> Dictionary:
+	if e is InputEventKey:
+		return _row_key(a, e as InputEventKey)
+	if e is InputEventJoypadButton:
+		return {"action": a, "type": "joy", "code": (e as InputEventJoypadButton).button_index, "pool": "pad"}
+	if e is InputEventJoypadMotion:
+		var m: InputEventJoypadMotion = e as InputEventJoypadMotion
+		return {"action": a, "type": "axis", "code": m.axis, "value": m.axis_value, "pool": "pad"}
+	if e is InputEventMouseButton:
+		return {"action": a, "type": "mouse", "code": (e as InputEventMouseButton).button_index, "pool": "kb"}
+	return {}
+
+static func _row_key(a: String, k: InputEventKey) -> Dictionary:
+	var row: Dictionary = {"action": a, "type": "key", "pool": "kb"}
+	row["code"] = k.physical_keycode if k.physical_keycode != 0 else k.keycode
+	var fit: Array = LetterFit.fitted.get(a, [])
+	if not fit.is_empty() and int(k.physical_keycode) == int(fit[1]):
+		row["code"] = int(fit[0])  # a fitted letter default saves as its letter (refits on load)
+	if k.physical_keycode == 0 or not fit.is_empty() and int(k.physical_keycode) == int(fit[1]):
+		row["letter"] = true
+	return row
 
 static func apply(rows: Array) -> void:
 	if rows.is_empty():

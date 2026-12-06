@@ -215,37 +215,25 @@ static func fmt(text: String) -> String:
 		rest = rest.substr(b + 1)
 	return out + rest
 
+const JOY_BTN := {
+	JOY_BUTTON_A: "a",
+	JOY_BUTTON_B: "b",
+	JOY_BUTTON_X: "x",
+	JOY_BUTTON_Y: "y",
+	JOY_BUTTON_LEFT_SHOULDER: "lb",
+	JOY_BUTTON_RIGHT_SHOULDER: "rb",
+	JOY_BUTTON_BACK: "view",
+	JOY_BUTTON_START: "menu",
+	JOY_BUTTON_LEFT_STICK: "ls",
+	JOY_BUTTON_RIGHT_STICK: "rs",
+	JOY_BUTTON_DPAD_UP: "dpad_up",
+	JOY_BUTTON_DPAD_DOWN: "dpad_down",
+	JOY_BUTTON_DPAD_LEFT: "dpad_left",
+	JOY_BUTTON_DPAD_RIGHT: "dpad_right",
+}
+
 static func _joy_btn(i: int) -> String:
-	match i:
-		JOY_BUTTON_A:
-			return "a"
-		JOY_BUTTON_B:
-			return "b"
-		JOY_BUTTON_X:
-			return "x"
-		JOY_BUTTON_Y:
-			return "y"
-		JOY_BUTTON_LEFT_SHOULDER:
-			return "lb"
-		JOY_BUTTON_RIGHT_SHOULDER:
-			return "rb"
-		JOY_BUTTON_BACK:
-			return "view"
-		JOY_BUTTON_START:
-			return "menu"
-		JOY_BUTTON_LEFT_STICK:
-			return "ls"
-		JOY_BUTTON_RIGHT_STICK:
-			return "rs"
-		JOY_BUTTON_DPAD_UP:
-			return "dpad_up"
-		JOY_BUTTON_DPAD_DOWN:
-			return "dpad_down"
-		JOY_BUTTON_DPAD_LEFT:
-			return "dpad_left"
-		JOY_BUTTON_DPAD_RIGHT:
-			return "dpad_right"
-	return "a"
+	return String(JOY_BTN.get(i, "a"))
 
 static func _joy_axis(axis: int, value: float) -> String:
 	if axis == JOY_AXIS_TRIGGER_LEFT:

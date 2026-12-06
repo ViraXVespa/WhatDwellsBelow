@@ -29,7 +29,7 @@ static func _build_border(host: CanvasLayer) -> void:
 static func _build_strip(host: CanvasLayer) -> void:
 	host.strip = Control.new()
 	host.add_child(host.strip)
-	var card := _patch(CARD_TEX, Vector2.ZERO, Vector2(host.STRIP_W, host.STRIP_H), 12, 12, 12, 12, true)
+	var card := _patch(CARD_TEX, Rect2(Vector2.ZERO, Vector2(host.STRIP_W, host.STRIP_H)), Vector4i(12, 12, 12, 12), true)
 	host.strip.add_child(card)
 	var face := Vector2(host.PORTRAIT_PX, host.PORTRAIT_PX)
 	host.portrait = TextureRect.new()
@@ -247,7 +247,7 @@ static func paint_border(host: CanvasLayer, frac: float) -> void:
 
 static func meter(owner: Control, pos: Vector2, sz: Vector2, col: Color, metal := true) -> ColorRect:
 	if metal:
-		var frame := _patch(BAR_TEX, pos, sz, 10, 4, 10, 4)
+		var frame := _patch(BAR_TEX, Rect2(pos, sz), Vector4i(10, 4, 10, 4))
 		owner.add_child(frame)
 	else:
 		var back := ColorRect.new()
@@ -289,19 +289,19 @@ static func _tex(path: String) -> Texture2D:
 		push_error("HUD art failed to load: %s" % path)
 	return tex
 
-static func _patch(path: String, pos: Vector2, sz: Vector2, left: int, top: int, right: int, bottom: int, tile: bool = false) -> NinePatchRect:
+static func _patch(path: String, rect: Rect2, margins: Vector4i, tile: bool = false) -> NinePatchRect:
 	var patch := NinePatchRect.new()
 	patch.texture = _tex(path)
 	patch.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	patch.patch_margin_left = left
-	patch.patch_margin_top = top
-	patch.patch_margin_right = right
-	patch.patch_margin_bottom = bottom
+	patch.patch_margin_left = margins.x
+	patch.patch_margin_top = margins.y
+	patch.patch_margin_right = margins.z
+	patch.patch_margin_bottom = margins.w
 	if tile:
 		patch.axis_stretch_horizontal = NinePatchRect.AXIS_STRETCH_MODE_TILE
 		patch.axis_stretch_vertical = NinePatchRect.AXIS_STRETCH_MODE_TILE
-	patch.position = pos
-	patch.size = sz
+	patch.position = rect.position
+	patch.size = rect.size
 	return patch
 
 static func _icon(parent_ctrl: Control, pos: Vector2, tex: Texture2D) -> TextureRect:

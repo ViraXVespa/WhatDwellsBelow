@@ -72,6 +72,29 @@ static func _scene_path() -> String:
 	var n := scene_host()
 	return str(n.scene_file_path) if n else ""
 
+## The shot-tool capture host, when the scene was reparented into a SubViewport for a capture.
+static func _shot_host(win: Window) -> Node:
+	if win == null:
+		return null
+	if win.has_meta("wdb_shot_host"):
+		var h: Node = win.get_meta("wdb_shot_host") as Node
+		if is_instance_valid(h):
+			return h
+	var snap: Node = win.find_child("ShotCapture", true, false)
+	if snap and snap.get_child_count() > 0:
+		return snap.get_child(0)
+	return null
+
+## The player's camp / dungeon ancestor, walking up from the player node.
+static func _player_scene(tree: SceneTree) -> Node:
+	var n: Node = tree.get_first_node_in_group("player")
+	while n:
+		var path := str(n.scene_file_path)
+		if path.ends_with("dungeon.tscn") or path.ends_with("camp.tscn"):
+			return n
+		n = n.get_parent()
+	return null
+
 ## The play scene: current_scene when it is set, else the shot-tool capture host, else the player's
 ## camp / dungeon ancestor. The shot tool reparents the scene into a SubViewport; Godot only accepts a
 ## direct child of root as current_scene, so that property stays null for the rest of the capture.
@@ -81,22 +104,10 @@ static func scene_host() -> Node:
 		return null
 	if tree.current_scene:
 		return tree.current_scene
-	var win := tree.root
-	if win:
-		if win.has_meta("wdb_shot_host"):
-			var h: Node = win.get_meta("wdb_shot_host") as Node
-			if is_instance_valid(h):
-				return h
-		var snap: Node = win.find_child("ShotCapture", true, false)
-		if snap and snap.get_child_count() > 0:
-			return snap.get_child(0)
-	var n: Node = tree.get_first_node_in_group("player")
-	while n:
-		var path := str(n.scene_file_path)
-		if path.ends_with("dungeon.tscn") or path.ends_with("camp.tscn"):
-			return n
-		n = n.get_parent()
-	return null
+	var shot: Node = _shot_host(tree.root)
+	if shot:
+		return shot
+	return _player_scene(tree)
 
 static func set_move(v: Vector2) -> void:
 	move = v if v.length() >= dead else Vector2.ZERO

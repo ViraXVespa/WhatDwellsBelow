@@ -251,24 +251,29 @@ static func fill(r: ColorRect, w: float, t: float) -> void:
 	if r.size.x != width:
 		r.size.x = width
 
+static func _boss_dist(b: Node, player: Node) -> float:
+	if player and b is Node3D:
+		return Vector2((b as Node3D).global_position.x - player.global_position.x, (b as Node3D).global_position.z - player.global_position.z).length()
+	return 99.0
+
+static func _boss_title(b: Node) -> String:
+	if b.get("tag") != null and str(b.tag.text) != "":
+		return str(b.tag.text)
+	return App.tr("hud_act.guardian")
+
 static func boss(host: CanvasLayer, dungeon: Node, player: Node) -> void:
 	var b: Node = _boss_node(host, dungeon)
 	if b == null or not is_instance_valid(b) or (b.has_method("is_alive") and not b.is_alive()):
 		host.boss_wrap.visible = false
 		return
-	var dist := 99.0
-	if player and b is Node3D:
-		dist = Vector2((b as Node3D).global_position.x - player.global_position.x, (b as Node3D).global_position.z - player.global_position.z).length()
-	if dist > 14.0:
+	if _boss_dist(b, player) > 14.0:
 		host.boss_wrap.visible = false
 		return
 	host.boss_wrap.visible = true
 	var bh := float(b.get("hp"))
 	var bm := maxf(1.0, float(b.get("max_hp")))
 	fill(host.boss_fill, 360.0, bh / bm)
-	var title := App.tr("hud_act.guardian")
-	if b.get("tag") != null and str(b.tag.text) != "":
-		title = str(b.tag.text)
+	var title := _boss_title(b)
 	if changed(host, "boss", [title, int(bh), int(bm), TranslationServer.get_locale()]):
 		host.boss_lab.text = App.tr("hud_act.text_2") % [title, int(bh), int(bm)]
 

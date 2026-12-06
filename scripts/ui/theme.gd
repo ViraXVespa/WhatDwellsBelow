@@ -193,33 +193,42 @@ static func _knob_tex() -> Texture2D:
 	_knob_tex_v = _stamp(16, true, true)
 	return _knob_tex_v
 
-static func _stamp_inside(x: int, y: int, n: int, disc: bool, dx: float, dy: float, lim: float) -> bool:
+static func _stamp_mid(n: int) -> float:
+	return float(n) * 0.5 - 0.5
+
+static func _stamp_inside(x: int, y: int, n: int, disc: bool) -> bool:
 	if disc:
+		var mid: float = _stamp_mid(n)
+		var dx: float = float(x) - mid
+		var dy: float = float(y) - mid
+		var lim: float = mid - 1.0
 		return dx * dx + dy * dy <= lim * lim
 	return x >= 1 and y >= 1 and x < n - 1 and y < n - 1
 
-static func _stamp_rim(x: int, y: int, n: int, disc: bool, dx: float, dy: float, lim: float) -> bool:
+static func _stamp_rim(x: int, y: int, n: int, disc: bool) -> bool:
 	if disc:
+		var mid: float = _stamp_mid(n)
+		var dx: float = float(x) - mid
+		var dy: float = float(y) - mid
+		var lim: float = mid - 1.0
 		return absf(dx) > lim - 2.0 or absf(dy) > lim - 2.0
 	return x < 3 or y < 3 or x >= n - 3 or y >= n - 3
 
-static func _stamp_px(x: int, y: int, n: int, disc: bool, ink: bool, dx: float, dy: float, lim: float) -> Color:
-	if not _stamp_inside(x, y, n, disc, dx, dy, lim):
+static func _stamp_px(x: int, y: int, n: int, disc: bool, ink: bool) -> Color:
+	if not _stamp_inside(x, y, n, disc):
 		return Color(0, 0, 0, 0)
+	var dx: float = float(x) - _stamp_mid(n)
+	var dy: float = float(y) - _stamp_mid(n)
 	if ink and absf(dx) < 3.2 and absf(dy) < 3.2:
 		return INK
-	if _stamp_rim(x, y, n, disc, dx, dy, lim):
+	if _stamp_rim(x, y, n, disc):
 		return RULE
 	return PAPER
 
 static func _stamp(n: int, disc: bool, ink: bool) -> Texture2D:
 	var img: Image = Image.create(n, n, false, Image.FORMAT_RGBA8)
 	img.fill(Color(0, 0, 0, 0))
-	var mid: float = float(n) * 0.5 - 0.5
-	var lim: float = mid - 1.0
 	for y: int in n:
 		for x: int in n:
-			var dx: float = float(x) - mid
-			var dy: float = float(y) - mid
-			img.set_pixel(x, y, _stamp_px(x, y, n, disc, ink, dx, dy, lim))
+			img.set_pixel(x, y, _stamp_px(x, y, n, disc, ink))
 	return ImageTexture.create_from_image(img)
