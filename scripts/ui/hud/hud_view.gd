@@ -3,138 +3,19 @@ extends Object
 const ThemeS := preload("res://scripts/ui/theme.gd")
 const UiText := preload("res://scripts/ui/ui_text.gd")
 const T := preload("res://scripts/data/tunables.gd")
-const Icons := preload("res://scripts/ui/gear_icons.gd")
-
-const CARD_TEX := "res://assets/ui/hud/card.png"
-const BAR_TEX := "res://assets/ui/hud/bar.png"
-const GEM_TEX := "res://assets/ui/hud/gem.png"
 const BIBLE_MALE := preload("res://assets/ui/hud/portrait_male.png")
 const BIBLE_FEMALE := preload("res://assets/ui/hud/portrait_female.png")
 const Portrait := preload("res://scripts/ui/hud/view_portrait.gd")
-const BAR_INSET := 3.0
-const STRIP_INK := Color(0.93, 0.88, 0.76)
-
-## HUD chrome. Host is the CanvasLayer at scripts/ui/hud.gd.
-
-static func _build_border(host: CanvasLayer) -> void:
-	host.border = Control.new()
-	host.border.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	host.border.visible = false
-	host.add_child(host.border)
-	host.border_top = _edge(host, "top")
-	host.border_bottom = _edge(host, "bottom")
-	host.border_left = _edge(host, "left")
-	host.border_right = _edge(host, "right")
-
-static func _build_strip(host: CanvasLayer) -> void:
-	host.strip = Control.new()
-	host.add_child(host.strip)
-	var card := _patch(CARD_TEX, Rect2(Vector2.ZERO, Vector2(host.STRIP_W, host.STRIP_H)), Vector4i(12, 12, 12, 12), true)
-	host.strip.add_child(card)
-	var face := Vector2(host.PORTRAIT_PX, host.PORTRAIT_PX)
-	host.portrait = TextureRect.new()
-	host.portrait.position = Vector2(16, 18)
-	host.portrait.size = face
-	host.portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	host.portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	host.portrait.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	host.portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	host.strip.add_child(host.portrait)
-	host.wound = TextureRect.new()
-	host.wound.position = host.portrait.position
-	host.wound.size = face
-	host.wound.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	host.wound.stretch_mode = TextureRect.STRETCH_SCALE
-	host.wound.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	host.wound.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	host.wound.visible = false
-	host.strip.add_child(host.wound)
-
-static func _build_bars(host: CanvasLayer) -> void:
-	host.hp_fill = meter(host.strip, Vector2(88, 18), Vector2(host.HP_W, 16), Color(0.72, 0.18, 0.16))
-	host.hp_lab = lab(host.strip, Vector2(88, 16), Vector2(host.HP_W, 20), 16)
-	host.mana_fill = meter(host.strip, Vector2(88, 38), Vector2(host.MANA_W, 14), Color(0.42, 0.68, 0.95))
-	host.mana_lab = lab(host.strip, Vector2(88, 36), Vector2(host.MANA_W, 18), 13)
-	host.pot_icon = _icon(host.strip, Vector2(16, 92), Icons.tex_for_slot("potion", {}))
-	host.pot_timer = _sweep(host.strip, host.pot_icon)
-	host.pot_lab = lab(host.strip, Vector2(46, 96), Vector2(48, 20), 14)
-	host.food_icon = _icon(host.strip, Vector2(100, 92), Icons.tex_for_slot("food", {}))
-	host.food_timer = _sweep(host.strip, host.food_icon)
-	host.food_lab = lab(host.strip, Vector2(130, 96), Vector2(48, 20), 14)
-	host.dash_fill = meter(host.strip, Vector2(184, 106), Vector2(host.DASH_W, 14), Color(0.3, 0.7, 0.85))
-	host.spec_fill = meter(host.strip, Vector2(308, 106), Vector2(host.SPEC_W, 14), Color(0.9, 0.55, 0.2))
-	lab(host.strip, Vector2(184, 88), Vector2(host.DASH_W, 16), 13).text = App.tr("hud_view.dash")
-	lab(host.strip, Vector2(308, 88), Vector2(host.SPEC_W, 16), 13).text = App.tr("hud_view.special")
-	host.lvl = lab(host.strip, Vector2(88, 56), Vector2(200, 24), 20)
-	host.floor_lab = lab(host.strip, Vector2(292, 54), Vector2(76, 26), 22)
-	host.res = lab(host.strip, Vector2(16, 128), Vector2(250, 20), 16)
-	host.shrine_icon = TextureRect.new()
-	host.shrine_icon.position = Vector2(276, 126)
-	host.shrine_icon.size = Vector2(22, 22)
-	host.shrine_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	host.shrine_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	host.shrine_icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	if ResourceLoader.exists("res://assets/sprites/props/shrine.png"):
-		host.shrine_icon.texture = load("res://assets/sprites/props/shrine.png")
-	host.shrine_icon.visible = false
-	host.strip.add_child(host.shrine_icon)
-	host.shrine_lab = lab(host.strip, Vector2(300, 124), Vector2(136, 22), 14)
-	host.shrine_lab.add_theme_color_override("font_color", Color(0.95, 0.72, 0.40))
-	host.gem = TextureRect.new()
-	host.gem.texture = _tex(GEM_TEX)
-	host.gem.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	host.gem.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	host.gem.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	host.gem.position = Vector2(374, 18)
-	host.gem.size = Vector2(64, 64)
-	host.gem.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	host.strip.add_child(host.gem)
-
-static func _build_prompt_toast(host: CanvasLayer) -> void:
-	host.prompt_back = ColorRect.new()
-	host.prompt_back.color = Color(0.11, 0.11, 0.12, 0.92)
-	host.prompt_back.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	host.prompt_back.visible = false
-	host.strip.add_child(host.prompt_back)
-	host.prompt_row = HBoxContainer.new()
-	host.prompt_row.position = Vector2(16, host.STRIP_H + 4)
-	host.prompt_row.size = Vector2(host.STRIP_W - 32, 24)
-	host.prompt_row.add_theme_constant_override("separation", 8)
-	host.prompt_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	host.strip.add_child(host.prompt_row)
-	host.toast = lab(host, Vector2(24, 16 + host.STRIP_H + 8), Vector2(420, 28), 20, true)
-	host.toast.add_theme_color_override("font_color", Color(1.0, 0.88, 0.45))
-
-static func _build_boss_mini(host: CanvasLayer) -> void:
-	host.boss_wrap = Control.new()
-	host.boss_wrap.size = Vector2(420, 50)
-	host.add_child(host.boss_wrap)
-	host.boss_fill = meter(host.boss_wrap, Vector2(0, 18), Vector2(360, 18), Color(0.75, 0.15, 0.2), false)
-	host.boss_lab = lab(host.boss_wrap, Vector2(0, 0), Vector2(360, 20), 16, true)
-	host.mini_wrap = Control.new()
-	host.mini_wrap.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	host.add_child(host.mini_wrap)
-	host.mini_map = TextureRect.new()
-	host.mini_map.position = Vector2.ZERO
-	host.mini_map.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	host.mini_map.stretch_mode = TextureRect.STRETCH_SCALE
-	host.mini_map.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	host.mini_map.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	host.mini_frame = ColorRect.new()
-	host.mini_frame.color = ThemeS.RULE
-	host.mini_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	host.mini_wrap.add_child(host.mini_frame)
-	host.mini_wrap.add_child(host.mini_map)
-	host.fps_lab = lab(host, Vector2.ZERO, Vector2(140, 28), 16, true)
-	host.look_lab = lab(host, Vector2.ZERO, Vector2(420, 28), 16, true)
-	host.look_lab.add_theme_color_override("font_color", Color(0.95, 0.82, 0.45))
-
+const Widgets := preload("res://scripts/ui/hud/view_widgets.gd")
+const Build := preload("res://scripts/ui/hud/view_build.gd")
+const BAR_INSET := Widgets.BAR_INSET
+const STRIP_INK := Widgets.STRIP_INK
 static func build(host: CanvasLayer) -> void:
-	_build_border(host)
-	_build_strip(host)
-	_build_bars(host)
-	_build_prompt_toast(host)
-	_build_boss_mini(host)
+	Build._build_border(host)
+	Build._build_strip(host)
+	Build._build_bars(host)
+	Build._build_prompt_toast(host)
+	Build._build_boss_mini(host)
 	layout(host)
 	load_portrait(host)
 
@@ -246,127 +127,7 @@ static func paint_border(host: CanvasLayer, frac: float) -> void:
 	host.border_right.size = Vector2(depth, vp.y)
 
 static func meter(owner: Control, pos: Vector2, sz: Vector2, col: Color, metal := true) -> ColorRect:
-	if metal:
-		var frame := _patch(BAR_TEX, Rect2(pos, sz), Vector4i(10, 4, 10, 4))
-		owner.add_child(frame)
-	else:
-		var back := ColorRect.new()
-		back.color = Color(0.55, 0.42, 0.30, 1)
-		back.position = pos
-		back.size = sz
-		owner.add_child(back)
-	var fill := ColorRect.new()
-	fill.color = col
-	var inset: float = BAR_INSET if metal else 0.0
-	fill.position = pos + Vector2(inset, inset)
-	fill.size = sz - Vector2(inset * 2.0, inset * 2.0)
-	fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	owner.add_child(fill)
-	return fill
+	return Widgets.meter(owner, pos, sz, col, metal)
 
 static func lab(owner: Node, pos: Vector2, sz: Vector2, fs: int, over_world: bool = false) -> Label:
-	var l := Label.new()
-	l.position = pos
-	l.size = sz
-	l.add_theme_font_size_override("font_size", fs)
-	var col: Color = Color(0.95, 0.90, 0.78) if over_world else STRIP_INK
-	l.add_theme_color_override("font_color", col)
-	if not over_world:
-		l.add_theme_color_override("font_outline_color", Color(0.05, 0.04, 0.03, 0.85))
-		l.add_theme_constant_override("outline_size", 2)
-	if over_world:
-		l.add_theme_color_override("font_outline_color", ThemeS.PROMPT_OUTLINE)
-		l.add_theme_constant_override("outline_size", ThemeS.PROMPT_OUTLINE_SIZE)
-	owner.add_child(l)
-	return l
-
-static func _tex(path: String) -> Texture2D:
-	if not ResourceLoader.exists(path):
-		push_error("HUD art missing: %s" % path)
-		return null
-	var tex: Texture2D = load(path) as Texture2D
-	if tex == null:
-		push_error("HUD art failed to load: %s" % path)
-	return tex
-
-static func _patch(path: String, rect: Rect2, margins: Vector4i, tile: bool = false) -> NinePatchRect:
-	var patch := NinePatchRect.new()
-	patch.texture = _tex(path)
-	patch.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	patch.patch_margin_left = margins.x
-	patch.patch_margin_top = margins.y
-	patch.patch_margin_right = margins.z
-	patch.patch_margin_bottom = margins.w
-	if tile:
-		patch.axis_stretch_horizontal = NinePatchRect.AXIS_STRETCH_MODE_TILE
-		patch.axis_stretch_vertical = NinePatchRect.AXIS_STRETCH_MODE_TILE
-	patch.position = rect.position
-	patch.size = rect.size
-	return patch
-
-static func _icon(parent_ctrl: Control, pos: Vector2, tex: Texture2D) -> TextureRect:
-	var icon: TextureRect = TextureRect.new()
-	icon.position = pos
-	icon.size = Vector2(28, 28)
-	icon.texture = tex
-	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	parent_ctrl.add_child(icon)
-	return icon
-
-static func _sweep(parent_ctrl: Control, icon: TextureRect) -> TextureProgressBar:
-	var bar: TextureProgressBar = TextureProgressBar.new()
-	bar.position = icon.position
-	bar.size = icon.size
-	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	bar.fill_mode = TextureProgressBar.FILL_CLOCKWISE
-	bar.radial_initial_angle = 0.0
-	bar.min_value = 0.0
-	bar.max_value = 1.0
-	bar.step = 0.001
-	bar.value = 0.0
-	bar.texture_progress = _veil()
-	bar.tint_progress = Color(0.02, 0.0, 0.03, 0.78)
-	bar.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	bar.visible = false
-	parent_ctrl.add_child(bar)
-	return bar
-
-static func _veil() -> Texture2D:
-	var img: Image = Image.create(32, 32, false, Image.FORMAT_RGBA8)
-	img.fill(Color.WHITE)
-	return ImageTexture.create_from_image(img)
-
-static func _edge(host: CanvasLayer, edge: String) -> TextureRect:
-	var rect: TextureRect = TextureRect.new()
-	rect.texture = _vignette(edge)
-	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	rect.stretch_mode = TextureRect.STRETCH_SCALE
-	rect.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-	host.border.add_child(rect)
-	return rect
-
-static func _vignette(edge: String) -> GradientTexture2D:
-	var g: Gradient = Gradient.new()
-	g.set_color(0, Color(0.75, 0.0, 0.02, 0.0))
-	g.set_color(1, Color(0.9, 0.02, 0.03, 0.95))
-	var tex: GradientTexture2D = GradientTexture2D.new()
-	tex.gradient = g
-	tex.width = 64
-	tex.height = 64
-	if edge == "top":
-		tex.fill_from = Vector2(0, 1)
-		tex.fill_to = Vector2(0, 0)
-	elif edge == "bottom":
-		tex.fill_from = Vector2(0, 0)
-		tex.fill_to = Vector2(0, 1)
-	elif edge == "left":
-		tex.fill_from = Vector2(1, 0)
-		tex.fill_to = Vector2(0, 0)
-	else:
-		tex.fill_from = Vector2(0, 0)
-		tex.fill_to = Vector2(1, 0)
-	return tex
+	return Widgets.lab(owner, pos, sz, fs, over_world)
