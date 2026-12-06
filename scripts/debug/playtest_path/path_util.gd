@@ -38,7 +38,7 @@ static func _toward(pt: PlayHost, start: Vector2i, goal: Vector2i) -> Vector2i:
 		head += 1
 		if cur == goal and _floor_step(pt, cur):
 			return goal
-		if _toward_better(pt, cur, goal, start, best, best_d):
+		if _toward_better(pt, cur, goal, start, best):
 			best = cur
 			best_d = _manh(cur, goal)
 		if _manh(cur, start) >= REACH:
@@ -51,9 +51,10 @@ static func _toward(pt: PlayHost, start: Vector2i, goal: Vector2i) -> Vector2i:
 			q.append(nxt)
 	return best
 
-static func _toward_better(pt: PlayHost, cur: Vector2i, goal: Vector2i, start: Vector2i, best: Vector2i, best_d: int) -> bool:
+static func _toward_better(pt: PlayHost, cur: Vector2i, goal: Vector2i, start: Vector2i, best: Vector2i) -> bool:
+	# best_d is always _manh(best, goal): best starts as start and the two update together.
 	var md: int = _manh(cur, goal)
-	return _floor_step(pt, cur) and (md < best_d or (md == best_d and _manh(cur, start) < _manh(best, start)))
+	return _floor_step(pt, cur) and (md < _manh(best, goal) or (md == _manh(best, goal) and _manh(cur, start) < _manh(best, start)))
 
 static func _travel_axis(pt: PlayHost, start: Vector2i) -> Vector2i:
 	if not pt.has_meta("trail") or not (pt.get_meta("trail") is Array):
@@ -261,6 +262,11 @@ static func _expand_frontier(pt: PlayHost, q: Array[Vector2i], walked: Dictionar
 		walked[nxt] = true
 		q.append(nxt)
 
+static func _scan_consider(pt: PlayHost, cur: Vector2i, start: Vector2i, md: int, travel: Vector2i, best_d: Dictionary) -> int:
+	if cur == start or not _is_frontier(pt, cur) or _seek_banned(pt, cur):
+		return 0
+	return _rank_frontier(cur, start, md, travel, best_d)
+
 static func _scan_frontier(pt: PlayHost, start: Vector2i) -> Vector2i:
 	var travel: Vector2i = _travel_axis(pt, start)
 	var best_fwd: Vector2i = start
@@ -275,14 +281,13 @@ static func _scan_frontier(pt: PlayHost, start: Vector2i) -> Vector2i:
 		var cur: Vector2i = q[head]
 		head += 1
 		var md: int = _manh(cur, start)
-		if cur != start and _is_frontier(pt, cur) and not _seek_banned(pt, cur):
-			var rank: int = _rank_frontier(cur, start, md, travel, best_d)
-			if rank == 1:
-				best_fwd = cur
-				best_d["fwd"] = md
-			elif rank == 2:
-				best_side = cur
-				best_d["side"] = md
+		var rank: int = _scan_consider(pt, cur, start, md, travel, best_d)
+		if rank == 1:
+			best_fwd = cur
+			best_d["fwd"] = md
+		elif rank == 2:
+			best_side = cur
+			best_d["side"] = md
 		if md >= REACH:
 			continue
 		_expand_frontier(pt, q, walked, cur)

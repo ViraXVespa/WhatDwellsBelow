@@ -78,7 +78,7 @@ static func los_reposition(pt: PlayHost, p: Node, target: Node) -> Vector2:
 	for dy: int in range(-6, 7):
 		for dx: int in range(-6, 7):
 			var c: Vector2i = Vector2i(here.x + dx, here.y + dy)
-			var score: float = _los_cell_score(pt, target, c, dx, dy, rng)
+			var score: float = _los_cell_score(pt, target, here, c, rng)
 			if score > best_score:
 				best_score = score
 				best = c
@@ -91,7 +91,7 @@ static func los_reposition(pt: PlayHost, p: Node, target: Node) -> Vector2:
 		return Vector2.ZERO
 	return v.normalized()
 
-static func _los_cell_score(pt: PlayHost, target: Node, c: Vector2i, dx: int, dy: int, rng: float) -> float:
+static func _los_cell_score(pt: PlayHost, target: Node, here: Vector2i, c: Vector2i, rng: float) -> float:
 	if not pt._steer_floor(c) or pt._prop_cell(c):
 		return -9999.0
 	var pos: Vector3 = Vector3(float(c.x) + 0.5, 0.0, float(c.y) + 0.5)
@@ -103,7 +103,7 @@ static func _los_cell_score(pt: PlayHost, target: Node, c: Vector2i, dx: int, dy
 	var td: float = Vector2(pos.x - (target as Node3D).global_position.x, pos.z - (target as Node3D).global_position.z).length()
 	if td > rng + 0.4:
 		return -9999.0
-	var walk: float = float(absi(dx) + absi(dy))
+	var walk: float = float(Util._manh(c, here))
 	return 12.0 - walk - absf(td - rng * 0.65)
 
 static func step_dir(pt: PlayHost, p: Node, desired: Vector2) -> Vector2:

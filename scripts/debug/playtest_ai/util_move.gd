@@ -58,8 +58,7 @@ static func do_unstick(pt: PlayHost) -> void:
 	load("res://scripts/debug/playtest_ai/ai_util.gd").want_dash(pt)
 
 static func _pick_front(pt: PlayHost, here: Vector2i, last: Vector2) -> Vector2i:
-	var seen: Dictionary = load("res://scripts/debug/playtest_ai/ai_util.gd")._seen(pt)
-	var recent: Array = load("res://scripts/debug/playtest_ai/ai_util.gd")._recent(pt)
+	var mem: Dictionary = {"seen": load("res://scripts/debug/playtest_ai/ai_util.gd")._seen(pt), "recent": load("res://scripts/debug/playtest_ai/ai_util.gd")._recent(pt)}
 	var best: Vector2i = here
 	var best_s: float = -9999.0
 	for dy: int in range(-7, 8):
@@ -67,13 +66,17 @@ static func _pick_front(pt: PlayHost, here: Vector2i, last: Vector2) -> Vector2i
 			if dx == 0 and dy == 0:
 				continue
 			var c: Vector2i = here + Vector2i(dx, dy)
-			var s: float = _front_score(pt, c, dx, dy, seen, recent, last)
+			var s: float = _front_score(pt, here, c, mem, last)
 			if s > best_s:
 				best_s = s
 				best = c
 	return best
 
-static func _front_score(pt: PlayHost, c: Vector2i, dx: int, dy: int, seen: Dictionary, recent: Array, last: Vector2) -> float:
+static func _front_score(pt: PlayHost, here: Vector2i, c: Vector2i, mem: Dictionary, last: Vector2) -> float:
+	var seen: Dictionary = mem["seen"]
+	var recent: Array = mem["recent"]
+	var dx: int = c.x - here.x
+	var dy: int = c.y - here.y
 	if not pt._steer_floor(c):
 		return -9999.0
 	var md: int = absi(dx) + absi(dy)

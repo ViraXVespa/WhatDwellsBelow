@@ -41,8 +41,7 @@ static func _esc_matrix(host: Node, tree: SceneTree, ok: bool) -> bool:
 static func _esc_one(host: Node, tree: SceneTree, m: Array, h: Array, ok: bool) -> bool:
 	var name: String = str(m[0]) + "_" + str(h[0])
 	(m[1] as Callable).call()
-	for i: int in 3:
-		await tree.process_frame
+	await _esc_wait(tree, 3)
 	var focus: Control = host.get_viewport().gui_get_focus_owner()
 	var fname: String = str(focus.name) if focus else "none"
 	var opened: bool = App.ui_open
@@ -51,17 +50,23 @@ static func _esc_one(host: Node, tree: SceneTree, m: Array, h: Array, ok: bool) 
 			return false
 	else:
 		await _esc_send(tree, h)
-	for i: int in 4:
+	await _esc_wait(tree, 4)
+	var row_ok: bool = _esc_result(tree, name, opened, fname)
+	ok = ok and row_ok
+	_force_close(tree)
+	await _esc_wait(tree, 2)
+	return ok
+
+static func _esc_wait(tree: SceneTree, n: int) -> void:
+	for i: int in n:
 		await tree.process_frame
+
+static func _esc_result(tree: SceneTree, name: String, opened: bool, fname: String) -> bool:
 	var closed: bool = not App.ui_open and not tree.paused
 	var stuck: bool = Input.is_action_pressed("ui_cancel") or Input.is_action_pressed("ui_accept")
 	var row_ok: bool = opened and closed and fname != "none" and not stuck
 	printerr("P6: esc_%s=%s opened=%s closed=%s stuck=%s focus=%s" % [name, row_ok, opened, closed, stuck, fname])
-	ok = ok and row_ok
-	_force_close(tree)
-	for i: int in 2:
-		await tree.process_frame
-	return ok
+	return row_ok
 
 static func _esc_chip_close(tree: SceneTree, name: String) -> bool:
 	var chip: Control = _chip(tree, "ui_cancel")

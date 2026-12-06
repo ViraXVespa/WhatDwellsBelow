@@ -54,19 +54,30 @@ static func run(st: Dictionary, step: Dictionary) -> void:
 	var player: Node3D = host.get("player") as Node3D
 	var rig: Node = host.get_tree().get_first_node_in_group("camera_rig")
 	var cam: Camera3D = host.get_viewport().get_camera_3d()
-	if rig == null and cam != null and cam.get_parent().has_method("follow"):
-		rig = cam.get_parent()
+	rig = _sweep_rig(rig, cam)
 	if player == null or rig == null or cam == null or host.get("data") == null:
 		printerr("SHOT: fail op=sweep why=needs a dungeon floor with player and camera")
 		st.fail = "sweep: needs a dungeon floor with player and camera"
 		return
-	var stream: GDScript = load("res://scripts/world/dungeon_stream.gd") as GDScript
-	var ctx: Dictionary = await _sweep_ctx(st, host, step, player, rig, cam, stream)
+	var ctx: Dictionary = await _sweep_ctx(st, step, player, rig, cam)
 	var tiles: Array = []
+	if not await _sweep_tiles(ctx, tiles):
+		return
+	_sweep_write(host, ctx, tiles)
+
+static func _sweep_rig(rig: Node, cam: Camera3D) -> Node:
+	if rig == null and cam != null and cam.get_parent().has_method("follow"):
+		rig = cam.get_parent()
+	return rig
+
+static func _sweep_tiles(ctx: Dictionary, tiles: Array) -> bool:
 	for r in int(ctx["rows"]):
 		for c in int(ctx["cols"]):
 			if not await _sweep_tile(ctx, r, c, tiles):
-				return
+				return false
+	return true
+
+static func _sweep_write(host: Node, ctx: Dictionary, tiles: Array) -> void:
 	var area: Rect2i = ctx["area"]
 	var size: Vector2 = ctx["size"]
 	var meta: Dictionary = {"x0": area.position.x, "z0": area.position.y, "w": area.size.x, "h": area.size.y, "ppu": float(ctx["ppu"]),
@@ -77,7 +88,9 @@ static func run(st: Dictionary, step: Dictionary) -> void:
 		f.store_string(JSON.stringify(meta, "  "))
 	printerr("SHOT: sweep tiles=%d cols=%d rows=%d canvas=%dx%d" % [tiles.size(), int(ctx["cols"]), int(ctx["rows"]), int(ctx["cw"]), int(ctx["ch"])])
 
-static func _sweep_ctx(st: Dictionary, host: Node, step: Dictionary, player: Node3D, rig: Node, cam: Camera3D, stream: GDScript) -> Dictionary:
+static func _sweep_ctx(st: Dictionary, step: Dictionary, player: Node3D, rig: Node, cam: Camera3D) -> Dictionary:
+	var host: Node = st.host
+	var stream: GDScript = load("res://scripts/world/dungeon_stream.gd") as GDScript
 	var margin: int = int(step.get("margin", 3))
 	var frames: int = int(step.get("frames", 8))
 	var area: Rect2i = _bounds(host, margin)
