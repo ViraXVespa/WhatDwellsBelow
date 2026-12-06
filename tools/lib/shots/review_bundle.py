@@ -84,11 +84,6 @@ def prepass(scratch: Path, names: list[str]) -> str:
     return run.stdout.strip()
 
 
-def selftest() -> list[str]:
-    from review_bundle_test import selftest as run
-    return run()
-
-
 def register_crop(scratch: Path, name: str) -> str:
     """Parent-cut crops also belong to the staged path/evidence contract."""
     from PIL import Image
