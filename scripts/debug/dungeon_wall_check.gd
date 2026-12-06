@@ -49,18 +49,29 @@ static func _lum(p: Vector2) -> float:
 	var c: Color = LightRt.sample_xz(p)
 	return maxf(c.r, maxf(c.g, c.b))
 
-static func _leak() -> String:
-	near_all = true
-	var cs: Array[Dictionary] = _casts()
-	near_all = false
-	if cs.is_empty():
-		return "no torch/crystal cast in the light map (casts %d)" % LightRt._casts.size()
-	var amb := 9.0
-	var vis := 0.0
-	var nv := 0
-	var hid := 0.0
-	var nh := 0
-	var worst := 0.0
+## Hidden from every other cast too: no ray from another cast to p stays on open floor.
+static func _leak_is_dark(p: Vector2, cs: Array[Dictionary]) -> bool:
+	for c2 in cs:
+		var o2: Vector2 = c2["xz"]
+		if p.distance_to(o2) <= float(c2["reach"]) + 0.5 and not _hid(o2, p):
+			return false
+	return true
+
+static func _leak_sample_point(o: Vector2, p: Vector2, r: float, cs: Array[Dictionary], acc: Dictionary) -> void:
+	var d: float = p.distance_to(o)
+	if d < 1.5 or d > r or not _inside(p) or not _inside(o) or not LightRt.floor_open(p):
+		return
+	var l: float = _lum(p)
+	if _sees(o, p):
+		acc["vis"] = float(acc["vis"]) + l
+		acc["nv"] = int(acc["nv"]) + 1
+	elif _hid(o, p) and _leak_is_dark(p, cs):
+		acc["hid"] = float(acc["hid"]) + l
+		acc["nh"] = int(acc["nh"]) + 1
+		acc["worst"] = maxf(float(acc["worst"]), l)
+
+static func _leak_samples(cs: Array[Dictionary]) -> Dictionary:
+	var acc: Dictionary = {"vis": 0.0, "nv": 0, "hid": 0.0, "nh": 0, "worst": 0.0}
 	for c in cs:
 		var o: Vector2 = c["xz"]
 		var r: float = float(c["reach"])
@@ -68,32 +79,18 @@ static func _leak() -> String:
 		while y <= r:
 			var x := -r
 			while x <= r:
-				var p: Vector2 = o + Vector2(x, y)
-				var d: float = p.distance_to(o)
-				if d >= 1.5 and d <= r and _inside(p) and _inside(o) and LightRt.floor_open(p):
-					var l: float = _lum(p)
-					if _sees(o, p):
-						vis += l
-						nv += 1
-					elif _hid(o, p):
-						var dark := true
-						for c2 in cs:
-							var o2: Vector2 = c2["xz"]
-							if p.distance_to(o2) <= float(c2["reach"]) + 0.5 and not _hid(o2, p):
-								dark = false
-								break
-						if dark:
-							hid += l
-							nh += 1
-							worst = maxf(worst, l)
+				_leak_sample_point(o, o + Vector2(x, y), r, cs, acc)
 				x += STEP
 			y += STEP
+	return acc
+
+static func _leak_ambient(cs: Array[Dictionary]) -> Array[float]:
 	var far: Array[float] = []
 	var q: Vector2 = LightRt.origin + Vector2.ONE * 1.5
 	while q.y < LightRt.origin.y + LightRt.span.y - 1.5:
 		q.x = LightRt.origin.x + 1.5
 		while q.x < LightRt.origin.x + LightRt.span.x - 1.5:
-			var out := LightRt.floor_open(q)
+			var out: bool = LightRt.floor_open(q)
 			for c in cs:
 				if out and q.distance_to(c["xz"]) <= float(c["reach"]) + 1.0:
 					out = false
@@ -101,14 +98,27 @@ static func _leak() -> String:
 				far.append(_lum(q))
 			q.x += 1.0
 		q.y += 1.0
+	return far
+
+static func _leak() -> String:
+	near_all = true
+	var cs: Array[Dictionary] = _casts()
+	near_all = false
+	if cs.is_empty():
+		return "no torch/crystal cast in the light map (casts %d)" % LightRt._casts.size()
+	var acc: Dictionary = _leak_samples(cs)
+	var far: Array[float] = _leak_ambient(cs)
 	if far.size() < 8:
 		return "too little unlit floor for ambient (%d)" % far.size()
 	far.sort()
-	amb = far[far.size() / 2]
+	var amb: float = far[int(far.size() / 2.0)]
+	var nv: int = int(acc["nv"])
+	var nh: int = int(acc["nh"])
 	if nv < 8 or nh < 8:
 		return "too few samples (lit %d, behind walls %d, casts %d)" % [nv, nh, cs.size()]
-	vis /= nv
-	hid /= nh
+	var vis: float = float(acc["vis"]) / nv
+	var hid: float = float(acc["hid"]) / nh
+	var worst: float = float(acc["worst"])
 	last = "lit %.3f behind-wall %.3f ambient %.3f worst %.3f (n %d/%d)" % [vis, hid, amb, worst, nv, nh]
 	if hid - amb > LEAK_K * (vis - amb):
 		return "light leaks through walls: " + last
@@ -144,33 +154,46 @@ var to_wall: String:
 	get:
 		return _to_wall(1e9)
 
-static func _to_wall(lim: float) -> String:
-	near_all = true
+static func _wall_hidden_count(o: Vector2, reach: float) -> int:
+	var n: int = 0
+	for k in 900:
+		var p: Vector2 = o + Vector2(float(k % 30) - 15.0, float(int(k / 30.0)) - 15.0) * 0.3
+		if p.distance_to(o) <= reach and _inside(p) and _inside(o) and LightRt.floor_open(p) and not _sees(o, p):
+			n += 1
+	return n
+
+static func _wall_best_cast(me: Vector2, lim: float) -> Array:
 	var best: Vector2 = Vector2.INF
-	var most := 0
-	var me: Vector2 = _player()
+	var most: int = 0
 	for c in LightRt._casts:
 		var o: Vector2 = c["xz"]
 		if o.distance_to(me) > lim or not _inside(o):
 			continue
-		var n := 0
-		for k in 900:
-			var p: Vector2 = o + Vector2(float(k % 30) - 15.0, float(k / 30) - 15.0) * 0.3
-			if p.distance_to(o) <= float(c["reach"]) and _inside(p) and _inside(o) and LightRt.floor_open(p) and not _sees(o, p):
-				n += 1
+		var n: int = _wall_hidden_count(o, float(c["reach"]))
 		if n > most:
 			most = n
 			best = o
-	near_all = false
-	if most < 8:
-		return "no cast with floor behind a wall (me %s, casts %d, rect %s %s, most %d)" % [str(me), LightRt._casts.size(), str(LightRt.origin), str(LightRt.span), most]
+	return [best, most]
+
+static func _wall_place(best: Vector2) -> String:
 	var pl: Node3D = Engine.get_main_loop().get_first_node_in_group("player") as Node3D
 	for k in 64:
-		var q: Vector2 = best + Vector2(float(k % 8) - 3.5, float(k / 8) - 3.5) * 0.5
+		var q: Vector2 = best + Vector2(float(k % 8) - 3.5, float(int(k / 8.0)) - 3.5) * 0.5
 		if q.distance_to(best) > 1.0 and LightRt.floor_open(q) and _sees(best, q):
 			pl.global_position = Vector3(q.x, pl.global_position.y, q.y)
 			return "ok"
 	return "no open floor by the cast"
+
+static func _to_wall(lim: float) -> String:
+	near_all = true
+	var me: Vector2 = _player()
+	var found: Array = _wall_best_cast(me, lim)
+	near_all = false
+	var best: Vector2 = found[0]
+	var most: int = found[1]
+	if most < 8:
+		return "no cast with floor behind a wall (me %s, casts %d, rect %s %s, most %d)" % [str(me), LightRt._casts.size(), str(LightRt.origin), str(LightRt.span), most]
+	return _wall_place(best)
 
 ## Restamp the current ring now (synchronous, as on floor entry) so the plant is measured at once.
 static func _restamp() -> String:
