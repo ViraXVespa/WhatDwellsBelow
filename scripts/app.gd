@@ -26,6 +26,7 @@ const AppSet := preload("res://scripts/app/app_set.gd")
 const Boot := preload("res://scripts/app/app_boot.gd")
 
 const Bake := preload("res://scripts/app/app_bake.gd")
+const Enter := preload("res://scripts/app/enter.gd")
 const Def: Dictionary = Store.Data.DEF  # pref/bank defaults: one home in store_data.gd
 var character_type: String = Def.character_type
 var character_chosen: bool = Def.character_chosen
@@ -164,8 +165,7 @@ func _ready() -> void:
 	Boot._ready(self)
 
 func _on_node_added(n: Node) -> void:
-	if n is Sprite3D:
-		SpriteFilt.apply_sprite(n as Sprite3D)
+	Enter._on_node_added(self, n)
 
 func ensure_debug() -> void:
 	Boot.ensure_debug(self)
@@ -178,9 +178,7 @@ func open_crystal(spot: Node) -> void:
 	(load("res://scripts/ui/crystal_ui.gd") as GDScript).open(spot)
 
 func _open_debug() -> void:
-	Boot.ensure_debug(self)
-	if debug and debug.has_method("show_menu"):
-		debug.show_menu()
+	Enter._open_debug(self)
 
 func save_now() -> void:
 	if Dbg.smoke_active():
@@ -205,25 +203,13 @@ func enter_dungeon() -> void:
 	await AppFlow.enter_dungeon(self)
 
 func _pump_enter_async() -> void:
-	if get("_enter_pumped") == true:
-		return
-	set("_enter_pumped", true)
-	await AppFlow.pump_fps(self, false)
-	var scene: Node = Touch.scene_host()
-	if scene != null and scene.get("data") != null:
-		(load("res://scripts/graphics/light_rt.gd") as GDScript).finish_plan(scene)
-		await get_tree().process_frame
-		await get_tree().process_frame
-	if present and present.has_method("release_enter"):
-		present.release_enter()
+	await Enter._pump_enter_async(self)
 
 func _bake_camp() -> void:
 	Bake._bake_camp(self)
 
 func _after_enter() -> void:
-	ui_open = false
-	Touch.clear_world()
-	begin_run()
+	Enter._after_enter(self)
 
 func go_title() -> void:
 	Touch.clear_world()
@@ -241,10 +227,10 @@ func play_from_menu() -> void:
 	AppFlow.play_from_menu(self)
 
 func _play_from_menu_async() -> void:
-	await AppFlow.play_from_menu_async(self)
+	await Enter._play_from_menu_async(self)
 
 func _dungeon_load_timing_async() -> void:
-	await AppFlow.dungeon_load_timing_async(self)
+	await Enter._dungeon_load_timing_async(self)
 
 func begin_run() -> void:
 	AppRun.begin_run(self)
@@ -359,7 +345,7 @@ func note_clerk() -> void:
 		tel.clerk_t = tel.duration
 
 func _in_world() -> bool:
-	return get_tree().get_first_node_in_group("player") != null
+	return Enter._in_world(self)
 
 func _process(delta: float) -> void:
 	Boot._process(self, delta)
@@ -377,7 +363,7 @@ func launch_archive(id: String) -> void:
 	AppFlow.launch_archive(self, id)
 
 func _launch_archive_async(id: String) -> void:
-	await AppFlow.launch_archive_async(self, id)
+	await Enter._launch_archive_async(self, id)
 
 func collect_binds() -> Array:
 	return Binds.collect()
