@@ -2,6 +2,7 @@ extends Object
 
 const Balance := preload("res://scripts/data/balance.gd")
 const LocS := preload("res://scripts/localization/app_loc.gd")
+const Touch := preload("res://scripts/input/touch_pad.gd")
 
 const META_ON := "crystal_on"
 const META_BOSS := "crystal_boss"
@@ -108,7 +109,7 @@ static func activate(spot: Node) -> void:
 	var tree := _tree(spot)
 	if tree == null:
 		return
-	var scene: Node = App.Touch.scene_host()
+	var scene: Node = Touch.scene_host()
 	if scene:
 		if scene.has_method("refresh_map_marks"):
 			scene.call("refresh_map_marks")

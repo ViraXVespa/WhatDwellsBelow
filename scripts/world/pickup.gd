@@ -1,5 +1,6 @@
 extends Node3D
 const BillSpr := preload("res://scripts/world/billboard_spr.gd")
+const Touch := preload("res://scripts/input/touch_pad.gd")
 
 const Depth := preload("res://scripts/world/depth.gd")
 const SpriteFilt := preload("res://scripts/world/sprite_filter.gd")
@@ -22,7 +23,7 @@ static func drop_item(it: Dictionary, pos: Vector3) -> void:
 	var tree := Engine.get_main_loop()
 	if tree == null or it.is_empty():
 		return
-	var host: Node = App.Touch.scene_host()
+	var host: Node = Touch.scene_host()
 	if host == null:
 		return
 	var p := new()

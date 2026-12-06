@@ -1,6 +1,7 @@
 extends "res://scripts/world/interact.gd"
 
 const CrystalNet := preload("res://scripts/world/crystal/net.gd")
+const Touch := preload("res://scripts/input/touch_pad.gd")
 
 var crystal_cl := 1
 var crystal_cell := Vector2i.ZERO
@@ -17,7 +18,7 @@ func setup_crystal(pos: Vector3, cell: Vector2i, cl: int, gate: bool) -> void:
 	CrystalNet.attach_volume(self)
 	if crystal_on:
 		CrystalNet.mark_on(cell)
-		CrystalNet.relocate_inside(self, App.Touch.scene_host())
+		CrystalNet.relocate_inside(self, Touch.scene_host())
 	refresh()
 func _crystal_prompt(clear: bool) -> String:
 	if not clear:

@@ -4,6 +4,7 @@ extends RefCounted
 ## Pad.aim() must treat eats_aim() as "right stick is not aim."
 
 const T := preload("res://scripts/data/tunables.gd")
+const Touch := preload("res://scripts/input/touch_pad.gd")
 
 static var mode := false
 static var wheel_step := T.LOOK_WHEEL_STEP
@@ -134,7 +135,7 @@ static func _pad_id() -> int:
 	return pads[0] if not pads.is_empty() else -1
 
 static func _dungeon() -> Node:
-	var scene: Node = App.Touch.scene_host()
+	var scene: Node = Touch.scene_host()
 	if scene == null:
 		return null
 	var path := str(scene.scene_file_path)

@@ -1,9 +1,11 @@
 extends Object
 
+const AppFlow := preload("res://scripts/app/app_flow.gd")
+
 ## Split from app.gd: _bake_camp (realizes Generated in memory, rebakes hub_light.png; never saves camp.tscn).
 
 static func _bake_camp(host: Node) -> void:
-	var packed = load(host.CAMP_SCENE)
+	var packed = load(AppFlow.CAMP_SCENE)
 	if packed == null:
 		push_error("bake_camp: camp.tscn missing")
 		host.get_tree().quit()

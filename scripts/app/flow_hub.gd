@@ -3,6 +3,7 @@ extends Object
 ## Split from app_flow.gd: _warmup_hub, _hub_player, hub_preload_paths....
 
 const Dbg := preload("res://scripts/app/dbg.gd")
+const Touch := preload("res://scripts/input/touch_pad.gd")
 const T := preload("res://scripts/data/tunables.gd")
 const UiWarm := preload("res://scripts/ui/ui_warm.gd")
 const Cover := preload("res://scripts/combat/cover.gd")
@@ -62,7 +63,7 @@ static func _warmup_settle(host: Node) -> void:
 
 static func _warmup_hub(host: Node) -> void:
 	await _warmup_loader_begin(host)
-	var scene: Node = App.Touch.scene_host()
+	var scene: Node = Touch.scene_host()
 	# Everything the first seconds in camp would add (dummy, aim line, telegraph) is built and drawn here, under the loader.
 	_warmup_scene(scene)
 	Dbg.lt_mark("warmup_frame")

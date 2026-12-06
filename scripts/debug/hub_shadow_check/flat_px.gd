@@ -7,6 +7,7 @@ extends Object
 ## stacking. plant "bake": hull_n 0 (bake contour only), which must fail.
 
 const Hulls := preload("res://scripts/graphics/light_rt/hub_hulls.gd")
+const Touch := preload("res://scripts/input/touch_pad.gd")
 const Chunky := preload("res://scripts/graphics/chunky.gd")
 const SHADE_L := 0.46  # ground_shader.gd shade_l default
 const TOL := 0.1
@@ -131,7 +132,7 @@ static func _flat_score(hs: Array, cap: Dictionary) -> Dictionary:
 	return {"bad": bad, "used": used}
 
 static func run(plant: String = "") -> String:
-	var root: Node = App.Touch.scene_host()
+	var root: Node = Touch.scene_host()
 	var cam: Camera3D = root.get_viewport().get_camera_3d()
 	var hs: Array = Hulls.build(root)
 	var g: float = Chunky.GRID_M

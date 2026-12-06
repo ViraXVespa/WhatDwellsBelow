@@ -6,6 +6,7 @@ extends RefCounted
 ## box depth / 2 (behind the posts), which must fail.
 
 const Spec := preload("res://scripts/world/camp/layout_spec.gd")
+const Touch := preload("res://scripts/input/touch_pad.gd")
 
 var cover: String:
 	get:
@@ -15,7 +16,7 @@ var plant_cover: String:
 		return "caught" if _run(true) != "" else "missed"
 
 static func _run(plant: bool) -> String:
-	var root: Node = App.Touch.scene_host()
+	var root: Node = Touch.scene_host()
 	var pitch := root.find_child("StallPitch", true, false) as MeshInstance3D
 	if pitch == null:
 		return "no_stall"

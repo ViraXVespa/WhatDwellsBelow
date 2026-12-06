@@ -3,6 +3,7 @@ extends CanvasLayer
 ## Title Archives browser. Shared two-column shell.
 
 const BtnSkin := preload("res://scripts/ui/btn_skin.gd")
+const Touch := preload("res://scripts/input/touch_pad.gd")
 const Docs := preload("res://scripts/data/archives/docs.gd")
 const Catalog := preload("res://scripts/data/archives/archives_catalog.gd")
 const ArchView := preload("res://scripts/ui/archives_ui/ui_view.gd")
@@ -69,7 +70,7 @@ func hide_browser() -> void:
 	mode = "info"
 	col = "list"
 	if App.pause_menu == null or not bool(App.pause_menu.get("open")):
-		var scn: Node = App.Touch.scene_host()
+		var scn: Node = Touch.scene_host()
 		if scn == null or str(scn.scene_file_path).find("title") < 0:
 			App.ui_open = false
 		App.wake_web_pad()

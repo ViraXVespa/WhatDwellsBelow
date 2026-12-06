@@ -8,6 +8,7 @@ extends RefCounted
 ## "hang" (one frame not laid) must fail. bench(n): usec per frame for n bats, air off vs on.
 
 const K := preload("res://scripts/graphics/actor_lit/lit_k.gd")
+const Touch := preload("res://scripts/input/touch_pad.gd")
 const T := preload("res://scripts/data/tunables.gd")
 const Soles := preload("res://scripts/graphics/actor_lit/soles.gd")
 const Geo := preload("res://scripts/graphics/actor_lit/lit_geo.gd")
@@ -33,7 +34,7 @@ static func flyers() -> Array[String]:
 static func stand_in(at: Vector3, kind: String, face: String) -> Node3D:
 	var body := Node3D.new()
 	body.name = "FlyStandIn"
-	App.Touch.scene_host().add_child(body)
+	Touch.scene_host().add_child(body)
 	body.global_position = at
 	var spr: Sprite3D = BillSpr.bare(1)
 	body.add_child(spr)
@@ -102,7 +103,7 @@ static func _fly_save_log(log: PackedStringArray, plant: String) -> void:
 static func run(plant: String = "") -> String:
 	rows.clear()
 	var tree := Engine.get_main_loop() as SceneTree
-	var host: Node = App.Touch.scene_host()
+	var host: Node = Touch.scene_host()
 	var cam: Camera3D = (host.get_viewport() if host else tree.root).get_camera_3d()
 	var pl: Node3D = tree.get_first_node_in_group("player") as Node3D
 	var body: Node3D = stand_in(pl.global_position + Vector3(1.2, 0.0, 0.0), "bat", "down")
@@ -147,6 +148,6 @@ static func stage() -> String:
 	for k in ks.size():
 		for a in ALTS.size():
 			stand_in(pl.global_position + Vector3([-2.2, -1.0, 1.2][a], 0.0, float(k) * 1.3 - 1.6), ks[k], FACES[(k * 3 + a) % 8])
-			var host: Node = App.Touch.scene_host()
+			var host: Node = Touch.scene_host()
 			_face(host.get_child(host.get_child_count() - 1), ks[k], FACES[(k * 3 + a) % 8], ALTS[a])
 	return ""
