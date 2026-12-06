@@ -192,10 +192,7 @@ static func _solid_neighbor_in_chunk(clip: Dictionary, fx: int, fy: int) -> bool
 	var sw: int = int(clip["sw"])
 	var sh: int = int(clip["sh"])
 	var n: int = int(clip["n"])
-	var ox: int = int(clip["ox"])
-	var oy: int = int(clip["oy"])
-	var x1: int = int(clip["x1"])
-	var y1: int = int(clip["y1"])
+	var chunk := Rect2i(int(clip["ox"]), int(clip["oy"]), int(clip["x1"]) - int(clip["ox"]), int(clip["y1"]) - int(clip["oy"]))
 	var dirs: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
 	for d: Vector2i in dirs:
 		var nx: int = fx + d.x
@@ -206,7 +203,7 @@ static func _solid_neighbor_in_chunk(clip: Dictionary, fx: int, fy: int) -> bool
 			continue
 		var ccx: int = int(float(nx) / float(n))
 		var ccy: int = int(float(ny) / float(n))
-		if ccx >= ox and ccy >= oy and ccx < x1 and ccy < y1:
+		if chunk.has_point(Vector2i(ccx, ccy)):
 			return true
 	return false
 
@@ -214,16 +211,12 @@ static func _floor_neighbor_in_chunk(clip: Dictionary, cx: int, cy: int) -> bool
 	var grid: PackedByteArray = clip["grid"]
 	var gw: int = int(clip["gw"])
 	var gh: int = int(clip["gh"])
-	var ox: int = int(clip["ox"])
-	var oy: int = int(clip["oy"])
-	var x1: int = int(clip["x1"])
-	var y1: int = int(clip["y1"])
+	var chunk := Rect2i(int(clip["ox"]), int(clip["oy"]), int(clip["x1"]) - int(clip["ox"]), int(clip["y1"]) - int(clip["oy"]))
 	var dirs: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
 	for d: Vector2i in dirs:
-		var nx: int = cx + d.x
-		var ny: int = cy + d.y
-		if nx < ox or ny < oy or nx >= x1 or ny >= y1 or nx < 0 or ny < 0 or nx >= gw or ny >= gh:
+		var n := Vector2i(cx + d.x, cy + d.y)
+		if not chunk.has_point(n) or n.x < 0 or n.y < 0 or n.x >= gw or n.y >= gh:
 			continue
-		if grid[Gen.idx(nx, ny, gw)] == Gen.FLOOR:
+		if grid[Gen.idx(n.x, n.y, gw)] == Gen.FLOOR:
 			return true
 	return false
