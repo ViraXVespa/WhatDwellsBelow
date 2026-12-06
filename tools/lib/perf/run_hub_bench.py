@@ -62,11 +62,6 @@ def _latest_gen(rows: list[dict]) -> list[dict]:
 def _hitch_rows(path: str) -> list[dict]:
     return [row for row in _read_rows(path) if row.get("ev") == "hitch"]
 
-def _hitches(path: str) -> list[dict]:
-    rows = _hitch_rows(path)
-    rows.sort(key=lambda r: float(r.get("dt_ms", 0) or 0), reverse=True)
-    return rows
-
 # Same window the game uses: project.godot is gl_compatibility / opengl3. No --headless,
 # so the present path is in the frame time.
 GUI_HEAD = ["--audio-driver", "Dummy", "--rendering-method", "gl_compatibility", "--rendering-driver", "opengl3"]
@@ -107,11 +102,6 @@ _PRESENT_KEYS = (
     "dt_p50_ms", "dt_p95_ms", "frames", "fps_pct",
     "pause_slow", "n_edge", "n_stutter", "n_spike", "slow_run_n", "slow_run_med_ms",
 )
-
-_KNOWN_GLES_LEAKS = ("N5GLES34MeshE", "N5GLES37TextureE")
-
-def _is_known_gles_leak(line: str) -> bool:
-    return "leaked at exit" in line and any(t in line for t in _KNOWN_GLES_LEAKS)
 
 def _slow_lines(rows: list[dict]) -> list[str]:
     slow = []

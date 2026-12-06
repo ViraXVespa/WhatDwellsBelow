@@ -1,1 +1,475 @@
-{"_comment":"Findings from the tools health bundle (python tools/release.py graphs) verified as legit. Each entry names the finding by its identity (function id, cycle node list, or clone file pair + line count) and says why it stays. The bundle excludes these from its findings and reports them under allowlisted. A finding whose code moves (new lines, new name) stops matching and comes back for triage.","clones":[],"cycles":[{"cycle":["lib.balance_src.Src.insert"],"why":"False positive: ls.insert(...) at balance_src.py:134 is a list method, not a call to this method. The graph resolves the call by name only."},{"cycle":["lib.imglib.geom.crop"],"why":"False positive: im.crop(...) at geom.py:148 is a PIL Image method, not a call to this function."},{"cycle":["lib.imglib.imgio.save"],"why":"False positive: im.save(...) at imgio.py:22 is a PIL Image method, not a call to this function."},{"cycle":["lib.mcp_core.Store.get"],"why":"False positive: self.mem.get(...) at mcp_core.py:124 is a dict method, not a call to this method."},{"cycle":["lib.retry_lib.strip"],"why":"False positive: ln.strip(...) at retry_lib.py:52 is a str method, not a call to this function."},{"cycle":["lib.split_funcs.decode"],"why":"False positive: raw.decode(...) at split_funcs.py:201 is a bytes method, not a call to this function."},{"cycle":["lib.split_funcs.encode"],"why":"False positive: t.encode(...) at split_funcs.py:209 is a str method, not a call to this function."}],"dead_code":[],"import_cycles":[]}
+{
+  "_comment": "Findings from the tools health bundle (python tools/release.py graphs) verified as legit. Each entry names the finding by its identity (function id, cycle node list, or clone file pair + line count) and says why it stays. The bundle excludes these from its findings and reports them under allowlisted. A finding whose code moves (new lines, new name) stops matching and comes back for triage.",
+  "clones": [
+    {
+      "first": "lib/docs/doc_patch.py",
+      "second": "lib/release/export_archives.py",
+      "lines": 17,
+      "why": "Module-header boilerplate required by the tool contract: docstring tail + imports + sys.path/boot setup (+ argparse/main start). Every tool entry needs this shape; it cannot be deduplicated without breaking the contract."
+    },
+    {
+      "first": "lib/docs/task.py",
+      "second": "lib/lookup/list_scenes.py",
+      "lines": 12,
+      "why": "Module-header boilerplate required by the tool contract: docstring tail + imports + sys.path/boot setup (+ argparse/main start). Every tool entry needs this shape; it cannot be deduplicated without breaking the contract."
+    },
+    {
+      "first": "lib/docs/task.py",
+      "second": "lib/slice/session_plan.py",
+      "lines": 12,
+      "why": "Module-header boilerplate required by the tool contract: docstring tail + imports + sys.path/boot setup (+ argparse/main start). Every tool entry needs this shape; it cannot be deduplicated without breaking the contract."
+    },
+    {
+      "first": "lib/lookup/file_stat.py",
+      "second": "lib/lookup/show_func.py",
+      "lines": 11,
+      "why": "Module-header boilerplate required by the tool contract: docstring tail + imports + sys.path/boot setup (+ argparse/main start). Every tool entry needs this shape; it cannot be deduplicated without breaking the contract."
+    },
+    {
+      "first": "lib/lookup/file_stat.py",
+      "second": "lib/release/export_archives.py",
+      "lines": 9,
+      "why": "Module-header boilerplate required by the tool contract: docstring tail + imports + sys.path/boot setup (+ argparse/main start). Every tool entry needs this shape; it cannot be deduplicated without breaking the contract."
+    },
+    {
+      "first": "lib/lookup/file_stat.py",
+      "second": "lib/session/grok_share.py",
+      "lines": 9,
+      "why": "Module-header boilerplate required by the tool contract: docstring tail + imports + sys.path/boot setup (+ argparse/main start). Every tool entry needs this shape; it cannot be deduplicated without breaking the contract."
+    },
+    {
+      "first": "lib/lookup/list_facade_cluster.py",
+      "second": "lib/shots/shot_crop.py",
+      "lines": 12,
+      "why": "Module-header boilerplate required by the tool contract: docstring tail + imports + sys.path/boot setup (+ argparse/main start). Every tool entry needs this shape; it cannot be deduplicated without breaking the contract."
+    },
+    {
+      "first": "lib/lookup/list_facade_cluster.py",
+      "second": "lib/session/run_agent_py.py",
+      "lines": 11,
+      "why": "Module-header boilerplate required by the tool contract: docstring tail + imports + sys.path/boot setup (+ argparse/main start). Every tool entry needs this shape; it cannot be deduplicated without breaking the contract."
+    },
+    {
+      "first": "lib/lookup/list_route.py",
+      "second": "lib/shots/img_inspect.py",
+      "lines": 12,
+      "why": "Module-header boilerplate required by the tool contract: docstring tail + imports + sys.path/boot setup (+ argparse/main start). Every tool entry needs this shape; it cannot be deduplicated without breaking the contract."
+    },
+    {
+      "first": "lib/lookup/list_route.py",
+      "second": "lib/shots/check_shot_gaps.py",
+      "lines": 9,
+      "why": "Module-header boilerplate required by the tool contract: docstring tail + imports + sys.path/boot setup (+ argparse/main start). Every tool entry needs this shape; it cannot be deduplicated without breaking the contract."
+    },
+    {
+      "first": "lib/lookup/list_xref.py",
+      "second": "lib/perf/run_dungeon_map.py",
+      "lines": 15,
+      "why": "Module-header boilerplate required by the tool contract: docstring tail + imports + sys.path/boot setup (+ argparse/main start). Every tool entry needs this shape; it cannot be deduplicated without breaking the contract."
+    },
+    {
+      "first": "lib/lookup/list_xref.py",
+      "second": "lib/release/week_start.py",
+      "lines": 15,
+      "why": "Module-header boilerplate required by the tool contract: docstring tail + imports + sys.path/boot setup (+ argparse/main start). Every tool entry needs this shape; it cannot be deduplicated without breaking the contract."
+    },
+    {
+      "first": "lib/lookup/list_xref.py",
+      "second": "lib/shots/run_textsize.py",
+      "lines": 12,
+      "why": "Module-header boilerplate required by the tool contract: docstring tail + imports + sys.path/boot setup (+ argparse/main start). Every tool entry needs this shape; it cannot be deduplicated without breaking the contract."
+    },
+    {
+      "first": "lib/lookup/list_xref.py",
+      "second": "lib/wdb_mcp/mcp_call.py",
+      "lines": 15,
+      "why": "Module-header boilerplate required by the tool contract: docstring tail + imports + sys.path/boot setup (+ argparse/main start). Every tool entry needs this shape; it cannot be deduplicated without breaking the contract."
+    },
+    {
+      "first": "lib/lookup/show_func.py",
+      "second": "lib/media/rekey_all_stills.py",
+      "lines": 14,
+      "why": "Module-header boilerplate required by the tool contract: docstring tail + imports + sys.path/boot setup (+ argparse/main start). Every tool entry needs this shape; it cannot be deduplicated without breaking the contract."
+    },
+    {
+      "first": "lib/lookup/show_func.py",
+      "second": "lib/release/week_pin.py",
+      "lines": 16,
+      "why": "Module-header boilerplate required by the tool contract: docstring tail + imports + sys.path/boot setup (+ argparse/main start). Every tool entry needs this shape; it cannot be deduplicated without breaking the contract."
+    },
+    {
+      "first": "lib/perf/run_dungeon_bench.py",
+      "second": "lib/perf/run_perf_sweep.py",
+      "lines": 13,
+      "why": "Module-header boilerplate required by the tool contract: docstring tail + imports + sys.path/boot setup (+ argparse/main start). Every tool entry needs this shape; it cannot be deduplicated without breaking the contract."
+    },
+    {
+      "first": "lib/perf/run_dungeon_map.py",
+      "second": "lib/session/clean_agent_logs.py",
+      "lines": 9,
+      "why": "Module-header boilerplate required by the tool contract: docstring tail + imports + sys.path/boot setup (+ argparse/main start). Every tool entry needs this shape; it cannot be deduplicated without breaking the contract."
+    },
+    {
+      "first": "lib/perf/run_hub_bench.py",
+      "second": "lib/slice/plan_adjust.py",
+      "lines": 16,
+      "why": "Module-header boilerplate required by the tool contract: docstring tail + imports + sys.path/boot setup (+ argparse/main start). Every tool entry needs this shape; it cannot be deduplicated without breaking the contract."
+    },
+    {
+      "first": "lib/perf/run_hub_bench.py",
+      "second": "lib/slice/open_slice.py",
+      "lines": 16,
+      "why": "Module-header boilerplate required by the tool contract: docstring tail + imports + sys.path/boot setup (+ argparse/main start). Every tool entry needs this shape; it cannot be deduplicated without breaking the contract."
+    },
+    {
+      "first": "lib/perf/run_hub_bench.py",
+      "second": "lib/shots/show_png.py",
+      "lines": 13,
+      "why": "Module-header boilerplate required by the tool contract: docstring tail + imports + sys.path/boot setup (+ argparse/main start). Every tool entry needs this shape; it cannot be deduplicated without breaking the contract."
+    },
+    {
+      "first": "lib/session/run_agent_py.py",
+      "second": "lib/slice/commit_slice.py",
+      "lines": 12,
+      "why": "Module-header boilerplate required by the tool contract: docstring tail + imports + sys.path/boot setup (+ argparse/main start). Every tool entry needs this shape; it cannot be deduplicated without breaking the contract."
+    }
+  ],
+  "cycles": [
+    {
+      "cycle": [
+        "lib.balance_src.Src.insert"
+      ],
+      "why": "False positive: ls.insert(...) at balance_src.py:134 is a list method, not a call to this method. The graph resolves the call by name only."
+    },
+    {
+      "cycle": [
+        "lib.imglib.geom.crop"
+      ],
+      "why": "False positive: im.crop(...) at geom.py:148 is a PIL Image method, not a call to this function."
+    },
+    {
+      "cycle": [
+        "lib.imglib.imgio.save"
+      ],
+      "why": "False positive: im.save(...) at imgio.py:22 is a PIL Image method, not a call to this function."
+    },
+    {
+      "cycle": [
+        "lib.mcp_core.Store.get"
+      ],
+      "why": "False positive: self.mem.get(...) at mcp_core.py:124 is a dict method, not a call to this method."
+    },
+    {
+      "cycle": [
+        "lib.retry_lib.strip"
+      ],
+      "why": "False positive: ln.strip(...) at retry_lib.py:52 is a str method, not a call to this function."
+    },
+    {
+      "cycle": [
+        "lib.split_funcs.decode"
+      ],
+      "why": "False positive: raw.decode(...) at split_funcs.py:201 is a bytes method, not a call to this function."
+    },
+    {
+      "cycle": [
+        "lib.split_funcs.encode"
+      ],
+      "why": "False positive: t.encode(...) at split_funcs.py:209 is a str method, not a call to this function."
+    },
+    {
+      "cycle": [
+        "lib.file_stat.parse_args"
+      ],
+      "why": "False positive: parser.parse_args(argv) at file_stat.py:22 is argparse's method, not a call to this function; main calls parse_args once at line 100."
+    },
+    {
+      "cycle": [
+        "lib.list_route.parse_args"
+      ],
+      "why": "False positive: parser.parse_args(argv) at list_route.py:156 is argparse's method, not a call to this function; main calls parse_args once at line 167."
+    },
+    {
+      "cycle": [
+        "lib.read_summary._match_selftest",
+        "lib.read_summary._plain_selftest",
+        "lib.read_summary.main"
+      ],
+      "why": "Legit by design: _match_selftest drives main() as a test harness (no --selftest passed), and main only calls _plain_selftest on --selftest; no runtime recursion."
+    },
+    {
+      "cycle": [
+        "lib.run_tuner.MsgSock.recv"
+      ],
+      "why": "False positive: self.conn.recv(65536) at run_tuner.py:549 is a socket method, not a call to this method; callers use io.recv() on the MsgSock instance."
+    },
+    {
+      "cycle": [
+        "lib.session_dump.read_text"
+      ],
+      "why": "False positive: path.read_text(...) at session_dump.py:74 is a pathlib method, not a call to this function; callers use read_text(log) at lines 84 and 144."
+    },
+    {
+      "cycle": [
+        "lib.tunables.main",
+        "lib.tunables_selftest._run",
+        "lib.tunables_selftest.main"
+      ],
+      "why": "Legit by design: the selftest replays the CLI by calling tunables.main on a scratch copy; _run never passes --selftest, so main never re-enters the selftest \u2014 no runtime recursion."
+    }
+  ],
+  "dead_code": [
+    {
+      "function": "lib.tunables.cmd_get",
+      "why": "Called via the subcommand dispatch dict in tunables.main ({'get': cmd_get, ...}[args.cmd](root, args)); the graph does not resolve dict-dispatch calls."
+    },
+    {
+      "function": "lib.tunables.cmd_set",
+      "why": "Called via the subcommand dispatch dict in tunables.main; the graph does not resolve dict-dispatch calls."
+    },
+    {
+      "function": "lib.tunables.cmd_add",
+      "why": "Called via the subcommand dispatch dict in tunables.main; the graph does not resolve dict-dispatch calls."
+    },
+    {
+      "function": "lib.tunables.cmd_add.<locals>.end",
+      "why": "Nested helper called directly inside cmd_add (end(...)); the graph does not resolve nested-def calls."
+    },
+    {
+      "function": "lib.tunables.cmd_set.<locals>.end",
+      "why": "Nested helper called directly inside cmd_set (end(...)); the graph does not resolve nested-def calls."
+    },
+    {
+      "function": "lib.balance_src.parse_value",
+      "why": "Called as bs.parse_value from tunables_code.py (cmd_set_code, cmd_range, cmd_add_code); the graph does not resolve the module-alias call."
+    },
+    {
+      "function": "lib.tunables_code.cmd_list",
+      "why": "Called via the dispatch dict in tunables.main ({'list': tc.cmd_list, ...}); the graph does not resolve dict-dispatch calls."
+    },
+    {
+      "function": "lib.tunables_code.cmd_diff",
+      "why": "Called via the dispatch dict in tunables.main; the graph does not resolve dict-dispatch calls."
+    },
+    {
+      "function": "lib.tunables_code._patch_doc",
+      "why": "Called from cmd_set_code in the same module; the graph misses it."
+    },
+    {
+      "function": "lib.tunables_code._set_row",
+      "why": "Called from cmd_set_code and cmd_range in the same module; the graph misses it."
+    },
+    {
+      "function": "lib.tunables_code._system_for",
+      "why": "Called from cmd_add_code in the same module; the graph misses it."
+    },
+    {
+      "function": "lib.tunables_code._changelog",
+      "why": "Called from cmd_set_code in the same module; the graph misses it."
+    },
+    {
+      "function": "lib.tunables_code._add_doc",
+      "why": "Called from cmd_add_code in the same module; the graph misses it."
+    },
+    {
+      "function": "lib.tunables_code.cmd_add_code.<locals>.run",
+      "why": "Nested helper passed to _end(root, job, args, lines, run) in cmd_add_code; the graph does not resolve nested defs passed as values."
+    },
+    {
+      "function": "lib.tunables_code.cmd_range.<locals>.run",
+      "why": "Nested helper passed to _end in cmd_range; the graph does not resolve nested defs passed as values."
+    },
+    {
+      "function": "lib.tunables_code.cmd_set_code.<locals>.run",
+      "why": "Nested helper passed to _end in cmd_set_code; the graph does not resolve nested defs passed as values."
+    },
+    {
+      "function": "lib.tunables_lib._aliases.<locals>.add",
+      "why": "Nested helper called repeatedly inside _aliases (add(tick), add(part)); the graph does not resolve nested-def calls."
+    },
+    {
+      "function": "lib.doc_patch.replace_once_any",
+      "why": "Public scratch-runner library API, listed in design/doc-library.md Library section; called from out-of-repo scratch scripts the graph cannot see."
+    },
+    {
+      "function": "lib.doc_patch.replace_block",
+      "why": "Public scratch-runner library API, listed in design/doc-library.md Library section; called from out-of-repo scratch scripts the graph cannot see."
+    },
+    {
+      "function": "lib.doc_patch.drop_citations",
+      "why": "Public scratch-runner library API, listed in design/doc-library.md Library section; called from out-of-repo scratch scripts the graph cannot see."
+    },
+    {
+      "function": "lib.doc_patch.drop_table_column",
+      "why": "Public scratch-runner library API, listed in design/doc-library.md Library section; called from out-of-repo scratch scripts the graph cannot see."
+    },
+    {
+      "function": "lib.doc_patch.task",
+      "why": "Public scratch-runner library API, listed in design/doc-library.md and design/web-emit.md (scratch runs docs.py task via doc_patch.task); called from out-of-repo scratch scripts."
+    },
+    {
+      "function": "lib.doc_patch.dump_job",
+      "why": "Public scratch-runner library API, listed in design/doc-library.md and design/web-emit.md (prove runs go through dp.dump_job); called from out-of-repo scratch scripts."
+    },
+    {
+      "function": "lib.doc_patch.changelog_state",
+      "why": "Library API documented in design/tasks/open-code-skills.md ('Call changelog_state first'); called from out-of-repo skill helpers."
+    },
+    {
+      "function": "lib.doc_patch.branch_changelog_labels.<locals>.git",
+      "why": "Nested helper called directly inside branch_changelog_labels (git(...)); the graph does not resolve nested-def calls."
+    },
+    {
+      "function": "lib.run_tuner.scripted",
+      "why": "Called as the score/policy function in train/eval/cv paths (rate(test, scripted)) and in the selftest; the graph does not resolve functions passed as values."
+    },
+    {
+      "function": "lib.run_tuner.fake_score",
+      "why": "Called as the search score function in the selftest (search(fake_score, ...)); the graph does not resolve functions passed as values."
+    },
+    {
+      "function": "lib.run_tuner.live_score",
+      "why": "Called from the tune/run live path (live_score(root, cfg, seed, sec, work)); the graph misses it."
+    },
+    {
+      "function": "lib.run_tuner.rl_episode",
+      "why": "Called from live_rl (holder['result'] = rl_episode(...)); the graph misses it."
+    },
+    {
+      "function": "lib.run_tuner.append_log",
+      "why": "Called from the tuner log path (append_log(log_path, msg, write)); the graph misses it."
+    },
+    {
+      "function": "lib.run_tuner._optuna_search.<locals>.obj",
+      "why": "Nested objective passed to study.optimize(obj, ...); the graph does not resolve nested defs passed as values."
+    },
+    {
+      "function": "lib.run_tuner.live_rl.<locals>.accept_and_play",
+      "why": "Nested helper run as a thread target (threading.Thread(target=accept_and_play)); the graph does not resolve thread targets."
+    },
+    {
+      "function": "lib.run_tuner.protocol_errors.<locals>.server",
+      "why": "Nested helper run as a thread target (threading.Thread(target=server)); the graph does not resolve thread targets."
+    },
+    {
+      "function": "lib.curve._Agg.add",
+      "why": "Called on fresh instances via setdefault(...).add(...) in curve.py; the graph does not resolve method calls on setdefault results."
+    },
+    {
+      "function": "lib.run_desktop_perf.Run._read",
+      "why": "Run as a thread target (threading.Thread(target=self._read)); the graph does not resolve thread targets."
+    },
+    {
+      "function": "lib.run_hub_bench._raise_bench_window.<locals>._enum",
+      "why": "Win32 EnumWindows callback passed as user32.EnumWindows(_enum, 0); the graph does not resolve callbacks passed as values."
+    },
+    {
+      "function": "lib.hitch_sink.Handler.do_POST",
+      "why": "http.server framework handler method, called by the server on POST; hitch_sink.serve is used by run_hub_bench and web_perf."
+    },
+    {
+      "function": "lib.hitch_sink.Handler.log_message",
+      "why": "http.server framework override (silences request logging); called by the server framework."
+    },
+    {
+      "function": "lib.hitch_sink._Server.handle_error",
+      "why": "http.server framework override; called by the server framework."
+    },
+    {
+      "function": "lib.load_bars.run.<locals>.on_msg",
+      "why": "Playwright console listener registered with page.on('console', on_msg) and removed with remove_listener; the graph does not resolve event-listener registration."
+    },
+    {
+      "function": "lib.load_bars.selftest.<locals>.capture",
+      "why": "Passed as the replacement __init__ in mock.patch.object(ThreadingHTTPServer, '__init__', capture); the graph does not resolve mock targets."
+    },
+    {
+      "function": "lib.load_bars.selftest.<locals>.manager",
+      "why": "Assigned as api.sync_playwright = manager (a contextmanager used by the mocked Playwright entry); the graph does not resolve attribute-assigned callables."
+    },
+    {
+      "function": "lib.load_bars.selftest.<locals>.trace",
+      "why": "Installed as the mocked run() via mock.patch.dict(globals(), {'run': trace}); the graph does not resolve mock targets."
+    },
+    {
+      "function": "lib.load_bars.web_runs.<locals>.H.log_message",
+      "why": "http.server framework override on the local handler class; called by the server framework."
+    },
+    {
+      "function": "lib.load_bars.web_runs.<locals>.S.handle_error",
+      "why": "http.server framework override on the local server class; called by the server framework."
+    },
+    {
+      "function": "lib.clean_agent_logs.main.<locals>.size",
+      "why": "Nested helper called directly inside remove() (st['freed'] += size(p)); the graph does not resolve nested-def calls."
+    },
+    {
+      "function": "lib.list_xref.selftest.<locals>.run",
+      "why": "Nested helper called directly inside selftest() (run(*form)); the graph does not resolve nested-def calls."
+    },
+    {
+      "function": "lib.task.main.<locals>.end",
+      "why": "Nested helper called throughout task.main (end(...)); the graph does not resolve nested-def calls."
+    },
+    {
+      "function": "lib.task_lib.changelog_target.<locals>.key",
+      "why": "Nested helper used as sorted(..., key=key); the graph does not resolve functions passed as values."
+    },
+    {
+      "function": "lib.wdb_scratch_server.Handler.do_GET",
+      "why": "http.server framework handler method, called by the server on GET."
+    },
+    {
+      "function": "lib.wdb_scratch_server.Handler.do_OPTIONS",
+      "why": "http.server framework handler method, called by the server on OPTIONS."
+    },
+    {
+      "function": "lib.wdb_scratch_server.Handler.do_POST",
+      "why": "http.server framework handler method, called by the server on POST."
+    },
+    {
+      "function": "lib.wdb_scratch_server.Handler.log_message",
+      "why": "http.server framework override (silences request logging); called by the server framework."
+    },
+    {
+      "function": "lib.wdb_scratch_server.run_job",
+      "why": "Run as a thread target from Handler.do_POST (threading.Thread(target=run_job, ...)); the graph does not resolve thread targets."
+    },
+    {
+      "function": "lib.mcp_selftest.client.<locals>.go",
+      "why": "Async helper run with asyncio.run(go()); the graph does not resolve asyncio.run targets."
+    },
+    {
+      "function": "lib.mcp_serve.build_server.<locals>.check",
+      "why": "Registered with the MCP server via @srv.tool; called by the MCP framework when the tool is invoked."
+    },
+    {
+      "function": "lib.mcp_serve.build_server.<locals>.protocol",
+      "why": "Registered with the MCP server via @srv.tool; called by the MCP framework when the tool is invoked."
+    },
+    {
+      "function": "lib.mcp_serve.build_server.<locals>.write",
+      "why": "Registered with the MCP server via @srv.tool; called by the MCP framework when the tool is invoked, and it calls tools.write."
+    },
+    {
+      "function": "lib.mcp_tools.Tools.write",
+      "why": "Called by the @srv.tool write wrapper in mcp_serve.build_server (tools.write(op, path, dry_run, **kwargs)); the graph does not resolve the decorated wrapper's call."
+    }
+  ],
+  "import_cycles": [
+    {
+      "cycle": [
+        "lib/docs/tunables.py",
+        "lib/docs/tunables_selftest.py"
+      ],
+      "why": "No import-time cycle: tunables.py imports tunables_selftest lazily inside main() (only on --selftest), and tunables_selftest.py imports tunables lazily inside _run(). Both are function-local."
+    },
+    {
+      "cycle": [
+        "lib/wdb_mcp/mcp_selftest.py",
+        "lib/wdb_mcp/mcp_serve.py"
+      ],
+      "why": "No import-time cycle: mcp_serve.py imports mcp_selftest lazily inside main() (only on --selftest), and mcp_selftest.py imports mcp_serve lazily inside client(). Both are function-local."
+    }
+  ]
+}
