@@ -177,6 +177,7 @@ static func board_fault(shift: float) -> String:
 ## Cloth light: every awning and the stall tarp is lit like the faces (wrap shader face_light 1, bound to the hub
 ## light map). plant_cloth turns one off and must FAIL.
 const LightRt := preload("res://scripts/graphics/light_rt.gd")
+const Door := preload("res://scripts/debug/hub_awning_check/check_door.gd")
 var cloth: String:
 	get:
 		return cloth_faults(cloths(), -1)
@@ -219,40 +220,4 @@ var plant_door: String:
 		return "caught" if door_faults(0.5).contains("door") else "missed"
 
 static func door_faults(lift: float) -> String:
-	var t := Engine.get_main_loop() as SceneTree
-	var pl := t.get_first_node_in_group("player") as Node3D
-	var top: float = 1.5
-	for c in pl.find_children("*", "CollisionShape3D", true, false):
-		var sh: Shape3D = (c as CollisionShape3D).shape
-		if sh is BoxShape3D:
-			top = (c as Node3D).position.y + (sh as BoxShape3D).size.y * 0.5
-	var out: PackedStringArray = PackedStringArray()
-	var n: int = 0
-	for c in t.root.find_children("FrontFaceCollider", "CollisionShape3D", true, false):
-		n += 1
-		var fault: String = _door_check(c as CollisionShape3D, top, lift)
-		if fault != "":
-			out.append(fault)
-	if n < 2:
-		out.append("door_colliders=%d<2" % n)
-	return " ".join(out)
-
-## The face art's z (the widest sprite under the collider's parent) for the door check.
-static func _door_face_z(col: CollisionShape3D) -> float:
-	var face_z: float = -INF
-	var big: int = 0
-	for s in col.get_parent().get_children():
-		var sp := s as Sprite3D
-		if sp != null and sp.texture != null and sp.texture.get_width() > big:  # the face art, not a lamp
-			big = sp.texture.get_width()
-			face_z = sp.global_position.z
-	return face_z
-
-## One door collider's fault ("" when its span covers the body height and its front clears the face art).
-static func _door_check(col: CollisionShape3D, top: float, lift: float) -> String:
-	var size: Vector3 = (col.shape as BoxShape3D).size
-	var p: Vector3 = col.global_position + Vector3(0.0, size.y * lift, 0.0)
-	var face_z: float = _door_face_z(col)
-	if p.y - size.y * 0.5 > 0.05 or p.y + size.y * 0.5 < top or p.z + size.z * 0.5 < face_z - 0.005:
-		return "%s:door y=[%.2f,%.2f] front=%.2f face=%.2f" % [col.get_parent().name, p.y - size.y * 0.5, p.y + size.y * 0.5, p.z + size.z * 0.5, face_z]
-	return ""
+	return Door.door_faults(lift)
