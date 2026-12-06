@@ -31,6 +31,11 @@ static func mark_ambushes(grid: PackedByteArray, w: int, h: int, rooms: Array, b
 static func mark_deadends(grid: PackedByteArray, w: int, h: int, rooms: Array) -> Array:
 	return Place.mark_deadends(grid, w, h, rooms)
 
+static func _bfs_push(dist: PackedInt32Array, grid: PackedByteArray, q: PackedInt32Array, n: int, nd: int) -> void:
+	if grid[n] == FLOOR and dist[n] < 0:
+		dist[n] = nd
+		q.append(n)
+
 static func bfs(grid: PackedByteArray, w: int, h: int, start: Vector2i) -> PackedInt32Array:
 	var dist: PackedInt32Array = PackedInt32Array()
 	dist.resize(w * h)
@@ -52,25 +57,13 @@ static func bfs(grid: PackedByteArray, w: int, h: int, start: Vector2i) -> Packe
 		var y: int = int(float(i) / float(w))
 		var x: int = i - y * w
 		if x + 1 < w - 1:
-			var n0: int = i + 1
-			if grid[n0] == FLOOR and dist[n0] < 0:
-				dist[n0] = nd
-				q.append(n0)
+			_bfs_push(dist, grid, q, i + 1, nd)
 		if x - 1 >= 1:
-			var n1: int = i - 1
-			if grid[n1] == FLOOR and dist[n1] < 0:
-				dist[n1] = nd
-				q.append(n1)
+			_bfs_push(dist, grid, q, i - 1, nd)
 		if y + 1 < h - 1:
-			var n2: int = i + w
-			if grid[n2] == FLOOR and dist[n2] < 0:
-				dist[n2] = nd
-				q.append(n2)
+			_bfs_push(dist, grid, q, i + w, nd)
 		if y - 1 >= 1:
-			var n3: int = i - w
-			if grid[n3] == FLOOR and dist[n3] < 0:
-				dist[n3] = nd
-				q.append(n3)
+			_bfs_push(dist, grid, q, i - w, nd)
 	return dist
 
 static func cell_dist(dist: PackedInt32Array, w: int, c: Vector2i) -> int:
@@ -84,13 +77,7 @@ static func cell_dist(dist: PackedInt32Array, w: int, c: Vector2i) -> int:
 static func shuffle_i(rng: RandomNumberGenerator, arr: Array) -> void:
 	Place.shuffle_i(rng, arr)
 
-## Gate rooms need a top-wall slot (GateSlot): gates never hang on side walls.
-static func assign_extract_gates(rooms: Array, rng: RandomNumberGenerator, bal: Object, grid: PackedByteArray, w: int, h: int) -> void:
-	var want := maxi(1, int(bal.get("max_clerks")))
-	var spawn: Vector2i = Vector2i.ZERO
-	var sr: Dictionary = find_kind(rooms, "spawn")
-	if not sr.is_empty():
-		spawn = Carve.center(sr)
+static func _gate_candidates(rooms: Array, grid: PackedByteArray, w: int, h: int) -> Array:
 	var cands: Array = []
 	for i in rooms.size():
 		if str(rooms[i].kind) != "normal":
@@ -100,30 +87,51 @@ static func assign_extract_gates(rooms: Array, rng: RandomNumberGenerator, bal: 
 		if GateSlot.room_slot(grid, w, h, rooms[i]).x < 0:
 			continue
 		cands.append(i)
+	return cands
+
+## Best unpicked candidate: farthest from spawn (ties broken by separation from picked rooms).
+static func _gate_best(cands: Array, picked: Array, rooms: Array, spawn: Vector2i, min_sep: int) -> int:
+	var best: int = -1
+	var best_s: float = -1.0
+	for i in cands:
+		if picked.has(i):
+			continue
+		var c: Vector2i = Carve.center(rooms[i])
+		var s: float = float(absi(c.x - spawn.x) + absi(c.y - spawn.y))
+		var ok := true
+		for j in picked:
+			var d: Vector2i = Carve.center(rooms[j])
+			var sep: int = absi(c.x - d.x) + absi(c.y - d.y)
+			if sep < min_sep:
+				ok = false
+				break
+			s = minf(s, float(sep))
+		if ok and s > best_s:
+			best_s = s
+			best = i
+	return best
+
+static func _gate_fallback(rooms: Array, grid: PackedByteArray, w: int, h: int) -> void:
+	for r in rooms:
+		if str(r.kind) == "normal" and GateSlot.room_slot(grid, w, h, r).x >= 0:
+			r.kind = "extract_gate"
+			break
+
+## Gate rooms need a top-wall slot (GateSlot): gates never hang on side walls.
+static func assign_extract_gates(rooms: Array, rng: RandomNumberGenerator, bal: Object, grid: PackedByteArray, w: int, h: int) -> void:
+	var want := maxi(1, int(bal.get("max_clerks")))
+	var spawn: Vector2i = Vector2i.ZERO
+	var sr: Dictionary = find_kind(rooms, "spawn")
+	if not sr.is_empty():
+		spawn = Carve.center(sr)
+	var cands: Array = _gate_candidates(rooms, grid, w, h)
 	shuffle_i(rng, cands)
 	var picked: Array = []
 	var min_sep := 28
 	while min_sep >= 8:
 		picked = []
 		for _n in want:
-			var best := -1
-			var best_s := -1.0
-			for i in cands:
-				if picked.has(i):
-					continue
-				var c: Vector2i = Carve.center(rooms[i])
-				var s := float(absi(c.x - spawn.x) + absi(c.y - spawn.y))
-				var ok := true
-				for j in picked:
-					var d: Vector2i = Carve.center(rooms[j])
-					var sep := absi(c.x - d.x) + absi(c.y - d.y)
-					if sep < min_sep:
-						ok = false
-						break
-					s = minf(s, float(sep))
-				if ok and s > best_s:
-					best_s = s
-					best = i
+			var best: int = _gate_best(cands, picked, rooms, spawn, min_sep)
 			if best < 0:
 				break
 			picked.append(best)
@@ -140,52 +148,44 @@ static func assign_extract_gates(rooms: Array, rng: RandomNumberGenerator, bal: 
 	for i in picked:
 		rooms[i].kind = "extract_gate"
 	if picked.is_empty():
-		for r in rooms:
-			if str(r.kind) == "normal" and GateSlot.room_slot(grid, w, h, r).x >= 0:
-				r.kind = "extract_gate"
-				break
-static func assign_kinds(rng: RandomNumberGenerator, grid: PackedByteArray, w: int, h: int, rooms: Array, bal: Object) -> void:
-	var spawn_i := 0
-	var best_s := 1 << 30
+		_gate_fallback(rooms, grid, w, h)
+static func _kinds_spawn(rooms: Array) -> int:
+	var spawn_i: int = 0
+	var best_s: int = 1 << 30
 	for i in rooms.size():
 		var c: Vector2i = Carve.center(rooms[i])
-		var s := c.x + c.y
+		var s: int = c.x + c.y
 		if s < best_s:
 			best_s = s
 			spawn_i = i
-	rooms[spawn_i].kind = "spawn"
-	var dist := bfs(grid, w, h, Carve.center(rooms[spawn_i]))
-	var max_d := 0
+	return spawn_i
+
+static func _kinds_boss(rng: RandomNumberGenerator, rooms: Array, spawn_i: int, dist: PackedInt32Array, w: int, h: int) -> int:
+	var max_d: int = 0
 	for i in rooms.size():
 		if i == spawn_i:
 			continue
 		max_d = maxi(max_d, cell_dist(dist, w, Carve.center(rooms[i])))
-	var need := maxi(min_boss_sep(w, h), int(float(maxi(1, max_d)) * 0.55))
+	var need: int = maxi(min_boss_sep(w, h), int(float(maxi(1, max_d)) * 0.55))
 	var candidates: Array[int] = []
-	var far_i := spawn_i
-	var far_d := -1
+	var far_i: int = spawn_i
+	var far_d: int = -1
 	for i in rooms.size():
 		if i == spawn_i:
 			continue
-		var d := cell_dist(dist, w, Carve.center(rooms[i]))
-		var md := Carve.dist(rooms[i], rooms[spawn_i])
+		var d: int = cell_dist(dist, w, Carve.center(rooms[i]))
+		var md: int = Carve.dist(rooms[i], rooms[spawn_i])
 		if d > far_d:
 			far_d = d
 			far_i = i
 		if d >= need and md >= min_boss_sep(w, h):
 			candidates.append(i)
-	var boss_i := far_i
 	if not candidates.is_empty():
-		boss_i = candidates[rng.randi() % candidates.size()]
-	rooms[boss_i].kind = "boss"
-	var base_set := false
-	for r in rooms:
-		if str(r.kind) != "normal":
-			continue
-		if not base_set:
-			r.kind = "base"
-			base_set = true
-	var vein_n := mini(3, maxi(2, int(rooms.size() / 16.0)))
+		return candidates[rng.randi() % candidates.size()]
+	return far_i
+
+static func _kinds_veins(rng: RandomNumberGenerator, rooms: Array) -> void:
+	var vein_n: int = mini(3, maxi(2, int(rooms.size() / 16.0)))
 	var vein_types: Array = ["mine", "wood", "break"]
 	shuffle_i(rng, vein_types)
 	var vein_idxs: Array = []
@@ -196,14 +196,15 @@ static func assign_kinds(rng: RandomNumberGenerator, grid: PackedByteArray, w: i
 			continue
 		vein_idxs.append(i)
 	shuffle_i(rng, vein_idxs)
-	var veins := 0
+	var veins: int = 0
 	for i in vein_idxs:
 		if veins >= vein_n:
 			break
 		rooms[i].kind = "vein"
 		rooms[i].vein = str(vein_types[veins % vein_types.size()])
 		veins += 1
-	assign_extract_gates(rooms, rng, bal, grid, w, h)
+
+static func _kinds_shop_puzzle(rng: RandomNumberGenerator, rooms: Array, bal: Object) -> void:
 	if find_kind(rooms, "shop").is_empty() and rng.randf() < float(bal.get("ghost_shop_chance")):
 		for r in rooms:
 			if str(r.kind) == "normal":
@@ -214,3 +215,20 @@ static func assign_kinds(rng: RandomNumberGenerator, grid: PackedByteArray, w: i
 			if str(r.kind) == "normal":
 				r.kind = "puzzle"
 				break
+
+static func assign_kinds(rng: RandomNumberGenerator, grid: PackedByteArray, w: int, h: int, rooms: Array, bal: Object) -> void:
+	var spawn_i: int = _kinds_spawn(rooms)
+	rooms[spawn_i].kind = "spawn"
+	var dist: PackedInt32Array = bfs(grid, w, h, Carve.center(rooms[spawn_i]))
+	var boss_i: int = _kinds_boss(rng, rooms, spawn_i, dist, w, h)
+	rooms[boss_i].kind = "boss"
+	var base_set := false
+	for r in rooms:
+		if str(r.kind) != "normal":
+			continue
+		if not base_set:
+			r.kind = "base"
+			base_set = true
+	_kinds_veins(rng, rooms)
+	assign_extract_gates(rooms, rng, bal, grid, w, h)
+	_kinds_shop_puzzle(rng, rooms, bal)
