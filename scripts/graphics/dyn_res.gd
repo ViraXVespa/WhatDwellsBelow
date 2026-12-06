@@ -52,10 +52,7 @@ static func _pin(host: Node, v: float) -> void:
 
 ## Real time (not Engine.time_scale), so hit-stop does not look like a slow frame.
 static func tick(host: Node) -> void:
-	var pref: float = snap(float(host.render_scale))
-	if pref > 0.0:
-		_last_us = Time.get_ticks_usec()
-		_pin(host, pref)
+	if _pin_if_set(host):
 		return
 	if _pinned:
 		_pinned = false
@@ -67,9 +64,7 @@ static func tick(host: Node) -> void:
 		if _drop != 0:
 			_apply(host, 0)
 		return
-	if dt <= 0.0 or dt > T.DYNRES_HITCH_S or host.get_tree().paused or host._menu_loading or not host._in_world():
-		_acc = 0.0
-		_n = 0
+	if _tick_skip(host, dt):
 		return
 	_acc += dt
 	_n += 1
@@ -79,6 +74,23 @@ static func tick(host: Node) -> void:
 	_acc = 0.0
 	_n = 0
 	_decide(host, fps)
+
+## A pinned render scale (player setting): apply it and stop Auto for this frame.
+static func _pin_if_set(host: Node) -> bool:
+	var pref: float = snap(float(host.render_scale))
+	if pref <= 0.0:
+		return false
+	_last_us = Time.get_ticks_usec()
+	_pin(host, pref)
+	return true
+
+## A frame Auto skips (bad dt, paused, menu loading, not in world): reset the window accumulator.
+static func _tick_skip(host: Node, dt: float) -> bool:
+	if dt <= 0.0 or dt > T.DYNRES_HITCH_S or host.get_tree().paused or host._menu_loading or not host._in_world():
+		_acc = 0.0
+		_n = 0
+		return true
+	return false
 
 static func _decide(host: Node, fps: float) -> void:
 	if fps < T.DYNRES_FPS_LOW:
