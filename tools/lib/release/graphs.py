@@ -433,6 +433,112 @@ def _scc_cycles(nodes: list[str], edges: list[tuple[str, str]]) -> list[list[str
     return sorted(result)
 
 
+def _entry_mains(tools_dir: Path) -> set[str]:
+    """Node ids of `main` functions the dispatcher calls.
+
+    Parses every entry's COMMANDS table (subcommand -> lib module) and every
+    MODULE assignment (single-module entry -> lib module). The call graph
+    cannot see the dispatch (boot.entries / boot.forward), so without this
+    every subcommand module's main would look dead.
+    """
+    mains: set[str] = set()
+
+    def add_module(mod: str) -> None:
+        # The graph names a function lib.<stem>.<func>, except when the stem
+        # is ambiguous, when it keeps the area (lib.<area>.<stem>.<func>);
+        # cover both forms.
+        area, _, stem = mod.rpartition("/")
+        mains.add("lib." + stem + ".main")
+        if area:
+            mains.add("lib." + area.replace("/", ".") + "." + stem + ".main")
+
+    for path in tools_dir.rglob("*.py"):
+        if "__pycache__" in path.parts:
+            continue
+        try:
+            tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+        except (SyntaxError, UnicodeDecodeError):
+            continue
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Assign):
+                names = [t.id for t in node.targets if isinstance(t, ast.Name)]
+                if "COMMANDS" in names and isinstance(node.value, ast.List):
+                    for elt in node.value.elts:
+                        if isinstance(elt, (ast.Tuple, ast.List)) and len(elt.elts) >= 2:
+                            mod = elt.elts[1]
+                            if isinstance(mod, ast.Constant) and isinstance(mod.value, str):
+                                add_module(mod.value)
+                elif "MODULE" in names and isinstance(node.value, ast.Constant):
+                    if isinstance(node.value.value, str):
+                        add_module(node.value.value)
+            elif isinstance(node, ast.Call):
+                func = node.func
+                if (
+                    isinstance(func, ast.Attribute)
+                    and func.attr == "forward"
+                    and isinstance(func.value, ast.Name)
+                    and func.value.id == "boot"
+                    and len(node.args) >= 2
+                    and isinstance(node.args[1], ast.Constant)
+                    and isinstance(node.args[1].value, str)
+                ):
+                    add_module(node.args[1].value)
+    return mains
+
+
+def _load_allowlist(tools_dir: Path) -> dict:
+    """Findings verified as legit, from tools/data/tools_health_allow.json.
+
+    Missing file means nothing is allowlisted yet. An unreadable file warns
+    and is treated as empty, so a bad edit fails open (the findings return)
+    rather than failing the command.
+    """
+    path = tools_dir / "data" / "tools_health_allow.json"
+    if not path.is_file():
+        return {}
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, UnicodeDecodeError):
+        print(f"warning: tools health allowlist unreadable: {path}")
+        return {}
+
+
+def _allowlisted(finding: dict, allow: dict) -> dict | None:
+    """The allowlist entry that covers this finding, or None.
+
+    dead_code matches on the function id; cycles match on the sorted node
+    list; clones match on the two file basenames and the line count, in
+    either order (jscpd reports basenames, so a same-name pair in another
+    directory could collide -- the reason field names the pair, and a
+    collision would only hide a clone of the same shape).
+    """
+    kind = finding.get("kind")
+    if kind == "dead_code":
+        for entry in allow.get("dead_code", []):
+            if entry.get("function") == finding.get("function"):
+                return entry
+    elif kind == "cycle":
+        want = sorted(finding.get("cycle", []))
+        for entry in allow.get("cycles", []):
+            if sorted(entry.get("cycle", [])) == want:
+                return entry
+    elif kind == "import_cycle":
+        want = sorted(finding.get("cycle", []))
+        for entry in allow.get("import_cycles", []):
+            if sorted(entry.get("cycle", [])) == want:
+                return entry
+    elif kind == "clone":
+        names = {finding["firstFile"]["name"], finding["secondFile"]["name"]}
+        lines = finding.get("lines")
+        for entry in allow.get("clones", []):
+            if entry.get("lines") == lines and {
+                entry.get("first"),
+                entry.get("second"),
+            } == names:
+                return entry
+    return None
+
+
 def _import_graph(tools_dir: Path) -> dict[str, list[str]]:
     """AST import map between tools files: {tools-relative path: [targets]}.
 
@@ -459,14 +565,6 @@ def _import_graph(tools_dir: Path) -> dict[str, list[str]]:
                 targets.add(cands[0].relative_to(tools_dir).as_posix())
         graph[src] = sorted(targets)
     return graph
-
-
-def _import_cycles(tools_dir: Path) -> list[list[str]]:
-    """Import cycles between tools files, from the AST import map."""
-    graph = _import_graph(tools_dir)
-    return _scc_cycles(
-        sorted(graph), [(a, b) for a, bs in graph.items() for b in bs]
-    )
 
 
 def _tools_routes(tools_dir: Path) -> tuple[dict[str, list[str]], dict[str, str]]:
@@ -544,7 +642,7 @@ def run_tools_health(tools_dir: Path, out_dir: Path) -> None:
     try:
         proc = _run_pcv(
             bin_path,
-            ["json", str(tools_dir)],
+            ["json", "--max-nodes", "10000", str(tools_dir)],
             capture_output=True,
             text=True,
             check=False,
@@ -562,12 +660,35 @@ def run_tools_health(tools_dir: Path, out_dir: Path) -> None:
                 [n["id"] for n in nodes],
                 [(e["caller"], e["callee"]) for e in edges],
             )
+            # A cycle entirely inside retired/ is not a live finding.
+            node_file = {n["id"]: n.get("file", "") for n in nodes}
+            call_cycles = [
+                cycle
+                for cycle in call_cycles
+                if any(
+                    not node_file.get(node, "").startswith("retired/")
+                    for node in cycle
+                )
+            ]
             in_degree: dict[str, int] = {n["id"]: 0 for n in nodes}
             for e in edges:
                 if e["callee"] in in_degree:
                     in_degree[e["callee"]] += 1
+            entry_mains = _entry_mains(tools_dir)
             for n in nodes:
                 if in_degree.get(n["id"], 0) == 0:
+                    # A subcommand module's main is called by the dispatcher
+                    # (boot.entries / boot.forward); the call graph cannot see
+                    # that, so it is not a dead-code candidate. Retired files
+                    # are not live code, and a constructor is called by
+                    # instantiating its class, which the name graph does not
+                    # resolve to __init__; neither is a candidate either.
+                    if n["id"] in entry_mains:
+                        continue
+                    if (n.get("file") or "").startswith("retired/"):
+                        continue
+                    if n.get("kind") == "constructor":
+                        continue
                     dead_code.append(
                         {
                             "function": n["id"],
@@ -653,6 +774,12 @@ def run_tools_health(tools_dir: Path, out_dir: Path) -> None:
                 "--min-tokens",
                 "50",
                 "--ignore-identifiers",
+                # Only live Python: data files are data, not code, and
+                # retired/ is not live (see design/tools-code-map.md).
+                "--format",
+                "python",
+                "--ignore",
+                "**/retired/**",
             ],
             check=False,
         )
@@ -678,6 +805,19 @@ def run_tools_health(tools_dir: Path, out_dir: Path) -> None:
         sev = "critical" if size >= 30 else "warning" if size >= 15 else "info"
         findings.append({**clone, "kind": "clone", "severity": sev})
 
+    # Findings verified as legit live in the allowlist, with reasons; they
+    # are excluded from the findings so the count drops as triage proceeds.
+    allow = _load_allowlist(tools_dir)
+    allowlisted = []
+    kept = []
+    for finding in findings:
+        entry = _allowlisted(finding, allow)
+        if entry is not None:
+            allowlisted.append({"kind": finding["kind"], **entry})
+        else:
+            kept.append(finding)
+    findings = kept
+
     summary = {
         "file_count": len(list(tools_dir.rglob("*.py"))),
         "cycle_count": len(call_cycles),
@@ -687,6 +827,7 @@ def run_tools_health(tools_dir: Path, out_dir: Path) -> None:
         "health_score": health_score,
         "health_grade": health_grade,
         "finding_count": len(findings),
+        "allowlisted_count": len(allowlisted),
         "route_count": len(routes),
         "routed_file_count": sum(len(paths) for paths in routes.values()),
         "cross_route_import_count": len(cross_route_imports),
@@ -701,6 +842,7 @@ def run_tools_health(tools_dir: Path, out_dir: Path) -> None:
         f"health score: {health_score}\n"
         f"health grade: {health_grade}\n"
         f"findings: {summary['finding_count']}\n"
+        f"allowlisted: {summary['allowlisted_count']}\n"
         f"routes: {summary['route_count']} (routed live files: {summary['routed_file_count']}, cross-route imports: {summary['cross_route_import_count']})\n"
         + "".join(
             f"  {gate}: {len(paths)}\n" for gate, paths in sorted(routes.items())
@@ -711,7 +853,7 @@ def run_tools_health(tools_dir: Path, out_dir: Path) -> None:
         gate: {"files": paths, "count": len(paths)}
         for gate, paths in sorted(routes.items())
     }
-    (tools_out / "health.json").write_text(json.dumps({"summary": summary, "routes": route_map, "cross_route_imports": cross_route_imports, "findings": findings}, indent=2) + "\n", encoding="utf-8")
+    (tools_out / "health.json").write_text(json.dumps({"summary": summary, "routes": route_map, "cross_route_imports": cross_route_imports, "allowlisted": allowlisted, "findings": findings}, indent=2) + "\n", encoding="utf-8")
     (tools_out / "policy.json").write_text(json.dumps({"findings": findings}, indent=2) + "\n", encoding="utf-8")
     (tools_out / "metrics.json").write_text(json.dumps({"clones": clones, "dead_code": dead_code}, indent=2) + "\n", encoding="utf-8")
     (tools_out / "graph.json").write_text(json.dumps({"cycles": call_cycles, "import_cycles": import_cycles, "routes": route_map, "cross_route_imports": cross_route_imports, "note": "call cycles from the py-code-visualizer json graph; import cycles from the AST import map (unique stem/dotted resolution only); routes from design/tools-code-map.md"}, indent=2) + "\n", encoding="utf-8")
