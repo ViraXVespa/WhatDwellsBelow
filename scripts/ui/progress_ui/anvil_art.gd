@@ -19,31 +19,34 @@ const ArtCache: GDScript = preload("res://scripts/ui/progress_ui/art_cache.gd")
 const ART := "anvil"
 static var _images: Dictionary = {}
 
+static func _stump_px(x: int, y: int, w: int, h: int) -> Color:
+	var cx: float = float(w) * 0.5
+	var cy: float = float(h) * 0.62
+	var dx: float = (float(x) - cx) / (cx * 0.82)
+	var dy: float = (float(y) - cy) / (float(h) * 0.34)
+	var d: float = sqrt(dx * dx + dy * dy)
+	var px: Color = FACE
+	if y > int(float(h) * 0.42):
+		var ring: float = fmod(d * 5.0, 1.0)
+		if ring < 0.08:
+			px = RING
+	var n: int = (x * 13 + y * 5) % 7 - 3
+	px.r = clampf(px.r + float(n) * 0.01, 0.0, 1.0)
+	if x < 14 or x >= w - 14 or y < 10 or y >= h - 14:
+		px = BARK
+		if (x + y) % 11 == 0:
+			px = BARK.lerp(ThemeS.INK, 0.25)
+	return px
+
 static func stump() -> Texture2D:
 	if ArtCache.hit(_images, ART, "stump"):
 		return _images["stump"]
 	var w: int = 240
 	var h: int = 160
 	var img: Image = Image.create(w, h, false, Image.FORMAT_RGBA8)
-	var cx: float = float(w) * 0.5
-	var cy: float = float(h) * 0.62
 	for y: int in h:
 		for x: int in w:
-			var dx: float = (float(x) - cx) / (cx * 0.82)
-			var dy: float = (float(y) - cy) / (float(h) * 0.34)
-			var d: float = sqrt(dx * dx + dy * dy)
-			var px: Color = FACE
-			if y > int(float(h) * 0.42):
-				var ring: float = fmod(d * 5.0, 1.0)
-				if ring < 0.08:
-					px = RING
-			var n: int = (x * 13 + y * 5) % 7 - 3
-			px.r = clampf(px.r + float(n) * 0.01, 0.0, 1.0)
-			if x < 14 or x >= w - 14 or y < 10 or y >= h - 14:
-				px = BARK
-				if (x + y) % 11 == 0:
-					px = BARK.lerp(ThemeS.INK, 0.25)
-			img.set_pixel(x, y, px)
+			img.set_pixel(x, y, _stump_px(x, y, w, h))
 	return UiBuild.keep(_images, "stump", img)
 
 static func shadow() -> Texture2D:
@@ -90,6 +93,12 @@ static func anvil() -> Texture2D:
 	_edge(img)
 	return UiBuild.keep(_images, "anvil", img)
 
+static func _lit_column(img: Image, x: int, y: int, h: int) -> void:
+	for k: int in 4:
+		var yy: int = y + k
+		if yy < h and img.get_pixel(x, yy).a > 0.5:
+			img.set_pixel(x, yy, IRON_LIT)
+
 static func _lit_top(img: Image) -> void:
 	var w: int = img.get_width()
 	var h: int = img.get_height()
@@ -98,10 +107,12 @@ static func _lit_top(img: Image) -> void:
 			if img.get_pixel(x, y).a < 0.5:
 				continue
 			if img.get_pixel(x, y - 1).a < 0.5:
-				for k: int in 4:
-					var yy: int = y + k
-					if yy < h and img.get_pixel(x, yy).a > 0.5:
-						img.set_pixel(x, yy, IRON_LIT)
+				_lit_column(img, x, y, h)
+
+static func _is_rim(img: Image, x: int, y: int, w: int, h: int) -> bool:
+	if x == 0 or y == 0 or x == w - 1 or y == h - 1:
+		return true
+	return img.get_pixel(x - 1, y).a < 0.5 or img.get_pixel(x + 1, y).a < 0.5 or img.get_pixel(x, y - 1).a < 0.5 or img.get_pixel(x, y + 1).a < 0.5
 
 static func _edge(img: Image) -> void:
 	var w: int = img.get_width()
@@ -111,10 +122,7 @@ static func _edge(img: Image) -> void:
 		for x: int in w:
 			if img.get_pixel(x, y).a < 0.5:
 				continue
-			var rim: bool = x == 0 or y == 0 or x == w - 1 or y == h - 1
-			if not rim:
-				rim = img.get_pixel(x - 1, y).a < 0.5 or img.get_pixel(x + 1, y).a < 0.5 or img.get_pixel(x, y - 1).a < 0.5 or img.get_pixel(x, y + 1).a < 0.5
-			if rim:
+			if _is_rim(img, x, y, w, h):
 				mark.append(Vector2i(x, y))
 	for p: Vector2i in mark:
 		img.set_pixel(p.x, p.y, IRON_DARK)

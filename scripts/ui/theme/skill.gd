@@ -23,31 +23,24 @@ static func skill_row() -> PanelContainer:
 	p.add_theme_stylebox_override("panel", skill_row_sb(false))
 	return p
 
+const _NAME_KEY := {
+	"axe": "common.great_axe",
+	"staff": "skill.staff",
+	"bow": "skill.bow",
+	"str": "skill.str",
+	"mag": "skill.mag",
+	"rng": "skill.rng",
+	"def": "skill.def",
+	"hp": "skill.hp",
+	"mine": "skill.mine",
+	"wood": "skill.wood",
+	"smith": "skill.smith",
+}
+
 static func skill_name(id: String) -> String:
-	match id:
-		"axe":
-			return App.tr("common.great_axe")
-		"staff":
-			return App.tr("skill.staff")
-		"bow":
-			return App.tr("skill.bow")
-		"str":
-			return App.tr("skill.str")
-		"mag":
-			return App.tr("skill.mag")
-		"rng":
-			return App.tr("skill.rng")
-		"def":
-			return App.tr("skill.def")
-		"hp":
-			return App.tr("skill.hp")
-		"mine":
-			return App.tr("skill.mine")
-		"wood":
-			return App.tr("skill.wood")
-		"smith":
-			return App.tr("skill.smith")
-	return id
+	if not _NAME_KEY.has(id):
+		return id
+	return App.tr(String(_NAME_KEY[id]))
 
 static func _pct(v: float) -> String:
 	return "%d%%" % int(round(v * 100.0))
@@ -64,51 +57,61 @@ const _STYLE_TIP := {
 	"rng": "theme.now_ranged_style_damage_longbow",
 }
 
-static func skill_tip(id: String, lv: int) -> String:
-	lv = maxi(1, lv)
-	var ranks := maxi(0, lv - 1)
-	var n := skill_name(id)
+## Tip keys per gather skill (now, per level); same wording pattern, different skill.
+const _GATHER_TIP := {
+	"mine": ["theme.now_mining_success_chance", "theme.each_level_mining_success_chance"],
+	"wood": ["theme.now_woodcutting_success_chance", "theme.each_level_woodcutting_success_c"],
+}
+
+## [now, per] for one weapon skill.
+static func _tip_weapon(id: String, ranks: int) -> Array:
+	var wk: Array = _WEAPON_TIP[id]
 	var wpn := float(App.bal.skill_dmg_weapon)
-	var sty := float(App.bal.skill_dmg_style)
 	var spec := float(App.bal.skill_special_bonus)
-	var now := ""
-	var per := ""
-	if _WEAPON_TIP.has(id):
-		var wk: Array = _WEAPON_TIP[id]
-		now = App.tr("common.now_no_damage_bonus_yet") if ranks <= 0 else App.tr(wk[0]) % [_pct(ranks * wpn), _pct(ranks * spec)]
-		per = App.tr(wk[1]) % [_pct(wpn), _pct(spec)]
-		return App.tr("theme.level") % [n, lv, now, per]
-	if _STYLE_TIP.has(id):
-		now = App.tr("common.now_no_style_bonus_yet") if ranks <= 0 else App.tr(_STYLE_TIP[id]) % _pct(ranks * sty)
-		per = App.tr("common.each_level_after_1_style") % _pct(sty)
-		return App.tr("theme.level") % [n, lv, now, per]
+	var now: String = App.tr("common.now_no_damage_bonus_yet") if ranks <= 0 else App.tr(wk[0]) % [_pct(ranks * wpn), _pct(ranks * spec)]
+	var per: String = App.tr(wk[1]) % [_pct(wpn), _pct(spec)]
+	return [now, per]
+
+## [now, per] for one style skill.
+static func _tip_style(id: String, ranks: int) -> Array:
+	var sty := float(App.bal.skill_dmg_style)
+	var now: String = App.tr("common.now_no_style_bonus_yet") if ranks <= 0 else App.tr(_STYLE_TIP[id]) % _pct(ranks * sty)
+	var per: String = App.tr("common.each_level_after_1_style") % _pct(sty)
+	return [now, per]
+
+## [now, per] for one gather skill.
+static func _tip_gather(id: String, lv: int) -> Array:
+	var gk: Array = _GATHER_TIP[id]
+	var chance: float = float(App.bal.skill_gather)
+	return [App.tr(gk[0]) % _pct(float(lv) * chance), App.tr(gk[1]) % _pct(chance)]
+
+## [now, per] for def / hp / smith and anything unlisted.
+static func _tip_other(id: String, ranks: int, lv: int) -> Array:
 	match id:
 		"def":
 			var dnow := float(ranks) * float(App.bal.skill_def_per_lv)
-			if ranks <= 0:
-				now = App.tr("theme.now_no_defense_bonus_yet")
-			else:
-				now = App.tr("theme.now_defense") % dnow
-			per = App.tr("theme.each_level_after_1_defense") % float(App.bal.skill_def_per_lv)
+			var now: String = App.tr("theme.now_no_defense_bonus_yet") if ranks <= 0 else App.tr("theme.now_defense") % dnow
+			return [now, App.tr("theme.each_level_after_1_defense") % float(App.bal.skill_def_per_lv)]
 		"hp":
 			var hnow := int(round(float(ranks) * float(App.bal.skill_hp_per_lv)))
-			if ranks <= 0:
-				now = App.tr("theme.now_no_hitpoints_bonus_yet")
-			else:
-				now = App.tr("theme.now_max_hp") % hnow
-			per = App.tr("theme.each_level_after_1_max") % int(round(float(App.bal.skill_hp_per_lv)))
-		"mine":
-			now = App.tr("theme.now_mining_success_chance") % _pct(float(lv) * float(App.bal.skill_gather))
-			per = App.tr("theme.each_level_mining_success_chance") % _pct(float(App.bal.skill_gather))
-		"wood":
-			now = App.tr("theme.now_woodcutting_success_chance") % _pct(float(lv) * float(App.bal.skill_gather))
-			per = App.tr("theme.each_level_woodcutting_success_c") % _pct(float(App.bal.skill_gather))
+			var now_hp: String = App.tr("theme.now_no_hitpoints_bonus_yet") if ranks <= 0 else App.tr("theme.now_max_hp") % hnow
+			return [now_hp, App.tr("theme.each_level_after_1_max") % int(round(float(App.bal.skill_hp_per_lv)))]
 		"smith":
 			var speed := 1.0 + float(ranks) * 0.12
 			var extra := int(lv / 4.0)
-			now = App.tr("theme.now_forge_cost_g_ore") % [lv * 2, lv, speed, extra]
-			per = App.tr("theme.each_level_2g_1_ore")
-		_:
-			now = App.tr("theme.now_no_listed_bonus")
-			per = App.tr("theme.no_per_level_bonus_is")
-	return App.tr("theme.level") % [n, lv, now, per]
+			return [App.tr("theme.now_forge_cost_g_ore") % [lv * 2, lv, speed, extra], App.tr("theme.each_level_2g_1_ore")]
+	return [App.tr("theme.now_no_listed_bonus"), App.tr("theme.no_per_level_bonus_is")]
+
+static func skill_tip(id: String, lv: int) -> String:
+	lv = maxi(1, lv)
+	var ranks := maxi(0, lv - 1)
+	var pair: Array
+	if _WEAPON_TIP.has(id):
+		pair = _tip_weapon(id, ranks)
+	elif _STYLE_TIP.has(id):
+		pair = _tip_style(id, ranks)
+	elif _GATHER_TIP.has(id):
+		pair = _tip_gather(id, lv)
+	else:
+		pair = _tip_other(id, ranks, lv)
+	return App.tr("theme.level") % [skill_name(id), lv, pair[0], pair[1]]

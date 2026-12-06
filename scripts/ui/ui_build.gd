@@ -61,7 +61,9 @@ static func keep(cache: Dictionary, key: String, img: Image) -> Texture2D:
 	return tex
 
 ## A w x (h + foot) row card image: `face` fill, an 8 px `tag` strip on the left, a 2 px `edge` border. Foot rows stay clear.
-static func row_card(w: int, h: int, foot: int, face: Color, tag: Color, edge: Color) -> Image:
+static func row_card(card_size: Vector2i, foot: int, face: Color, tag: Color, edge: Color) -> Image:
+	var w: int = card_size.x
+	var h: int = card_size.y
 	var img: Image = Image.create(w, h + foot, false, Image.FORMAT_RGBA8)
 	for y: int in h:
 		for x: int in w:

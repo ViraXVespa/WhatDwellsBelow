@@ -183,7 +183,7 @@ static func shelf(lift: float, foot: int) -> Texture2D:
 		face = Color(0.78, 0.70, 0.52, 1)
 	var edge: Color = Color(0.42, 0.30, 0.18, 1)
 	var tag: Color = Color(0.62, 0.46, 0.28, 1)
-	var img: Image = UiBuild.row_card(w, h, foot, face, tag, edge)
+	var img: Image = UiBuild.row_card(Vector2i(w, h), foot, face, tag, edge)
 	return UiBuild.keep(_images, key, img)
 
 static func _icon_file(path: String) -> Image:
