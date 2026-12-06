@@ -47,13 +47,8 @@ static func _esc_one(host: Node, tree: SceneTree, m: Array, h: Array, ok: bool) 
 	var fname: String = str(focus.name) if focus else "none"
 	var opened: bool = App.ui_open
 	if h[1] is String:
-		var chip: Control = _chip(tree, "ui_cancel")
-		if chip == null:
-			printerr("P6: esc_%s=false no_chip" % name)
-			ok = false
-			_force_close(tree)
-			return ok
-		await _esc_chip_click(tree, chip)
+		if not await _esc_chip_close(tree, name):
+			return false
 	else:
 		await _esc_send(tree, h)
 	for i: int in 4:
@@ -67,6 +62,15 @@ static func _esc_one(host: Node, tree: SceneTree, m: Array, h: Array, ok: bool) 
 	for i: int in 2:
 		await tree.process_frame
 	return ok
+
+static func _esc_chip_close(tree: SceneTree, name: String) -> bool:
+	var chip: Control = _chip(tree, "ui_cancel")
+	if chip == null:
+		printerr("P6: esc_%s=false no_chip" % name)
+		_force_close(tree)
+		return false
+	await _esc_chip_click(tree, chip)
+	return true
 
 static func _esc_chip_click(tree: SceneTree, chip: Control) -> void:
 	var c: Vector2 = chip.get_global_rect().get_center()

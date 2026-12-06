@@ -79,6 +79,12 @@ static func set_scale(want: float) -> void:
 		Engine.time_scale = want
 
 static func not_ready(pt: PlayHost) -> String:
+	var world: String = _not_ready_world(pt)
+	if world != "":
+		return world
+	return _not_ready_ui(pt)
+
+static func _not_ready_world(pt: PlayHost) -> String:
 	if not App.in_dungeon:
 		return "no_dungeon"
 	var d: Node = Goals.dungeon(pt)
@@ -89,6 +95,9 @@ static func not_ready(pt: PlayHost) -> String:
 	var pl: Node = pt.get_tree().get_first_node_in_group("player")
 	if pl == null or not is_instance_valid(pl):
 		return "no_player"
+	return ""
+
+static func _not_ready_ui(pt: PlayHost) -> String:
 	if pt.get_tree().paused:
 		return "paused"
 	if (App.get("_menu_loading") == true):
