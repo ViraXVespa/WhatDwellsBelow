@@ -17,19 +17,11 @@ static var plant_flat := false
 ## The part counters split that sum. foot_us, quad_us, albedo_us, and contact_us sit inside sync_us.
 ## sole_us and pin_us sit inside geo_us. The feet uniform sits inside tint_us.
 ## _max_us is the slowest single actor this frame.
+## One counter per _mark_us bucket, in the parts_ms order: tint, drive, geo, sync, foot, quad,
+## shade, albedo, contact, sole, pin.
 static var mark_on: bool = false
 static var mark_us: int = 0
-static var tint_us: int = 0
-static var drive_us: int = 0
-static var geo_us: int = 0
-static var sync_us: int = 0
-static var foot_us: int = 0
-static var quad_us: int = 0
-static var shade_us: int = 0
-static var albedo_us: int = 0
-static var contact_us: int = 0
-static var sole_us: int = 0
-static var pin_us: int = 0
+static var _mark_buckets: Array[int] = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
 static var _max_us: int = 0
 static var _max_who: String = ""
 static var _pool: Array[MeshInstance3D] = []
@@ -266,17 +258,7 @@ func _retouch_all() -> void:
 static func arm_mark() -> void:
 	mark_on = true
 	mark_us = 0
-	tint_us = 0
-	drive_us = 0
-	geo_us = 0
-	sync_us = 0
-	foot_us = 0
-	quad_us = 0
-	shade_us = 0
-	albedo_us = 0
-	contact_us = 0
-	sole_us = 0
-	pin_us = 0
+	_mark_buckets.fill(0)
 	_max_us = 0
 	_max_who = ""
 
@@ -295,19 +277,11 @@ static func mark_ms() -> float:
 ## Order: tint, drive, geo, sync, foot, quad, shade, albedo, contact, sole, pin.
 ## foot, quad, albedo, and contact are inside sync. sole and pin are inside geo.
 static func parts_ms() -> PackedFloat32Array:
-	return PackedFloat32Array([
-		float(tint_us) / 1000.0,
-		float(drive_us) / 1000.0,
-		float(geo_us) / 1000.0,
-		float(sync_us) / 1000.0,
-		float(foot_us) / 1000.0,
-		float(quad_us) / 1000.0,
-		float(shade_us) / 1000.0,
-		float(albedo_us) / 1000.0,
-		float(contact_us) / 1000.0,
-		float(sole_us) / 1000.0,
-		float(pin_us) / 1000.0,
-	])
+	var out := PackedFloat32Array()
+	out.resize(_mark_buckets.size())
+	for i in _mark_buckets.size():
+		out[i] = float(_mark_buckets[i]) / 1000.0
+	return out
 
 func _mark_t() -> int:
 	if not mark_on:
@@ -315,28 +289,6 @@ func _mark_t() -> int:
 	return Time.get_ticks_usec()
 
 func _mark_us(bucket: int, t0: int) -> void:
-	if not mark_on or t0 == 0:
+	if not mark_on or t0 == 0 or bucket < 0 or bucket >= _mark_buckets.size():
 		return
-	var dt: int = Time.get_ticks_usec() - t0
-	if bucket == 0:
-		tint_us += dt
-	elif bucket == 1:
-		drive_us += dt
-	elif bucket == 2:
-		geo_us += dt
-	elif bucket == 3:
-		sync_us += dt
-	elif bucket == 4:
-		foot_us += dt
-	elif bucket == 5:
-		quad_us += dt
-	elif bucket == 6:
-		shade_us += dt
-	elif bucket == 7:
-		albedo_us += dt
-	elif bucket == 8:
-		contact_us += dt
-	elif bucket == 9:
-		sole_us += dt
-	elif bucket == 10:
-		pin_us += dt
+	_mark_buckets[bucket] += Time.get_ticks_usec() - t0
