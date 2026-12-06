@@ -31,12 +31,8 @@ static func generate(floor_n: int, run_seed: int, bal: Object) -> Dictionary:
 	rng.seed = int(run_seed) * 10007 + floor_n * 9176
 	var w: int = maxi(24, int(bal.get("gen_w")))
 	var h: int = maxi(24, int(bal.get("gen_h")))
-	var want: int = maxi(6, int(bal.get("gen_rooms")))
-	var rmin: int = maxi(4, int(bal.get("gen_room_min")))
-	var rmax: int = maxi(rmin + 1, int(bal.get("gen_room_max")))
-	var loops: int = maxi(0, int(bal.get("gen_extra_loops")))
 	for _try: int in 24:
-		var data: Dictionary = _try_gen(rng, w, h, want, rmin, rmax, loops, bal)
+		var data: Dictionary = _try_gen(rng, w, h, bal)
 		if data.get("ok", false):
 			data["floor"] = floor_n
 			data["cycle"] = cycle_of(floor_n)
@@ -49,22 +45,25 @@ static func generate(floor_n: int, run_seed: int, bal: Object) -> Dictionary:
 			return data
 	return _fallback(floor_n, w, h, bal)
 
-static func _try_gen(rng: RandomNumberGenerator, w: int, h: int, want: int, rmin: int, rmax: int, loops: int, bal: Object) -> Dictionary:
+static func _try_gen(rng: RandomNumberGenerator, w: int, h: int, bal: Object) -> Dictionary:
+	var want: int = maxi(6, int(bal.get("gen_rooms")))
+	var rmin: int = maxi(4, int(bal.get("gen_room_min")))
+	var rmax: int = maxi(rmin + 1, int(bal.get("gen_room_max")))
+	var loops: int = maxi(0, int(bal.get("gen_extra_loops")))
 	Carve.begin_halls()
 	Dbg.lt_dmark("gen_place")
 	var grid: PackedByteArray = PackedByteArray()
 	grid.resize(w * h)
 	grid.fill(WALL)
 	var rooms: Array = []
-	var pack: int = want
-	Carve.place_spread_rooms(rng, grid, w, h, rooms, pack, rmin, rmax)
+	Carve.place_spread_rooms(rng, grid, w, h, rooms, want, rmin, rmax)
 	if rooms.size() < 6:
 		return {"ok": false, "rooms": rooms}
 	Dbg.lt_dmark("gen_tree")
 	Carve.connect_winding_tree(rng, grid, w, h, rooms)
 	Dbg.lt_dmark("gen_loops")
 	Carve.extra_winding_loops(rng, grid, w, h, rooms, loops)
-	var stubs: int = mini(12, maxi(4, int(pack / 8.0)))
+	var stubs: int = mini(12, maxi(4, int(want / 8.0)))
 	if bal:
 		stubs = maxi(0, int(bal.get("hall_stub_count")))
 	Dbg.lt_dmark("gen_spurs")
@@ -80,15 +79,10 @@ static func _try_gen(rng: RandomNumberGenerator, w: int, h: int, want: int, rmin
 	var ambushes: Array = Rooms.mark_ambushes(grid, w, h, rooms, bal)
 	var deadends: Array = Rooms.mark_deadends(grid, w, h, rooms)
 	var spawn: Vector2i = Carve.center(spawn_r)
-	var openings: Array = Doors.boss_openings(grid, w, h, boss_r)
-	var door: Vector2i = Doors.boss_door_cell(grid, w, h, boss_r, spawn)
-	if openings.is_empty() and door != Vector2i(-1, -1):
-		openings = [Doors.make_opening(Doors.guess_side(boss_r, door), [door])]
-	if openings.is_empty() or door == Vector2i(-1, -1):
-		if openings.is_empty():
-			return {"ok": false, "rooms": rooms}
-		door = openings[0]["cells"][0]
-	var data: Dictionary = _result(grid, w, h, rooms, spawn, door, openings, boss_r)
+	var boss: Dictionary = _boss_door(grid, w, h, boss_r, spawn)
+	if boss.is_empty():
+		return {"ok": false, "rooms": rooms}
+	var data: Dictionary = _result(grid, w, h, rooms, boss)
 	data["ambushes"] = ambushes
 	data["deadends"] = deadends
 	data["bases"] = Rooms.kind_centers(rooms, "base")
@@ -96,20 +90,33 @@ static func _try_gen(rng: RandomNumberGenerator, w: int, h: int, want: int, rmin
 	data["halls"] = Carve.take_halls()
 	return data
 
+## The boss door cell and its openings, with the spawn and boss room for _result; {} when the boss has no usable door.
+static func _boss_door(grid: PackedByteArray, w: int, h: int, boss_r: Dictionary, spawn: Vector2i) -> Dictionary:
+	var openings: Array = Doors.boss_openings(grid, w, h, boss_r)
+	var door: Vector2i = Doors.boss_door_cell(grid, w, h, boss_r, spawn)
+	if openings.is_empty() and door != Vector2i(-1, -1):
+		openings = [Doors.make_opening(Doors.guess_side(boss_r, door), [door])]
+	if openings.is_empty():
+		return {}
+	if door == Vector2i(-1, -1):
+		door = openings[0]["cells"][0]
+	return {"spawn": spawn, "door": door, "openings": openings, "boss": boss_r}
+
 ## Shared head of a generated floor (ok, grid, size, rooms, spawn, crystal, stairs, door, openings, boss).
-static func _result(grid: PackedByteArray, w: int, h: int, rooms: Array, spawn: Vector2i, door: Vector2i, openings: Array, boss_r: Dictionary) -> Dictionary:
+## `boss` is the _boss_door result: spawn, door, openings and the boss room.
+static func _result(grid: PackedByteArray, w: int, h: int, rooms: Array, boss: Dictionary) -> Dictionary:
 	return {
 		"ok": true,
 		"grid": grid,
 		"w": w,
 		"h": h,
 		"rooms": rooms,
-		"spawn": spawn,
-		"crystal": spawn,
-		"stairs": Doors.far_cell(boss_r, door),
-		"door": door,
-		"openings": openings,
-		"boss": Carve.center(boss_r),
+		"spawn": boss["spawn"],
+		"crystal": boss["spawn"],
+		"stairs": Doors.far_cell(boss["boss"], boss["door"]),
+		"door": boss["door"],
+		"openings": boss["openings"],
+		"boss": Carve.center(boss["boss"]),
 	}
 
 static func make_opening(side: String, cells: Array) -> Dictionary:
@@ -149,7 +156,7 @@ static func _fallback(floor_n: int, w: int, h: int, bal: Object) -> Dictionary:
 	var openings: Array = Doors.boss_openings(grid, w, h, boss_r)
 	if openings.is_empty() and door != Vector2i(-1, -1):
 		openings = [Doors.make_opening(Doors.guess_side(boss_r, door), [door])]
-	var data: Dictionary = _result(grid, w, h, rooms, spawn, door, openings, boss_r)
+	var data: Dictionary = _result(grid, w, h, rooms, {"spawn": spawn, "door": door, "openings": openings, "boss": boss_r})
 	data["ambushes"] = []
 	data["deadends"] = []
 	data["bases"] = [Carve.center(rooms[1])]
