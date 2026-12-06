@@ -110,6 +110,12 @@ def _platform_asset(assets: list[dict]) -> dict | None:
     return None
 
 
+def _place_extracted(extracted: Path, dest_bin: Path) -> None:
+    """Move an extracted member into place (shared by the zip and tar branches)."""
+    dest_bin.parent.mkdir(parents=True, exist_ok=True)
+    shutil.move(str(extracted), dest_bin)
+
+
 def _extract_binary(archive: Path, dest_bin: Path, binary_name: str) -> None:
     """Extract a named binary from a tar.gz or zip into dest_bin."""
     if archive.name.endswith(".zip"):
@@ -117,18 +123,14 @@ def _extract_binary(archive: Path, dest_bin: Path, binary_name: str) -> None:
             for info in zf.infolist():
                 if info.filename.endswith(binary_name) or info.filename.endswith(binary_name + ".exe"):
                     zf.extract(info, archive.parent)
-                    extracted = archive.parent / info.filename
-                    dest_bin.parent.mkdir(parents=True, exist_ok=True)
-                    shutil.move(str(extracted), dest_bin)
+                    _place_extracted(archive.parent / info.filename, dest_bin)
                     return
     else:
         with tarfile.open(archive, "r:gz") as tf:
             for member in tf.getmembers():
                 if member.name.endswith(binary_name) or member.name.endswith(binary_name + ".exe"):
                     tf.extract(member, archive.parent)
-                    extracted = archive.parent / member.name
-                    dest_bin.parent.mkdir(parents=True, exist_ok=True)
-                    shutil.move(str(extracted), dest_bin)
+                    _place_extracted(archive.parent / member.name, dest_bin)
                     return
     raise SystemExit(f"no {binary_name} binary found inside {archive.name}")
 

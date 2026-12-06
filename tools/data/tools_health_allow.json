@@ -1,1 +1,339 @@
-{"_comment":"Findings from the tools health bundle (python tools/release.py graphs) verified as legit. Each entry names the finding by its identity (function id, cycle node list, or clone file pair + line count) and says why it stays. The bundle excludes these from its findings and reports them under allowlisted. A finding whose code moves (new lines, new name) stops matching and comes back for triage.","clones":[],"cycles":[{"cycle":["lib.balance_src.Src.insert"],"why":"False positive: ls.insert(...) at balance_src.py:134 is a list method, not a call to this method. The graph resolves the call by name only."},{"cycle":["lib.imglib.geom.crop"],"why":"False positive: im.crop(...) at geom.py:148 is a PIL Image method, not a call to this function."},{"cycle":["lib.imglib.imgio.save"],"why":"False positive: im.save(...) at imgio.py:22 is a PIL Image method, not a call to this function."},{"cycle":["lib.mcp_core.Store.get"],"why":"False positive: self.mem.get(...) at mcp_core.py:124 is a dict method, not a call to this method."},{"cycle":["lib.retry_lib.strip"],"why":"False positive: ln.strip(...) at retry_lib.py:52 is a str method, not a call to this function."},{"cycle":["lib.split_funcs.decode"],"why":"False positive: raw.decode(...) at split_funcs.py:201 is a bytes method, not a call to this function."},{"cycle":["lib.split_funcs.encode"],"why":"False positive: t.encode(...) at split_funcs.py:209 is a str method, not a call to this function."}],"dead_code":[],"import_cycles":[]}
+{
+  "_comment": "Findings from the tools health bundle (python tools/release.py graphs) verified as legit. Each entry names the finding by its identity (function id, cycle node list, or clone file pair + line count) and says why it stays. The bundle excludes these from its findings and reports them under allowlisted. A finding whose code moves (new lines, new name) stops matching and comes back for triage.",
+  "clones": [
+    {
+      "first": "lib/release/enable_texture_mips.py",
+      "second": "lib/release/web_postexport.py",
+      "lines": 9,
+      "why": "Module boot header (sys.path insert + import boot), the same boilerplate every tools/lib entry module carries; unifying it is a boot-convention change, not a per-file fix."
+    },
+    {
+      "first": "lib/release/pages_game_hash.py",
+      "second": "lib/release/publish_notes_site.py",
+      "lines": 14,
+      "why": "Module boot header (sys.path insert + import boot), the same boilerplate every tools/lib entry module carries; unifying it is a boot-convention change, not a per-file fix."
+    },
+    {
+      "first": "lib/slice/gather_pick.py",
+      "second": "lib/slice/gather_pick.py",
+      "lines": 9,
+      "why": "Selftest stub fixtures: each stub is a self-contained canned Ollama reply and the stubs differ in their review/follow/default branches; factoring the shared tail would obscure what each case asserts."
+    },
+    {
+      "first": "lib/slice/gather_pick.py",
+      "second": "lib/slice/gather_pick.py",
+      "lines": 10,
+      "why": "Selftest stub fixtures: each stub is a self-contained canned Ollama reply and the stubs differ in their review/follow/default branches; factoring the shared tail would obscure what each case asserts."
+    },
+    {
+      "first": "lib/slice/retry_lib.py",
+      "second": "lib/slice/session_plan.py",
+      "lines": 12,
+      "why": "Module boot header (sys.path insert + import boot), the same boilerplate every tools/lib entry module carries; unifying it is a boot-convention change, not a per-file fix."
+    },
+    {
+      "first": "lib/slice/retry_lib.py",
+      "second": "lib/slice/start_build_slice.py",
+      "lines": 12,
+      "why": "Module boot header (sys.path insert + import boot), the same boilerplate every tools/lib entry module carries; unifying it is a boot-convention change, not a per-file fix."
+    }
+  ],
+  "cycles": [
+    {
+      "cycle": [
+        "lib.balance_src.Src.insert"
+      ],
+      "why": "False positive: ls.insert(...) at balance_src.py:134 is a list method, not a call to this method. The graph resolves the call by name only."
+    },
+    {
+      "cycle": [
+        "lib.imglib.geom.crop"
+      ],
+      "why": "False positive: im.crop(...) at geom.py:148 is a PIL Image method, not a call to this function."
+    },
+    {
+      "cycle": [
+        "lib.imglib.imgio.save"
+      ],
+      "why": "False positive: im.save(...) at imgio.py:22 is a PIL Image method, not a call to this function."
+    },
+    {
+      "cycle": [
+        "lib.mcp_core.Store.get"
+      ],
+      "why": "False positive: self.mem.get(...) at mcp_core.py:124 is a dict method, not a call to this method."
+    },
+    {
+      "cycle": [
+        "lib.retry_lib.strip"
+      ],
+      "why": "False positive: ln.strip(...) at retry_lib.py:52 is a str method, not a call to this function."
+    },
+    {
+      "cycle": [
+        "lib.split_funcs.decode"
+      ],
+      "why": "False positive: raw.decode(...) at split_funcs.py:201 is a bytes method, not a call to this function."
+    },
+    {
+      "cycle": [
+        "lib.split_funcs.encode"
+      ],
+      "why": "False positive: t.encode(...) at split_funcs.py:209 is a str method, not a call to this function."
+    },
+    {
+      "cycle": [
+        "lib.pages_game_hash.parse_args"
+      ],
+      "why": "False positive: parser.parse_args(argv) is an argparse Namespace method, not a call to this function. The graph resolves the call by name only."
+    },
+    {
+      "cycle": [
+        "lib.plan_adjust._funcs_instead",
+        "lib.plan_adjust.apply"
+      ],
+      "why": "Legitimate bounded mutual recursion: apply() dispatches an add-file with --lines to _funcs_instead(), which re-enters apply() only with add-func ops, which never re-enter _funcs_instead()."
+    },
+    {
+      "cycle": [
+        "lib.publish_notes_site.parse_args"
+      ],
+      "why": "False positive: parser.parse_args(argv) is an argparse Namespace method, not a call to this function. The graph resolves the call by name only."
+    },
+    {
+      "cycle": [
+        "lib.slice_state.now"
+      ],
+      "why": "False positive: dt.datetime.now() is a datetime classmethod, not a call to this function. The graph resolves the call by name only."
+    },
+    {
+      "cycle": [
+        "lib.unit_lib.split"
+      ],
+      "why": "False positive: str.split() is a str method, not a call to this function. The graph resolves the call by name only."
+    }
+  ],
+  "dead_code": [
+    {
+      "function": "lib.ci_archive.run.<locals>.say",
+      "why": "Called inside run(): passed to pin_week()/push() and invoked there; the call graph does not resolve a nested helper passed as an argument."
+    },
+    {
+      "function": "lib.ci_archive.selftest.<locals>.call",
+      "why": "Selftest helper, called within selftest(); the call graph does not resolve nested-function calls."
+    },
+    {
+      "function": "lib.ci_archive.selftest.<locals>.check",
+      "why": "Selftest helper, called within selftest(); the call graph does not resolve nested-function calls."
+    },
+    {
+      "function": "lib.ci_archive.selftest.<locals>.write",
+      "why": "Selftest helper, called within selftest(); the call graph does not resolve nested-function calls."
+    },
+    {
+      "function": "lib.commit_slice.selftest.<locals>.run",
+      "why": "Selftest helper, called within selftest(); the call graph does not resolve nested-function calls."
+    },
+    {
+      "function": "lib.export_web.main.<locals>.export",
+      "why": "Called by main(); the call graph does not resolve nested-function calls."
+    },
+    {
+      "function": "lib.export_web.main.<locals>.godot",
+      "why": "Called by main(); the call graph does not resolve nested-function calls."
+    },
+    {
+      "function": "lib.export_web.restore_mcp_autoload",
+      "why": "Called by main.<locals>.export at export_web.py:87."
+    },
+    {
+      "function": "lib.export_web.strip_mcp_autoload",
+      "why": "Called by main.<locals>.export at export_web.py:83."
+    },
+    {
+      "function": "lib.gather_agent.finish.<locals>.run",
+      "why": "Called inside its enclosing function; the call graph does not resolve nested-function calls."
+    },
+    {
+      "function": "lib.gather_agent.local_chain.<locals>.stub",
+      "why": "Passed as the `complete` callback in local_chain(); the call graph does not resolve a nested helper passed as an argument."
+    },
+    {
+      "function": "lib.gather_pick._as_script",
+      "why": "Called at gather_pick.py:168."
+    },
+    {
+      "function": "lib.gather_pick._ask",
+      "why": "Called at gather_pick.py:673 and :709."
+    },
+    {
+      "function": "lib.gather_pick._file_chunks",
+      "why": "Called at gather_pick.py:702."
+    },
+    {
+      "function": "lib.gather_pick._mark_messages",
+      "why": "Called at gather_pick.py:709."
+    },
+    {
+      "function": "lib.gather_pick._string_list",
+      "why": "Called at gather_pick.py:679."
+    },
+    {
+      "function": "lib.gather_pick.chain.<locals>.take",
+      "why": "Called inside its enclosing function; the call graph does not resolve nested-function calls."
+    },
+    {
+      "function": "lib.gather_pick.ollama_complete",
+      "why": "Called by gather_agent.local_chain (gather_agent.py:183) and by main() (gather_pick.py:1260, 1263)."
+    },
+    {
+      "function": "lib.gather_pick.parse_mark",
+      "why": "Called at gather_pick.py:715."
+    },
+    {
+      "function": "lib.gather_pick.selftest.<locals>.broken",
+      "why": "Passed as the `complete` stub to run() in selftest(); the call graph does not resolve a nested helper passed as an argument."
+    },
+    {
+      "function": "lib.gather_pick.selftest.<locals>.broken_choose",
+      "why": "Passed as the `complete` stub to chain() in selftest(); the call graph does not resolve a nested helper passed as an argument."
+    },
+    {
+      "function": "lib.gather_pick.selftest.<locals>.chained",
+      "why": "Passed as the `complete` stub to chain() in selftest(); the call graph does not resolve a nested helper passed as an argument."
+    },
+    {
+      "function": "lib.gather_pick.selftest.<locals>.drop_owner",
+      "why": "Passed as the `complete` stub to chain() in selftest(); the call graph does not resolve a nested helper passed as an argument."
+    },
+    {
+      "function": "lib.gather_pick.selftest.<locals>.follow_title",
+      "why": "Passed as the `complete` stub to chain() in selftest(); the call graph does not resolve a nested helper passed as an argument."
+    },
+    {
+      "function": "lib.gather_pick.selftest.<locals>.good",
+      "why": "Passed as the `complete` stub to run() in selftest(); the call graph does not resolve a nested helper passed as an argument."
+    },
+    {
+      "function": "lib.gather_pick.selftest.<locals>.guarded",
+      "why": "Passed as the `complete` stub to chain() in selftest(); the call graph does not resolve a nested helper passed as an argument."
+    },
+    {
+      "function": "lib.gather_pick.selftest.<locals>.one",
+      "why": "Passed as the `complete` stub to run() in selftest(); the call graph does not resolve a nested helper passed as an argument."
+    },
+    {
+      "function": "lib.gather_pick.selftest.<locals>.paged",
+      "why": "Passed as the `complete` stub to chain() in selftest(); the call graph does not resolve a nested helper passed as an argument."
+    },
+    {
+      "function": "lib.gather_pick.selftest.<locals>.scout_miss",
+      "why": "Passed as the `complete` stub to chain() in selftest(); the call graph does not resolve a nested helper passed as an argument."
+    },
+    {
+      "function": "lib.gather_pick.selftest.<locals>.string_mark",
+      "why": "Passed as the `complete` stub to chain() in selftest(); the call graph does not resolve a nested helper passed as an argument."
+    },
+    {
+      "function": "lib.gather_pick.selftest.<locals>.unknown",
+      "why": "Passed as the `complete` stub to run() in selftest(); the call graph does not resolve a nested helper passed as an argument."
+    },
+    {
+      "function": "lib.handoff_lib.selftest.<locals>.run",
+      "why": "Selftest helper, called within selftest(); the call graph does not resolve nested-function calls."
+    },
+    {
+      "function": "lib.open_slice._prepare_selftest.<locals>.fake",
+      "why": "Called inside _prepare_selftest() (fake() builds the stub run callable); the call graph does not resolve nested-function calls."
+    },
+    {
+      "function": "lib.open_slice._prepare_selftest.<locals>.fake.<locals>.run",
+      "why": "The fake's run method, invoked through the object fake() returns; the call graph does not resolve nested-function calls."
+    },
+    {
+      "function": "lib.open_slice.main.<locals>.end",
+      "why": "Passed to gathered_launch() and invoked there; the call graph does not resolve a nested helper passed as an argument."
+    },
+    {
+      "function": "lib.open_slice.prepare.<locals>.say",
+      "why": "Called inside its enclosing function; the call graph does not resolve nested-function calls."
+    },
+    {
+      "function": "lib.open_slice.selftest.<locals>.run",
+      "why": "Selftest helper, called within selftest(); the call graph does not resolve nested-function calls."
+    },
+    {
+      "function": "lib.plan_adjust.selftest.<locals>.run",
+      "why": "Selftest helper, called within selftest(); the call graph does not resolve nested-function calls."
+    },
+    {
+      "function": "lib.plan_expand.selftest.<locals>.run",
+      "why": "Selftest helper, called within selftest(); the call graph does not resolve nested-function calls."
+    },
+    {
+      "function": "lib.plan_index.Index.get",
+      "why": "Called by gather_agent.gathered() (gather_agent.py:202) on the parsed index."
+    },
+    {
+      "function": "lib.plan_index.Item.line",
+      "why": "Called by render() (plan_index.py:92-93)."
+    },
+    {
+      "function": "lib.reference_access_test.selftest.<locals>.check",
+      "why": "Selftest helper, called within selftest(); the call graph does not resolve nested-function calls."
+    },
+    {
+      "function": "lib.reference_access_test.selftest.<locals>.save",
+      "why": "Selftest helper, called within selftest(); the call graph does not resolve nested-function calls."
+    },
+    {
+      "function": "lib.reference_policy.image_candidate",
+      "why": "Called by the Grok pretool hook .grok/hooks/bin/wdb-pretool.py:318,341, outside tools/, so the tools call graph cannot see it."
+    },
+    {
+      "function": "lib.reference_policy.permits",
+      "why": "Called by the Grok pretool hook .grok/hooks/bin/wdb-pretool.py:319, outside tools/, so the tools call graph cannot see it."
+    },
+    {
+      "function": "lib.session_plan._resolve.<locals>.hits",
+      "why": "Called inside its enclosing function; the call graph does not resolve nested-function calls."
+    },
+    {
+      "function": "lib.session_plan.seed.<locals>.add",
+      "why": "Called inside its enclosing function; the call graph does not resolve nested-function calls."
+    },
+    {
+      "function": "lib.session_plan.selftest.<locals>.run",
+      "why": "Selftest helper, called within selftest(); the call graph does not resolve nested-function calls."
+    },
+    {
+      "function": "lib.slice_lib.retry_selftest",
+      "why": "Called by retry_lib.py:101 via __import__('slice_lib').retry_selftest(); the call graph does not resolve dynamic imports."
+    },
+    {
+      "function": "lib.slice_lib.selftest.<locals>.run",
+      "why": "Selftest helper, called within selftest(); the call graph does not resolve nested-function calls."
+    },
+    {
+      "function": "lib.start_build_slice.write_handoff.<locals>.end",
+      "why": "Called inside its enclosing function; the call graph does not resolve nested-function calls."
+    },
+    {
+      "function": "lib.week_start.main.<locals>.py",
+      "why": "Called inside its enclosing function; the call graph does not resolve nested-function calls."
+    },
+    {
+      "function": "lib.week_start.main.<locals>.say",
+      "why": "Called inside its enclosing function; the call graph does not resolve nested-function calls."
+    }
+  ],
+  "import_cycles": [
+    {
+      "cycle": [
+        "lib/slice/gather_agent.py",
+        "lib/slice/gather_pick.py"
+      ],
+      "why": "Both edges are function-local deferred imports (gather_agent.local_chain imports gather_pick; gather_pick._apply and selftest import gather_agent), so there is no import-time cycle; the deferral is deliberate."
+    }
+  ]
+}
