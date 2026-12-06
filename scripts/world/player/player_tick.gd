@@ -28,39 +28,67 @@ static func physics(host: CharacterBody3D, delta: float) -> void:
 		return
 	PlayerAct.cooldowns(host, delta)
 	if App.ui_open:
-		host.ui_latch = true
-		PlayerAct.stop_gather(host)
-		host.atk_state = host.ATK_NONE
-		host.dash_t = 0.0
-		host.special_held = PlayerLock.ai_held(host, "special") or App.pad_held("special")
-		Ground.ground(host, Vector3.ZERO)
-		PlayerAnim.apply_facing(host, delta)
-		if host.telegraph:
-			host.telegraph.hide_now()
-		Ground.follow(host)
+		_tick_ui_open(host, delta, PlayerAct, PlayerLock)
 		return
 	if host.hp > 0.0:
 		App.prog.tick_mana(delta)
-	var close_block := false
-	if host.ui_latch:
-		host.ui_latch = false
-		close_block = true
-		host.interact_lock = maxf(host.interact_lock, 0.2)
-		host.special_held = PlayerLock.ai_held(host, "special") or App.pad_held("special")
-		if App.has_method("swallow_close_pad"):
-			App.swallow_close_pad()
+	var close_block: bool = _close_latch(host, PlayerLock)
 	var move: Vector2 = PlayerLock.ai_or_vec(host, "move") as Vector2
-	if host.gathering != null:
-		PlayerAct.tick_gather(host, delta, move)
-		if host.gathering != null:
-			Ground.settle(host, Vector3.ZERO, delta)
-			return
+	if _tick_gathering(host, delta, move, PlayerAct):
+		return
 	Ground.follow(host)
 	PlayerLock.lock_and_aim(host, move, delta)
 	if not close_block:
-		PlayerCombat.try_special(host)
-		PlayerCombat.try_basic(host)
-		PlayerCombat.try_dash(host, move)
+		_try_actions(host, move, PlayerCombat)
+	var vel: Vector3 = _move_velocity(host, move, delta, PlayerHit)
+	Ground.ground(host, vel)
+	PlayerCombat.advance_attack(host, delta)
+	_tick_hurt_flash(host, delta)
+	PlayerAnim.apply_facing(host, delta)
+	PlayerCombat.update_aim_line(host)
+	PlayerCombat.update_aura(host, delta)
+	Ground.follow(host)
+	PlayerAct.refresh_prompt(host)
+	if not close_block:
+		_try_use_items(host, PlayerLock, PlayerAct)
+
+static func _tick_ui_open(host: CharacterBody3D, delta: float, PlayerAct: GDScript, PlayerLock: GDScript) -> void:
+	host.ui_latch = true
+	PlayerAct.stop_gather(host)
+	host.atk_state = host.ATK_NONE
+	host.dash_t = 0.0
+	host.special_held = PlayerLock.ai_held(host, "special") or App.pad_held("special")
+	Ground.ground(host, Vector3.ZERO)
+	PlayerAnim.apply_facing(host, delta)
+	if host.telegraph:
+		host.telegraph.hide_now()
+	Ground.follow(host)
+
+static func _close_latch(host: CharacterBody3D, PlayerLock: GDScript) -> bool:
+	if not host.ui_latch:
+		return false
+	host.ui_latch = false
+	host.interact_lock = maxf(host.interact_lock, 0.2)
+	host.special_held = PlayerLock.ai_held(host, "special") or App.pad_held("special")
+	if App.has_method("swallow_close_pad"):
+		App.swallow_close_pad()
+	return true
+
+static func _tick_gathering(host: CharacterBody3D, delta: float, move: Vector2, PlayerAct: GDScript) -> bool:
+	if host.gathering == null:
+		return false
+	PlayerAct.tick_gather(host, delta, move)
+	if host.gathering == null:
+		return false
+	Ground.settle(host, Vector3.ZERO, delta)
+	return true
+
+static func _try_actions(host: CharacterBody3D, move: Vector2, PlayerCombat: GDScript) -> void:
+	PlayerCombat.try_special(host)
+	PlayerCombat.try_basic(host)
+	PlayerCombat.try_dash(host, move)
+
+static func _move_speed(host: CharacterBody3D) -> float:
 	var spd: float = App.bal.move_speed * (1.0 + _move_gear())
 	if App.adrenaline:
 		spd *= App.bal.adrenaline_speed
@@ -68,31 +96,40 @@ static func physics(host: CharacterBody3D, delta: float) -> void:
 		spd *= App.bal.attack_move_mult
 	if host.atk_state == host.ATK_WIND or host.atk_state == host.ATK_ACT or host.atk_state == host.ATK_REC:
 		spd *= 0.2
-	var vel: Vector3 = Vector3(move.x, 0.0, move.y) * spd
-	if host.dash_t > 0.0:
-		var d: Vector2 = host.dash_dir if host.dash_dir.length_squared() > 0.0001 else (host.aim_dir if host.aim_dir.length_squared() > 0.0001 else Vector2.DOWN)
-		vel = Vector3(d.x, 0.0, d.y) * App.bal.move_speed * App.bal.dash_speed_mult
-		host.velocity = vel
-		if host.is_inside_tree():
-			PlayerHit.trail(host, delta)
-	Ground.ground(host, vel)
-	PlayerCombat.advance_attack(host, delta)
-	if host.hurt_flash > 0.0:
-		host.hurt_flash -= delta
-		if host.body:
-			host.body.modulate = Color(1.5, 0.7, 0.7) if host.hurt_flash > 0.0 else Color.WHITE
-	PlayerAnim.apply_facing(host, delta)
-	PlayerCombat.update_aim_line(host)
-	PlayerCombat.update_aura(host, delta)
-	Ground.follow(host)
-	PlayerAct.refresh_prompt(host)
-	if not close_block:
-		if PlayerLock.ai_just(host, "interact") or App.pad_just("interact") or Input.is_action_just_pressed("interact"):
-			PlayerAct.try_interact(host)
-		if PlayerLock.ai_just(host, "potion") or App.pad_just("potion"):
-			App.prog.use_potion()
-		if PlayerLock.ai_just(host, "food") or App.pad_just("food"):
-			App.prog.use_food()
+	return spd
+
+static func _move_velocity(host: CharacterBody3D, move: Vector2, delta: float, PlayerHit: GDScript) -> Vector3:
+	var vel: Vector3 = Vector3(move.x, 0.0, move.y) * _move_speed(host)
+	if host.dash_t <= 0.0:
+		return vel
+	var d: Vector2 = _dash_dir(host)
+	vel = Vector3(d.x, 0.0, d.y) * App.bal.move_speed * App.bal.dash_speed_mult
+	host.velocity = vel
+	if host.is_inside_tree():
+		PlayerHit.trail(host, delta)
+	return vel
+
+static func _dash_dir(host: CharacterBody3D) -> Vector2:
+	if host.dash_dir.length_squared() > 0.0001:
+		return host.dash_dir
+	if host.aim_dir.length_squared() > 0.0001:
+		return host.aim_dir
+	return Vector2.DOWN
+
+static func _tick_hurt_flash(host: CharacterBody3D, delta: float) -> void:
+	if host.hurt_flash <= 0.0:
+		return
+	host.hurt_flash -= delta
+	if host.body:
+		host.body.modulate = Color(1.5, 0.7, 0.7) if host.hurt_flash > 0.0 else Color.WHITE
+
+static func _try_use_items(host: CharacterBody3D, PlayerLock: GDScript, PlayerAct: GDScript) -> void:
+	if PlayerLock.ai_just(host, "interact") or App.pad_just("interact") or Input.is_action_just_pressed("interact"):
+		PlayerAct.try_interact(host)
+	if PlayerLock.ai_just(host, "potion") or App.pad_just("potion"):
+		App.prog.use_potion()
+	if PlayerLock.ai_just(host, "food") or App.pad_just("food"):
+		App.prog.use_food()
 
 static func _loco(host: CharacterBody3D, delta: float) -> void:
 	var move: Vector2 = Vector2.ZERO

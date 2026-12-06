@@ -9,14 +9,10 @@ const Place := preload("res://scripts/graphics/actor_lit/place.gd")
 const Pool := preload("res://scripts/graphics/actor_lit/lit_pool.gd")
 
 static func _tick(host: Node3D, delta: float) -> void:
-	if host.spr == null or not is_instance_valid(host.spr):
-		Pool._release_all(host)
-		host.queue_free()
+	if not _sprite_alive(host):
 		return
 	var body: Node = host.get_parent()
-	if body != null and body.get("dead") == true:
-		Pool._release_all(host)
-		host.set_process(false)
+	if not _body_alive(host, body):
 		return
 	var actor: Node3D = body as Node3D
 	if actor == null:
@@ -36,12 +32,7 @@ static func _tick(host: Node3D, delta: float) -> void:
 	if host.spr.texture != null:
 		tex_id = host.spr.texture.get_instance_id()
 	var pose: Array = [host.spr.flip_h, host.plant_flat, K.plant_ungrid, actor.global_position, host.air_force, host.solid, host.foot, host.spr.pixel_size, tex_id]
-	if not manual and not host._in_light:
-		Pool._release_all(host)
-		host.set_process(false)
-		return
-	if not manual and host._posed and not host._dirty and not host._easing and pose == host._pose:
-		host.set_process(false)
+	if not _should_lay(host, manual, pose):
 		return
 	host._pose = pose
 	host._dirty = false
@@ -52,6 +43,33 @@ static func _tick(host: Node3D, delta: float) -> void:
 		before_a.append(host._alpha_at[slot])
 		before_d.append(host._away_at[slot])
 	_lay(host, actor, delta)
+	_finish_tick(host, manual, before_a, before_d)
+
+static func _sprite_alive(host: Node3D) -> bool:
+	if host.spr == null or not is_instance_valid(host.spr):
+		Pool._release_all(host)
+		host.queue_free()
+		return false
+	return true
+
+static func _body_alive(host: Node3D, body: Node) -> bool:
+	if body == null or body.get("dead") != true:
+		return true
+	Pool._release_all(host)
+	host.set_process(false)
+	return false
+
+static func _should_lay(host: Node3D, manual: bool, pose: Array) -> bool:
+	if not manual and not host._in_light:
+		Pool._release_all(host)
+		host.set_process(false)
+		return false
+	if not manual and host._posed and not host._dirty and not host._easing and pose == host._pose:
+		host.set_process(false)
+		return false
+	return true
+
+static func _finish_tick(host: Node3D, manual: bool, before_a: PackedFloat32Array, before_d: Array[Vector2]) -> void:
 	host._easing = false
 	for slot in K.MARK_N:
 		if absf(host._alpha_at[slot] - before_a[slot]) > 0.001:
