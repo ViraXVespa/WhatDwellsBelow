@@ -24,6 +24,27 @@ static func _hub_mesh_shadows(img: Image, org: Vector2, layout: Node) -> int:
 		printerr("bake_camp: no_scene")
 		return 0
 	var sub: float = float(load(RT_PATH).HUB_SUB)
+	var collected: Dictionary = _collect_casters(root)
+	var casters: Array[GeometryInstance3D] = collected["casters"]
+	var tops: Dictionary = collected["tops"]
+	var eaves: Dictionary = collected["eaves"]
+	var feet: Dictionary = collected["feet"]
+	var covers: Dictionary = collected["covers"]
+	var prot: Array = feet.values()
+	prot_rects = prot
+	var recv: Array = _roof_receivers(feet, covers)
+	_debug_sprites(root)
+	_debug_casters(casters)
+	var wrote: int = _project_casters(img, org, sub, casters, tops, eaves, feet, recv)
+	var fence_px: int = _project_fences(img, org, sub, root, layout, prot)
+	wrote += fence_px + Roof.slopes(img, org, sub, recv)
+	printerr("bake_camp: fence_px=%d" % fence_px)
+	printerr("bake_camp: shadow_casters=%d" % casters.size())
+	printerr("bake_camp: lamp_n=%d" % load(PROPS_PATH).lamp_count(root))
+	load(PROPS_PATH).overlay_dbg(org, sub, root, layout)
+	return wrote
+
+static func _collect_casters(root: Node) -> Dictionary:
 	var casters: Array[GeometryInstance3D] = []
 	var tops: Dictionary = {}
 	var eaves: Dictionary = {}
@@ -45,8 +66,9 @@ static func _hub_mesh_shadows(img: Image, org: Vector2, layout: Node) -> int:
 		if bb.position.y < SKIP_H or _is_covering(node.name):
 			var fp := Rect2(bb.position.x, bb.position.z, bb.size.x, bb.size.z)
 			feet[key] = (feet[key] as Rect2).merge(fp) if feet.has(key) else fp
-	var prot: Array = feet.values()
-	prot_rects = prot
+	return {"casters": casters, "tops": tops, "eaves": eaves, "covers": covers, "feet": feet}
+
+static func _roof_receivers(feet: Dictionary, covers: Dictionary) -> Array:
 	var recv: Array = []
 	for k in feet:
 		var r: Rect2 = feet[k]
@@ -54,12 +76,19 @@ static func _hub_mesh_shadows(img: Image, org: Vector2, layout: Node) -> int:
 		if covers.has(k):
 			recv.append(Roof.make(k, r, covers[k]))
 			printerr("bake_camp: roof_recv %s eave=%.3f ridge=%.3f" % [(k as Node).name, recv[-1]["eave"], recv[-1]["ridge"]])
+	return recv
+
+static func _debug_sprites(root: Node) -> void:
 	for sp in root.find_children("*", "SpriteBase3D", true, false):
 		var sb: AABB = (sp as Node3D).global_transform * (sp as VisualInstance3D).get_aabb()
 		printerr("bake_dbg: spr %s/%s %.3f %.3f %.3f %.3f %.3f %.3f" % [sp.get_parent().name, sp.name, sb.position.x, sb.position.y, sb.position.z, sb.size.x, sb.size.y, sb.size.z])
+
+static func _debug_casters(casters: Array[GeometryInstance3D]) -> void:
 	for node in casters:
 		var cb: AABB = node.global_transform * node.get_aabb()
 		printerr("bake_dbg: cast %s/%s %.3f %.3f %.3f %.3f %.3f" % [node.get_parent().name, node.name, cb.position.x, cb.position.z, cb.size.x, cb.size.z, cb.end.y])
+
+static func _project_casters(img: Image, org: Vector2, sub: float, casters: Array[GeometryInstance3D], tops: Dictionary, eaves: Dictionary, feet: Dictionary, recv: Array) -> int:
 	var wrote: int = 0
 	for node in casters:
 		var key: Node = node.get_parent()
@@ -70,18 +99,16 @@ static func _hub_mesh_shadows(img: Image, org: Vector2, layout: Node) -> int:
 			wrote += _hub_project_mesh(img, org, sub, node, ctx)
 		else:
 			wrote += _hub_project_sprite(img, org, sub, node, ctx)
-	var fence_px: int = 0
+	return wrote
+
+static func _project_fences(img: Image, org: Vector2, sub: float, root: Node, layout: Node, prot: Array) -> int:
 	# Fence boxes skip live shadows (cast_shadow off) but are real rails and posts: project them as they are.
 	var fence_ctx: Dictionary = {"top": layout.fence_shadow_top(), "cap": layout.fence_shadow_top(), "skip": prot, "recv": []}
+	var fence_px: int = 0
 	for body in root.get_tree().get_nodes_in_group("hub_fence"):
 		for mi in (body as Node).find_children("*", "MeshInstance3D", true, false):
 			fence_px += _hub_project_mesh(img, org, sub, mi, fence_ctx)
-	wrote += fence_px + Roof.slopes(img, org, sub, recv)
-	printerr("bake_camp: fence_px=%d" % fence_px)
-	printerr("bake_camp: shadow_casters=%d" % casters.size())
-	printerr("bake_camp: lamp_n=%d" % load(PROPS_PATH).lamp_count(root))
-	load(PROPS_PATH).overlay_dbg(org, sub, root, layout)
-	return wrote
+	return fence_px
 
 ## Fill context for one caster body: its own footprint and roofless footprints are skipped, other roofs receive.
 static func _ctx(key: Node, top: float, feet: Dictionary, recv: Array) -> Dictionary:

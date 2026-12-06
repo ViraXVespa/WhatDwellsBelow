@@ -114,6 +114,28 @@ static func _mark_ray(
 	var dy: int = y1 - y0
 	var nx: int = absi(dx)
 	var ny: int = absi(dy)
+	var steps: Array[int] = _ray_steps(dx, dy)
+	var step_x: int = steps[0]
+	var step_y: int = steps[1]
+	var x: int = x0
+	var y: int = y0
+	var ix: int = 0
+	var iy: int = 0
+	while ix < nx or iy < ny:
+		var decision: int = (1 + 2 * ix) * ny - (1 + 2 * iy) * nx
+		var moved: Array[int] = _ray_advance(walk, iw, ih, decision, x, y, step_x, step_y, ix, iy)
+		if moved.is_empty():
+			return
+		x = moved[0]
+		y = moved[1]
+		ix = moved[2]
+		iy = moved[3]
+		if _ray_blocked(walk, iw, ih, x, y):
+			return
+		if walk[y * iw + x] == 1:
+			_vis_buf[y * iw + x] = 1
+
+static func _ray_steps(dx: int, dy: int) -> Array[int]:
 	var step_x: int = 0
 	var step_y: int = 0
 	if dx > 0:
@@ -124,35 +146,25 @@ static func _mark_ray(
 		step_y = 1
 	elif dy < 0:
 		step_y = -1
-	var x: int = x0
-	var y: int = y0
-	var ix: int = 0
-	var iy: int = 0
-	while ix < nx or iy < ny:
-		var decision: int = (1 + 2 * ix) * ny - (1 + 2 * iy) * nx
-		if decision == 0:
-			var cx: int = x + step_x
-			var cy: int = y + step_y
-			if cx < 0 or cy < 0 or cx >= iw or cy >= ih:
-				return
-			if walk[y * iw + cx] == 2 or walk[cy * iw + x] == 2:
-				return
-			x = cx
-			y = cy
-			ix += 1
-			iy += 1
-		elif decision < 0:
-			x += step_x
-			ix += 1
-		else:
-			y += step_y
-			iy += 1
-		if x < 0 or y < 0 or x >= iw or y >= ih:
-			return
-		if walk[y * iw + x] == 2:
-			return
-		if walk[y * iw + x] == 1:
-			_vis_buf[y * iw + x] = 1
+	return [step_x, step_y]
+
+static func _ray_advance(walk: PackedByteArray, iw: int, ih: int, decision: int, x: int, y: int, step_x: int, step_y: int, ix: int, iy: int) -> Array[int]:
+	if decision == 0:
+		var cx: int = x + step_x
+		var cy: int = y + step_y
+		if cx < 0 or cy < 0 or cx >= iw or cy >= ih:
+			return []
+		if walk[y * iw + cx] == 2 or walk[cy * iw + x] == 2:
+			return []
+		return [cx, cy, ix + 1, iy + 1]
+	if decision < 0:
+		return [x + step_x, y, ix + 1, iy]
+	return [x, y + step_y, ix, iy + 1]
+
+static func _ray_blocked(walk: PackedByteArray, iw: int, ih: int, x: int, y: int) -> bool:
+	if x < 0 or y < 0 or x >= iw or y >= ih:
+		return true
+	return walk[y * iw + x] == 2
 
 static func _seed(
 	walk: PackedByteArray,

@@ -41,6 +41,16 @@ static func faces(grid: PackedByteArray, w: int, h: int, cells: Array[Vector2i])
 	if cells.is_empty():
 		return out
 	var normals: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
+	var used: Dictionary = _mark_faces(grid, w, h, cells, normals)
+	for c in cells:
+		for i in range(normals.size()):
+			var key := Vector3i(c.x, c.y, i)
+			if not used.has(key) or used[key]:
+				continue
+			_emit_face(used, out, c, i, normals[i])
+	return out
+
+static func _mark_faces(grid: PackedByteArray, w: int, h: int, cells: Array[Vector2i], normals: Array[Vector2i]) -> Dictionary:
 	var used: Dictionary = {}
 	for c in cells:
 		for i in range(normals.size()):
@@ -50,20 +60,20 @@ static func faces(grid: PackedByteArray, w: int, h: int, cells: Array[Vector2i])
 				continue
 			if grid[Gen.idx(nx, ny, w)] == Gen.FLOOR:
 				used[Vector3i(c.x, c.y, i)] = false
-	for c in cells:
-		for i in range(normals.size()):
-			var key := Vector3i(c.x, c.y, i)
-			if not used.has(key) or used[key]:
-				continue
-			var n: Vector2i = normals[i]
-			var t := Vector2i(absi(n.y), absi(n.x))
-			var span: int = 1
-			while used.has(Vector3i(c.x + t.x * span, c.y + t.y * span, i)) and not used[Vector3i(c.x + t.x * span, c.y + t.y * span, i)]:
-				span += 1
-			for k in range(span):
-				used[Vector3i(c.x + t.x * k, c.y + t.y * k, i)] = true
-			out.append({"origin": c, "size": Vector2i(1 + t.x * (span - 1), 1 + t.y * (span - 1)), "normal": n})
-	return out
+	return used
+
+static func _emit_face(used: Dictionary, out: Array[Dictionary], c: Vector2i, i: int, n: Vector2i) -> void:
+	var t := Vector2i(absi(n.y), absi(n.x))
+	var span: int = _face_span(used, c, i, t)
+	for k in range(span):
+		used[Vector3i(c.x + t.x * k, c.y + t.y * k, i)] = true
+	out.append({"origin": c, "size": Vector2i(1 + t.x * (span - 1), 1 + t.y * (span - 1)), "normal": n})
+
+static func _face_span(used: Dictionary, c: Vector2i, i: int, t: Vector2i) -> int:
+	var span: int = 1
+	while used.has(Vector3i(c.x + t.x * span, c.y + t.y * span, i)) and not used[Vector3i(c.x + t.x * span, c.y + t.y * span, i)]:
+		span += 1
+	return span
 
 ## Fine-mask floor cells inside one coarse chunk. 1 = walkable.
 static func solid_cells(solid: PackedByteArray, sw: int, sh: int, n: int, ox: int, oy: int, x1: int, y1: int) -> Array[Vector2i]:

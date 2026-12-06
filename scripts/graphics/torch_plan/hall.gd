@@ -24,43 +24,53 @@ static func _hall_rhythm(_host: Node, hall: PackedByteArray, hall_ix: PackedInt3
 		hi += 1
 		if start_i < 0 or start_i >= hall.size() or hall[start_i] == 0 or seen[start_i] != 0:
 			continue
-		var run: Array[Vector2i] = []
-		var stack: Array[int] = [start_i]
-		seen[start_i] = 1
-		while not stack.is_empty():
-			var cur: int = stack.pop_back()
-			var cy := int(float(cur) / float(map_w))
-			var cx := cur - cy * map_w
-			run.append(Vector2i(cx, cy))
-			for d in dirs:
-				var nx := cx + d.x
-				var ny := cy + d.y
-				if nx < 1 or ny < 1 or nx >= map_w - 1 or ny >= map_h - 1:
-					continue
-				var ni := ny * map_w + nx
-				if hall[ni] == 0 or seen[ni] != 0:
-					continue
-				seen[ni] = 1
-				stack.append(ni)
+		var run: Array[Vector2i] = _collect_run(hall, seen, start_i, map_w, map_h, dirs)
 		if run.size() < 8:
 			continue
-		var step := 7 + int(abs(seed_n + run[0].x * 13 + run[0].y * 29)) % 5
-		var phase := int(abs(seed_n + run[0].y * 7)) % step
-		var i2 := phase
-		while i2 < run.size():
-			var spot: Vector2i = run[i2]
-			i2 += step
-			if _taken(used, spot) or _lit_near(near, spot):
-				continue
-			var site: Dictionary = Spans._span_at(per, spot)
-			if site.is_empty():
-				continue
-			var mounted := Vector2i(int(site["fx"]), int(site["fz"]))
-			if _taken(used, mounted):
-				continue
-			used[mounted] = true
-			_mark_near(near, mounted)
-			out.append(site)
+		_place_run_torches(run, per, used, near, seed_n, out)
+
+static func _collect_run(hall: PackedByteArray, seen: PackedByteArray, start_i: int, map_w: int, map_h: int, dirs: Array[Vector2i]) -> Array[Vector2i]:
+	var run: Array[Vector2i] = []
+	var stack: Array[int] = [start_i]
+	seen[start_i] = 1
+	while not stack.is_empty():
+		var cur: int = stack.pop_back()
+		var cy := int(float(cur) / float(map_w))
+		var cx := cur - cy * map_w
+		run.append(Vector2i(cx, cy))
+		_flood_neighbours(hall, seen, stack, cx, cy, map_w, map_h, dirs)
+	return run
+
+static func _flood_neighbours(hall: PackedByteArray, seen: PackedByteArray, stack: Array[int], cx: int, cy: int, map_w: int, map_h: int, dirs: Array[Vector2i]) -> void:
+	for d in dirs:
+		var nx := cx + d.x
+		var ny := cy + d.y
+		if nx < 1 or ny < 1 or nx >= map_w - 1 or ny >= map_h - 1:
+			continue
+		var ni := ny * map_w + nx
+		if hall[ni] == 0 or seen[ni] != 0:
+			continue
+		seen[ni] = 1
+		stack.append(ni)
+
+static func _place_run_torches(run: Array[Vector2i], per: int, used: Dictionary, near: Dictionary, seed_n: int, out: Array[Dictionary]) -> void:
+	var step := 7 + int(abs(seed_n + run[0].x * 13 + run[0].y * 29)) % 5
+	var phase := int(abs(seed_n + run[0].y * 7)) % step
+	var i2 := phase
+	while i2 < run.size():
+		var spot: Vector2i = run[i2]
+		i2 += step
+		if _taken(used, spot) or _lit_near(near, spot):
+			continue
+		var site: Dictionary = Spans._span_at(per, spot)
+		if site.is_empty():
+			continue
+		var mounted := Vector2i(int(site["fx"]), int(site["fz"]))
+		if _taken(used, mounted):
+			continue
+		used[mounted] = true
+		_mark_near(near, mounted)
+		out.append(site)
 
 static func _near_grid(used: Dictionary) -> Dictionary:
 	var g: Dictionary = {}

@@ -56,33 +56,45 @@ static func _columns(t: Texture2D, rid: int) -> PackedInt32Array:
 	lows.resize(maxi(w, 0))
 	lows.fill(-1)
 	if img != null and not img.is_empty():
-		if img.is_compressed() or img.get_format() != Image.FORMAT_RGBA8:
-			img = img.duplicate()
-			if img.is_compressed():
-				img.decompress()
-			if img.get_format() != Image.FORMAT_RGBA8:
-				img.convert(Image.FORMAT_RGBA8)
+		img = _normalise_image(img)
 		w = img.get_width()
 		rows = img.get_height()
 		if lows.size() != w:
 			lows.resize(w)
 			lows.fill(-1)
-		var bytes: PackedByteArray = img.get_data()
-		if bytes.size() >= w * rows * 4:
-			var pending: int = w
-			for y in range(rows - 1, -1, -1):
-				if pending <= 0:
-					break
-				var row: int = y * w * 4
-				for x in w:
-					if lows[x] >= 0:
-						continue
-					if bytes[row + x * 4 + 3] >= 128:
-						lows[x] = y
-						pending -= 1
+		_scan_columns(img, lows, w, rows)
 	if _cols.size() > 512:
 		_cols.clear()
 		_col_h.clear()
 	_cols[rid] = lows
 	_col_h[rid] = rows
 	return lows
+
+static func _normalise_image(img: Image) -> Image:
+	if img.is_compressed() or img.get_format() != Image.FORMAT_RGBA8:
+		img = img.duplicate()
+		if img.is_compressed():
+			img.decompress()
+		if img.get_format() != Image.FORMAT_RGBA8:
+			img.convert(Image.FORMAT_RGBA8)
+	return img
+
+static func _scan_columns(img: Image, lows: PackedInt32Array, w: int, rows: int) -> void:
+	var bytes: PackedByteArray = img.get_data()
+	if bytes.size() < w * rows * 4:
+		return
+	var pending: int = w
+	for y in range(rows - 1, -1, -1):
+		if pending <= 0:
+			break
+		pending = _scan_row(bytes, lows, w, y, pending)
+
+static func _scan_row(bytes: PackedByteArray, lows: PackedInt32Array, w: int, y: int, pending: int) -> int:
+	var row: int = y * w * 4
+	for x in w:
+		if lows[x] >= 0:
+			continue
+		if bytes[row + x * 4 + 3] >= 128:
+			lows[x] = y
+			pending -= 1
+	return pending

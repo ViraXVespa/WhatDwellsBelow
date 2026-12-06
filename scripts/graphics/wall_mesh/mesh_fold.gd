@@ -103,6 +103,16 @@ static func _emit_chain(runs: Array[Dictionary], chain: Array[int], out: Array[D
 		i = best + 1
 static func _fold_teeth(runs: Array[Dictionary]) -> Array[Dictionary]:
 	var n: int = runs.size()
+	var nexts: PackedInt32Array = _link_nexts(runs, n)
+	var indeg: PackedInt32Array = _indegrees(nexts, n)
+	for i in n:
+		var nx2: int = nexts[i]
+		if nx2 >= 0 and indeg[nx2] != 1:
+			nexts[i] = -1
+	var pointed: PackedByteArray = _pointed(nexts, n)
+	return _emit_waves(runs, nexts, pointed, n)
+
+static func _link_nexts(runs: Array[Dictionary], n: int) -> PackedInt32Array:
 	var nexts: PackedInt32Array = PackedInt32Array()
 	nexts.resize(n)
 	nexts.fill(-1)
@@ -119,24 +129,29 @@ static func _fold_teeth(runs: Array[Dictionary]) -> Array[Dictionary]:
 		var key2: Vector2i = _pt_key(endp)
 		if not starts.has(key2):
 			continue
-		var nrm: Vector2 = _unit2(run["normal"] as Vector2)
-		var cands: Array = starts[key2]
-		var pick: int = -1
-		for cand in cands:
-			var j: int = int(cand)
-			if j == i:
-				continue
-			var other: Dictionary = runs[j]
-			if nrm.dot(_unit2(other["normal"] as Vector2)) < 0.5:
-				continue
-			if not _link_ok(run["delta"] as Vector2, other["delta"] as Vector2):
-				continue
-			if pick >= 0:
-				pick = -2
-				break
-			pick = j
+		var pick: int = _link_pick(runs, starts[key2], i, run)
 		if pick >= 0:
 			nexts[i] = pick
+	return nexts
+
+static func _link_pick(runs: Array[Dictionary], cands: Array, i: int, run: Dictionary) -> int:
+	var nrm: Vector2 = _unit2(run["normal"] as Vector2)
+	var pick: int = -1
+	for cand in cands:
+		var j: int = int(cand)
+		if j == i:
+			continue
+		var other: Dictionary = runs[j]
+		if nrm.dot(_unit2(other["normal"] as Vector2)) < 0.5:
+			continue
+		if not _link_ok(run["delta"] as Vector2, other["delta"] as Vector2):
+			continue
+		if pick >= 0:
+			return -2
+		pick = j
+	return pick
+
+static func _indegrees(nexts: PackedInt32Array, n: int) -> PackedInt32Array:
 	var indeg: PackedInt32Array = PackedInt32Array()
 	indeg.resize(n)
 	indeg.fill(0)
@@ -144,16 +159,18 @@ static func _fold_teeth(runs: Array[Dictionary]) -> Array[Dictionary]:
 		var nx: int = nexts[i]
 		if nx >= 0:
 			indeg[nx] = indeg[nx] + 1
-	for i in n:
-		var nx2: int = nexts[i]
-		if nx2 >= 0 and indeg[nx2] != 1:
-			nexts[i] = -1
+	return indeg
+
+static func _pointed(nexts: PackedInt32Array, n: int) -> PackedByteArray:
 	var pointed: PackedByteArray = PackedByteArray()
 	pointed.resize(n)
 	for i in n:
 		var nx3: int = nexts[i]
 		if nx3 >= 0:
 			pointed[nx3] = 1
+	return pointed
+
+static func _emit_waves(runs: Array[Dictionary], nexts: PackedInt32Array, pointed: PackedByteArray, n: int) -> Array[Dictionary]:
 	var used: PackedByteArray = PackedByteArray()
 	used.resize(n)
 	var out: Array[Dictionary] = []
@@ -181,47 +198,56 @@ static func _merge_opposite(runs: Array[Dictionary]) -> Array[Dictionary]:
 		if drop[i] != 0:
 			continue
 		var a: Dictionary = runs[i]
-		var ao: Vector2 = a["origin"]
 		var ad: Vector2 = a["delta"]
 		var al: float = ad.length()
 		if al < 0.2:
 			continue
-		var at: Vector2 = ad / al
-		var an: Vector2 = _unit2(a["normal"] as Vector2)
-		for j in range(i + 1, n):
-			if drop[j] != 0:
-				continue
-			var b: Dictionary = runs[j]
-			var bn: Vector2 = _unit2(b["normal"] as Vector2)
-			if an.dot(bn) > -0.85:
-				continue
-			var bo: Vector2 = b["origin"]
-			var bd: Vector2 = b["delta"]
-			var bl: float = bd.length()
-			if bl < 0.2:
-				continue
-			var b0: float = (bo - ao).dot(at)
-			var b1: float = (bo + bd - ao).dot(at)
-			var lo: float = b0 if b0 < b1 else b1
-			var hi: float = b1 if b1 > b0 else b0
-			var overlap: float = minf(al, hi) - maxf(0.0, lo)
-			var shorter: float = al if al < bl else bl
-			if overlap < shorter * 0.6:
-				continue
-			var rel: Vector2 = (bo + bd * 0.5) - ao
-			var lateral: Vector2 = rel - at * rel.dot(at)
-			# Same edge only. A one-cell jog is a second wall (spawn seed 2145774397).
-			if lateral.length() > 0.35:
-				continue
-			if bl > al:
-				drop[i] = 1
-				break
-			drop[j] = 1
+		_merge_one(runs, drop, i, a, ad, al)
 	var kept: Array[Dictionary] = []
 	for i in n:
 		if drop[i] == 0:
 			kept.append(runs[i])
 	return kept
+
+static func _merge_one(runs: Array[Dictionary], drop: PackedByteArray, i: int, a: Dictionary, ad: Vector2, al: float) -> void:
+	var n: int = runs.size()
+	var ao: Vector2 = a["origin"]
+	var at: Vector2 = ad / al
+	var an: Vector2 = _unit2(a["normal"] as Vector2)
+	for j in range(i + 1, n):
+		if drop[j] != 0:
+			continue
+		var b: Dictionary = runs[j]
+		var bn: Vector2 = _unit2(b["normal"] as Vector2)
+		if an.dot(bn) > -0.85:
+			continue
+		if _drops_opposite(drop, i, j, ao, at, al, b):
+			break
+
+static func _drops_opposite(drop: PackedByteArray, i: int, j: int, ao: Vector2, at: Vector2, al: float, b: Dictionary) -> bool:
+	var bo: Vector2 = b["origin"]
+	var bd: Vector2 = b["delta"]
+	var bl: float = bd.length()
+	if bl < 0.2:
+		return false
+	var b0: float = (bo - ao).dot(at)
+	var b1: float = (bo + bd - ao).dot(at)
+	var lo: float = b0 if b0 < b1 else b1
+	var hi: float = b1 if b1 > b0 else b0
+	var overlap: float = minf(al, hi) - maxf(0.0, lo)
+	var shorter: float = al if al < bl else bl
+	if overlap < shorter * 0.6:
+		return false
+	var rel: Vector2 = (bo + bd * 0.5) - ao
+	var lateral: Vector2 = rel - at * rel.dot(at)
+	# Same edge only. A one-cell jog is a second wall (spawn seed 2145774397).
+	if lateral.length() > 0.35:
+		return false
+	if bl > al:
+		drop[i] = 1
+		return true
+	drop[j] = 1
+	return false
 static func prepare(raw: Array) -> Array[Dictionary]:
 	var runs: Array[Dictionary] = []
 	for item in raw:

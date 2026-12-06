@@ -62,16 +62,23 @@ static func collect(host: Node) -> Array:
 	var tree: SceneTree = host.get_tree()
 	if tree == null or host.get("data") == null or host.get("visited") == null:
 		return out
+	_collect_groups(host, tree, out)
+	var pl: Node3D = host.get("player") as Node3D
+	if pl == null:
+		return out
+	var pc := Vector2(pl.global_position.x, pl.global_position.z)
+	_collect_enemies(host, tree, out, pc)
+	return out
+
+static func _collect_groups(host: Node, tree: SceneTree, out: Array) -> void:
 	for n: Node in tree.get_nodes_in_group("interact"):
 		_add(host, out, n, _interact_kind(n))
 	for n: Node in tree.get_nodes_in_group("breakables"):
 		_add(host, out, n, -1 if str(n.get("kind")) == "crack" else ViewS.POT)
 	for n: Node in tree.get_nodes_in_group("pickups"):
 		_add(host, out, n, _pickup_kind(n))
-	var pl: Node3D = host.get("player") as Node3D
-	if pl == null:
-		return out
-	var pc := Vector2(pl.global_position.x, pl.global_position.z)
+
+static func _collect_enemies(host: Node, tree: SceneTree, out: Array, pc: Vector2) -> void:
 	var rng: float = float(App.bal.map_enemy_range)
 	for n: Node in tree.get_nodes_in_group("enemies"):
 		if not (n is Node3D) or n.get("dead") == true or n.is_queued_for_deletion():
@@ -87,13 +94,14 @@ static func collect(host: Node) -> Array:
 			continue
 		if host.visited[Gen.idx(x, y, w)] == 0:
 			continue
-		var k: int = ViewS.ENEMY
-		if n.get("is_boss") == true:
-			k = ViewS.BOSS
-		elif n.get("is_named") == true:
-			k = ViewS.ELITE
-		out.append([at.snapped(SNAP), k])
-	return out
+		out.append([at.snapped(SNAP), _enemy_kind(n)])
+
+static func _enemy_kind(n: Node) -> int:
+	if n.get("is_boss") == true:
+		return ViewS.BOSS
+	if n.get("is_named") == true:
+		return ViewS.ELITE
+	return ViewS.ENEMY
 
 static func _add(host: Node, out: Array, n: Node, kind: int) -> void:
 	if kind < 0 or not (n is Node3D) or n.is_queued_for_deletion():
