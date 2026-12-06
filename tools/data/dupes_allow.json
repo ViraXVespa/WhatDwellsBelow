@@ -24,10 +24,10 @@
   "why": "bake-time pixel painters: the shared lines are the ArtCache.hit cache check plus a blank RGBA canvas; each body paints a different picture (frames --check pins the bytes)"
  },
  {
-  "key": "70512c0eb14b",
+  "key": "0ab9e272aed5",
   "kind": "clone",
-  "where": "soles_scan.gd, hud_view.gd, i2v_seeds.py bounds update",
-  "why": "min/max bounds-update idiom over different locals in three unrelated modules (sole scan, HUD view, I2V seed tool); a shared helper would thread a Rect2 through three call sites for 9 lines"
+  "where": "soles_scan.gd, view_portrait.gd, i2v_seeds.py bounds update",
+  "why": "min/max bounds-update idiom over different locals in three unrelated modules (sole scan, HUD portrait, I2V seed tool); a shared helper would thread a Rect2 through three call sites for 9 lines"
  },
  {
   "key": "772a1805b746",
