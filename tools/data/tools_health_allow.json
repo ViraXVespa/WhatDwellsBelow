@@ -738,7 +738,7 @@
     },
     {
       "cycle": [
-        "lib.media.make_sfx.render"
+        "lib.make_sfx.render"
       ],
       "why": "Genuine recursion: render walks nested note/step structures and terminates on leaves."
     },
@@ -762,20 +762,20 @@
     },
     {
       "cycle": [
-        "lib.media.gen_prompt_glyphs.save"
+        "lib.gen_prompt_glyphs.save"
       ],
       "why": "False positive: img.save(...) is a PIL Image method, not a call to this function. The graph resolves calls by name only."
     },
     {
       "cycle": [
-        "lib.media.pack_turntable.save"
+        "lib.pack_turntable.save"
       ],
       "why": "False positive: place(im).save(dest) is a PIL Image method, not a call to this function. The graph resolves calls by name only."
     },
     {
       "cycle": [
-        "lib.media.clip_track.portrait",
-        "lib.media.clip_track.reframe"
+        "lib.clip_track.portrait",
+        "lib.clip_track.reframe"
       ],
       "why": "Mutual recursion by design inside clip_track: portrait() calls reframe() for the moving case and reframe() calls portrait(..., comparison=False) for the still, so the recursion terminates."
     },
@@ -1069,83 +1069,83 @@
       "why": "Standalone CLI entry: runs under its __main__ guard with its own argparse and --selftest. run_shots.py uses only save_marks/draw from this module."
     },
     {
-      "function": "lib.media.anim_review.run_pack",
+      "function": "lib.anim_review.run_pack",
       "why": "Dict dispatch: anim_review.main builds a cmds table {'pack': run_pack, 'regen': run_regen, 'tree': run_tree} and calls the chosen entry; the graph does not follow table dispatch."
     },
     {
-      "function": "lib.media.anim_review.run_regen",
+      "function": "lib.anim_review.run_regen",
       "why": "Dict dispatch: anim_review.main builds a cmds table {'pack': run_pack, 'regen': run_regen, 'tree': run_tree} and calls the chosen entry; the graph does not follow table dispatch."
     },
     {
-      "function": "lib.media.anim_review.run_tree",
+      "function": "lib.anim_review.run_tree",
       "why": "Dict dispatch: anim_review.main builds a cmds table {'pack': run_pack, 'regen': run_regen, 'tree': run_tree} and calls the chosen entry; the graph does not follow table dispatch."
     },
     {
-      "function": "lib.media.clip_track.place_chip.<locals>.overlap",
+      "function": "lib.clip_track.place_chip.<locals>.overlap",
       "why": "Live: passed as key= to min() inside place_chip."
     },
     {
-      "function": "lib.media.gen_prompt_glyphs._run",
+      "function": "lib.gen_prompt_glyphs._run",
       "why": "Framework dispatch: the module's main() hands this to agent_log.run_writer/run_jobs, which calls it; the call graph does not follow that dispatch."
     },
     {
-      "function": "lib.media.match_keyed_region.candidates_for_unmatched.<locals>.add",
+      "function": "lib.match_keyed_region.candidates_for_unmatched.<locals>.add",
       "why": "Live: called inside candidates_for_unmatched."
     },
     {
-      "function": "lib.media.pack_locomotion._add_args",
+      "function": "lib.pack_locomotion._add_args",
       "why": "Framework dispatch: the module's main() hands this to agent_log.run_writer/run_jobs, which calls it; the call graph does not follow that dispatch."
     },
     {
-      "function": "lib.media.pack_locomotion._run",
+      "function": "lib.pack_locomotion._run",
       "why": "Framework dispatch: the module's main() hands this to agent_log.run_writer/run_jobs, which calls it; the call graph does not follow that dispatch."
     },
     {
-      "function": "lib.media.pack_locomotion.pack_clip",
+      "function": "lib.pack_locomotion.pack_clip",
       "why": "Live: called from pack_locomotion._run's job body (see _run, dispatched by agent_log)."
     },
     {
-      "function": "lib.media.pack_locomotion.clip_dir",
+      "function": "lib.pack_locomotion.clip_dir",
       "why": "Live: called from pack_locomotion's packing path under _run (dispatched by agent_log)."
     },
     {
-      "function": "lib.media.pack_oneshot._add_args",
+      "function": "lib.pack_oneshot._add_args",
       "why": "Framework dispatch: the module's main() hands this to agent_log.run_writer/run_jobs, which calls it; the call graph does not follow that dispatch."
     },
     {
-      "function": "lib.media.pack_oneshot._run",
+      "function": "lib.pack_oneshot._run",
       "why": "Framework dispatch: the module's main() hands this to agent_log.run_writer/run_jobs, which calls it; the call graph does not follow that dispatch."
     },
     {
-      "function": "lib.media.pack_oneshot.pack_one",
+      "function": "lib.pack_oneshot.pack_one",
       "why": "Live: called from pack_oneshot._run's job body (see _run, dispatched by agent_log)."
     },
     {
-      "function": "lib.media.pack_turntable._run",
+      "function": "lib.pack_turntable._run",
       "why": "Framework dispatch: the module's main() hands this to agent_log.run_writer/run_jobs, which calls it; the call graph does not follow that dispatch."
     },
     {
-      "function": "lib.media.process_gear_icons._args",
+      "function": "lib.process_gear_icons._args",
       "why": "Framework dispatch: the module's main() hands this to agent_log.run_writer/run_jobs, which calls it; the call graph does not follow that dispatch."
     },
     {
-      "function": "lib.media.process_gear_icons._run",
+      "function": "lib.process_gear_icons._run",
       "why": "Framework dispatch: the module's main() hands this to agent_log.run_writer/run_jobs, which calls it; the call graph does not follow that dispatch."
     },
     {
-      "function": "lib.media.process_world_pass._run",
+      "function": "lib.process_world_pass._run",
       "why": "Framework dispatch: the module's main() hands this to agent_log.run_writer/run_jobs, which calls it; the call graph does not follow that dispatch."
     },
     {
-      "function": "lib.media.rekey_all_stills._one",
+      "function": "lib.rekey_all_stills._one",
       "why": "Live: passed to ex.map and called in a comprehension inside rekey_all_stills.main."
     },
     {
-      "function": "lib.media.rekey_all_stills.main.<locals>.run",
+      "function": "lib.rekey_all_stills.main.<locals>.run",
       "why": "Live: defined and called inside rekey_all_stills.main."
     },
     {
-      "function": "lib.media.slice_shop_icons._run",
+      "function": "lib.slice_shop_icons._run",
       "why": "Framework dispatch: the module's main() hands this to agent_log.run_writer/run_jobs, which calls it; the call graph does not follow that dispatch."
     },
     {
