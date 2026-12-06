@@ -193,6 +193,26 @@ static func _knob_tex() -> Texture2D:
 	_knob_tex_v = _stamp(16, true, true)
 	return _knob_tex_v
 
+static func _stamp_px(x: int, y: int, n: int, disc: bool, ink: bool, dx: float, dy: float, lim: float) -> Color:
+	var inside: bool = false
+	if disc:
+		inside = dx * dx + dy * dy <= lim * lim
+	else:
+		inside = x >= 1 and y >= 1 and x < n - 1 and y < n - 1
+	if not inside:
+		return Color(0, 0, 0, 0)
+	var rim: bool = false
+	if disc:
+		rim = absf(dx) > lim - 2.0 or absf(dy) > lim - 2.0
+	else:
+		rim = x < 3 or y < 3 or x >= n - 3 or y >= n - 3
+	var mark: bool = ink and absf(dx) < 3.2 and absf(dy) < 3.2
+	if mark:
+		return INK
+	if rim:
+		return RULE
+	return PAPER
+
 static func _stamp(n: int, disc: bool, ink: bool) -> Texture2D:
 	var img: Image = Image.create(n, n, false, Image.FORMAT_RGBA8)
 	img.fill(Color(0, 0, 0, 0))
@@ -202,23 +222,5 @@ static func _stamp(n: int, disc: bool, ink: bool) -> Texture2D:
 		for x: int in n:
 			var dx: float = float(x) - mid
 			var dy: float = float(y) - mid
-			var inside: bool = false
-			if disc:
-				inside = dx * dx + dy * dy <= lim * lim
-			else:
-				inside = x >= 1 and y >= 1 and x < n - 1 and y < n - 1
-			if not inside:
-				continue
-			var rim: bool = false
-			if disc:
-				rim = absf(dx) > lim - 2.0 or absf(dy) > lim - 2.0
-			else:
-				rim = x < 3 or y < 3 or x >= n - 3 or y >= n - 3
-			var mark: bool = ink and absf(dx) < 3.2 and absf(dy) < 3.2
-			var px := PAPER
-			if rim:
-				px = RULE
-			if mark:
-				px = INK
-			img.set_pixel(x, y, px)
+			img.set_pixel(x, y, _stamp_px(x, y, n, disc, ink, dx, dy, lim))
 	return ImageTexture.create_from_image(img)
