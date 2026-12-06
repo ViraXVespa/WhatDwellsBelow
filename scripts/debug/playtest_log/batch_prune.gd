@@ -8,19 +8,27 @@ static func _prune() -> void:
 	var da: DirAccess = DirAccess.open(dir_path)
 	if da == null:
 		return
-	var batches: Array = []
-	da.list_dir_begin()
-	var name: String = da.get_next()
-	while name != "":
-		if not da.current_is_dir() and name.begins_with("batch_") and name.ends_with(".json"):
-			batches.append(name)
-		name = da.get_next()
-	da.list_dir_end()
+	var batches: Array = _list_batches(da)
 	batches.sort()
 	while batches.size() > KEEP:
 		var drop: String = str(batches[0])
 		batches.remove_at(0)
 		_drop_batch(dir_path, drop)
+	var keep: Dictionary = _keep_files(dir_path, batches)
+	_sweep(dir_path, keep)
+
+static func _list_batches(da: DirAccess) -> Array:
+	var batches: Array = []
+	da.list_dir_begin()
+	var batch_name: String = da.get_next()
+	while batch_name != "":
+		if not da.current_is_dir() and batch_name.begins_with("batch_") and batch_name.ends_with(".json"):
+			batches.append(batch_name)
+		batch_name = da.get_next()
+	da.list_dir_end()
+	return batches
+
+static func _keep_files(dir_path: String, batches: Array) -> Dictionary:
 	var keep: Dictionary = {}
 	for bn: Variant in batches:
 		keep[str(bn)] = true
@@ -39,16 +47,19 @@ static func _prune() -> void:
 				var rf: String = str((row as Dictionary).get("file", ""))
 				if rf != "":
 					keep[rf] = true
-	da = DirAccess.open(dir_path)
+	return keep
+
+static func _sweep(dir_path: String, keep: Dictionary) -> void:
+	var da: DirAccess = DirAccess.open(dir_path)
 	if da == null:
 		return
 	da.list_dir_begin()
-	name = da.get_next()
-	while name != "":
-		if not da.current_is_dir() and not keep.has(name):
-			if name.begins_with("batch_") or name.begins_with("run_"):
-				_rm(dir_path.path_join(name))
-		name = da.get_next()
+	var sweep_name: String = da.get_next()
+	while sweep_name != "":
+		if not da.current_is_dir() and not keep.has(sweep_name):
+			if sweep_name.begins_with("batch_") or sweep_name.begins_with("run_"):
+				_rm(dir_path.path_join(sweep_name))
+		sweep_name = da.get_next()
 	da.list_dir_end()
 
 static func _drop_batch(dir_path: String, json_name: String) -> void:

@@ -22,33 +22,50 @@ static func fresh(pt: PlayHost) -> void:
 	if f == _frame:
 		return
 	_frame = f
+	_reset_cache()
+	var tree: SceneTree = pt.get_tree()
+	if tree == null:
+		return
+	_scan_dims(pt)
+	_scan_doors(tree)
+	_scan_obstacles(pt, tree)
+	_scan_props(pt, tree)
+
+static func _reset_cache() -> void:
 	_dims = {}
 	_doors = []
 	_obst = {}
 	_prop = {}
 	_paths = {}
 	_dirs = {}
-	var tree: SceneTree = pt.get_tree()
-	if tree == null:
-		return
+
+static func _scan_dims(pt: PlayHost) -> void:
 	var dung: Node = pt._dungeon()
 	if dung != null and dung.get("data") is Dictionary:
 		var data: Dictionary = dung.data
 		_dims = {"grid": data.grid, "w": int(data.w), "h": int(data.h)}
+
+static func _scan_doors(tree: SceneTree) -> void:
 	for d: Node in tree.get_nodes_in_group("boss_door"):
 		if d and is_instance_valid(d) and not (d.get("open") == true):
 			_doors.append(d)
+
+static func _scan_obstacles(pt: PlayHost, tree: SceneTree) -> void:
 	for g: Node in tree.get_nodes_in_group("gates"):
 		if g and is_instance_valid(g) and not (g.get("open") == true):
 			_obst[pt._cell_of_node(g)] = true
 	for b: Node in tree.get_nodes_in_group("breakables"):
 		if b and is_instance_valid(b):
 			_obst[pt._cell_of_node(b)] = true
+
+static func _is_prop_kind(k: String) -> bool:
+	return k.ends_with("chest") or k == "extract_gate" or k.begins_with("clerk") or k.find("patty") >= 0 or k.find("misc") >= 0
+
+static func _scan_props(pt: PlayHost, tree: SceneTree) -> void:
 	for n: Node in tree.get_nodes_in_group("interact"):
 		if n == null or not is_instance_valid(n):
 			continue
-		var k: String = str(n.get("kind"))
-		if k.ends_with("chest") or k == "extract_gate" or k.begins_with("clerk") or k.find("patty") >= 0 or k.find("misc") >= 0:
+		if _is_prop_kind(str(n.get("kind"))):
 			_prop[pt._cell_of_node(n)] = true
 	for n2: Node in tree.get_nodes_in_group("gather"):
 		if n2 and is_instance_valid(n2):

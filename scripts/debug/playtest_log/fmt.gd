@@ -41,6 +41,12 @@ static func skip_hint(pt: PlayHost, p: Node) -> String:
 	var U = _util()
 	if p == null or pt.get_tree() == null:
 		return ""
+	var best: Node = _nearest_skip_node(pt, p)
+	if best == null:
+		return ""
+	return _skip_reason(U, pt, best)
+
+static func _nearest_skip_node(pt: PlayHost, p: Node) -> Node:
 	var best: Node = null
 	var best_d: float = 8.0
 	for n: Node in pt.get_tree().get_nodes_in_group("interact"):
@@ -53,8 +59,9 @@ static func skip_hint(pt: PlayHost, p: Node) -> String:
 		if d < best_d:
 			best_d = d
 			best = n
-	if best == null:
-		return ""
+	return best
+
+static func _skip_reason(U: Variant, pt: PlayHost, best: Node) -> String:
 	var kind: String = str(best.get("kind"))
 	if U._banned_n(pt, best):
 		return "banned:" + kind
