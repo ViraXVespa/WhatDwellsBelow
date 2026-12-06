@@ -128,10 +128,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	if _done:
-		ActorLit.mark_off()
-		LightRt.mark_off()
-		DungeonBoot.disarm_floor()
-		HpBar.disarm_bar()
+		_stop_marks()
 		return
 	var now: int = Time.get_ticks_usec()
 	var tick_us: int = HitchLog.tick_us()
@@ -155,6 +152,15 @@ func _process(delta: float) -> void:
 		HitchLog.flush_web()
 	_state_t += delta
 	Score._note_place(self, delta)
+	_process_states(delta)
+
+func _stop_marks() -> void:
+	ActorLit.mark_off()
+	LightRt.mark_off()
+	DungeonBoot.disarm_floor()
+	HpBar.disarm_bar()
+
+func _process_states(delta: float) -> void:
 	if Score._wall_s(self) >= HARD_SEC:
 		Score._finish(self, "timeout")
 		return

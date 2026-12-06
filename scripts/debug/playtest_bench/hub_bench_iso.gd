@@ -25,33 +25,39 @@ static func _iso_gather(host: Node) -> void:
 	var stack: Array[Node] = [tree.root]
 	while stack.size() > 0:
 		var n: Node = stack.pop_back()
-		var tag: String = ""
-		if n.is_in_group("hub_fence"):
-			tag = "fence"
-		elif n.is_in_group("hub_ground"):
-			tag = "ground"
-		elif n.is_in_group("hub_build"):
-			tag = "build"
-		elif n is Sprite3D:
-			tag = "sprites"
-		elif str(n.name) == "ActorLit":
-			host._iso_lits.append(n)
-			var kids: Array = n.get_children()
-			var k: int = 0
-			while k < kids.size():
-				var mark_child: Node = kids[k]
-				if mark_child is Node3D:
-					var mark: Node3D = mark_child as Node3D
-					host._iso_all.append(mark)
-					host._iso_on.append(mark.visible)
-					host._iso_tag.append("marks")
-				k += 1
+		var tag: String = _iso_tag_of(host, n)
 		if n is Node3D and tag != "":
 			BU.iso_add(host, n, tag)
 		elif n is CanvasLayer:
 			BU.iso_add(host, n, "hud")
 		for c in n.get_children():
 			stack.append(c)
+
+static func _iso_tag_of(host: Node, n: Node) -> String:
+	if n.is_in_group("hub_fence"):
+		return "fence"
+	if n.is_in_group("hub_ground"):
+		return "ground"
+	if n.is_in_group("hub_build"):
+		return "build"
+	if n is Sprite3D:
+		return "sprites"
+	if str(n.name) == "ActorLit":
+		_iso_collect_marks(host, n)
+	return ""
+
+static func _iso_collect_marks(host: Node, n: Node) -> void:
+	host._iso_lits.append(n)
+	var kids: Array = n.get_children()
+	var k: int = 0
+	while k < kids.size():
+		var mark_child: Node = kids[k]
+		if mark_child is Node3D:
+			var mark: Node3D = mark_child as Node3D
+			host._iso_all.append(mark)
+			host._iso_on.append(mark.visible)
+			host._iso_tag.append("marks")
+		k += 1
 
 static func _iso_counts(host: Node) -> String:
 	return BU.tag_counts(host._iso_tag, PackedStringArray(["fence", "ground", "build", "sprites", "marks", "hud"]))
@@ -161,21 +167,14 @@ static func _fill_aba(host: Node, delta: float) -> void:
 		host._iso_i = 0
 		host._iso_applied = -1
 		host._hb("HB: isolate counts %s" % _iso_counts(host))
-	var kind: String = "base"
-	if host._iso_i == 1:
-		kind = "bare"
-	elif host._iso_i == 2:
-		kind = "base2"
+	var kind: String = _fill_aba_kind(host)
 	BU.iso_enter(host)
 	var apply_kind: String = "base" if kind == "base2" else kind
 	_iso_apply(host, apply_kind)
 	BU.walk_leg(host, delta)
 	_iso_sample(host, delta)
 	host._iso_t += delta
-	var closed: bool = host._clock >= host.PLAY_SEC
-	if host._iso_i < 2 and host._iso_t >= 3.0:
-		closed = true
-	if not closed:
+	if not _fill_aba_closed(host):
 		return
 	_iso_report(host, kind)
 	host._iso_i += 1
@@ -183,6 +182,18 @@ static func _fill_aba(host: Node, delta: float) -> void:
 	if host._iso_i >= 3 or host._clock >= host.PLAY_SEC:
 		_iso_restore(host)
 		host._iso_i = 3
+
+static func _fill_aba_kind(host: Node) -> String:
+	if host._iso_i == 1:
+		return "bare"
+	if host._iso_i == 2:
+		return "base2"
+	return "base"
+
+static func _fill_aba_closed(host: Node) -> bool:
+	if host._clock >= host.PLAY_SEC:
+		return true
+	return host._iso_i < 2 and host._iso_t >= 3.0
 
 static func _isolate(host: Node, actor: Node3D, delta: float) -> void:
 	if not host._iso_ready:

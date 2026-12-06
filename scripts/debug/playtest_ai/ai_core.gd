@@ -55,32 +55,38 @@ static func think(pt: PlayHost, p: Node, delta: float) -> void:
 	U.tick_motion(pt, p, delta)
 	pt.set_meta("flee_t", maxf(0.0, U._meta_f(pt, "flee_t", 0.0) - delta))
 	_sip(pt, p, delta)
-	if _think_threat(pt, p):
+	if _think_head(pt, p, delta):
 		return
-	if _think_gathering(pt, p):
-		return
-	_think_unstick(pt, p)
-	if _think_hold(pt, p, delta):
-		return
-	if Policy.steer(pt, p, delta):
-		return
-	if str(pt.slot) == "campaign" and Misc.campaign_depth(pt, p, delta):
-		return
-	if _think_hunt(pt, p):
-		return
-	if _think_clerk(pt, p):
-		return
-	if _think_extract_stairs(pt, p):
-		return
-	if _think_pickup(pt, p):
-		return
-	if _think_local(pt, p):
-		return
-	if _think_crystal_flee(pt, p):
-		return
-	if Misc.campaign_depth(pt, p, delta):
+	if _think_tail(pt, p, delta):
 		return
 	_wander(pt, p, delta)
+
+static func _think_head(pt: PlayHost, p: Node, delta: float) -> bool:
+	if _think_threat(pt, p):
+		return true
+	if _think_gathering(pt, p):
+		return true
+	_think_unstick(pt, p)
+	if _think_hold(pt, p, delta):
+		return true
+	return Policy.steer(pt, p, delta)
+
+static func _think_tail(pt: PlayHost, p: Node, delta: float) -> bool:
+	if str(pt.slot) == "campaign" and Misc.campaign_depth(pt, p, delta):
+		return true
+	if _think_hunt(pt, p):
+		return true
+	if _think_clerk(pt, p):
+		return true
+	if _think_extract_stairs(pt, p):
+		return true
+	if _think_pickup(pt, p):
+		return true
+	if _think_local(pt, p):
+		return true
+	if _think_crystal_flee(pt, p):
+		return true
+	return Misc.campaign_depth(pt, p, delta)
 
 static func _think_threat(pt: PlayHost, p: Node) -> bool:
 	var foe: Node = G.nearest_foe(pt, p)
@@ -118,11 +124,7 @@ static func _think_hold(pt: PlayHost, p: Node, delta: float) -> bool:
 
 static func _vet_lock(pt: PlayHost, p: Node, hold: Node) -> bool:
 	if U.is_foe_lock(hold):
-		if pt._alive_enemy(hold) and (str(pt.slot) != "campaign" or Misc.must_swing(pt, p, hold)):
-			Misc._engage(pt, p, hold, "hold_foe")
-			return true
-		Misc._clear_lock(pt)
-		return false
+		return _vet_lock_foe(pt, p, hold)
 	if Misc._mail_if_close(pt, p, hold):
 		return true
 	if (str(hold.get("kind")) == "extract_gate" or str(hold.get("kind")).find("clerk") >= 0) and not Misc._wants_clerk(pt, hold):
@@ -134,6 +136,13 @@ static func _vet_lock(pt: PlayHost, p: Node, hold: Node) -> bool:
 	if U.is_loot_kind(str(hold.get("kind"))) and pt._dist(p, hold) > GATHER + 2.0:
 		Misc._clear_lock(pt)
 		return false
+	return false
+
+static func _vet_lock_foe(pt: PlayHost, p: Node, hold: Node) -> bool:
+	if pt._alive_enemy(hold) and (str(pt.slot) != "campaign" or Misc.must_swing(pt, p, hold)):
+		Misc._engage(pt, p, hold, "hold_foe")
+		return true
+	Misc._clear_lock(pt)
 	return false
 
 static func _use_hold(pt: PlayHost, p: Node, hold: Node) -> bool:
@@ -220,13 +229,21 @@ static func _think_local(pt: PlayHost, p: Node) -> bool:
 		L.decide(pt, p, "gather", "local_prop", L.target(local))
 		Misc.use_prop(pt, p, local)
 		return true
-	if Misc._wants_clerk(pt, local):
-		if Misc._mail_if_close(pt, p, local):
-			return true
-		U._lock(pt, local, 4.0)
-		L.decide(pt, p, "clerk", "cargo_local", L.target(local))
-		Misc.use_prop(pt, p, local)
+	if _think_local_clerk(pt, p, local):
 		return true
+	return _think_local_door(pt, p, local, lk)
+
+static func _think_local_clerk(pt: PlayHost, p: Node, local: Node) -> bool:
+	if not Misc._wants_clerk(pt, local):
+		return false
+	if Misc._mail_if_close(pt, p, local):
+		return true
+	U._lock(pt, local, 4.0)
+	L.decide(pt, p, "clerk", "cargo_local", L.target(local))
+	Misc.use_prop(pt, p, local)
+	return true
+
+static func _think_local_door(pt: PlayHost, p: Node, local: Node, lk: String) -> bool:
 	var stairs_locked: bool = lk.find("stairs") >= 0 and bool(local.get("locked"))
 	if str(pt.slot) != "campaign" and not stairs_locked and (lk.find("door") >= 0 or lk.find("stairs") >= 0):
 		U._lock(pt, local, 2.5)
