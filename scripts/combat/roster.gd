@@ -32,16 +32,16 @@ static func def(id: String) -> Dictionary:
 	d = d.duplicate()
 	d.hp = float((Bal.enemy_defaults()[id if all.has(id) else "goblin"] as Dictionary).hp)
 	if App.bal:
-		var hv := App.bal.getv("e_%s_hp" % id)
+		var hv: float = App.bal.getv("e_%s_hp" % id)
 		if hv > 0.0:
 			d.hp = hv
-		var dv := App.bal.getv("e_%s_dmg" % id)
+		var dv: float = App.bal.getv("e_%s_dmg" % id)
 		if dv > 0.0:
 			d.dmg = dv
-		var sv := App.bal.getv("e_%s_spd" % id)
+		var sv: float = App.bal.getv("e_%s_spd" % id)
 		if sv > 0.0:
 			d.spd = sv
-		var rv := App.bal.getv("e_%s_range" % id)
+		var rv: float = App.bal.getv("e_%s_range" % id)
 		if rv > 0.0:
 			d.range = rv
 		d.def = App.bal.getv("e_%s_def" % id)

@@ -79,7 +79,7 @@ static func drop_loot(host: CharacterBody3D) -> void:
 		var rarity := "white"
 		if randf() < App.bal.enemy_gear_green:
 			rarity = "green"
-		var item := App.prog.make_armor(Affix.ARMOR_SLOTS[randi() % Affix.ARMOR_SLOTS.size()], rarity)
+		var item: Dictionary = App.prog.make_armor(Affix.ARMOR_SLOTS[randi() % Affix.ARMOR_SLOTS.size()], rarity)
 		if not App.prog.add_item(item):
 			App.spawn_floor_item(item, host.global_position)
 		else:

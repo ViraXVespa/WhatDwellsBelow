@@ -4,6 +4,7 @@ const Dbg := preload("res://scripts/app/dbg.gd")
 const CliArgs := preload("res://scripts/app/cli_args.gd")
 const UiWarm := preload("res://scripts/ui/ui_warm.gd")
 const AppRunS := preload("res://scripts/app/app_run.gd")
+const Touch := preload("res://scripts/input/touch_pad.gd")
 
 const Hub := preload("res://scripts/app/flow_hub.gd")
 const Soles := preload("res://scripts/graphics/actor_lit/soles.gd")
@@ -73,7 +74,7 @@ static func enter_dungeon(host: Node) -> void:
 		_enter_direct(host)
 
 static func _close_hub_ui(host: Node) -> void:
-	var scene: Node = App.Touch.scene_host()
+	var scene: Node = Touch.scene_host()
 	if scene == null:
 		return
 	var raw: Variant = scene.get("ui")
@@ -83,6 +84,7 @@ static func _close_hub_ui(host: Node) -> void:
 			ui.close_ui()
 
 static func go_title(host: Node) -> void:
+	Touch.clear_world()
 	host.in_dungeon = false
 	host.ui_open = false
 	if host.present and host.present.has_method("hide_overlay"):
@@ -94,12 +96,14 @@ static func go_title(host: Node) -> void:
 	Leg.change_scene(host, null, host.TITLE_SCENE)
 
 static func go_foundation(host: Node) -> void:
+	Touch.clear_world()
 	host.in_dungeon = true
 	host.get_tree().paused = false
 	Engine.time_scale = 1.0
 	host.get_tree().call_deferred("change_scene_to_file", host.FOUNDATION_SCENE)
 
 static func go_camp(host: Node) -> void:
+	Touch.clear_world()
 	host.in_dungeon = false
 	if host.recap == null or not bool(host.recap.get("open")):
 		host.ui_open = false
@@ -143,18 +147,18 @@ static func _play_begin(host: Node) -> void:
 	await host.get_tree().process_frame
 
 static func _play_wait_build(host: Node) -> int:
-	var scene_b: Node = App.Touch.scene_host()
+	var scene_b: Node = Touch.scene_host()
 	var built_n: int = 0
 	while built_n < 240 and scene_b != null and scene_b.get("build_done") != true:
 		built_n += 1
 		if host.loader:
 			host.loader.stage(Hub.LoadW.at(&"camp"), Hub.LoadW.after(&"camp"))
 		await host.get_tree().process_frame
-		scene_b = App.Touch.scene_host()
+		scene_b = Touch.scene_host()
 	return built_n
 
 static func _play_finish(host: Node) -> void:
-	var scene: Node = App.Touch.scene_host()
+	var scene: Node = Touch.scene_host()
 	if host.loader:
 		host.loader.finish()
 	Hub.LoadW.save()

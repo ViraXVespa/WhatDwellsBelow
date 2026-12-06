@@ -7,6 +7,7 @@ extends Object
 ## check keeps the true polygons), which must fail.
 
 const Hulls := preload("res://scripts/graphics/light_rt/hub_hulls.gd")
+const Touch := preload("res://scripts/input/touch_pad.gd")
 const LightRt := preload("res://scripts/graphics/light_rt.gd")
 const Chunky := preload("res://scripts/graphics/chunky.gd")
 const OFF := 2.0  # ground cells each side of the edge
@@ -95,7 +96,7 @@ static func _edge_hole(hs: Array, plant: String) -> Vector2:
 	return hole
 
 static func run(plant: String = "") -> String:
-	var root: Node = App.Touch.scene_host()
+	var root: Node = Touch.scene_host()
 	var cam: Camera3D = root.get_viewport().get_camera_3d()
 	var hs: Array = Hulls.build(root)
 	var g: float = Chunky.GRID_M

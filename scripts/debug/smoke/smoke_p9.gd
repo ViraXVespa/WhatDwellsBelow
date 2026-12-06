@@ -5,6 +5,7 @@ const EnemyS := preload("res://scripts/combat/enemy.gd")
 const AnimS := preload("res://scripts/debug/anim_browser.gd")
 const T := preload("res://scripts/data/tunables.gd")
 const CatS := preload("res://scripts/data/archives/archives_catalog.gd")
+const SfxS := preload("res://scripts/audio/sfx.gd")
 
 static func tree(host: Node) -> SceneTree:
 	return host.get_tree()
@@ -42,7 +43,7 @@ static func _p9_media() -> void:
 	if App.music:
 		mus = str(App.music.get("kind")) == "dungeon"
 	printerr("P9: dungeon_music=" + str(mus))
-	var sfx_need: Array = App.SfxS.FILES.values() + [App.SfxS.LOOP_PATH]
+	var sfx_need: Array = SfxS.FILES.values() + [SfxS.LOOP_PATH]
 	var sfx_ok: bool = true
 	for n: String in sfx_need:
 		if not ResourceLoader.exists(n) and not FileAccess.file_exists(n):

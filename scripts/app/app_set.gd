@@ -3,6 +3,9 @@ extends Object
 ## Settings cluster split out of App. Facade path stays scripts/app.gd.
 
 const UiText := preload("res://scripts/ui/ui_text.gd")
+const T := preload("res://scripts/data/tunables.gd")
+const SpriteFilt := preload("res://scripts/world/sprite_filter.gd")
+const Touch := preload("res://scripts/input/touch_pad.gd")
 
 static func set_volume(host: Node, which: String, v: float) -> void:
 	# Delegate volume handling to specialized helpers.
@@ -41,7 +44,7 @@ static func set_sfx_volume(host: Node, v: float) -> void:
 				(c as AudioStreamPlayer).volume_db = linear_to_db(maxf(0.001, host.vol_sfx * host.vol_master))
 
 static func set_zoom(host: Node, z: float) -> void:
-	host.cam_zoom = clampf(z, App.T.ZOOM_MIN, App.T.ZOOM_MAX)
+	host.cam_zoom = clampf(z, T.ZOOM_MIN, T.ZOOM_MAX)
 	var p: Node = host.get_tree().get_first_node_in_group("player")
 	if p:
 		var rig: Variant = p.get("rig")
@@ -52,7 +55,7 @@ static func set_hud_scale(host: Node, v: float) -> void:
 	host.hud_scale = clampf(v, 0.7, 1.4)
 
 static func set_mini_px(host: Node, v: float) -> void:
-	host.mini_px = clampf(round(v), App.T.MINI_PX_MIN, App.T.MINI_PX_MAX)
+	host.mini_px = clampf(round(v), T.MINI_PX_MIN, T.MINI_PX_MAX)
 	_poke_map(host)
 
 static func set_mini_opacity(host: Node, v: float) -> void:
@@ -60,7 +63,7 @@ static func set_mini_opacity(host: Node, v: float) -> void:
 	_poke_map(host)
 
 static func set_mini_zoom(host: Node, v: float) -> void:
-	host.mini_zoom = App.T.snap_mini_zoom(v)
+	host.mini_zoom = T.snap_mini_zoom(v)
 	_poke_map(host)
 
 static func set_mini_zoom_fit(host: Node, on: bool) -> void:
@@ -80,7 +83,7 @@ static func set_map_rest_mini(host: Node, on: bool) -> void:
 static func _poke_map(host: Node) -> void:
 	if not host.in_dungeon:
 		return
-	var scene: Node = App.Touch.scene_host()
+	var scene: Node = Touch.scene_host()
 	if scene and scene.has_method("sync_map_view"):
 		scene.sync_map_view()
 
@@ -95,13 +98,13 @@ static func refresh_ui_text_scale(_host: Node) -> void:
 	UiText.refresh()
 
 static func set_sprite_filter(host: Node, id: int, allow_linear: bool = false) -> void:
-	host.sprite_filter = App.SpriteFilt.clamp_id(id, allow_linear)
-	App.SpriteFilt.apply_tree()
+	host.sprite_filter = SpriteFilt.clamp_id(id, allow_linear)
+	SpriteFilt.apply_tree()
 
 static func set_sprite_mip_sharp(host: Node, on: bool) -> void:
 	host.sprite_mip_sharp = on
-	App.SpriteFilt.apply_tree()
+	SpriteFilt.apply_tree()
 
 static func set_sprite_mip_bias(host: Node, v: float) -> void:
 	host.sprite_mip_bias = clampf(v, -2.0, 2.0)
-	App.SpriteFilt.apply_tree()
+	SpriteFilt.apply_tree()

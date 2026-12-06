@@ -106,7 +106,7 @@ static func shop_spend(n: int) -> void:
 		App.tel.shop_spent += n
 
 static func pawn(ui, uid: int) -> void:
-	var it := App.prog.remove_uid(uid)
+	var it: Dictionary = App.prog.remove_uid(uid)
 	if it.is_empty():
 		ui._st(App.tr("common.gone"))
 		return
@@ -119,7 +119,7 @@ static func pawn_slot(ui, slot: String) -> void:
 	if Kit.locked_equip_slot(slot):
 		ui._st(App.tr("common.weapon_and_tool_stay_equipped"))
 		return
-	var it := App.prog.take_slot(slot)
+	var it: Dictionary = App.prog.take_slot(slot)
 	if it.is_empty():
 		ui._st(App.tr("common.gone"))
 		return

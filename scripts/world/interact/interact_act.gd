@@ -3,6 +3,7 @@ extends Object
 ## Interaction handlers for world interactables.
 
 const Dbg := preload("res://scripts/app/dbg.gd")
+const Touch := preload("res://scripts/input/touch_pad.gd")
 const InteractFx := preload("res://scripts/world/interact/interact_fx.gd")
 const Prompt := preload("res://scripts/world/interact/interact_prompt.gd")
 
@@ -149,7 +150,7 @@ static func open_shop(host: Node3D) -> String:
 	return App.tr("interact_act.a_pale_shopkeep_waits")
 
 static func ui_node(host: Node3D) -> Node:
-	var s := App.Touch.scene_host()
+	var s := Touch.scene_host()
 	if s and s.has_method("world_ui"):
 		return s.world_ui()
 	return null

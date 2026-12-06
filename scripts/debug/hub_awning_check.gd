@@ -8,6 +8,7 @@ extends RefCounted
 ## plant_gap lifts one hem 3 cm, plant_window floats her 0.28 m; both must FAIL.
 
 const Spec := preload("res://scripts/world/camp/layout_spec.gd")
+const Touch := preload("res://scripts/input/touch_pad.gd")
 const TOL := 0.004
 
 var gap: String:
@@ -30,7 +31,7 @@ var plant_window: String:
 		return "caught" if window_faults(0.28) != "" else "missed"
 
 static func _cam() -> Camera3D:
-	var n: Node = App.Touch.scene_host()
+	var n: Node = Touch.scene_host()
 	return ((n.get_viewport() if n else (Engine.get_main_loop() as SceneTree).root) as Viewport).get_camera_3d()
 
 static func _bodies(n: Node, out: Array) -> void:
