@@ -67,33 +67,53 @@ static func _pick_front(pt: PlayHost, here: Vector2i, last: Vector2) -> Vector2i
 			if dx == 0 and dy == 0:
 				continue
 			var c: Vector2i = here + Vector2i(dx, dy)
-			if not pt._steer_floor(c):
-				continue
-			var md: int = absi(dx) + absi(dy)
-			if md < 3:
-				continue
-			var visits: int = int(seen.get(c, 0))
-			if recent.has(c):
-				continue
-			var open_n: int = load("res://scripts/debug/playtest_ai/ai_util.gd")._openness(pt, c)
-			if open_n <= 1:
-				continue
-			var s: float = float(open_n) * 5.0 - float(visits) * 6.0 + float(md) * 0.35
-			if visits == 0:
-				s += 16.0
-			if last != Vector2.ZERO:
-				var v: Vector2 = Vector2(float(dx), float(dy))
-				s += v.normalized().dot(last) * 4.0
+			var s: float = _front_score(pt, c, dx, dy, seen, recent, last)
 			if s > best_s:
 				best_s = s
 				best = c
 	return best
+
+static func _front_score(pt: PlayHost, c: Vector2i, dx: int, dy: int, seen: Dictionary, recent: Array, last: Vector2) -> float:
+	if not pt._steer_floor(c):
+		return -9999.0
+	var md: int = absi(dx) + absi(dy)
+	if md < 3:
+		return -9999.0
+	var visits: int = int(seen.get(c, 0))
+	if recent.has(c):
+		return -9999.0
+	var open_n: int = load("res://scripts/debug/playtest_ai/ai_util.gd")._openness(pt, c)
+	if open_n <= 1:
+		return -9999.0
+	var s: float = float(open_n) * 5.0 - float(visits) * 6.0 + float(md) * 0.35
+	if visits == 0:
+		s += 16.0
+	if last != Vector2.ZERO:
+		var v: Vector2 = Vector2(float(dx), float(dy))
+		s += v.normalized().dot(last) * 4.0
+	return s
 
 static func wander(pt: PlayHost, p: Node, _delta: float = 0.0) -> void:
 	var here: Vector2i = pt._cell_of_node(p)
 	load("res://scripts/debug/playtest_ai/ai_util.gd")._mark(pt, here)
 	load("res://scripts/debug/playtest_ai/ai_util.gd")._trail(pt, here)
 	var last: Vector2 = pt.wander_dir if pt.get("wander_dir") != null else Vector2.ZERO
+	var dest: Vector2i = _wander_dest(pt, here, last)
+	var pos: Vector3 = (p as Node3D).global_position
+	var tgt: Vector2 = Vector2(float(dest.x) + 0.5, float(dest.y) + 0.5)
+	var heading: Vector2 = Vector2(tgt.x - pos.x, tgt.y - pos.z)
+	if heading.length() < 0.12:
+		pt.remove_meta("wander_cell")
+		heading = last if last != Vector2.ZERO else pt._any_open(p)
+	heading = heading.normalized()
+	var desired: Vector2 = _wander_desired(pt, p, heading)
+	pt.wander_dir = heading
+	pt.aim = heading
+	pt.move = pt._steer(p, desired)
+	pt.path.clear()
+	pt.path_goal = null
+
+static func _wander_dest(pt: PlayHost, here: Vector2i, last: Vector2) -> Vector2i:
 	var dest: Vector2i = here
 	if pt.has_meta("wander_cell"):
 		dest = pt.get_meta("wander_cell")
@@ -104,13 +124,10 @@ static func wander(pt: PlayHost, p: Node, _delta: float = 0.0) -> void:
 		dest = _pick_front(pt, here, last)
 		pt.set_meta("wander_cell", dest)
 		pt.set_meta("wander_hold", 2.8)
+	return dest
+
+static func _wander_desired(pt: PlayHost, p: Node, heading: Vector2) -> Vector2:
 	var pos: Vector3 = (p as Node3D).global_position
-	var tgt: Vector2 = Vector2(float(dest.x) + 0.5, float(dest.y) + 0.5)
-	var heading: Vector2 = Vector2(tgt.x - pos.x, tgt.y - pos.z)
-	if heading.length() < 0.12:
-		pt.remove_meta("wander_cell")
-		heading = last if last != Vector2.ZERO else pt._any_open(p)
-	heading = heading.normalized()
 	var drift: float = sin(pos.x * 1.7 + pos.z * 1.1) * 0.18
 	var perp: Vector2 = Vector2(-heading.y, heading.x)
 	var desired: Vector2 = (heading + perp * drift).normalized()
@@ -118,8 +135,4 @@ static func wander(pt: PlayHost, p: Node, _delta: float = 0.0) -> void:
 		desired = heading
 	if not pt._dir_open(p, desired):
 		desired = pt._any_open(p)
-	pt.wander_dir = heading
-	pt.aim = heading
-	pt.move = pt._steer(p, desired)
-	pt.path.clear()
-	pt.path_goal = null
+	return desired
