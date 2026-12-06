@@ -16,15 +16,9 @@ static func _disc(
 	origin: Vector2i,
 	n: int = 1
 ) -> void:
-	var walk: PackedByteArray = Grid._walk_buf
-	var rr: PackedFloat32Array = ch[0]
-	var gg: PackedFloat32Array = ch[1]
-	var bb: PackedFloat32Array = ch[2]
 	var reach: float = float(src["reach"])
 	if reach < 0.25:
 		return
-	var energy: float = float(src["energy"])
-	var col: Color = src["col"] as Color
 	var mx: float = float(src["mx"])
 	var mz: float = float(src["mz"])
 	var start_i: int = _seed(extent, Vector2(mx, mz), origin)
@@ -38,6 +32,26 @@ static func _disc(
 	var mark: bool = n >= 1 and block
 	if mark:
 		_fov_mark(extent, Vector2i(sx, sy), bounds)
+	_disc_paint(ch, extent, bounds, origin, src, mark)
+
+## The falloff over the disc rect: every lit floor texel in line of sight takes the light's colour.
+static func _disc_paint(
+	ch: Array[PackedFloat32Array],
+	extent: Vector2i,
+	bounds: Rect2i,
+	origin: Vector2i,
+	src: Dictionary,
+	mark: bool
+) -> void:
+	var walk: PackedByteArray = Grid._walk_buf
+	var rr: PackedFloat32Array = ch[0]
+	var gg: PackedFloat32Array = ch[1]
+	var bb: PackedFloat32Array = ch[2]
+	var reach: float = float(src["reach"])
+	var energy: float = float(src["energy"])
+	var col: Color = src["col"] as Color
+	var mx: float = float(src["mx"])
+	var mz: float = float(src["mz"])
 	var py: int = bounds.position.y
 	while py < bounds.end.y:
 		var row: int = py * extent.x

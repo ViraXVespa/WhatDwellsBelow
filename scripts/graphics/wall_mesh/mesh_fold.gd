@@ -35,7 +35,7 @@ static func _can_fold(runs: Array[Dictionary], chain: Array[int], a: int, b: int
 	var cl: float = chord.length()
 	if cl < 0.5:
 		return false
-	if _max_dev(runs, chain, a, b, origin, chord) > 1.25:
+	if _max_dev(runs, chain, Vector2i(a, b), origin, chord) > 1.25:
 		return false
 	var dir: Vector2 = chord / cl
 	if _is_colinear(runs, chain, a, b, dir):
@@ -52,9 +52,9 @@ static func _ends(runs: Array[Dictionary], chain: Array[int], a: int, b: int) ->
 	return {"origin": origin, "endp": endp, "delta": endp - origin}
 
 ## The farthest any run in the slice strays from the chord.
-static func _max_dev(runs: Array[Dictionary], chain: Array[int], a: int, b: int, origin: Vector2, chord: Vector2) -> float:
+static func _max_dev(runs: Array[Dictionary], chain: Array[int], slice: Vector2i, origin: Vector2, chord: Vector2) -> float:
 	var dev: float = 0.0
-	for k in range(a, b + 1):
+	for k in range(slice.x, slice.y + 1):
 		var run: Dictionary = runs[chain[k]]
 		var o: Vector2 = run["origin"]
 		var far: Vector2 = o + (run["delta"] as Vector2)

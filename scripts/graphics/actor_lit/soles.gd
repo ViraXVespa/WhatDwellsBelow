@@ -189,7 +189,7 @@ static func _fill_raised(out: Image, img: Image, lo: PackedInt32Array, hi: Packe
 		rim = 0
 		shift = 0
 		k = sole - body_end + 1
-	_fill_body_rows(out, lo, hi, rim, body_end, shift, h)
+	_fill_body_rows(out, lo, hi, Vector2i(rim, body_end), shift)
 	_fill_posts(out, posts, sole, k)
 
 ## The lowest opaque row (sole) and the topmost row of the body's front face (rim), from the row spans.
@@ -205,9 +205,10 @@ static func _raised_rim(lo: PackedInt32Array, w: int, h: int, body_end: int) -> 
 				rim = y
 	return {"sole": sole, "rim": rim}
 
-## The body's front face (rim..body_end), dropped onto the posts by shift.
-static func _fill_body_rows(out: Image, lo: PackedInt32Array, hi: PackedInt32Array, rim: int, body_end: int, shift: int, h: int) -> void:
-	for y in range(rim, body_end):
+## The body's front face (span.x..span.y), dropped onto the posts by shift.
+static func _fill_body_rows(out: Image, lo: PackedInt32Array, hi: PackedInt32Array, span: Vector2i, shift: int) -> void:
+	var h: int = out.get_height()
+	for y in range(span.x, span.y):
 		if lo[y] >= 0 and y + shift < h:
 			out.fill_rect(Rect2i(lo[y], y + shift, hi[y] - lo[y] + 1, 1), Color(0, 0, 0, 1))
 

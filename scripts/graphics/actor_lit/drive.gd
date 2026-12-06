@@ -73,8 +73,7 @@ static func _drive_many(lit: Variant, feet: Vector2, delta: float) -> void:
 	else:
 		lit._ink_budget = 0.0
 	var claims: Dictionary = _claim_slots(lit, srcs, hit_n)
-	var k: float = clampf(delta * K.EASE_RATE, 0.0, 1.0)
-	_apply_slots(lit, claims, goals, goal_a, delta, k)
+	_apply_slots(lit, claims, goals, goal_a, delta)
 
 static func _hit_goals(hits: Array[Dictionary], feet: Vector2) -> Dictionary:
 	var srcs: Array[Vector2] = []
@@ -151,12 +150,13 @@ static func _claim_open(lit: Variant, claim: Array[int], taken: Array[bool], fre
 		taken[hi] = true
 		fresh[open] = true
 
-static func _apply_slots(lit: Variant, claims: Dictionary, goals: Dictionary, goal_a: PackedFloat32Array, delta: float, k: float) -> void:
+static func _apply_slots(lit: Variant, claims: Dictionary, goals: Dictionary, goal_a: PackedFloat32Array, delta: float) -> void:
 	var claim: Array[int] = claims["claim"]
 	var fresh: Array[bool] = claims["fresh"]
 	var srcs: Array[Vector2] = goals["srcs"]
 	var aims: Array[Vector2] = goals["aims"]
 	var goal_s: PackedFloat32Array = goals["goal_s"]
+	var k: float = clampf(delta * K.EASE_RATE, 0.0, 1.0)
 	for slot in K.MARK_N:
 		var pick: int = claim[slot]
 		if pick < 0:
