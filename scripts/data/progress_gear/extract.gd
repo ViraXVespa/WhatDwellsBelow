@@ -164,57 +164,91 @@ static func extract_all(p: Object, role: String) -> String:
 			App.tel.forge_n = p.forge_count
 	return App.tr("extract.banked_g_ore_wood_root") % [g, o, w, r, items]
 
+static func _gate_takes(role: String, gate: String) -> bool:
+	return _full_mail(role) or role == gate
+
+static func _extract_gold(p: Object, role: String) -> String:
+	if not _gate_takes(role, "misc"):
+		return ""
+	App.bank_gold += App.gold
+	var ng: int = App.gold
+	App.gold = 0
+	App.extracted = true
+	p.mailed_gold += ng
+	return App.tr("extract.sent_g") % ng
+
+static func _extract_ore(p: Object, role: String) -> String:
+	if not _gate_takes(role, "gather"):
+		return ""
+	p.call("note_extract_ore", App.ore)
+	App.bank_ore += App.ore
+	var no: int = App.ore
+	App.ore = 0
+	App.extracted = true
+	p.mailed_ore += no
+	return App.tr("extract.sent_ore") % no
+
+static func _extract_wood(p: Object, role: String) -> String:
+	if not _gate_takes(role, "gather"):
+		return ""
+	App.bank_wood += App.wood
+	var nw: int = App.wood
+	App.wood = 0
+	App.extracted = true
+	p.mailed_wood += nw
+	return App.tr("extract.sent_wood") % nw
+
+static func _extract_root(p: Object, role: String) -> String:
+	if not _gate_takes(role, "gather"):
+		return ""
+	var nr: int = p.root
+	App.bank_root += p.root
+	p.root = 0
+	App.extracted = true
+	p.mailed_root += nr
+	return App.tr("extract.sent_root") % nr
+
+static func _extract_resource(p: Object, k: String, role: String) -> String:
+	if k == "gold":
+		return _extract_gold(p, role)
+	if k == "ore":
+		return _extract_ore(p, role)
+	if k == "wood":
+		return _extract_wood(p, role)
+	if k == "root":
+		return _extract_root(p, role)
+	return ""
+
+static func _extract_from_slot(p: Object, it: Dictionary, role: String) -> String:
+	if not _full_mail(role):
+		return App.tr("extract.this_gate_takes_ore_wood")
+	var taken: Dictionary = _take_equipped(p, str(it.get("from_slot", "")))
+	if taken.is_empty():
+		return App.tr("common.gone")
+	return _mail_item(p, taken)
+
+static func _extract_uid(p: Object, it: Dictionary) -> String:
+	var got: Dictionary = p.remove_uid(int(it.uid))
+	if got.is_empty():
+		return App.tr("common.gone")
+	if str(got.kind) == "artifact" or bool(got.get("hold", false)):
+		p.add_to_bag(got)
+		if str(got.kind) == "artifact":
+			return App.tr("extract.artifacts_cannot_be_mailed")
+		return App.tr("extract.forged_holds_stay_with_you")
+	return _mail_item(p, got)
+
 static func extract_one(p: Object, it: Dictionary, role: String) -> String:
 	var k: String = str(it.get("kind", ""))
-	if k == "gold" and (_full_mail(role) or role == "misc"):
-		App.bank_gold += App.gold
-		var ng: int = App.gold
-		App.gold = 0
-		App.extracted = true
-		p.mailed_gold += ng
-		return App.tr("extract.sent_g") % ng
-	if k == "ore" and (_full_mail(role) or role == "gather"):
-		p.call("note_extract_ore", App.ore)
-		App.bank_ore += App.ore
-		var no: int = App.ore
-		App.ore = 0
-		App.extracted = true
-		p.mailed_ore += no
-		return App.tr("extract.sent_ore") % no
-	if k == "wood" and (_full_mail(role) or role == "gather"):
-		App.bank_wood += App.wood
-		var nw: int = App.wood
-		App.wood = 0
-		App.extracted = true
-		p.mailed_wood += nw
-		return App.tr("extract.sent_wood") % nw
-	if k == "root" and (_full_mail(role) or role == "gather"):
-		var nr: int = p.root
-		App.bank_root += p.root
-		p.root = 0
-		App.extracted = true
-		p.mailed_root += nr
-		return App.tr("extract.sent_root") % nr
+	var res: String = _extract_resource(p, k, role)
+	if res != "":
+		return res
 	if role == "gather":
 		return App.tr("extract.this_gate_takes_ore_wood")
 	if str(it.get("from_slot", "")) != "":
-		if not _full_mail(role):
-			return App.tr("extract.this_gate_takes_ore_wood")
-		var taken := _take_equipped(p, str(it.get("from_slot", "")))
-		if taken.is_empty():
-			return App.tr("common.gone")
-		return _mail_item(p, taken)
+		return _extract_from_slot(p, it, role)
 	if it.has("uid"):
-		var got: Dictionary = p.remove_uid(int(it.uid))
-		if got.is_empty():
-			return App.tr("common.gone")
-		if str(got.kind) == "artifact" or bool(got.get("hold", false)):
-			if str(got.kind) == "artifact":
-				p.add_to_bag(got)
-				return App.tr("extract.artifacts_cannot_be_mailed")
-			p.add_to_bag(got)
-			return App.tr("extract.forged_holds_stay_with_you")
-		return _mail_item(p, got)
+		return _extract_uid(p, it)
 	return App.tr("common.nothing")
 
 static func withdraw_bank_consumables(p: Object) -> void:
