@@ -101,42 +101,41 @@ static func _peak_luck(id: String, fallback: float, unlocks: Dictionary) -> floa
 		return float(by[id])
 	return fallback
 
-static func _pick_ids(
-	slot: String,
-	rarity: String,
-	locked: PackedStringArray,
-	unlocks: Dictionary,
-	from_forge: bool,
-) -> PackedStringArray:
-	var out := PackedStringArray()
-	var used: Dictionary = {}
-	var prim := Affix.primary_id(slot)
-	out.append(prim)
-	used[prim] = true
-	var bonus_n := 0 if rarity == "white" else (1 if rarity == "green" else 2)
+static func _known_traits(unlocks: Dictionary) -> PackedStringArray:
+	var known := PackedStringArray()
+	var raw_ids: Variant = unlocks.get("traits", unlocks.get("ids", []))
+	if raw_ids is PackedStringArray:
+		known = raw_ids
+	elif raw_ids is Array:
+		for x: Variant in raw_ids:
+			known.append(str(x))
+	return known
+
+static func _trim_pool(pool: Array, unlocks: Dictionary) -> Array:
+	var known: PackedStringArray = _known_traits(unlocks)
+	var trimmed: Array = []
+	for id: String in pool:
+		var keep: bool = id == Affix.ID_DMG or id == Affix.ID_DEF
+		if not keep:
+			for k: String in known:
+				if k == id:
+					keep = true
+					break
+		if keep:
+			trimmed.append(id)
+	return trimmed
+
+static func _bonus_pool(slot: String, unlocks: Dictionary, from_forge: bool) -> Array:
 	var pool: Array = []
 	for id: String in Affix.bonus_pool(slot):
 		pool.append(id)
 	if from_forge:
-		var known: PackedStringArray = PackedStringArray()
-		var raw_ids: Variant = unlocks.get("traits", unlocks.get("ids", []))
-		if raw_ids is PackedStringArray:
-			known = raw_ids
-		elif raw_ids is Array:
-			for x: Variant in raw_ids:
-				known.append(str(x))
-		var trimmed: Array = []
-		for id: String in pool:
-			var keep := id == Affix.ID_DMG or id == Affix.ID_DEF
-			if not keep:
-				for k: String in known:
-					if k == id:
-						keep = true
-						break
-			if keep:
-				trimmed.append(id)
+		var trimmed: Array = _trim_pool(pool, unlocks)
 		if not trimmed.is_empty():
 			pool = trimmed
+	return pool
+
+static func _fill_locked(out: PackedStringArray, used: Dictionary, locked: PackedStringArray, bonus_n: int) -> void:
 	for id: String in locked:
 		if used.has(id):
 			continue
@@ -144,6 +143,8 @@ static func _pick_ids(
 			break
 		out.append(id)
 		used[id] = true
+
+static func _fill_pool(out: PackedStringArray, used: Dictionary, pool: Array, bonus_n: int) -> void:
 	pool.shuffle()
 	for id3: Variant in pool:
 		var id := str(id3)
@@ -153,6 +154,23 @@ static func _pick_ids(
 			break
 		out.append(id)
 		used[id] = true
+
+static func _pick_ids(
+	slot: String,
+	rarity: String,
+	locked: PackedStringArray,
+	unlocks: Dictionary,
+	from_forge: bool,
+) -> PackedStringArray:
+	var out := PackedStringArray()
+	var used: Dictionary = {}
+	var prim: String = Affix.primary_id(slot)
+	out.append(prim)
+	used[prim] = true
+	var bonus_n: int = 0 if rarity == "white" else (1 if rarity == "green" else 2)
+	var pool: Array = _bonus_pool(slot, unlocks, from_forge)
+	_fill_locked(out, used, locked, bonus_n)
+	_fill_pool(out, used, pool, bonus_n)
 	return out
 
 static func _roll_value(id: String, ilvl: int, quality: float, luck: float) -> float:
