@@ -5,27 +5,25 @@ const Rows := preload("res://scripts/ui/split_menu/split_rows.gd")
 const Chrome := preload("res://scripts/ui/split_menu/chrome.gd")
 const Tok: GDScript = preload("res://scripts/ui/ui_tokens.gd")
 
+const Focus := preload("res://scripts/ui/split_menu/view_focus.gd")
 const COL_LIVE := Color(1, 1, 1, 1)
 const COL_DIM := Color(0.55, 0.52, 0.48, 1)
 const RULE_ON: Color = Tok.RULE
 const RULE_OFF: Color = Color(Tok.RULE, 0.35)
 const GOLD: Color = Tok.INK
 
-static func _live(host: Node) -> bool:
-	return host != null and is_instance_valid(host)
-
 static func setup_overlay(host: Node, title_text: String, hint_text: String) -> void:
-	if not _live(host):
+	if not Focus._live(host):
 		return
 	Chrome.setup_overlay(host, title_text, hint_text)
 
 static func setup_embed(host: Node, parent: Control) -> void:
-	if not _live(host):
+	if not Focus._live(host):
 		return
 	Chrome.setup_embed(host, parent)
 
 static func _col_scroll(host: Node, key: String) -> ScrollContainer:
-	if not _live(host):
+	if not Focus._live(host):
 		return null
 	if host.has_meta(key):
 		var n: Variant = host.get_meta(key)
@@ -52,7 +50,7 @@ static func _tune_next_frame(host: Node) -> void:
 	, CONNECT_ONE_SHOT)
 
 static func tune_host(host: Node) -> void:
-	if not _live(host):
+	if not Focus._live(host):
 		return
 	tune_scroll(_col_scroll(host, "_list_scroll"))
 	tune_scroll(_col_scroll(host, "_info_scroll"))
@@ -92,7 +90,7 @@ static func fit_list(host: Node) -> void:
 	_pack_rows(host, rows, sc.size.y)
 
 static func rebuild_list(host: Node) -> void:
-	if not _live(host) or host.list_box == null:
+	if not Focus._live(host) or host.list_box == null:
 		return
 	for c: Node in host.list_box.get_children():
 		c.queue_free()
@@ -127,7 +125,7 @@ static func rebuild_list(host: Node) -> void:
 		_tune_next_frame(host)
 
 static func clear_page(host: Node) -> void:
-	if not _live(host) or host.info_box == null:
+	if not Focus._live(host) or host.info_box == null:
 		return
 	for c: Node in host.info_box.get_children():
 		c.queue_free()
@@ -137,13 +135,13 @@ static func clear_page(host: Node) -> void:
 		_tune_next_frame(host)
 
 static func add_page_btn(host: Node, b: Button) -> void:
-	if not _live(host) or host.info_box == null:
+	if not Focus._live(host) or host.info_box == null:
 		return
 	host.info_box.add_child(b)
 	host.info_btns.append(b)
 
 static func paint_list(host: Node) -> void:
-	if not _live(host):
+	if not Focus._live(host):
 		return
 	var selected: int = int(host.get("selected"))
 	for i: int in host.list_btns.size():
@@ -158,7 +156,7 @@ static func paint_list(host: Node) -> void:
 		place_chevron(host)
 
 static func place_chevron(host: Node) -> void:
-	if not _live(host) or host._chevron == null or host._list_root == null:
+	if not Focus._live(host) or host._chevron == null or host._list_root == null:
 		return
 	var y: float = host._list_root.position.y
 	var selected: int = int(host.get("selected"))
@@ -190,7 +188,7 @@ static func _paint_col(host: Node, col: String, leaf: bool) -> void:
 		host._chevron.modulate = GOLD if col == "detail" else Color(0.45, 0.4, 0.3, 1)
 
 static func apply_col(host: Node) -> void:
-	if not _live(host):
+	if not Focus._live(host):
 		return
 	var col: String = str(host.get("col"))
 	var leaf: bool = Rows.is_leaf(Rows.current(host))
@@ -202,38 +200,11 @@ static func apply_col(host: Node) -> void:
 	place_chevron(host)
 	tune_host(host)
 
-static func _focusable(n: Variant) -> bool:
-	if n == null or not is_instance_valid(n) or not (n is Control):
-		return false
-	if n is BaseButton and (n as BaseButton).disabled:
-		return false
-	return true
-
-static func _set_focus_modes(btns: Array, on: bool) -> void:
-	for b: Variant in btns:
-		if is_instance_valid(b) and b is Control:
-			(b as Control).focus_mode = Control.FOCUS_ALL if on else Control.FOCUS_NONE
-
-static func _set_info_focus(b: Variant, detail_on: bool) -> void:
-	if not _focusable(b):
-		if b is Control and is_instance_valid(b):
-			(b as Control).focus_mode = Control.FOCUS_NONE
-		return
-	(b as Control).focus_mode = Control.FOCUS_ALL if detail_on else Control.FOCUS_NONE
-
 static func set_col_focus(host: Node) -> void:
-	if not _live(host):
-		return
-	var list_on: bool = str(host.get("col")) == "list"
-	_set_focus_modes(host.list_btns, list_on)
-	if host.back_btn and is_instance_valid(host.back_btn):
-		host.back_btn.focus_mode = Control.FOCUS_ALL if list_on else Control.FOCUS_NONE
-	var detail_on: bool = str(host.get("col")) == "detail"
-	for b: Variant in host.info_btns:
-		_set_info_focus(b, detail_on)
+	Focus.set_col_focus(host)
 
 static func focus_col(host: Node) -> void:
-	if not _live(host) or not bool(host.get("open")):
+	if not Focus._live(host) or not bool(host.get("open")):
 		return
 	var col: String = str(host.get("col"))
 	var selected: int = int(host.get("selected"))
@@ -249,41 +220,16 @@ static func focus_col(host: Node) -> void:
 	place_chevron(host)
 
 static func first_enabled_info(host: Node) -> Control:
-	if not _live(host):
-		return null
-	for b: Variant in host.info_btns:
-		if not _focusable(b):
-			continue
-		return b as Control
-	return null
-
-## Wrap-around focus ring over the focusable `btns` (prev/next neighbor props; `tab` also sets focus_next/previous and pins the other axis).
-static func _ring(btns: Array, prev_prop: String, next_prop: String, tab: bool) -> void:
-	var live: Array = []
-	for b: Variant in btns:
-		if _focusable(b):
-			live.append(b)
-	var n: int = live.size()
-	for i: int in n:
-		var c: Control = live[i]
-		var prev: Control = live[n - 1 if i == 0 else i - 1]
-		var nxt: Control = live[0 if i == n - 1 else i + 1]
-		c.set(prev_prop, prev.get_path())
-		c.set(next_prop, nxt.get_path())
-		if tab:
-			c.focus_next = nxt.get_path()
-			c.focus_previous = prev.get_path()
-			c.focus_neighbor_left = c.get_path()
-			c.focus_neighbor_right = c.get_path()
+	return Focus.first_enabled_info(host)
 
 static func wire_vert(btns: Array) -> void:
-	_ring(btns, "focus_neighbor_top", "focus_neighbor_bottom", true)
+	Focus.wire_vert(btns)
 
 static func wire_horiz(btns: Array) -> void:
-	_ring(btns, "focus_neighbor_left", "focus_neighbor_right", false)
+	Focus.wire_horiz(btns)
 
 static func path_text(host: Node) -> void:
-	if not _live(host) or host.get("_path") == null:
+	if not Focus._live(host) or host.get("_path") == null:
 		return
 	if host.has_method("split_path_text"):
 		host._path.text = str(host.split_path_text())
