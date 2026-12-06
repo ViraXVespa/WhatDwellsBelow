@@ -121,7 +121,10 @@ static func _begin_dungeon(host: Node, rect: Rect2i) -> RefCounted:
 	var loops: Array = []
 	if host.data.has("outline_loops") and host.data["outline_loops"] is Array:
 		loops = host.data["outline_loops"]
-	return Stamp.begin(tw, th, lights, Stamp.COL_FLOOR, solid, sw, sh, n, x0, z0, loops)
+	return Stamp.begin({
+		"tw": tw, "th": th, "lights": lights, "ambient": Stamp.COL_FLOOR, "solid": solid,
+		"sw": sw, "sh": sh, "n": n, "x0": x0, "z0": z0, "loops": loops,
+	})
 
 ## Every dungeon frame: run STAGE_US of a pending walking restamp (maintain itself only runs on the 0.2 s stream tick).
 static func step() -> void:
