@@ -10,8 +10,9 @@ const STREAM_OUT := 42
 const SPAWN_PER_TICK := 2
 const SPAWN_BOOT := 6
 
-static func new_job(host: Node, kind: String, cell: Vector2i, room: Dictionary, ids: PackedStringArray, named: bool, nname: String) -> Dictionary:
-	return Queue.new_job(host, kind, cell, room, ids, named, nname)
+## Job spec: kind, cell, ids; room ({} when none), named (false), nname ("") when absent.
+static func new_job(host: Node, spec: Dictionary) -> Dictionary:
+	return Queue.new_job(host, spec)
 
 static func tick(host: Node, delta: float) -> void:
 	host.stream_t += delta
@@ -45,21 +46,39 @@ static func _walk_jobs(host: Node, pc: Vector2i, budget: int) -> void:
 	var spawned := 0
 	var busy := false
 	for job in host.spawn_jobs:
-		var st: String = str(job.state)
-		if st == "cleared":
-			continue
-		var d: int = host._cell_manhattan(pc, Act.job_anchor(job))
-		if st == "pending" and (host.stream_all or d <= STREAM_IN):
-			busy = true
-			if not host.stream_all and spawned >= budget:
-				continue
-			Act.activate_job(host, job)
-			spawned += 1
-		elif st == "live" and not host.stream_all and d >= STREAM_OUT:
-			busy = true
-			if not Act.job_in_combat(host, job):
-				Act.sleep_job(host, job)
+		var r: Dictionary = _walk_job(host, job, pc, budget, spawned)
+		spawned = int(r["spawned"])
+		busy = bool(r["busy"]) or busy
 	host.set_meta("stream_idle", [] if busy else key)
+
+## One job's step: returns {"spawned": int, "busy": bool}. Busy means the job was actionable this walk,
+## even when the spawn budget or combat kept it from moving.
+static func _walk_job(host: Node, job: Variant, pc: Vector2i, budget: int, spawned: int) -> Dictionary:
+	var st: String = str(job.state)
+	if st == "cleared":
+		return {"spawned": spawned, "busy": false}
+	var d: int = host._cell_manhattan(pc, Act.job_anchor(job))
+	if st == "pending":
+		return _walk_pending(host, job, d, budget, spawned)
+	if st == "live":
+		return _walk_live(host, job, d, spawned)
+	return {"spawned": spawned, "busy": false}
+
+static func _walk_pending(host: Node, job: Variant, d: int, budget: int, spawned: int) -> Dictionary:
+	if not host.stream_all and d > STREAM_IN:
+		return {"spawned": spawned, "busy": false}
+	if not host.stream_all and spawned >= budget:
+		return {"spawned": spawned, "busy": true}
+	Act.activate_job(host, job)
+	return {"spawned": spawned + 1, "busy": true}
+
+static func _walk_live(host: Node, job: Variant, d: int, spawned: int) -> Dictionary:
+	if host.stream_all or d < STREAM_OUT:
+		return {"spawned": spawned, "busy": false}
+	if Act.job_in_combat(host, job):
+		return {"spawned": spawned, "busy": true}
+	Act.sleep_job(host, job)
+	return {"spawned": spawned, "busy": true}
 
 static func force_all(host: Node) -> void:
 	host.stream_all = true

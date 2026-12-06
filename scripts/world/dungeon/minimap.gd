@@ -136,6 +136,17 @@ static func note_player(host: Node, cell: Vector2i) -> void:
 	refresh_marks(host)
 	View.sync_views(host)
 
+static func _reveal_cell(host: Node, x: int, y: int, w: int, dx: int, dy: int, r2: int) -> bool:
+	if dx * dx + dy * dy > r2:
+		return false
+	var i: int = Gen.idx(x, y, w)
+	if host.visited[i] != 0:
+		return false
+	host.visited[i] = 1
+	_note_seen(host, x, y)
+	host.map_mask.set_pixel(x, y, Color(1, 1, 1, 1))
+	return true
+
 static func reveal_around(host: Node, c: Vector2i, rad: int) -> bool:
 	if host.map_mask == null:
 		return false
@@ -152,16 +163,9 @@ static func reveal_around(host: Node, c: Vector2i, rad: int) -> bool:
 	var mask_dirty := false
 	for y: int in range(maxi(0, c.y - rad), mini(h, c.y + rad + 1)):
 		for x: int in range(maxi(0, c.x - rad), mini(w, c.x + rad + 1)):
-			var dx: int = x - c.x
-			var dy: int = y - c.y
-			if dx * dx + dy * dy <= r2:
-				var i: int = Gen.idx(x, y, w)
-				if host.visited[i] == 0:
-					host.visited[i] = 1
-					grew = true
-					_note_seen(host, x, y)
-					host.map_mask.set_pixel(x, y, Color(1, 1, 1, 1))
-					mask_dirty = true
+			if _reveal_cell(host, x, y, w, x - c.x, y - c.y, r2):
+				grew = true
+				mask_dirty = true
 	if mask_dirty:
 		host.map_mask_tex = _upload(host.map_mask_tex, host.map_mask)
 	if grew:
