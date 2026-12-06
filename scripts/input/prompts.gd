@@ -40,40 +40,57 @@ static func page_next() -> String:
 static func event_for(action: String) -> InputEvent:
 	if not InputMap.has_action(action):
 		return null
-	var pad := scheme() == "pad"
 	var events: Array = InputMap.action_get_events(action)
-	var best: InputEvent = null
+	if scheme() == "pad":
+		return _event_for_pad(events)
+	var direct: InputEvent = _kb_direct(action, events)
+	if direct != null:
+		return direct
+	return _kb_fallback(action, events)
+
+static func _event_for_pad(events: Array) -> InputEvent:
 	for e in events:
-		if pad:
-			if e is InputEventJoypadButton or e is InputEventJoypadMotion:
+		if e is InputEventJoypadButton or e is InputEventJoypadMotion:
+			return e
+	return null
+
+static func _is_enter(code: int, phys: int) -> bool:
+	return code == KEY_ENTER or phys == KEY_ENTER or code == KEY_KP_ENTER or phys == KEY_KP_ENTER
+
+static func _kb_direct(action: String, events: Array) -> InputEvent:
+	for e in events:
+		if e is InputEventMouseButton:
+			if action != "interact" and action != "ui_accept":
 				return e
-		else:
-			if e is InputEventMouseButton:
-				if action != "interact" and action != "ui_accept":
-					return e
-				if best == null:
-					best = e
+		if e is InputEventKey:
+			if _key_returns_at_once(action, e):
+				return e
+	return null
+
+static func _key_returns_at_once(action: String, e: InputEventKey) -> bool:
+	var code := int(e.keycode)
+	var phys := int(e.physical_keycode)
+	if action == "ui_accept":
+		return _is_enter(code, phys)
+	if _is_enter(code, phys):
+		return false
+	if action == "interact" or action == page_next():
+		return code == KEY_E or phys == KEY_E
+	if action == page_prev():
+		return code == KEY_Q or phys == KEY_Q
+	return false
+
+static func _kb_fallback(action: String, events: Array) -> InputEvent:
+	for e in events:
+		if e is InputEventMouseButton:
+			return e
+		if e is InputEventKey:
+			var code := int(e.keycode)
+			var phys := int(e.physical_keycode)
+			if action != "ui_accept" and _is_enter(code, phys):
 				continue
-			if e is InputEventKey:
-				var code := int(e.keycode)
-				var phys := int(e.physical_keycode)
-				if action == "ui_accept":
-					if code == KEY_ENTER or phys == KEY_ENTER or code == KEY_KP_ENTER or phys == KEY_KP_ENTER:
-						return e
-					if best == null:
-						best = e
-					continue
-				if code == KEY_ENTER or phys == KEY_ENTER or code == KEY_KP_ENTER or phys == KEY_KP_ENTER:
-					continue
-				if action == "interact" or action == page_next():
-					if code == KEY_E or phys == KEY_E:
-						return e
-				if action == page_prev():
-					if code == KEY_Q or phys == KEY_Q:
-						return e
-				if best == null:
-					best = e
-	return best
+			return e
+	return null
 
 static func id_for_event(e: InputEvent) -> String:
 	if e == null:
@@ -152,26 +169,32 @@ static func chip_for(action: String) -> String:
 	return id.to_upper()
 
 ## Readable name of one event ("Esc", "Start", "RT", "D-pad Up", "LMB"). Pure text, derived from the bind.
-static func label_for_event(e: InputEvent) -> String:
-	var id := id_for_event(e)
-	if e == null or id == "":
-		return ""
-	if e is InputEventJoypadButton or e is InputEventJoypadMotion:
-		const NAMES := {"menu": "Start", "view": "View", "ls": "L3", "rs": "R3"}
-		if e is InputEventJoypadMotion and id in ["ls", "rs"]:
-			return "L-stick" if id == "ls" else "R-stick"
-		if NAMES.has(id):
-			return NAMES[id]
-		if id.begins_with("dpad_"):
-			return "D-pad " + id.substr(5).capitalize()
-		return id.to_upper()
-	if id.begins_with("mouse/"):
-		return id.substr(6).to_upper()
+static func _label_key(id: String) -> String:
 	if id == "lbracket":
 		return "["
 	if id == "rbracket":
 		return "]"
 	return id.to_upper() if id.length() == 1 or (id.length() == 2 and id[1].is_valid_int()) else id.capitalize()
+
+static func label_for_event(e: InputEvent) -> String:
+	var id := id_for_event(e)
+	if e == null or id == "":
+		return ""
+	if e is InputEventJoypadButton or e is InputEventJoypadMotion:
+		return _label_pad(e, id)
+	if id.begins_with("mouse/"):
+		return id.substr(6).to_upper()
+	return _label_key(id)
+
+static func _label_pad(e: InputEvent, id: String) -> String:
+	const NAMES := {"menu": "Start", "view": "View", "ls": "L3", "rs": "R3"}
+	if e is InputEventJoypadMotion and id in ["ls", "rs"]:
+		return "L-stick" if id == "ls" else "R-stick"
+	if NAMES.has(id):
+		return NAMES[id]
+	if id.begins_with("dpad_"):
+		return "D-pad " + id.substr(5).capitalize()
+	return id.to_upper()
 
 ## Name of the current scheme's bind for an action (follows rebinding); the action id when unbound.
 static func label(action: String) -> String:
@@ -192,37 +215,25 @@ static func fmt(text: String) -> String:
 		rest = rest.substr(b + 1)
 	return out + rest
 
+const JOY_BTN := {
+	JOY_BUTTON_A: "a",
+	JOY_BUTTON_B: "b",
+	JOY_BUTTON_X: "x",
+	JOY_BUTTON_Y: "y",
+	JOY_BUTTON_LEFT_SHOULDER: "lb",
+	JOY_BUTTON_RIGHT_SHOULDER: "rb",
+	JOY_BUTTON_BACK: "view",
+	JOY_BUTTON_START: "menu",
+	JOY_BUTTON_LEFT_STICK: "ls",
+	JOY_BUTTON_RIGHT_STICK: "rs",
+	JOY_BUTTON_DPAD_UP: "dpad_up",
+	JOY_BUTTON_DPAD_DOWN: "dpad_down",
+	JOY_BUTTON_DPAD_LEFT: "dpad_left",
+	JOY_BUTTON_DPAD_RIGHT: "dpad_right",
+}
+
 static func _joy_btn(i: int) -> String:
-	match i:
-		JOY_BUTTON_A:
-			return "a"
-		JOY_BUTTON_B:
-			return "b"
-		JOY_BUTTON_X:
-			return "x"
-		JOY_BUTTON_Y:
-			return "y"
-		JOY_BUTTON_LEFT_SHOULDER:
-			return "lb"
-		JOY_BUTTON_RIGHT_SHOULDER:
-			return "rb"
-		JOY_BUTTON_BACK:
-			return "view"
-		JOY_BUTTON_START:
-			return "menu"
-		JOY_BUTTON_LEFT_STICK:
-			return "ls"
-		JOY_BUTTON_RIGHT_STICK:
-			return "rs"
-		JOY_BUTTON_DPAD_UP:
-			return "dpad_up"
-		JOY_BUTTON_DPAD_DOWN:
-			return "dpad_down"
-		JOY_BUTTON_DPAD_LEFT:
-			return "dpad_left"
-		JOY_BUTTON_DPAD_RIGHT:
-			return "dpad_right"
-	return "a"
+	return String(JOY_BTN.get(i, "a"))
 
 static func _joy_axis(axis: int, value: float) -> String:
 	if axis == JOY_AXIS_TRIGGER_LEFT:
@@ -249,6 +260,31 @@ static func _layout_code(e: InputEventKey) -> int:
 		return phys
 	return int(e.keycode)
 
+const NAMED_KEYS := {
+	KEY_ESCAPE: "esc",
+	KEY_TAB: "tab",
+	KEY_SHIFT: "shift",
+	KEY_CTRL: "ctrl",
+	KEY_ALT: "alt",
+	KEY_BACKSPACE: "backspace",
+	KEY_DELETE: "del",
+	KEY_ENTER: "enter",
+	KEY_KP_ENTER: "enter",
+	KEY_SPACE: "space",
+	KEY_PAGEUP: "pageup",
+	KEY_PAGEDOWN: "pagedown",
+	KEY_MINUS: "minus",
+	KEY_EQUAL: "equal",
+	KEY_COMMA: "comma",
+	KEY_PERIOD: "period",
+	KEY_BRACKETLEFT: "lbracket",
+	KEY_BRACKETRIGHT: "rbracket",
+	KEY_LEFT: "left",
+	KEY_RIGHT: "right",
+	KEY_UP: "up",
+	KEY_DOWN: "down",
+}
+
 static func _key(e: InputEventKey) -> String:
 	var code: int = _layout_code(e)
 	var phys: int = int(e.physical_keycode)
@@ -256,49 +292,11 @@ static func _key(e: InputEventKey) -> String:
 		return "lbracket"
 	if phys == KEY_BRACKETRIGHT or code == KEY_BRACKETRIGHT:
 		return "rbracket"
-	match code:
-		KEY_ESCAPE:
-			return "esc"
-		KEY_TAB:
-			return "tab"
-		KEY_SHIFT:
-			return "shift"
-		KEY_CTRL:
-			return "ctrl"
-		KEY_ALT:
-			return "alt"
-		KEY_BACKSPACE:
-			return "backspace"
-		KEY_DELETE:
-			return "del"
-		KEY_ENTER, KEY_KP_ENTER:
-			return "enter"
-		KEY_SPACE:
-			return "space"
-		KEY_PAGEUP:
-			return "pageup"
-		KEY_PAGEDOWN:
-			return "pagedown"
-		KEY_MINUS:
-			return "minus"
-		KEY_EQUAL:
-			return "equal"
-		KEY_COMMA:
-			return "comma"
-		KEY_PERIOD:
-			return "period"
-		KEY_BRACKETLEFT:
-			return "lbracket"
-		KEY_BRACKETRIGHT:
-			return "rbracket"
-		KEY_LEFT:
-			return "left"
-		KEY_RIGHT:
-			return "right"
-		KEY_UP:
-			return "up"
-		KEY_DOWN:
-			return "down"
+	if NAMED_KEYS.has(code):
+		return String(NAMED_KEYS[code])
+	return _key_os_string(code)
+
+static func _key_os_string(code: int) -> String:
 	var s: String = OS.get_keycode_string(code).to_lower()
 	s = s.replace(" ", "")
 	if s == "bracketleft" or s == "braceleft":

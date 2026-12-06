@@ -58,53 +58,71 @@ static func do_attack(host: EnemyHost, delta: float) -> void:
 			if host.telegraph:
 				host.telegraph.hide_now()
 
+## Mage (and a boss shaman): a circle at the blast point. True when handled.
+static func _tele_mage(host: EnemyHost, active: bool) -> bool:
+	if host.role != "mage" and not (host.is_boss and host.type_id == "shaman"):
+		return false
+	var col: Color = Color(0.55, 0.35, 1.0, 0.5) if active else Color(0.7, 0.55, 1.0, 0.38)
+	var at: Vector3 = host.spec_point if host.role == "mage" else host.global_position
+	var rad: float = host.atk_range if host.is_boss and host.role == "mage" else 1.65
+	host.telegraph.show_circle(at, rad, col)
+	return true
+
+static func _tele_ranged(host: EnemyHost, active: bool) -> void:
+	var col: Color = Color(0.95, 0.55, 0.2, 0.5) if active else Color(1.0, 0.82, 0.28, 0.4)
+	host.telegraph.show_line(host.global_position, host.locked_aim, host.atk_range, 0.16, col)
+
 static func draw_tele(host: EnemyHost, active: bool) -> void:
 	if host.telegraph == null:
 		return
-	var wind_col: Color = Color(1.0, 0.82, 0.28, 0.42)
-	var act_col: Color = Color(1.0, 0.25, 0.18, 0.55)
-	var col: Color = act_col if active else wind_col
-	if host.role == "mage" or (host.is_boss and host.type_id == "shaman"):
-		col = Color(0.55, 0.35, 1.0, 0.5) if active else Color(0.7, 0.55, 1.0, 0.38)
-		host.telegraph.show_circle(host.spec_point if host.role == "mage" else host.global_position, host.atk_range if host.is_boss and host.role == "mage" else 1.65, col)
+	var col: Color = Color(1.0, 0.25, 0.18, 0.55) if active else Color(1.0, 0.82, 0.28, 0.42)
+	if _tele_mage(host, active):
 		return
 	if host.role == "ranged":
-		col = Color(0.95, 0.55, 0.2, 0.5) if active else Color(1.0, 0.82, 0.28, 0.4)
-		host.telegraph.show_line(host.global_position, host.locked_aim, host.atk_range, 0.16, col)
+		_tele_ranged(host, active)
 		return
 	if host.is_boss and host.role == "melee":
 		host.telegraph.show_circle(host.global_position, host.atk_range, col)
 		return
 	host.telegraph.show_arc(host.global_position, host.locked_aim, host.atk_range, host.arc_deg, col)
 
-static func strike(host: EnemyHost) -> void:
+static func _strike_ranged(host: EnemyHost) -> void:
+	var n: int = 3 if host.is_named else 1
+	if host.is_named:
+		var base: float = atan2(host.locked_aim.y, host.locked_aim.x)
+		for i: int in n:
+			var t: float = 0.0 if n <= 1 else (float(i) / float(n - 1)) - 0.5
+			var a: float = base + t * 0.28
+			spawn_shot(host, Vector2(cos(a), sin(a)))
+	else:
+		spawn_shot(host, host.locked_aim)
+
+static func _mage_blast(host: EnemyHost, player: Node, rad: float) -> void:
+	if player == null:
+		return
+	var cov: float = Cover.hit_circle(host.spec_point, rad, player)
+	if Cover.connected(cov) and Combat.los(host.spec_point, player.global_position, host.get_world_3d()):
+		hit_player(host, player, 1.0, cov)
+
+static func _mage_shots(host: EnemyHost) -> void:
+	if not (host.is_named or host.is_boss):
+		return
+	spawn_shot(host, host.locked_aim)
+	if host.is_boss:
+		var base2: float = atan2(host.locked_aim.y, host.locked_aim.x)
+		spawn_shot(host, Vector2(cos(base2 + 0.4), sin(base2 + 0.4)))
+		spawn_shot(host, Vector2(cos(base2 - 0.4), sin(base2 - 0.4)))
+
+static func _strike_mage(host: EnemyHost) -> void:
 	var player: Node = host._player() as Node
-	if host.role == "ranged":
-		var n: int = 3 if host.is_named else 1
-		if host.is_named:
-			var base: float = atan2(host.locked_aim.y, host.locked_aim.x)
-			for i: int in n:
-				var t: float = 0.0 if n <= 1 else (float(i) / float(n - 1)) - 0.5
-				var a: float = base + t * 0.28
-				spawn_shot(host, Vector2(cos(a), sin(a)))
-		else:
-			spawn_shot(host, host.locked_aim)
-		return
-	if host.role == "mage":
-		var rad: float = 1.85 if not host.is_named else 2.35
-		if host.is_boss:
-			rad = host.atk_range
-		if player:
-			var cov: float = Cover.hit_circle(host.spec_point, rad, player)
-			if Cover.connected(cov) and Combat.los(host.spec_point, player.global_position, host.get_world_3d()):
-				hit_player(host, player, 1.0, cov)
-		if host.is_named or host.is_boss:
-			spawn_shot(host, host.locked_aim)
-			if host.is_boss:
-				var base2: float = atan2(host.locked_aim.y, host.locked_aim.x)
-				spawn_shot(host, Vector2(cos(base2 + 0.4), sin(base2 + 0.4)))
-				spawn_shot(host, Vector2(cos(base2 - 0.4), sin(base2 - 0.4)))
-		return
+	var rad: float = 1.85 if not host.is_named else 2.35
+	if host.is_boss:
+		rad = host.atk_range
+	_mage_blast(host, player, rad)
+	_mage_shots(host)
+
+static func _strike_melee(host: EnemyHost) -> void:
+	var player: Node = host._player() as Node
 	if player == null:
 		return
 	if host.is_boss:
@@ -119,6 +137,15 @@ static func strike(host: EnemyHost) -> void:
 		var nc: float = Cover.hit_arc(host.global_position, host.locked_aim, host.atk_range * 1.1, host.arc_deg + 20.0, player)
 		if Cover.connected(nc):
 			hit_player(host, player, 0.45, nc)
+
+static func strike(host: EnemyHost) -> void:
+	if host.role == "ranged":
+		_strike_ranged(host)
+		return
+	if host.role == "mage":
+		_strike_mage(host)
+		return
+	_strike_melee(host)
 
 static func hit_player(host: EnemyHost, player: Node, mult: float = 1.0, coverage: float = 1.0) -> void:
 	if player == null or not player.has_method("take_hit"):

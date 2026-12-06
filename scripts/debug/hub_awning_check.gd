@@ -79,12 +79,14 @@ static func gap_faults(lift: float) -> String:
 			out.append("%s:gap=%.3fm" % [r[0], r[1]])
 	return " ".join(out)
 
-static func window_faults(lift: float, report: bool = false) -> String:
-	var root: Node = (Engine.get_main_loop() as SceneTree).root
+static func _window_receptionist(root: Node) -> Sprite3D:
 	var spr: Sprite3D = null
 	for n in root.get_tree().get_nodes_in_group("interact"):
 		if str(n.get("kind")) == "receptionist":
 			spr = n.get("spr") as Sprite3D
+	return spr
+
+static func _window_face(root: Node) -> Sprite3D:
 	var face: Sprite3D = null
 	var bs: Array = []
 	_bodies(root, bs)
@@ -92,8 +94,9 @@ static func window_faults(lift: float, report: bool = false) -> String:
 		var f: Sprite3D = _face(b)
 		if f != null and f.texture.resource_path.contains("guild_reception"):
 			face = f
-	if spr == null or face == null:
-		return "missing rec=%s face=%s" % [spr != null, face != null]
+	return face
+
+static func _window_geom(spr: Sprite3D, face: Sprite3D, lift: float) -> Dictionary:
 	var img: Image = spr.texture.get_image()
 	if img.is_compressed():
 		img.decompress()
@@ -113,16 +116,31 @@ static func window_faults(lift: float, report: bool = false) -> String:
 	var wx0: float = (win.position.x - r.size.x * 0.5) * fps
 	var wx1: float = (win.end.x - r.size.x * 0.5) * fps
 	var third: float = lintel - (lintel - sill) / 3.0
-	if report:
-		return "bottom=%.3f sill=%.3f head=%.3f top_third=[%.3f,%.3f] x=[%.3f,%.3f] win_x=[%.3f,%.3f]" % [bot, sill, top, third, lintel, x0, x1, wx0, wx1]
+	return {"bot": bot, "top": top, "x0": x0, "x1": x1, "sill": sill, "lintel": lintel, "wx0": wx0, "wx1": wx1, "third": third}
+
+static func _window_report(g: Dictionary) -> String:
+	return "bottom=%.3f sill=%.3f head=%.3f top_third=[%.3f,%.3f] x=[%.3f,%.3f] win_x=[%.3f,%.3f]" % [g["bot"], g["sill"], g["top"], g["third"], g["lintel"], g["x0"], g["x1"], g["wx0"], g["wx1"]]
+
+static func _window_fault_list(g: Dictionary) -> PackedStringArray:
 	var out: PackedStringArray = PackedStringArray()
-	if absf(bot - sill) > 0.02:
-		out.append("bottom=%.3f off counter %.3f" % [bot, sill])
-	if top < third or top > lintel - 0.05:
-		out.append("head=%.3f not in top third [%.3f,%.3f]" % [top, third, lintel - 0.05])
-	if x0 < wx0 - TOL or x1 > wx1 + TOL:
-		out.append("x=[%.3f,%.3f] win=[%.3f,%.3f]" % [x0, x1, wx0, wx1])
-	return " ".join(out)
+	if absf(float(g["bot"]) - float(g["sill"])) > 0.02:
+		out.append("bottom=%.3f off counter %.3f" % [g["bot"], g["sill"]])
+	if float(g["top"]) < float(g["third"]) or float(g["top"]) > float(g["lintel"]) - 0.05:
+		out.append("head=%.3f not in top third [%.3f,%.3f]" % [g["top"], g["third"], float(g["lintel"]) - 0.05])
+	if float(g["x0"]) < float(g["wx0"]) - TOL or float(g["x1"]) > float(g["wx1"]) + TOL:
+		out.append("x=[%.3f,%.3f] win=[%.3f,%.3f]" % [g["x0"], g["x1"], g["wx0"], g["wx1"]])
+	return out
+
+static func window_faults(lift: float, report: bool = false) -> String:
+	var root: Node = (Engine.get_main_loop() as SceneTree).root
+	var spr: Sprite3D = _window_receptionist(root)
+	var face: Sprite3D = _window_face(root)
+	if spr == null or face == null:
+		return "missing rec=%s face=%s" % [spr != null, face != null]
+	var g: Dictionary = _window_geom(spr, face, lift)
+	if report:
+		return _window_report(g)
+	return " ".join(_window_fault_list(g))
 
 ## board: the reception window's top board (Spec.RECEPTION_BOARD_TOP, face-art px row) sits right under the wing
 ## awning's lowest screen edge from the play camera: |gap| <= BOARD_TOL px. plant_board moves the board 6 rows down.
@@ -159,6 +177,7 @@ static func board_fault(shift: float) -> String:
 ## Cloth light: every awning and the stall tarp is lit like the faces (wrap shader face_light 1, bound to the hub
 ## light map). plant_cloth turns one off and must FAIL.
 const LightRt := preload("res://scripts/graphics/light_rt.gd")
+const Door := preload("res://scripts/debug/hub_awning_check/check_door.gd")
 var cloth: String:
 	get:
 		return cloth_faults(cloths(), -1)
@@ -201,29 +220,4 @@ var plant_door: String:
 		return "caught" if door_faults(0.5).contains("door") else "missed"
 
 static func door_faults(lift: float) -> String:
-	var t := Engine.get_main_loop() as SceneTree
-	var pl := t.get_first_node_in_group("player") as Node3D
-	var top: float = 1.5
-	for c in pl.find_children("*", "CollisionShape3D", true, false):
-		var sh: Shape3D = (c as CollisionShape3D).shape
-		if sh is BoxShape3D:
-			top = (c as Node3D).position.y + (sh as BoxShape3D).size.y * 0.5
-	var out: PackedStringArray = PackedStringArray()
-	var n: int = 0
-	for c in t.root.find_children("FrontFaceCollider", "CollisionShape3D", true, false):
-		var col := c as CollisionShape3D
-		var size: Vector3 = (col.shape as BoxShape3D).size
-		var p: Vector3 = col.global_position + Vector3(0.0, size.y * lift, 0.0)
-		var face_z: float = -INF
-		var big: int = 0
-		for s in col.get_parent().get_children():
-			var sp := s as Sprite3D
-			if sp != null and sp.texture != null and sp.texture.get_width() > big:  # the face art, not a lamp
-				big = sp.texture.get_width()
-				face_z = sp.global_position.z
-		n += 1
-		if p.y - size.y * 0.5 > 0.05 or p.y + size.y * 0.5 < top or p.z + size.z * 0.5 < face_z - 0.005:
-			out.append("%s:door y=[%.2f,%.2f] front=%.2f face=%.2f" % [col.get_parent().name, p.y - size.y * 0.5, p.y + size.y * 0.5, p.z + size.z * 0.5, face_z])
-	if n < 2:
-		out.append("door_colliders=%d<2" % n)
-	return " ".join(out)
+	return Door.door_faults(lift)

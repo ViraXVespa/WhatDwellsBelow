@@ -9,9 +9,9 @@ const Disp := preload("res://scripts/display_mode.gd")
 const DynRes := preload("res://scripts/graphics/dyn_res.gd")
 
 static func page_audio(host: Node) -> void:
-	_slider(host, App.tr("settings_pages.master_volume"), float(App.vol_master), 0.0, 1.0, 0.01, func(v: float) -> void: App.set_volume("master", v))
-	_slider(host, App.tr("settings_pages.music_volume"), float(App.vol_music), 0.0, 1.0, 0.01, func(v: float) -> void: App.set_volume("music", v))
-	_slider(host, App.tr("settings_pages.sfx_volume"), float(App.vol_sfx), 0.0, 1.0, 0.01, func(v: float) -> void: App.set_volume("sfx", v))
+	_slider(host, App.tr("settings_pages.master_volume"), float(App.vol_master), Vector3(0.0, 1.0, 0.01), func(v: float) -> void: App.set_volume("master", v))
+	_slider(host, App.tr("settings_pages.music_volume"), float(App.vol_music), Vector3(0.0, 1.0, 0.01), func(v: float) -> void: App.set_volume("music", v))
+	_slider(host, App.tr("settings_pages.sfx_volume"), float(App.vol_sfx), Vector3(0.0, 1.0, 0.01), func(v: float) -> void: App.set_volume("sfx", v))
 
 static func page_graphics(host: Node) -> void:
 	var filt: int = SpriteFilt.clamp_id(int(App.sprite_filter), false)
@@ -37,7 +37,7 @@ static func page_graphics(host: Node) -> void:
 	host.info_box.add_child(row)
 	host.info_btns.append(mips)
 	host.info_btns.append(aniso)
-	_slider(host, App.tr("settings_pages.camera_zoom"), float(App.cam_zoom), T.ZOOM_MIN, T.ZOOM_MAX, 0.05, func(v: float) -> void:
+	_slider(host, App.tr("settings_pages.camera_zoom"), float(App.cam_zoom), Vector3(T.ZOOM_MIN, T.ZOOM_MAX, 0.05), func(v: float) -> void:
 		if App.has_method("set_zoom"):
 			App.set_zoom(v)
 		else:
@@ -81,7 +81,7 @@ static func page_graphics(host: Node) -> void:
 		View.apply_col(host)
 		View.focus_col(host)
 	))
-	_slider(host, App.tr("settings_pages.aim_line_opacity"), float(App.bal.aim_line_opacity), 0.05, 1.0, 0.05, func(v: float) -> void:
+	_slider(host, App.tr("settings_pages.aim_line_opacity"), float(App.bal.aim_line_opacity), Vector3(0.05, 1.0, 0.05), func(v: float) -> void:
 		App.bal.aim_line_opacity = v
 	)
 
@@ -122,8 +122,9 @@ static func _focus_named(host: Node, title: String) -> void:
 				return
 	View.focus_col(host)
 
-static func _slider(host: Node, title: String, value: float, lo: float, hi: float, step: float, on_change: Callable) -> void:
-	var shell: VBoxContainer = MenuUtil.slider_row(host, title, value, lo, hi, step, on_change, false, 640.0)
+## lo_hi_step is (lo, hi, step).
+static func _slider(host: Node, title: String, value: float, lo_hi_step: Vector3, on_change: Callable) -> void:
+	var shell: VBoxContainer = MenuUtil.slider_row(host, title, value, lo_hi_step.x, lo_hi_step.y, lo_hi_step.z, on_change, false, 640.0)
 	shell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	host.info_box.add_child(shell)
 	var sl: HSlider = shell.get_child(shell.get_child_count() - 1) as HSlider

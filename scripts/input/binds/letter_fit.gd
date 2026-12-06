@@ -20,17 +20,27 @@ static var learned: Dictionary = {}
 ## action -> [letter, physical] for letter defaults currently moved off their label.
 static var fitted: Dictionary = {}
 
-## Pure: which letter actions must fall back, for label_phys (letter -> physical key printing it; a missing letter
-## is at its QWERTY position). Returns {action: physical}.
-static func plan(label_phys: Dictionary) -> Dictionary:
+## Physical keys already held by a positioned (non-letter) bind.
+static func _taken_keys() -> Dictionary:
 	var taken: Dictionary = {}
-	var letters: Array = []
 	for r: Dictionary in Table.ROWS:
 		if str(r.get("rebind", "")) != "" and not MENU_ONLY.has(str(r.id)):
 			for k: int in r.get("kb", []):
 				taken[k] = true
+	return taken
+
+static func _letter_pairs() -> Array:
+	var letters: Array = []
+	for r: Dictionary in Table.ROWS:
 		for l: int in r.get("letter", []):
 			letters.append([str(r.id), l])
+	return letters
+
+## Pure: which letter actions must fall back, for label_phys (letter -> physical key printing it; a missing letter
+## is at its QWERTY position). Returns {action: physical}.
+static func plan(label_phys: Dictionary) -> Dictionary:
+	var taken: Dictionary = _taken_keys()
+	var letters: Array = _letter_pairs()
 	var label_at: Dictionary = {}
 	for pair: Array in letters:
 		label_at[int(label_phys.get(pair[1], pair[1]))] = true
@@ -91,6 +101,12 @@ static func _place(action: String, letter: int, phys: int) -> void:
 	InputMap.action_erase_event(action, cur)
 	InputMap.action_add_event(action, ev)
 
+static func _is_letter_row(code: int) -> bool:
+	for r: Dictionary in Table.ROWS:
+		if r.get("letter", []).has(code):
+			return true
+	return false
+
 ## A key press on a layout that differs from QWERTY teaches where a letter sits; a new clash re-fits at once and
 ## lets go of the letter action this press fired by mistake. Returns true when the binds changed.
 static func learn(event: InputEvent) -> bool:
@@ -101,11 +117,7 @@ static func learn(event: InputEvent) -> bool:
 	var phys: int = int(k.physical_keycode)
 	if code == 0 or phys == 0 or code == phys or int(learned.get(code, phys)) == phys and learned.has(code):
 		return false
-	var is_letter := false
-	for r: Dictionary in Table.ROWS:
-		if r.get("letter", []).has(code):
-			is_letter = true
-	if not is_letter:
+	if not _is_letter_row(code):
 		return false
 	learned[code] = phys
 	var before: Dictionary = fitted.duplicate(true)

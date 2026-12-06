@@ -7,17 +7,23 @@ const Floor := preload("res://scripts/ui/gear_board/floor.gd")
 const Build := preload("res://scripts/ui/gear_board/board_build.gd")
 const PromptView := preload("res://scripts/ui/prompt_view.gd")
 
-static func refresh(ui: CanvasLayer) -> void:
+static func _refresh_stats(ui: CanvasLayer) -> void:
 	if ui.get("gear_stats_title") != null and ui.gear_stats_title:
 		ui.gear_stats_title.text = Text.stats_title(ui)
 	if ui.get("gear_stats") != null and ui.gear_stats:
 		ui.gear_stats.text = Text.stats_body(ui)
 		_journal_stat_rows(ui)
-	load("res://scripts/ui/gear_board.gd")._paint_hint(ui)
+
+static func _refresh_pages(ui: CanvasLayer) -> void:
 	if ui.get("gear_page_left") != null and ui.gear_page_left:
 		PromptView.fill(ui.gear_page_left, [{"page_prev": true}], 16, ThemeS.INK_SOFT)
 	if ui.get("gear_page_right") != null and ui.gear_page_right:
 		PromptView.fill(ui.gear_page_right, [{"page_next": true}], 16, ThemeS.INK_SOFT)
+
+static func refresh(ui: CanvasLayer) -> void:
+	_refresh_stats(ui)
+	load("res://scripts/ui/gear_board.gd")._paint_hint(ui)
+	_refresh_pages(ui)
 	Floor.sync(ui)
 	if load("res://scripts/ui/gear_board.gd")._on(ui, "gear_tip_ready") or load("res://scripts/ui/gear_board.gd")._on(ui, "gear_hover"):
 		load("res://scripts/ui/gear_board.gd").place_tip(ui)

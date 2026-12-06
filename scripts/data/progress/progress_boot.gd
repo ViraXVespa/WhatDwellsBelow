@@ -46,16 +46,15 @@ static func reset_meta(p: Object) -> void:
 	Gear.ensure_required_slots(p)
 	Cons.grant_starters(p)
 
-static func begin_run_loadout(p: Object) -> void:
+## Everything in the bag goes to the bank at the start of a run; artifacts are left behind.
+static func _bank_bag(p: Object) -> void:
 	for it in p.bag:
 		if str(it.get("kind", "")) != "artifact":
 			p.bank_items.append(it)
 	p.bag.clear()
-	p.clear_food()
-	p.potion_cd = 0.0
-	p.mana = p.mana_max()
-	for id in p.SKILLS:
-		p.skills_run[id] = 0.0
+
+## Slots for the run: required pieces or held picks, keeping the potion and food slots as they were.
+static func _reset_slots(p: Object) -> void:
 	var keep_pot: Dictionary = (p.slots.get("potion", {}) as Dictionary).duplicate(true)
 	var keep_food: Dictionary = (p.slots.get("food", {}) as Dictionary).duplicate(true)
 	for s in p.SLOTS:
@@ -70,6 +69,15 @@ static func begin_run_loadout(p: Object) -> void:
 		p.slots["food"] = keep_food
 	else:
 		p.slots["food"] = {}
+
+static func begin_run_loadout(p: Object) -> void:
+	_bank_bag(p)
+	p.clear_food()
+	p.potion_cd = 0.0
+	p.mana = p.mana_max()
+	for id in p.SKILLS:
+		p.skills_run[id] = 0.0
+	_reset_slots(p)
 	Cons.note_dive(p)
 	p.tool_type = str(p.slots.tool.get("tool", p.tool_type))
 	App.weapon = str(p.slots.weapon.get("weapon", p.pick_weapon))

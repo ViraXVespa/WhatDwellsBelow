@@ -53,17 +53,24 @@ static func _capture(host: Node) -> void:
 		return
 	# full/ copy at every scale (100% too), so `shots.py zoom --space full` always finds an original.
 	last_full = img.duplicate() as Image if Args.full_dir() != "" else null
-	var pct: int = Args.scale_pct()
-	if pct < 100:
-		var w: int = maxi(1, int(float(img.get_width()) * (float(pct) / 100.0)))
-		var h: int = maxi(1, int(float(img.get_height()) * (float(pct) / 100.0)))
-		img.resize(w, h, Image.INTERPOLATE_BILINEAR)
+	img = _scaled(img)
 	var path: String = Args.out_path()
 	keep_full(path.get_file())
 	var err: Error = img.save_png(path)
 	if err != OK:
 		_fail(host, "save_%d" % int(err))
 		return
+	_capture_finish(host, img, path)
+
+static func _scaled(img: Image) -> Image:
+	var pct: int = Args.scale_pct()
+	if pct < 100:
+		var w: int = maxi(1, int(float(img.get_width()) * (float(pct) / 100.0)))
+		var h: int = maxi(1, int(float(img.get_height()) * (float(pct) / 100.0)))
+		img.resize(w, h, Image.INTERPOLATE_BILINEAR)
+	return img
+
+static func _capture_finish(host: Node, img: Image, path: String) -> void:
 	var nbytes: int = 0
 	if FileAccess.file_exists(path):
 		var f: FileAccess = FileAccess.open(path, FileAccess.READ)
@@ -167,12 +174,7 @@ static func _read_frame(host: Node) -> Image:
 		return null
 	# full/ copy at every scale (100% too), so `shots.py zoom --space full` always finds an original.
 	last_full = img.duplicate() as Image if Args.full_dir() != "" else null
-	var pct: int = Args.scale_pct()
-	if pct < 100:
-		var w: int = maxi(1, int(float(img.get_width()) * (float(pct) / 100.0)))
-		var h: int = maxi(1, int(float(img.get_height()) * (float(pct) / 100.0)))
-		img.resize(w, h, Image.INTERPOLATE_BILINEAR)
-	return img
+	return _scaled(img)
 
 static func _write_strip() -> void:
 	if _strips.is_empty():

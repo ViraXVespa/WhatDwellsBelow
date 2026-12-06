@@ -4,7 +4,13 @@ const Dbg := preload("res://scripts/app/dbg.gd")
 const Seal := preload("res://scripts/dungeon/gen/outline_seal.gd")
 const FLOOR := 1
 
-static func _on_rim(grid: PackedByteArray, gw: int, gh: int, per: int, mid: Vector2, nrm: Vector2) -> bool:
+## The outline job: the gen grid and its scale, the spans being emitted, the room-rim hashes and the fine solid
+## grid. Built once by stamp() and handed to _stamp_rect / _emit_edge / _on_rim / _room_rim_hash.
+static func _on_rim(ctx: Dictionary, mid: Vector2, nrm: Vector2) -> bool:
+	var grid: PackedByteArray = ctx["grid"]
+	var gw: int = ctx["w"]
+	var gh: int = ctx["h"]
+	var per: int = ctx["per"]
 	var inn: Vector2 = mid + nrm * 0.6
 	var outp: Vector2 = mid - nrm * 0.6
 	var ix: int = int(floor(inn.x / float(per)))
@@ -27,13 +33,17 @@ static func _rim_add(bucket: Dictionary, key: int, a0: float, a1: float) -> void
 	var rows: Array = bucket[key]
 	rows.append(Vector2(lo, hi))
 
-static func _room_rim_hash(horiz: Dictionary, vert: Dictionary, x0: float, y0: float, x1: float, y1: float) -> void:
-	_rim_add(horiz, int(round(y0)), x0, x1)
-	_rim_add(horiz, int(round(y1)), x0, x1)
-	_rim_add(vert, int(round(x0)), y0, y1)
-	_rim_add(vert, int(round(x1)), y0, y1)
+static func _room_rim_hash(ctx: Dictionary, rect: Rect2) -> void:
+	var horiz: Dictionary = ctx["horiz"]
+	var vert: Dictionary = ctx["vert"]
+	_rim_add(horiz, int(round(rect.position.y)), rect.position.x, rect.end.x)
+	_rim_add(horiz, int(round(rect.end.y)), rect.position.x, rect.end.x)
+	_rim_add(vert, int(round(rect.position.x)), rect.position.y, rect.end.y)
+	_rim_add(vert, int(round(rect.end.x)), rect.position.y, rect.end.y)
 
-static func _on_collinear_room_rim(horiz: Dictionary, vert: Dictionary, mid: Vector2, dir: Vector2) -> bool:
+static func _on_collinear_room_rim(ctx: Dictionary, mid: Vector2, dir: Vector2) -> bool:
+	var horiz: Dictionary = ctx["horiz"]
+	var vert: Dictionary = ctx["vert"]
 	if absf(dir.x) >= absf(dir.y):
 		var y: int = int(round(mid.y))
 		if not horiz.has(y):
@@ -54,30 +64,31 @@ static func _on_collinear_room_rim(horiz: Dictionary, vert: Dictionary, mid: Vec
 			return true
 	return false
 
-static func _emit_edge(spans: Array, grid: PackedByteArray, gw: int, gh: int, per: int, a: Vector2, b: Vector2, nrm: Vector2, horiz: Dictionary, vert: Dictionary, skip_rims: bool) -> void:
+static func _emit_edge(ctx: Dictionary, a: Vector2, b: Vector2, nrm: Vector2, skip_rims: bool) -> void:
 	var d: Vector2 = b - a
 	var span_l: float = d.length()
 	if span_l < 0.04:
 		return
 	var dir: Vector2 = d / span_l
-	var step: float = float(maxi(1, per))
+	var step: float = float(maxi(1, int(ctx["per"])))
+	var spans: Array = ctx["spans"]
 	var t: float = 0.0
 	var run0: float = -1.0
 	while t < span_l - 0.001:
 		var t1: float = minf(span_l, t + step)
 		var mid: Vector2 = a + dir * ((t + t1) * 0.5)
-		var keep: bool = _on_rim(grid, gw, gh, per, mid, nrm)
-		if keep and skip_rims and _on_collinear_room_rim(horiz, vert, mid, dir):
+		var keep: bool = _on_rim(ctx, mid, nrm)
+		if keep and skip_rims and _on_collinear_room_rim(ctx, mid, dir):
 			keep = false
 		if keep:
 			if run0 < 0.0:
 				run0 = t
 		elif run0 >= 0.0:
-			Seal._emit_frag_run(spans, a, dir, run0, t, nrm)
+			Seal._emit_frag_run(spans, a, dir, Vector2(run0, t), nrm)
 			run0 = -1.0
 		t = t1
 	if run0 >= 0.0:
-		Seal._emit_frag_run(spans, a, dir, run0, span_l, nrm)
+		Seal._emit_frag_run(spans, a, dir, Vector2(run0, span_l), nrm)
 
 static func _rect(x0: float, y0: float, x1: float, y1: float) -> PackedVector2Array:
 	var poly: PackedVector2Array = PackedVector2Array()
@@ -110,14 +121,17 @@ static func _fill_axis_rect(solid: PackedByteArray, sw: int, sh: int, poly: Pack
 		y += 1
 	return true
 
-static func _stamp_rect(solid: PackedByteArray, sw: int, sh: int, spans: Array, grid: PackedByteArray, gw: int, gh: int, per: int, x0: float, y0: float, x1: float, y1: float, horiz: Dictionary, vert: Dictionary, skip_rims: bool) -> void:
-	if x1 <= x0 or y1 <= y0:
+static func _stamp_rect(ctx: Dictionary, rect: Rect2, skip_rims: bool) -> void:
+	if rect.size.x <= 0.0 or rect.size.y <= 0.0:
 		return
-	_fill_axis_rect(solid, sw, sh, _rect(x0, y0, x1, y1), 1)
-	_emit_edge(spans, grid, gw, gh, per, Vector2(x0, y0), Vector2(x1, y0), Vector2(0.0, 1.0), horiz, vert, skip_rims)
-	_emit_edge(spans, grid, gw, gh, per, Vector2(x1, y0), Vector2(x1, y1), Vector2(-1.0, 0.0), horiz, vert, skip_rims)
-	_emit_edge(spans, grid, gw, gh, per, Vector2(x1, y1), Vector2(x0, y1), Vector2(0.0, -1.0), horiz, vert, skip_rims)
-	_emit_edge(spans, grid, gw, gh, per, Vector2(x0, y1), Vector2(x0, y0), Vector2(1.0, 0.0), horiz, vert, skip_rims)
+	var solid: PackedByteArray = ctx["solid"]
+	var sw: int = ctx["sw"]
+	var sh: int = ctx["sh"]
+	_fill_axis_rect(solid, sw, sh, _rect(rect.position.x, rect.position.y, rect.end.x, rect.end.y), 1)
+	_emit_edge(ctx, Vector2(rect.position.x, rect.position.y), Vector2(rect.end.x, rect.position.y), Vector2(0.0, 1.0), skip_rims)
+	_emit_edge(ctx, Vector2(rect.end.x, rect.position.y), Vector2(rect.end.x, rect.end.y), Vector2(-1.0, 0.0), skip_rims)
+	_emit_edge(ctx, Vector2(rect.end.x, rect.end.y), Vector2(rect.position.x, rect.end.y), Vector2(0.0, -1.0), skip_rims)
+	_emit_edge(ctx, Vector2(rect.position.x, rect.end.y), Vector2(rect.position.x, rect.position.y), Vector2(1.0, 0.0), skip_rims)
 
 ## Outline resolution is fixed at 1 m (no tunable).
 const FINE_M := 1.0
@@ -150,15 +164,20 @@ static func stamp(data: Dictionary, rng: RandomNumberGenerator, bal: Object) -> 
 	var loops: Array = []
 	var horiz: Dictionary = {}
 	var vert: Dictionary = {}
+	var ctx: Dictionary = {
+		"grid": grid, "w": w, "h": h, "per": per, "spans": spans,
+		"horiz": horiz, "vert": vert, "solid": solid, "sw": sw, "sh": sh,
+	}
 	for room_v in rooms:
 		var room: Dictionary = room_v
 		var x0: float = float(int(room["x"])) * scale
 		var y0: float = float(int(room["y"])) * scale
 		var x1: float = float(int(room["x"]) + int(room["w"])) * scale
 		var y1: float = float(int(room["y"]) + int(room["h"])) * scale
-		_stamp_rect(solid, sw, sh, spans, grid, w, h, per, x0, y0, x1, y1, horiz, vert, false)
+		var rect := Rect2(x0, y0, x1 - x0, y1 - y0)
+		_stamp_rect(ctx, rect, false)
 		loops.append(_rect(x0, y0, x1, y1))
-		_room_rim_hash(horiz, vert, x0, y0, x1, y1)
+		_room_rim_hash(ctx, rect)
 	for hall_v in halls:
 		var hall: Dictionary = hall_v
 		if str(hall.get("k", "")) == "band":
@@ -167,7 +186,8 @@ static func stamp(data: Dictionary, rng: RandomNumberGenerator, bal: Object) -> 
 		var hy0: float = float(int(hall["y0"])) * scale
 		var hx1: float = float(int(hall["x1"]) + 1) * scale
 		var hy1: float = float(int(hall["y1"]) + 1) * scale
-		_stamp_rect(solid, sw, sh, spans, grid, w, h, per, hx0, hy0, hx1, hy1, horiz, vert, true)
+		var hrect := Rect2(hx0, hy0, hx1 - hx0, hy1 - hy0)
+		_stamp_rect(ctx, hrect, true)
 		loops.append(_rect(hx0, hy0, hx1, hy1))
 	Seal._seal_gaps(solid, sw, sh, spans)
 	Dbg.lt_dnote("outline_loops", str(loops.size()))

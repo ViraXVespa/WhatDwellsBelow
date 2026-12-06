@@ -66,35 +66,56 @@ static func _has_white_copy(p: Object, it: Dictionary) -> bool:
 			return true
 	return Kit.is_starter(p, it)
 
-static func add_item(p: Object, it: Dictionary) -> bool:
-	if it.is_empty():
+static func _stack_food_slot(p: Object, it: Dictionary) -> bool:
+	var slot_it: Dictionary = p.slots.get("food", {})
+	if slot_it.is_empty() or str(slot_it.get("food", "")) != str(it.get("food", "")):
 		return false
+	var nxt: int = int(slot_it.stack) + int(it.stack)
+	if not App.in_dungeon:
+		nxt = mini(nxt, int(App.bal.food_bring_max))
+	slot_it.stack = nxt
+	p.slots["food"] = slot_it
+	return true
+
+static func _fill_potion_slot(p: Object, it: Dictionary) -> bool:
+	var pot: Dictionary = p.slots.get("potion", {})
+	if not pot.is_empty():
+		return false
+	it.stack = 1
+	if int(it.get("charge_max", 0)) <= 0:
+		it.charge_max = maxi(2, int(it.get("charges", 2)))
+	if int(it.get("charges", 0)) <= 0:
+		it.charges = int(it.charge_max)
+	p.slots["potion"] = it
+	return true
+
+static func _grant_white_smith(p: Object, it: Dictionary) -> bool:
 	if str(it.get("rarity", "white")) == "white" and _has_white_copy(p, it):
 		Kit.grant_smith(p, it)
 		return true
-	if str(it.kind) == "food" and not App.in_dungeon:
+	return false
+
+## In-dungeon slot route: food stacks on the food slot, a potion fills the empty potion slot.
+## False means the item did not land and goes to the bag instead.
+static func _add_to_slot(p: Object, it: Dictionary, kind: String) -> bool:
+	if kind == "food":
+		return _stack_food_slot(p, it)
+	if kind == "potion":
+		return _fill_potion_slot(p, it)
+	return false
+
+static func add_item(p: Object, it: Dictionary) -> bool:
+	if it.is_empty():
+		return false
+	if _grant_white_smith(p, it):
+		return true
+	var kind: String = str(it.kind)
+	if kind == "food" and not App.in_dungeon:
 		return load("res://scripts/data/progress_gear/consumable.gd").add_food_item(p, it)
-	if str(it.kind) == "potion" and not App.in_dungeon:
+	if kind == "potion" and not App.in_dungeon:
 		return load("res://scripts/data/progress_gear/consumable.gd").hold_potion(p, it)
-	if str(it.kind) == "food":
-		var slot_it: Dictionary = p.slots.get("food", {})
-		if not slot_it.is_empty() and str(slot_it.get("food", "")) == str(it.get("food", "")):
-			var nxt: int = int(slot_it.stack) + int(it.stack)
-			if not App.in_dungeon:
-				nxt = mini(nxt, int(App.bal.food_bring_max))
-			slot_it.stack = nxt
-			p.slots["food"] = slot_it
-			return true
-	if str(it.kind) == "potion":
-		var pot: Dictionary = p.slots.get("potion", {})
-		if pot.is_empty():
-			it.stack = 1
-			if int(it.get("charge_max", 0)) <= 0:
-				it.charge_max = maxi(2, int(it.get("charges", 2)))
-			if int(it.get("charges", 0)) <= 0:
-				it.charges = int(it.charge_max)
-			p.slots["potion"] = it
-			return true
+	if _add_to_slot(p, it, kind):
+		return true
 	return add_to_bag(p, it)
 
 static func add_to_bag(p: Object, it: Dictionary) -> bool:
@@ -129,6 +150,28 @@ static func remove_uid(p: Object, uid: int) -> Dictionary:
 			return it
 	return {}
 
+## Move the currently worn piece to the bag so the slot is free. False when it cannot move:
+## the new piece goes back to the bag and the equip fails.
+static func _swap_out(p: Object, slot: String, it: Dictionary) -> bool:
+	var cur: Dictionary = p.slots.get(slot, {})
+	if cur.is_empty():
+		return true
+	if not bag_can_accept(p, cur):
+		add_to_bag(p, it)
+		return false
+	p.slots[slot] = {}
+	if not add_to_bag(p, cur):
+		p.slots[slot] = cur
+		add_to_bag(p, it)
+		return false
+	return true
+
+static func _apply_weapon(p: Object, it: Dictionary) -> void:
+	App.weapon = str(it.get("weapon", "great_axe"))
+	var pl: CharacterBody3D = p._player()
+	if pl and pl.has_method("set_weapon"):
+		pl.set_weapon(App.weapon)
+
 static func equip_uid(p: Object, uid: int) -> String:
 	var it: Dictionary = remove_uid(p, uid)
 	if it.is_empty():
@@ -142,24 +185,13 @@ static func equip_uid(p: Object, uid: int) -> String:
 		if t != "" and t != p.tool_type:
 			add_to_bag(p, it)
 			return App.tr("gear_bag.tool_locked_to_this_run") % p.tool_type
-	var cur: Dictionary = p.slots.get(slot, {})
-	if not cur.is_empty():
-		if not bag_can_accept(p, cur):
-			add_to_bag(p, it)
-			return App.tr("common.bag_full")
-		p.slots[slot] = {}
-		if not add_to_bag(p, cur):
-			p.slots[slot] = cur
-			add_to_bag(p, it)
-			return App.tr("common.bag_full")
+	if not _swap_out(p, slot, it):
+		return App.tr("common.bag_full")
 	p.slots[slot] = it
 	if slot == "food":
 		p._clamp_food_slot()
 	if slot == "weapon":
-		App.weapon = str(it.get("weapon", "great_axe"))
-		var pl: CharacterBody3D = p._player()
-		if pl and pl.has_method("set_weapon"):
-			pl.set_weapon(App.weapon)
+		_apply_weapon(p, it)
 	p._sync_artifacts()
 	p._refresh_player_hp()
 	return App.tr("gear_bag.equipped_name").format({"name": str(it.name)})

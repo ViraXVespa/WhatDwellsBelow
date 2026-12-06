@@ -23,15 +23,20 @@ static func spawn_vein(host: Node, r: Dictionary) -> void:
 	Place.place_n(host, [r], n, what)
 	host._note("vein")
 
+## Rooms props may scatter in: normal/base rooms away from spawn.
+## Shared with spawn.gd's queue: one filter, one fallback.
+static func _scatterable(host: Node, r: Dictionary) -> bool:
+	var k := str(r.get("kind", "normal"))
+	if k == "spawn" or k == "boss" or k == "extract_gate" or k == "shop" or k == "puzzle":
+		return false
+	if host._near_spawn(host._center_room(r)):
+		return false
+	return k == "normal" or k == "base"
+
 static func scatter_rooms(host: Node) -> Array:
 	var out: Array = []
 	for r in host.data.get("rooms", []):
-		var k := str(r.get("kind", "normal"))
-		if k == "spawn" or k == "boss" or k == "extract_gate" or k == "shop" or k == "puzzle":
-			continue
-		if host._near_spawn(host._center_room(r)):
-			continue
-		if k == "normal" or k == "base":
+		if _scatterable(host, r):
 			out.append(r)
 	if out.is_empty():
 		var fallback: Dictionary = host._away_room()

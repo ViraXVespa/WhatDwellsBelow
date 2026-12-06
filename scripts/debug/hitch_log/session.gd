@@ -42,7 +42,7 @@ static func bench_reset(mult_value: float) -> void:
 	Rows.set_tree_split(-1.0, -1.0, -1.0)
 	Rows.clear_edge()
 	Rows.set_bench_ms(-1.0)
-	Rows.set_lit_mark(-1.0, -1.0, -1)
+	Rows.set_lit_mark({"lit_ms": -1.0, "sample_ms": -1.0, "sample_n": -1})
 	Rows.set_render_ms(-1.0, -1.0)
 	Rows.set_lit_peak(-1.0, "")
 	Rows.set_unscored(false)

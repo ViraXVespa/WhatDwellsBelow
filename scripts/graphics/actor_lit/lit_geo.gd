@@ -11,8 +11,8 @@ static var _pin_at: Dictionary = {}
 static var _air_at: Dictionary = {}
 static var _mesh_at: Dictionary = {}
 
-static func _sole_xz(lit: Variant, tx: float, ty: float, tw: float, th: float, tucked: bool = true) -> Vector2:
-	var dropped: Vector2 = _drop_floor(lit, _sole_world(lit, tx, ty, tw, th))
+static func _sole_xz(lit: Variant, texel: Vector2, tex_size: Vector2, tucked: bool = true) -> Vector2:
+	var dropped: Vector2 = _drop_floor(lit, _sole_world(lit, texel, tex_size))
 	# Drop lands down-screen of the boot. Pull up-screen so the sole tucks under it.
 	var tuck: float = lit.spr.pixel_size * (2.0 + float(lit.foot)) if tucked else 0.0
 	# Hub marks snap to hub grid cells (K.GRID_M) (up to a cell down-screen): tuck two more cells so both boots (heels above their toes too) sit on the mark.
@@ -27,17 +27,17 @@ static func _sole_xz(lit: Variant, tx: float, ty: float, tw: float, th: float, t
 	return dropped + back * tuck
 
 ## World point of a sticker texel (billboard axis, sprite origin, pixel size).
-static func _sole_world(lit: Variant, tx: float, ty: float, tw: float, th: float) -> Vector3:
+static func _sole_world(lit: Variant, texel: Vector2, tex_size: Vector2) -> Vector3:
 	var ox: float = lit.spr.offset.x
 	var oy: float = lit.spr.offset.y
 	if lit.spr.centered:
-		ox -= tw * 0.5
-		oy -= th * 0.5
-	var g: float = tx / tw
+		ox -= tex_size.x * 0.5
+		oy -= tex_size.y * 0.5
+	var g: float = texel.x / tex_size.x
 	if lit._flip:
 		g = 1.0 - g
-	var lx: float = (ox + g * tw) * lit.spr.pixel_size
-	var ly: float = (oy + (th - ty)) * lit.spr.pixel_size
+	var lx: float = (ox + g * tex_size.x) * lit.spr.pixel_size
+	var ly: float = (oy + (tex_size.y - texel.y)) * lit.spr.pixel_size
 	var axis: Vector3 = _bill_x(lit)
 	return lit.spr.global_position + axis * lx + Vector3(0.0, ly, 0.0)
 
@@ -132,26 +132,27 @@ static func _h_of(ty: float, soles: Vector4, px: float) -> float:
 	return maxf(maxf(soles.y, soles.w) - ty, 0.0) * px
 
 ## Feet-relative ground pin. The first sight of a pose fills the cache; later frames look it up.
-static func pin_xz(lit: Variant, tx: float, ty: float, tw: float, th: float, tucked: bool, feet: Vector2) -> Vector2:
-	var key: String = _pin_key(lit, tx, ty, tw, th, tucked)
+static func pin_xz(lit: Variant, texel: Vector2, tex_size: Vector2, tucked: bool, feet: Vector2) -> Vector2:
+	var key: String = _pin_key(lit, texel, tex_size, tucked)
 	if _pin_at.has(key):
 		return _pin_at[key] as Vector2
-	var got: Vector2 = _sole_xz(lit, tx, ty, tw, th, tucked) - feet
+	var got: Vector2 = _sole_xz(lit, texel, tex_size, tucked) - feet
 	_pin_at[key] = got
 	return got
 
 ## Straight-down air pin (no camera drop). Cached the same way.
-static func air_pin(lit: Variant, tx: float, ty: float, tw: float, th: float, feet: Vector2) -> Vector2:
-	var key: String = "air|" + _pin_key(lit, tx, ty, tw, th, false)
+static func air_pin(lit: Variant, texel: Vector2, tex_size: Vector2, feet: Vector2) -> Vector2:
+	var key: String = "air|" + _pin_key(lit, texel, tex_size, false)
 	if _air_at.has(key):
 		return _air_at[key] as Vector2
-	var world: Vector3 = _sole_world(lit, tx, ty, tw, th)
+	var world: Vector3 = _sole_world(lit, texel, tex_size)
 	var got: Vector2 = Vector2(world.x, world.z) - feet
 	_air_at[key] = got
 	return got
 
 ## One sun-sheared quad per pose. Point and dungeon slots re-aim it in the shader.
-static func sun_mesh(lit: Variant, tex: Texture2D, soles: Vector4, fl: Vector2, fr: Vector2, px: float) -> ArrayMesh:
+static func sun_mesh(lit: Variant, tex: Texture2D, soles: Vector4, fl: Vector2, fr: Vector2) -> ArrayMesh:
+	var px: float = (lit.spr as Sprite3D).pixel_size
 	var key: String = "%s|%s|%s|%s|%s|%s|%s|%s|%s" % [
 		tex.resource_path, lit._flip, snappedf(px, 0.000001),
 		snappedf(fl.x, 0.01), snappedf(fl.y, 0.01), snappedf(fr.x, 0.01), snappedf(fr.y, 0.01),
@@ -163,7 +164,7 @@ static func sun_mesh(lit: Variant, tex: Texture2D, soles: Vector4, fl: Vector2, 
 	_mesh_at[key] = mesh
 	return mesh
 
-static func _pin_key(lit: Variant, tx: float, ty: float, tw: float, th: float, tucked: bool) -> String:
+static func _pin_key(lit: Variant, texel: Vector2, tex_size: Vector2, tucked: bool) -> String:
 	var spr: Sprite3D = lit.spr as Sprite3D
 	var off: Vector2 = Vector2.ZERO
 	var px: float = 0.0
@@ -175,7 +176,7 @@ static func _pin_key(lit: Variant, tx: float, ty: float, tw: float, th: float, t
 		centered = spr.centered
 		y = spr.global_position.y
 	return "%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s" % [
-		snappedf(tx, 0.01), snappedf(ty, 0.01), snappedf(tw, 0.01), snappedf(th, 0.01),
+		snappedf(texel.x, 0.01), snappedf(texel.y, 0.01), snappedf(tex_size.x, 0.01), snappedf(tex_size.y, 0.01),
 		tucked, lit._flip, snappedf(px, 0.000001), snappedf(off.x, 0.01), snappedf(off.y, 0.01),
 		centered, lit.foot, snappedf(y, 0.01), _view_key(lit),
 	]

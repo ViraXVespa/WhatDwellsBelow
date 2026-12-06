@@ -43,23 +43,35 @@ static func record(subject_id: String) -> Dictionary:
 	return doc
 
 
+static func _is_foe(kind: String) -> bool:
+	return kind == "enemy" or kind == "sub-boss" or kind == "boss"
+
+static func _is_item(kind: String) -> bool:
+	return kind == "item" or kind == "equipment" or kind == "projectile" or kind == "resource" or kind == "ui" or kind == "vfx"
+
+static func _is_world(kind: String) -> bool:
+	return kind == "biome" or kind == "building" or kind == "decoration"
+
+static func _view_doc(doc: Dictionary) -> Dictionary:
+	var kind: String = str(doc.get("type", ""))
+	if kind == "character":
+		return Character.view(doc)
+	if _is_foe(kind):
+		return Foe.view(doc)
+	if kind == "npc":
+		return Npc.view(doc)
+	if _is_item(kind):
+		return Item.view(doc)
+	if _is_world(kind):
+		return World.view(doc)
+	_fail("pipeline type has no builder: " + kind)
+	return {}
+
 static func view(subject_id: String) -> Dictionary:
 	var doc: Dictionary = record(subject_id)
 	if doc.is_empty():
 		return {}
-	var kind: String = str(doc.get("type", ""))
-	if kind == "character":
-		return Character.view(doc)
-	if kind == "enemy" or kind == "sub-boss" or kind == "boss":
-		return Foe.view(doc)
-	if kind == "npc":
-		return Npc.view(doc)
-	if kind == "item" or kind == "equipment" or kind == "projectile" or kind == "resource" or kind == "ui" or kind == "vfx":
-		return Item.view(doc)
-	if kind == "biome" or kind == "building" or kind == "decoration":
-		return World.view(doc)
-	_fail("pipeline type has no builder: " + kind)
-	return {}
+	return _view_doc(doc)
 
 
 static func scenario(doc: Dictionary, ctx: Dictionary) -> String:

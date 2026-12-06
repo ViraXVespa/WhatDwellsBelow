@@ -118,6 +118,9 @@ static func restyle(c: Control) -> void:
 	var p: Dictionary = palette(name)
 	if p.is_empty():
 		return
+	_restyle_kind(c, name, p)
+
+static func _restyle_kind(c: Control, name: String, p: Dictionary) -> void:
 	var kind: String = str(c.get_meta("skin_kind", ""))
 	var data: Array = c.get_meta("skin_data", [])
 	match kind:

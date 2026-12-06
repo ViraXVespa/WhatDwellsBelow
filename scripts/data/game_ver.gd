@@ -44,6 +44,18 @@ static func entries() -> Array:
         return raw
     return []
 
+## One changelog entry the player has not seen: a labelled entry newer than last seen,
+## and (for an older series) in the current series.
+static func _unseen_entry(e: Variant, last_seen: String, cur: String, older_series: bool) -> bool:
+    if typeof(e) != TYPE_DICTIONARY:
+        return false
+    var lab := str((e as Dictionary).get("label", ""))
+    if lab == "":
+        return false
+    if older_series:
+        return same_series(lab, cur) and cmp(lab, last_seen) > 0
+    return cmp(lab, last_seen) > 0
+
 static func unseen(last_seen: String) -> Dictionary:
     var cur := label()
     var out: Array = []
@@ -58,15 +70,7 @@ static func unseen(last_seen: String) -> Dictionary:
     if not same_series(last_seen, cur):
         older_series = true
     for e in entries():
-        if typeof(e) != TYPE_DICTIONARY:
-            continue
-        var lab := str((e as Dictionary).get("label", ""))
-        if lab == "":
-            continue
-        if older_series:
-            if same_series(lab, cur) and cmp(lab, last_seen) > 0:
-                out.append(e)
-        elif cmp(lab, last_seen) > 0:
+        if _unseen_entry(e, last_seen, cur, older_series):
             out.append(e)
     out.sort_custom(func(x, y): return cmp(str(x.get("label", "")), str(y.get("label", ""))) > 0)
     return {"entries": out, "older_series": older_series, "current": cur}

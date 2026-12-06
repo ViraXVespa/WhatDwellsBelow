@@ -37,14 +37,23 @@ static func lantern_fault(flip: bool) -> String:
 		return "no ActorLit"
 	var host: Node3D = lit.get_parent() as Node3D
 	var feet := Vector2(host.global_position.x, host.global_position.z)
+	var best: Vector2 = _nearest_lamp(host, feet)
+	if best == Vector2.INF:
+		return "no hub_lamp"
+	var want: Vector2 = (feet - best).normalized()
+	return _lamp_slot_fault(lit, best, feet, want, flip)
+
+## The nearest hub lamp to the feet (INF when there is none).
+static func _nearest_lamp(host: Node3D, feet: Vector2) -> Vector2:
 	var best := Vector2.INF
 	for n: Node in host.get_tree().get_nodes_in_group("hub_lamp"):
 		var xz := Vector2((n as Node3D).global_position.x, (n as Node3D).global_position.z)
 		if feet.distance_to(xz) < feet.distance_to(best):
 			best = xz
-	if best == Vector2.INF:
-		return "no hub_lamp"
-	var want: Vector2 = (feet - best).normalized()
+	return best
+
+## The live point-light mark sourced at this lamp, pointing away from it ("" when it passes).
+static func _lamp_slot_fault(lit: Node, best: Vector2, feet: Vector2, want: Vector2, flip: bool) -> String:
 	for slot in range(1, K.MARK_N):
 		var src: Vector2 = lit.get("_src_at")[slot]
 		if src.distance_to(best) > 0.01:

@@ -69,7 +69,6 @@ No CLI of their own; new code goes into the owner (`tools.md` rule 6).
 | File (under `tools/`) | Owns |
 |---|---|
 | `lib/media/audio_lib.py` | Shared deterministic WAV/synthesis helpers behind the audio tools |
-| `lib/media/__init__.py` | Media package marker. Subcommands stay modules run by `media.py`. |
 | `lib/media/clip_fx.py` | Clip framing/effects; compose/tracking/promo modules own specs and overlays. The clip guide describes supported recipes. |
 | `lib/media/clip_base.py` | Shared bottom layer for the clip modules: ffmpeg primitives and geometry/pixel probes; imports no other clip module |
 | `lib/media/anim_review_lib.py` | Shared Animation Browser ledger/brief readers and writers; supports non-Bot commands |

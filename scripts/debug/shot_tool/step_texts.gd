@@ -22,18 +22,21 @@ static func _walk(n: Node, out: Array) -> void:
 		var c: Control = n
 		var t: String = _text_of(c).strip_edges()
 		if not t.is_empty():
-			var r: Rect2 = c.get_global_rect()
-			var fs: int = c.get_theme_font_size("normal_font_size" if c is RichTextLabel else "font_size")
-			var k: float = c.get_global_transform_with_canvas().get_scale().y * _draw_vp(c).get_final_transform().get_scale().y
-			out.append({
-				"text": t,
-				"font_size": c.get_theme_font_size("font_size"),
-				"px": snappedf(float(fs) * absf(k), 0.1),
-				"rect": [int(r.position.x), int(r.position.y), int(r.size.x), int(r.size.y)],
-				"path": str(c.get_path()),
-			})
+			_walk_row(c, t, out)
 	for ch: Node in n.get_children():
 		_walk(ch, out)
+
+static func _walk_row(c: Control, t: String, out: Array) -> void:
+	var r: Rect2 = c.get_global_rect()
+	var fs: int = c.get_theme_font_size("normal_font_size" if c is RichTextLabel else "font_size")
+	var k: float = c.get_global_transform_with_canvas().get_scale().y * _draw_vp(c).get_final_transform().get_scale().y
+	out.append({
+		"text": t,
+		"font_size": c.get_theme_font_size("font_size"),
+		"px": snappedf(float(fs) * absf(k), 0.1),
+		"rect": [int(r.position.x), int(r.position.y), int(r.size.x), int(r.size.y)],
+		"path": str(c.get_path()),
+	})
 
 ## The viewport a Control is drawn in: an App layer routed into the capture SubViewport (shot_tool.gd) draws
 ## there, not in the 64x64 root host.
@@ -69,22 +72,28 @@ static func _walk3d(n: Node, cam: Camera3D, out: Array) -> void:
 		return
 	var l := n as Label3D
 	if l != null and not l.text.strip_edges().is_empty() and l.modulate.a > 0.05 and not cam.is_position_behind(l.global_position):
-		var vp: Rect2 = cam.get_viewport().get_visible_rect()
-		var k: float = cam.get_viewport().get_final_transform().get_scale().y
-		var at: Vector3 = l.global_position
-		var em: float = float(l.font_size) * l.pixel_size * l.global_transform.basis.get_scale().y
-		if l.fixed_size:
-			em *= absf((at - cam.global_position).dot(-cam.global_transform.basis.z))
-		var px: float = cam.unproject_position(at).distance_to(cam.unproject_position(at + cam.global_transform.basis.y * em))
-		var box := Rect2(cam.unproject_position(at), Vector2.ZERO)
-		var a: AABB = l.get_aabb()
-		for i: int in 8:
-			box = box.expand(cam.unproject_position(l.global_transform * a.get_endpoint(i)))
-		if box.intersects(vp):
-			out.append({"text": l.text.strip_edges(), "font_size": l.font_size, "px": snappedf(px * k, 0.1),
-				"rect": [int(box.position.x), int(box.position.y), int(box.size.x), int(box.size.y)], "path": str(l.get_path()) + " [3d]"})
+		var row: Dictionary = _walk3d_row(l, cam)
+		if not row.is_empty():
+			out.append(row)
 	for ch: Node in n.get_children():
 		_walk3d(ch, cam, out)
+
+static func _walk3d_row(l: Label3D, cam: Camera3D) -> Dictionary:
+	var vp: Rect2 = cam.get_viewport().get_visible_rect()
+	var k: float = cam.get_viewport().get_final_transform().get_scale().y
+	var at: Vector3 = l.global_position
+	var em: float = float(l.font_size) * l.pixel_size * l.global_transform.basis.get_scale().y
+	if l.fixed_size:
+		em *= absf((at - cam.global_position).dot(-cam.global_transform.basis.z))
+	var px: float = cam.unproject_position(at).distance_to(cam.unproject_position(at + cam.global_transform.basis.y * em))
+	var box := Rect2(cam.unproject_position(at), Vector2.ZERO)
+	var a: AABB = l.get_aabb()
+	for i: int in 8:
+		box = box.expand(cam.unproject_position(l.global_transform * a.get_endpoint(i)))
+	if not box.intersects(vp):
+		return {}
+	return {"text": l.text.strip_edges(), "font_size": l.font_size, "px": snappedf(px * k, 0.1),
+		"rect": [int(box.position.x), int(box.position.y), int(box.size.x), int(box.size.y)], "path": str(l.get_path()) + " [3d]"}
 
 ## What the overlays cover: one [x, y, w, h, path] per visible drawing leaf on every CanvasLayer (texture, colour
 ## rect, panel, text ink box), in viewport px; full-screen fills are left out. shots.py textsize unions them into a

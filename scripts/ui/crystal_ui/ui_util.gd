@@ -28,9 +28,11 @@ static func zoom_tip(ui: CanvasLayer) -> String:
 static func zoom_event(event: InputEvent) -> bool:
 	return event.is_action_pressed("crystal_zoom")
 
-static func place_mark(ui: CanvasLayer, cell: Vector2i, rx: int, ry: int, rw: int, rh: int) -> void:
+static func place_mark(ui: CanvasLayer, cell: Vector2i, region: Rect2i) -> void:
 	if ui.map_mark == null or ui.map_clip == null:
 		return
+	var rw: int = region.size.x
+	var rh: int = region.size.y
 	if rw <= 0 or rh <= 0:
 		ui.map_mark.visible = false
 		return
@@ -38,8 +40,8 @@ static func place_mark(ui: CanvasLayer, cell: Vector2i, rx: int, ry: int, rw: in
 	var fit: float = minf(box.x / float(rw), box.y / float(rh))
 	var drawn := Vector2(float(rw) * fit, float(rh) * fit)
 	var origin := (box - drawn) * 0.5
-	var lx: float = (float(cell.x - rx) + 0.5) / float(rw)
-	var ly: float = (float(cell.y - ry) + 0.5) / float(rh)
+	var lx: float = (float(cell.x - region.position.x) + 0.5) / float(rw)
+	var ly: float = (float(cell.y - region.position.y) + 0.5) / float(rh)
 	var px: float = origin.x + lx * drawn.x
 	var py: float = origin.y + ly * drawn.y
 	var mark: float = clampf(fit * 2.4, 8.0, 18.0)

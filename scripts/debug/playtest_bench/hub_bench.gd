@@ -180,8 +180,37 @@ func _process(delta: float) -> void:
 	HitchLog.set_bench_ms(float(Time.get_ticks_usec() - t0) / 1000.0)
 
 func _step(delta: float) -> void:
-	if Sweep.active() and _done:
+	if _step_head(delta):
 		return
+	_clock += delta
+	var actor: Node3D = _actor()
+	if actor == null:
+		End._finish(self, "no_player")
+		return
+	End._sample(self, actor)
+	_blank()
+	_step_tail(actor, delta)
+
+func _step_tail(actor: Node3D, delta: float) -> void:
+	var cap: float = 90.0 if CliArgs.has(WALK_FLAG) else HARD_SEC
+	if _clock >= cap and _state != ST_HOLD and _state != ST_LAYER:
+		End._finish(self, "")
+		return
+	# Fill ends the walk itself at PLAY_SEC, so the layer window has to start first.
+	if _layer_ready():
+		_state = ST_LAYER
+		HitchLog.set_unscored(true)
+	_dispatch_state(actor, delta)
+	if _layer_window():
+		if Sweep.active() and Layers.pending(self):
+			_state = ST_LAYER
+			HitchLog.set_unscored(true)
+		else:
+			End._finish(self, "")
+
+func _step_head(delta: float) -> bool:
+	if Sweep.active() and _done:
+		return true
 	if not Sweep.active():
 		var now: int = Time.get_ticks_usec()
 		if _post_us > 0:
@@ -194,25 +223,19 @@ func _step(delta: float) -> void:
 	HitchLog.set_phase(_phase_name())
 	HitchLog.set_play_s(_clock)
 	if _done or App.playtest == null:
-		return
+		return true
 	if _state == ST_WAIT:
 		Step._wait(self, delta)
-		return
-	_clock += delta
-	var actor: Node3D = _actor()
-	if actor == null:
-		End._finish(self, "no_player")
-		return
-	End._sample(self, actor)
-	_blank()
-	var cap: float = 90.0 if CliArgs.has(WALK_FLAG) else HARD_SEC
-	if _clock >= cap and _state != ST_HOLD and _state != ST_LAYER:
-		End._finish(self, "")
-		return
-	# Fill ends the walk itself at PLAY_SEC, so the layer window has to start first.
-	if not _done and _state != ST_WAIT and _state != ST_HOLD and _state != ST_ISO and _state != ST_LAYER and not CliArgs.has(WALK_FLAG) and _visits_done() and End._faces_done(self) and _clock >= PLAY_SEC and Sweep.active() and Layers.pending(self):
-		_state = ST_LAYER
-		HitchLog.set_unscored(true)
+		return true
+	return false
+
+func _layer_window() -> bool:
+	return not _done and _state != ST_WAIT and _state != ST_HOLD and _state != ST_ISO and _state != ST_LAYER and not CliArgs.has(WALK_FLAG) and _visits_done() and End._faces_done(self) and _clock >= PLAY_SEC
+
+func _layer_ready() -> bool:
+	return _layer_window() and Sweep.active() and Layers.pending(self)
+
+func _dispatch_state(actor: Node3D, delta: float) -> void:
 	if _state == ST_FACE:
 		Step._face(self, delta)
 	elif _state == ST_GOTO:
@@ -226,22 +249,19 @@ func _step(delta: float) -> void:
 	elif _state == ST_STRIKE:
 		Step._strike(self, actor, delta)
 	elif _state == ST_FILL:
-		if CliArgs.has(ABA_FLAG):
-			Iso._fill_aba(self, delta)
-		elif CliArgs.has(WALK_FLAG):
-			Iso._fill_layers(self, delta)
-		else:
-			Step._fill(self, delta)
+		_fill_state(delta)
 	elif _state == ST_ISO:
 		Iso._isolate(self, actor, delta)
 	elif _state == ST_LAYER:
 		Layers.tick(self, delta)
-	if not _done and _state != ST_WAIT and _state != ST_HOLD and _state != ST_ISO and _state != ST_LAYER and not CliArgs.has(WALK_FLAG) and _visits_done() and End._faces_done(self) and _clock >= PLAY_SEC:
-		if Sweep.active() and Layers.pending(self):
-			_state = ST_LAYER
-			HitchLog.set_unscored(true)
-		else:
-			End._finish(self, "")
+
+func _fill_state(delta: float) -> void:
+	if CliArgs.has(ABA_FLAG):
+		Iso._fill_aba(self, delta)
+	elif CliArgs.has(WALK_FLAG):
+		Iso._fill_layers(self, delta)
+	else:
+		Step._fill(self, delta)
 
 func _actor() -> Node3D:
 	var n: Node = get_tree().get_first_node_in_group("player") if get_tree() != null else null

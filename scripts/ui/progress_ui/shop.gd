@@ -21,32 +21,41 @@ static func rebuild_shop(ui) -> void:
 	ui.focus_btn = _shelf_row(App.tr("shop.snack_g_hp") % int(App.bal.snack_cost), Icons.tex_snack(), func(): Confirm.open(ui, App.tr("shop.buy_snack"), App.tr("shop.spend_g_for_a_snack") % int(App.bal.snack_cost), func(): buy_snack(ui)))
 	ui.box.add_child(ui.focus_btn)
 	if ui.shop_spot:
-		for st in ui.shop_spot.stock:
-			var id := str(st.id)
-			var a: Dictionary = CatalogS.by_id(id)
-			var nm := str(a.get("name", id))
-			var desc := str(a.get("desc", ""))
-			var set_id := str(a.get("set", ""))
-			var extra := ""
-			if set_id != "":
-				extra = "\n" + App.prog.set_bonus_text(set_id)
-			var art: Dictionary = {"kind": "artifact", "id": id}
-			ui.box.add_child(_shelf_row(App.tr("shop.buy_g") % [nm, int(App.bal.art_cost), desc, extra], Icons.tex_for_item(art), func(): Confirm.open(ui, App.tr("shop.buy_artifact"), App.tr("shop.spend_g_for") % [int(App.bal.art_cost), nm], func(): buy_art(ui, id, nm))))
-		for it in App.prog.bag:
-			if str(it.kind) == "artifact" or str(it.kind) == "weapon" or str(it.kind) == "head" or str(it.kind) == "body" or str(it.kind) == "legs":
-				var uid := int(it.uid)
-				ui.box.add_child(_shelf_row(App.tr("shop.pawn_g") % [it.name, int(App.bal.pawn_gold)], Icons.tex_for_item(it), func(): Confirm.open(ui, App.tr("shop.pawn_item"), App.tr("shop.pawn_for_g") % [it.name, int(App.bal.pawn_gold)], func(): pawn(ui, uid), Callable(), "danger")))
-		for s in Affix.FORGE_SLOTS:
-			var eq: Dictionary = App.prog.slots.get(s, {})
-			if eq.is_empty():
-				continue
-			if Kit.locked_equip_slot(str(s)):
-				continue
-			var slot := str(s)
-			ui.box.add_child(_shelf_row(App.tr("shop.pawn_equipped_g") % [eq.name, int(App.bal.pawn_gold)], Icons.tex_for_item(eq), func(): Confirm.open(ui, App.tr("shop.pawn_equipped"), App.tr("shop.pawn_equipped_for_g") % [eq.name, int(App.bal.pawn_gold)], func(): pawn_slot(ui, slot), Callable(), "danger")))
+		_stock_rows(ui)
+		_pawn_rows(ui)
+		_pawn_equipped_rows(ui)
 	var leave: Button = ThemeS.btn(App.tr("common.leave"), func(): ui.close_ui())
 	ShopFrame.dress(leave)
 	ui.box.add_child(leave)
+
+static func _stock_rows(ui) -> void:
+	for st in ui.shop_spot.stock:
+		var id := str(st.id)
+		var a: Dictionary = CatalogS.by_id(id)
+		var nm := str(a.get("name", id))
+		var desc := str(a.get("desc", ""))
+		var set_id := str(a.get("set", ""))
+		var extra := ""
+		if set_id != "":
+			extra = "\n" + App.prog.set_bonus_text(set_id)
+		var art: Dictionary = {"kind": "artifact", "id": id}
+		ui.box.add_child(_shelf_row(App.tr("shop.buy_g") % [nm, int(App.bal.art_cost), desc, extra], Icons.tex_for_item(art), func(): Confirm.open(ui, App.tr("shop.buy_artifact"), App.tr("shop.spend_g_for") % [int(App.bal.art_cost), nm], func(): buy_art(ui, id, nm))))
+
+static func _pawn_rows(ui) -> void:
+	for it in App.prog.bag:
+		if str(it.kind) == "artifact" or str(it.kind) == "weapon" or str(it.kind) == "head" or str(it.kind) == "body" or str(it.kind) == "legs":
+			var uid := int(it.uid)
+			ui.box.add_child(_shelf_row(App.tr("shop.pawn_g") % [it.name, int(App.bal.pawn_gold)], Icons.tex_for_item(it), func(): Confirm.open(ui, App.tr("shop.pawn_item"), App.tr("shop.pawn_for_g") % [it.name, int(App.bal.pawn_gold)], func(): pawn(ui, uid), Callable(), "danger")))
+
+static func _pawn_equipped_rows(ui) -> void:
+	for s in Affix.FORGE_SLOTS:
+		var eq: Dictionary = App.prog.slots.get(s, {})
+		if eq.is_empty():
+			continue
+		if Kit.locked_equip_slot(str(s)):
+			continue
+		var slot := str(s)
+		ui.box.add_child(_shelf_row(App.tr("shop.pawn_equipped_g") % [eq.name, int(App.bal.pawn_gold)], Icons.tex_for_item(eq), func(): Confirm.open(ui, App.tr("shop.pawn_equipped"), App.tr("shop.pawn_equipped_for_g") % [eq.name, int(App.bal.pawn_gold)], func(): pawn_slot(ui, slot), Callable(), "danger")))
 
 static func buy_snack(ui) -> void:
 	if App.gold < int(App.bal.snack_cost):

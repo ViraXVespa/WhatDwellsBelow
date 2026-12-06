@@ -91,13 +91,14 @@ static func _arm(b: Control, off: bool) -> void:
 		(b as Button).disabled = off
 	b.focus_mode = Control.FOCUS_NONE if off else Control.FOCUS_ALL
 
+static func _can_focus(c: Control) -> bool:
+	return c != null and is_instance_valid(c) and c.focus_mode != Control.FOCUS_NONE
+
 static func _restore(minus: Control, plus: Control, was: Control) -> void:
 	if was != minus and was != plus:
 		return
-	var pick: Control = null
-	if was == plus:
-		pick = minus if minus and minus.focus_mode != Control.FOCUS_NONE else plus
-	else:
-		pick = plus if plus and plus.focus_mode != Control.FOCUS_NONE else minus
-	if pick and is_instance_valid(pick) and pick.focus_mode != Control.FOCUS_NONE:
+	var pick: Control = minus if was == plus else plus
+	if not _can_focus(pick):
+		pick = plus if was == plus else minus
+	if _can_focus(pick):
 		pick.grab_focus()

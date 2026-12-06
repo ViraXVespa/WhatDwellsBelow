@@ -9,10 +9,9 @@ const Ref := preload("res://scripts/debug/shot_tool/step_ref.gd")
 const Pad := preload("res://scripts/debug/shot_tool/step_input.gd")
 const Texts := preload("res://scripts/debug/shot_tool/step_texts.gd")
 
+const TextsS := preload("res://scripts/debug/shot_tool/step_ops_texts.gd")
 static func fail(st: Dictionary, op: String, why: String) -> void:
-	if str(st.fail).is_empty():
-		st.fail = "%s: %s" % [op, why]
-	printerr("SHOT: fail op=%s why=%s" % [op, why])
+	TextsS.fail(st, op, why)
 
 static func frames(st: Dictionary, n: int) -> void:
 	var tree: SceneTree = (st.host as Node).get_tree()
@@ -58,39 +57,10 @@ static func op_assert(st: Dictionary, step: Dictionary) -> void:
 		fail(st, "assert", "%s got %s" % [expr, str(got)])
 
 static func op_texts(st: Dictionary, step: Dictionary) -> Array:
-	var root: Node = null
-	if step.has("root"):
-		root = Ref.get_value(st.host, str(step.root)) as Node
-		if root == null:
-			fail(st, "texts", "root %s not found" % str(step.root))
-			return []
-	return Texts.collect_ui(st.host, root)
+	return TextsS.op_texts(st, step)
 
 static func op_assert_texts(st: Dictionary, step: Dictionary) -> void:
-	var rows: Array = op_texts(st, step)
-	if not str(st.fail).is_empty():
-		return
-	var min_font: int = int(step.get("min_font", 0))
-	var max_chars: int = int(step.get("max_chars", 0))
-	var bad: PackedStringArray = PackedStringArray()
-	var all_text: String = ""
-	for r: Dictionary in rows:
-		var t: String = str(r.text)
-		all_text += t + "\n"
-		if min_font > 0 and int(r.font_size) < min_font:
-			bad.append("font %d < %d: %s" % [int(r.font_size), min_font, t.left(40)])
-		if max_chars > 0 and t.length() > max_chars:
-			bad.append("len %d > %d: %s" % [t.length(), max_chars, t.left(40)])
-	for need: Variant in step.get("must_contain", []):
-		if all_text.find(str(need)) < 0:
-			bad.append("missing text: " + str(need))
-	for nope: Variant in step.get("forbid", []):
-		if all_text.find(str(nope)) >= 0:
-			bad.append("forbidden text: " + str(nope))
-	st.checks.append({"op": "assert_texts", "rows": rows.size(), "bad": Array(bad), "ok": bad.is_empty()})
-	printerr("SHOT: assert_texts rows=%d bad=%d" % [rows.size(), bad.size()])
-	if not bad.is_empty():
-		fail(st, "assert_texts", "; ".join(bad.slice(0, 3)))
+	TextsS.op_assert_texts(st, step)
 
 static func op_interact(st: Dictionary, step: Dictionary) -> void:
 	var host: Node = st.host
@@ -123,17 +93,6 @@ static func op_press(st: Dictionary, step: Dictionary) -> void:
 		await frames(st, 2)
 	printerr("SHOT: press %s x%d" % [JSON.stringify(step), times])
 
-static func _dump_texts(st: Dictionary, step: Dictionary, stem: String) -> void:
-	if not bool(step.get("texts", false)) and not Args.texts_all():
-		return
-	var rows: Array = op_texts(st, step)
-	var f: FileAccess = FileAccess.open(Args.frames_dir().path_join(stem + ".texts.json"), FileAccess.WRITE)
-	if f != null:
-		f.store_string(JSON.stringify(rows, "  "))
-	f = FileAccess.open(Args.frames_dir().path_join(stem + ".cover.json"), FileAccess.WRITE)
-	if f != null:
-		f.store_string(JSON.stringify(Texts.cover(st.host)))
-
 static func op_shot(st: Dictionary, step: Dictionary) -> void:
 	await settle(st)
 	st.n = int(st.n) + 1
@@ -141,7 +100,7 @@ static func op_shot(st: Dictionary, step: Dictionary) -> void:
 	var stem: String = "%02d-%s" % [int(st.n), nm]
 	if Args.no_pixels():
 		st.frames.append({"n": st.n, "name": nm, "file": "", "w": 0, "h": 0})
-		_dump_texts(st, step, stem)
+		TextsS._dump_texts(st, step, stem)
 		printerr("SHOT: frame n=%d name=%s nopix=1" % [int(st.n), nm])
 		return
 	var img: Image = Capture._read_frame(st.host)
@@ -168,15 +127,60 @@ static func op_shot(st: Dictionary, step: Dictionary) -> void:
 		return
 	st.frames.append({"n": st.n, "name": nm, "file": stem + ".png", "w": img.get_width(), "h": img.get_height()})
 	printerr("SHOT: frame n=%d name=%s path=%s w=%d h=%d" % [int(st.n), nm, path, img.get_width(), img.get_height()])
-	_dump_texts(st, step, stem)
+	TextsS._dump_texts(st, step, stem)
+
+static func _op_call(st: Dictionary, step: Dictionary) -> void:
+	var tgt: Variant = Ref.get_value(st.host, str(step.get("target", "")))
+	if not (tgt is Object) or not is_instance_valid(tgt) or not (tgt as Object).has_method(str(step.get("method", ""))):
+		fail(st, "call", "no method %s on %s" % [str(step.get("method", "")), str(step.get("target", ""))])
+		return
+	Ref.call_value(st.host, str(step.target), str(step.method), step.get("args", []))
+	await frames(st, 2)
+
+static func _op_hud(st: Dictionary, step: Dictionary) -> void:
+	for key: String in ["hud", "hint", "prompt", "map_layer"]:
+		var n: Node = (st.host as Node).get(key) as Node
+		if n != null:
+			n.set("visible", bool(step.get("on", true)))
+
+static func _op_freeze(st: Dictionary, step: Dictionary) -> void:
+	var mode: Node.ProcessMode = Node.PROCESS_MODE_DISABLED if bool(step.get("on", true)) else Node.PROCESS_MODE_INHERIT
+	for n: Node in (st.host as Node).get_tree().get_nodes_in_group(str(step.get("group", "enemies"))):
+		n.process_mode = mode
+
+static func _run_play(st: Dictionary, op: String, step: Dictionary) -> void:
+	match op:
+		"walk_to", "drive", "tap", "mark", "camera":
+			await (load("res://scripts/debug/shot_tool/step_play.gd") as GDScript).call("run", st, op, step)
+		_:
+			fail(st, op, "unknown op")
+
+static func _run_tail(st: Dictionary, op: String, step: Dictionary) -> void:
+	match op:
+		"assert_texts":
+			op_assert_texts(st, step)
+		"texts":
+			TextsS._op_texts_dump(st, step)
+		"device":
+			Pad.device(str(step.get("kind", "pad")))
+			await frames(st, 2)
+		"hud":
+			_op_hud(st, step)
+		"seed":
+			seed(int(step.get("value", 1)))
+		"freeze":
+			_op_freeze(st, step)
+		"sweep":
+			await (load("res://scripts/debug/shot_tool/step_sweep.gd") as GDScript).call("run", st, step)
+		"log":
+			printerr("SHOT: log %s" % str(step.get("msg", "")))
+		_:
+			await _run_play(st, op, step)
 
 static func run(st: Dictionary, op: String, step: Dictionary) -> void:
 	match op:
 		"wait":
-			if step.has("frames"):
-				await frames(st, int(step.frames))
-			else:
-				await (st.host as Node).get_tree().create_timer(float(step.get("ms", 100)) / 1000.0, true).timeout
+			await _run_wait(st, step)
 		"settle":
 			await settle(st)
 		"shot":
@@ -186,44 +190,20 @@ static func run(st: Dictionary, op: String, step: Dictionary) -> void:
 		"interact":
 			await op_interact(st, step)
 		"call":
-			var tgt: Variant = Ref.get_value(st.host, str(step.get("target", "")))
-			if not (tgt is Object) or not is_instance_valid(tgt) or not (tgt as Object).has_method(str(step.get("method", ""))):
-				fail(st, "call", "no method %s on %s" % [str(step.get("method", "")), str(step.get("target", ""))])
-				return
-			Ref.call_value(st.host, str(step.target), str(step.method), step.get("args", []))
-			await frames(st, 2)
+			await _op_call(st, step)
 		"set":
-			if not Ref.set_value(st.host, str(step.get("target", "")), step.get("value", null)):
-				fail(st, "set", "cannot set %s" % str(step.get("target", "")))
+			_run_set(st, step)
 		"assert":
 			op_assert(st, step)
-		"assert_texts":
-			op_assert_texts(st, step)
-		"texts":
-			var rows: Array = op_texts(st, step)
-			var f: FileAccess = FileAccess.open(Args.frames_dir().path_join("%s.texts.json" % str(step.get("name", "texts"))), FileAccess.WRITE)
-			if f != null:
-				f.store_string(JSON.stringify(rows, "  "))
-			printerr("SHOT: texts rows=%d name=%s" % [rows.size(), str(step.get("name", "texts"))])
-		"device":
-			Pad.device(str(step.get("kind", "pad")))
-			await frames(st, 2)
-		"hud":
-			for key: String in ["hud", "hint", "prompt", "map_layer"]:
-				var n: Node = (st.host as Node).get(key) as Node
-				if n != null:
-					n.set("visible", bool(step.get("on", true)))
-		"seed":
-			seed(int(step.get("value", 1)))
-		"freeze":
-			var mode: Node.ProcessMode = Node.PROCESS_MODE_DISABLED if bool(step.get("on", true)) else Node.PROCESS_MODE_INHERIT
-			for n: Node in (st.host as Node).get_tree().get_nodes_in_group(str(step.get("group", "enemies"))):
-				n.process_mode = mode
-		"sweep":
-			await (load("res://scripts/debug/shot_tool/step_sweep.gd") as GDScript).call("run", st, step)
-		"log":
-			printerr("SHOT: log %s" % str(step.get("msg", "")))
-		"walk_to", "drive", "tap", "mark", "camera":
-			await (load("res://scripts/debug/shot_tool/step_play.gd") as GDScript).call("run", st, op, step)
 		_:
-			fail(st, op, "unknown op")
+			await _run_tail(st, op, step)
+
+static func _run_wait(st: Dictionary, step: Dictionary) -> void:
+	if step.has("frames"):
+		await frames(st, int(step.frames))
+	else:
+		await (st.host as Node).get_tree().create_timer(float(step.get("ms", 100)) / 1000.0, true).timeout
+
+static func _run_set(st: Dictionary, step: Dictionary) -> void:
+	if not Ref.set_value(st.host, str(step.get("target", "")), step.get("value", null)):
+		fail(st, "set", "cannot set %s" % str(step.get("target", "")))

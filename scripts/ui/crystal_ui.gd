@@ -118,7 +118,7 @@ func _aim(cell: Vector2i) -> void:
 	map_rect.size = drawn
 	var region := Rect2(float(x) / float(w), float(y) / float(h), float(rw) / float(w), float(rh) / float(h))
 	host.call("map_attach", map_rect, region)
-	Util.place_mark(self, cell, x, y, rw, rh)
+	Util.place_mark(self, cell, Rect2i(x, y, rw, rh))
 func _pick_local(cell: Vector2i) -> void:
 	if spot and Vector2i(spot.get("crystal_cell")) == cell:
 		return

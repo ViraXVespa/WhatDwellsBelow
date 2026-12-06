@@ -19,6 +19,16 @@ func setup_crystal(pos: Vector3, cell: Vector2i, cl: int, gate: bool) -> void:
 		CrystalNet.mark_on(cell)
 		CrystalNet.relocate_inside(self, App.Touch.scene_host())
 	refresh()
+func _crystal_prompt(clear: bool) -> String:
+	if not clear:
+		return tr("floor_crystal.clear_the_area_to_activate")
+	if not crystal_on:
+		return tr("floor_crystal.clear_the_area_to_activate") if prompt_locked else tr("floor_crystal.activate_crystal")
+	return tr("floor_crystal.transport_network")
+
+func _crystal_tint() -> Color:
+	return Color(0.45, 0.95, 1.0) if crystal_on else Color(0.28, 0.55, 0.7)
+
 func refresh() -> void:
 	if kind != "crystal":
 		super.refresh()
@@ -26,17 +36,12 @@ func refresh() -> void:
 	locked = false
 	var clear := CrystalNet.volume_clear(self)
 	prompt_locked = not clear
-	if not clear:
-		prompt = tr("floor_crystal.clear_the_area_to_activate")
-	elif not crystal_on:
-		prompt = tr("floor_crystal.clear_the_area_to_activate") if prompt_locked else tr("floor_crystal.activate_crystal")
-	else:
-		prompt = tr("floor_crystal.transport_network")
+	prompt = _crystal_prompt(clear)
 	if label:
 		label.text = _title()
 		label.visible = not hidden
 		label.modulate = Color(0.45, 0.95, 1.0) if crystal_on else Color(0.72, 0.82, 0.88)
-	var tint := Color(0.45, 0.95, 1.0) if crystal_on else Color(0.28, 0.55, 0.7)
+	var tint: Color = _crystal_tint()
 	if spr:
 		spr.modulate = tint
 	if mesh and mesh.material_override is StandardMaterial3D:

@@ -61,7 +61,9 @@ static func keep(cache: Dictionary, key: String, img: Image) -> Texture2D:
 	return tex
 
 ## A w x (h + foot) row card image: `face` fill, an 8 px `tag` strip on the left, a 2 px `edge` border. Foot rows stay clear.
-static func row_card(w: int, h: int, foot: int, face: Color, tag: Color, edge: Color) -> Image:
+static func row_card(card_size: Vector2i, foot: int, face: Color, tag: Color, edge: Color) -> Image:
+	var w: int = card_size.x
+	var h: int = card_size.y
 	var img: Image = Image.create(w, h + foot, false, Image.FORMAT_RGBA8)
 	for y: int in h:
 		for x: int in w:
@@ -88,21 +90,22 @@ static func blank_box() -> StyleBoxEmpty:
 		_empty = StyleBoxEmpty.new()
 	return _empty
 
-## A textured button state: `edge` px of the picture stay unstretched, `foot` px of ink under it, `tile` repeats the face across.
-static func tex_box(tex: Texture2D, edge: int, top: int, foot: int, tile: bool, pad_x: int, pad_y: int) -> StyleBoxTexture:
+## A textured button state: `margins` (edge, top, foot) px of the picture stay unstretched, `foot` px of ink
+## under it, `tile` repeats the face across, `pad` is the content margin.
+static func tex_box(tex: Texture2D, margins: Vector3i, tile: bool, pad: Vector2i) -> StyleBoxTexture:
 	var box: StyleBoxTexture = StyleBoxTexture.new()
 	box.texture = tex
 	box.draw_center = true
-	box.texture_margin_left = edge
-	box.texture_margin_right = edge
-	box.texture_margin_top = top
-	box.texture_margin_bottom = maxi(foot, 1)
+	box.texture_margin_left = margins.x
+	box.texture_margin_right = margins.x
+	box.texture_margin_top = margins.y
+	box.texture_margin_bottom = maxi(margins.z, 1)
 	box.axis_stretch_horizontal = StyleBoxTexture.AXIS_STRETCH_MODE_TILE_FIT if tile else StyleBoxTexture.AXIS_STRETCH_MODE_STRETCH
 	box.axis_stretch_vertical = StyleBoxTexture.AXIS_STRETCH_MODE_STRETCH
-	box.content_margin_left = pad_x
-	box.content_margin_right = pad_x
-	box.content_margin_top = pad_y
-	box.content_margin_bottom = pad_y
+	box.content_margin_left = pad.x
+	box.content_margin_right = pad.x
+	box.content_margin_top = pad.y
+	box.content_margin_bottom = pad.y
 	return box
 
 ## Centered text, nearest filter, fills its row: the base of every frame's button.

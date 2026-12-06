@@ -9,7 +9,7 @@ done-when: An interactive flag-driven configure tool exists that installs the po
 none yet
 
 ## Brief
-Implement an interactive, flag-driven developer environment configuration tool (`tools/configure.py`) that turns a fresh clone or worktree into a fully usable development setup for WhatDwellsBelow. The tool must be idempotent, support both interactive use by a human developer and non-interactive use by agents (via flags such as `--yes`, `--skip-installs`, `--continue`, `--comfyui PATH`, etc.), and leave the repository in a clean state.
+Implement an interactive, flag-driven developer environment configuration tool (a new entry tool, `configure.py`) that turns a fresh clone or worktree into a fully usable development setup for WhatDwellsBelow. The tool must be idempotent, support both interactive use by a human developer and non-interactive use by agents (via flags such as `--yes`, `--skip-installs`, `--continue`, `--comfyui PATH`, etc.), and leave the repository in a clean state.
 
 ### Worktree hook and `.gdignore` directories
 - Install a Git post-checkout hook (when the user agrees) that automatically creates the following empty directories and their `.gdignore` files whenever a new worktree is created:
@@ -44,7 +44,7 @@ Implement an interactive, flag-driven developer environment configuration tool (
 **Named job:** Implement interactive + flag-driven developer environment configure tool  
 **Writer door:** tools  
 **In-scope paths:**  
-- `tools/configure.py` (new)  
+- `configure.py` (new)
 - Supporting helpers under `tools/lib/` as needed  
 - Post-checkout hook template (installed by the script)  
 

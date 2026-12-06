@@ -83,10 +83,12 @@ func _step_env() -> void:
 
 func _step_light() -> void:
 	LightRt.prepare_hub(
-		int(_layout.aabb_x0()),
-		int(_layout.aabb_z0()),
-		int(_layout.aabb_x1()),
-		int(_layout.aabb_z1()),
+		Rect2i(
+			int(_layout.aabb_x0()),
+			int(_layout.aabb_z0()),
+			int(_layout.aabb_x1()) - int(_layout.aabb_x0()),
+			int(_layout.aabb_z1()) - int(_layout.aabb_z0())
+		),
 		Vector2(_layout.spot_pos("Crystal").x, _layout.spot_pos("Crystal").z),
 		_layout
 	)
@@ -187,6 +189,15 @@ func _step_rest() -> void:
 	preload("res://scripts/graphics/light_rt/hub_hulls.gd").apply(self, LightRt._mats)
 	preload("res://scripts/world/camp/lamp_pools.gd").apply(self, LightRt._mats)
 	Dbg.hitch("hub_blobs")
+	_wake_camp()
+	if _should_save():
+		App.save_now()
+	if Dbg.smoke_phase(6):
+		ensure_ui()
+	Dbg.smoke_attach("camp", self)
+	build_done = true
+
+func _wake_camp() -> void:
 	if bool(App.get("_menu_loading")) or App.wake_pending:
 		Dbg.lt_note("camp_dummy", "deferred")
 	else:
@@ -194,38 +205,41 @@ func _step_rest() -> void:
 	Hud._hud(self)
 	_connect_hud()
 	_music()
-	var hold_wake: bool = (
+	var hold_wake: bool = _hold_wake()
+	if App.wake_pending or hold_wake:
+		_release_wake(hold_wake)
+
+func _hold_wake() -> bool:
+	return (
 		App.present != null
 		and bool(App.present.visible)
 		and App.present.has_method("release_wake")
 	)
-	if App.wake_pending or hold_wake:
-		App.wake_pending = false
-		if App.recap:
-			App.recap.visible = false
-			App.recap.open = false
-		App.ui_open = false
-		if App.get_tree():
-			App.get_tree().paused = false
-		if hold_wake:
-			App.present.release_wake()
-		elif App.present and App.present.has_method("play_wake"):
-			App.present.play_wake()
-		call_deferred("ensure_dummy")
-		App.prog.roll_quests(true)
-		var r: String = App.prog.restock()
-		if r != "":
-			App.toast(r)
-	if (
+
+func _release_wake(hold_wake: bool) -> void:
+	App.wake_pending = false
+	if App.recap:
+		App.recap.visible = false
+		App.recap.open = false
+	App.ui_open = false
+	if App.get_tree():
+		App.get_tree().paused = false
+	if hold_wake:
+		App.present.release_wake()
+	elif App.present and App.present.has_method("play_wake"):
+		App.present.play_wake()
+	call_deferred("ensure_dummy")
+	App.prog.roll_quests(true)
+	var r: String = App.prog.restock()
+	if r != "":
+		App.toast(r)
+
+func _should_save() -> bool:
+	return (
 		not Dbg.smoke_phase(8)
 		and not (App.playtest and bool(App.playtest.get("live_running")))
 		and not bool(App.get("_menu_loading"))
-	):
-		App.save_now()
-	if Dbg.smoke_phase(6):
-		ensure_ui()
-	Dbg.smoke_attach("camp", self)
-	build_done = true
+	)
 func _hook_editor() -> void:
 	if _editor_hooked:
 		return

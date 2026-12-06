@@ -61,13 +61,13 @@ static func page_gameplay(host: Node) -> void:
 		keep.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		host.info_box.add_child(keep)
 		var finish_v: float = clampf(float(App.get("salvage_finish")), 0.5, 1.0)
-		Pages._slider(host, App.tr("settings_pages.finish") % finish_v, finish_v, 0.5, 1.0, 0.05, func(v: float) -> void:
+		Pages._slider(host, App.tr("settings_pages.finish") % finish_v, finish_v, Vector3(0.5, 1.0, 0.05), func(v: float) -> void:
 			App.salvage_finish = v
 			if App.has_method("save_now"):
 				App.save_now()
 		)
 		var fortune_v: float = clampf(float(App.get("salvage_fortune")), 0.75, 1.25)
-		Pages._slider(host, App.tr("settings_pages.fortune") % fortune_v, fortune_v, 0.75, 1.25, 0.05, func(v: float) -> void:
+		Pages._slider(host, App.tr("settings_pages.fortune") % fortune_v, fortune_v, Vector3(0.75, 1.25, 0.05), func(v: float) -> void:
 			App.salvage_fortune = v
 			if App.has_method("save_now"):
 				App.save_now()

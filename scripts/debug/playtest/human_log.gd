@@ -17,19 +17,12 @@ static func tick(pt: PlayHost, delta: float) -> void:
 		return
 	if not App.in_dungeon:
 		return
-	var tree: SceneTree = pt.get_tree()
-	if tree == null:
+	var p: Node = _tick_player(pt)
+	if p == null:
 		return
-	var p: Node = tree.get_first_node_in_group("player")
-	if p == null or not is_instance_valid(p):
+	var clock: float = _tick_due(pt, delta)
+	if clock < 0.0:
 		return
-	var clock: float = float(pt.get_meta("human_log_t", 0.0)) + delta
-	pt.set_meta("human_log_t", clock)
-	var acc: float = float(pt.get_meta("human_log_acc", 0.0)) + delta
-	if acc < STEP:
-		pt.set_meta("human_log_acc", acc)
-		return
-	pt.set_meta("human_log_acc", 0.0)
 	var goal: String = _infer(pt, p)
 	if goal == "":
 		return
@@ -37,6 +30,25 @@ static func tick(pt: PlayHost, delta: float) -> void:
 		return
 	pt.set_meta("human_log_goal", goal)
 	Db.append_decisions("human", [_row(pt, p, goal, clock)], "")
+
+static func _tick_player(pt: PlayHost) -> Node:
+	var tree: SceneTree = pt.get_tree()
+	if tree == null:
+		return null
+	var p: Node = tree.get_first_node_in_group("player")
+	if p == null or not is_instance_valid(p):
+		return null
+	return p
+
+static func _tick_due(pt: PlayHost, delta: float) -> float:
+	var clock: float = float(pt.get_meta("human_log_t", 0.0)) + delta
+	pt.set_meta("human_log_t", clock)
+	var acc: float = float(pt.get_meta("human_log_acc", 0.0)) + delta
+	if acc < STEP:
+		pt.set_meta("human_log_acc", acc)
+		return -1.0
+	pt.set_meta("human_log_acc", 0.0)
+	return clock
 
 static func _on(pt: PlayHost) -> bool:
 	if pt.has_meta("human_log_on"):
@@ -51,22 +63,21 @@ static func _speed(p: Node) -> float:
 		return Vector2(body.velocity.x, body.velocity.z).length()
 	return 0.0
 
+static func _near(pt: PlayHost, p: Node, target: Node, dist: float) -> bool:
+	return target != null and is_instance_valid(target) and pt._dist(p, target) <= dist
+
 static func _infer(pt: PlayHost, p: Node) -> String:
 	var gathering: Variant = p.get("gathering")
 	if gathering != null and is_instance_valid(gathering):
 		return "gather"
 	var spd: float = _speed(p)
-	var foe: Node = Goals.nearest_foe(pt, p)
-	if foe != null and is_instance_valid(foe) and pt._dist(p, foe) <= 3.2 and spd < 2.0:
+	if _near(pt, p, Goals.nearest_foe(pt, p), 3.2) and spd < 2.0:
 		return "threat"
-	var gather: Node = pt._best_gather(p)
-	if gather != null and is_instance_valid(gather) and pt._dist(p, gather) <= 2.4:
+	if _near(pt, p, pt._best_gather(p), 2.4):
 		return "gather"
-	var clerk: Node = pt._best_clerk(p)
-	if clerk != null and is_instance_valid(clerk) and pt._dist(p, clerk) <= 2.4:
+	if _near(pt, p, pt._best_clerk(p), 2.4):
 		return "clerk"
-	var stairs: Node = pt._reachable_kind(p, "stairs")
-	if stairs != null and is_instance_valid(stairs) and pt._dist(p, stairs) <= 2.4:
+	if _near(pt, p, pt._reachable_kind(p, "stairs"), 2.4):
 		return "door"
 	if spd > 0.35:
 		return "wander"

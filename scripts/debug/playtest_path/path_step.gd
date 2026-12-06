@@ -73,17 +73,34 @@ static func follow_goal(pt: PlayHost, p: Node, dest: Node) -> void:
 		pt.move = Vector2.ZERO
 		pt.aim = pt._xz_to(p, dest)
 		return
+	if _follow_gate(pt, p, dest):
+		return
+	var cell_t: float = 0.0
+	if pt.has_meta("cell_t"):
+		cell_t = float(pt.get_meta("cell_t"))
+	if _follow_stuck(pt, p, dest, cell_t):
+		return
+	if pt.path_goal != dest:
+		pt.path.clear()
+		pt.path_i = 0
+		pt.path_goal = dest
+	var step: Vector2 = Nav.follow_or_direct(pt, p, dest)
+	pt.move = pt._steer(p, step)
+	if step != Vector2.ZERO:
+		pt.aim = step
+
+static func _follow_gate(pt: PlayHost, p: Node, dest: Node) -> bool:
 	if pt._door_between(p, dest):
 		pt._go_open_door(p, pt._closed_door())
-		return
+		return true
 	if pt._near_closed_door(p):
 		var gate: Node = pt._closed_door()
 		if gate != null and pt._dist(gate, dest) < pt._dist(p, dest):
 			pt._go_open_door(p, gate)
-			return
-	var cell_t: float = 0.0
-	if pt.has_meta("cell_t"):
-		cell_t = float(pt.get_meta("cell_t"))
+			return true
+	return false
+
+static func _follow_stuck(pt: PlayHost, p: Node, dest: Node, cell_t: float) -> bool:
 	if pt.stuck_t > 0.7 or cell_t > 2.0:
 		pt.path.clear()
 		pt.path_i = 0
@@ -94,15 +111,8 @@ static func follow_goal(pt: PlayHost, p: Node, dest: Node) -> void:
 		if pt.stuck_t > 1.0 and back != Vector2.ZERO:
 			pt.dash = true
 			pt.just["dash"] = true
-		return
-	if pt.path_goal != dest:
-		pt.path.clear()
-		pt.path_i = 0
-		pt.path_goal = dest
-	var step: Vector2 = Nav.follow_or_direct(pt, p, dest)
-	pt.move = pt._steer(p, step)
-	if step != Vector2.ZERO:
-		pt.aim = step
+		return true
+	return false
 
 static func wall_sep(pt: PlayHost, p: Node) -> Vector2:
 	var here: Vector2i = pt._cell_of_pos((p as Node3D).global_position)

@@ -7,6 +7,7 @@ extends Object
 ## the bake). The ground and the mark sample that mask. They do not walk hull edges per pixel.
 
 const Shadow := preload("res://scripts/graphics/light_rt/hub_shadow.gd")
+const Parts := preload("res://scripts/graphics/light_rt/rt_parts.gd")
 const MAX_H := 32
 const MAX_P := 256
 ## Debug plant: every hull shifted by this many metres (the edge check must catch it).
@@ -52,35 +53,34 @@ static func build(root: Node) -> Array:
 	owners = []
 	for found in root.find_children("*", "MeshInstance3D", true, false):
 		var mi := found as MeshInstance3D
-		# Runtime hub meshes cast no live shadow (the bake does), so pick the building parts directly: every solid mesh
-		# (array walls, gables, awnings, roofs, tarps, kept boxes) at least SKIP_H tall; flat quads (face art, lamps) and
-		# fences stay on the bake.
-		if mi.mesh == null or mi.mesh is PlaneMesh or mi.mesh is QuadMesh or not mi.is_visible_in_tree() or (mi.global_transform * mi.get_aabb()).size.y < Shadow.SKIP_H:
+		if not Parts._is_shadow_part(mi, fence):
 			continue
-		if fence.any(func(f: Node) -> bool: return f.is_ancestor_of(mi)):
+		var h: PackedVector2Array = Parts._mesh_hull(mi)
+		if h.is_empty():
 			continue
-		var pts: PackedVector2Array = PackedVector2Array()
-		for v in mi.mesh.get_faces():
-			pts.append(Shadow._hub_ground(mi.global_transform * v))
-		var h: PackedVector2Array = Geometry2D.convex_hull(pts)
-		if h.size() >= 4:
-			h.remove_at(h.size() - 1)  # convex_hull repeats the first point
-			var area := 0.0
-			for i in h.size():
-				area += h[i].cross(h[(i + 1) % h.size()])
-			if area < 0.0:
-				h.reverse()  # the shader wants positive cross products inside
-			out.append(h)
-			var top: Node = mi
-			while top != null and not (top is StaticBody3D):
-				top = top.get_parent()
-			owners.append(top if top != null else mi)
+		out.append(h)
+		owners.append(Parts._hull_owner(mi))
 	hulls = out
 	return out
 
 ## Pushes hulls (plus plant_shift) to the ground materials; returns the hull count.
 static func apply(root: Node, mats: Array) -> int:
-	var hs: Array = build(root)
+	var kept: Array[PackedVector2Array] = _keep_hulls(build(root))
+	_n = kept.size()
+	_mask = _mask_of(kept)
+	if _mask == null:
+		_n = 0
+	var all: Array = []  # untyped: LightRt._mats is Array[ShaderMaterial], scene meshes add StandardMaterial3D
+	all.append_array(mats)
+	_scene_mats(root, all)
+	var set: int = _bind_mats(all)
+	var mw: int = 0 if _mask == null else _mask.get_width()
+	var mh: int = 0 if _mask == null else _mask.get_height()
+	last = "hulls=%d mats=%d/%d mask=%dx%d" % [_n, set, all.size(), mw, mh]
+	return _n
+
+## Hulls that fit the mask budget (MAX_H hulls, MAX_P points), shifted by plant_shift.
+static func _keep_hulls(hs: Array) -> Array[PackedVector2Array]:
 	var kept: Array[PackedVector2Array] = []
 	var pts: int = 0
 	for h: PackedVector2Array in hs:
@@ -91,24 +91,17 @@ static func apply(root: Node, mats: Array) -> int:
 			shifted.append(v + plant_shift)
 		kept.append(shifted)
 		pts += h.size()
-	_n = kept.size()
-	_mask = _mask_of(kept)
-	if _mask == null:
-		_n = 0
-	var all: Array = []  # untyped: LightRt._mats is Array[ShaderMaterial], scene meshes add StandardMaterial3D
-	all.append_array(mats)
-	_scene_mats(root, all)
+	return kept
+
+## Pushes the mask to every ShaderMaterial in the list; returns how many took it.
+static func _bind_mats(all: Array) -> int:
 	var set: int = 0
 	for m in all:
 		if not (m is ShaderMaterial):
 			continue
 		if bind(m):
 			set += 1
-	var mw: int = 0 if _mask == null else _mask.get_width()
-	var mh: int = 0 if _mask == null else _mask.get_height()
-	last = "hulls=%d mats=%d/%d mask=%dx%d" % [_n, set, all.size(), mw, mh]
-	return _n
-
+	return set
 
 ## Pushes the current mask to one material (marks made after apply call this); false if it has no hull uniforms.
 static func bind(m: ShaderMaterial) -> bool:
@@ -120,7 +113,6 @@ static func bind(m: ShaderMaterial) -> bool:
 		m.set_shader_parameter("hull_mask", _mask)
 		m.set_shader_parameter("hull_ts", _mask.get_size())
 	return true
-
 
 ## One texel per MASK_GRID cell over the shifted hulls. Red 255 inside, 165 within FINE_GAP, 0 farther (the bake decides).
 static func _mask_of(polys: Array[PackedVector2Array]) -> Texture2D:
@@ -152,7 +144,6 @@ static func _mask_of(polys: Array[PackedVector2Array]) -> Texture2D:
 	var img: Image = Image.create_from_data(w, h, false, Image.FORMAT_RGBA8, buf)
 	return ImageTexture.create_from_image(img)
 
-
 static func _stamp(buf: PackedByteArray, w: int, rows: int, poly: PackedVector2Array) -> void:
 	var n: int = poly.size()
 	if n < 3:
@@ -161,10 +152,8 @@ static func _stamp(buf: PackedByteArray, w: int, rows: int, poly: PackedVector2A
 	for i in n:
 		_band(buf, w, rows, poly[i], poly[(i + 1) % n])
 
-
 ## Cell centres on or inside the convex hull. A horizontal line through the centre crosses two edges.
 static func _fill_inside(buf: PackedByteArray, w: int, rows: int, poly: PackedVector2Array) -> void:
-	var n: int = poly.size()
 	var min_z: float = 1.0e9
 	var max_z: float = -1.0e9
 	for v in poly:
@@ -174,29 +163,33 @@ static func _fill_inside(buf: PackedByteArray, w: int, rows: int, poly: PackedVe
 	var iz1: int = mini(rows - 1, int(floor(max_z * MASK_GRID)) - _oz)
 	for iz in range(iz0, iz1 + 1):
 		var cz: float = (float(iz + _oz) + 0.5) / MASK_GRID
-		var x_lo: float = 1.0e9
-		var x_hi: float = -1.0e9
-		var hits: int = 0
-		for i in n:
-			var a: Vector2 = poly[i]
-			var b: Vector2 = poly[(i + 1) % n]
-			if not ((a.y <= cz and b.y > cz) or (b.y <= cz and a.y > cz)):
-				continue
-			var x: float = a.x + (cz - a.y) / (b.y - a.y) * (b.x - a.x)
-			x_lo = minf(x_lo, x)
-			x_hi = maxf(x_hi, x)
-			hits += 1
-		if hits < 2 or x_hi < x_lo:
-			continue
-		var ix_a: int = maxi(0, int(ceil(x_lo * MASK_GRID - 0.5)) - _ox)
-		var ix_b: int = mini(w - 1, int(floor(x_hi * MASK_GRID - 0.5)) - _ox)
-		for ix in range(ix_a, ix_b + 1):
-			var at: int = (iz * w + ix) * 4
-			buf[at] = 255
-			buf[at + 1] = 255
-			buf[at + 2] = 255
-			buf[at + 3] = 255
+		_fill_row(buf, w, iz, cz, poly)
 
+## One row of the hull fill: the span between the row's two edge crossings, if it has them.
+static func _fill_row(buf: PackedByteArray, w: int, iz: int, cz: float, poly: PackedVector2Array) -> void:
+	var n: int = poly.size()
+	var x_lo: float = 1.0e9
+	var x_hi: float = -1.0e9
+	var hits: int = 0
+	for i in n:
+		var a: Vector2 = poly[i]
+		var b: Vector2 = poly[(i + 1) % n]
+		if not ((a.y <= cz and b.y > cz) or (b.y <= cz and a.y > cz)):
+			continue
+		var x: float = a.x + (cz - a.y) / (b.y - a.y) * (b.x - a.x)
+		x_lo = minf(x_lo, x)
+		x_hi = maxf(x_hi, x)
+		hits += 1
+	if hits < 2 or x_hi < x_lo:
+		return
+	var ix_a: int = maxi(0, int(ceil(x_lo * MASK_GRID - 0.5)) - _ox)
+	var ix_b: int = mini(w - 1, int(floor(x_hi * MASK_GRID - 0.5)) - _ox)
+	for ix in range(ix_a, ix_b + 1):
+		var at: int = (iz * w + ix) * 4
+		buf[at] = 255
+		buf[at + 1] = 255
+		buf[at + 2] = 255
+		buf[at + 3] = 255
 
 ## Cells within FINE_GAP of one edge, still outside every hull, stay in the sun band.
 static func _band(buf: PackedByteArray, w: int, rows: int, a: Vector2, b: Vector2) -> void:

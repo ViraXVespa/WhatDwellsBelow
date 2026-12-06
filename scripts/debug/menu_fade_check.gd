@@ -119,7 +119,10 @@ static func ghost_faults(pm: CanvasLayer) -> String:
 	var b: Control = _tab_button(pm)
 	if b == null:
 		return "mid_out: no tab button to press"
-	# Force focus onto a ghost tab and send ui_accept: a disabled ghost must not fire it.
+	return "mid_out: ui_accept reached the ghost" if _ghost_accepts(pm, b) else ""
+
+## Force focus onto a ghost tab and send ui_accept: a disabled ghost must not fire it.
+static func _ghost_accepts(pm: CanvasLayer, b: Control) -> bool:
 	var hits: Array[int] = [0]
 	var cb: Callable = func() -> void: hits[0] += 1
 	b.connect("pressed", cb)
@@ -131,7 +134,7 @@ static func ghost_faults(pm: CanvasLayer) -> String:
 		pm.get_viewport().push_input(e)
 	b.disconnect("pressed", cb)
 	pm.get_viewport().gui_release_focus()
-	return "mid_out: ui_accept reached the ghost" if hits[0] > 0 else ""
+	return hits[0] > 0
 
 static func _tab_button(pm: CanvasLayer) -> Button:
 	var tabs: Node = pm.get("tabs")

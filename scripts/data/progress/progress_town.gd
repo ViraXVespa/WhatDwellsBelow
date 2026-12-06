@@ -16,6 +16,20 @@ static func extract_one(p: Object, it: Dictionary, role: String) -> String:
 static func stock_extract_shot(p: Object) -> void:
 	Gear.stock_extract_shot(p)
 
+## Sources that cannot be analyzed: already held, already analyzed, or a starter piece.
+static func _analyze_blocked(src: String) -> bool:
+	return src == "hold" or src == "analyzed" or src == "starter"
+
+## Take the piece from where it lives: bag, bank, or equipped slot.
+static func _take_for_analyze(p: Object, src: String, it: Dictionary, uid: int) -> Dictionary:
+	if src == "bag":
+		return p.remove_uid(uid)
+	if src == "bank":
+		return _take_bank(p, uid)
+	if src == "equipped":
+		return _take_equipped(p, it, uid)
+	return {}
+
 static func analyze_destroy(p: Object, row: Dictionary) -> Dictionary:
 	var it: Dictionary = row.it.duplicate(true) if row.get("it") is Dictionary else {}
 	if it.is_empty():
@@ -24,15 +38,9 @@ static func analyze_destroy(p: Object, row: Dictionary) -> Dictionary:
 		return {}
 	var src := str(row.get("src", ""))
 	var uid := int(row.get("uid", it.get("uid", 0)))
-	if src == "hold" or src == "analyzed" or src == "starter":
+	if _analyze_blocked(src):
 		return {}
-	var got: Dictionary = {}
-	if src == "bag":
-		got = p.remove_uid(uid)
-	elif src == "bank":
-		got = _take_bank(p, uid)
-	elif src == "equipped":
-		got = _take_equipped(p, it, uid)
+	var got: Dictionary = _take_for_analyze(p, src, it, uid)
 	if got.is_empty():
 		return {}
 	ForgeP.grant(p, got)

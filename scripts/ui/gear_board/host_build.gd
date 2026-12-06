@@ -7,6 +7,39 @@ const Build := preload("res://scripts/ui/gear_board/board_build.gd")
 const PromptView := preload("res://scripts/ui/prompt_view.gd")
 const Sync := preload("res://scripts/ui/gear_board/host_sync.gd")
 
+static func _slot_row(ui: CanvasLayer, mode: String) -> void:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 16)
+	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	ui.box.add_child(row)
+	row.add_child(load("res://scripts/ui/gear_board.gd")._slot_col(ui, ["weapon", "potion"], true))
+	row.add_child(load("res://scripts/ui/gear_board.gd")._slot_col(ui, Array(Affix.ARMOR_SLOTS), false))
+	row.add_child(load("res://scripts/ui/gear_board.gd")._slot_col(ui, ["tool", "food"], true))
+	if mode == "extract":
+		ui.call("inv_add_resource_row")
+	else:
+		row.add_child(Build.build_stats_card(ui))
+
+static func _finish(ui: CanvasLayer, mode: String, fac) -> void:
+	load("res://scripts/ui/gear_board.gd").hide_tip(ui)
+	if mode == "loadout":
+		Floor.footer(ui)
+	elif mode == "anvil":
+		load("res://scripts/ui/gear_board/anvil.gd").footer(ui)
+	else:
+		fac.bag_grid(ui)
+	if mode == "extract":
+		ui.call("inv_add_send_all")
+	load("res://scripts/ui/gear_board.gd")._paint_hint(ui)
+	Sync.refresh(ui)
+	var tree := ui.get_tree()
+	if tree:
+		tree.process_frame.connect(func():
+			if is_instance_valid(ui):
+				load("res://scripts/ui/gear_board.gd")._flag(ui, "gear_booting", false)
+		, CONNECT_ONE_SHOT)
+
 static func build(ui: CanvasLayer, mode: String) -> void:
 	var _fac = load("res://scripts/ui/gear_board/board_host.gd")
 	ensure_host(ui)
@@ -38,39 +71,12 @@ static func build(ui: CanvasLayer, mode: String) -> void:
 			ui.box.add_child(ThemeS.lab(subtitle, 16, ThemeS.INK_SOFT))
 		ui.box.add_child(ui.status)
 	if not journal:
-		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 16)
-		row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		row.alignment = BoxContainer.ALIGNMENT_CENTER
-		ui.box.add_child(row)
-		row.add_child(load("res://scripts/ui/gear_board.gd")._slot_col(ui, ["weapon", "potion"], true))
-		row.add_child(load("res://scripts/ui/gear_board.gd")._slot_col(ui, Array(Affix.ARMOR_SLOTS), false))
-		row.add_child(load("res://scripts/ui/gear_board.gd")._slot_col(ui, ["tool", "food"], true))
-		if mode == "extract":
-			ui.call("inv_add_resource_row")
-		else:
-			row.add_child(Build.build_stats_card(ui))
+		_slot_row(ui, mode)
 	if ui.focus_btn == null:
 		var hit: Control = _fac.find_sel(ui)
 		if hit:
 			ui.focus_btn = hit
-	load("res://scripts/ui/gear_board.gd").hide_tip(ui)
-	if mode == "loadout":
-		Floor.footer(ui)
-	elif mode == "anvil":
-		load("res://scripts/ui/gear_board/anvil.gd").footer(ui)
-	else:
-		_fac.bag_grid(ui)
-	if mode == "extract":
-		ui.call("inv_add_send_all")
-	load("res://scripts/ui/gear_board.gd")._paint_hint(ui)
-	Sync.refresh(ui)
-	var tree := ui.get_tree()
-	if tree:
-		tree.process_frame.connect(func():
-			if is_instance_valid(ui):
-				load("res://scripts/ui/gear_board.gd")._flag(ui, "gear_booting", false)
-		, CONNECT_ONE_SHOT)
+	_finish(ui, mode, _fac)
 
 static func _journal_pages(ui: CanvasLayer, fac: GDScript, title_lab: Label) -> void:
 	var page: GDScript = load("res://scripts/ui/pause_menu/journal_page.gd")
@@ -116,7 +122,7 @@ static func _journal_pages(ui: CanvasLayer, fac: GDScript, title_lab: Label) -> 
 		if hit:
 			ui.focus_btn = hit
 
-static func ensure_host(ui: CanvasLayer) -> void:
+static func _ensure_gear_state(ui: CanvasLayer) -> void:
 	if ui.get("gear_stat_page") == null:
 		ui.set("gear_stat_page", 0)
 	if ui.get("gear_tip_mode") == null:
@@ -133,6 +139,8 @@ static func ensure_host(ui: CanvasLayer) -> void:
 		ui.set("inv_sel", "slot:weapon")
 	if str(ui.inv_sel) == "":
 		ui.inv_sel = "slot:weapon"
+
+static func _ensure_forge_state(ui: CanvasLayer) -> void:
 	if ui.get("forge_type") == null:
 		ui.set("forge_type", "")
 	if ui.get("forge_rarity") == null:
@@ -143,6 +151,8 @@ static func ensure_host(ui: CanvasLayer) -> void:
 		ui.set("forge_locks", PackedStringArray())
 	if ui.get("forge_new") == null:
 		ui.set("forge_new", {})
+
+static func _ensure_flags(ui: CanvasLayer) -> void:
 	if not ui.has_meta("gear_hover"):
 		ui.set_meta("gear_hover", false)
 	if not ui.has_meta("gear_tip_ready"):
@@ -150,3 +160,8 @@ static func ensure_host(ui: CanvasLayer) -> void:
 	if not ui.has_meta("gear_booting"):
 		ui.set_meta("gear_booting", false)
 	PromptView.ensure_bar(ui)
+
+static func ensure_host(ui: CanvasLayer) -> void:
+	_ensure_gear_state(ui)
+	_ensure_forge_state(ui)
+	_ensure_flags(ui)

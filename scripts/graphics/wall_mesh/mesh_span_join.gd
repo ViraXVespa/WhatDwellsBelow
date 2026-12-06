@@ -4,7 +4,7 @@ extends Object
 
 const Bevel := preload("res://scripts/graphics/wall_mesh/mesh_span_bevel.gd")
 
-static func _join_two(raw_a: Dictionary, raw_b: Dictionary, h: float, verts: PackedVector3Array, norms: PackedVector3Array, uvs: PackedVector2Array, indices: PackedInt32Array) -> void:
+static func _join_two(raw_a: Dictionary, raw_b: Dictionary, h: float, sink: Dictionary) -> void:
 	var p: Vector2 = raw_a["p"] as Vector2
 	var meet_v: Variant = _back_meet(raw_a["back"] as Vector2, raw_a["d"] as Vector2, raw_b["back"] as Vector2, raw_b["d"] as Vector2)
 	var thick: float = maxf(float(raw_a["thick"]), float(raw_b["thick"]))
@@ -25,11 +25,11 @@ static func _join_two(raw_a: Dictionary, raw_b: Dictionary, h: float, verts: Pac
 	var floor_angs: Array[float] = []
 	floor_angs.append(float(raw_a["fang"]))
 	floor_angs.append(float(raw_b["fang"]))
-	if Bevel._bevel_if_gap(raw_a, raw_b, floor_angs, h, verts, norms, uvs, indices):
+	if Bevel._bevel_if_gap(raw_a, raw_b, floor_angs, h, sink):
 		_clear_cap(raw_a)
 		_clear_cap(raw_b)
 
-static func _join_many(hits: Array, h: float, verts: PackedVector3Array, norms: PackedVector3Array, uvs: PackedVector2Array, indices: PackedInt32Array) -> void:
+static func _join_many(hits: Array, h: float, sink: Dictionary) -> void:
 	_sort_hits(hits)
 	var floor_angs: Array[float] = []
 	var i: int = 0
@@ -43,7 +43,7 @@ static func _join_many(hits: Array, h: float, verts: PackedVector3Array, norms: 
 		var nxt: int = i + 1
 		if nxt >= hits.size():
 			nxt = 0
-		Bevel._bevel_if_gap(hits[i] as Dictionary, hits[nxt] as Dictionary, floor_angs, h, verts, norms, uvs, indices)
+		Bevel._bevel_if_gap(hits[i] as Dictionary, hits[nxt] as Dictionary, floor_angs, h, sink)
 		i += 1
 
 static func _sort_hits(hits: Array) -> void:

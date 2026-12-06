@@ -27,22 +27,9 @@ static func ensure_loaded() -> void:
 		return
 	loaded = true
 	mem = {}
-	if not FileAccess.file_exists(PATH):
-		return
-	var f := FileAccess.open(PATH, FileAccess.READ)
-	if f == null:
-		return
-	var j := JSON.new()
-	if j.parse(f.get_as_text()) != OK:
-		return
-	var parsed: Variant = j.data
-	if not (parsed is Dictionary):
-		return
-	var clips: Variant = (parsed as Dictionary).get("clips", {})
-	if not (clips is Dictionary):
-		return
-	for k in (clips as Dictionary).keys():
-		var entry: Variant = (clips as Dictionary)[k]
+	var clips: Dictionary = _read_disk()
+	for k in clips.keys():
+		var entry: Variant = clips[k]
 		if not (entry is Dictionary):
 			continue
 		var st := str((entry as Dictionary).get("state", GOOD))
@@ -52,6 +39,24 @@ static func ensure_loaded() -> void:
 			"state": st,
 			"note": str((entry as Dictionary).get("note", "")),
 		}
+
+## The review file's clips ({} when the file is missing, unreadable or not a clips dict).
+static func _read_disk() -> Dictionary:
+	if not FileAccess.file_exists(PATH):
+		return {}
+	var f := FileAccess.open(PATH, FileAccess.READ)
+	if f == null:
+		return {}
+	var j := JSON.new()
+	if j.parse(f.get_as_text()) != OK:
+		return {}
+	var parsed: Variant = j.data
+	if not (parsed is Dictionary):
+		return {}
+	var clips: Variant = (parsed as Dictionary).get("clips", {})
+	if not (clips is Dictionary):
+		return {}
+	return clips
 
 static func row(model_id: String, facing: String, anim: String) -> Dictionary:
 	ensure_loaded()

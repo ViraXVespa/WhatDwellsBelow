@@ -34,7 +34,7 @@ static func _thin_arr(
 				continue
 			var y: int = int(float(i) / float(w))
 			var x: int = i - y * w
-			if _peelable_arr(mask, mouths, w, h, x, y):
+			if _peelable_arr(mask, mouths, Vector2i(w, h), Vector2i(x, y)):
 				peel.append(i)
 			else:
 				keep.append(i)
@@ -46,33 +46,32 @@ static func _thin_arr(
 			break
 		live = keep
 
-static func _peelable_arr(mask: PackedByteArray, mouths: PackedByteArray, w: int, h: int, x: int, y: int) -> bool:
-	var i: int = y * w + x
+static func _peelable_arr(mask: PackedByteArray, mouths: PackedByteArray, extent: Vector2i, cell: Vector2i) -> bool:
+	var i: int = cell.y * extent.x + cell.x
 	if mouths[i] != 0:
 		return false
 	var orth: int = 0
 	var pos_side: bool = false
 	for d: Vector2i in DIRS:
-		var nx: int = x + d.x
-		var ny: int = y + d.y
-		var ni: int = ny * w + nx
+		var nx: int = cell.x + d.x
+		var ny: int = cell.y + d.y
+		var ni: int = ny * extent.x + nx
 		if mask[ni] != 0:
 			orth += 1
-		elif (d.x > 0 or d.y > 0) and mask[i - d.y * w - d.x] != 0:
+		elif (d.x > 0 or d.y > 0) and mask[i - d.y * extent.x - d.x] != 0:
 			pos_side = true
 	if orth < 2 or not pos_side:
 		return false
-	return _ring_exits_arr(mask, w, h, Vector2i(x, y)) == 1
+	return _ring_exits_arr(mask, extent, cell) == 1
 
-static func _ring_exits_arr(mask: PackedByteArray, w: int, h: int, cell: Vector2i) -> int:
+static func _ring_exits_arr(mask: PackedByteArray, extent: Vector2i, cell: Vector2i) -> int:
 	var any: bool = false
 	var on0: bool = false
 	var prev: bool = false
 	var exits: int = 0
 	var i: int = 0
 	while i < 8:
-		var n: Vector2i = cell + RING[i]
-		var hit: bool = n.x >= 0 and n.y >= 0 and n.x < w and n.y < h and mask[n.y * w + n.x] != 0
+		var hit: bool = _ring_hit(mask, extent, cell, i)
 		if i == 0:
 			on0 = hit
 		else:
@@ -88,20 +87,23 @@ static func _ring_exits_arr(mask: PackedByteArray, w: int, h: int, cell: Vector2
 		return 0
 	return exits
 
+## One ring neighbour of cell is a live mask cell.
+static func _ring_hit(mask: PackedByteArray, extent: Vector2i, cell: Vector2i, i: int) -> bool:
+	var n: Vector2i = cell + RING[i]
+	return n.x >= 0 and n.y >= 0 and n.x < extent.x and n.y < extent.y and mask[n.y * extent.x + n.x] != 0
+
 static func _touches_room_arr(
 	grid: PackedByteArray,
 	inside: PackedInt32Array,
-	map_w: int,
-	map_h: int,
-	x: int,
-	y: int
+	map_size: Vector2i,
+	cell: Vector2i
 ) -> bool:
 	for d: Vector2i in DIRS:
-		var nx: int = x + d.x
-		var ny: int = y + d.y
-		if nx < 0 or ny < 0 or nx >= map_w or ny >= map_h:
+		var nx: int = cell.x + d.x
+		var ny: int = cell.y + d.y
+		if nx < 0 or ny < 0 or nx >= map_size.x or ny >= map_size.y:
 			continue
-		var ni: int = ny * map_w + nx
+		var ni: int = ny * map_size.x + nx
 		if inside[ni] < 0:
 			continue
 		if grid[ni] == FLOOR:

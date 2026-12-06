@@ -6,6 +6,15 @@ const Dbg := preload("res://scripts/app/dbg.gd")
 const InteractFx := preload("res://scripts/world/interact/interact_fx.gd")
 const Prompt := preload("res://scripts/world/interact/interact_prompt.gd")
 
+const UI_OPEN: Dictionary = {
+	"loadout_crystal": ["open_loadout", "ui_open_loadout", "interact_act.choose_your_loadout"],
+	"anvil": ["open_anvil", "ui_open_anvil", "interact_act.the_anvil_waits"],
+	"quest_board": ["open_quest", "ui_open_quest", "interact_act.the_guild_has_work"],
+	"receptionist": ["open_receptionist", "ui_open_receptionist", "interact_act.the_guild_has_work"],
+	"vendor": ["open_vendor", "ui_open_vendor", "interact_act.wares_in_the_sun"],
+	"billboard": ["open_controls", "", "interact_act.the_painted_list"],
+}
+
 static func interact(host: Node3D, who: Node) -> String:
 	if App.ui_open:
 		return ""
@@ -15,64 +24,18 @@ static func interact(host: Node3D, who: Node) -> String:
 	if host.locked:
 		host.pending = false
 		return host.prompt
-	if host.kind == "loadout_crystal":
-		var ui := ui_node(host)
-		if ui and ui.has_method("open_loadout"):
-			ui.open_loadout()
-		Dbg.hitch("ui_open_loadout")
-		return App.tr("interact_act.choose_your_loadout")
-	if host.kind == "anvil":
-		var ui := ui_node(host)
-		if ui and ui.has_method("open_anvil"):
-			ui.open_anvil()
-		Dbg.hitch("ui_open_anvil")
-		return App.tr("interact_act.the_anvil_waits")
-	if host.kind == "quest_board":
-		var ui := ui_node(host)
-		if ui and ui.has_method("open_quest"):
-			ui.open_quest()
-		Dbg.hitch("ui_open_quest")
-		return App.tr("interact_act.the_guild_has_work")
-	if host.kind == "receptionist":
-		var ui := ui_node(host)
-		if ui and ui.has_method("open_receptionist"):
-			ui.open_receptionist()
-		Dbg.hitch("ui_open_receptionist")
-		return App.tr("interact_act.the_guild_has_work")
-	if host.kind == "vendor":
-		var ui := ui_node(host)
-		if ui and ui.has_method("open_vendor"):
-			ui.open_vendor()
-		Dbg.hitch("ui_open_vendor")
-		return App.tr("interact_act.wares_in_the_sun")
 	if host.kind == "dumpster":
-		var ui := ui_node(host)
-		var key: String = load("res://scripts/data/progress_gear/consumable.gd").scavenge(App.prog)
-		var line: String = App.tr(key)
-		if ui and ui.has_method("open_flavor"):
-			ui.open_flavor(App.tr("interact_act.dumpster"), line)
-		else:
-			App.toast(line)
-		App.save_now()
-		return line
-	if host.kind == "billboard":
-		var ui := ui_node(host)
-		if ui and ui.has_method("open_controls"):
-			ui.open_controls()
-		return App.tr("interact_act.the_painted_list")
+		return _open_dumpster(host)
+	if UI_OPEN.has(host.kind):
+		return _open_ui(host)
+	return _act(host, who)
+
+## The kind dispatch: what interacting with this thing does.
+static func _act(host: Node3D, who: Node) -> String:
 	if host.kind == "quest_item":
-		App.prog.note_fetch()
-		host.used = true
-		App.toast(App.tr("interact_act.cache_recovered"))
-		host.queue_free()
-		return App.tr("interact_act.the_guild_cache_is_yours")
+		return _take_quest_item(host)
 	if host.kind == "stairs":
-		if not host.pending:
-			host.pending = true
-			return App.tr("interact_act.confirm_descend_to_f") % (App.floor_n + 1)
-		host.pending = false
-		App.next_floor()
-		return ""
+		return _descend(host)
 	if host.kind == "shrine":
 		return shrine(host)
 	if host.kind == "campfire":
@@ -82,13 +45,51 @@ static func interact(host: Node3D, who: Node) -> String:
 	if host.kind == "shop":
 		return open_shop(host)
 	if host.kind == "lever":
-		toggle_gates(host)
-		App.sfx("ui")
-		App.toast(App.tr("common.the_gate_shifts"))
-		return App.tr("interact_act.the_gate_answers")
+		return _pull_lever(host)
 	if host.kind.ends_with("chest"):
 		return open_chest(host)
 	return host.prompt
+
+static func _take_quest_item(host: Node3D) -> String:
+	App.prog.note_fetch()
+	host.used = true
+	App.toast(App.tr("interact_act.cache_recovered"))
+	host.queue_free()
+	return App.tr("interact_act.the_guild_cache_is_yours")
+
+static func _pull_lever(host: Node3D) -> String:
+	toggle_gates(host)
+	App.sfx("ui")
+	App.toast(App.tr("common.the_gate_shifts"))
+	return App.tr("interact_act.the_gate_answers")
+
+static func _open_ui(host: Node3D) -> String:
+	var spec: Array = UI_OPEN[host.kind]
+	var ui := ui_node(host)
+	if ui and ui.has_method(str(spec[0])):
+		ui.call(str(spec[0]))
+	if str(spec[1]) != "":
+		Dbg.hitch(str(spec[1]))
+	return App.tr(str(spec[2]))
+
+static func _open_dumpster(host: Node3D) -> String:
+	var ui := ui_node(host)
+	var key: String = load("res://scripts/data/progress_gear/consumable.gd").scavenge(App.prog)
+	var line: String = App.tr(key)
+	if ui and ui.has_method("open_flavor"):
+		ui.open_flavor(App.tr("interact_act.dumpster"), line)
+	else:
+		App.toast(line)
+	App.save_now()
+	return line
+
+static func _descend(host: Node3D) -> String:
+	if not host.pending:
+		host.pending = true
+		return App.tr("interact_act.confirm_descend_to_f") % (App.floor_n + 1)
+	host.pending = false
+	App.next_floor()
+	return ""
 
 static func unlock_hidden(host: Node3D) -> void:
 	host.hidden = false

@@ -64,36 +64,52 @@ static func _drive_sun(lit: Variant) -> void:
 static func _drive_many(lit: Variant, feet: Vector2, delta: float) -> void:
 	var hits: Array[Dictionary] = LightRt.nearest_casts(feet, K.MARK_N)
 	var hit_n: int = hits.size()
+	var goals: Dictionary = _hit_goals(hits, feet)
+	var srcs: Array[Vector2] = goals["srcs"]
+	var raw_a: PackedFloat32Array = goals["raw_a"]
+	var goal_a: PackedFloat32Array = _split(raw_a)
+	if hit_n > 0:
+		lit._ink_budget = raw_a[0]
+	else:
+		lit._ink_budget = 0.0
+	var claims: Dictionary = _claim_slots(lit, srcs, hit_n)
+	_apply_slots(lit, claims, goals, goal_a, delta)
+
+static func _hit_goals(hits: Array[Dictionary], feet: Vector2) -> Dictionary:
 	var srcs: Array[Vector2] = []
 	var aims: Array[Vector2] = []
 	var goal_s: PackedFloat32Array = PackedFloat32Array()
 	var raw_a: PackedFloat32Array = PackedFloat32Array()
-	lit._ink_budget = 0.0
-	for i in hit_n:
+	for i in hits.size():
 		var hit: Dictionary = hits[i]
 		var src: Vector2 = hit["xz"]
-		var aim: Vector2 = Vector2.ZERO
 		var step: Vector2 = feet - src
-		if step.length_squared() > 0.0004:
-			aim = step.normalized()
+		var aim: Vector2 = _hit_aim(step)
 		var reach: float = maxf(float(hit["reach"]), 0.001)
 		var along: float = clampf(float(hit["dist"]) / reach, 0.0, 1.0)
 		var mid: float = sin(along * PI)
 		var kind: String = str(hit.get("kind", ""))
-		var stretch: float = lerpf(K.D_NEAR, K.D_FAR, mid)
-		if kind == "crystal":
-			stretch = lerpf(1.85, 1.15, along)
-		else:
-			# aim.y is floor Z. A side light shortens the mark into a puddle.
-			stretch *= maxf(absf(aim.y), 0.2)
+		var stretch: float = _hit_stretch(kind, along, mid, aim)
 		var raw: float = lerpf(K.A_NEAR, K.A_FAR, along)
 		srcs.append(src)
 		aims.append(aim)
 		goal_s.append(stretch)
 		raw_a.append(raw)
-	var goal_a: PackedFloat32Array = _split(raw_a)
-	if hit_n > 0:
-		lit._ink_budget = raw_a[0]
+	return {"srcs": srcs, "aims": aims, "goal_s": goal_s, "raw_a": raw_a}
+
+static func _hit_aim(step: Vector2) -> Vector2:
+	if step.length_squared() > 0.0004:
+		return step.normalized()
+	return Vector2.ZERO
+
+static func _hit_stretch(kind: String, along: float, mid: float, aim: Vector2) -> float:
+	var stretch: float = lerpf(K.D_NEAR, K.D_FAR, mid)
+	if kind == "crystal":
+		return lerpf(1.85, 1.15, along)
+	# aim.y is floor Z. A side light shortens the mark into a puddle.
+	return stretch * maxf(absf(aim.y), 0.2)
+
+static func _claim_slots(lit: Variant, srcs: Array[Vector2], hit_n: int) -> Dictionary:
 	var claim: Array[int] = []
 	var taken: Array[bool] = []
 	var fresh: Array[bool] = []
@@ -102,6 +118,11 @@ static func _drive_many(lit: Variant, feet: Vector2, delta: float) -> void:
 		fresh.append(false)
 	taken.resize(hit_n)
 	taken.fill(false)
+	_claim_held(lit, claim, taken, srcs, hit_n)
+	_claim_open(lit, claim, taken, fresh, hit_n)
+	return {"claim": claim, "fresh": fresh}
+
+static func _claim_held(lit: Variant, claim: Array[int], taken: Array[bool], srcs: Array[Vector2], hit_n: int) -> void:
 	for slot in K.MARK_N:
 		if not lit._held[slot]:
 			continue
@@ -117,6 +138,8 @@ static func _drive_many(lit: Variant, feet: Vector2, delta: float) -> void:
 		if best >= 0:
 			taken[best] = true
 			claim[slot] = best
+
+static func _claim_open(lit: Variant, claim: Array[int], taken: Array[bool], fresh: Array[bool], hit_n: int) -> void:
 	for hi in hit_n:
 		if taken[hi]:
 			continue
@@ -126,29 +149,43 @@ static func _drive_many(lit: Variant, feet: Vector2, delta: float) -> void:
 		claim[open] = hi
 		taken[hi] = true
 		fresh[open] = true
+
+static func _apply_slots(lit: Variant, claims: Dictionary, goals: Dictionary, goal_a: PackedFloat32Array, delta: float) -> void:
+	var claim: Array[int] = claims["claim"]
+	var fresh: Array[bool] = claims["fresh"]
+	var srcs: Array[Vector2] = goals["srcs"]
+	var aims: Array[Vector2] = goals["aims"]
+	var goal_s: PackedFloat32Array = goals["goal_s"]
 	var k: float = clampf(delta * K.EASE_RATE, 0.0, 1.0)
 	for slot in K.MARK_N:
 		var pick: int = claim[slot]
 		if pick < 0:
-			lit._alpha_at[slot] = lerpf(lit._alpha_at[slot], 0.0, k)
-			lit._rank_at[slot] = K.MARK_N
-			if lit._alpha_at[slot] < K.HIDE_A:
-				lit._alpha_at[slot] = 0.0
-				lit._held[slot] = false
+			_fade_slot(lit, slot, k)
 			continue
-		if fresh[slot] and lit._alpha_at[slot] < K.HIDE_A:
-			var born: Vector2 = aims[pick]
-			if born.length_squared() > 0.0004:
-				lit._away_at[slot] = born
-			else:
-				lit._away_at[slot] = K.SUN_AWAY
-			lit._stretch_at[slot] = goal_s[pick]
+		_born_slot(lit, slot, fresh[slot], aims[pick], goal_s[pick])
 		lit._src_at[slot] = srcs[pick]
 		lit._held[slot] = true
 		lit._rank_at[slot] = pick
 		_turn_slot(lit, slot, aims[pick], delta)
 		lit._stretch_at[slot] = lerpf(lit._stretch_at[slot], goal_s[pick], k)
 		lit._alpha_at[slot] = lerpf(lit._alpha_at[slot], goal_a[pick], k)
+
+static func _fade_slot(lit: Variant, slot: int, k: float) -> void:
+	lit._alpha_at[slot] = lerpf(lit._alpha_at[slot], 0.0, k)
+	lit._rank_at[slot] = K.MARK_N
+	if lit._alpha_at[slot] < K.HIDE_A:
+		lit._alpha_at[slot] = 0.0
+		lit._held[slot] = false
+
+static func _born_slot(lit: Variant, slot: int, is_fresh: bool, aim: Vector2, goal_stretch: float) -> void:
+	if not is_fresh or lit._alpha_at[slot] >= K.HIDE_A:
+		return
+	var born: Vector2 = aim
+	if born.length_squared() > 0.0004:
+		lit._away_at[slot] = born
+	else:
+		lit._away_at[slot] = K.SUN_AWAY
+	lit._stretch_at[slot] = goal_stretch
 
 static func _split(raw: PackedFloat32Array) -> PackedFloat32Array:
 	var hit_n: int = raw.size()

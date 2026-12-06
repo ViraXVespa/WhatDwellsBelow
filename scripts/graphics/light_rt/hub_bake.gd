@@ -6,54 +6,27 @@ const Dbg := preload("res://scripts/app/dbg.gd")
 const HubCast := preload("res://scripts/graphics/light_rt/hub_cast.gd")
 const HubShadow := preload("res://scripts/graphics/light_rt/hub_shadow.gd")
 const HubBlur := preload("res://scripts/graphics/light_rt/hub_blur.gd")
+const Baked := preload("res://scripts/graphics/light_rt/baked.gd")
 const RT_PATH := "res://scripts/graphics/light_rt.gd"
 const HUB_FIELD := Color(0.98, 0.96, 0.93, 1.0)
+## Warm sun tint of the day gradient (hub_paint_day and _paint_flat share it).
+const WARM := Color(1.0, 0.82, 0.55)
 ## Bake stamp: first 16 hex of the SHA-256 of hub_light.png's RGBA8 pixels. The hub loads only a baked image with this
 ## stamp and the Layout's size; anything else is a hard error (no runtime fallback). Change the hub light code or
 ## Layout boxes -> rebake with tools/bake.py camp, review the shots, paste its `stamp=` here
 ## (tools/bake.py check checks the committed png against it).
 const HUB_BAKE_STAMP := "fc8e2247ed86f634"
 
-## The PNG on disk when it exists (dev runs); otherwise the imported copy inside an export (web, packed desktop).
-static func _baked_image(path: String) -> Image:
-	var abs_path: String = ProjectSettings.globalize_path(path)
-	var src: Image = null
-	if FileAccess.file_exists(abs_path):
-		src = Image.new()
-		if src.load(abs_path) != OK:
-			return null
-	elif ResourceLoader.exists(path):
-		var tex: Texture2D = load(path) as Texture2D
-		src = tex.get_image() if tex != null else null
-	if src == null:
-		return null
-	if src.is_compressed():
-		src.decompress()
-	if src.get_format() != Image.FORMAT_RGBA8:
-		src.convert(Image.FORMAT_RGBA8)
-	return src
-
-static func _stamp_of(img: Image) -> String:
-	var ctx := HashingContext.new()
-	ctx.start(HashingContext.HASH_SHA256)
-	ctx.update(img.get_data())
-	return ctx.finish().hex_encode().substr(0, 16)
-
-static func _fatal(msg: String) -> void:
-	var full: String = "FATAL hub light: %s Rebake with tools/bake.py camp, review, then set HUB_BAKE_STAMP (design/hub-bake.md)." % msg
-	push_error(full)
-	OS.crash(full)
-
 ## The baked hub image, checked for file, size and stamp. Any miss is fatal: the game never renders the hub light itself.
 static func _load_baked(iw: int, ih: int) -> Image:
 	var rt: Variant = load(RT_PATH)
-	var img: Image = _baked_image(rt.HUB_LIGHT_PATH)
+	var img: Image = Baked._baked_image(rt.HUB_LIGHT_PATH)
 	if img == null:
-		_fatal("%s is missing or unreadable." % rt.HUB_LIGHT_PATH)
+		Baked._fatal("%s is missing or unreadable." % rt.HUB_LIGHT_PATH)
 	elif img.get_width() != iw or img.get_height() != ih:
-		_fatal("%s is %dx%d, the Layout needs %dx%d (stale bake)." % [rt.HUB_LIGHT_PATH, img.get_width(), img.get_height(), iw, ih])
-	elif _stamp_of(img) != HUB_BAKE_STAMP:
-		_fatal("%s stamp %s does not match HUB_BAKE_STAMP %s (stale bake)." % [rt.HUB_LIGHT_PATH, _stamp_of(img), HUB_BAKE_STAMP])
+		Baked._fatal("%s is %dx%d, the Layout needs %dx%d (stale bake)." % [rt.HUB_LIGHT_PATH, img.get_width(), img.get_height(), iw, ih])
+	elif Baked._stamp_of(img) != HUB_BAKE_STAMP:
+		Baked._fatal("%s stamp %s does not match HUB_BAKE_STAMP %s (stale bake)." % [rt.HUB_LIGHT_PATH, Baked._stamp_of(img), HUB_BAKE_STAMP])
 	return img
 
 static func _hub_make_rt(x0: int, z0: int, tw: int, th: int) -> void:
@@ -70,17 +43,17 @@ static func _hub_make_rt(x0: int, z0: int, tw: int, th: int) -> void:
 	rt.tex = rt._gpu
 	rt._push()
 	printerr("bake_camp: rt=%dx%d sub=%d tw=%d th=%d" % [iw, ih, n, tw, th])
-static func rebuild_hub(x0: int, z0: int, x1: int, z1: int, crystal_xz: Vector2, layout: Node = null) -> void:
+static func rebuild_hub(rect: Rect2i, crystal_xz: Vector2, layout: Node = null) -> void:
 	var rt: Variant = load(RT_PATH)
 	rt._props.clear()
 	rt._sites.clear()
 	rt.hub_crystal = crystal_xz
 	rt._hub_layout = layout
-	var tw: int = maxi(1, x1 - x0)
-	var th: int = maxi(1, z1 - z0)
-	rt.origin = Vector2(float(x0), float(z0))
+	var tw: int = maxi(1, rect.size.x)
+	var th: int = maxi(1, rect.size.y)
+	rt.origin = Vector2(float(rect.position.x), float(rect.position.y))
 	rt.span = Vector2(float(tw), float(th))
-	_hub_make_rt(x0, z0, tw, th)
+	_hub_make_rt(rect.position.x, rect.position.y, tw, th)
 	Dbg.hitch("hub_bake_rebuild")
 ## The bake: a fresh field image through _hub_render, nothing else on top, saved as the png.
 static func save_hub_bake() -> void:
@@ -95,8 +68,8 @@ static func save_hub_bake() -> void:
 	DirAccess.make_dir_recursive_absolute(abs_path.get_base_dir())
 	img.save_png(abs_path)
 	printerr("bake_camp: shadow_px=%d %dx%d" % [nwrite, img.get_width(), img.get_height()])
-	printerr("bake_camp: stamp=%s" % _stamp_of(img))
-static func prepare_hub(x0: int, z0: int, x1: int, z1: int, crystal_xz: Vector2, layout: Node = null) -> void:
+	printerr("bake_camp: stamp=%s" % Baked._stamp_of(img))
+static func prepare_hub(rect: Rect2i, crystal_xz: Vector2, layout: Node = null) -> void:
 	var rt: Variant = load(RT_PATH)
 	rt._props.clear()
 	rt._sites.clear()
@@ -107,9 +80,9 @@ static func prepare_hub(x0: int, z0: int, x1: int, z1: int, crystal_xz: Vector2,
 	rt._rect = Rect2i(-1, -1, 0, 0)
 	rt.hub_crystal = crystal_xz
 	rt._hub_layout = layout
-	var tw: int = maxi(1, x1 - x0)
-	var th: int = maxi(1, z1 - z0)
-	rt.origin = Vector2(float(x0), float(z0))
+	var tw: int = maxi(1, rect.size.x)
+	var th: int = maxi(1, rect.size.y)
+	rt.origin = Vector2(float(rect.position.x), float(rect.position.y))
 	rt.span = Vector2(float(tw), float(th))
 	var img: Image = _load_baked(tw * rt.HUB_SUB, th * rt.HUB_SUB)
 	Dbg.hitch("hub_bake_load")
@@ -133,10 +106,9 @@ static func _hub_paint_day(img: Image, x0: int, z0: int, layout: Node) -> void:
 	var sub: float = float(rt.HUB_SUB)
 	var w: int = img.get_width()
 	var h: int = img.get_height()
-	var warm := Color(1.0, 0.82, 0.55)
 	var y: int = 0
 	if ax < 0.0 and _is_flat(img):
-		_paint_flat(img, x0, z0, sub, mid, ax, az, warm)
+		_paint_flat(img, Vector2(float(x0), float(z0)), sub, mid, Vector2(ax, az))
 		y = h
 	while y < h:
 		var x: int = 0
@@ -150,7 +122,7 @@ static func _hub_paint_day(img: Image, x0: int, z0: int, layout: Node) -> void:
 			img.set_pixel(
 				x,
 				y,
-				Color(c.r + (warm.r - c.r) * k, c.g + (warm.g - c.g) * k, c.b + (warm.b - c.b) * k, 1.0)
+				Color(c.r + (WARM.r - c.r) * k, c.g + (WARM.g - c.g) * k, c.b + (WARM.b - c.b) * k, 1.0)
 			)
 			x += 1
 		y += 1
@@ -193,23 +165,23 @@ static func _is_flat(img: Image) -> bool:
 	return ref.get_data() == img.get_data()
 static func _mix(c: Color, warm: Color, k: float) -> Color:
 	return Color(c.r + (warm.r - c.r) * k, c.g + (warm.g - c.g) * k, c.b + (warm.b - c.b) * k, 1.0)
-static func _paint_flat(img: Image, x0: int, z0: int, sub: float, mid: Vector2, ax: float, az: float, warm: Color) -> void:
+static func _paint_flat(img: Image, origin: Vector2, sub: float, mid: Vector2, away: Vector2) -> void:
 	# One flat colour in, so a pixel depends only on u = clamp(0.55 - along / 36). u is 0 or 1 outside a band
 	# in each row (monotone in x): fill those spans natively, set pixels only in the band. Same maths per pixel.
 	var w: int = img.get_width()
 	var h: int = img.get_height()
 	var c: Color = img.get_pixel(0, 0)
-	var col0: Color = _mix(c, warm, 0.48 * 0.0)
-	var col1: Color = _mix(c, warm, 0.48 * 1.0)
-	var dr: float = warm.r - c.r
-	var dg: float = warm.g - c.g
-	var db: float = warm.b - c.b
+	var col0: Color = _mix(c, WARM, 0.48 * 0.0)
+	var col1: Color = _mix(c, WARM, 0.48 * 1.0)
+	var dr: float = WARM.r - c.r
+	var dg: float = WARM.g - c.g
+	var db: float = WARM.b - c.b
 	var xs := PackedFloat64Array()
 	xs.resize(w)
 	for x in w:
-		xs[x] = (float(x0) + (float(x) + 0.5) / sub - mid.x) * ax
+		xs[x] = (origin.x + (float(x) + 0.5) / sub - mid.x) * away.x
 	for y in h:
-		var rowz: float = (float(z0) + (float(y) + 0.5) / sub - mid.y) * az
+		var rowz: float = (origin.y + (float(y) + 0.5) / sub - mid.y) * away.y
 		var a: int = _first_u(xs, rowz, w, false)
 		var b: int = _first_u(xs, rowz, w, true)
 		if a > 0:

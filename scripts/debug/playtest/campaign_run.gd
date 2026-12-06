@@ -68,10 +68,12 @@ static func next_weapon(dir_path: String = "") -> String:
 	return ""
 
 static func buy_supplies() -> Dictionary:
-	var pots: int = 0
-	var foods: int = 0
 	var pot_cost: int = int(App.bal.vendor_potion_cost)
 	var food_cost: int = int(App.bal.vendor_food_cost)
+	return {"potions": _buy_potions(pot_cost), "foods": _buy_foods(food_cost)}
+
+static func _buy_potions(pot_cost: int) -> int:
+	var pots: int = 0
 	var guard: int = 0
 	while guard < 12 and App.bank_gold >= pot_cost:
 		guard += 1
@@ -81,6 +83,10 @@ static func buy_supplies() -> Dictionary:
 		App.bank_gold -= pot_cost
 		Shop.shop_spend(pot_cost)
 		pots += 1
+	return pots
+
+static func _buy_foods(food_cost: int) -> int:
+	var foods: int = 0
 	var rows: Array = Cons.food_rows(App.prog)
 	for raw: Variant in rows:
 		if App.bank_gold < food_cost:
@@ -92,15 +98,18 @@ static func buy_supplies() -> Dictionary:
 		var mode: String = str(row.get("mode", "new"))
 		if fid == "" or (mode == "new" and Cons.needs_toss(App.prog, fid)):
 			continue
-		var bought: int = 0
-		while bought < 20 and App.bank_gold >= food_cost:
-			if not Cons.give_food(App.prog, fid, 1):
-				break
-			App.bank_gold -= food_cost
-			Shop.shop_spend(food_cost)
-			foods += 1
-			bought += 1
-	return {"potions": pots, "foods": foods}
+		foods += _buy_food(fid, food_cost)
+	return foods
+
+static func _buy_food(fid: String, food_cost: int) -> int:
+	var bought: int = 0
+	while bought < 20 and App.bank_gold >= food_cost:
+		if not Cons.give_food(App.prog, fid, 1):
+			break
+		App.bank_gold -= food_cost
+		Shop.shop_spend(food_cost)
+		bought += 1
+	return bought
 
 static func hub_ready(pt: PlayHost) -> bool:
 	if not bool(pt.get("campaign_enter")) or App.in_dungeon:

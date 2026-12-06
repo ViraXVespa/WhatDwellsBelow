@@ -39,6 +39,7 @@ Entries here: `slice.py`, `session.py`, `release.py`; their code: `tools/lib/rel
 | `release.py pages-hash` | Hash game-affecting paths so Pages can skip a full Godot export | D | `--help` | N |
 | `release.py notes-site` | Copy baked version/changelog JSON onto the Pages site as loose /data files | D | `--help` | N |
 | `release.py postexport` | Stamp a Godot Web export. Cache id follows the binary, not the notes label | D | `--help` | N |
+| `release.py graphs` | Generate interactive dependency graphs for the game (gdhealth bundle: health.json, policy.json, summary.txt, metrics.json, graph.json) and tools (codegraph). `--out DIR` (default `_out/graphs`; CI uses `site/graphs`), `--root DIR`. | D | `--help` | N |
 | `session.py scratch-server` | Token-protected local HTTP runner for web/chat scratch. User setup only. | WD | `--help` | N |
 
 ## Libs and data

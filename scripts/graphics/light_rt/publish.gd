@@ -17,58 +17,81 @@ static func maintain(host: Node) -> void:
 	var rt: Variant = load(RT_PATH)
 	if host == null or host.get("data") == null:
 		return
-	var mode := ""
-	if App.present:
-		mode = str(App.present.get("_mode"))
-	var entering: bool = mode == "enter_hold" or mode == "enter_fade" or rt._rect.size.x < 1
-	if rt._job != null:
-		if not entering and Lights.plant_old:
-			_advance()
-			return
-		if not entering:
-			# The job itself advances every frame (step); bills for newly live chunks must not wait for it.
-			var live_now: String = Lights._live_key(host)
-			if live_now != rt._live:
-				rt._live = live_now
-				_refill(host)
-			return
-		rt._job = null
-		rt._knob = ""
+	var entering: bool = _is_entering(rt)
+	if rt._job != null and _handle_pending_job(host, rt, entering):
+		return
 	var rect: Rect2i = _ring_rect(host)
 	if rect.size.x < 1 or rect.size.y < 1:
 		return
 	var key: String = Lights._knob_key()
 	var live: String = Lights._live_key(host)
-	var need_plan: bool = rt._plan_dirty or not rt._planned or (rt._plan_partial and not entering)
+	var need_plan: bool = _plan_needed(rt, entering)
 	var need_torch: bool = live != rt._live
-	var need_stamp: bool = key != rt._knob or rect != rt._rect
+	var need_stamp: bool = _stamp_needed(rt, rect, key)
 	if not need_plan and not need_stamp and not need_torch:
 		return
-	if need_plan:
-		rt._sites = Plan.build(host, rt._props, rect if entering else Rect2i())
-		rt._plan_partial = entering
-		Dbg.hitch("light_plan")
-		Dbg.lt_dnote("light_kind", "plan")
-		rt._planned = true
-		rt._plan_dirty = false
+	_do_step(host, rt, rect, key, entering)
+
+## Plan, then stamp, then refill: the one step maintain takes this tick.
+static func _do_step(host: Node, rt: Variant, rect: Rect2i, key: String, entering: bool) -> void:
+	if _plan_needed(rt, entering):
+		_plan_step(host, rt, rect, entering)
 		return
-	if need_stamp:
-		Dbg.hitch("light_stamp")
-		Dbg.lt_dnote("light_kind", "stamp")
-		rt._rect = rect
-		rt._knob = key
-		var job: StampJob = _begin_dungeon(host, rect)
-		if entering:
-			job.step(-1)
-			_commit(job)
-		else:
-			rt._job = job
-			_advance()
+	if _stamp_needed(rt, rect, key):
+		_stamp_step(host, rt, rect, key, entering)
 		return
 	Dbg.hitch("light_refill")
 	Dbg.lt_dnote("light_kind", "refill")
-	rt._live = live
+	rt._live = Lights._live_key(host)
 	_refill(host)
+
+static func _is_entering(rt: Variant) -> bool:
+	var mode := ""
+	if App.present:
+		mode = str(App.present.get("_mode"))
+	return mode == "enter_hold" or mode == "enter_fade" or rt._rect.size.x < 1
+
+static func _plan_needed(rt: Variant, entering: bool) -> bool:
+	return rt._plan_dirty or not rt._planned or (rt._plan_partial and not entering)
+
+static func _stamp_needed(rt: Variant, rect: Rect2i, key: String) -> bool:
+	return key != rt._knob or rect != rt._rect
+
+static func _handle_pending_job(host: Node, rt: Variant, entering: bool) -> bool:
+	if not entering and Lights.plant_old:
+		_advance()
+		return true
+	if not entering:
+		# The job itself advances every frame (step); bills for newly live chunks must not wait for it.
+		var live_now: String = Lights._live_key(host)
+		if live_now != rt._live:
+			rt._live = live_now
+			_refill(host)
+		return true
+	rt._job = null
+	rt._knob = ""
+	return false
+
+static func _plan_step(host: Node, rt: Variant, rect: Rect2i, entering: bool) -> void:
+	rt._sites = Plan.build(host, rt._props, rect if entering else Rect2i())
+	rt._plan_partial = entering
+	Dbg.hitch("light_plan")
+	Dbg.lt_dnote("light_kind", "plan")
+	rt._planned = true
+	rt._plan_dirty = false
+
+static func _stamp_step(host: Node, rt: Variant, rect: Rect2i, key: String, entering: bool) -> void:
+	Dbg.hitch("light_stamp")
+	Dbg.lt_dnote("light_kind", "stamp")
+	rt._rect = rect
+	rt._knob = key
+	var job: StampJob = _begin_dungeon(host, rect)
+	if entering:
+		job.step(-1)
+		_commit(job)
+	else:
+		rt._job = job
+		_advance()
 ## Under the cover, before the reveal: the entering plan only covered the first ring; build the whole floor's plan
 ## now, or the first maintain after the fade does it in view (~120 ms on web).
 static func finish_plan(host: Node) -> void:
@@ -94,11 +117,14 @@ static func _begin_dungeon(host: Node, rect: Rect2i) -> RefCounted:
 		sw = int(host.data.get("solid_w", 0))
 		sh = int(host.data.get("solid_h", 0))
 		n = maxi(1, int(host.data.get("solid_n", 1)))
-	var lights: Array = Lights._dungeon_lights(host, x0, z0, tw, th)
+	var lights: Array = Lights._dungeon_lights(host, Rect2i(x0, z0, tw, th))
 	var loops: Array = []
 	if host.data.has("outline_loops") and host.data["outline_loops"] is Array:
 		loops = host.data["outline_loops"]
-	return Stamp.begin(tw, th, lights, Stamp.COL_FLOOR, solid, sw, sh, n, x0, z0, loops)
+	return Stamp.begin({
+		"tw": tw, "th": th, "lights": lights, "ambient": Stamp.COL_FLOOR, "solid": solid,
+		"sw": sw, "sh": sh, "n": n, "x0": x0, "z0": z0, "loops": loops,
+	})
 
 ## Every dungeon frame: run STAGE_US of a pending walking restamp (maintain itself only runs on the 0.2 s stream tick).
 static func step() -> void:
@@ -139,10 +165,7 @@ static func _ring_rect(host: Node) -> Rect2i:
 	var stream: GDScript = Grid
 	var pc: Vector2i = Lights._focus(host)
 	var origin_cell: Vector2i = stream.chunk_origin(pc)
-	var mode := ""
-	if App.present:
-		mode = str(App.present.get("_mode"))
-	var entering: bool = mode == "enter_hold" or mode == "enter_fade" or rt._rect.size.x < 1
+	var entering: bool = _is_entering(rt)
 	var ring: int = int(stream.RING_IN) if entering else int(stream.RING_OUT)
 	var chunk: int = int(stream.CHUNK)
 	var map_w: int = int(host.data.w)
@@ -157,15 +180,15 @@ static func _ring_rect(host: Node) -> Rect2i:
 	z1 = clampi(z1, z0 + 1, map_h)
 	var hold: int = chunk
 	if rt._rect.size.x >= chunk and rt._rect.size.y >= chunk:
-		var hx0: int = rt._rect.position.x
-		var hz0: int = rt._rect.position.y
-		var hx1: int = hx0 + rt._rect.size.x
-		var hz1: int = hz0 + rt._rect.size.y
 		if entering:
 			return rt._rect
-		if pc.x >= hx0 + hold and pc.x < hx1 - hold and pc.y >= hz0 + hold and pc.y < hz1 - hold:
+		if _in_hold(pc, rt._rect, hold):
 			return rt._rect
 	return Rect2i(x0, z0, x1 - x0, z1 - z0)
+
+## The player is still this far inside the stamped rect on every side: keep it, no restamp.
+static func _in_hold(pc: Vector2i, rect: Rect2i, hold: int) -> bool:
+	return pc.x >= rect.position.x + hold and pc.x < rect.end.x - hold and pc.y >= rect.position.y + hold and pc.y < rect.end.y - hold
 static func _refill(host: Node) -> void:
 	var rt: Variant = load(RT_PATH)
 	if rt._bill == null:

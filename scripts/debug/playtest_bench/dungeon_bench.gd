@@ -99,6 +99,20 @@ func _wall_s() -> float:
 	return float(Time.get_ticks_msec() - _wall0) / 1000.0
 
 func _process(delta: float) -> void:
+	_note_after(delta)
+	if _done or App.playtest == null:
+		if not _done:
+			_finish("no_playtest")
+		return
+	var showing: bool = _track_showing(delta)
+	if showing and Iso.active() and _clock >= 2.0 and Iso.tick(self, delta):
+		_finish("")
+		return
+	if _iso_watch(showing):
+		return
+	_end_watch()
+
+func _note_after(delta: float) -> void:
 	var now: int = Time.get_ticks_usec()
 	if _post_us > 0:
 		var after_ms: float = float(now - _post_us) / 1000.0 - HitchLog.harness_in_after_ms()
@@ -110,10 +124,8 @@ func _process(delta: float) -> void:
 	if _post_t >= 0.5:
 		_post_t = 0.0
 		HitchLog.flush_web()
-	if _done or App.playtest == null:
-		if not _done:
-			_finish("no_playtest")
-		return
+
+func _track_showing(delta: float) -> bool:
 	var showing: bool = HitchLog.scoring(App)
 	if showing:
 		if not _saw:
@@ -123,22 +135,25 @@ func _process(delta: float) -> void:
 		HitchLog.set_phase("play")
 		_clock += delta
 		HitchLog.set_play_s(_clock)
-		if Iso.active() and _clock >= 2.0 and Iso.tick(self, delta):
-			_finish("")
-			return
 	else:
 		HitchLog.set_phase("wait")
 		_wait_hb += delta
 		if _wait_hb >= 2.0:
 			_wait_hb = 0.0
 			_hb("HB: wait")
+	return showing
+
+func _iso_watch(showing: bool) -> bool:
 	if Iso.active() and _saw:
 		if not showing:
 			_finish("left")
-			return
+			return true
 		if _wall_s() >= HARD_SEC:
 			_finish("timeout")
-		return
+		return true
+	return false
+
+func _end_watch() -> void:
 	if _saw and not App.playtest.live_running:
 		_finish("")
 		return

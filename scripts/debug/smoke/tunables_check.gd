@@ -20,6 +20,15 @@ static func run(_host: Node) -> void:
 	Ov.reset()
 	var fails: PackedStringArray = []
 	var def: Object = Bal.new()
+	_override_checks(def, fails)
+	_old_save_checks(def, fails, pri, bak)
+	_restore(bal0, pri, pri0, bak, bak0)
+	printerr("P1: tunables " + ("; ".join(fails) if fails.size() else "override+old_save+prefs"))
+	printerr("P1: tunables_ok=" + str(fails.is_empty()))
+	if fails.size():
+		printerr("SMOKE FAIL: tunables/save rework (tunables_check.gd): " + "; ".join(fails))
+
+static func _override_checks(def: Object, fails: PackedStringArray) -> void:
 	# Override file: clamped to the schema max, prefs and unknown keys skipped, save() writes only non-defaults.
 	App.bal = Bal.new()
 	var f := FileAccess.open(Ov.path, FileAccess.WRITE)
@@ -37,6 +46,8 @@ static func run(_host: Node) -> void:
 	Ov.reset()
 	if FileAccess.file_exists(Ov.path):
 		fails.append("override reset")
+
+static func _old_save_checks(def: Object, fails: PackedStringArray, pri: String, bak: String) -> void:
 	# Old save: bad debug_bal values and bal_rev are ignored, defaults win, the rewrite drops them, prefs stay.
 	App.bal = Bal.new()
 	var data: Dictionary = Store.collect()
@@ -55,6 +66,8 @@ static func run(_host: Node) -> void:
 		fails.append("rewrite kept debug_bal/bal_rev")
 	if bool(re.get("aim_line_on", not keep_on)) != keep_on or not is_equal_approx(float(re.get("aim_line_opacity", 0.0)), 0.37):
 		fails.append("aim prefs lost")
+
+static func _restore(bal0: Object, pri: String, pri0: Dictionary, bak: String, bak0: Dictionary) -> void:
 	# Restore: the live state, the smoke slot files and the real override path.
 	App.bal = bal0
 	Store.apply(Store.collect())
@@ -64,7 +77,3 @@ static func run(_host: Node) -> void:
 		else:
 			Store.write_payload(str(pair[0]), pair[1])
 	Ov.path = Ov.PATH
-	printerr("P1: tunables " + ("; ".join(fails) if fails.size() else "override+old_save+prefs"))
-	printerr("P1: tunables_ok=" + str(fails.is_empty()))
-	if fails.size():
-		printerr("SMOKE FAIL: tunables/save rework (tunables_check.gd): " + "; ".join(fails))

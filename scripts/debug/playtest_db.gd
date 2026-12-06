@@ -6,10 +6,10 @@ extends Object
 const PlaytestLog := preload("res://scripts/debug/playtest_log.gd")
 const Gear := preload("res://scripts/data/progress_gear.gd")
 
+const Band := preload("res://scripts/debug/playtest_db/band.gd")
 const DB_DIR := "user://playtest/db"
 const FIXTURE_DIR := "user://playtest/smoke-curve"
-const WEAPONS: PackedStringArray = ["great_axe", "staff", "longbow"]
-
+const WEAPONS := Band.WEAPONS
 static func enabled() -> bool:
 	return OS.is_debug_build() and not OS.has_feature("web")
 
@@ -120,11 +120,11 @@ static func pick_weapon(levels: Dictionary, dir_path: String) -> String:
 	if bow_lv < shared:
 		shared = bow_lv
 	var level: int = shared
-	if not _level_has_rows(band, level):
+	if not Band._level_has_rows(band, level):
 		level = shared - 1
-	if level < 0 or not _level_has_rows(band, level):
-		return _seed_weapon(band)
-	return _furthest_behind(band, level)
+	if level < 0 or not Band._level_has_rows(band, level):
+		return Band._seed_weapon(band)
+	return Band._furthest_behind(band, level)
 
 static func clear_dir(dir_path: String) -> void:
 	var abs_path: String = _dir(dir_path)
@@ -153,99 +153,6 @@ static func _consider_owned(best: Dictionary, raw: Variant) -> void:
 	var lv: int = int(it.get("ilvl", 0))
 	if lv > int(best[wpn]):
 		best[wpn] = lv
-
-static func _level_has_rows(band: Dictionary, level: int) -> bool:
-	for wpn: String in WEAPONS:
-		if int(_band_bucket(band, wpn, level).get("runs", 0)) > 0:
-			return true
-	return false
-
-static func _seed_weapon(band: Dictionary) -> String:
-	var fewest: String = str(WEAPONS[0])
-	var fewest_n: int = _total_runs(band, fewest)
-	for wpn: String in WEAPONS:
-		var n: int = _total_runs(band, wpn)
-		if n == 0:
-			return wpn
-		if n < fewest_n:
-			fewest = wpn
-			fewest_n = n
-	return fewest
-
-static func _furthest_behind(band: Dictionary, level: int) -> String:
-	var max_death: float = 0.0
-	var max_dur: float = 0.0
-	var max_dmg: float = 0.0
-	for wpn: String in WEAPONS:
-		var bucket: Dictionary = _band_bucket(band, wpn, level)
-		var runs: int = int(bucket.get("runs", 0))
-		if runs <= 0:
-			continue
-		var death_rate: float = float(bucket.get("deaths", 0)) / float(runs)
-		var mean_dur: float = float(bucket.get("duration", 0.0)) / float(runs)
-		var mean_dmg: float = float(bucket.get("dmg_taken", 0.0)) / float(runs)
-		if death_rate > max_death:
-			max_death = death_rate
-		if mean_dur > max_dur:
-			max_dur = mean_dur
-		if mean_dmg > max_dmg:
-			max_dmg = mean_dmg
-	var chosen: String = ""
-	var chosen_missing: bool = false
-	var chosen_score: float = -1.0
-	var chosen_runs: int = 0
-	for wpn2: String in WEAPONS:
-		var cur: Dictionary = _band_bucket(band, wpn2, level)
-		var runs2: int = int(cur.get("runs", 0))
-		var missing: bool = runs2 <= 0
-		var score: float = 0.0
-		if not missing:
-			var death_rate2: float = float(cur.get("deaths", 0)) / float(runs2)
-			var mean_dur2: float = float(cur.get("duration", 0.0)) / float(runs2)
-			var mean_dmg2: float = float(cur.get("dmg_taken", 0.0)) / float(runs2)
-			if max_death > 0.0:
-				score += death_rate2 / max_death
-			if max_dur > 0.0:
-				score += mean_dur2 / max_dur
-			if max_dmg > 0.0:
-				score += mean_dmg2 / max_dmg
-		var better: bool = chosen == ""
-		if not better and missing and not chosen_missing:
-			better = true
-		elif not better and missing == chosen_missing:
-			if missing:
-				if runs2 < chosen_runs:
-					better = true
-			elif score > chosen_score:
-				better = true
-			elif is_equal_approx(score, chosen_score) and runs2 < chosen_runs:
-				better = true
-		if better:
-			chosen = wpn2
-			chosen_missing = missing
-			chosen_score = score
-			chosen_runs = runs2
-	return chosen
-
-static func _total_runs(band: Dictionary, wpn: String) -> int:
-	var by_v: Variant = band.get(wpn, {})
-	if not (by_v is Dictionary):
-		return 0
-	var n: int = 0
-	for key: Variant in (by_v as Dictionary).keys():
-		var cur_v: Variant = (by_v as Dictionary).get(key, {})
-		if cur_v is Dictionary:
-			n += int((cur_v as Dictionary).get("runs", 0))
-	return n
-
-static func _band_bucket(band: Dictionary, wpn: String, level: int) -> Dictionary:
-	var by_v: Variant = band.get(wpn, {})
-	if not (by_v is Dictionary):
-		return {}
-	var cur_v: Variant = (by_v as Dictionary).get(str(level), {})
-	if cur_v is Dictionary:
-		return cur_v
-	return {}
 
 static func _weapon_ilvl(row: Dictionary) -> int:
 	var gear: Variant = row.get("gear", [])

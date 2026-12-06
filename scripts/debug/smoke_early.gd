@@ -78,6 +78,13 @@ static func p3_after_kill(host: Node) -> void:
 	printerr("P3: after_kill_dead=" + str(App.boss_dead))
 	printerr("P3: after_kill_stairs_locked=" + str(stairs.locked if stairs else true))
 	printerr("P3: after_kill_door_open=" + str(door.open if door else false))
+	var fails: Array[String] = _p3_kill_fails(stairs, door)
+	if fails.size():
+		printerr("SMOKE FAIL: P3 boss kill (smoke_early.gd p3_after_kill): " + "; ".join(fails))
+	App.next_floor()
+
+## What the boss kill must have unlocked (boss dead, stairs open, boss door open).
+static func _p3_kill_fails(stairs: Variant, door: Variant) -> Array[String]:
 	var fails: Array[String] = []
 	if not App.boss_dead:
 		fails.append("boss not dead")
@@ -85,9 +92,7 @@ static func p3_after_kill(host: Node) -> void:
 		fails.append("stairs still locked")
 	if door == null or not door.open:
 		fails.append("boss door still shut")
-	if fails.size():
-		printerr("SMOKE FAIL: P3 boss kill (smoke_early.gd p3_after_kill): " + "; ".join(fails))
-	App.next_floor()
+	return fails
 
 static func p4(host: Node) -> void:
 	P4.p4(host)

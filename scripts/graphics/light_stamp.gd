@@ -44,20 +44,7 @@ static func near_open(
 				return true
 	return false
 
-static func begin(
-	tw: int,
-	th: int,
-	lights: Array,
-	ambient: Color = Color(0, 0, 0, 1),
-	solid: PackedByteArray = PackedByteArray(),
-	sw: int = 0,
-	sh: int = 0,
-	n: int = 0,
-	x0: int = 0,
-	z0: int = 0,
-	loops: Array = []
-) -> RefCounted:
-	return Job.new().setup({
-		"tw": tw, "th": th, "lights": lights, "ambient": ambient, "solid": solid,
-		"sw": sw, "sh": sh, "n": n, "x0": x0, "z0": z0, "loops": loops,
-	})
+## One stamp job: tw/th (tiles), lights, ambient, the solid grid (solid/sw/sh/n), the stamp
+## origin (x0/z0), and the outline loops. Keys match stamp_job.gd setup().
+static func begin(p: Dictionary) -> RefCounted:
+	return Job.new().setup(p)

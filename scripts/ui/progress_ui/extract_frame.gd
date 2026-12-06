@@ -35,7 +35,7 @@ static func dress(button: Button, primary: bool) -> void:
 	UiBuild.button_base(button)
 	var face: Texture2D = Art.bar(primary)
 	var focus: Texture2D = Art.bar(true)
-	UiBuild.states(button, UiBuild.tex_box(face, 6, 4, 2, false, 12, 6), UiBuild.tex_box(focus, 6, 4, 3, false, 12, 6), UiBuild.tex_box(Art.bar(false), 6, 6, 4, false, 12, 6), UiBuild.tex_box(focus, 6, 4, 4, false, 12, 6), UiBuild.tex_box(face, 6, 4, 1, false, 12, 6))
+	UiBuild.states(button, UiBuild.tex_box(face, Vector3i(6, 4, 2), false, Vector2i(12, 6)), UiBuild.tex_box(focus, Vector3i(6, 4, 3), false, Vector2i(12, 6)), UiBuild.tex_box(Art.bar(false), Vector3i(6, 6, 4), false, Vector2i(12, 6)), UiBuild.tex_box(focus, Vector3i(6, 4, 4), false, Vector2i(12, 6)), UiBuild.tex_box(face, Vector3i(6, 4, 1), false, Vector2i(12, 6)))
 	var ink := Color(0.93, 0.95, 0.90, 1)
 	ThemeS.text_tones(button, ink, Color(1, 0.98, 0.90, 1), Color(1, 0.97, 0.86, 1), ink, Color(ink, 0.45))
 	button.add_theme_font_override("font", ThemeS.ink_font())

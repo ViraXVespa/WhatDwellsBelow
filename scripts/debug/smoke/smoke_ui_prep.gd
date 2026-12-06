@@ -55,6 +55,22 @@ static func _talk() -> bool:
 	var keys: Array = ["t.a", "t.b", "t.c"]
 	var keep_seen: Dictionary = Talk.seen.duplicate(true)
 	var keep_cur: Dictionary = Talk.cur.duplicate()
+	var good: bool = _talk_cycle(keys)
+	var save: Dictionary = Store.collect()
+	var want: Dictionary = Talk.to_save()
+	Talk.reset()
+	Store.apply(save)
+	good = _say("talk_save_round_trip", Talk.to_save() == want and save.has("talk")) and good
+	save.erase("talk")
+	Store.apply(save)
+	good = _say("talk_old_save", Talk.seen.is_empty() and Talk.cur.is_empty()) and good
+	good = _say("talk_bad_rejected", _talk_rejects(want)) and good
+	Talk.extra.erase("smoke_npc")
+	Talk.seen = keep_seen
+	Talk.cur = keep_cur
+	return good
+
+static func _talk_cycle(keys: Array) -> bool:
 	Talk.register("smoke_npc", keys)
 	Talk.reset()
 	var first: Array = []
@@ -64,24 +80,14 @@ static func _talk() -> bool:
 	var cycle_ok: bool = first.size() == 3 and keys.all(func(k): return first.has(k))
 	Talk.on_hub_entry()
 	var restart_ok: bool = Talk.current("smoke_npc") != first[2] and (Talk.seen["smoke_npc"] as Array).size() == 1
-	var good: bool = _say("talk_seen", cycle_ok and restart_ok, str(first) + " then " + Talk.current("smoke_npc"))
-	var save: Dictionary = Store.collect()
-	var want: Dictionary = Talk.to_save()
-	Talk.reset()
-	Store.apply(save)
-	good = _say("talk_save_round_trip", Talk.to_save() == want and save.has("talk")) and good
-	save.erase("talk")
-	Store.apply(save)
-	good = _say("talk_old_save", Talk.seen.is_empty() and Talk.cur.is_empty()) and good
+	return _say("talk_seen", cycle_ok and restart_ok, str(first) + " then " + Talk.current("smoke_npc"))
+
+static func _talk_rejects(want: Dictionary) -> bool:
 	var bad: Array = [[], {"v": 1}, {"v": 2, "seen": {}, "cur": {}}, {"v": 1, "seen": {"a": "x"}, "cur": {}}, {"v": 1, "seen": {}, "cur": {"a": 3}}]
 	var rejects: bool = Talk.check(want) == ""
 	for b: Variant in bad:
 		rejects = rejects and Talk.check(b) != ""
-	good = _say("talk_bad_rejected", rejects) and good
-	Talk.extra.erase("smoke_npc")
-	Talk.seen = keep_seen
-	Talk.cur = keep_cur
-	return good
+	return rejects
 
 ## Shared tooltip: the pause Skills tab shows its first skill tip on open (same text as before), hides on blur,
 ## and place_below keeps the recap placement (below, flipped above near the bottom, clamped at the sides).

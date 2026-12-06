@@ -7,9 +7,9 @@ const Present := preload("res://scripts/debug/hitch_log/log_present.gd")
 
 const KIND := "wdb_hitch_log"
 
-static func _hitch_row(host: Node, dt_ms: float) -> Dictionary:
+static func _hitch_base_row(host: Node, dt_ms: float) -> Dictionary:
 	var rt: Variant = load("res://scripts/debug/hitch_log/rows.gd")
-	var row: Dictionary = {
+	return {
 		"ev": "hitch",
 		"ver": rt.ver,
 		"at": Time.get_datetime_string_from_system(false, true),
@@ -28,6 +28,9 @@ static func _hitch_row(host: Node, dt_ms: float) -> Dictionary:
 		"mult": Present.mult(),
 		"thr_ms": snappedf(Present.BUDGET_SEC * Present.mult() * 1000.0, 0.1),
 	}
+
+static func _hitch_row_tags(host: Node, row: Dictionary) -> void:
+	var rt: Variant = load("res://scripts/debug/hitch_log/rows.gd")
 	if rt._phase != "":
 		row["phase"] = rt._phase
 	if rt._seg != "":
@@ -41,6 +44,9 @@ static func _hitch_row(host: Node, dt_ms: float) -> Dictionary:
 		row["gy"] = rt.gy
 	if str(row.get("where", "")) == "hub":
 		Ctx._hub_ctx(host, row)
+
+static func _hitch_row_timings(row: Dictionary) -> void:
+	var rt: Variant = load("res://scripts/debug/hitch_log/rows.gd")
 	row["tree_ms"] = snappedf(rt._tree_ms, 0.1)
 	row["submit_ms"] = snappedf(rt._submit_ms, 0.1)
 	row["after_ms"] = snappedf(rt._after_ms, 0.1)
@@ -103,6 +109,11 @@ static func _hitch_row(host: Node, dt_ms: float) -> Dictionary:
 		row["draw_canvas"] = rt._draw_canvas
 	if rt._harness_on:
 		row["pt_ms"] = rt._pt_ms
+
+static func _hitch_row(host: Node, dt_ms: float) -> Dictionary:
+	var row: Dictionary = _hitch_base_row(host, dt_ms)
+	_hitch_row_tags(host, row)
+	_hitch_row_timings(row)
 	return row
 
 static func _session_row() -> Dictionary:

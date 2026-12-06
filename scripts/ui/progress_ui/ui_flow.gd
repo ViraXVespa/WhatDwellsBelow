@@ -54,18 +54,22 @@ static func close_ui(host: CanvasLayer) -> void:
 	App.swallow_close_pad()
 	App.wake_web_pad()
 
+## Grab focus on a control that is alive, in the tree and focusable; false when there is nothing to grab.
+static func _grab_if_focusable(c: Control) -> bool:
+	if c == null or not is_instance_valid(c) or not c.is_inside_tree() or c.is_queued_for_deletion():
+		return false
+	if c.focus_mode == Control.FOCUS_NONE:
+		return false
+	c.grab_focus()
+	return true
+
 static func _focus(host: CanvasLayer) -> void:
 	if host._sub_up():
 		return
 	if host.mode == "loadout" or host.mode == "inv" or host.mode == "anvil":
-		var hit: Control = Board.find_sel(host)
-		if hit and is_instance_valid(hit) and hit.is_inside_tree() and not hit.is_queued_for_deletion():
-			if hit.focus_mode != Control.FOCUS_NONE:
-				hit.grab_focus()
-				return
-	if host.focus_btn and is_instance_valid(host.focus_btn) and host.focus_btn.is_inside_tree() and not host.focus_btn.is_queued_for_deletion():
-		if host.focus_btn.focus_mode != Control.FOCUS_NONE:
-			host.focus_btn.grab_focus()
+		if _grab_if_focusable(Board.find_sel(host)):
+			return
+	_grab_if_focusable(host.focus_btn)
 
 static func open_anvil(host: CanvasLayer) -> void:
 	host.mode = "anvil"
@@ -134,44 +138,59 @@ static func _input(host: CanvasLayer, event: InputEvent) -> void:
 	if Board.handle_event(host, event):
 		host.get_viewport().set_input_as_handled()
 
+static func _unhandled_anvil_tab(host: CanvasLayer, event: InputEvent) -> bool:
+	if host.mode != "anvil":
+		return false
+	var td := MenuPad.tab_delta(event)
+	if td == 0:
+		return false
+	Board.anvil_cycle_tab(host, td)
+	host.get_viewport().set_input_as_handled()
+	return true
+
+static func _cancel_sub(host: CanvasLayer) -> void:
+	if host._sub_up() and not Board.swallowing():
+		if host.forge_phase == "work":
+			Board.forge_cancel(host)
+		elif host.forge_phase == "pick":
+			Board.forge_keep_old(host)
+		else:
+			Board.close_sub(host)
+
+static func _unhandled_cancel(host: CanvasLayer, event: InputEvent) -> void:
+	if host._sub_up() or Board.swallowing():
+		_cancel_sub(host)
+		host.get_viewport().set_input_as_handled()
+		return
+	if Confirm.is_open(host):
+		Confirm.close(host)
+		App.sfx("ui_cancel")
+	elif host.forge_t > 0.0:
+		Board.forge_cancel(host)
+		App.sfx("ui_cancel")
+		host._st(App.tr("common.forge_cancelled_materials_stay_s"))
+	else:
+		App.sfx("ui_cancel")
+		if (str(host.mode) == "receptionist" or str(host.mode) == "guide") and Reception.back(host):
+			pass
+		else:
+			host.close_ui()
+	host.get_viewport().set_input_as_handled()
+
+static func _unhandled_tail(host: CanvasLayer, event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel") or event.is_action_pressed("pause"):
+		_unhandled_cancel(host, event)
+	elif event.is_action_pressed("interact") or event.is_action_pressed("ui_accept"):
+		host.get_viewport().set_input_as_handled()
+
 static func _unhandled_input(host: CanvasLayer, event: InputEvent) -> void:
 	if not host.open:
 		return
 	if event is InputEventMouse or event is InputEventMouseButton:
 		return
-	if host.mode == "anvil":
-		var td := MenuPad.tab_delta(event)
-		if td != 0:
-			Board.anvil_cycle_tab(host, td)
-			host.get_viewport().set_input_as_handled()
-			return
+	if _unhandled_anvil_tab(host, event):
+		return
 	if host._gear_busy() and Board.handle_event(host, event):
 		host.get_viewport().set_input_as_handled()
 		return
-	if event.is_action_pressed("ui_cancel") or event.is_action_pressed("pause"):
-		if host._sub_up() or Board.swallowing():
-			if host._sub_up() and not Board.swallowing():
-				if host.forge_phase == "work":
-					Board.forge_cancel(host)
-				elif host.forge_phase == "pick":
-					Board.forge_keep_old(host)
-				else:
-					Board.close_sub(host)
-			host.get_viewport().set_input_as_handled()
-			return
-		if Confirm.is_open(host):
-			Confirm.close(host)
-			App.sfx("ui_cancel")
-		elif host.forge_t > 0.0:
-			Board.forge_cancel(host)
-			App.sfx("ui_cancel")
-			host._st(App.tr("common.forge_cancelled_materials_stay_s"))
-		else:
-			App.sfx("ui_cancel")
-			if (str(host.mode) == "receptionist" or str(host.mode) == "guide") and Reception.back(host):
-				pass
-			else:
-				host.close_ui()
-		host.get_viewport().set_input_as_handled()
-	elif event.is_action_pressed("interact") or event.is_action_pressed("ui_accept"):
-		host.get_viewport().set_input_as_handled()
+	_unhandled_tail(host, event)

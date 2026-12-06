@@ -42,38 +42,50 @@ static func _blur_hub(img: Image, zone := PackedInt32Array()) -> void:
 	var down: PackedColorArray = _row(copy, 1, w) if h > 1 else mid
 	var y: int = 0
 	while y < h:
-		var inner_y: bool = y > 0 and y < h - 1
-		if inner_y:
-			for x in range(1, w - 1):
-				if not zone.is_empty() and _mixed(zone, w, x, y):
-					img.set_pixel(x, y, _masked(copy, zone, w, h, x, y))
-					continue
-				img.set_pixel(x, y, (
-					up[x - 1] + up[x] + up[x + 1] + mid[x - 1] + mid[x] + mid[x + 1]
-					+ down[x - 1] + down[x] + down[x + 1]
-				) / 9.0)
-		var edges: Array = [0, w - 1] if inner_y else range(w)
-		for x in edges:
-			if not zone.is_empty():
-				img.set_pixel(x, y, _masked(copy, zone, w, h, x, y))
-				continue
-			var acc := Color(0, 0, 0, 0)
-			var n: float = 0.0
-			for oy in range(-1, 2):
-				var py: int = y + oy
-				if py < 0 or py >= h:
-					continue
-				for ox in range(-1, 2):
-					var px: int = x + ox
-					if px < 0 or px >= w:
-						continue
-					acc += copy.get_pixel(px, py)
-					n += 1.0
-			img.set_pixel(x, y, acc / n)
+		_blur_row(img, copy, zone, y, [up, mid, down])
 		up = mid
 		mid = down
 		down = _row(copy, y + 2, w) if y + 2 < h else mid
 		y += 1
+
+## One image row: rows[0] is the row above y, rows[1] is y, rows[2] is the row below.
+static func _blur_row(img: Image, copy: Image, zone: PackedInt32Array, y: int, rows: Array[PackedColorArray]) -> void:
+	var w: int = img.get_width()
+	var h: int = img.get_height()
+	var up: PackedColorArray = rows[0]
+	var mid: PackedColorArray = rows[1]
+	var down: PackedColorArray = rows[2]
+	var inner_y: bool = y > 0 and y < h - 1
+	if inner_y:
+		for x in range(1, w - 1):
+			if not zone.is_empty() and _mixed(zone, w, x, y):
+				img.set_pixel(x, y, _masked(copy, zone, x, y))
+				continue
+			img.set_pixel(x, y, (
+				up[x - 1] + up[x] + up[x + 1] + mid[x - 1] + mid[x] + mid[x + 1]
+				+ down[x - 1] + down[x] + down[x + 1]
+			) / 9.0)
+	var edges: Array = [0, w - 1] if inner_y else range(w)
+	for x in edges:
+		if not zone.is_empty():
+			img.set_pixel(x, y, _masked(copy, zone, x, y))
+			continue
+		img.set_pixel(x, y, _edge_mean(copy, w, h, x, y))
+
+static func _edge_mean(copy: Image, w: int, h: int, x: int, y: int) -> Color:
+	var acc := Color(0, 0, 0, 0)
+	var n: float = 0.0
+	for oy in range(-1, 2):
+		var py: int = y + oy
+		if py < 0 or py >= h:
+			continue
+		for ox in range(-1, 2):
+			var px: int = x + ox
+			if px < 0 or px >= w:
+				continue
+			acc += copy.get_pixel(px, py)
+			n += 1.0
+	return acc / n
 
 static func _mixed(zone: PackedInt32Array, w: int, x: int, y: int) -> bool:
 	var c: int = zone[y * w + x]
@@ -84,7 +96,9 @@ static func _mixed(zone: PackedInt32Array, w: int, x: int, y: int) -> bool:
 	return false
 
 ## Mean of the in-image 3x3 neighbours in the texel's own zone.
-static func _masked(copy: Image, zone: PackedInt32Array, w: int, h: int, x: int, y: int) -> Color:
+static func _masked(copy: Image, zone: PackedInt32Array, x: int, y: int) -> Color:
+	var w: int = copy.get_width()
+	var h: int = copy.get_height()
 	var c: int = zone[y * w + x]
 	var acc := Color(0, 0, 0, 0)
 	var n: float = 0.0

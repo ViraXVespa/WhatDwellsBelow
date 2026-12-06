@@ -73,62 +73,10 @@ static func one_run(pt: PlayHost, kind: String, progressed: bool, wpn: String, t
 static func finish_job(pt: PlayHost, cond: String, force_end: bool) -> void:
 	if not pt.live_running:
 		return
-	if force_end and App.tel and App.tel.end_cond == "":
-		App.tel.note_end(cond, "")
-	if App.extracted and App.tel.end_cond == "":
-		App.tel.note_end("extraction", "")
-	var end_s: String = cond
-	if end_s == "" and App.tel:
-		end_s = str(App.tel.end_cond)
-	var fail_s: String = end_s
-	if end_s == "interrupted playtest" and not App.extracted:
-		fail_s = "time_limit"
-	PlaytestLog.finish(pt, end_s, fail_s)
-	PlaytestLogBatch.note_run()
-	if App.tel:
-		if not PlaytestLog.off():
-			LiveSmoke.note_gather(PlaytestLog.events)
-		PlaytestDb.append_finish(App.tel, "", true)
+	var end_s: String = _end_notes(pt, cond, force_end)
 	var campaign_stopped: bool = false
 	if str(pt.slot) == "campaign":
-		if Campaign.floor_cleared(int(App.floor_n), bool(App.boss_dead)):
-			Campaign.mark(str(App.weapon))
-		if not pt.interrupted and end_s != "stalled":
-			Engine.time_scale = 1.0
-			if LiveSmoke.until_death() and end_s == "death":
-				Store.save_slot("campaign")
-				LiveSmoke.campaign_stop("death")
-				campaign_stopped = true
-			elif LiveSmoke.until_live() and end_s != "" and end_s != "death" and end_s != "dispel":
-				Store.save_slot("campaign")
-				LiveSmoke.campaign_stop("lived")
-				campaign_stopped = true
-			elif LiveSmoke.gather_full():
-				Store.save_slot("campaign")
-				LiveSmoke.campaign_stop("gather")
-				campaign_stopped = true
-			else:
-				var follow: Dictionary = _campaign_follow(pt)
-				if str(follow.get("weapon", "")) == "":
-					Store.save_slot("campaign")
-					LiveSmoke.campaign_stop("cleared")
-					campaign_stopped = true
-				else:
-					App.prog.pick_weapon = str(follow.get("weapon", App.prog.pick_weapon))
-					var tool_id: String = str(follow.get("tool", "pickaxe"))
-					if tool_id == "":
-						tool_id = "pickaxe"
-					App.prog.tool_type = tool_id
-					var hub_uid: int = PlaytestHub.run_hub()
-					if hub_uid > 0:
-						follow["hub_equip_uid"] = hub_uid
-					follow["hub_forged"] = true
-					Store.save_slot("campaign")
-					pt.enqueue(follow)
-		else:
-			Store.save_slot("campaign")
-			LiveSmoke.campaign_stop("stalled" if end_s == "stalled" else "interrupt")
-			campaign_stopped = true
+		campaign_stopped = _finish_campaign(pt, end_s)
 	else:
 		pt.history.append(App.tel.to_dict())
 		pt._save_history()
@@ -141,6 +89,75 @@ static func finish_job(pt: PlayHost, cond: String, force_end: bool) -> void:
 		pt._stop_live()
 		return
 	pt._start_next()
+
+static func _end_notes(pt: PlayHost, cond: String, force_end: bool) -> String:
+	_note_end_cond(pt, cond, force_end)
+	var end_s: String = cond
+	if end_s == "" and App.tel:
+		end_s = str(App.tel.end_cond)
+	var fail_s: String = end_s
+	if end_s == "interrupted playtest" and not App.extracted:
+		fail_s = "time_limit"
+	PlaytestLog.finish(pt, end_s, fail_s)
+	PlaytestLogBatch.note_run()
+	_report_finish(pt)
+	return end_s
+
+static func _note_end_cond(pt: PlayHost, cond: String, force_end: bool) -> void:
+	if force_end and App.tel and App.tel.end_cond == "":
+		App.tel.note_end(cond, "")
+	if App.extracted and App.tel.end_cond == "":
+		App.tel.note_end("extraction", "")
+
+static func _report_finish(pt: PlayHost) -> void:
+	if App.tel:
+		if not PlaytestLog.off():
+			LiveSmoke.note_gather(PlaytestLog.events)
+		PlaytestDb.append_finish(App.tel, "", true)
+
+static func _finish_campaign(pt: PlayHost, end_s: String) -> bool:
+	if Campaign.floor_cleared(int(App.floor_n), bool(App.boss_dead)):
+		Campaign.mark(str(App.weapon))
+	if not pt.interrupted and end_s != "stalled":
+		Engine.time_scale = 1.0
+		return _campaign_continue(pt, end_s)
+	Store.save_slot("campaign")
+	LiveSmoke.campaign_stop("stalled" if end_s == "stalled" else "interrupt")
+	return true
+
+static func _campaign_continue(pt: PlayHost, end_s: String) -> bool:
+	if LiveSmoke.until_death() and end_s == "death":
+		Store.save_slot("campaign")
+		LiveSmoke.campaign_stop("death")
+		return true
+	if LiveSmoke.until_live() and end_s != "" and end_s != "death" and end_s != "dispel":
+		Store.save_slot("campaign")
+		LiveSmoke.campaign_stop("lived")
+		return true
+	if LiveSmoke.gather_full():
+		Store.save_slot("campaign")
+		LiveSmoke.campaign_stop("gather")
+		return true
+	var follow: Dictionary = _campaign_follow(pt)
+	if str(follow.get("weapon", "")) == "":
+		Store.save_slot("campaign")
+		LiveSmoke.campaign_stop("cleared")
+		return true
+	_enqueue_follow(pt, follow)
+	return false
+
+static func _enqueue_follow(pt: PlayHost, follow: Dictionary) -> void:
+	App.prog.pick_weapon = str(follow.get("weapon", App.prog.pick_weapon))
+	var tool_id: String = str(follow.get("tool", "pickaxe"))
+	if tool_id == "":
+		tool_id = "pickaxe"
+	App.prog.tool_type = tool_id
+	var hub_uid: int = PlaytestHub.run_hub()
+	if hub_uid > 0:
+		follow["hub_equip_uid"] = hub_uid
+	follow["hub_forged"] = true
+	Store.save_slot("campaign")
+	pt.enqueue(follow)
 
 static func stop_live(pt: PlayHost) -> void:
 	reset_ai_state(pt)

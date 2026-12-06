@@ -48,11 +48,10 @@ static func _weapon_label(w: String) -> String:
 		_:
 			return App.tr("common.great_axe")
 
-static func options_for(slot: String) -> Array:
+static func _opt_state(cur: Dictionary) -> Dictionary:
 	var out: Array = []
 	var seen_uid := {}
 	var seen_tmpl := {}
-	var cur: Dictionary = slot_item(slot)
 	if not cur.is_empty():
 		var c: Dictionary = cur.duplicate(true)
 		if str(c.get("kit_src", "")) == "":
@@ -60,51 +59,69 @@ static func options_for(slot: String) -> Array:
 		out.append({"it": c, "src": "equipped", "uid": int(c.get("uid", 0))})
 		seen_uid[int(c.get("uid", 0))] = true
 		seen_tmpl[Fmt._tmpl(c)] = true
-	if App.in_dungeon:
-		for raw: Variant in App.prog.bag:
-			if raw is Dictionary and str(raw.get("slot", "")) == slot:
-				if slot == "tool" and str(raw.get("tool", "")) != "" and str(raw.tool) != App.prog.tool_type:
-					continue
-				var uid := int(raw.uid)
-				if uid != 0 and seen_uid.has(uid):
-					continue
-				if seen_tmpl.has(Fmt._tmpl(raw)):
-					continue
-				seen_uid[uid] = true
-				seen_tmpl[Fmt._tmpl(raw)] = true
-				out.append({"it": raw, "src": "bag", "uid": uid})
-		return out
+	return {"out": out, "seen_uid": seen_uid, "seen_tmpl": seen_tmpl}
+
+static func _opt_seen(st: Dictionary, uid: int, tmpl: String) -> bool:
+	var seen_uid: Dictionary = st["seen_uid"]
+	var seen_tmpl: Dictionary = st["seen_tmpl"]
+	if uid != 0 and seen_uid.has(uid):
+		return true
+	return seen_tmpl.has(tmpl)
+
+static func _opt_mark(st: Dictionary, uid: int, tmpl: String) -> void:
+	(st["seen_uid"] as Dictionary)[uid] = true
+	(st["seen_tmpl"] as Dictionary)[tmpl] = true
+
+static func _opt_bag(st: Dictionary, slot: String) -> void:
+	var out: Array = st["out"]
+	for raw: Variant in App.prog.bag:
+		if raw is Dictionary and str(raw.get("slot", "")) == slot:
+			if slot == "tool" and str(raw.get("tool", "")) != "" and str(raw.tool) != App.prog.tool_type:
+				continue
+			var uid := int(raw.uid)
+			if _opt_seen(st, uid, Fmt._tmpl(raw)):
+				continue
+			_opt_mark(st, uid, Fmt._tmpl(raw))
+			out.append({"it": raw, "src": "bag", "uid": uid})
+
+static func _opt_starters(st: Dictionary, slot: String) -> void:
+	var out: Array = st["out"]
+	var seen_tmpl: Dictionary = st["seen_tmpl"]
 	if slot == "weapon":
 		for w: String in Kit.BUILTIN_WEAPONS:
-			var tmpl := "weapon:" + w
+			var tmpl: String = "weapon:" + w
 			if seen_tmpl.has(tmpl):
 				continue
-			var st: Dictionary = App.prog.make_weapon(w, "white")
-			st["kit_src"] = "starter"
+			var stt: Dictionary = App.prog.make_weapon(w, "white")
+			stt["kit_src"] = "starter"
 			seen_tmpl[tmpl] = true
-			out.append({"it": st, "src": "starter", "uid": int(st.uid)})
+			out.append({"it": stt, "src": "starter", "uid": int(stt.uid)})
 	elif slot == "tool":
 		for t: String in ["pickaxe", "hatchet"]:
-			var tmpl := "tool:" + t
+			var tmpl: String = "tool:" + t
 			if seen_tmpl.has(tmpl):
 				continue
 			var tl: Dictionary = App.prog.make_tool(t)
 			tl["kit_src"] = "starter"
 			seen_tmpl[tmpl] = true
 			out.append({"it": tl, "src": "starter", "uid": int(tl.uid)})
+
+static func _opt_holds(st: Dictionary, slot: String) -> void:
+	var out: Array = st["out"]
 	var holds: Array = App.prog.holds.get(slot, [])
 	for h: Variant in holds:
 		if h is Dictionary:
 			var uid := int(h.uid)
-			if uid != 0 and seen_uid.has(uid):
-				continue
-			if seen_tmpl.has(Fmt._tmpl(h)):
+			if _opt_seen(st, uid, Fmt._tmpl(h)):
 				continue
 			var hd: Dictionary = (h as Dictionary).duplicate(true)
 			hd["kit_src"] = "hold"
-			seen_uid[uid] = true
-			seen_tmpl[Fmt._tmpl(hd)] = true
+			_opt_mark(st, uid, Fmt._tmpl(hd))
 			out.append({"it": hd, "src": "hold", "uid": uid})
+
+static func _opt_unlocked(st: Dictionary, slot: String) -> void:
+	var out: Array = st["out"]
+	var seen_tmpl: Dictionary = st["seen_tmpl"]
 	var unlocked: Array = []
 	if App.prog.get("starters") is Dictionary:
 		unlocked = App.prog.starters.get(slot, [])
@@ -116,21 +133,31 @@ static func options_for(slot: String) -> Array:
 			us["kit_src"] = "starter"
 			seen_tmpl[Fmt._tmpl(us)] = true
 			out.append({"it": us, "src": "starter", "uid": int(us.get("uid", 0))})
+
+static func _opt_bank(st: Dictionary, slot: String) -> void:
+	var out: Array = st["out"]
 	for raw2: Variant in App.prog.bank_items:
 		if raw2 is Dictionary and str(raw2.get("slot", "")) == slot:
 			if str(raw2.get("rarity", "white")) == "white":
 				continue
 			var uid2 := int(raw2.uid)
-			if uid2 != 0 and seen_uid.has(uid2):
-				continue
-			if seen_tmpl.has(Fmt._tmpl(raw2)):
+			if _opt_seen(st, uid2, Fmt._tmpl(raw2)):
 				continue
 			var bk: Dictionary = (raw2 as Dictionary).duplicate(true)
 			bk["kit_src"] = "bank"
-			seen_uid[uid2] = true
-			seen_tmpl[Fmt._tmpl(bk)] = true
+			_opt_mark(st, uid2, Fmt._tmpl(bk))
 			out.append({"it": bk, "src": "bank", "uid": uid2})
-	return out
+
+static func options_for(slot: String) -> Array:
+	var st: Dictionary = _opt_state(slot_item(slot))
+	if App.in_dungeon:
+		_opt_bag(st, slot)
+		return st["out"]
+	_opt_starters(st, slot)
+	_opt_holds(st, slot)
+	_opt_unlocked(st, slot)
+	_opt_bank(st, slot)
+	return st["out"]
 
 static func has_unseen(slot: String) -> bool:
 	var seen: Array = seen_uids.get(slot, [])

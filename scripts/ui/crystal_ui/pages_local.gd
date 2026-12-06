@@ -7,12 +7,7 @@ const CrystalNet := preload("res://scripts/world/crystal/net.gd")
 const Util := preload("res://scripts/ui/crystal_ui/ui_util.gd")
 const Net := preload("res://scripts/ui/crystal_ui/pages_net.gd")
 
-static func page_local(host) -> void:
-	if host.host and host.host.has_method("_redraw_map"):
-		host.host._redraw_map()
-		CrystalNet.paint(host.host)
-	var face: Rect2 = Util.crystal_panel(host)
-	var map_w: float = face.size.y
+static func _mount_map(host, face: Rect2, map_w: float) -> void:
 	host.map_clip = Control.new()
 	host.map_clip.position = face.position
 	host.map_clip.size = Vector2(map_w, face.size.y)
@@ -30,12 +25,9 @@ static func page_local(host) -> void:
 	host.map_mark.size = Vector2(10, 10)
 	host.map_mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	host.map_clip.add_child(host.map_mark)
-	var box: VBoxContainer = Util.column(host, Rect2(face.position.x + map_w + 24.0, face.position.y, face.size.x - map_w - 24.0, face.size.y), 8)
-	Net.net_tabs(host, box)
-	box.add_child(ThemeS.lab(App.tr("common.local_transport_network"), 28, ThemeS.INK))
-	box.add_child(ThemeS.lab(App.tr("pages_local.bound_crystals_on_this_floor"), 18, ThemeS.INK_SOFT))
-	host.status = ThemeS.lab(Util.zoom_tip(host), 18, ThemeS.INK_FAINT)
-	box.add_child(host.status)
+
+## One button per bound crystal on this floor; returns the first non-here one (aimed at once), else null.
+static func _crystal_buttons(host, box: VBoxContainer) -> Button:
 	var first: Button = null
 	for n: Node in CrystalNet.activated_on_floor(host.host):
 		var cell: Vector2i = Vector2i(n.get("crystal_cell"))
@@ -51,6 +43,22 @@ static func page_local(host) -> void:
 		if first == null and not here:
 			first = b
 			host._aim(cell)
+	return first
+
+static func page_local(host) -> void:
+	if host.host and host.host.has_method("_redraw_map"):
+		host.host._redraw_map()
+		CrystalNet.paint(host.host)
+	var face: Rect2 = Util.crystal_panel(host)
+	var map_w: float = face.size.y
+	_mount_map(host, face, map_w)
+	var box: VBoxContainer = Util.column(host, Rect2(face.position.x + map_w + 24.0, face.position.y, face.size.x - map_w - 24.0, face.size.y), 8)
+	Net.net_tabs(host, box)
+	box.add_child(ThemeS.lab(App.tr("common.local_transport_network"), 28, ThemeS.INK))
+	box.add_child(ThemeS.lab(App.tr("pages_local.bound_crystals_on_this_floor"), 18, ThemeS.INK_SOFT))
+	host.status = ThemeS.lab(Util.zoom_tip(host), 18, ThemeS.INK_FAINT)
+	box.add_child(host.status)
+	var first: Button = _crystal_buttons(host, box)
 	var back := ThemeS.btn(App.tr("common.back"), func(): host._back())
 	box.add_child(back)
 	host.focus_btn = first if first else back

@@ -84,30 +84,48 @@ static func rarity_border(it: Dictionary) -> Color:
 static func _at_risk(it: Dictionary) -> bool:
 	return Fmt.is_risk(it)
 
+static func _artifact_path(it: Dictionary) -> String:
+	var art_id: String = str(it.get("id", ""))
+	if art_id == "":
+		return ""
+	return DIR + art_id + ".png"
+
+static func _keyed_item_key(slot: String, kind: String, it: Dictionary) -> String:
+	if slot == "weapon" or kind == "weapon":
+		return "weapon:" + _weapon_key(it)
+	if slot == "tool" or kind == "tool":
+		return "tool:" + _tool_key(it)
+	if slot == "food" or kind == "food":
+		return "food:" + _food_key(it)
+	return ""
+
+static func _fixed_item_key(slot: String, kind: String) -> String:
+	if slot == "potion" or kind == "potion":
+		return "potion"
+	if slot == "head" or kind == "head":
+		return "head"
+	if slot == "body" or kind == "body":
+		return "body"
+	if slot == "legs" or kind == "legs":
+		return "legs"
+	return ""
+
+static func _item_key(slot: String, kind: String, it: Dictionary) -> String:
+	var keyed: String = _keyed_item_key(slot, kind, it)
+	if keyed != "":
+		return keyed
+	return _fixed_item_key(slot, kind)
+
 static func _item_path(it: Dictionary) -> String:
 	if it.is_empty():
 		return ""
 	var slot: String = str(it.get("slot", ""))
 	var kind: String = str(it.get("kind", slot))
-	if slot == "weapon" or kind == "weapon":
-		return str(ITEM_PATHS.get("weapon:" + _weapon_key(it), ""))
-	if slot == "tool" or kind == "tool":
-		return str(ITEM_PATHS.get("tool:" + _tool_key(it), ""))
-	if slot == "potion" or kind == "potion":
-		return str(ITEM_PATHS.get("potion", ""))
-	if slot == "food" or kind == "food":
-		return str(ITEM_PATHS.get("food:" + _food_key(it), ""))
-	if slot == "head" or kind == "head":
-		return str(ITEM_PATHS.get("head", ""))
-	if slot == "body" or kind == "body":
-		return str(ITEM_PATHS.get("body", ""))
-	if slot == "legs" or kind == "legs":
-		return str(ITEM_PATHS.get("legs", ""))
+	var key: String = _item_key(slot, kind, it)
+	if key != "":
+		return str(ITEM_PATHS.get(key, ""))
 	if slot == "artifact" or kind == "artifact":
-		var art_id: String = str(it.get("id", ""))
-		if art_id == "":
-			return ""
-		return DIR + art_id + ".png"
+		return _artifact_path(it)
 	return ""
 
 static func _weapon_key(it: Dictionary) -> String:
@@ -132,6 +150,17 @@ static func _tool_key(it: Dictionary) -> String:
 		return "hatchet"
 	return "pickaxe"
 
+static func _food_key_by_name(n: String) -> String:
+	if n.find("mold") >= 0:
+		return "moldy_bread"
+	if n.find("stew") >= 0:
+		return "stew"
+	if n.find("ration") >= 0:
+		return "ration"
+	if n.find("bread") >= 0:
+		return "trail_bread"
+	return ""
+
 static func _food_key(it: Dictionary) -> String:
 	var f: String = str(it.get("food", "")).to_lower()
 	if f == "ration":
@@ -142,16 +171,7 @@ static func _food_key(it: Dictionary) -> String:
 		return "stew"
 	if f == "moldy_bread" or f == "moldy":
 		return "moldy_bread"
-	var n: String = str(it.get("name", "")).to_lower()
-	if n.find("mold") >= 0:
-		return "moldy_bread"
-	if n.find("stew") >= 0:
-		return "stew"
-	if n.find("ration") >= 0:
-		return "ration"
-	if n.find("bread") >= 0:
-		return "trail_bread"
-	return ""
+	return _food_key_by_name(str(it.get("name", "")).to_lower())
 
 static func _load_path(path: String) -> Texture2D:
 	if path == "":

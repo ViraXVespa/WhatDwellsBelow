@@ -1,6 +1,7 @@
 extends Object
 
 const Cells := preload("res://scripts/world/dungeon/dungeon_cells.gd")
+const Gen := preload("res://scripts/dungeon/gen.gd")
 
 static func _out(lines: Array[String], text: String) -> void:
 	lines.append(text)
@@ -37,93 +38,56 @@ static func _mark(overlays: Dictionary, cell: Vector2i, kind: String) -> void:
 	if cur == "" or _rank(kind) >= _rank(cur):
 		overlays[cell] = kind
 
+const RANK: Dictionary = {
+	"spawn": 100,
+	"boss": 95, "boss_enemy": 95,
+	"stairs": 90,
+	"boss_door": 85,
+	"extract_gate": 80,
+	"crystal": 75,
+	"shop": 70,
+	"gate": 68,
+	"puzzle": 65,
+	"chest": 60, "base_chest": 60, "puzzle_chest": 60,
+	"shrine": 50, "campfire": 50,
+	"mine": 40, "wood": 40, "pot": 40, "break": 40, "barrel": 40, "crack": 40,
+	"lever": 35, "plate": 35, "quest_item": 35,
+	"named": 30,
+	"enemy_job": 20,
+	"ambush": 10,
+	"rim_hole": 8,
+}
+
 static func _rank(kind: String) -> int:
-	match kind:
-		"spawn":
-			return 100
-		"boss", "boss_enemy":
-			return 95
-		"stairs":
-			return 90
-		"boss_door":
-			return 85
-		"extract_gate":
-			return 80
-		"crystal":
-			return 75
-		"shop":
-			return 70
-		"gate":
-			return 68
-		"puzzle":
-			return 65
-		"chest", "base_chest", "puzzle_chest":
-			return 60
-		"shrine", "campfire":
-			return 50
-		"mine", "wood", "pot", "break", "barrel", "crack":
-			return 40
-		"lever", "plate", "quest_item":
-			return 35
-		"named":
-			return 30
-		"enemy_job":
-			return 20
-		"ambush":
-			return 10
-		"rim_hole":
-			return 8
-		_:
-			return 5
+	return int(RANK.get(kind, 5))
+
+const GLYPH: Dictionary = {
+	"spawn": "S",
+	"boss": "B", "boss_enemy": "B",
+	"boss_door": "D",
+	"stairs": "T",
+	"crystal": "C",
+	"extract_gate": "G",
+	"shop": "$",
+	"puzzle": "P",
+	"gate": "U",
+	"chest": "X", "base_chest": "X", "puzzle_chest": "X",
+	"mine": "M",
+	"wood": "W",
+	"pot": "K", "break": "K", "barrel": "K",
+	"crack": "R",
+	"campfire": "F",
+	"shrine": "H",
+	"lever": "L", "plate": "L",
+	"ambush": "A",
+	"rim_hole": "!",
+	"enemy_job": "E",
+	"named": "N",
+	"quest_item": "Q",
+}
 
 static func _glyph(kind: String) -> String:
-	match kind:
-		"spawn":
-			return "S"
-		"boss", "boss_enemy":
-			return "B"
-		"boss_door":
-			return "D"
-		"stairs":
-			return "T"
-		"crystal":
-			return "C"
-		"extract_gate":
-			return "G"
-		"shop":
-			return "$"
-		"puzzle":
-			return "P"
-		"gate":
-			return "U"
-		"chest", "base_chest", "puzzle_chest":
-			return "X"
-		"mine":
-			return "M"
-		"wood":
-			return "W"
-		"pot", "break", "barrel":
-			return "K"
-		"crack":
-			return "R"
-		"campfire":
-			return "F"
-		"shrine":
-			return "H"
-		"lever", "plate":
-			return "L"
-		"ambush":
-			return "A"
-		"rim_hole":
-			return "!"
-		"enemy_job":
-			return "E"
-		"named":
-			return "N"
-		"quest_item":
-			return "Q"
-		_:
-			return "?"
+	return str(GLYPH.get(kind, "?"))
 
 static func _tally_objs(objs: Array) -> Dictionary:
 	var t: Dictionary = {}
@@ -158,19 +122,21 @@ static func _crystal_buckets(rooms: Array, spawn: Vector2i, crystals: Array[Vect
 		if Cells.cell_manhattan(c, spawn) <= 1:
 			entrance_n += 1
 			continue
-		var in_combat: bool = false
-		for r: Variant in rooms:
-			var k: String = str(r.get("kind", "normal"))
-			if k == "spawn" or k == "boss" or k == "extract_gate" or k == "shop" or k == "puzzle" or k == "stash" or k == "vein":
-				continue
-			if _in_room(r, c):
-				in_combat = true
-				break
-		if in_combat:
+		if _crystal_in_combat(rooms, c):
 			extra_n += 1
 		else:
 			deadend_n += 1
 	return {"entrance": entrance_n, "extra": extra_n, "deadend": deadend_n}
+
+## A crystal inside a combat room (not a safe room: spawn, boss, gate, shop, puzzle, stash or vein).
+static func _crystal_in_combat(rooms: Array, c: Vector2i) -> bool:
+	for r: Variant in rooms:
+		var k: String = str(r.get("kind", "normal"))
+		if Gen.is_safe_kind(k) or k == "boss":
+			continue
+		if _in_room(r, c):
+			return true
+	return false
 
 static func _spec(lines: Array[String], key: String, ok: bool, detail: String) -> int:
 	_out(lines, "spec %s ok=%s %s" % [key, str(ok).to_lower(), detail])

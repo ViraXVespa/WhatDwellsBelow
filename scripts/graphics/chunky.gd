@@ -13,39 +13,20 @@ static var _cache: Dictionary = {}
 
 ## fast: per-frame animation art; native box shrink plus nearest pick per cell (no per-source-pixel detail pass).
 static func tex(t: Texture2D, px_m: float, fast := false) -> Texture2D:
-	if not PIXEL_ART:
-		return t  # Vira's A/B pick (A): all art at native detail; only light, shadow and transitions use GRID_M
-	if t == null or px_m <= 0.0 or CHARS.any(func(d: String) -> bool: return t.resource_path.contains(d)):
-		return t  # characters are drawn at their own sprite pixel: never re-gridded (faces keep eyes and mouth)
-	var f: float = GRID_M / px_m
-	if f < 1.3:
+	var key: String = _shrink_key(t, px_m, fast)
+	if key == "":
 		return t
-	var key: String = "%d:%.4f%s" % [t.get_rid().get_id(), f, "f" if fast else ""]
 	if _cache.has(key):
 		return _cache[key]
-	var img: Image = t.get_image()
+	var img: Image = _prepare_image(t)
 	if img == null:
 		return t
-	img = img.duplicate()
-	if img.is_compressed():
-		img.decompress()
-	img.convert(Image.FORMAT_RGBA8)
+	var f: float = GRID_M / px_m
 	var w: int = img.get_width()
 	var h: int = img.get_height()
 	var tw: int = maxi(1, roundi(w / f))
 	var th: int = maxi(1, roundi(h / f))
-	var small: Image
-	if fast:
-		small = img.duplicate()
-		small.resize(tw, th, Image.INTERPOLATE_BILINEAR)
-		var pick: Image = img.duplicate()
-		pick.resize(tw, th, Image.INTERPOLATE_NEAREST)
-		for y in th:
-			for x in tw:
-				var p: Color = pick.get_pixel(x, y)
-				small.set_pixel(x, y, Color(p.r, p.g, p.b, 1.0) if small.get_pixel(x, y).a >= 0.5 and p.a >= 0.5 else Color(0, 0, 0, 0))
-	else:
-		small = _detail(img, tw, th)
+	var small: Image = _fast_shrink(img, tw, th) if fast else _detail(img, tw, th)
 	small.resize(w, h, Image.INTERPOLATE_NEAREST)
 	var out := ImageTexture.create_from_image(small)
 	# Keeps the source name readable (checks find the face art by path) without stealing the source's cache slot.
@@ -53,6 +34,41 @@ static func tex(t: Texture2D, px_m: float, fast := false) -> Texture2D:
 		out.resource_path = "%s::chunky_%s" % [t.resource_path, key.replace(":", "_").replace(".", "_")]
 	_cache[key] = out
 	return out
+
+## The cache key for a shrink, or "" when this texture is never re-gridded.
+static func _shrink_key(t: Texture2D, px_m: float, fast: bool) -> String:
+	if not PIXEL_ART:
+		return ""  # Vira's A/B pick (A): all art at native detail; only light, shadow and transitions use GRID_M
+	if t == null or px_m <= 0.0 or _is_character_art(t):
+		return ""  # characters are drawn at their own sprite pixel: never re-gridded (faces keep eyes and mouth)
+	var f: float = GRID_M / px_m
+	if f < 1.3:
+		return ""
+	return "%d:%.4f%s" % [t.get_rid().get_id(), f, "f" if fast else ""]
+
+static func _is_character_art(t: Texture2D) -> bool:
+	return CHARS.any(func(d: String) -> bool: return t.resource_path.contains(d))
+
+static func _prepare_image(t: Texture2D) -> Image:
+	var img: Image = t.get_image()
+	if img == null:
+		return null
+	img = img.duplicate()
+	if img.is_compressed():
+		img.decompress()
+	img.convert(Image.FORMAT_RGBA8)
+	return img
+
+static func _fast_shrink(img: Image, tw: int, th: int) -> Image:
+	var small: Image = img.duplicate()
+	small.resize(tw, th, Image.INTERPOLATE_BILINEAR)
+	var pick: Image = img.duplicate()
+	pick.resize(tw, th, Image.INTERPOLATE_NEAREST)
+	for y in th:
+		for x in tw:
+			var p: Color = pick.get_pixel(x, y)
+			small.set_pixel(x, y, Color(p.r, p.g, p.b, 1.0) if small.get_pixel(x, y).a >= 0.5 and p.a >= 0.5 else Color(0, 0, 0, 0))
+	return small
 
 ## Mirrors tools imglib geom.shrink_detail: alpha = the cell's mean coverage, snapped at 0.5 (hard pixel edges);
 ## colour = the opaque pixel furthest in luminance from the cell mean when over DETAIL_L (thin dark bands and
@@ -70,47 +86,56 @@ static func _detail(img: Image, tw: int, th: int) -> Image:
 		for cx in tw:
 			var x0: int = cx * w / tw
 			var x1: int = maxi(x0 + 1, (cx + 1) * w / tw)
-			var n := 0
-			var cov := 0
-			var sr := 0
-			var sg := 0
-			var sb := 0
-			for y in range(y0, y1):
-				for x in range(x0, x1):
-					var i: int = (y * w + x) * 4
-					cov += src[i + 3]
-					if src[i + 3] >= 128:
-						n += 1
-						sr += src[i]
-						sg += src[i + 1]
-						sb += src[i + 2]
+			var cell := Rect2i(x0, y0, x1 - x0, y1 - y0)
+			var sums: Dictionary = _cell_sums(src, w, cell)
+			var n: int = sums["n"]
 			var o: int = (cy * tw + cx) * 4
-			if n == 0 or cov * 2 < 255 * (y1 - y0) * (x1 - x0):
+			if n == 0 or int(sums["cov"]) * 2 < 255 * (y1 - y0) * (x1 - x0):
 				continue
-			var mr: float = float(sr) / n
-			var mg: float = float(sg) / n
-			var mb: float = float(sb) / n
-			var ml: float = 0.299 * mr + 0.587 * mg + 0.114 * mb
-			var far := -1.0
-			var fi := 0
-			var near := INF
-			var ni := 0
-			for y in range(y0, y1):
-				for x in range(x0, x1):
-					var i: int = (y * w + x) * 4
-					if src[i + 3] < 128:
-						continue
-					var gap: float = absf(0.299 * src[i] + 0.587 * src[i + 1] + 0.114 * src[i + 2] - ml)
-					if gap > far:
-						far = gap
-						fi = i
-					var d: float = (src[i] - mr) ** 2 + (src[i + 1] - mg) ** 2 + (src[i + 2] - mb) ** 2
-					if d < near:
-						near = d
-						ni = i
-			var k: int = fi if far > DETAIL_L else ni
+			var mean := Vector3(float(sums["sr"]) / n, float(sums["sg"]) / n, float(sums["sb"]) / n)
+			var k: int = _cell_pick(src, w, cell, mean)
 			out[o] = src[k]
 			out[o + 1] = src[k + 1]
 			out[o + 2] = src[k + 2]
 			out[o + 3] = 255
 	return Image.create_from_data(tw, th, false, Image.FORMAT_RGBA8, out)
+
+## One cell's coverage and opaque colour sums.
+static func _cell_sums(src: PackedByteArray, w: int, cell: Rect2i) -> Dictionary:
+	var n: int = 0
+	var cov: int = 0
+	var sr: int = 0
+	var sg: int = 0
+	var sb: int = 0
+	for y in range(cell.position.y, cell.end.y):
+		for x in range(cell.position.x, cell.end.x):
+			var i: int = (y * w + x) * 4
+			cov += src[i + 3]
+			if src[i + 3] >= 128:
+				n += 1
+				sr += src[i]
+				sg += src[i + 1]
+				sb += src[i + 2]
+	return {"n": n, "cov": cov, "sr": sr, "sg": sg, "sb": sb}
+
+## The opaque pixel furthest in luminance from the cell mean when over DETAIL_L, else nearest the mean colour.
+static func _cell_pick(src: PackedByteArray, w: int, cell: Rect2i, mean: Vector3) -> int:
+	var ml: float = 0.299 * mean.x + 0.587 * mean.y + 0.114 * mean.z
+	var far: float = -1.0
+	var fi: int = 0
+	var near: float = INF
+	var ni: int = 0
+	for y in range(cell.position.y, cell.end.y):
+		for x in range(cell.position.x, cell.end.x):
+			var i: int = (y * w + x) * 4
+			if src[i + 3] < 128:
+				continue
+			var gap: float = absf(0.299 * src[i] + 0.587 * src[i + 1] + 0.114 * src[i + 2] - ml)
+			if gap > far:
+				far = gap
+				fi = i
+			var d: float = (src[i] - mean.x) ** 2 + (src[i + 1] - mean.y) ** 2 + (src[i + 2] - mean.z) ** 2
+			if d < near:
+				near = d
+				ni = i
+	return fi if far > DETAIL_L else ni

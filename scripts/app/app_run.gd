@@ -121,11 +121,27 @@ static func finish_end(host: Node, cond: String, killer := "") -> void:
 	else:
 		host.go_camp()
 
+## Drop kills older than the adrenaline window.
+static func _prune_kill_times(host: Node) -> void:
+	while host.kill_times.size() > 0 and host.clock - host.kill_times[0] > host.bal.adrenaline_window:
+		host.kill_times.remove_at(0)
+
+## Weapon skill XP for a kill: the weapon's skill plus its style skill.
+static func _kill_weapon_xp(host: Node, half: float) -> void:
+	if host.weapon == "staff":
+		host.prog.add_run_xp("staff", half)
+		host.prog.add_run_xp(host.last_style if host.last_style == "mag" else "str", half)
+	elif host.weapon == "longbow":
+		host.prog.add_run_xp("bow", half)
+		host.prog.add_run_xp("rng", half)
+	else:
+		host.prog.add_run_xp("axe", half)
+		host.prog.add_run_xp("str", half)
+
 static func on_kill(host: Node) -> void:
 	host.last_kill = host.clock
 	host.kill_times.append(host.clock)
-	while host.kill_times.size() > 0 and host.clock - host.kill_times[0] > host.bal.adrenaline_window:
-		host.kill_times.remove_at(0)
+	_prune_kill_times(host)
 	if host.adrenaline:
 		host.adrenaline_xp = minf(host.adrenaline_xp + host.bal.adrenaline_xp_stack, host.bal.adrenaline_xp_max)
 	elif host.kill_times.size() >= int(host.bal.adrenaline_kills):
@@ -135,15 +151,7 @@ static func on_kill(host: Node) -> void:
 	# Skill XP is scaled once, in Progress.add_run_xp.
 	if host.prog:
 		var half: float = host.bal.xp_per_kill * 0.5
-		if host.weapon == "staff":
-			host.prog.add_run_xp("staff", half)
-			host.prog.add_run_xp(host.last_style if host.last_style == "mag" else "str", half)
-		elif host.weapon == "longbow":
-			host.prog.add_run_xp("bow", half)
-			host.prog.add_run_xp("rng", half)
-		else:
-			host.prog.add_run_xp("axe", half)
-			host.prog.add_run_xp("str", half)
+		_kill_weapon_xp(host, half)
 		host.prog.add_run_xp("hp", host.bal.xp_kill_hp)
 		host.prog.add_run_xp("def", host.bal.xp_kill_def)
 	if host.tel:
@@ -185,30 +193,41 @@ static func tick(host: Node, delta: float) -> void:
 		tick_play(host, delta)
 	debug_sequence(host, delta)
 
+## Fighting right now: mid-attack or locked on, or any enemy flagged as fighting.
+static func _tel_fighting(host: Node) -> bool:
+	var p := host.get_tree().get_first_node_in_group("player")
+	var fighting := false
+	if p:
+		var atk_state: Variant = p.get("atk_state")
+		fighting = (atk_state != null and int(atk_state) != 0) or p.get("lock_target") != null
+	# State/death setters and tree exit maintain this aggregate without a group scan.
+	return fighting or bool(host.get_meta("enemy_fighting", false))
+
 static func tick_play(host: Node, delta: float) -> void:
 	host.clock += delta
 	if host.shrine_t > 0.0:
 		host.shrine_t = maxf(0.0, host.shrine_t - delta)
 	if host.tel and host.in_dungeon:
-		var fighting := false
-		var p := host.get_tree().get_first_node_in_group("player")
-		if p:
-			var atk_state: Variant = p.get("atk_state")
-			fighting = (atk_state != null and int(atk_state) != 0) or p.get("lock_target") != null
-		# State/death setters and tree exit maintain this aggregate without a group scan.
-		fighting = fighting or bool(host.get_meta("enemy_fighting", false))
-		host.tel.tick(delta, fighting)
+		host.tel.tick(delta, _tel_fighting(host))
 	if host.prog:
 		host.prog.tick_food(delta)
 	if host.adrenaline and host.clock - host.last_kill > host.bal.adrenaline_timeout:
 		end_adrenaline(host)
-static func debug_sequence(host: Node, delta: float) -> void:
-	var down := shoulders_down()
-	var up := shoulders_up()
+
+## The debug-menu shoulder sequence: both triggers down, then both up, twice.
+static func _seq_tick(host: Node, delta: float) -> void:
 	if host._seq == 2 or host._seq == 3:
 		host._seq_timer -= delta
 		if host._seq_timer <= 0.0:
 			host._seq = 0
+
+static func _seq_open_debug(host: Node) -> void:
+	if host.has_method("ensure_debug"):
+		host.ensure_debug()
+	if host.debug and host.debug.has_method("toggle"):
+		host.debug.toggle()
+
+static func _seq_step(host: Node, down: bool, up: bool) -> void:
 	if host._seq == 0 and down:
 		host._seq = 1
 		host._seq_down = true
@@ -220,10 +239,11 @@ static func debug_sequence(host: Node, delta: float) -> void:
 		host._seq_timer = 1.5
 	elif host._seq == 3 and up:
 		host._seq = 0
-		if host.has_method("ensure_debug"):
-			host.ensure_debug()
-		if host.debug and host.debug.has_method("toggle"):
-			host.debug.toggle()
+		_seq_open_debug(host)
+
+static func debug_sequence(host: Node, delta: float) -> void:
+	_seq_tick(host, delta)
+	_seq_step(host, shoulders_down(), shoulders_up())
 
 static func shoulders_down() -> bool:
 	var pads := Input.get_connected_joypads()

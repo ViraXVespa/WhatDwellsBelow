@@ -66,14 +66,17 @@ static func _hub_forge() -> bool:
 	App.tel.reset("campaign", true)
 	PlaytestHub.equip_pending(uid)
 	var piece: Dictionary = App.prog.slots.get("weapon", {})
-	var found: bool = false
-	for row: Variant in App.tel.changes:
-		if row is Dictionary and str(row.get("phase", "")) == "hub" and str(row.get("kind", "")) == "equip" and str(row.get("slot", "")) == "weapon" and int(row.get("ilvl", 0)) == 4:
-			found = true
+	var found: bool = _hub_equip_found()
 	var ok: bool = int(piece.get("ilvl", 0)) == 4 and str(piece.get("weapon", "")) == "great_axe" and found
 	if not ok:
 		printerr("P7: hub_equip ilvl=%s type=%s change=%s" % [str(piece.get("ilvl", 0)), str(piece.get("weapon", "")), str(found)])
 	return ok
+
+static func _hub_equip_found() -> bool:
+	for row: Variant in App.tel.changes:
+		if row is Dictionary and str(row.get("phase", "")) == "hub" and str(row.get("kind", "")) == "equip" and str(row.get("slot", "")) == "weapon" and int(row.get("ilvl", 0)) == 4:
+			return true
+	return false
 
 static func _hub_skip() -> bool:
 	_hub_clear()

@@ -112,10 +112,19 @@ static func _tag(n: Node) -> String:
 		return "label3d"
 	if n is CanvasLayer:
 		return "hud"
+	var fw: String = _tag_floor_walls(n)
+	if fw != "":
+		return fw
+	return _tag_solid(n)
+
+static func _tag_floor_walls(n: Node) -> String:
 	if n.is_in_group("hub_ground") or str(n.name) == "Floors":
 		return "floor"
 	if n.is_in_group("hub_fence") or str(n.name) == "WallRibbons":
 		return "walls"
+	return ""
+
+static func _tag_solid(n: Node) -> String:
 	if n is Sprite3D:
 		return "sprites"
 	if n.is_in_group("hub_build"):
@@ -123,11 +132,14 @@ static func _tag(n: Node) -> String:
 	if n is MultiMeshInstance3D:
 		return "floor"
 	if n is MeshInstance3D:
-		var parent_node: Node = n.get_parent()
-		if parent_node != null and str(parent_node.name) == "ActorLit":
-			return ""
-		return "props"
+		return _tag_mesh(n)
 	return ""
+
+static func _tag_mesh(n: Node) -> String:
+	var parent_node: Node = n.get_parent()
+	if parent_node != null and str(parent_node.name) == "ActorLit":
+		return ""
+	return "props"
 
 static func _gather(host: Node) -> void:
 	host._iso_all.clear()

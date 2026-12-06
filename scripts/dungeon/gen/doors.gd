@@ -10,16 +10,12 @@ static func idx(x: int, y: int, w: int) -> int:
 static func _ri(r: Dictionary, k: String) -> int:
 	return int(r[k])
 
-static func outside_floor(grid: PackedByteArray, w: int, h: int, boss: Dictionary, x: int, y: int) -> bool:
-	if x < 0 or y < 0 or x >= w or y >= h:
+static func outside_floor(grid: PackedByteArray, w: int, h: int, rect: Rect2i, cell: Vector2i) -> bool:
+	if cell.x < 0 or cell.y < 0 or cell.x >= w or cell.y >= h:
 		return false
-	var bx: int = _ri(boss, "x")
-	var by: int = _ri(boss, "y")
-	var bw: int = _ri(boss, "w")
-	var bh: int = _ri(boss, "h")
-	if x >= bx and y >= by and x < bx + bw and y < by + bh:
+	if rect.has_point(cell):
 		return false
-	return grid[idx(x, y, w)] == FLOOR
+	return grid[idx(cell.x, cell.y, w)] == FLOOR
 
 static func guess_side(boss: Dictionary, cell: Vector2i) -> String:
 	var bx: int = _ri(boss, "x")
@@ -87,18 +83,19 @@ static func boss_openings(grid: PackedByteArray, w: int, h: int, boss: Dictionar
 	var south: Array = []
 	var east: Array = []
 	var west: Array = []
+	var boss_rect := Rect2i(bx, by, bw, bh)
 	for y: int in range(by, by + bh):
 		for x: int in range(bx, bx + bw):
 			if grid[idx(x, y, w)] != FLOOR:
 				continue
 			var cell: Vector2i = Vector2i(x, y)
-			if outside_floor(grid, w, h, boss, x, y - 1):
+			if outside_floor(grid, w, h, boss_rect, Vector2i(x, y - 1)):
 				north.append(cell)
-			if outside_floor(grid, w, h, boss, x, y + 1):
+			if outside_floor(grid, w, h, boss_rect, Vector2i(x, y + 1)):
 				south.append(cell)
-			if outside_floor(grid, w, h, boss, x - 1, y):
+			if outside_floor(grid, w, h, boss_rect, Vector2i(x - 1, y)):
 				west.append(cell)
-			if outside_floor(grid, w, h, boss, x + 1, y):
+			if outside_floor(grid, w, h, boss_rect, Vector2i(x + 1, y)):
 				east.append(cell)
 	out.append_array(_side_runs("n", north))
 	out.append_array(_side_runs("s", south))
@@ -136,6 +133,15 @@ static func _side_runs(side: String, cells: Array) -> Array:
 		runs.append(make_opening(side, cur))
 	return runs
 
+static func _door_is_edge(rect: Rect2i, cell: Vector2i) -> bool:
+	return cell.x == rect.position.x or cell.y == rect.position.y or cell.x == rect.end.x - 1 or cell.y == rect.end.y - 1
+
+static func _door_has_outside(grid: PackedByteArray, w: int, h: int, rect: Rect2i, cell: Vector2i) -> bool:
+	for n: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+		if outside_floor(grid, w, h, rect, cell + n):
+			return true
+	return false
+
 static func boss_door_cell(grid: PackedByteArray, w: int, h: int, boss: Dictionary, spawn: Vector2i) -> Vector2i:
 	var best: Vector2i = Vector2i(-1, -1)
 	var best_d: int = 1 << 30
@@ -143,29 +149,20 @@ static func boss_door_cell(grid: PackedByteArray, w: int, h: int, boss: Dictiona
 	var by: int = _ri(boss, "y")
 	var bw: int = _ri(boss, "w")
 	var bh: int = _ri(boss, "h")
-	var nbs: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
+	var rect := Rect2i(bx, by, bw, bh)
 	for y: int in range(by, by + bh):
 		for x: int in range(bx, bx + bw):
 			if grid[idx(x, y, w)] != FLOOR:
 				continue
-			var edge: bool = x == bx or y == by or x == bx + bw - 1 or y == by + bh - 1
-			if not edge:
+			var cell := Vector2i(x, y)
+			if not _door_is_edge(rect, cell):
 				continue
-			var outside: bool = false
-			for n: Vector2i in nbs:
-				var nx: int = x + n.x
-				var ny: int = y + n.y
-				if nx < 0 or ny < 0 or nx >= w or ny >= h:
-					continue
-				if nx < bx or ny < by or nx >= bx + bw or ny >= by + bh:
-					if grid[idx(nx, ny, w)] == FLOOR:
-						outside = true
-			if not outside:
+			if not _door_has_outside(grid, w, h, rect, cell):
 				continue
 			var d: int = absi(x - spawn.x) + absi(y - spawn.y)
 			if d < best_d:
 				best_d = d
-				best = Vector2i(x, y)
+				best = cell
 	return best
 
 static func far_cell(room: Dictionary, from: Vector2i) -> Vector2i:

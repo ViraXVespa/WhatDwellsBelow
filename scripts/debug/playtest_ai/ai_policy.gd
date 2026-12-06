@@ -149,70 +149,92 @@ static func _argmax(model: Dictionary, feat: PackedFloat32Array) -> String:
 
 static func _apply(pt: PlayHost, p: Node, delta: float, goal: String) -> bool:
 	if goal == "threat":
-		var foe: Node = G.nearest_foe(pt, p)
-		if foe != null and is_instance_valid(foe):
-			if str(pt.slot) == "campaign" and not Misc.must_swing(pt, p, foe):
-				return false
-			Misc._engage(pt, p, foe, "policy")
-			return true
-		return false
+		return _apply_threat(pt, p)
 	if goal == "hunt":
-		var hunt: Node = pt._nearest_hunt(p)
-		if hunt != null and is_instance_valid(hunt) and pt._dist(p, hunt) <= NEAR:
-			if str(pt.slot) == "campaign" and not Misc.must_swing(pt, p, hunt):
-				return false
-			U.note_threat(pt, p, hunt)
-			U._lock(pt, hunt, 2.2)
-			L.decide(pt, p, "hunt", "policy", L.target(hunt))
-			if pt._is_boss(hunt):
-				A.approach_boss(pt, p, hunt)
-			elif U.spinning(pt):
-				pt.path.clear()
-				pt.move = pt._any_open(p)
-			else:
-				pt._follow_goal(p, hunt)
-				pt.aim = pt._xz_to(p, hunt)
-			return true
-		return false
+		return _apply_hunt(pt, p)
 	if goal == "gather":
-		var chest: Node = pt._best_chest(p)
-		if chest != null and is_instance_valid(chest) and U.can_use(pt, chest) and pt._dist(p, chest) <= GATHER:
-			U._lock(pt, chest, 4.0)
-			L.decide(pt, p, "gather", "policy", L.target(chest))
-			Misc.use_prop(pt, p, chest)
-			return true
-		var node: Node = pt._best_gather(p)
-		if node != null and is_instance_valid(node) and U.can_use(pt, node) and pt._dist(p, node) <= GATHER:
-			U._lock(pt, node, 6.0)
-			L.decide(pt, p, "gather", "policy", L.target(node))
-			Misc.use_prop(pt, p, node)
-			return true
-		return false
+		return _apply_gather(pt, p)
 	if goal == "clerk":
-		var clerk: Node = pt._best_clerk(p)
-		if clerk != null and is_instance_valid(clerk) and Misc._wants_clerk(pt, clerk):
-			U._lock(pt, clerk, 4.0)
-			L.decide(pt, p, "clerk", "policy", L.target(clerk))
-			Misc.use_prop(pt, p, clerk)
-			return true
-		return false
+		return _apply_clerk(pt, p)
 	if goal == "door":
-		if not U.really_extracted():
-			return false
-		var stairs: Node = pt._reachable_kind(p, "stairs")
-		if stairs == null or not is_instance_valid(stairs) or bool(stairs.get("locked")):
-			return false
-		U._lock(pt, stairs, 4.0)
-		L.decide(pt, p, "extract_stairs", "policy", L.target(stairs))
-		Misc.use_prop(pt, p, stairs)
-		return true
+		return _apply_door(pt, p)
 	if goal == "wander":
-		if yields_for_depth(str(pt.slot), _depth_open(pt, p)):
+		return _apply_wander(pt, p, delta)
+	return false
+
+static func _apply_threat(pt: PlayHost, p: Node) -> bool:
+	var foe: Node = G.nearest_foe(pt, p)
+	if foe != null and is_instance_valid(foe):
+		if str(pt.slot) == "campaign" and not Misc.must_swing(pt, p, foe):
 			return false
-		L.decide(pt, p, "wander", "policy")
-		U.wander(pt, p, delta)
+		Misc._engage(pt, p, foe, "policy")
 		return true
 	return false
+
+static func _apply_hunt(pt: PlayHost, p: Node) -> bool:
+	var hunt: Node = pt._nearest_hunt(p)
+	if hunt != null and is_instance_valid(hunt) and pt._dist(p, hunt) <= NEAR:
+		if str(pt.slot) == "campaign" and not Misc.must_swing(pt, p, hunt):
+			return false
+		U.note_threat(pt, p, hunt)
+		U._lock(pt, hunt, 2.2)
+		L.decide(pt, p, "hunt", "policy", L.target(hunt))
+		_hunt_move(pt, p, hunt)
+		return true
+	return false
+
+static func _hunt_move(pt: PlayHost, p: Node, hunt: Node) -> void:
+	if pt._is_boss(hunt):
+		A.approach_boss(pt, p, hunt)
+	elif U.spinning(pt):
+		pt.path.clear()
+		pt.move = pt._any_open(p)
+	else:
+		pt._follow_goal(p, hunt)
+		pt.aim = pt._xz_to(p, hunt)
+
+static func _apply_gather(pt: PlayHost, p: Node) -> bool:
+	var chest: Node = pt._best_chest(p)
+	if chest != null and is_instance_valid(chest) and U.can_use(pt, chest) and pt._dist(p, chest) <= GATHER:
+		_gather_lock(pt, p, chest, 4.0)
+		return true
+	var node: Node = pt._best_gather(p)
+	if node != null and is_instance_valid(node) and U.can_use(pt, node) and pt._dist(p, node) <= GATHER:
+		_gather_lock(pt, p, node, 6.0)
+		return true
+	return false
+
+static func _gather_lock(pt: PlayHost, p: Node, node: Node, lock_t: float) -> void:
+	U._lock(pt, node, lock_t)
+	L.decide(pt, p, "gather", "policy", L.target(node))
+	Misc.use_prop(pt, p, node)
+
+static func _apply_clerk(pt: PlayHost, p: Node) -> bool:
+	var clerk: Node = pt._best_clerk(p)
+	if clerk != null and is_instance_valid(clerk) and Misc._wants_clerk(pt, clerk):
+		U._lock(pt, clerk, 4.0)
+		L.decide(pt, p, "clerk", "policy", L.target(clerk))
+		Misc.use_prop(pt, p, clerk)
+		return true
+	return false
+
+static func _apply_door(pt: PlayHost, p: Node) -> bool:
+	if not U.really_extracted():
+		return false
+	var stairs: Node = pt._reachable_kind(p, "stairs")
+	if stairs == null or not is_instance_valid(stairs) or bool(stairs.get("locked")):
+		return false
+	U._lock(pt, stairs, 4.0)
+	L.decide(pt, p, "extract_stairs", "policy", L.target(stairs))
+	Misc.use_prop(pt, p, stairs)
+	return true
+
+static func _apply_wander(pt: PlayHost, p: Node, delta: float) -> bool:
+	if yields_for_depth(str(pt.slot), _depth_open(pt, p)):
+		return false
+	L.decide(pt, p, "wander", "policy")
+	U.wander(pt, p, delta)
+	return true
 
 
 static func yields_for_depth(slot_name: String, depth_open: bool) -> bool:

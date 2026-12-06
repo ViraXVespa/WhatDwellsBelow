@@ -5,6 +5,27 @@ const CrystalNet := preload("res://scripts/world/crystal/net.gd")
 static func job_anchor(job: Dictionary) -> Vector2i:
 	return Vector2i(job.cell)
 
+## Where the i-th enemy of a job spawns: a random room cell, or a walkable cell near the anchor.
+static func _spawn_cell(host: Node, job: Dictionary, i: int) -> Vector2i:
+	var room: Dictionary = job.get("room", {})
+	if not room.is_empty():
+		return host._rand_cell(room)
+	if i == 0:
+		return job_anchor(job)
+	var near: Vector2i = host._walkable_near(job_anchor(job), 2, false)
+	if near != Vector2i(-1, -1):
+		return near
+	return job_anchor(job)
+
+## Spawn one enemy of a job at a cell; null when the cell is near spawn or crystal-blocked.
+static func _spawn_one(host: Node, job: Dictionary, id: String, cell: Vector2i) -> Node:
+	if host._near_spawn(cell, 8) or CrystalNet.blocks_spawn(host, cell):
+		return null
+	var e: Node = host._add_enemy(id, host._cell_pos(cell), int(job.gid), bool(job.named), str(job.nname))
+	if e and bool(job.named):
+		e.add_to_group("named")
+	return e
+
 static func activate_job(host: Node, job: Dictionary) -> void:
 	if str(job.state) != "pending":
 		return
@@ -19,23 +40,32 @@ static func activate_job(host: Node, job: Dictionary) -> void:
 		job.state = "cleared"
 		return
 	var live: Array = []
-	var room: Dictionary = job.get("room", {})
 	for i in ids.size():
-		var cell: Vector2i = job_anchor(job)
-		if not room.is_empty():
-			cell = host._rand_cell(room)
-		elif i > 0:
-			var near: Vector2i = host._walkable_near(job_anchor(job), 2, false)
-			if near != Vector2i(-1, -1):
-				cell = near
-		if host._near_spawn(cell, 8) or CrystalNet.blocks_spawn(host, cell):
-			continue
-		var e: Node = host._add_enemy(ids[i], host._cell_pos(cell), int(job.gid), bool(job.named), str(job.nname))
-		if e and bool(job.named):
-			e.add_to_group("named")
-		live.append(e)
+		var e: Node = _spawn_one(host, job, ids[i], _spawn_cell(host, job, i))
+		if e:
+			live.append(e)
 	job.live = live
 	job.state = "live" if not live.is_empty() else "cleared"
+
+## One live enemy put to sleep: freed, and its type kept for re-spawning when it was still alive.
+static func _sleep_one(e: Node) -> String:
+	var alive := true
+	if e.has_method("is_alive"):
+		alive = e.is_alive()
+	var kept := str(e.get("type_id")) if alive else ""
+	e.queue_free()
+	return kept
+
+## After sleep: nothing alive means the job is cleared; survivors re-queue as a new pending job.
+static func _requeue(host: Node, job: Dictionary, remain: PackedStringArray) -> void:
+	if remain.is_empty():
+		job.state = "cleared"
+		job.ids = PackedStringArray()
+		return
+	job.ids = remain
+	job.gid = host.next_group
+	host.next_group += 1
+	job.state = "pending"
 
 static func sleep_job(host: Node, job: Dictionary) -> void:
 	if str(job.state) != "live":
@@ -50,23 +80,13 @@ static func sleep_job(host: Node, job: Dictionary) -> void:
 		var e: Node = raw as Node
 		if e == null:
 			continue
-		var alive := true
-		if e.has_method("is_alive"):
-			alive = e.is_alive()
-		if alive:
-			remain.append(str(e.get("type_id")))
-		e.queue_free()
+		var kept := _sleep_one(e)
+		if kept != "":
+			remain.append(kept)
 	job.live = []
 	if host.groups.has(int(job.gid)):
 		host.groups.erase(int(job.gid))
-	if remain.is_empty():
-		job.state = "cleared"
-		job.ids = PackedStringArray()
-		return
-	job.ids = remain
-	job.gid = host.next_group
-	host.next_group += 1
-	job.state = "pending"
+	_requeue(host, job, remain)
 
 static func job_in_combat(host: Node, job: Dictionary) -> bool:
 	if host.player == null:

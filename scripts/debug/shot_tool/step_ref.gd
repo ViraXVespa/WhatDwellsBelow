@@ -36,24 +36,34 @@ static func _root(host: Node, token: String) -> Variant:
 		return host.get_node_or_null(token.substr(5))
 	return host.get_tree().root.get_node_or_null(token)
 
+static func _step_dict(cur: Dictionary, seg: String) -> Variant:
+	return cur.get(seg, null)
+
+static func _step_array(cur: Array, seg: String) -> Variant:
+	var i: int = seg.to_int()
+	return cur[i] if i >= 0 and i < cur.size() else null
+
+static func _step_vector(cur: Variant, seg: String) -> Variant:
+	var k: int = "xyz".find(seg)
+	return cur[k] if k >= 0 and k < (3 if cur is Vector3 else 2) else null
+
+static func _step_object(cur: Object, seg: String) -> Variant:
+	var v: Variant = cur.get(seg)
+	if v == null and seg == "ui" and cur.has_method("world_ui"):
+		return cur.call("world_ui")
+	if v == null and cur is Node:
+		return (cur as Node).get_node_or_null(seg)
+	return v
+
 static func _step(cur: Variant, seg: String) -> Variant:
 	if cur is Dictionary:
-		return (cur as Dictionary).get(seg, null)
+		return _step_dict(cur, seg)
 	if cur is Array:
-		var a: Array = cur
-		var i: int = seg.to_int()
-		return a[i] if i >= 0 and i < a.size() else null
+		return _step_array(cur, seg)
 	if cur is Vector3 or cur is Vector2:  # global_position.x / .z
-		var k: int = "xyz".find(seg)
-		return cur[k] if k >= 0 and k < (3 if cur is Vector3 else 2) else null
+		return _step_vector(cur, seg)
 	if cur is Object and is_instance_valid(cur):
-		var o: Object = cur
-		var v: Variant = o.get(seg)
-		if v == null and seg == "ui" and o.has_method("world_ui"):
-			return o.call("world_ui")
-		if v == null and o is Node:
-			return (o as Node).get_node_or_null(seg)
-		return v
+		return _step_object(cur, seg)
 	return null
 
 static func tokens(expr: String) -> PackedStringArray:

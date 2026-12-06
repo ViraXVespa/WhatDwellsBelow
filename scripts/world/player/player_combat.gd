@@ -30,19 +30,21 @@ static func try_dash(p: CharacterBody3D, move: Vector2) -> void:
 	if App.tel:
 		App.tel.note_dash()
 
+## The special can start: idle, not dashing, off cooldown, mana to pay.
+static func _special_ready(p: CharacterBody3D) -> bool:
+	if p.atk_state != p.ATK_NONE or p.dash_t > 0.0 or p.special_cd > 0.0:
+		return false
+	return float(App.prog.mana) >= float(App.bal.special_mana)
+
 static func try_special(p: CharacterBody3D) -> void:
 	_setup().ensure_combat_fx(p)
-	if App.ui_open:
-		p.special_held = p._ai_held("special") or App.pad_held("special")
-		return
 	var held: bool = p._ai_held("special") or App.pad_held("special")
+	if App.ui_open:
+		p.special_held = held
+		return
 	var pressed: bool = held and not p.special_held
 	p.special_held = held
-	if not pressed:
-		return
-	if p.atk_state != p.ATK_NONE or p.dash_t > 0.0 or p.special_cd > 0.0:
-		return
-	if float(App.prog.mana) < float(App.bal.special_mana):
+	if not pressed or not _special_ready(p):
 		return
 	p.atk_state = p.ATK_WIND
 	p.atk_t = 0.0
@@ -72,42 +74,56 @@ static func advance_attack(p: CharacterBody3D, delta: float) -> void:
 		return
 	p.atk_t += delta
 	if p.atk_state == p.ATK_BASIC:
-		var dur: float = p._basic_duration()
-		var hit_at: float = dur * p._hit_norm()
-		if not p.hit_done and p.atk_t >= hit_at:
-			p.hit_done = true
-			p._draw_basic_tele(true)
-			p._apply_basic()
-		if p.atk_t >= dur:
-			p.atk_state = p.ATK_NONE
-			if p.telegraph:
-				p.telegraph.hide_now()
+		_advance_basic(p)
 		return
 	if p.atk_state == p.ATK_WIND:
-		p._draw_special_tele(false)
-		if p.atk_t >= App.bal.special_windup:
-			if not App.prog.spend_mana(float(App.bal.special_mana)):
-				p.atk_state = p.ATK_NONE
-				p.atk_t = 0.0
-				if p.telegraph:
-					p.telegraph.hide_now()
-				return
-			p.atk_state = p.ATK_ACT
-			p.atk_t = 0.0
-			p._draw_special_tele(true)
-			p._apply_special()
+		_advance_wind(p)
 		return
 	if p.atk_state == p.ATK_ACT:
-		if p.atk_t >= 0.16:
-			p.atk_state = p.ATK_REC
-			p.special_cd = App.bal.special_recovery
-			p.atk_t = 0.0
-			if p.telegraph:
-				p.telegraph.hide_now()
+		_advance_act(p)
 		return
 	if p.atk_state == p.ATK_REC:
-		if p.atk_t >= p._basic_duration():
-			p.atk_state = p.ATK_NONE
+		_advance_rec(p)
+
+static func _advance_basic(p: CharacterBody3D) -> void:
+	var dur: float = p._basic_duration()
+	var hit_at: float = dur * p._hit_norm()
+	if not p.hit_done and p.atk_t >= hit_at:
+		p.hit_done = true
+		p._draw_basic_tele(true)
+		p._apply_basic()
+	if p.atk_t >= dur:
+		p.atk_state = p.ATK_NONE
+		if p.telegraph:
+			p.telegraph.hide_now()
+
+static func _advance_wind(p: CharacterBody3D) -> void:
+	p._draw_special_tele(false)
+	if p.atk_t < App.bal.special_windup:
+		return
+	if not App.prog.spend_mana(float(App.bal.special_mana)):
+		p.atk_state = p.ATK_NONE
+		p.atk_t = 0.0
+		if p.telegraph:
+			p.telegraph.hide_now()
+		return
+	p.atk_state = p.ATK_ACT
+	p.atk_t = 0.0
+	p._draw_special_tele(true)
+	p._apply_special()
+
+static func _advance_act(p: CharacterBody3D) -> void:
+	if p.atk_t < 0.16:
+		return
+	p.atk_state = p.ATK_REC
+	p.special_cd = App.bal.special_recovery
+	p.atk_t = 0.0
+	if p.telegraph:
+		p.telegraph.hide_now()
+
+static func _advance_rec(p: CharacterBody3D) -> void:
+	if p.atk_t >= p._basic_duration():
+		p.atk_state = p.ATK_NONE
 
 static func basic_duration() -> float:
 	var rate: float = App.bal.axe_rate

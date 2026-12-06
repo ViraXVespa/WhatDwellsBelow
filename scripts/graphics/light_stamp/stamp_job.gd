@@ -69,54 +69,75 @@ func _unit() -> void:
 	var fn: int = Grid._floor_n
 	match phase:
 		0:
-			rows = ih if Grid._walk_begin(solid, sw, sh, n, iw, ih) else 0
-			phase = 1
+			_phase_walk_begin()
 		1:
-			if cur < rows:
-				var to: int = mini(cur + ROWS, rows)
-				Grid._walk_rows(solid, sw, sh, n, x0, z0, iw, cur, to)
-				cur = to
-			if cur >= rows:
-				var pxn: int = iw * ih
-				if _rr.size() != pxn:
-					_rr.resize(pxn)
-					_gg.resize(pxn)
-					_bb.resize(pxn)
-				_go(2, "light_walk")
+			_phase_walk_rows(fn)
 		2:
-			var to2: int = mini(cur + RANGE, fn)
-			while cur < to2:
-				var fi: int = Grid._floor_ix[cur]
-				_rr[fi] = 0.0
-				_gg[fi] = 0.0
-				_bb[fi] = 0.0
-				cur += 1
-			if cur >= fn:
-				_go(3, "light_clear")
+			_phase_clear(fn)
 		3:
-			if cur < lights.size():
-				Fov._disc(_rr, _gg, _bb, Grid._walk_buf, iw, ih, lights[cur], x0, z0, loops, n)
-				cur += 1
-			if cur >= lights.size():
-				_go(4, "light_disc")
+			_phase_disc()
 		4:
-			var to4: int = mini(cur + RANGE, fn)
-			Grid._lift_floor(_rr, _gg, _bb, Grid._walk_buf, iw, ih, ambient, n, cur, to4)
-			cur = to4
-			if cur >= fn:
-				_go(5, "light_lift")
+			_phase_lift(fn)
 		5:
-			var to5: int = mini(cur + RANGE, fn)
-			Grid._walls(_rr, _gg, _bb, Grid._walk_buf, iw, ih, n, cur, to5)
-			cur = to5
-			if cur >= fn:
-				_go(6, "light_walls")
+			_phase_walls(fn)
 		6:
-			if cur == 0 and not Grid._blit_begin(_rr, _gg, _bb, iw, ih):
-				_go(DONE, "light_blit")
-				return
-			var to6: int = mini(cur + RANGE, fn)
-			Grid._blit_range(_rr, _gg, _bb, Grid._walk_buf, iw, ih, cur, to6)
-			cur = to6
-			if cur >= fn:
-				_go(DONE, "light_blit")
+			_phase_blit(fn)
+
+func _phase_walk_begin() -> void:
+	rows = ih if Grid._walk_begin(solid, Vector3i(sw, sh, n), Vector2i(iw, ih)) else 0
+	phase = 1
+
+func _phase_walk_rows(_fn: int) -> void:
+	if cur < rows:
+		var to: int = mini(cur + ROWS, rows)
+		Grid._walk_rows(solid, Vector3i(sw, sh, n), Vector2i(x0, z0), iw, Vector2i(cur, to))
+		cur = to
+	if cur >= rows:
+		var pxn: int = iw * ih
+		if _rr.size() != pxn:
+			_rr.resize(pxn)
+			_gg.resize(pxn)
+			_bb.resize(pxn)
+		_go(2, "light_walk")
+
+func _phase_clear(fn: int) -> void:
+	var to2: int = mini(cur + RANGE, fn)
+	while cur < to2:
+		var fi: int = Grid._floor_ix[cur]
+		_rr[fi] = 0.0
+		_gg[fi] = 0.0
+		_bb[fi] = 0.0
+		cur += 1
+	if cur >= fn:
+		_go(3, "light_clear")
+
+func _phase_disc() -> void:
+	if cur < lights.size():
+		Fov._disc([_rr, _gg, _bb], Vector2i(iw, ih), lights[cur], Vector2i(x0, z0), n)
+		cur += 1
+	if cur >= lights.size():
+		_go(4, "light_disc")
+
+func _phase_lift(fn: int) -> void:
+	var to4: int = mini(cur + RANGE, fn)
+	Grid._lift_floor([_rr, _gg, _bb], ambient, n, Vector2i(cur, to4))
+	cur = to4
+	if cur >= fn:
+		_go(5, "light_lift")
+
+func _phase_walls(fn: int) -> void:
+	var to5: int = mini(cur + RANGE, fn)
+	Grid._walls([_rr, _gg, _bb], Grid._walk_buf, Vector2i(iw, ih), n, Vector2i(cur, to5))
+	cur = to5
+	if cur >= fn:
+		_go(6, "light_walls")
+
+func _phase_blit(fn: int) -> void:
+	if cur == 0 and not Grid._blit_begin(_rr, _gg, _bb, iw, ih):
+		_go(DONE, "light_blit")
+		return
+	var to6: int = mini(cur + RANGE, fn)
+	Grid._blit_range([_rr, _gg, _bb], Grid._walk_buf, Vector2i(iw, ih), Vector2i(cur, to6))
+	cur = to6
+	if cur >= fn:
+		_go(DONE, "light_blit")

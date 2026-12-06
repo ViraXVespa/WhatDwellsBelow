@@ -142,7 +142,7 @@ static func spawns(host: Node) -> void:
 	Dbg.lt_dnote("spawn_jobs", "deferred")
 	Dbg.lt_dmark("spawn_jobs")
 	var bp: Vector2i = host.data.boss
-	var boss_job: Dictionary = DungeonStream.new_job(host, "boss", bp, {}, PackedStringArray(), false, str(host.data.boss_role))
+	var boss_job: Dictionary = DungeonStream.new_job(host, {"kind": "boss", "cell": bp, "ids": PackedStringArray(), "nname": str(host.data.boss_role)})
 	host.spawn_jobs.append(boss_job)
 	Dbg.lt_dmark("spawn_boss")
 	var SpawnS: GDScript = load("res://scripts/world/dungeon_props/spawn.gd") as GDScript
@@ -178,17 +178,23 @@ static func place_doors(host: Node) -> void:
 		host.doors.append(d)
 	host.door = host.doors[0] if not host.doors.is_empty() else null
 
-static func on_boss_dead(host: Node) -> void:
-	App.boss_dead = true
-	CrystalNet.note_boss()
+static func _open_doors(host: Node) -> void:
 	for d: Variant in host.doors:
 		if d and d.has_method("open_door"):
 			d.open_door()
 	if host.door and host.door.has_method("open_door"):
 		host.door.open_door()
+
+static func _refresh_interact(host: Node) -> void:
 	for n: Node in host.get_tree().get_nodes_in_group("interact"):
 		if n.has_method("refresh"):
 			n.refresh()
+
+static func on_boss_dead(host: Node) -> void:
+	App.boss_dead = true
+	CrystalNet.note_boss()
+	_open_doors(host)
+	_refresh_interact(host)
 	if host._cleared:
 		return
 	host._cleared = true
@@ -206,16 +212,24 @@ static func toggle_map(host: Node) -> void:
 			host.hud.bind_map(host.map_tex)
 	if host.map_layer == null:
 		return
-	var adapt: bool = bool(App.map_toggle_adapt)
-	if not adapt:
-		host.map_arm_ms = -1
-		var nxt: String = "mini"
-		if str(host.map_state) == "mini":
-			nxt = "full"
-		elif str(host.map_state) == "full":
-			nxt = "hidden"
-		_set_map_state(host, nxt)
-		return
+	if bool(App.map_toggle_adapt):
+		_toggle_map_adapt(host)
+	else:
+		_toggle_map_plain(host)
+
+## Plain cycle: mini -> full -> hidden.
+static func _toggle_map_plain(host: Node) -> void:
+	host.map_arm_ms = -1
+	var nxt: String = "mini"
+	if str(host.map_state) == "mini":
+		nxt = "full"
+	elif str(host.map_state) == "full":
+		nxt = "hidden"
+	_set_map_state(host, nxt)
+
+## Adapt cycle: a quick second press while full flips the rest state instead of closing,
+## and closing from full arms the double-tap window.
+static func _toggle_map_adapt(host: Node) -> void:
 	var now: int = Time.get_ticks_msec()
 	if str(host.map_state) != "full" and int(host.map_arm_ms) >= 0 and now - int(host.map_arm_ms) <= int(App.T.MAP_DOUBLE_MS):
 		host.map_arm_ms = -1

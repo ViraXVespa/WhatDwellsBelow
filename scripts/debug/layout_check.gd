@@ -73,21 +73,29 @@ var confirm_fit: String:
 		if dlg == null:
 			return "confirm_fit: no confirm slip open"
 		var vp: Vector2 = pm.get_viewport().get_visible_rect().size
-		var paper: Control = null
-		for c: Node in dlg.find_children("*", "TextureRect", true, false):
-			if c.has_meta("paper_tex"):
-				paper = c as Control
+		var paper: Control = _confirm_paper(dlg)
 		var hint: Control = dlg.find_child("confirm_hint", true, false) as Control
 		if paper == null or hint == null:
 			return "confirm_fit: slip paper or hint missing"
 		var pr: Rect2 = paper.get_global_rect()
 		if not Rect2(Vector2.ZERO, vp).encloses(pr) or absf(pr.position.x - (vp.x - pr.end.x)) > 2.0:
 			return "confirm slip %s not centred across %s" % [pr, vp]
-		for b: Node in dlg.find_children("*", "Button", true, false):
-			var br: Rect2 = (b as Control).get_global_rect()
-			if br.intersects(hint.get_global_rect()) or not paper.get_global_rect().encloses(br):
-				return "confirm button %s overlaps the hint or leaves the slip" % br
-		return ""
+		return _confirm_buttons_fault(dlg, paper, hint)
+
+## The slip's paper (the TextureRect carrying the paper texture).
+static func _confirm_paper(dlg: Node) -> Control:
+	for c: Node in dlg.find_children("*", "TextureRect", true, false):
+		if c.has_meta("paper_tex"):
+			return c as Control
+	return null
+
+## "" when every confirm button sits inside the slip, clear of the prompt hint.
+static func _confirm_buttons_fault(dlg: Node, paper: Control, hint: Control) -> String:
+	for b: Node in dlg.find_children("*", "Button", true, false):
+		var br: Rect2 = (b as Control).get_global_rect()
+		if br.intersects(hint.get_global_rect()) or not paper.get_global_rect().encloses(br):
+			return "confirm button %s overlaps the hint or leaves the slip" % br
+	return ""
 
 var touch_prompt: String:
 	get:

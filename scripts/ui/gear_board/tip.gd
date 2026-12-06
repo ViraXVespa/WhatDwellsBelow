@@ -43,6 +43,21 @@ static func ensure_tip(ui: CanvasLayer) -> void:
 	ui.gear_tip_host = panel
 	ui.gear_tip = lab
 
+static func _hover_anchor(ui: CanvasLayer) -> Control:
+	var Board = load("res://scripts/ui/gear_board.gd")
+	var hovered: Control = Board.find_sel(ui)
+	if hovered and not hovered.is_queued_for_deletion() and str(hovered.get_meta("inv_key", "")) != "":
+		return hovered
+	return null
+
+static func _focus_anchor(ui: CanvasLayer) -> Control:
+	var f: Control = ui.get_viewport().gui_get_focus_owner()
+	if f == null or f.is_queued_for_deletion():
+		return null
+	if str(f.get_meta("inv_key", "")) == "":
+		return null
+	return f
+
 static func _tip_anchor(ui: CanvasLayer) -> Control:
 	# Pause menu: tips only on its inventory tab (tab ids). The progress panel has no tabs.
 	if ui.get("TAB_INV") != null and str(ui.get("tab")) != str(ui.TAB_INV):
@@ -50,17 +65,8 @@ static func _tip_anchor(ui: CanvasLayer) -> Control:
 	if str(ui.inv_sel) == "stats" or str(ui.inv_sel) == "" or str(ui.inv_sel) == "back":
 		return null
 	if on(ui, "gear_hover"):
-		var Board = load("res://scripts/ui/gear_board.gd")
-		var hovered: Control = Board.find_sel(ui)
-		if hovered and not hovered.is_queued_for_deletion() and str(hovered.get_meta("inv_key", "")) != "":
-			return hovered
-		return null
-	var f: Control = ui.get_viewport().gui_get_focus_owner()
-	if f == null or f.is_queued_for_deletion():
-		return null
-	if str(f.get_meta("inv_key", "")) == "":
-		return null
-	return f
+		return _hover_anchor(ui)
+	return _focus_anchor(ui)
 
 static func place_tip(ui: CanvasLayer) -> void:
 	if not on(ui, "gear_tip_ready") and not on(ui, "gear_hover"):
@@ -101,6 +107,27 @@ static func _rect_ready(ui: CanvasLayer, r: Rect2) -> bool:
 		return false
 	return true
 
+static func _restyle_tip(host: Control) -> void:
+	var skin: String = BtnSkin.skin_of(host)
+	if str(host.get_meta("skin_now", "")) != skin:
+		host.set_meta("skin_now", skin)
+		BtnSkin.restyle(host)
+
+## Tip position for an anchor rect: under the slot in a sub-picker, else beside it (left when it would
+## run off the right edge), above it when it would run off the bottom; then clear of the stats header and sub-panel.
+static func _place_pos(ui: CanvasLayer, rr: Rect2, sz: Vector2, view: Vector2) -> Vector2:
+	var pos: Vector2
+	if bool(ui.get("gear_sub")):
+		pos = Vector2(rr.position.x + rr.size.x * 0.5, rr.position.y + rr.size.y + 8.0)
+	else:
+		pos = Vector2(rr.position.x + maxf(rr.size.x, 1.0) + 12.0, rr.position.y)
+		if pos.x + sz.x > view.x - 16.0:
+			pos.x = rr.position.x - sz.x - 12.0
+	if pos.y + sz.y > view.y - 16.0:
+		pos.y = rr.position.y - sz.y - 8.0
+	pos = _off_stats_head(ui, pos, sz, rr)
+	return _off_sub(ui, pos, sz, view)
+
 static func _place_now(ui: CanvasLayer) -> void:
 	if not on(ui, "gear_tip_ready") and not on(ui, "gear_hover"):
 		hide_tip(ui)
@@ -122,28 +149,14 @@ static func _place_now(ui: CanvasLayer) -> void:
 		hide_tip(ui)
 		return
 	lab.text = txt
-	var skin: String = BtnSkin.skin_of(host)
-	if str(host.get_meta("skin_now", "")) != skin:
-		host.set_meta("skin_now", skin)
-		BtnSkin.restyle(host)
+	_restyle_tip(host)
 	host.visible = true
 	host.reset_size()
 	var view := ui.get_viewport().get_visible_rect().size
 	var sz: Vector2 = host.get_combined_minimum_size()
 	if sz.x < 360.0:
 		sz.x = 360.0
-	var pos: Vector2
-	if bool(ui.get("gear_sub")):
-		pos = Vector2(rr.position.x + rr.size.x * 0.5, rr.position.y + rr.size.y + 8.0)
-	else:
-		pos = Vector2(rr.position.x + maxf(rr.size.x, 1.0) + 12.0, rr.position.y)
-		if pos.x + sz.x > view.x - 16.0:
-			pos.x = rr.position.x - sz.x - 12.0
-	if pos.y + sz.y > view.y - 16.0:
-		pos.y = rr.position.y - sz.y - 8.0
-	pos = _off_stats_head(ui, pos, sz, rr)
-	pos = _off_sub(ui, pos, sz, view)
-	host.global_position = TipPlace.clamp_pos(pos, sz, view)
+	host.global_position = TipPlace.clamp_pos(_place_pos(ui, rr, sz, view), sz, view)
 
 ## Keep the tip off the "Bonuses from this kit" header row: above the slot if it fits, else under the header.
 static func _off_stats_head(ui: CanvasLayer, pos: Vector2, sz: Vector2, rr: Rect2) -> Vector2:

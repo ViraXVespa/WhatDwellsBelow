@@ -13,20 +13,24 @@ static func events_equal(a: InputEvent, b: InputEvent) -> bool:
 	if a == null or b == null:
 		return false
 	if a is InputEventKey and b is InputEventKey:
-		var ak: InputEventKey = a as InputEventKey
-		var bk: InputEventKey = b as InputEventKey
-		var ac: int = ak.physical_keycode if ak.physical_keycode != 0 else ak.keycode
-		var bc: int = bk.physical_keycode if bk.physical_keycode != 0 else bk.keycode
-		return ac != 0 and ac == bc
+		return _keys_equal(a as InputEventKey, b as InputEventKey)
 	if a is InputEventMouseButton and b is InputEventMouseButton:
 		return (a as InputEventMouseButton).button_index == (b as InputEventMouseButton).button_index
 	if a is InputEventJoypadButton and b is InputEventJoypadButton:
 		return (a as InputEventJoypadButton).button_index == (b as InputEventJoypadButton).button_index
 	if a is InputEventJoypadMotion and b is InputEventJoypadMotion:
-		var am: InputEventJoypadMotion = a as InputEventJoypadMotion
-		var bm: InputEventJoypadMotion = b as InputEventJoypadMotion
-		return am.axis == bm.axis and signf(am.axis_value) == signf(bm.axis_value)
+		return _motion_equal(a as InputEventJoypadMotion, b as InputEventJoypadMotion)
 	return false
+
+static func _key_code(k: InputEventKey) -> int:
+	return int(k.physical_keycode) if k.physical_keycode != 0 else int(k.keycode)
+
+static func _keys_equal(a: InputEventKey, b: InputEventKey) -> bool:
+	var code: int = _key_code(a)
+	return code != 0 and code == _key_code(b)
+
+static func _motion_equal(a: InputEventJoypadMotion, b: InputEventJoypadMotion) -> bool:
+	return a.axis == b.axis and signf(a.axis_value) == signf(b.axis_value)
 
 static func pool_events(action: String, pool: String) -> Array:
 	var out: Array = []
@@ -52,28 +56,35 @@ static var last_other := ""
 ## Writes ev into one slot; an equal event on another action swaps in the displaced one.
 ## Returns BOUND, SWAPPED (the other action took the displaced event), or REFUSED (no change: fixed pool, stick axis,
 ## or a swap that would leave the other action unbound).
-static func bind_slot(action: String, pool: String, slot: int, ev: InputEvent) -> int:
-	last_other = ""
-	if not Table.can_rebind(action, pool) or not event_in_pool(ev, pool):
-		return REFUSED
+static func _is_stick_axis(ev: InputEvent) -> bool:
 	if ev is InputEventJoypadMotion:
 		var ax: int = (ev as InputEventJoypadMotion).axis
-		if ax == JOY_AXIS_LEFT_X or ax == JOY_AXIS_LEFT_Y or ax == JOY_AXIS_RIGHT_X or ax == JOY_AXIS_RIGHT_Y:
-			return REFUSED
-	if not InputMap.has_action(action):
-		InputMap.add_action(action, 0.25)
-	var other_act: String = ""
-	var other_slot: int = -1
+		return ax == JOY_AXIS_LEFT_X or ax == JOY_AXIS_LEFT_Y or ax == JOY_AXIS_RIGHT_X or ax == JOY_AXIS_RIGHT_Y
+	return false
+
+static func _bind_refused(action: String, pool: String, ev: InputEvent) -> bool:
+	if not Table.can_rebind(action, pool) or not event_in_pool(ev, pool):
+		return true
+	return _is_stick_axis(ev)
+
+static func _find_swap_partner(action: String, pool: String, slot: int, ev: InputEvent) -> Dictionary:
 	for r: Dictionary in Table.rebindable():
 		var a: String = str(r.id)
 		var evs: Array = pool_events(a, pool)
 		for i: int in evs.size():
 			if events_equal(evs[i], ev) and not (a == action and i == slot):
-				other_act = a
-				other_slot = i
-				break
-		if other_act != "":
-			break
+				return {"act": a, "slot": i}
+	return {"act": "", "slot": -1}
+
+static func bind_slot(action: String, pool: String, slot: int, ev: InputEvent) -> int:
+	last_other = ""
+	if _bind_refused(action, pool, ev):
+		return REFUSED
+	if not InputMap.has_action(action):
+		InputMap.add_action(action, 0.25)
+	var found: Dictionary = _find_swap_partner(action, pool, slot, ev)
+	var other_act: String = String(found["act"])
+	var other_slot: int = int(found["slot"])
 	var displaced: InputEvent = slot_event(action, pool, slot)
 	last_other = other_act
 	if other_act == action and displaced == null:
