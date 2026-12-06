@@ -101,10 +101,6 @@ def i2v_action(anim: str) -> str:
         return head
     return name
 
-def is_pack_anim(anim: str) -> bool:
-    name = str(anim)
-    return name in PACK_ANIMS or name.startswith("walk")
-
 def player_dir(model: str) -> Path | None:
     gender = PLAYER_IDS.get(model)
     if not gender:

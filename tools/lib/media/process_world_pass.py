@@ -128,21 +128,6 @@ def wide_out(src: str, dest: Path, max_w: int, quad: str | None = None, key_blac
     resized.save(dest)
     print("wide", dest.name, resized.size)
 
-def cloth_box(im: Image.Image) -> tuple[int, int, int, int]:
-    arr = np.array(im)
-    a = arr[:, :, 3] > 16
-    r = arr[:, :, 0].astype(np.int16)
-    g = arr[:, :, 1].astype(np.int16)
-    b = arr[:, :, 2].astype(np.int16)
-    cloth = a & (r > g + 15) & (r > b + 15) & (r > 70)
-    ys, xs = np.where(cloth)
-    if xs.size < 80:
-        bbox = geom.bbox(im)
-        if bbox is None:
-            return (0, 0, im.size[0], im.size[1])
-        return bbox
-    return (int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1)
-
 # the banner text; the same spec is the manifest row's "overlay", which rekey_all_stills applies
 BANNER_OVERLAY = {"lines": ["WELCOME TO", "PLACEHOLDIA!"], "box": [0.2, 0.4, 0.8, 0.68], "fill": [236, 214, 164], "centre": "cloth"}
 

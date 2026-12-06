@@ -63,9 +63,3 @@ def mix(*parts: list[float]) -> list[float]:
         for i, s in enumerate(p):
             out[i] += s
     return out
-
-def mix_norm(*parts: list[float]) -> list[float]:
-    """mix, then scale down when the peak passes 0.95 (placeholder music)."""
-    out = mix(*parts)
-    peak = max(0.001, max(abs(s) for s in out))
-    return [s * 0.95 / peak for s in out] if peak > 0.95 else out
