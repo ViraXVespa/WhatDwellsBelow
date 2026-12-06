@@ -33,6 +33,17 @@ static func campaign_check() -> void:
 static func _campaign_body() -> bool:
 	if App.debug == null or App.debug.play == null:
 		return false
+	if not _campaign_gates():
+		return false
+	var pt: Node = App.debug.play
+	_campaign_seed(pt)
+	var levels: Dictionary = _campaign_levels()
+	if levels.is_empty():
+		return false
+	var picked: String = _campaign_band(levels, pt)
+	return _campaign_tail(picked)
+
+static func _campaign_gates() -> bool:
 	var depth_ok: bool = Policy.yields_for_depth("campaign", true) and not Policy.yields_for_depth("campaign", false) and not Policy.yields_for_depth("fresh", true)
 	var reach_ok: bool = is_equal_approx(Misc.press_at(1.7), 1.7) and is_equal_approx(Misc.press_at(0.4), 1.18)
 	var aim_ok: bool = _aim_press_ok()
@@ -51,7 +62,9 @@ static func _campaign_body() -> bool:
 		return false
 	if Store.dir_for("campaign") != "user://playtest/campaign":
 		return false
-	var pt: Node = App.debug.play
+	return true
+
+static func _campaign_seed(pt: Node) -> void:
 	Store.wipe_slot("campaign")
 	pt.slot = "campaign"
 	PlaytestSim.prep_slot(pt)
@@ -61,27 +74,33 @@ static func _campaign_body() -> bool:
 	App.prog.bank_items.append(App.prog.make_weapon("staff", "blue", 3))
 	App.prog.bank_items.append(App.prog.make_weapon("longbow", "blue", 3))
 	Store.save_slot("campaign")
+
+static func _campaign_levels() -> Dictionary:
 	var levels: Dictionary = PlaytestDb.owned_levels()
 	if int(levels.get("great_axe", 0)) != 3 or int(levels.get("staff", 0)) != 3 or int(levels.get("longbow", 0)) != 3:
 		printerr("P7: campaign_levels=" + str(levels))
-		return false
+		return {}
+	return levels
+
+static func _campaign_band(levels: Dictionary, pt: Node) -> String:
 	var band_dir: String = "user://playtest/smoke-band"
 	PlaytestDb.clear_dir(band_dir)
 	PlaytestDb.note_weapon_band({"start_weapon": "great_axe", "duration": 10.0, "dmg_taken": 4.0, "end_cond": "extraction", "gear": [{"slot": "weapon", "ilvl": 3}]}, band_dir)
 	PlaytestDb.note_weapon_band({"start_weapon": "staff", "duration": 10.0, "dmg_taken": 4.0, "end_cond": "extraction", "gear": [{"slot": "weapon", "ilvl": 3}]}, band_dir)
 	var picked: String = PlaytestDb.pick_weapon(levels, band_dir)
 	PlaytestSim.prep_slot(pt)
+	return picked
+
+static func _campaign_counts() -> Dictionary:
 	var skill_ok: bool = is_equal_approx(float(App.prog.skills_perm.get("smith", 0.0)), 17.0)
 	var gold_ok: bool = App.bank_gold == 41
 	var gear_n: int = 0
 	for piece: Variant in App.prog.bank_items:
 		if piece is Dictionary and str(piece.get("weapon", "")) != "" and int(piece.get("ilvl", 0)) == 3:
 			gear_n += 1
-	var empty_dir: String = "user://playtest/smoke-band-empty"
-	PlaytestDb.clear_dir(empty_dir)
-	var seeded: String = PlaytestDb.pick_weapon({"great_axe": 3, "staff": 3, "longbow": 3}, empty_dir)
-	var clear_dir: String = "user://playtest/smoke-floor5"
-	Campaign.reset(clear_dir)
+	return {"skill_ok": skill_ok, "gold_ok": gold_ok, "gear_n": gear_n}
+
+static func _campaign_marks(clear_dir: String) -> Dictionary:
 	var floor_ok: bool = (not Campaign.floor_cleared(4, true)) and Campaign.floor_cleared(5, true) and Campaign.floor_cleared(6, false)
 	var limit_ok: bool = Campaign.ignores_limit("campaign") and not Campaign.ignores_limit("fresh")
 	Campaign.mark("great_axe", clear_dir)
@@ -91,18 +110,31 @@ static func _campaign_body() -> bool:
 	Campaign.mark("longbow", clear_dir)
 	var done_ok: bool = Campaign.next_weapon(clear_dir) == ""
 	Campaign.reset(clear_dir)
+	return {"floor_ok": floor_ok, "limit_ok": limit_ok, "skip_ok": skip_ok, "done_ok": done_ok}
+
+static func _campaign_start_ok() -> bool:
 	var was_deep: int = int(App.prog.deepest)
 	App.prog.deepest = 1
 	var start_low: bool = Campaign.dive_floor() == 1
 	App.prog.deepest = 5
 	var start_high: bool = Campaign.dive_floor() == 4
 	App.prog.deepest = was_deep
-	var start_ok: bool = start_low and start_high
+	return start_low and start_high
+
+static func _campaign_tail(picked: String) -> bool:
+	var counts: Dictionary = _campaign_counts()
+	var empty_dir: String = "user://playtest/smoke-band-empty"
+	PlaytestDb.clear_dir(empty_dir)
+	var seeded: String = PlaytestDb.pick_weapon({"great_axe": 3, "staff": 3, "longbow": 3}, empty_dir)
+	var clear_dir: String = "user://playtest/smoke-floor5"
+	Campaign.reset(clear_dir)
+	var marks: Dictionary = _campaign_marks(clear_dir)
+	var start_ok: bool = _campaign_start_ok()
 	var gather_ok: bool = LiveSmoke.GATHER_FLAG == "--wdb-pt-gather" and LiveSmoke.gather_limit() == 0 and not LiveSmoke.gather_full()
 	var until_ok: bool = LiveSmoke.UNTIL_DEATH_FLAG == "--wdb-pt-until-death" and not LiveSmoke.until_death() and LiveSmoke.UNTIL_LIVE_FLAG == "--wdb-pt-until-live" and not LiveSmoke.until_live()
-	var ok: bool = skill_ok and gold_ok and gear_n == 3 and picked == "longbow" and seeded == "great_axe" and floor_ok and limit_ok and skip_ok and done_ok and start_ok and gather_ok and until_ok
+	var ok: bool = bool(counts["skill_ok"]) and bool(counts["gold_ok"]) and int(counts["gear_n"]) == 3 and picked == "longbow" and seeded == "great_axe" and bool(marks["floor_ok"]) and bool(marks["limit_ok"]) and bool(marks["skip_ok"]) and bool(marks["done_ok"]) and start_ok and gather_ok and until_ok
 	if not ok:
-		printerr("P7: campaign_skill=%s gold=%s gear=%d weapon=%s seed=%s floor=%s limit=%s skip=%s done=%s start=%s gather=%s until=%s" % [str(skill_ok), str(gold_ok), gear_n, picked, seeded, str(floor_ok), str(limit_ok), str(skip_ok), str(done_ok), str(start_ok), str(gather_ok), str(until_ok)])
+		printerr("P7: campaign_skill=%s gold=%s gear=%d weapon=%s seed=%s floor=%s limit=%s skip=%s done=%s start=%s gather=%s until=%s" % [str(counts["skill_ok"]), str(counts["gold_ok"]), int(counts["gear_n"]), picked, seeded, str(marks["floor_ok"]), str(marks["limit_ok"]), str(marks["skip_ok"]), str(marks["done_ok"]), str(start_ok), str(gather_ok), str(until_ok)])
 	return ok
 
 static func _aim_press_ok() -> bool:
