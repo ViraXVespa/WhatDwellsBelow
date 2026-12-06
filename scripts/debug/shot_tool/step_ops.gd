@@ -77,20 +77,28 @@ static func op_assert_texts(st: Dictionary, step: Dictionary) -> void:
 	for r: Dictionary in rows:
 		var t: String = str(r.text)
 		all_text += t + "\n"
-		if min_font > 0 and int(r.font_size) < min_font:
-			bad.append("font %d < %d: %s" % [int(r.font_size), min_font, t.left(40)])
-		if max_chars > 0 and t.length() > max_chars:
-			bad.append("len %d > %d: %s" % [t.length(), max_chars, t.left(40)])
+		bad.append_array(_row_bad(r, min_font, max_chars, t))
+	_texts_needs(step, all_text, bad)
+	st.checks.append({"op": "assert_texts", "rows": rows.size(), "bad": Array(bad), "ok": bad.is_empty()})
+	printerr("SHOT: assert_texts rows=%d bad=%d" % [rows.size(), bad.size()])
+	if not bad.is_empty():
+		fail(st, "assert_texts", "; ".join(bad.slice(0, 3)))
+
+static func _row_bad(r: Dictionary, min_font: int, max_chars: int, t: String) -> PackedStringArray:
+	var bad: PackedStringArray = PackedStringArray()
+	if min_font > 0 and int(r.font_size) < min_font:
+		bad.append("font %d < %d: %s" % [int(r.font_size), min_font, t.left(40)])
+	if max_chars > 0 and t.length() > max_chars:
+		bad.append("len %d > %d: %s" % [t.length(), max_chars, t.left(40)])
+	return bad
+
+static func _texts_needs(step: Dictionary, all_text: String, bad: PackedStringArray) -> void:
 	for need: Variant in step.get("must_contain", []):
 		if all_text.find(str(need)) < 0:
 			bad.append("missing text: " + str(need))
 	for nope: Variant in step.get("forbid", []):
 		if all_text.find(str(nope)) >= 0:
 			bad.append("forbidden text: " + str(nope))
-	st.checks.append({"op": "assert_texts", "rows": rows.size(), "bad": Array(bad), "ok": bad.is_empty()})
-	printerr("SHOT: assert_texts rows=%d bad=%d" % [rows.size(), bad.size()])
-	if not bad.is_empty():
-		fail(st, "assert_texts", "; ".join(bad.slice(0, 3)))
 
 static func op_interact(st: Dictionary, step: Dictionary) -> void:
 	var host: Node = st.host
@@ -228,10 +236,7 @@ static func _run_tail(st: Dictionary, op: String, step: Dictionary) -> void:
 static func run(st: Dictionary, op: String, step: Dictionary) -> void:
 	match op:
 		"wait":
-			if step.has("frames"):
-				await frames(st, int(step.frames))
-			else:
-				await (st.host as Node).get_tree().create_timer(float(step.get("ms", 100)) / 1000.0, true).timeout
+			await _run_wait(st, step)
 		"settle":
 			await settle(st)
 		"shot":
@@ -243,9 +248,18 @@ static func run(st: Dictionary, op: String, step: Dictionary) -> void:
 		"call":
 			await _op_call(st, step)
 		"set":
-			if not Ref.set_value(st.host, str(step.get("target", "")), step.get("value", null)):
-				fail(st, "set", "cannot set %s" % str(step.get("target", "")))
+			_run_set(st, step)
 		"assert":
 			op_assert(st, step)
 		_:
 			await _run_tail(st, op, step)
+
+static func _run_wait(st: Dictionary, step: Dictionary) -> void:
+	if step.has("frames"):
+		await frames(st, int(step.frames))
+	else:
+		await (st.host as Node).get_tree().create_timer(float(step.get("ms", 100)) / 1000.0, true).timeout
+
+static func _run_set(st: Dictionary, step: Dictionary) -> void:
+	if not Ref.set_value(st.host, str(step.get("target", "")), step.get("value", null)):
+		fail(st, "set", "cannot set %s" % str(step.get("target", "")))
