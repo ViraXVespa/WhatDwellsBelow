@@ -6,6 +6,11 @@ const UiWarm := preload("res://scripts/ui/ui_warm.gd")
 const AppRunS := preload("res://scripts/app/app_run.gd")
 const Touch := preload("res://scripts/input/touch_pad.gd")
 
+const TITLE_SCENE := "res://scenes/title.tscn"
+const FOUNDATION_SCENE := "res://scenes/foundation.tscn"
+const DUNGEON_SCENE := "res://scenes/dungeon.tscn"
+const CAMP_SCENE := "res://scenes/camp.tscn"
+
 const Hub := preload("res://scripts/app/flow_hub.gd")
 const Soles := preload("res://scripts/graphics/actor_lit/soles.gd")
 const Leg := preload("res://scripts/app/flow_leg.gd")
@@ -93,14 +98,14 @@ static func go_title(host: Node) -> void:
 		host.music.stop_music()
 	host.get_tree().paused = false
 	Engine.time_scale = 1.0
-	Leg.change_scene(host, null, host.TITLE_SCENE)
+	Leg.change_scene(host, null, TITLE_SCENE)
 
 static func go_foundation(host: Node) -> void:
 	Touch.clear_world()
 	host.in_dungeon = true
 	host.get_tree().paused = false
 	Engine.time_scale = 1.0
-	host.get_tree().call_deferred("change_scene_to_file", host.FOUNDATION_SCENE)
+	host.get_tree().call_deferred("change_scene_to_file", FOUNDATION_SCENE)
 
 static func go_camp(host: Node) -> void:
 	Touch.clear_world()
@@ -112,7 +117,7 @@ static func go_camp(host: Node) -> void:
 	Engine.time_scale = 1.0
 	if host.music and host.music.has_method("play_hub"):
 		host.music.play_hub()
-	Leg.change_scene(host, ResourceLoader.load(host.CAMP_SCENE) as PackedScene, host.CAMP_SCENE)
+	Leg.change_scene(host, ResourceLoader.load(CAMP_SCENE) as PackedScene, CAMP_SCENE)
 
 static func play_from_menu(host: Node) -> void:
 	if host._menu_loading:
@@ -232,3 +237,6 @@ static func launch_archive(host: Node, id: String) -> void:
 
 static func launch_archive_async(host: Node, id: String) -> void:
 	await load("res://scripts/data/archives/launch.gd").run(host, id)
+
+static func open_crystal(spot: Node) -> void:
+	(load("res://scripts/ui/crystal_ui.gd") as GDScript).open(spot)

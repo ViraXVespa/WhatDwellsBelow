@@ -10,7 +10,7 @@ static var _dungeon_packed: PackedScene = null
 static func ensure_dungeon_packed(host: Node) -> PackedScene:
 	if _dungeon_packed != null:
 		return _dungeon_packed
-	var packed: Resource = ResourceLoader.load(str(host.DUNGEON_SCENE))
+	var packed: Resource = ResourceLoader.load(str(AppFlow.DUNGEON_SCENE))
 	if packed is PackedScene:
 		_dungeon_packed = packed as PackedScene
 	return _dungeon_packed
@@ -64,7 +64,7 @@ static func go_dungeon(host: Node) -> void:
 	Dbg.lt_dmark("dungeon_music")
 	var packed: PackedScene = ensure_dungeon_packed(host)
 	Dbg.lt_dmark("dungeon_packed")
-	AppFlow.Leg.change_scene(host, packed, host.DUNGEON_SCENE)
+	AppFlow.Leg.change_scene(host, packed, AppFlow.DUNGEON_SCENE)
 
 static func next_floor(host: Node) -> void:
 	var p := host.get_tree().get_first_node_in_group("player")

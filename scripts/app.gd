@@ -141,11 +141,6 @@ var _seq := 0
 var _seq_timer := 0.0
 var _seq_down := false
 
-const TITLE_SCENE := "res://scenes/title.tscn"
-const FOUNDATION_SCENE := "res://scenes/foundation.tscn"
-const DUNGEON_SCENE := "res://scenes/dungeon.tscn"
-const CAMP_SCENE := "res://scenes/camp.tscn"
-
 func _ready() -> void:
 	Boot._ready(self)
 
@@ -160,7 +155,7 @@ func ensure_anim_browser() -> void:
 
 ## World props open their screen through App so world code never loads UI scripts.
 func open_crystal(spot: Node) -> void:
-	(load("res://scripts/ui/crystal_ui.gd") as GDScript).open(spot)
+	AppFlow.open_crystal(spot)
 
 func _open_debug() -> void:
 	Enter._open_debug(self)
