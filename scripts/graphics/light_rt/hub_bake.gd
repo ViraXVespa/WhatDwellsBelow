@@ -6,6 +6,7 @@ const Dbg := preload("res://scripts/app/dbg.gd")
 const HubCast := preload("res://scripts/graphics/light_rt/hub_cast.gd")
 const HubShadow := preload("res://scripts/graphics/light_rt/hub_shadow.gd")
 const HubBlur := preload("res://scripts/graphics/light_rt/hub_blur.gd")
+const Baked := preload("res://scripts/graphics/light_rt/baked.gd")
 const RT_PATH := "res://scripts/graphics/light_rt.gd"
 const HUB_FIELD := Color(0.98, 0.96, 0.93, 1.0)
 ## Warm sun tint of the day gradient (hub_paint_day and _paint_flat share it).
@@ -16,46 +17,16 @@ const WARM := Color(1.0, 0.82, 0.55)
 ## (tools/bake.py check checks the committed png against it).
 const HUB_BAKE_STAMP := "fc8e2247ed86f634"
 
-## The PNG on disk when it exists (dev runs); otherwise the imported copy inside an export (web, packed desktop).
-static func _baked_image(path: String) -> Image:
-	var abs_path: String = ProjectSettings.globalize_path(path)
-	var src: Image = null
-	if FileAccess.file_exists(abs_path):
-		src = Image.new()
-		if src.load(abs_path) != OK:
-			return null
-	elif ResourceLoader.exists(path):
-		var tex: Texture2D = load(path) as Texture2D
-		src = tex.get_image() if tex != null else null
-	if src == null:
-		return null
-	if src.is_compressed():
-		src.decompress()
-	if src.get_format() != Image.FORMAT_RGBA8:
-		src.convert(Image.FORMAT_RGBA8)
-	return src
-
-static func _stamp_of(img: Image) -> String:
-	var ctx := HashingContext.new()
-	ctx.start(HashingContext.HASH_SHA256)
-	ctx.update(img.get_data())
-	return ctx.finish().hex_encode().substr(0, 16)
-
-static func _fatal(msg: String) -> void:
-	var full: String = "FATAL hub light: %s Rebake with tools/bake.py camp, review, then set HUB_BAKE_STAMP (design/hub-bake.md)." % msg
-	push_error(full)
-	OS.crash(full)
-
 ## The baked hub image, checked for file, size and stamp. Any miss is fatal: the game never renders the hub light itself.
 static func _load_baked(iw: int, ih: int) -> Image:
 	var rt: Variant = load(RT_PATH)
-	var img: Image = _baked_image(rt.HUB_LIGHT_PATH)
+	var img: Image = Baked._baked_image(rt.HUB_LIGHT_PATH)
 	if img == null:
-		_fatal("%s is missing or unreadable." % rt.HUB_LIGHT_PATH)
+		Baked._fatal("%s is missing or unreadable." % rt.HUB_LIGHT_PATH)
 	elif img.get_width() != iw or img.get_height() != ih:
-		_fatal("%s is %dx%d, the Layout needs %dx%d (stale bake)." % [rt.HUB_LIGHT_PATH, img.get_width(), img.get_height(), iw, ih])
-	elif _stamp_of(img) != HUB_BAKE_STAMP:
-		_fatal("%s stamp %s does not match HUB_BAKE_STAMP %s (stale bake)." % [rt.HUB_LIGHT_PATH, _stamp_of(img), HUB_BAKE_STAMP])
+		Baked._fatal("%s is %dx%d, the Layout needs %dx%d (stale bake)." % [rt.HUB_LIGHT_PATH, img.get_width(), img.get_height(), iw, ih])
+	elif Baked._stamp_of(img) != HUB_BAKE_STAMP:
+		Baked._fatal("%s stamp %s does not match HUB_BAKE_STAMP %s (stale bake)." % [rt.HUB_LIGHT_PATH, Baked._stamp_of(img), HUB_BAKE_STAMP])
 	return img
 
 static func _hub_make_rt(x0: int, z0: int, tw: int, th: int) -> void:
@@ -97,7 +68,7 @@ static func save_hub_bake() -> void:
 	DirAccess.make_dir_recursive_absolute(abs_path.get_base_dir())
 	img.save_png(abs_path)
 	printerr("bake_camp: shadow_px=%d %dx%d" % [nwrite, img.get_width(), img.get_height()])
-	printerr("bake_camp: stamp=%s" % _stamp_of(img))
+	printerr("bake_camp: stamp=%s" % Baked._stamp_of(img))
 static func prepare_hub(rect: Rect2i, crystal_xz: Vector2, layout: Node = null) -> void:
 	var rt: Variant = load(RT_PATH)
 	rt._props.clear()
