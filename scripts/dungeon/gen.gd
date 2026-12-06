@@ -7,6 +7,7 @@ const Carve := preload("res://scripts/dungeon/gen/carve.gd")
 const Rooms := preload("res://scripts/dungeon/gen/rooms.gd")
 const Doors := preload("res://scripts/dungeon/gen/doors.gd")
 const Outline := preload("res://scripts/dungeon/gen/outline.gd")
+const LocS := preload("res://scripts/localization/app_loc.gd")
 
 static func cycle_of(floor_n: int) -> int:
 	return int((maxi(1, floor_n) - 1) / 5.0)
@@ -21,7 +22,7 @@ static func boss_role(floor_n: int) -> String:
 	return "gate_master" if is_gate_master(floor_n) else "guardian"
 
 static func boss_title(floor_n: int) -> String:
-	return App.tr("boss." + boss_role(floor_n))
+	return LocS.translate("boss." + boss_role(floor_n))
 
 static func idx(x: int, y: int, w: int) -> int:
 	return Doors.idx(x, y, w)

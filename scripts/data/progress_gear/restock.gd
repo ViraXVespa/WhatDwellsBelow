@@ -1,5 +1,7 @@
 extends Object
 
+const LocS := preload("res://scripts/localization/app_loc.gd")
+
 ## Guild restock helper for progress (progress_town.restock).
 
 ## Top up the potion slot to the restock level; returns true when it did.
@@ -37,12 +39,12 @@ static func restock(p: Object) -> String:
 	var msg: String = ""
 	if App.bank_gold < int(App.bal.restock_gold):
 		App.bank_gold = int(App.bal.restock_gold)
-		msg += App.tr("restock.a_few_coins") + " "
+		msg += LocS.translate("restock.a_few_coins") + " "
 	var Cons: GDScript = load("res://scripts/data/progress_gear/consumable.gd")
 	if _top_potion(p, int(App.bal.restock_potion), Cons):
-		msg += App.tr("restock.potions") + " "
+		msg += LocS.translate("restock.potions") + " "
 	if _top_food(p, int(App.bal.restock_food), Cons):
-		msg += App.tr("restock.rations") + " "
+		msg += LocS.translate("restock.rations") + " "
 	if msg == "":
 		return ""
-	return App.tr("restock.guild_restock").format({"msg": msg})
+	return LocS.translate("restock.guild_restock").format({"msg": msg})

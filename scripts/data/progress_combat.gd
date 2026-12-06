@@ -4,6 +4,7 @@ const Affix := preload("res://scripts/data/affixes.gd")
 const Stat := preload("res://scripts/data/progress_combat/stat.gd")
 const Xp := preload("res://scripts/data/progress_combat/combat_xp.gd")
 const XpCurve := preload("res://scripts/data/progress_combat/xp_curve.gd")
+const LocS := preload("res://scripts/localization/app_loc.gd")
 
 static func skill_xp(p, id: String) -> float:
 	return XpCurve.skill_xp(p, id)
@@ -37,7 +38,7 @@ static func add_perm_xp(p, id: String, amt: float) -> void:
 	p.skills_perm[id] = float(p.skills_perm.get(id, 0.0)) + amt
 	if skill_lv(p, id) > before:
 		App.sfx("level")
-		App.toast(App.tr("common.level_up") % [id, skill_lv(p, id)])
+		App.toast(LocS.translate("common.level_up") % [id, skill_lv(p, id)])
 
 static func skill_dmg_mult(p, is_special := false) -> float:
 	return Stat.skill_dmg_mult(p, is_special)

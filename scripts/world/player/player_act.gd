@@ -4,6 +4,7 @@ const Dbg := preload("res://scripts/app/dbg.gd")
 const FloatS := preload("res://scripts/combat/float_num.gd")
 const Near := preload("res://scripts/world/player/near_interact.gd")
 const Ground := preload("res://scripts/world/player/ground.gd")
+const LocS := preload("res://scripts/localization/app_loc.gd")
 
 ## Who hit the player, for the death recap: source name and the killer's level.
 static func _note_hit_source(host: Node, src: String, hit_lv: int) -> void:
@@ -144,7 +145,7 @@ static func refresh_prompt(host: Node) -> void:
 		App.interact_prompt = str(best.prompt)
 		App.interact_locked = best.get("prompt_locked") == true
 	elif host.gathering:
-		App.interact_prompt = App.tr("player_act.gathering")
+		App.interact_prompt = LocS.translate("player_act.gathering")
 	else:
 		App.interact_prompt = ""
 

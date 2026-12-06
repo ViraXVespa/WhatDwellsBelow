@@ -6,6 +6,7 @@ const WipeChildren := preload("res://scripts/ui/wipe_children.gd")
 const Chip := preload("res://scripts/ui/prompt_chip.gd")
 
 const PaintRows := preload("res://scripts/ui/prompt_view/paint_rows.gd")
+const LocS := preload("res://scripts/localization/app_loc.gd")
 const BAR_NAME := "gear_hint_bar"
 const HOST_GROUP := "wdb_prompt_host"
 const BAR_W := 620.0
@@ -149,9 +150,9 @@ static func merge_parts(extra: Array) -> Array:
 			continue
 		out.append(row)
 	if not seen.has("ui_accept"):
-		out.insert(0, {"action": "ui_accept", "verb": App.tr("common.select"), "gap": true})
+		out.insert(0, {"action": "ui_accept", "verb": LocS.translate("common.select"), "gap": true})
 	if not seen.has("ui_cancel"):
-		out.append({"action": "ui_cancel", "verb": App.tr("common.back")})
+		out.append({"action": "ui_cancel", "verb": LocS.translate("common.back")})
 	return out
 
 static func _paint(host: Control, parts: Array, base_size: int, color: Color) -> void:

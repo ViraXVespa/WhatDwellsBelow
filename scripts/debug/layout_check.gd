@@ -15,6 +15,7 @@ const View := preload("res://scripts/ui/pause_menu/pause_menu_view.gd")
 const Touch := preload("res://scripts/input/touch_pad.gd")
 const PromptView := preload("res://scripts/ui/prompt_view.gd")
 const Chip := preload("res://scripts/ui/prompt_chip.gd")
+const LocS := preload("res://scripts/localization/app_loc.gd")
 
 var hud_clear: String:
 	get:
@@ -124,8 +125,8 @@ static func prompt_fault(row: Control) -> String:
 		var g: Node = c.get_child(0)
 		if not (g is Label):
 			return "prompt chip shows a %s (pad / key glyph), not the touch word" % g.get_class()
-		if (g as Label).text != App.tr("hud_draw.use") or not (g as Label).has_theme_stylebox_override("normal"):
-			return "prompt chip word %s (ring %s), want %s" % [(g as Label).text, (g as Label).has_theme_stylebox_override("normal"), App.tr("hud_draw.use")]
+		if (g as Label).text != LocS.translate("hud_draw.use") or not (g as Label).has_theme_stylebox_override("normal"):
+			return "prompt chip word %s (ring %s), want %s" % [(g as Label).text, (g as Label).has_theme_stylebox_override("normal"), LocS.translate("hud_draw.use")]
 		return ""
 	return "no prompt chip in the HUD prompt row"
 

@@ -7,6 +7,7 @@ const LayoutS := preload("res://scripts/world/camp/layout.gd")
 const Spec := preload("res://scripts/world/camp/layout_spec.gd")
 const Util := preload("res://scripts/world/camp_build/build_util.gd")
 const Parts := preload("res://scripts/world/camp_build/build_parts.gd")
+const LocS := preload("res://scripts/localization/app_loc.gd")
 
 static func generated(host: Node3D) -> Node3D:
 	var n: Node = host.get_node_or_null("Generated")
@@ -78,7 +79,7 @@ static func strip_building_cubes(root: Node) -> int:
 			continue
 		var sz: Vector3 = (mi.mesh as BoxMesh).size
 		print(
-			App.tr("camp_build.camp_mesh_box_parent"),
+			LocS.translate("camp_build.camp_mesh_box_parent"),
 			String(n.get_parent().name) if n.get_parent() else "?",
 			" size=",
 			sz

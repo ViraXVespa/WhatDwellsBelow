@@ -6,6 +6,7 @@ const PromptView := preload("res://scripts/ui/prompt_view.gd")
 const ControlsFrame := preload("res://scripts/ui/progress_ui/controls_frame.gd")
 const QuestBoard := preload("res://scripts/ui/progress_ui/quest_board.gd")
 const Reception := preload("res://scripts/ui/progress_ui/receptionist.gd")
+const LocS := preload("res://scripts/localization/app_loc.gd")
 
 static func rebuild_loadout(ui: CanvasLayer) -> void:
 	ui._clear()
@@ -35,20 +36,20 @@ static func rebuild_controls(ui) -> void:
 	ui._clear()
 	ControlsFrame.prepare(ui)
 	var acts := [
-		["move_left", App.tr("controls.move_left")],
-		["move_right", App.tr("controls.move_right")],
-		["move_up", App.tr("controls.move_up")],
-		["move_down", App.tr("controls.move_down")],
-		["attack", App.tr("controls.attack")],
-		["special", App.tr("controls.special")],
-		["dash", App.tr("controls.dash")],
-		["interact", App.tr("controls.interact")],
-		["pause", App.tr("controls.pause")],
-		["potion", App.tr("controls.potion")],
-		["food", App.tr("controls.food")],
-		["map_view", App.tr("controls.map_view")],
-		["inventory", App.tr("controls.inventory")],
-		["target_lock", App.tr("ui_hub.target_lock")],
+		["move_left", LocS.translate("controls.move_left")],
+		["move_right", LocS.translate("controls.move_right")],
+		["move_up", LocS.translate("controls.move_up")],
+		["move_down", LocS.translate("controls.move_down")],
+		["attack", LocS.translate("controls.attack")],
+		["special", LocS.translate("controls.special")],
+		["dash", LocS.translate("controls.dash")],
+		["interact", LocS.translate("controls.interact")],
+		["pause", LocS.translate("controls.pause")],
+		["potion", LocS.translate("controls.potion")],
+		["food", LocS.translate("controls.food")],
+		["map_view", LocS.translate("controls.map_view")],
+		["inventory", LocS.translate("controls.inventory")],
+		["target_lock", LocS.translate("ui_hub.target_lock")],
 	]
 	var col: float = PromptView.glyph_col(acts.map(func(p): return p[0]), 18)
 	for pair in acts:
@@ -58,6 +59,6 @@ static func rebuild_controls(ui) -> void:
 		row.set_meta("glyph_col", col)
 		PromptView.fill(row, [{"action": str(pair[0]), "verb": str(pair[1])}], 18, ThemeS.PAPER)
 		ui.box.add_child(row)
-	ui.focus_btn = ThemeS.btn(App.tr("common.leave"), func(): ui.close_ui())
+	ui.focus_btn = ThemeS.btn(LocS.translate("common.leave"), func(): ui.close_ui())
 	ControlsFrame.dress(ui.focus_btn)
 	ui.box.add_child(ui.focus_btn)

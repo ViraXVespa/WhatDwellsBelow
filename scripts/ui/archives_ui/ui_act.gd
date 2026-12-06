@@ -4,6 +4,7 @@ const Cat := preload("res://scripts/data/archives/archives_catalog.gd")
 const Docs := preload("res://scripts/data/archives/docs.gd")
 const View := preload("res://scripts/ui/archives_ui/ui_view.gd")
 const Split := preload("res://scripts/ui/split_menu.gd")
+const LocS := preload("res://scripts/localization/app_loc.gd")
 
 static func preview(host: Node, i: int) -> void:
 	host.mode = "info"
@@ -26,7 +27,7 @@ static func info_gui(host: Node, event: InputEvent) -> void:
 static func on_video(host: Node) -> void:
 	if host.col != "detail":
 		enter_detail(host)
-	host._st(App.tr("ui_act.no_video_for_this_build"))
+	host._st(LocS.translate("ui_act.no_video_for_this_build"))
 
 static func on_docs(host: Node) -> void:
 	if host.col != "detail":
@@ -50,7 +51,7 @@ static func open_docs(host: Node) -> void:
 	var e: Dictionary = host._cur()
 	var docs: PackedStringArray = host._docs_of(e)
 	if docs.is_empty():
-		host._st(App.tr("common.no_documents_for_this_build"))
+		host._st(LocS.translate("common.no_documents_for_this_build"))
 		return
 	host.mode = "docs"
 	host.col = "detail"
@@ -82,14 +83,14 @@ static func read_doc(host: Node, id: String, name: String) -> String:
 			host.http_key = key
 			host.http_busy = true
 			host.http.request(url)
-			return App.tr("ui_act.loading")
+			return LocS.translate("ui_act.loading")
 	return "(missing)"
 
 static func http_done(host: Node, code: int, body: PackedByteArray) -> void:
 	host.http_busy = false
 	var key: String = str(host.http_key)
 	host.http_key = ""
-	var text: String = App.tr("ui_act.missing")
+	var text: String = LocS.translate("ui_act.missing")
 	if code == 200 and not body.is_empty():
 		text = Docs.clip(body.get_string_from_utf8())
 	if key != "":

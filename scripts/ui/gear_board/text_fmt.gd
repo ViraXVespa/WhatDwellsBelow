@@ -66,7 +66,7 @@ static func item_cell(it: Dictionary) -> String:
 	if stack > 1:
 		nm += "\nx%d" % stack
 	elif bool(it.get("hold", false)):
-		nm += "\n" + App.tr("text_fmt.hold")
+		nm += "\n" + LocS.translate("text_fmt.hold")
 	elif str(it.get("kind", "")) == "artifact":
-		nm += "\n" + (CatalogS.set_title(str(it.get("set", ""))) if str(it.get("set", "")) != "" else App.tr("text_fmt.relic"))
+		nm += "\n" + (CatalogS.set_title(str(it.get("set", ""))) if str(it.get("set", "")) != "" else LocS.translate("text_fmt.relic"))
 	return nm

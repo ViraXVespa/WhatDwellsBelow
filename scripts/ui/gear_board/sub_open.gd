@@ -6,6 +6,7 @@ const Fmt := preload("res://scripts/ui/gear_board/text_fmt.gd")
 const ThemeS := preload("res://scripts/ui/theme.gd")
 const Icons := preload("res://scripts/ui/gear_icons.gd")
 const TipPlace := preload("res://scripts/ui/tip_place.gd")
+const LocS := preload("res://scripts/localization/app_loc.gd")
 
 static func _sub_panel(ui: CanvasLayer, slot: String) -> VBoxContainer:
 	var src: Control = Board.find_sel(ui)
@@ -33,16 +34,16 @@ static func _sub_panel(ui: CanvasLayer, slot: String) -> VBoxContainer:
 	return box
 
 static func _sub_head(ui: CanvasLayer, box: Control, slot: String, anvil: bool) -> void:
-	var head := App.tr("sub_open.reequip_slot").format({"slot": Fmt.slot_name(slot)})
-	var blurb := App.tr("sub_open.at_risk_gear_is_lost")
+	var head := LocS.translate("sub_open.reequip_slot").format({"slot": Fmt.slot_name(slot)})
+	var blurb := LocS.translate("sub_open.at_risk_gear_is_lost")
 	var blurb_col := ThemeS.INK_SOFT
 	if anvil:
 		if str(ui.get("anvil_tab")) == "forge":
-			head = App.tr("sub_open.forge_slot").format({"slot": Fmt.slot_name(slot)})
-			blurb = App.tr("sub_open.set_type_rarity_level_and")
+			head = LocS.translate("sub_open.forge_slot").format({"slot": Fmt.slot_name(slot)})
+			blurb = LocS.translate("sub_open.set_type_rarity_level_and")
 		else:
-			head = App.tr("sub_open.analyze_slot").format({"slot": Fmt.slot_name(slot)})
-			blurb = App.tr("sub_open.warning_analyzing_destroys_the_s")
+			head = LocS.translate("sub_open.analyze_slot").format({"slot": Fmt.slot_name(slot)})
+			blurb = LocS.translate("sub_open.warning_analyzing_destroys_the_s")
 			blurb_col = ThemeS.DANGER
 	box.add_child(ThemeS.lab(head, 22, ThemeS.INK))
 	box.add_child(ThemeS.lab(blurb, 16, blurb_col))
@@ -55,9 +56,9 @@ static func _sub_rows(ui: CanvasLayer, box: Control, slot: String, anvil: bool) 
 		rows = Text.options_for(slot)
 	if rows.is_empty():
 		if anvil:
-			box.add_child(ThemeS.lab(App.tr("sub_open.no_at_risk_pieces_for"), 18, ThemeS.INK_SOFT))
+			box.add_child(ThemeS.lab(LocS.translate("sub_open.no_at_risk_pieces_for"), 18, ThemeS.INK_SOFT))
 		else:
-			box.add_child(ThemeS.lab(App.tr("sub_open.nothing_else_for_this_slot"), 18, ThemeS.INK_SOFT))
+			box.add_child(ThemeS.lab(LocS.translate("sub_open.nothing_else_for_this_slot"), 18, ThemeS.INK_SOFT))
 	var grid := HBoxContainer.new()
 	grid.add_theme_constant_override("separation", 8)
 	box.add_child(grid)
@@ -93,7 +94,7 @@ static func _sub_anvil_tail(ui: CanvasLayer, box: Control, slot: String, opts: A
 
 static func _sub_back_tail(ui: CanvasLayer, box: Control, slot: String, opts: Array[Button]) -> void:
 	var back := Button.new()
-	back.text = App.tr("common.back")
+	back.text = LocS.translate("common.back")
 	back.custom_minimum_size = Vector2(0, 40)
 	back.focus_mode = Control.FOCUS_ALL
 	back.add_theme_font_size_override("font_size", ThemeS.font_px(18))
@@ -165,7 +166,7 @@ static func pick(ui: CanvasLayer, slot: String, row: Dictionary) -> void:
 		var Anvil = load("res://scripts/ui/gear_board/board_sub.gd")._anvil()
 		Anvil.analyze(ui, slot, row)
 		if ui.status:
-			ui.status.text = App.tr("common.analyzed") if App.tr("common.analyzed") != "common.analyzed" else "Analyzed"
+			ui.status.text = LocS.translate("common.analyzed") if LocS.translate("common.analyzed") != "common.analyzed" else "Analyzed"
 		return
 	var it: Dictionary = {}
 	if row.get("it") is Dictionary:
@@ -186,7 +187,7 @@ static func pick(ui: CanvasLayer, slot: String, row: Dictionary) -> void:
 static func _apply_loadout(ui: CanvasLayer, slot: String, it: Dictionary, src: String) -> void:
 	var Act = load("res://scripts/ui/gear_board/board_sub.gd")._act()
 	if it.is_empty():
-		Act.st(ui, App.tr("sub_open.nothing_to_equip"))
+		Act.st(ui, LocS.translate("sub_open.nothing_to_equip"))
 		return
 	it["kit_src"] = src
 	App.prog.slots[slot] = it
@@ -209,5 +210,5 @@ static func _apply_loadout(ui: CanvasLayer, slot: String, it: Dictionary, src: S
 		if ui.get("loadout_tool") != null:
 			ui.loadout_tool = str(it.get("tool", ui.loadout_tool))
 		App.prog.tool_type = str(it.get("tool", App.prog.tool_type))
-	Act.st(ui, App.tr("sub_open.ready_name").format({"name": str(it.get("name", slot))}))
+	Act.st(ui, LocS.translate("sub_open.ready_name").format({"name": str(it.get("name", slot))}))
 	App.save_now()

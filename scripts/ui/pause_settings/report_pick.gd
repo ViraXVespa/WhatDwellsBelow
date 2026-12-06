@@ -12,6 +12,7 @@ extends Object
 const ThemeS := preload("res://scripts/ui/theme.gd")
 const UiText := preload("res://scripts/ui/ui_text.gd")
 const View := preload("res://scripts/ui/split_menu/split_menu_view.gd")
+const LocS := preload("res://scripts/localization/app_loc.gd")
 const PATH := "res://scripts/data/bug_doors.json"
 
 static var _doors: Array = []
@@ -36,10 +37,10 @@ static func jobs(key: String) -> Array:
 static func about(door_key: String, idx: int, is_job: bool) -> String:
 	if is_job:
 		if door_key == "":
-			return App.tr("bug_report.job_pick_door")
+			return LocS.translate("bug_report.job_pick_door")
 		var js: Array = jobs(door_key)
-		return App.tr("bug_report.job_none_about") if idx <= 0 or idx > js.size() else str(js[idx - 1].get("about", ""))
-	return App.tr("bug_report.door_none_about") if idx <= 0 or idx > doors().size() else str(doors()[idx - 1].get("about", ""))
+		return LocS.translate("bug_report.job_none_about") if idx <= 0 or idx > js.size() else str(js[idx - 1].get("about", ""))
+	return LocS.translate("bug_report.door_none_about") if idx <= 0 or idx > doors().size() else str(doors()[idx - 1].get("about", ""))
 
 ## Adds the Door row, Job row and description label to the page; field(c) styles and registers a focusable control.
 static func build(host: Node, form: Dictionary, field: Callable) -> Array[OptionButton]:
@@ -49,7 +50,7 @@ static func build(host: Node, form: Dictionary, field: Callable) -> Array[Option
 	desc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var dob := OptionButton.new()
 	dob.name = "report_door"
-	dob.add_item(App.tr("bug_report.door_none"))
+	dob.add_item(LocS.translate("bug_report.door_none"))
 	for d: Variant in doors():
 		dob.add_item(str((d as Dictionary).get("name", "")))
 	dob.select(maxi(0, doors().find(door(str(form.door))) + 1) if str(form.door) != "" else 0)
@@ -92,7 +93,7 @@ static func build(host: Node, form: Dictionary, field: Callable) -> Array[Option
 			tell.call(ob, i)
 		)
 		ob.focus_entered.connect(func() -> void: tell.call(ob, ob.selected))
-		_row(host, App.tr("bug_report.door" if ob == dob else "bug_report.job"), ob, field)
+		_row(host, LocS.translate("bug_report.door" if ob == dob else "bug_report.job"), ob, field)
 	tell.call(dob, dob.selected)
 	return [dob, job]
 
@@ -105,7 +106,7 @@ static func fit(ob: OptionButton) -> void:
 
 static func _fill_jobs(job: OptionButton, door_key: String, pick: String) -> void:
 	job.clear()
-	job.add_item(App.tr("bug_report.job_none") if door_key != "" else App.tr("bug_report.job_pick_door"))
+	job.add_item(LocS.translate("bug_report.job_none") if door_key != "" else LocS.translate("bug_report.job_pick_door"))
 	var at := 0
 	for j: Variant in jobs(door_key):
 		job.add_item(str((j as Dictionary).get("name", "")))

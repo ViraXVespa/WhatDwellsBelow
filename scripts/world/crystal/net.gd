@@ -1,6 +1,7 @@
 extends Object
 
 const Balance := preload("res://scripts/data/balance.gd")
+const LocS := preload("res://scripts/localization/app_loc.gd")
 
 const META_ON := "crystal_on"
 const META_BOSS := "crystal_boss"
@@ -153,7 +154,7 @@ static func warp_local(host: Node, cell: Vector2i) -> void:
 	host._reveal_around(cell, int(App.bal.fog_radius) + 2)
 	silence_near(host, cell)
 	host.call("map_note_player", cell)
-	App.toast(App.tr("net.the_crystal_takes_you_across"))
+	App.toast(LocS.translate("net.the_crystal_takes_you_across"))
 
 static func setup_volume(crystal: Node) -> void:
 	if crystal.get_node_or_null("SafeVolume") != null:

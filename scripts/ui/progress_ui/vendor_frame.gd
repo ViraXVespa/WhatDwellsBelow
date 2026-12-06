@@ -11,6 +11,7 @@ const FrameBase: GDScript = preload("res://scripts/ui/progress_ui/frame_base.gd"
 const TEXT_CAP := 1.4
 const Art: GDScript = preload("res://scripts/ui/progress_ui/vendor_art.gd")
 const UiText: GDScript = preload("res://scripts/ui/ui_text.gd")
+const LocS := preload("res://scripts/localization/app_loc.gd")
 
 const FRAME_POS: Vector2 = Vector2(390, 110)
 const FRAME_SIZE: Vector2 = Vector2(1140, 680)
@@ -82,8 +83,8 @@ static func prepare(host: CanvasLayer) -> void:
 		return
 	var title: Label = chrome.get_node("stall_title") as Label
 	var bank: Label = chrome.get_node("stall_bank") as Label
-	title.text = App.tr("shop.vendor_stall")
-	bank.text = App.tr("shop.bank_g_ore_potions_and") % [App.bank_gold, App.bank_ore]
+	title.text = LocS.translate("shop.vendor_stall")
+	bank.text = LocS.translate("shop.bank_g_ore_potions_and") % [App.bank_gold, App.bank_ore]
 	_fit(title, bank)
 	host.status = chrome.get_node("stall_status") as Label
 	host.status.text = ""
@@ -106,7 +107,7 @@ static func refresh_bank(host: CanvasLayer) -> void:
 		return
 	var bank: Label = chrome.get_node_or_null("stall_bank") as Label
 	if bank:
-		bank.text = App.tr("shop.bank_g_ore_potions_and") % [App.bank_gold, App.bank_ore]
+		bank.text = LocS.translate("shop.bank_g_ore_potions_and") % [App.bank_gold, App.bank_ore]
 		_fit(chrome.get_node("stall_title") as Label, bank)
 
 static func _plank(lift: float, foot: int) -> StyleBoxTexture:

@@ -4,6 +4,7 @@ const ThemeS := preload("res://scripts/ui/theme.gd")
 const Icons := preload("res://scripts/ui/gear_icons.gd")
 const Board := preload("res://scripts/ui/gear_board.gd")
 const ForgeP := preload("res://scripts/data/progress_forge.gd")
+const LocS := preload("res://scripts/localization/app_loc.gd")
 
 const HOLD_CAP := 3
 
@@ -27,15 +28,15 @@ static func _pick_row_btn(ui: CanvasLayer, slot: String, row: Dictionary) -> But
 	return b
 
 static func _pick_actions(ui: CanvasLayer, slot: String, box: Control, want: String, hit: Control) -> Control:
-	var tag := ThemeS.lab(App.tr("anvil_forge_pick.hold_already_stored_new_this"), 14, ThemeS.INK_SOFT)
+	var tag := ThemeS.lab(LocS.translate("anvil_forge_pick.hold_already_stored_new_this"), 14, ThemeS.INK_SOFT)
 	box.add_child(tag)
-	var go: Button = ThemeS.btn(App.tr("anvil_forge_pick.keep_selected"), func(): _commit_picks(ui, slot), true, "primary")
+	var go: Button = ThemeS.btn(LocS.translate("anvil_forge_pick.keep_selected"), func(): _commit_picks(ui, slot), true, "primary")
 	go.set_meta("forge_key", "keep")
 	go.disabled = _picked_n(ui) == 0
 	box.add_child(go)
 	if want == "keep" and not go.disabled:
 		hit = go
-	var dump: Button = ThemeS.btn(App.tr("anvil_forge_pick.keep_old_holds"), func(): load("res://scripts/ui/gear_board/anvil_forge.gd").keep_old(ui))
+	var dump: Button = ThemeS.btn(LocS.translate("anvil_forge_pick.keep_old_holds"), func(): load("res://scripts/ui/gear_board/anvil_forge.gd").keep_old(ui))
 	dump.set_meta("forge_key", "dump")
 	box.add_child(dump)
 	if want == "dump":
@@ -43,8 +44,8 @@ static func _pick_actions(ui: CanvasLayer, slot: String, box: Control, want: Str
 	return hit
 
 static func _fill_pick(ui: CanvasLayer, box: Control, slot: String) -> Control:
-	box.add_child(ThemeS.lab(App.tr("anvil_forge_pick.keep_three_held_pieces_start"), 16, ThemeS.INK_SOFT))
-	box.add_child(ThemeS.lab(App.tr("anvil_forge_pick.picked") % [_picked_n(ui), HOLD_CAP], 18, ThemeS.INK))
+	box.add_child(ThemeS.lab(LocS.translate("anvil_forge_pick.keep_three_held_pieces_start"), 16, ThemeS.INK_SOFT))
+	box.add_child(ThemeS.lab(LocS.translate("anvil_forge_pick.picked") % [_picked_n(ui), HOLD_CAP], 18, ThemeS.INK))
 	var grid := HBoxContainer.new()
 	grid.add_theme_constant_override("separation", 8)
 	box.add_child(grid)
@@ -82,7 +83,7 @@ static func _pick_rows(ui: CanvasLayer, slot: String) -> Array:
 			"key": "old:" + str(int(it.get("uid", 0))),
 			"it": it,
 			"pre": true,
-			"label": App.tr("anvil_forge_pick.hold_line").format({"line": _cmp_line(it)}),
+			"label": LocS.translate("anvil_forge_pick.hold_line").format({"line": _cmp_line(it)}),
 		})
 	var i := 0
 	for raw2: Variant in ui.forge_batch:
@@ -91,7 +92,7 @@ static func _pick_rows(ui: CanvasLayer, slot: String) -> Array:
 				"key": "new:" + str(i),
 				"it": raw2,
 				"pre": false,
-				"label": App.tr("anvil_forge_pick.new_line").format({"line": _cmp_line(raw2)}),
+				"label": LocS.translate("anvil_forge_pick.new_line").format({"line": _cmp_line(raw2)}),
 			})
 		i += 1
 	return out
@@ -134,7 +135,7 @@ static func _commit_picks(ui: CanvasLayer, slot: String) -> void:
 	load("res://scripts/ui/gear_board/anvil_forge.gd")._reload(ui, slot)
 
 static func _cmp_line(it: Dictionary) -> String:
-	return App.tr("anvil_forge_pick.lv_finish_fortune") % [
+	return LocS.translate("anvil_forge_pick.lv_finish_fortune") % [
 		str(it.get("name", "piece")),
 		maxi(1, int(it.get("ilvl", 1))),
 		float(it.get("quality", 0.5)),

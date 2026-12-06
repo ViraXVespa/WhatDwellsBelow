@@ -2,6 +2,7 @@ extends Object
 
 const CrystalArt: GDScript = preload("res://scripts/ui/progress_ui/crystal_art.gd")
 const CrystalFrame: GDScript = preload("res://scripts/ui/progress_ui/crystal_frame.gd")
+const LocS := preload("res://scripts/localization/app_loc.gd")
 
 const ZOOM_NEAR := 96
 
@@ -19,11 +20,11 @@ static func zoom_view(ui: CanvasLayer, host: Node) -> int:
 static func zoom_tip(ui: CanvasLayer) -> String:
 	match ui.zoom_lv:
 		1:
-			return App.tr("ui_util.zoom_mid")
+			return LocS.translate("ui_util.zoom_mid")
 		2:
-			return App.tr("ui_util.zoom_full_floor")
+			return LocS.translate("ui_util.zoom_full_floor")
 		_:
-			return App.tr("ui_util.zoom_close")
+			return LocS.translate("ui_util.zoom_close")
 
 static func zoom_event(event: InputEvent) -> bool:
 	return event.is_action_pressed("crystal_zoom")

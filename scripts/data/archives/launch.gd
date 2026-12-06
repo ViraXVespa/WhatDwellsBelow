@@ -2,35 +2,36 @@ extends Object
 
 const Cat := preload("res://scripts/data/archives/archives_catalog.gd")
 const Prompts := preload("res://scripts/input/prompts.gd")
+const LocS := preload("res://scripts/localization/app_loc.gd")
 
 static func _must_open_pages() -> bool:
 	return OS.has_feature("web") or not can_spawn_local() or not git_repo() or not have_git()
 
 static func _checkout_snapshot(host: Node, wt: String, sha: String) -> bool:
 	if not worktree_ready(wt, sha):
-		set_status(host, Prompts.fmt(App.tr("launch.checking_out_sha").format({"sha": sha.substr(0, 7)})), 0.08)
+		set_status(host, Prompts.fmt(LocS.translate("launch.checking_out_sha").format({"sha": sha.substr(0, 7)})), 0.08)
 		var ok: bool = await ensure_worktree(host, wt, sha)
 		if host.archive_cancel:
 			await cancel(host)
 			return false
 		if not ok:
-			await fail(host, App.tr("launch.checkout_failed"))
+			await fail(host, LocS.translate("launch.checkout_failed"))
 			return false
 	else:
-		set_status(host, App.tr("launch.opening_snapshot"), 0.4)
+		set_status(host, LocS.translate("launch.opening_snapshot"), 0.4)
 		await beat(host, 0.2)
 	return true
 
 static func _import_snapshot(host: Node, wt: String) -> bool:
 	if imported(wt):
 		return true
-	set_status(host, Prompts.fmt(App.tr("launch.importing_archived_project")), 0.48)
+	set_status(host, Prompts.fmt(LocS.translate("launch.importing_archived_project")), 0.48)
 	var ok2: bool = await run_wait(host, OS.get_executable_path(), PackedStringArray(["--headless", "--path", wt, "--import"]), 0.48, 0.9)
 	if host.archive_cancel:
 		await cancel(host)
 		return false
 	if not ok2 or not imported(wt):
-		await fail(host, App.tr("launch.import_failed"))
+		await fail(host, LocS.translate("launch.import_failed"))
 		return false
 	return true
 
@@ -39,7 +40,7 @@ static func _launch_snapshot(host: Node, wt: String) -> void:
 	await beat(host, 0.15)
 	var pid: int = OS.create_process(OS.get_executable_path(), PackedStringArray(["--path", wt]))
 	if pid == -1:
-		await fail(host, App.tr("launch.could_not_launch"))
+		await fail(host, LocS.translate("launch.could_not_launch"))
 		return
 	if host.loader:
 		host.loader.finish()
@@ -52,11 +53,11 @@ static func run(host: Node, id: String) -> void:
 	var e := Cat.by_id(id)
 	var label := str(e.get("label", id))
 	if host.loader:
-		host.loader.begin(label, Prompts.fmt(App.tr("launch.preparing_snapshot")))
+		host.loader.begin(label, Prompts.fmt(LocS.translate("launch.preparing_snapshot")))
 		host.loader.set_progress(0.02)
 	await host.get_tree().process_frame
 	if e.is_empty():
-		await fail(host, App.tr("launch.unknown_archive"))
+		await fail(host, LocS.translate("launch.unknown_archive"))
 		return
 	if _must_open_pages():
 		await open_pages(host, e)
@@ -71,7 +72,7 @@ static func run(host: Node, id: String) -> void:
 	if host.archive_cancel:
 		await cancel(host)
 		return
-	set_status(host, App.tr("launch.isolating_save_data"), 0.45)
+	set_status(host, LocS.translate("launch.isolating_save_data"), 0.45)
 	stamp_name(wt, label)
 	await host.get_tree().process_frame
 	if not await _import_snapshot(host, wt):
@@ -174,9 +175,9 @@ static func run_wait(host: Node, exe: String, args: PackedStringArray, lo: float
 static func open_pages(host: Node, e: Dictionary) -> void:
 	var url := Cat.pages_url(e)
 	if url == "":
-		await fail(host, App.tr("launch.could_not_launch"))
+		await fail(host, LocS.translate("launch.could_not_launch"))
 		return
-	set_status(host, App.tr("launch.opening_archived_build"), 0.55)
+	set_status(host, LocS.translate("launch.opening_archived_build"), 0.55)
 	await beat(host, 0.35)
 	if host.archive_cancel:
 		await cancel(host)

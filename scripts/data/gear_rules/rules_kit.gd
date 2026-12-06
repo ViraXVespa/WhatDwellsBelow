@@ -2,6 +2,7 @@ extends Object
 
 const Roll := preload("res://scripts/data/gear_roll.gd")
 const Balance := preload("res://scripts/data/balance.gd")
+const LocS := preload("res://scripts/localization/app_loc.gd")
 
 const BUILTIN_WEAPONS := ["great_axe", "staff", "longbow"]
 const BUILTIN_TOOLS := ["pickaxe", "hatchet"]
@@ -91,8 +92,8 @@ static func grant_smith(p: Object, it: Dictionary) -> String:
 	var xp := smith_xp_for(it)
 	p.add_perm_xp("smith", xp)
 	App.extracted = true
-	App.toast(App.tr("rules_kit.broken_down_for_smithing"))
-	return App.tr("rules_kit.converted_to_smithing_xp") % str(it.get("name", "item"))
+	App.toast(LocS.translate("rules_kit.broken_down_for_smithing"))
+	return LocS.translate("rules_kit.converted_to_smithing_xp") % str(it.get("name", "item"))
 
 static func unlock_starter(p: Object, it: Dictionary) -> void:
 	var slot: String = str(it.get("slot", ""))
@@ -126,7 +127,7 @@ static func starter_ilvl(p: Object, it: Dictionary) -> int:
 
 static func handle_mail(p: Object, it: Dictionary) -> String:
 	if it.is_empty():
-		return App.tr("common.nothing")
+		return LocS.translate("common.nothing")
 	if str(it.get("kind", "")) == "artifact" or bool(it.get("hold", false)):
 		return ""
 	if str(it.get("rarity", "white")) == "white":
@@ -135,8 +136,8 @@ static func handle_mail(p: Object, it: Dictionary) -> String:
 		unlock_starter(p, it)
 		App.extracted = true
 		p.mailed_names.append(str(it.get("name", "item")))
-		App.toast(App.tr("rules_kit.unlocked_as_a_starter"))
-		return App.tr("rules_kit.unlocked_starter_name").format({"name": str(it.get("name", "item"))})
+		App.toast(LocS.translate("rules_kit.unlocked_as_a_starter"))
+		return LocS.translate("rules_kit.unlocked_starter_name").format({"name": str(it.get("name", "item"))})
 	if is_starter(p, it):
 		return grant_smith(p, it)
 	return ""
@@ -150,8 +151,8 @@ static func _mail_white(p: Object, it: Dictionary) -> String:
 	_apply_starter_level(p, it, incoming)
 	App.extracted = true
 	p.mailed_names.append(str(it.get("name", "item")))
-	App.toast(App.tr("common.starter_leveled_to") % incoming)
-	return App.tr("common.starter_leveled_to") % incoming
+	App.toast(LocS.translate("common.starter_leveled_to") % incoming)
+	return LocS.translate("common.starter_leveled_to") % incoming
 
 static func _apply_starter_level(p: Object, it: Dictionary, ilvl: int) -> void:
 	var slot: String = str(it.get("slot", ""))

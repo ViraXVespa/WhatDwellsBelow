@@ -1,6 +1,7 @@
 extends Object
 
 const CliArgs := preload("res://scripts/app/cli_args.gd")
+const LocS := preload("res://scripts/localization/app_loc.gd")
 
 static var _dungeon_packed: PackedScene = null
 
@@ -85,7 +86,7 @@ static func end_run(host: Node, cond: String, killer := "") -> void:
 	if host.recap and bool(host.recap.get("open")):
 		return
 	if not host.in_dungeon:
-		host.toast(App.tr("app_run.already_on_the_surface"))
+		host.toast(LocS.translate("app_run.already_on_the_surface"))
 		return
 	if host.playtest and bool(host.playtest.get("live_running")):
 		host.finish_end(cond, killer)

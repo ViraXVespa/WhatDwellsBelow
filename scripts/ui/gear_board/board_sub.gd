@@ -7,6 +7,7 @@ const Icons := preload("res://scripts/ui/gear_icons.gd")
 const PromptView := preload("res://scripts/ui/prompt_view.gd")
 const ForgeUI := preload("res://scripts/ui/gear_board/anvil_forge.gd")
 const Open := preload("res://scripts/ui/gear_board/sub_open.gd")
+const LocS := preload("res://scripts/localization/app_loc.gd")
 
 static func _act():
 	return load("res://scripts/ui/gear_board/board_act.gd")
@@ -99,15 +100,15 @@ static func _after_sub(ui: CanvasLayer, sel: String, do_rebuild: bool) -> void:
 static func _unequip_or_keep(ui: CanvasLayer, slot: String, it: Dictionary) -> void:
 	var Act = _act()
 	if Act.locked_slot(slot):
-		Act.st(ui, App.tr("common.weapon_and_tool_stay_equipped"))
+		Act.st(ui, LocS.translate("common.weapon_and_tool_stay_equipped"))
 		return
 	if slot != "potion" and slot != "food" and (Kit.is_starter(App.prog, it) or str(it.get("kit_src", "")) == "starter"):
-		Act.st(ui, App.tr("board_sub.starters_stay_on_the_slot"))
+		Act.st(ui, LocS.translate("board_sub.starters_stay_on_the_slot"))
 		return
 	if Act.town_kit(ui):
 		App.prog.slots[slot] = {}
 		App.prog.hold_pick[slot] = -1
-		Act.st(ui, App.tr("board_sub.unequipped"))
+		Act.st(ui, LocS.translate("board_sub.unequipped"))
 		App.save_now()
 		return
 	Act.st(ui, App.prog.unequip_slot(slot))
@@ -118,4 +119,4 @@ static func _apply_inv(ui: CanvasLayer, slot: String, it: Dictionary, src: Strin
 		Act.st(ui, App.prog.equip_uid(int(it.get("uid", 0))))
 		ui.inv_sel = "slot:" + slot
 		return
-	Act.st(ui, App.tr("board_sub.can_t_use_that_here"))
+	Act.st(ui, LocS.translate("board_sub.can_t_use_that_here"))

@@ -8,6 +8,7 @@ const Widgets := preload("res://scripts/ui/hud/view_widgets.gd")
 const CARD_TEX := "res://assets/ui/hud/card.png"
 const GEM_TEX := "res://assets/ui/hud/gem.png"
 const Icons := preload("res://scripts/ui/gear_icons.gd")
+const LocS := preload("res://scripts/localization/app_loc.gd")
 
 static func _build_border(host: CanvasLayer) -> void:
 	host.border = Control.new()
@@ -56,8 +57,8 @@ static func _build_bars(host: CanvasLayer) -> void:
 	host.food_lab = Widgets.lab(host.strip, Vector2(130, 96), Vector2(48, 20), 14)
 	host.dash_fill = Widgets.meter(host.strip, Vector2(184, 106), Vector2(host.DASH_W, 14), Color(0.3, 0.7, 0.85))
 	host.spec_fill = Widgets.meter(host.strip, Vector2(308, 106), Vector2(host.SPEC_W, 14), Color(0.9, 0.55, 0.2))
-	Widgets.lab(host.strip, Vector2(184, 88), Vector2(host.DASH_W, 16), 13).text = App.tr("hud_view.dash")
-	Widgets.lab(host.strip, Vector2(308, 88), Vector2(host.SPEC_W, 16), 13).text = App.tr("hud_view.special")
+	Widgets.lab(host.strip, Vector2(184, 88), Vector2(host.DASH_W, 16), 13).text = LocS.translate("hud_view.dash")
+	Widgets.lab(host.strip, Vector2(308, 88), Vector2(host.SPEC_W, 16), 13).text = LocS.translate("hud_view.special")
 	host.lvl = Widgets.lab(host.strip, Vector2(88, 56), Vector2(200, 24), 20)
 	host.floor_lab = Widgets.lab(host.strip, Vector2(292, 54), Vector2(76, 26), 22)
 	host.res = Widgets.lab(host.strip, Vector2(16, 128), Vector2(250, 20), 16)

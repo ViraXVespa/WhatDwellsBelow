@@ -3,6 +3,7 @@ extends Object
 const Fmt := preload("res://scripts/ui/gear_board/text_fmt.gd")
 const Kit := preload("res://scripts/data/gear_rules/rules_kit.gd")
 const ItemNames := preload("res://scripts/data/item_names.gd")
+const LocS := preload("res://scripts/localization/app_loc.gd")
 
 static var seen_uids: Dictionary = {}
 
@@ -42,11 +43,11 @@ static func slot_item(slot: String) -> Dictionary:
 static func _weapon_label(w: String) -> String:
 	match w:
 		"staff":
-			return App.tr("common.lightning_staff")
+			return LocS.translate("common.lightning_staff")
 		"longbow":
-			return App.tr("skill.bow")
+			return LocS.translate("skill.bow")
 		_:
-			return App.tr("common.great_axe")
+			return LocS.translate("common.great_axe")
 
 static func _opt_state(cur: Dictionary) -> Dictionary:
 	var out: Array = []

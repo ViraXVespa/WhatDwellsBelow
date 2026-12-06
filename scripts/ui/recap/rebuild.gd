@@ -5,46 +5,47 @@ extends Object
 const ThemeS := preload("res://scripts/ui/theme.gd")
 const Prompts := preload("res://scripts/input/prompts.gd")
 const RecapBars := preload("res://scripts/ui/recap/bars.gd")
+const LocS := preload("res://scripts/localization/app_loc.gd")
 
 static func _rebuild_title_late(cond: String, verge: bool) -> Dictionary:
 	if App.extracted:
-		return {"title": App.tr("rebuild.some_of_it_reached_daylight"), "sub": App.tr("rebuild.the_guild_will_keep_it")}
+		return {"title": LocS.translate("rebuild.some_of_it_reached_daylight"), "sub": LocS.translate("rebuild.the_guild_will_keep_it")}
 	if verge:
-		return {"title": App.tr("rebuild.so_close"), "sub": App.tr("common.a_verge_of_success")}
+		return {"title": LocS.translate("rebuild.so_close"), "sub": LocS.translate("common.a_verge_of_success")}
 	if App.floor_n >= 5:
-		return {"title": App.tr("rebuild.deep_enough_to_matter"), "sub": App.tr("rebuild.the_gate_remembers")}
-	return {"title": App.tr("rebuild.the_depths_keep_their_due"), "sub": App.tr("rebuild.a_fragment_remains")}
+		return {"title": LocS.translate("rebuild.deep_enough_to_matter"), "sub": LocS.translate("rebuild.the_gate_remembers")}
+	return {"title": LocS.translate("rebuild.the_depths_keep_their_due"), "sub": LocS.translate("rebuild.a_fragment_remains")}
 
 static func _rebuild_title(cond: String) -> Dictionary:
 	var empty: bool = App.prog.bag_count() == 0 and App.gold <= 0 and App.ore <= 0 and App.wood <= 0
 	var verge: bool = (not App.extracted) and (App.boss_low or App.saw_stairs)
 	if App.floor_n <= 1 and empty:
-		return {"title": App.tr("rebuild.they_lived_just_to_die"), "sub": App.tr("rebuild.floor_1_empty_handed")}
+		return {"title": LocS.translate("rebuild.they_lived_just_to_die"), "sub": LocS.translate("rebuild.floor_1_empty_handed")}
 	if cond == "dispel":
-		return {"title": App.tr("rebuild.dispel"), "sub": App.tr("common.a_verge_of_success") if verge else App.tr("rebuild.you_chose_the_surface")}
+		return {"title": LocS.translate("rebuild.dispel"), "sub": LocS.translate("common.a_verge_of_success") if verge else LocS.translate("rebuild.you_chose_the_surface")}
 	return _rebuild_title_late(cond, verge)
 
 static func _rebuild_stats(host: CanvasLayer, cond: String) -> void:
 	var end_n: String = "“Dispel”" if cond == "dispel" else ("Death" if cond == "death" else cond)
-	_line(host, App.tr("rebuild.end_floor_f") % [end_n, App.floor_n], 18, ThemeS.INK)
+	_line(host, LocS.translate("rebuild.end_floor_f") % [end_n, App.floor_n], 18, ThemeS.INK)
 	var dur := 0
 	var kills := 0
 	if App.tel:
 		dur = int(App.tel.duration)
 		kills = int(App.tel.kills)
-	_line(host, App.tr("rebuild.run_s_kills") % [dur, kills, App.weapon, App.prog.tool_type, App.character_type], 18, ThemeS.INK)
-	_line(host, App.tr("rebuild.carried_g_ore_wood_bag") % [App.gold, App.ore, App.wood, App.prog.bag_count()], 18, ThemeS.INK)
-	host.flavor = _line(host, App.tr("rebuild.xp_host_draining"), 18, ThemeS.INK_SOFT)
+	_line(host, LocS.translate("rebuild.run_s_kills") % [dur, kills, App.weapon, App.prog.tool_type, App.character_type], 18, ThemeS.INK)
+	_line(host, LocS.translate("rebuild.carried_g_ore_wood_bag") % [App.gold, App.ore, App.wood, App.prog.bag_count()], 18, ThemeS.INK)
+	host.flavor = _line(host, LocS.translate("rebuild.xp_host_draining"), 18, ThemeS.INK_SOFT)
 
 static func _rebuild_skills(host: CanvasLayer) -> Control:
 	var heads: HBoxContainer = HBoxContainer.new()
 	heads.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	heads.add_theme_constant_override("separation", 24)
 	heads.custom_minimum_size = Vector2(host.sheet_rect.size.x, 0.0)
-	var head_left: Label = RecapBars.skill_lab(App.tr("rebuild.permanent_xp"), 18, ThemeS.INK)
+	var head_left: Label = RecapBars.skill_lab(LocS.translate("rebuild.permanent_xp"), 18, ThemeS.INK)
 	head_left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	heads.add_child(head_left)
-	host.head_right = RecapBars.skill_lab(App.tr("common.dungeon_xp"), 18, ThemeS.INK)
+	host.head_right = RecapBars.skill_lab(LocS.translate("common.dungeon_xp"), 18, ThemeS.INK)
 	host.head_right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	heads.add_child(host.head_right)
 	host.header.add_child(heads)
@@ -77,7 +78,7 @@ static func _rebuild_footer(host: CanvasLayer, first: Control) -> void:
 	host.mailed_lab = ThemeS.lab("", 18, Color(0.16, 0.38, 0.16))
 	host.mailed_lab.custom_minimum_size = Vector2(host.sheet_rect.size.x, 0.0)
 	host.footer.add_child(host.mailed_lab)
-	var cont: Button = ThemeS.btn(App.tr("common.continue"), func(): host._finish(), true, "primary")
+	var cont: Button = ThemeS.btn(LocS.translate("common.continue"), func(): host._finish(), true, "primary")
 	cont.set_meta("recap_continue", true)
 	cont.disabled = true
 	cont.size_flags_horizontal = Control.SIZE_EXPAND_FILL

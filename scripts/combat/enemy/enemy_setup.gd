@@ -5,6 +5,7 @@ const Threat := preload("res://scripts/combat/threat.gd")
 const HpBarS := preload("res://scripts/combat/hp_bar.gd")
 const SpriteFilt := preload("res://scripts/world/sprite_filter.gd")
 const Cover := preload("res://scripts/combat/cover.gd")
+const LocS := preload("res://scripts/localization/app_loc.gd")
 
 static func setup(host: Node, id: String, floor_n: int, named := false, given_name := "") -> void:
 	host.type_id = id
@@ -57,7 +58,7 @@ static func setup_boss(host: Node, role: String, floor_n: int) -> void:
 	host.arc_deg = 140.0 if role != "gate_master" else 360.0
 	host.size_u = float(d.size) * 1.55
 	host.base_mod = Color(1.15, 0.72, 0.55) if role != "gate_master" else Color(0.72, 0.58, 1.18)
-	host.tag.text = App.tr("common.lv") % [App.tr("boss." + role), host.combat_lv]
+	host.tag.text = LocS.translate("common.lv") % [LocS.translate("boss." + role), host.combat_lv]
 	host.tag.visible = true
 	host.tag.modulate = Color(1.0, 0.82, 0.35)
 	host.tag.outline_modulate = Color(0, 0, 0)
@@ -88,7 +89,7 @@ static func make_named(host: Node, given: String, _floor_n: int) -> void:
 	host.damage *= App.bal.named_dmg
 	host.size_u *= App.bal.named_scale
 	host.atk_range *= 1.12
-	host.tag.text = App.tr("common.lv") % [host.named_name, host.combat_lv]
+	host.tag.text = LocS.translate("common.lv") % [host.named_name, host.combat_lv]
 	host.tag.visible = true
 	host.tag.position = Vector3(0.0, 0.08, 0.0)
 	host.tag.modulate = Color(1.0, 0.92, 0.18)

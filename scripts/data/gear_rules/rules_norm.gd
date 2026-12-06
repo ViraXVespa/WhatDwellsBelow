@@ -2,6 +2,7 @@ extends Object
 
 const Affix := preload("res://scripts/data/affixes.gd")
 const ItemNames := preload("res://scripts/data/item_names.gd")
+const LocS := preload("res://scripts/localization/app_loc.gd")
 
 ## One equipped/consumable slot, normalized in place.
 static func _norm_slot(p: Object, slot: String) -> void:
@@ -170,15 +171,15 @@ static func _drink_cooldown(p: Object, it: Dictionary) -> void:
 
 static func drink(p: Object, it: Dictionary, from_slot: bool) -> String:
 	if p.potion_cd > 0.0:
-		App.toast(App.tr("rules_norm.potion_cooling_down"))
-		return App.tr("rules_norm.not_ready")
+		App.toast(LocS.translate("rules_norm.potion_cooling_down"))
+		return LocS.translate("rules_norm.not_ready")
 	var ch: int = int(it.get("charges", it.get("stack", 0)))
 	if ch <= 0:
-		App.toast(App.tr("common.no_charges_left_this_run"))
-		return App.tr("common.empty")
+		App.toast(LocS.translate("common.no_charges_left_this_run"))
+		return LocS.translate("common.empty")
 	var pl: CharacterBody3D = p._player()
 	if pl == null or not pl.has_method("heal"):
-		return App.tr("rules_norm.not_now")
+		return LocS.translate("rules_norm.not_now")
 	_drink_heal(p, pl, it)
 	_drink_bonus(p, it)
 	_drink_cooldown(p, it)
@@ -188,5 +189,5 @@ static func drink(p: Object, it: Dictionary, from_slot: bool) -> String:
 		p.slots["potion"] = it
 		load("res://scripts/data/progress_gear/consumable.gd").sync_slots(p)
 	App.sfx("potion")
-	App.toast(App.tr("rules_norm.potion_instant"))
-	return App.tr("rules_norm.potion")
+	App.toast(LocS.translate("rules_norm.potion_instant"))
+	return LocS.translate("rules_norm.potion")

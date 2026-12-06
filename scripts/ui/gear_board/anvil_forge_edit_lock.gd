@@ -2,6 +2,7 @@ extends Object
 
 const ThemeS := preload("res://scripts/ui/theme.gd")
 const Affix := preload("res://scripts/data/affixes.gd")
+const LocS := preload("res://scripts/localization/app_loc.gd")
 const QTY_MAX := 9
 
 static func _lock_row(ui: CanvasLayer, box: Control, slot: String, book: Dictionary) -> void:
@@ -16,7 +17,7 @@ static func _lock_row(ui: CanvasLayer, box: Control, slot: String, book: Diction
 			known.append(str(x))
 	if known.is_empty():
 		return
-	box.add_child(ThemeS.lab(App.tr("anvil_forge_edit_lock.lock_traits") % [ui.forge_locks.size(), cap], 16, ThemeS.INK_SOFT))
+	box.add_child(ThemeS.lab(LocS.translate("anvil_forge_edit_lock.lock_traits") % [ui.forge_locks.size(), cap], 16, ThemeS.INK_SOFT))
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 6)
 	for id: String in known:

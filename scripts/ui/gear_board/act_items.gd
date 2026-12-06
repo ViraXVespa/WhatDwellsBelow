@@ -3,6 +3,7 @@ extends Object
 ## Gear board bag primary / drop / destroy.
 
 const Text := preload("res://scripts/ui/gear_board/board_text.gd")
+const LocS := preload("res://scripts/localization/app_loc.gd")
 
 static func locked_slot(slot: String) -> bool:
 	return slot == "weapon" or slot == "tool"
@@ -48,19 +49,19 @@ static func bag_primary(ui: CanvasLayer) -> void:
 
 static func drop(ui: CanvasLayer) -> void:
 	if str(ui.get("gear_mode")) == "anvil":
-		st(ui, App.tr("common.use_analyze_to_destroy_a"))
+		st(ui, LocS.translate("common.use_analyze_to_destroy_a"))
 		return
 	if not App.in_dungeon:
-		st(ui, App.tr("common.drop_on_the_dungeon_floor"))
+		st(ui, LocS.translate("common.drop_on_the_dungeon_floor"))
 		return
 	var it := Text.selected(ui)
 	if it.is_empty():
-		st(ui, App.tr("common.nothing_to_drop"))
+		st(ui, LocS.translate("common.nothing_to_drop"))
 		return
 	var sel := str(ui.inv_sel)
 	var slot := Text.selected_slot(ui)
 	if sel.begins_with("slot:") and locked_slot(slot):
-		st(ui, App.tr("common.weapon_and_tool_stay_equipped"))
+		st(ui, LocS.translate("common.weapon_and_tool_stay_equipped"))
 		return
 	var msg := ""
 	if sel.begins_with("bag:"):
@@ -68,7 +69,7 @@ static func drop(ui: CanvasLayer) -> void:
 	elif sel.begins_with("slot:"):
 		msg = App.prog.drop_slot(slot)
 	else:
-		st(ui, App.tr("act_items.pick_a_slot_or_bag"))
+		st(ui, LocS.translate("act_items.pick_a_slot_or_bag"))
 		return
 	ui.inv_sel = "slot:" + (slot if slot != "" else "weapon")
 	st(ui, msg)
@@ -76,10 +77,10 @@ static func drop(ui: CanvasLayer) -> void:
 
 static func _destroy_locked(ui: CanvasLayer, sel: String, slot: String) -> bool:
 	if sel.begins_with("slot:") and locked_slot(slot):
-		st(ui, App.tr("common.weapon_and_tool_stay_equipped"))
+		st(ui, LocS.translate("common.weapon_and_tool_stay_equipped"))
 		return true
 	if sel.begins_with("opt:") and locked_slot(slot) and str(sel.split(":")[1] if sel.split(":").size() > 1 else "") == "equipped":
-		st(ui, App.tr("common.weapon_and_tool_stay_equipped"))
+		st(ui, LocS.translate("common.weapon_and_tool_stay_equipped"))
 		return true
 	return false
 
@@ -96,10 +97,10 @@ static func _destroy_opt(ui: CanvasLayer, sel: String, slot: String, it: Diction
 	elif src == "bag":
 		App.prog.remove_uid(int(it.uid))
 	elif src == "starter":
-		st(ui, App.tr("act_items.starters_aren_t_stored"))
+		st(ui, LocS.translate("act_items.starters_aren_t_stored"))
 		return false
 	else:
-		st(ui, App.tr("common.can_t_destroy_that"))
+		st(ui, LocS.translate("common.can_t_destroy_that"))
 		return false
 	return true
 
@@ -112,12 +113,12 @@ static func _destroy_remove(ui: CanvasLayer, sel: String, slot: String, it: Dict
 		return true
 	if sel.begins_with("opt:"):
 		return _destroy_opt(ui, sel, slot, it)
-	st(ui, App.tr("common.can_t_destroy_that"))
+	st(ui, LocS.translate("common.can_t_destroy_that"))
 	return false
 
 static func destroy(ui: CanvasLayer) -> void:
 	if str(ui.get("gear_mode")) == "anvil":
-		st(ui, App.tr("common.use_analyze_to_destroy_a"))
+		st(ui, LocS.translate("common.use_analyze_to_destroy_a"))
 		return
 	var sel := str(ui.inv_sel)
 	var it: Dictionary = Text.selected(ui)
@@ -125,11 +126,11 @@ static func destroy(ui: CanvasLayer) -> void:
 	if _destroy_locked(ui, sel, slot):
 		return
 	if it.is_empty() and not sel.begins_with("slot:"):
-		st(ui, App.tr("act_items.nothing_to_destroy"))
+		st(ui, LocS.translate("act_items.nothing_to_destroy"))
 		return
 	if not _destroy_remove(ui, sel, slot, it):
 		return
-	st(ui, App.tr("act_items.destroyed"))
+	st(ui, LocS.translate("act_items.destroyed"))
 	App.save_now()
 	ui.inv_sel = "slot:" + (slot if slot != "" else "weapon")
 	rebuild(ui)

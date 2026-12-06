@@ -4,6 +4,7 @@ const StoreS := preload("res://scripts/data/save_store.gd")
 const Norm := preload("res://scripts/data/gear_rules/rules_norm.gd")
 const CatS := preload("res://scripts/data/archives/archives_catalog.gd")
 const ItemNames := preload("res://scripts/data/item_names.gd")
+const LocS := preload("res://scripts/localization/app_loc.gd")
 
 static var enter_flag: bool = false
 
@@ -113,7 +114,7 @@ static func _p8_item_descs() -> bool:
 	var d_ok: bool = str(d_pot.desc) == "Instant heal. 3 charges per run." and str(d_gear.desc) == "Blue Longbow."
 	d_ok = d_ok and str(d_art.desc) != "" and str(d_art.desc) != "item.cinder_ember.desc" and str(d_art.desc) != "Old English text."
 	d_ok = d_ok and str(ItemNames.desc_of(App.prog.make_food("ration", 1))) == "Heal-over-time."
-	d_ok = d_ok and ItemNames.rarity_name("blue") == "Blue" and ItemNames.rarity_name("zz") == "zz" and App.tr("board_text.level").format({"n": 3}) == "Lv3"
+	d_ok = d_ok and ItemNames.rarity_name("blue") == "Blue" and ItemNames.rarity_name("zz") == "zz" and LocS.translate("board_text.level").format({"n": 3}) == "Lv3"
 	d_ok = d_ok and load("res://scripts/data/catalog.gd").set_title("cinder") == "Cinder"
 	return d_ok
 

@@ -10,6 +10,7 @@ const Act := preload("res://scripts/ui/archives_ui/ui_act.gd")
 const Split := preload("res://scripts/ui/split_menu.gd")
 const UiSession := preload("res://scripts/ui/ui_session.gd")
 const SplitView := preload("res://scripts/ui/split_menu/split_menu_view.gd")
+const LocS := preload("res://scripts/localization/app_loc.gd")
 
 var open := false
 var selected := 0
@@ -89,16 +90,16 @@ func split_rows() -> Array:
 	return out
 
 func split_back_label() -> String:
-	return App.tr("common.back")
+	return LocS.translate("common.back")
 
 func split_close() -> void:
 	hide_browser()
 
 func split_path_text() -> String:
 	var e: Dictionary = _cur()
-	var lab: String = str(e.get("label", App.tr("archives_ui.snapshot")))
+	var lab: String = str(e.get("label", LocS.translate("archives_ui.snapshot")))
 	if col == "list":
-		return App.tr("ui_view.snapshots")
+		return LocS.translate("ui_view.snapshots")
 	if mode == "docs":
 		return tr("archives_ui.snapshots_documents") % lab
 	if mode == "read":

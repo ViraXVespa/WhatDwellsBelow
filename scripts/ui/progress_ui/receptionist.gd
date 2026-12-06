@@ -8,6 +8,7 @@ const UiBuild: GDScript = preload("res://scripts/ui/ui_build.gd")
 const PromptView := preload("res://scripts/ui/prompt_view.gd")
 const Talk := preload("res://scripts/data/talk_lines.gd")
 const Pages := preload("res://scripts/data/tutorial_pages.gd")
+const LocS := preload("res://scripts/localization/app_loc.gd")
 
 const TALK_W: float = 920.0
 
@@ -45,14 +46,14 @@ static func back(ui) -> bool:
 
 static func _root(ui) -> void:
 	ui.mode = "receptionist"
-	var talk: Button = ThemeS.btn(App.tr("receptionist.talk"), func() -> void:
+	var talk: Button = ThemeS.btn(LocS.translate("receptionist.talk"), func() -> void:
 		ui.reception_page = "talk"
 		rebuild(ui)
 		ui._show()
 	, true, "primary")
 	ui.focus_btn = talk
 	ui.box.add_child(talk)
-	var ask: Button = ThemeS.btn(App.tr("receptionist.ask"), func() -> void:
+	var ask: Button = ThemeS.btn(LocS.translate("receptionist.ask"), func() -> void:
 		ui.reception_page = "ask"
 		rebuild(ui)
 		ui._show()
@@ -63,7 +64,7 @@ static func _talk(ui) -> void:
 	ui.mode = "receptionist"
 	var key: String = Talk.line_key("receptionist")
 	Talk.commit_once("receptionist")
-	var line: Button = _read(App.tr(key), func() -> void:
+	var line: Button = _read(LocS.translate(key), func() -> void:
 		ui.reception_page = "root"
 		rebuild(ui)
 		ui._show()
@@ -73,11 +74,11 @@ static func _talk(ui) -> void:
 
 static func _ask(ui) -> void:
 	ui.mode = "receptionist"
-	ui.box.add_child(ThemeS.lab(App.tr("receptionist.prompt"), 26, ThemeS.INK))
+	ui.box.add_child(ThemeS.lab(LocS.translate("receptionist.prompt"), 26, ThemeS.INK))
 	var first: bool = true
 	for row: Dictionary in Pages.PAGES:
 		var id: String = str(row["id"])
-		var topic: Button = ThemeS.btn(App.tr(str(row["title"])), _open_topic.bind(ui, id), true, "primary")
+		var topic: Button = ThemeS.btn(LocS.translate(str(row["title"])), _open_topic.bind(ui, id), true, "primary")
 		if first:
 			ui.focus_btn = topic
 			first = false
@@ -93,7 +94,7 @@ static func _open_topic(ui, id: String) -> void:
 static func _topic(ui) -> void:
 	ui.mode = "guide"
 	var row: Dictionary = Pages.page_of(str(ui.reception_topic))
-	ui.box.add_child(ThemeS.lab(App.tr(str(row["title"])), 32, ThemeS.INK))
+	ui.box.add_child(ThemeS.lab(LocS.translate(str(row["title"])), 32, ThemeS.INK))
 	var shot: TextureRect = TextureRect.new()
 	shot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	shot.texture = Pages.shot_tex(str(row["id"]))
@@ -102,7 +103,7 @@ static func _topic(ui) -> void:
 	shot.custom_minimum_size = Vector2(TALK_W, 300)
 	shot.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	ui.box.add_child(shot)
-	var body: Button = _read(App.tr(str(row["body"])), Callable(), 240.0)
+	var body: Button = _read(LocS.translate(str(row["body"])), Callable(), 240.0)
 	ui.focus_btn = body
 	ui.box.add_child(body)
 

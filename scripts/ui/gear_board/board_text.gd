@@ -5,6 +5,7 @@ const Fmt := preload("res://scripts/ui/gear_board/text_fmt.gd")
 const Opts := preload("res://scripts/ui/gear_board/opts.gd")
 const Affix := preload("res://scripts/data/affixes.gd")
 const ItemNames := preload("res://scripts/data/item_names.gd")
+const LocS := preload("res://scripts/localization/app_loc.gd")
 
 static func item_cell(it: Dictionary) -> String:
 	return Fmt.item_cell(it)
@@ -88,8 +89,8 @@ static func tooltip(ui: CanvasLayer) -> String:
 	var sel := str(ui.inv_sel)
 	if it.is_empty():
 		if slot != "":
-			return App.tr("board_text.empty_opens_anything_that_can") % Fmt.slot_name(slot)
-		return App.tr("board_text.empty_bag_slot")
+			return LocS.translate("board_text.empty_opens_anything_that_can") % Fmt.slot_name(slot)
+		return LocS.translate("board_text.empty_bag_slot")
 	var src := ""
 	if sel.begins_with("opt:") and sel.split(":").size() >= 2:
 		src = sel.split(":")[1]
@@ -110,11 +111,11 @@ static func current_block(it: Dictionary) -> String:
 	if rare != "":
 		head += "  ·  " + ItemNames.rarity_name(rare)
 	if int(it.get("ilvl", 0)) > 0:
-		head += "  ·  " + App.tr("board_text.level").format({"n": int(it.get("ilvl", 1))})
+		head += "  ·  " + LocS.translate("board_text.level").format({"n": int(it.get("ilvl", 1))})
 	if bool(it.get("hold", false)):
-		head += "  ·  " + App.tr("board_text.forged_hold")
+		head += "  ·  " + LocS.translate("board_text.forged_hold")
 	if Fmt.is_risk(it):
-		head += "  ·  " + App.tr("board_text.lost_on_death_unless_mailed")
+		head += "  ·  " + LocS.translate("board_text.lost_on_death_unless_mailed")
 	lines.append(head)
 	var desc := ItemNames.desc_of(it)
 	if desc != "":
@@ -129,13 +130,13 @@ static func current_block(it: Dictionary) -> String:
 
 static func forged_block(it: Dictionary) -> String:
 	if it.is_empty():
-		return App.tr("board_text.nothing_to_preview")
+		return LocS.translate("board_text.nothing_to_preview")
 	var slot := str(it.get("slot", ""))
 	if slot == "potion" or slot == "food" or str(it.get("kind", "")) == "artifact":
-		return current_block(it) + App.tr("board_text.no_forge_preview")
+		return current_block(it) + LocS.translate("board_text.no_forge_preview")
 	if str(it.get("rarity", "white")) == "white":
-		return current_block(it) + App.tr("board_text.white_gear_is_starter_only")
-	return current_block(it) + App.tr("board_text.forge_tab_rolls_a_new_hold")
+		return current_block(it) + LocS.translate("board_text.white_gear_is_starter_only")
+	return current_block(it) + LocS.translate("board_text.forge_tab_rolls_a_new_hold")
 
 ## Affix lines: listed affixes, then base damage / defense / HP when no affix covers them.
 static func _affix_bits(it: Dictionary) -> PackedStringArray:
@@ -150,24 +151,24 @@ static func _affix_bits(it: Dictionary) -> PackedStringArray:
 			if id == "":
 				continue
 			listed[id] = true
-			bits.append(App.tr("common.text_2") % [Affix.label_of(id), Affix.format_value(id, float(row.get("value", 0.0)))])
+			bits.append(LocS.translate("common.text_2") % [Affix.label_of(id), Affix.format_value(id, float(row.get("value", 0.0)))])
 	for id: String in [Affix.ID_DMG, Affix.ID_DEF, Affix.ID_HP]:
 		if listed.has(id):
 			continue
 		var n: float = float(it.get(id, 0))
 		if n != 0.0:
-			bits.append(App.tr("common.text_2") % [Affix.label_of(id), Affix.format_value(id, n)])
+			bits.append(LocS.translate("common.text_2") % [Affix.label_of(id), Affix.format_value(id, n)])
 	return bits
 
 static func _potion_bits(it: Dictionary) -> PackedStringArray:
 	var bits := PackedStringArray()
 	if str(it.get("kind", "")) == "potion" or str(it.get("slot", "")) == "potion":
-		bits.append(App.tr("board_text.charges") % [Fmt._charges(it), Fmt._charge_max(it)])
+		bits.append(LocS.translate("board_text.charges") % [Fmt._charges(it), Fmt._charge_max(it)])
 		var cd := float(it.get("cooldown", 0.0))
 		if cd <= 0.0 and App.bal:
 			cd = float(App.bal.get("potion_cooldown"))
 		if cd > 0.0:
-			bits.append(App.tr("board_text.cooldown_s") % cd)
+			bits.append(LocS.translate("board_text.cooldown_s") % cd)
 	return bits
 
 static func stat_bits(it: Dictionary) -> String:
@@ -175,9 +176,9 @@ static func stat_bits(it: Dictionary) -> String:
 	bits.append_array(_affix_bits(it))
 	bits.append_array(_potion_bits(it))
 	if str(it.get("tool", "")) != "":
-		bits.append(App.tr("board_text.tool_name").format({"tool": ItemNames.type_name("tool", str(it.tool))}))
+		bits.append(LocS.translate("board_text.tool_name").format({"tool": ItemNames.type_name("tool", str(it.tool))}))
 	if str(it.get("weapon", "")) != "":
-		bits.append(App.tr("board_text.style_weapon").format({"weapon": ItemNames.type_name("weapon", str(it.weapon))}))
+		bits.append(LocS.translate("board_text.style_weapon").format({"weapon": ItemNames.type_name("weapon", str(it.weapon))}))
 	return "   ·   ".join(bits)
 
 static func stats_title(ui: CanvasLayer) -> String:

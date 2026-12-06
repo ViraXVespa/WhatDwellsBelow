@@ -8,6 +8,7 @@ const AppRunS := preload("res://scripts/app/app_run.gd")
 const Hub := preload("res://scripts/app/flow_hub.gd")
 const Soles := preload("res://scripts/graphics/actor_lit/soles.gd")
 const Leg := preload("res://scripts/app/flow_leg.gd")
+const LocS := preload("res://scripts/localization/app_loc.gd")
 static func _enter_blocked(host: Node) -> bool:
 	if host.present and str(host.present.get("_mode")) == "enter":
 		return true
@@ -123,7 +124,7 @@ static func _play_begin(host: Node) -> void:
 	Dbg.hitch("load_play")
 	Dbg.lt_mark("play_begin")
 	if host.loader:
-		host.loader.begin("Placeholdia", App.tr("common.gathering_the_square"))
+		host.loader.begin("Placeholdia", LocS.translate("common.gathering_the_square"))
 	Hub.LoadW.begin()
 	if host.loader:
 		host.loader.stage(0.0, Hub.LoadW.after(&"preload"))
@@ -136,7 +137,7 @@ static func _play_begin(host: Node) -> void:
 	Dbg.hitch("load_preload")
 	preload_hub(host)
 	if host.loader:
-		host.loader.set_status(App.tr("app_flow.raising_placeholdia"))
+		host.loader.set_status(LocS.translate("app_flow.raising_placeholdia"))
 	Hub.LoadW.done(&"preload")
 	if host.loader:
 		host.loader.stage(Hub.LoadW.at(&"camp"), Hub.LoadW.after(&"camp"))

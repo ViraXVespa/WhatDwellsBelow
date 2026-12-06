@@ -9,6 +9,7 @@ const ID_PATH := "user://install_id.txt"
 const Doors := preload("res://scripts/data/bug_doors.gd")
 const State := preload("res://scripts/app/bug_report/bug_state.gd")
 const Crash := preload("res://scripts/app/bug_report/crash_mark.gd")
+const LocS := preload("res://scripts/localization/app_loc.gd")
 const SHOT_W := 1280
 const SHOT_MAX := 1_400_000
 
@@ -60,7 +61,7 @@ static func category(form: Dictionary) -> String:
 ## form: summary (the issue title), door, job, kind (index), details, email, opt_in, crash (attach last session's log).
 ## shot: base64 or "".
 static func payload(form: Dictionary, shot: String, dry_run: bool) -> Dictionary:
-	var kind: String = App.tr(str(KINDS[clampi(int(form.get("kind", 0)), 0, KINDS.size() - 1)]))
+	var kind: String = LocS.translate(str(KINDS[clampi(int(form.get("kind", 0)), 0, KINDS.size() - 1)]))
 	var summary: String = str(form.get("summary", "")).strip_edges().left(80)
 	var details: String = str(form.get("details", "")).strip_edges().left(3800)
 	var cat: String = category(form)
@@ -103,18 +104,18 @@ static func post(body: Dictionary, done: Callable) -> void:
 static func status_text(code: int, data: Dictionary) -> String:
 	match code:
 		201:
-			return App.tr("bug_report.sent") % str(data.get("reporter", ""))
+			return LocS.translate("bug_report.sent") % str(data.get("reporter", ""))
 		200:
-			return App.tr("bug_report.sent_dry")
+			return LocS.translate("bug_report.sent_dry")
 		409:
-			return App.tr("bug_report.dupe")
+			return LocS.translate("bug_report.dupe")
 		429:
-			return App.tr("bug_report.rate")
+			return LocS.translate("bug_report.rate")
 		0:
-			return App.tr("bug_report.offline")
+			return LocS.translate("bug_report.offline")
 	if code == 422 and str(data.get("error", "")) == "bad_email":
-		return App.tr("bug_report.bad_email")
-	return App.tr("bug_report.failed") % code
+		return LocS.translate("bug_report.bad_email")
+	return LocS.translate("bug_report.failed") % code
 
 ## Hides the menu layer for two drawn frames and returns the game view as base64 JPEG ("" when unavailable).
 static func capture(layer: CanvasLayer) -> String:

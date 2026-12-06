@@ -7,17 +7,18 @@ const View := preload("res://scripts/ui/split_menu/split_menu_view.gd")
 const SpriteFilt := preload("res://scripts/world/sprite_filter.gd")
 const Disp := preload("res://scripts/display_mode.gd")
 const DynRes := preload("res://scripts/graphics/dyn_res.gd")
+const LocS := preload("res://scripts/localization/app_loc.gd")
 
 static func page_audio(host: Node) -> void:
-	_slider(host, App.tr("settings_pages.master_volume"), float(App.vol_master), Vector3(0.0, 1.0, 0.01), func(v: float) -> void: App.set_volume("master", v))
-	_slider(host, App.tr("settings_pages.music_volume"), float(App.vol_music), Vector3(0.0, 1.0, 0.01), func(v: float) -> void: App.set_volume("music", v))
-	_slider(host, App.tr("settings_pages.sfx_volume"), float(App.vol_sfx), Vector3(0.0, 1.0, 0.01), func(v: float) -> void: App.set_volume("sfx", v))
+	_slider(host, LocS.translate("settings_pages.master_volume"), float(App.vol_master), Vector3(0.0, 1.0, 0.01), func(v: float) -> void: App.set_volume("master", v))
+	_slider(host, LocS.translate("settings_pages.music_volume"), float(App.vol_music), Vector3(0.0, 1.0, 0.01), func(v: float) -> void: App.set_volume("music", v))
+	_slider(host, LocS.translate("settings_pages.sfx_volume"), float(App.vol_sfx), Vector3(0.0, 1.0, 0.01), func(v: float) -> void: App.set_volume("sfx", v))
 
 static func page_graphics(host: Node) -> void:
 	var filt: int = SpriteFilt.clamp_id(int(App.sprite_filter), false)
 	var mips_on: bool = SpriteFilt.mips_on(filt)
 	var aniso_on: bool = SpriteFilt.aniso_on(filt)
-	var cap: Label = ThemeS.lab(App.tr("settings_pages.sprite_filtering"), 20, ThemeS.INK)
+	var cap: Label = ThemeS.lab(LocS.translate("settings_pages.sprite_filtering"), 20, ThemeS.INK)
 	cap.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	cap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	host.info_box.add_child(cap)
@@ -37,14 +38,14 @@ static func page_graphics(host: Node) -> void:
 	host.info_box.add_child(row)
 	host.info_btns.append(mips)
 	host.info_btns.append(aniso)
-	_slider(host, App.tr("settings_pages.camera_zoom"), float(App.cam_zoom), Vector3(T.ZOOM_MIN, T.ZOOM_MAX, 0.05), func(v: float) -> void:
+	_slider(host, LocS.translate("settings_pages.camera_zoom"), float(App.cam_zoom), Vector3(T.ZOOM_MIN, T.ZOOM_MAX, 0.05), func(v: float) -> void:
 		if App.has_method("set_zoom"):
 			App.set_zoom(v)
 		else:
 			App.cam_zoom = v
 	)
 	var gem_on: bool = bool(App.get("danger_gem"))
-	var gem_box: CheckBox = _check(App.tr("settings_pages.danger_gem"), gem_on, func(on: bool) -> void:
+	var gem_box: CheckBox = _check(LocS.translate("settings_pages.danger_gem"), gem_on, func(on: bool) -> void:
 		App.danger_gem = on
 		if App.has_method("save_now"):
 			App.save_now()
@@ -64,7 +65,7 @@ static func page_graphics(host: Node) -> void:
 			View.apply_col(host)
 			View.focus_col(host)
 		))
-	View.add_page_btn(host, ThemeS.btn(App.tr("settings_pages.render_scale") % _scale_label(float(App.render_scale)), func() -> void:
+	View.add_page_btn(host, ThemeS.btn(LocS.translate("settings_pages.render_scale") % _scale_label(float(App.render_scale)), func() -> void:
 		var opts: Array[float] = T.RENDER_SCALE_OPTS
 		var i: int = opts.find(DynRes.snap(float(App.render_scale)))
 		App.render_scale = opts[(i + 1) % opts.size()]
@@ -74,14 +75,14 @@ static func page_graphics(host: Node) -> void:
 		View.focus_col(host)
 	))
 	var aim_on: bool = bool(App.bal.aim_line_on)
-	View.add_page_btn(host, ThemeS.btn(App.tr("settings_pages.aim_line") % ("On" if aim_on else App.tr("settings_pages.off")), func() -> void:
+	View.add_page_btn(host, ThemeS.btn(LocS.translate("settings_pages.aim_line") % ("On" if aim_on else LocS.translate("settings_pages.off")), func() -> void:
 		App.bal.aim_line_on = not App.bal.aim_line_on
 		App.save_now()
 		host.split_build_page("graphics")
 		View.apply_col(host)
 		View.focus_col(host)
 	))
-	_slider(host, App.tr("settings_pages.aim_line_opacity"), float(App.bal.aim_line_opacity), Vector3(0.05, 1.0, 0.05), func(v: float) -> void:
+	_slider(host, LocS.translate("settings_pages.aim_line_opacity"), float(App.bal.aim_line_opacity), Vector3(0.05, 1.0, 0.05), func(v: float) -> void:
 		App.bal.aim_line_opacity = v
 	)
 
@@ -99,7 +100,7 @@ static func _span_slider(host: Node, title: String, value: float, lo: float, mid
 		host.info_btns.append(sl)
 
 static func _scale_label(v: float) -> String:
-	return App.tr("settings_pages.auto") if DynRes.snap(v) <= 0.0 else "%.1f" % v
+	return LocS.translate("settings_pages.auto") if DynRes.snap(v) <= 0.0 else "%.1f" % v
 
 static func _set_filter(host: Node, mips_on: bool, aniso_on: bool) -> void:
 	var id: int = SpriteFilt.from_flags(mips_on, aniso_on)

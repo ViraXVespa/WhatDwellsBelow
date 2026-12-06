@@ -15,6 +15,7 @@ const Pick := preload("res://scripts/ui/pause_settings/report_pick.gd")
 const Doors := preload("res://scripts/data/bug_doors.gd")
 const PickCheck := preload("res://scripts/debug/smoke/bug_report_pick_check.gd")
 const TouchCheck := preload("res://scripts/debug/smoke/bug_report_touch_check.gd")
+const LocS := preload("res://scripts/localization/app_loc.gd")
 
 static func run(_host: Node) -> void:
 	var fails: PackedStringArray = []
@@ -45,7 +46,7 @@ static func _setup_faults() -> PackedStringArray:
 		fails.append("no report row in Settings")
 	fails.append_array(_picker_faults())
 	for k: String in Send.KINDS:
-		if App.tr(k) == k:
+		if LocS.translate(k) == k:
 			fails.append("kind text " + k)
 	if Send.valid_category("ui.no_such_job") or Send.valid_category("nope"):
 		fails.append("valid_category accepts junk")
@@ -124,7 +125,7 @@ static func _picker_faults() -> PackedStringArray:
 	for d: Dictionary in Pick.doors():
 		_picker_door_faults(d, out)
 	for k: String in ["bug_report.door", "bug_report.job", "bug_report.summary_hint", "bug_report.job_pick_door"]:
-		if App.tr(k) == k:
+		if LocS.translate(k) == k:
 			out.append("text " + k)
 	return out
 
@@ -152,7 +153,7 @@ static func _opt_faults() -> PackedStringArray:
 	if cb.button_pressed:
 		out.append("opt-in re-checked")
 	_opt_cleared(f, cb, out)
-	if App.tr("bug_report.privacy").find("never sold") < 0:
+	if LocS.translate("bug_report.privacy").find("never sold") < 0:
 		out.append("privacy: never sold")
 	cb.free()
 	return out

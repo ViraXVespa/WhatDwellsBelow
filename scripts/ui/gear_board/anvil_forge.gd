@@ -3,6 +3,7 @@ extends Object
 const Edit := preload("res://scripts/ui/gear_board/anvil_forge_edit.gd")
 const Pick := preload("res://scripts/ui/gear_board/anvil_forge_pick.gd")
 const Job := preload("res://scripts/ui/gear_board/anvil_forge_job.gd")
+const LocS := preload("res://scripts/localization/app_loc.gd")
 
 const QTY_MAX := 9
 const HOLD_CAP := 3
@@ -48,7 +49,7 @@ static func keep_old(ui: CanvasLayer) -> void:
 	ui.forge_batch = []
 	ui.forge_picks = []
 	ui.forge_phase = ""
-	ui._st(App.tr("anvil_forge.kept_the_old_holds_new"))
+	ui._st(LocS.translate("anvil_forge.kept_the_old_holds_new"))
 	_reload(ui, str(ui.gear_sub_slot))
 
 static func refresh_bar(ui: CanvasLayer) -> void:

@@ -10,6 +10,7 @@ const FrameBase: GDScript = preload("res://scripts/ui/progress_ui/frame_base.gd"
 ## Fixed board art: text scales up to this on small screens (ui_text.gd cap), then the board would overflow.
 const TEXT_CAP := 1.4
 const Art: GDScript = preload("res://scripts/ui/progress_ui/controls_art.gd")
+const LocS := preload("res://scripts/localization/app_loc.gd")
 
 const FRAME_POS: Vector2 = Vector2(650, 16)
 const FRAME_SIZE: Vector2 = Vector2(620, 880)
@@ -70,8 +71,8 @@ static func prepare(host: CanvasLayer) -> void:
 		return
 	var title: Label = chrome.get_node("sign_title") as Label
 	var line: Label = chrome.get_node("sign_line") as Label
-	title.text = App.tr("common.controls_billboard")
-	line.text = App.tr("ui_hub.what_the_guild_painted_up")
+	title.text = LocS.translate("common.controls_billboard")
+	line.text = LocS.translate("ui_hub.what_the_guild_painted_up")
 
 static func dress(button: Button) -> void:
 	UiBuild.button_base(button)

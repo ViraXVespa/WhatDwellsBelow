@@ -2,6 +2,7 @@ extends Object
 
 ## Prompt / title refresh for world interactables.
 
+const LocS := preload("res://scripts/localization/app_loc.gd")
 const PROMPT_KEYS: Dictionary = {
 	"anvil": "common.anvil",
 	"quest_board": "interact_prompt.guild_tasks",
@@ -41,23 +42,23 @@ static func refresh(host: Node3D) -> void:
 
 static func _stairs_prompt(host: Node3D) -> String:
 	host.locked = not App.boss_dead
-	return App.tr("interact_prompt.locked_defeat_the_guardian") if host.locked else App.tr("interact_prompt.descend")
+	return LocS.translate("interact_prompt.locked_defeat_the_guardian") if host.locked else LocS.translate("interact_prompt.descend")
 
 static func _shrine_prompt(host: Node3D) -> String:
-	return App.tr("interact_prompt.already_used") if host.used else App.tr("interact_prompt.pray_dmg") % int(App.bal.shrine_dmg * 100.0)
+	return LocS.translate("interact_prompt.already_used") if host.used else LocS.translate("interact_prompt.pray_dmg") % int(App.bal.shrine_dmg * 100.0)
 
 static func _campfire_prompt(host: Node3D) -> String:
-	return App.tr("interact_prompt.the_fire_is_spent") if host.used else App.tr("interact_prompt.sit_heal")
+	return LocS.translate("interact_prompt.the_fire_is_spent") if host.used else LocS.translate("interact_prompt.sit_heal")
 
 static func _gate_prompt(host: Node3D) -> String:
-	return App.tr("interact_prompt.spent_the_portal_is_dark") if host.used else App.tr("common.extraction_gate")
+	return LocS.translate("interact_prompt.spent_the_portal_is_dark") if host.used else LocS.translate("common.extraction_gate")
 
 static func _prompt_for(host: Node3D) -> String:
 	if host.kind == "stairs":
 		return _stairs_prompt(host)
 	if host.kind == "loadout_crystal":
 		host.locked = false
-		return App.tr("interact_prompt.loadout_enter_dungeon")
+		return LocS.translate("interact_prompt.loadout_enter_dungeon")
 	if host.kind == "shrine":
 		return _shrine_prompt(host)
 	if host.kind == "campfire":
@@ -69,15 +70,15 @@ static func _prompt_for(host: Node3D) -> String:
 	if host.kind.ends_with("chest"):
 		return _chest_prompt(host)
 	if PROMPT_KEYS.has(host.kind):
-		return App.tr(str(PROMPT_KEYS[host.kind]))
-	return App.tr("interact_prompt.interact")
+		return LocS.translate(str(PROMPT_KEYS[host.kind]))
+	return LocS.translate("interact_prompt.interact")
 
 static func _chest_prompt(host: Node3D) -> String:
 	if host.used:
-		return App.tr("common.empty")
+		return LocS.translate("common.empty")
 	if host.hidden:
 		return ""
-	return App.tr("interact_prompt.open_chest")
+	return LocS.translate("interact_prompt.open_chest")
 
 static func _prompt_locked(host: Node3D) -> bool:
 	if host.kind == "stairs" and host.locked:
@@ -96,11 +97,11 @@ static func _update_label(host: Node3D) -> void:
 
 static func title(host: Node3D) -> String:
 	if host.kind == "stairs":
-		return App.tr("interact_prompt.title_stairs") if not host.locked else App.tr("interact_prompt.locked_stairs")
+		return LocS.translate("interact_prompt.title_stairs") if not host.locked else LocS.translate("interact_prompt.locked_stairs")
 	if host.kind == "extract_gate":
-		return App.tr("interact_prompt.extraction_gate") if not host.used else App.tr("interact_prompt.dead_gate")
+		return LocS.translate("interact_prompt.extraction_gate") if not host.used else LocS.translate("interact_prompt.dead_gate")
 	if host.kind == "gate":
-		return App.tr("interact_prompt.title_gate") if not host.open else App.tr("interact_prompt.title_open")
+		return LocS.translate("interact_prompt.title_gate") if not host.open else LocS.translate("interact_prompt.title_open")
 	if TITLE_KEYS.has(host.kind):
-		return App.tr(str(TITLE_KEYS[host.kind]))
+		return LocS.translate(str(TITLE_KEYS[host.kind]))
 	return host.kind

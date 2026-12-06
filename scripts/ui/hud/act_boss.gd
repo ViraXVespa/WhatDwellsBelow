@@ -3,6 +3,7 @@ extends Object
 ## Split from hud_act.gd: boss, _boss_dist, _boss_title....
 
 const Threat := preload("res://scripts/combat/threat.gd")
+const LocS := preload("res://scripts/localization/app_loc.gd")
 
 static func boss(host: CanvasLayer, dungeon: Node, player: Node) -> void:
 	var b: Node = _boss_node(host, dungeon)
@@ -18,7 +19,7 @@ static func boss(host: CanvasLayer, dungeon: Node, player: Node) -> void:
 	fill(host.boss_fill, 360.0, bh / bm)
 	var title := _boss_title(b)
 	if changed(host, "boss", [title, int(bh), int(bm), TranslationServer.get_locale()]):
-		host.boss_lab.text = App.tr("hud_act.text_2") % [title, int(bh), int(bm)]
+		host.boss_lab.text = LocS.translate("hud_act.text_2") % [title, int(bh), int(bm)]
 
 static func _boss_dist(b: Node, player: Node) -> float:
 	if player and b is Node3D:
@@ -28,7 +29,7 @@ static func _boss_dist(b: Node, player: Node) -> float:
 static func _boss_title(b: Node) -> String:
 	if b.get("tag") != null and str(b.tag.text) != "":
 		return str(b.tag.text)
-	return App.tr("hud_act.guardian")
+	return LocS.translate("hud_act.guardian")
 
 ## First "boss" group node, re-fetched only when the group size changes or the cached node is gone.
 static func _boss_node(host: CanvasLayer, dungeon: Node) -> Node:

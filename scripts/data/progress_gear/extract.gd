@@ -3,6 +3,7 @@ extends Object
 const Kit := preload("res://scripts/data/gear_rules/rules_kit.gd")
 const ForgeP := preload("res://scripts/data/progress_forge.gd")
 const Bag := preload("res://scripts/data/progress_gear/gear_bag.gd")
+const LocS := preload("res://scripts/localization/app_loc.gd")
 
 static func _full_mail(role: String) -> bool:
 	return role == "" or role == "patty" or role == "gate"
@@ -120,7 +121,7 @@ static func _mail_item(p: Object, it: Dictionary) -> String:
 	p.bank_items.append(it)
 	App.extracted = true
 	p.mailed_names.append(str(it.name))
-	return App.tr("extract.sent_name").format({"name": str(it.name)})
+	return LocS.translate("extract.sent_name").format({"name": str(it.name)})
 
 ## Gather mail: ore, wood, root to the bank. Returns [ore, wood, root] mailed.
 static func _extract_gather(p: Object, role: String) -> Array:
@@ -186,11 +187,11 @@ static func extract_all(p: Object, role: String) -> String:
 	var items: int = misc[1]
 	App.extracted = g + o + w + r + items > 0
 	if App.extracted:
-		App.toast(App.tr("extract.sent_to_the_surface"))
+		App.toast(LocS.translate("extract.sent_to_the_surface"))
 		if App.tel:
 			App.tel.note_extract(g, o, w)
 			App.tel.forge_n = p.forge_count
-	return App.tr("extract.banked_g_ore_wood_root") % [g, o, w, r, items]
+	return LocS.translate("extract.banked_g_ore_wood_root") % [g, o, w, r, items]
 
 static func _gate_takes(role: String, gate: String) -> bool:
 	return _full_mail(role) or role == gate
@@ -203,7 +204,7 @@ static func _extract_gold(p: Object, role: String) -> String:
 	App.gold = 0
 	App.extracted = true
 	p.mailed_gold += ng
-	return App.tr("extract.sent_g") % ng
+	return LocS.translate("extract.sent_g") % ng
 
 static func _extract_ore(p: Object, role: String) -> String:
 	if not _gate_takes(role, "gather"):
@@ -214,7 +215,7 @@ static func _extract_ore(p: Object, role: String) -> String:
 	App.ore = 0
 	App.extracted = true
 	p.mailed_ore += no
-	return App.tr("extract.sent_ore") % no
+	return LocS.translate("extract.sent_ore") % no
 
 static func _extract_wood(p: Object, role: String) -> String:
 	if not _gate_takes(role, "gather"):
@@ -224,7 +225,7 @@ static func _extract_wood(p: Object, role: String) -> String:
 	App.wood = 0
 	App.extracted = true
 	p.mailed_wood += nw
-	return App.tr("extract.sent_wood") % nw
+	return LocS.translate("extract.sent_wood") % nw
 
 static func _extract_root(p: Object, role: String) -> String:
 	if not _gate_takes(role, "gather"):
@@ -234,7 +235,7 @@ static func _extract_root(p: Object, role: String) -> String:
 	p.root = 0
 	App.extracted = true
 	p.mailed_root += nr
-	return App.tr("extract.sent_root") % nr
+	return LocS.translate("extract.sent_root") % nr
 
 static func _extract_resource(p: Object, k: String, role: String) -> String:
 	if k == "gold":
@@ -249,21 +250,21 @@ static func _extract_resource(p: Object, k: String, role: String) -> String:
 
 static func _extract_from_slot(p: Object, it: Dictionary, role: String) -> String:
 	if not _full_mail(role):
-		return App.tr("extract.this_gate_takes_ore_wood")
+		return LocS.translate("extract.this_gate_takes_ore_wood")
 	var taken: Dictionary = _take_equipped(p, str(it.get("from_slot", "")))
 	if taken.is_empty():
-		return App.tr("common.gone")
+		return LocS.translate("common.gone")
 	return _mail_item(p, taken)
 
 static func _extract_uid(p: Object, it: Dictionary) -> String:
 	var got: Dictionary = p.remove_uid(int(it.uid))
 	if got.is_empty():
-		return App.tr("common.gone")
+		return LocS.translate("common.gone")
 	if str(got.kind) == "artifact" or bool(got.get("hold", false)):
 		p.add_to_bag(got)
 		if str(got.kind) == "artifact":
-			return App.tr("extract.artifacts_cannot_be_mailed")
-		return App.tr("extract.forged_holds_stay_with_you")
+			return LocS.translate("extract.artifacts_cannot_be_mailed")
+		return LocS.translate("extract.forged_holds_stay_with_you")
 	return _mail_item(p, got)
 
 static func extract_one(p: Object, it: Dictionary, role: String) -> String:
@@ -272,12 +273,12 @@ static func extract_one(p: Object, it: Dictionary, role: String) -> String:
 	if res != "":
 		return res
 	if role == "gather":
-		return App.tr("extract.this_gate_takes_ore_wood")
+		return LocS.translate("extract.this_gate_takes_ore_wood")
 	if str(it.get("from_slot", "")) != "":
 		return _extract_from_slot(p, it, role)
 	if it.has("uid"):
 		return _extract_uid(p, it)
-	return App.tr("common.nothing")
+	return LocS.translate("common.nothing")
 
 static func withdraw_bank_consumables(p: Object) -> void:
 	var keep: Array = []

@@ -10,6 +10,7 @@ const Icons := preload("res://scripts/ui/gear_icons.gd")
 const Threat := preload("res://scripts/combat/threat.gd")
 
 const Boss := preload("res://scripts/ui/hud/act_boss.gd")
+const LocS := preload("res://scripts/localization/app_loc.gd")
 static func _refresh_layout(host: CanvasLayer) -> void:
 	var lay_key: Vector3 = Vector3(App.hud_scale * View.UiText.play_scale(), host.get_viewport().get_visible_rect().size.x, host.get_viewport().get_visible_rect().size.y)
 	var chrome_key: Vector2 = Vector2(float(App.mini_px), float(App.mini_opacity))
@@ -57,20 +58,20 @@ static func _paint_labels(host: CanvasLayer, s: Dictionary) -> void:
 	var clv: int = App.prog.combat_lv()
 	var slv: int = App.prog.style_lv()
 	if changed(host, "hp", [int(hp), int(maxh), locale]):
-		host.hp_lab.text = App.tr("hud_act.text") % [int(hp), int(maxh)]
+		host.hp_lab.text = LocS.translate("hud_act.text") % [int(hp), int(maxh)]
 	if changed(host, "mana", [int(mana_now), int(mana_cap), locale]):
-		host.mana_lab.text = App.tr("hud_act.text") % [int(mana_now), int(mana_cap)]
+		host.mana_lab.text = LocS.translate("hud_act.text") % [int(mana_now), int(mana_cap)]
 	if changed(host, "level", [clv, slv, App.weapon, locale]):
-		host.lvl.text = App.tr("hud_act.level") % [clv, style_name(), slv] if slv < clv else App.tr("hud_act.level_2") % clv
+		host.lvl.text = LocS.translate("hud_act.level") % [clv, style_name(), slv] if slv < clv else LocS.translate("hud_act.level_2") % clv
 	if changed(host, "resources", [App.gold, App.ore, App.wood, locale]):
-		host.res.text = App.tr("hud_act.g_ore_wood") % [App.gold, App.ore, App.wood]
+		host.res.text = LocS.translate("hud_act.g_ore_wood") % [App.gold, App.ore, App.wood]
 	if changed(host, "floor", [App.floor_n, locale]):
-		host.floor_lab.text = App.tr("hud_act.f") % App.floor_n
+		host.floor_lab.text = LocS.translate("hud_act.f") % App.floor_n
 	if changed(host, "shrine", [ceili(App.shrine_t), App.bal.shrine_dmg, locale]):
 		host.shrine_icon.visible = App.shrine_t > 0.0
 		host.shrine_lab.visible = App.shrine_t > 0.0
 		if App.shrine_t > 0.0:
-			host.shrine_lab.text = App.tr("hud_act.shrine_s") % [int(App.bal.shrine_dmg * 100.0), ceili(App.shrine_t)]
+			host.shrine_lab.text = LocS.translate("hud_act.shrine_s") % [int(App.bal.shrine_dmg * 100.0), ceili(App.shrine_t)]
 
 static func _paint_consumables(host: CanvasLayer) -> void:
 	var locale: String = TranslationServer.get_locale()
@@ -118,12 +119,12 @@ static func changed(host: CanvasLayer, key: String, value: Variant) -> bool:
 static func paint_potion(host: CanvasLayer, it: Dictionary, count: int) -> void:
 	host.pot_icon.texture = Icons.tex_for_slot("potion", _as_slot("potion", it))
 	host.pot_icon.modulate = Color(1, 1, 1, 1) if count > 0 else Color(0.62, 0.62, 0.62, 0.9)
-	host.pot_lab.text = App.tr("hud_act.stack_x") % count if count > 0 else ""
+	host.pot_lab.text = LocS.translate("hud_act.stack_x") % count if count > 0 else ""
 
 static func paint_food(host: CanvasLayer, it: Dictionary, count: int) -> void:
 	host.food_icon.texture = Icons.tex_for_slot("food", _as_slot("food", it))
 	host.food_icon.modulate = Color(1, 1, 1, 1) if not it.is_empty() else Color(0.62, 0.62, 0.62, 0.9)
-	host.food_lab.text = App.tr("hud_act.stack_x") % count if count > 0 else ""
+	host.food_lab.text = LocS.translate("hud_act.stack_x") % count if count > 0 else ""
 
 static func paint_sweep(bar: TextureProgressBar, frac: float) -> void:
 	if bar == null:
@@ -168,9 +169,9 @@ static func paint_look(host: CanvasLayer) -> void:
 		host.look_lab.text = ""
 		return
 	if Look.map_open():
-		host.look_lab.text = App.tr("hud_act.look_rs_zoom_map") if Look.mode else App.tr("hud_act.look_rs_pan_map")
+		host.look_lab.text = LocS.translate("hud_act.look_rs_zoom_map") if Look.mode else LocS.translate("hud_act.look_rs_pan_map")
 		return
-	host.look_lab.text = App.tr("hud_act.look_rs_zoom_hud") if Look.mode else ""
+	host.look_lab.text = LocS.translate("hud_act.look_rs_zoom_hud") if Look.mode else ""
 
 static func paint_prompt(host: CanvasLayer) -> void:
 	var text := str(App.interact_prompt)
@@ -192,10 +193,10 @@ static func paint_prompt(host: CanvasLayer) -> void:
 
 static func style_name() -> String:
 	if App.weapon == "staff":
-		return App.tr("hud_act.style_magic")
+		return LocS.translate("hud_act.style_magic")
 	if App.weapon == "longbow":
-		return App.tr("hud_act.style_ranged")
-	return App.tr("hud_act.style_melee")
+		return LocS.translate("hud_act.style_ranged")
+	return LocS.translate("hud_act.style_melee")
 
 static func paint_gem(host: CanvasLayer, dungeon: Node) -> void:
 	Boss.paint_gem(host, dungeon)

@@ -7,11 +7,12 @@ const Affix := preload("res://scripts/data/affixes.gd")
 const Kit := preload("res://scripts/data/gear_rules/rules_kit.gd")
 const Prompt := preload("res://scripts/world/interact/interact_prompt.gd")
 const InteractFx := preload("res://scripts/world/interact/interact_fx.gd")
+const LocS := preload("res://scripts/localization/app_loc.gd")
 
 static func open_chest(host: Node3D) -> String:
 	if host.used:
 		App.interact_locked = true
-		return App.tr("common.empty")
+		return LocS.translate("common.empty")
 	host.used = true
 	var gold: int = _chest_gold(host)
 	App.gain_gold(gold)
@@ -20,9 +21,9 @@ static func open_chest(host: Node3D) -> String:
 	App.sfx("pickup")
 	Prompt.refresh(host)
 	InteractFx.paint_used_chest(host)
-	var msg := App.tr("common.g") % gold
+	var msg := LocS.translate("common.g") % gold
 	if art != "":
-		msg += "  ·  " + App.tr("shop.artifact_name").format({"name": art})
+		msg += "  ·  " + LocS.translate("shop.artifact_name").format({"name": art})
 	if msg_gear != "":
 		msg += "  ·  " + msg_gear
 	App.toast(msg)

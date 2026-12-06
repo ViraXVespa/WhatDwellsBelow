@@ -23,9 +23,9 @@ static func name_of(it: Dictionary) -> String:
 	var nk: Variant = it.get("nk", [])
 	if not (nk is Array) or (nk as Array).is_empty():
 		return str(it.get("name", ""))
-	var s: String = App.tr(str((nk as Array)[0]))
+	var s: String = LocS.translate(str((nk as Array)[0]))
 	if bool(it.get("forged", false)):
-		s = App.tr("gear.forged").format({"name": s})
+		s = LocS.translate("gear.forged").format({"name": s})
 	return s
 
 ## Rarity word from its id (`rarity.<id>`); the id itself when the key is missing.
@@ -35,29 +35,29 @@ static func rarity_name(id: String) -> String:
 ## Weapon / tool / armor type name from its name key; the id when the type has none.
 static func type_name(slot: String, type_id: String) -> String:
 	var nk: Array = base_nk(slot, type_id)
-	return App.tr(str(nk[0])) if not nk.is_empty() else type_id
+	return LocS.translate(str(nk[0])) if not nk.is_empty() else type_id
 
 ## Description from ids (kind / slot, rarity, tool, charge_max, artifact id). The saved `desc` is only a cache,
 ## re-derived by `migrate` on load and when the language changes. Unknown shapes keep their saved text.
 static func desc_of(it: Dictionary) -> String:
 	var slot: String = str(it.get("slot", ""))
 	if str(it.get("kind", "")) == "artifact":
-		return LocS.tr_or("item.%s.desc" % str(it.get("id", "")), App.tr("progress_make.a_curious_relic"))
+		return LocS.tr_or("item.%s.desc" % str(it.get("id", "")), LocS.translate("progress_make.a_curious_relic"))
 	if slot == "weapon" or slot in ARMOR:
-		return App.tr("gear.desc_piece").format({"rarity": rarity_name(str(it.get("rarity", "white"))), "name": _base_name(it)})
+		return LocS.translate("gear.desc_piece").format({"rarity": rarity_name(str(it.get("rarity", "white"))), "name": _base_name(it)})
 	if slot == "tool":
-		return App.tr("gear.desc_tool").format({"name": _base_name(it)})
+		return LocS.translate("gear.desc_tool").format({"name": _base_name(it)})
 	if slot == "potion":
-		return App.tr("gear.desc_potion").format({"n": int(it.get("charge_max", it.get("charges", 0)))})
+		return LocS.translate("gear.desc_potion").format({"n": int(it.get("charge_max", it.get("charges", 0)))})
 	if slot == "food":
-		return App.tr("gear.desc_food")
+		return LocS.translate("gear.desc_food")
 	return str(it.get("desc", ""))
 
 ## Name without the Forged prefix.
 static func _base_name(it: Dictionary) -> String:
 	var nk: Variant = it.get("nk", [])
 	if nk is Array and not (nk as Array).is_empty():
-		return App.tr(str((nk as Array)[0]))
+		return LocS.translate(str((nk as Array)[0]))
 	return str(it.get("name", ""))
 
 ## Name for an item that is being forged now (works for items without a name key too).
@@ -67,7 +67,7 @@ static func forge(it: Dictionary) -> void:
 	if a is Array and not (a as Array).is_empty():
 		it["name"] = name_of(it)
 	else:
-		it["name"] = App.tr("gear.forged").format({"name": str(it.get("name", "item"))})
+		it["name"] = LocS.translate("gear.forged").format({"name": str(it.get("name", "item"))})
 
 ## Old saves hold only the English `name`: infer the ids once, then refresh the cache.
 static func migrate(it: Dictionary) -> void:

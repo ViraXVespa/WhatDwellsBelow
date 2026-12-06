@@ -6,32 +6,33 @@ const Fmt := preload("res://scripts/ui/gear_board/text_fmt.gd")
 const Icons := preload("res://scripts/ui/gear_icons.gd")
 const Prompts := preload("res://scripts/input/prompts.gd")
 const PromptView := preload("res://scripts/ui/prompt_view.gd")
+const LocS := preload("res://scripts/localization/app_loc.gd")
 
 static func build_title(_ui: CanvasLayer, mode: String, _title_col: Color) -> String:
-	var title := App.tr("board_build.inventory")
+	var title := LocS.translate("board_build.inventory")
 	if mode == "loadout":
-		title = App.tr("board_build.floor_crystal_loadout")
+		title = LocS.translate("board_build.floor_crystal_loadout")
 		_title_col = Color(0.6, 0.9, 1.0)
 	elif mode == "anvil":
-		title = App.tr("common.anvil")
+		title = LocS.translate("common.anvil")
 		_title_col = Color(0.95, 0.78, 0.42)
 	elif mode == "extract":
-		title = App.tr("common.extraction_gate")
+		title = LocS.translate("common.extraction_gate")
 	return title
 
 static func build_subtitle(_ui: CanvasLayer, mode: String) -> String:
 	if mode == "loadout":
-		return App.tr("board_build.choose_holds_or_stash_gear")
+		return LocS.translate("board_build.choose_holds_or_stash_gear")
 	elif mode == "anvil":
-		return App.tr("board_build.analyze_destroys_a_piece_forge")
+		return LocS.translate("board_build.analyze_destroys_a_piece_forge")
 	elif mode == "extract":
-		return App.tr("inv.mail_goods_to_the_surface")
+		return LocS.translate("inv.mail_goods_to_the_surface")
 	return ""
 
 static func build_status_text(mode: String) -> String:
 	if mode == "loadout" or mode == "anvil":
 		return ""
-	return App.tr("board_build.carried_g_ore_wood_bag") % [App.gold, App.ore, App.wood, App.prog.bag_count(), int(App.bal.bag_cap)]
+	return LocS.translate("board_build.carried_g_ore_wood_bag") % [App.gold, App.ore, App.wood, App.prog.bag_count(), int(App.bal.bag_cap)]
 
 static func plain_lab(t: String, size: int, col: Color) -> Label:
 	var l := Label.new()

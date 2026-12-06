@@ -4,13 +4,14 @@ const CatalogS := preload("res://scripts/data/catalog.gd")
 const Roll := preload("res://scripts/data/gear_roll.gd")
 const ItemNames := preload("res://scripts/data/item_names.gd")
 const Food := preload("res://scripts/data/progress_gear/food_prof.gd")
+const LocS := preload("res://scripts/localization/app_loc.gd")
 
 static func make_weapon(p: Object, wpn: String, rarity: String, ilvl: int = 0) -> Dictionary:
-	var n: String = App.tr("common.great_axe")
+	var n: String = LocS.translate("common.great_axe")
 	if wpn == "staff":
-		n = App.tr("common.lightning_staff")
+		n = LocS.translate("common.lightning_staff")
 	elif wpn == "longbow":
-		n = App.tr("gear.longbow")
+		n = LocS.translate("gear.longbow")
 	var it: Dictionary = item(p, "weapon", n, {
 		"slot": "weapon",
 		"weapon": wpn,
@@ -19,7 +20,7 @@ static func make_weapon(p: Object, wpn: String, rarity: String, ilvl: int = 0) -
 	return _roll_onto(it, "weapon", wpn, rarity, ilvl)
 
 static func make_tool(p: Object, kind: String, rarity: String = "white", ilvl: int = 0) -> Dictionary:
-	var n: String = App.tr("gear.pickaxe") if kind == "pickaxe" else App.tr("gear.hatchet")
+	var n: String = LocS.translate("gear.pickaxe") if kind == "pickaxe" else LocS.translate("gear.hatchet")
 	var it: Dictionary = item(p, "tool", n, {
 		"slot": "tool",
 		"tool": kind,
@@ -28,7 +29,7 @@ static func make_tool(p: Object, kind: String, rarity: String = "white", ilvl: i
 	return _roll_onto(it, "tool", kind, rarity, ilvl)
 
 static func make_armor(p: Object, slot: String, rarity: String, ilvl: int = 0) -> Dictionary:
-	var it: Dictionary = item(p, slot, App.tr("slot." + slot), {
+	var it: Dictionary = item(p, slot, LocS.translate("slot." + slot), {
 		"slot": slot,
 		"rarity": rarity,
 	})
@@ -36,7 +37,7 @@ static func make_armor(p: Object, slot: String, rarity: String, ilvl: int = 0) -
 
 static func make_potion(p: Object, n: int) -> Dictionary:
 	var charges: int = n if n > 0 else 2
-	return item(p, "potion", App.tr("gear.potion"), {
+	return item(p, "potion", LocS.translate("gear.potion"), {
 		"slot": "potion",
 		"nk": ["gear.potion"],
 		"stack": 1,
@@ -46,16 +47,16 @@ static func make_potion(p: Object, n: int) -> Dictionary:
 	})
 
 static func make_food(p: Object, fid: String, n: int) -> Dictionary:
-	var nm: String = App.tr("gear.ration")
+	var nm: String = LocS.translate("gear.ration")
 	var nk: String = "gear.ration"
 	if fid == "stew":
-		nm = App.tr("gear.stew")
+		nm = LocS.translate("gear.stew")
 		nk = "gear.stew"
 	elif fid == "moldy_bread":
-		nm = App.tr("gear.moldy_bread")
+		nm = LocS.translate("gear.moldy_bread")
 		nk = "gear.moldy_bread"
 	elif fid != "ration":
-		nm = App.tr("progress_make.trail_bread")
+		nm = LocS.translate("progress_make.trail_bread")
 		nk = "progress_make.trail_bread"
 	var it: Dictionary = item(p, "food", nm, {"slot": "food", "nk": [nk], "food": fid, "stack": n})
 	return Food.decorate_food(it)

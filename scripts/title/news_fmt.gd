@@ -3,6 +3,7 @@ extends Object
 const GameVer := preload("res://scripts/data/game_ver.gd")
 const UiBuild := preload("res://scripts/ui/ui_build.gd")
 const UiText := preload("res://scripts/ui/ui_text.gd")
+const LocS := preload("res://scripts/localization/app_loc.gd")
 
 ## Every changelog entry, newest label first.
 static func all_entries() -> Array:
@@ -59,7 +60,7 @@ static func _point_lines(p: Variant) -> PackedStringArray:
 static func entry_bbcode(e: Dictionary, is_new: bool) -> String:
 	var lab := str(e.get("label", "")).strip_edges()
 	if lab == "":
-		lab = App.tr("news_fmt.build")
+		lab = LocS.translate("news_fmt.build")
 	var head := "[font_size=%d][b]%s[/b][/font_size]" % [UiText.font_px(24), esc_bb(lab)]
 	if is_new:
 		head = "[color=#e2b862]%s[/color]" % head
@@ -76,7 +77,7 @@ static func entry_bbcode(e: Dictionary, is_new: bool) -> String:
 
 static func news_text(rows: Array, new_labs: Dictionary) -> String:
 	if rows.is_empty():
-		return App.tr("news_fmt.updates_from_earlier_weeks_are")
+		return LocS.translate("news_fmt.updates_from_earlier_weeks_are")
 	var parts: PackedStringArray = []
 	for e in rows:
 		if typeof(e) != TYPE_DICTIONARY:

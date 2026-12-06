@@ -6,6 +6,7 @@ const View := preload("res://scripts/ui/split_menu/split_menu_view.gd")
 const PromptView := preload("res://scripts/ui/prompt_view.gd")
 const Journal := preload("res://scripts/ui/pause_menu/journal_page.gd")
 const MenuFade := preload("res://scripts/ui/menu_fade.gd")
+const LocS := preload("res://scripts/localization/app_loc.gd")
 
 const NODE_NAME := "confirm_dlg"
 
@@ -131,7 +132,7 @@ static func open(parent: Node, title: String, body: String, on_yes: Callable, on
 	var card_sz := Vector2(800, 360 + grow)
 	_open_card(parent, slip, card, card_sz)
 	_open_labels(slip, title, body)
-	var yes: Button = ThemeS.btn(App.tr("confirm_dlg.confirm"), func() -> void:
+	var yes: Button = ThemeS.btn(LocS.translate("confirm_dlg.confirm"), func() -> void:
 		close(parent)
 		if on_yes.is_valid():
 			on_yes.call()
@@ -139,7 +140,7 @@ static func open(parent: Node, title: String, body: String, on_yes: Callable, on
 	yes.position = Vector2(592, 520)
 	yes.size = Vector2(340, 52)
 	slip.add_child(yes)
-	var no: Button = ThemeS.btn(App.tr("confirm_dlg.cancel"), func() -> void:
+	var no: Button = ThemeS.btn(LocS.translate("confirm_dlg.cancel"), func() -> void:
 		close(parent)
 		if on_no.is_valid():
 			on_no.call()

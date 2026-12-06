@@ -7,11 +7,12 @@ const ItemNames := preload("res://scripts/data/item_names.gd")
 const StepRow := preload("res://scripts/ui/step_row.gd")
 const QTY_MAX := 9
 const Lock := preload("res://scripts/ui/gear_board/anvil_forge_edit_lock.gd")
+const LocS := preload("res://scripts/localization/app_loc.gd")
 
 static func _fill_types(ui: CanvasLayer, box: Control, slot: String, _fac: Variant, types: PackedStringArray, want: String, st: Dictionary) -> void:
 	if types.size() <= 1:
 		return
-	box.add_child(ThemeS.lab(App.tr("anvil_forge_edit_fill.type"), 16, ThemeS.INK_SOFT))
+	box.add_child(ThemeS.lab(LocS.translate("anvil_forge_edit_fill.type"), 16, ThemeS.INK_SOFT))
 	var trow := HBoxContainer.new()
 	trow.add_theme_constant_override("separation", 8)
 	for id: String in types:
@@ -28,7 +29,7 @@ static func _fill_types(ui: CanvasLayer, box: Control, slot: String, _fac: Varia
 	box.add_child(trow)
 
 static func _fill_rarity(ui: CanvasLayer, box: Control, slot: String, _fac: Variant, want: String, st: Dictionary) -> void:
-	box.add_child(ThemeS.lab(App.tr("anvil_forge_edit_fill.rarity"), 16, ThemeS.INK_SOFT))
+	box.add_child(ThemeS.lab(LocS.translate("anvil_forge_edit_fill.rarity"), 16, ThemeS.INK_SOFT))
 	var rarow := HBoxContainer.new()
 	rarow.add_theme_constant_override("separation", 8)
 	for rare: String in ["green", "blue"]:
@@ -50,7 +51,7 @@ static func _fill_rarity(ui: CanvasLayer, box: Control, slot: String, _fac: Vari
 static func _fill_level(ui: CanvasLayer, box: Control, slot: String, _fac: Variant, book: Dictionary, want: String, st: Dictionary) -> void:
 	var max_lv: int = maxi(1, int(book.get("ilvl", ForgeP.max_ilvl(App.prog, slot, str(ui.forge_type)))))
 	ui.forge_ilvl = clampi(int(ui.get("forge_ilvl")), 1, max_lv)
-	var lvrow: HBoxContainer = StepRow.make(App.tr("anvil_forge_edit_fill.item_level"), func(): _fac._nudge_lv(ui, slot, -1, "lv-"), func(): _fac._nudge_lv(ui, slot, 1, "lv+"))
+	var lvrow: HBoxContainer = StepRow.make(LocS.translate("anvil_forge_edit_fill.item_level"), func(): _fac._nudge_lv(ui, slot, -1, "lv-"), func(): _fac._nudge_lv(ui, slot, 1, "lv+"))
 	StepRow.paint(lvrow, str(int(ui.forge_ilvl)), "(Max: %d)" % max_lv, int(ui.forge_ilvl) <= 1, int(ui.forge_ilvl) >= max_lv)
 	_fac._tag(lvrow, "lv-", "lv+", want)
 	if want == "lv-" or want == "lv+":
@@ -81,11 +82,11 @@ static func _fill_forge_button(ui: CanvasLayer, box: Control, slot: String, want
 	else:
 		pay_ok = App.prog.can_pay(bill)
 	box.add_child(ThemeS.lab(
-		App.tr("anvil_forge_edit_fill.cost_g_ore_wood_wait") % [int(bill.gold), int(bill.ore), int(bill.wood), wait],
+		LocS.translate("anvil_forge_edit_fill.cost_g_ore_wood_wait") % [int(bill.gold), int(bill.ore), int(bill.wood), wait],
 		16,
 		ThemeS.INK_SOFT if pay_ok else ThemeS.DANGER,
 	))
-	var go: Button = ThemeS.btn(App.tr("anvil_forge_edit_fill.forge_x") % qty, func(): load("res://scripts/ui/gear_board/anvil_forge.gd").start(ui), true, "primary")
+	var go: Button = ThemeS.btn(LocS.translate("anvil_forge_edit_fill.forge_x") % qty, func(): load("res://scripts/ui/gear_board/anvil_forge.gd").start(ui), true, "primary")
 	go.set_meta("forge_key", "go")
 	go.disabled = not pay_ok
 	go.focus_mode = Control.FOCUS_NONE if go.disabled else Control.FOCUS_ALL
@@ -102,7 +103,7 @@ static func _fill_edit(ui: CanvasLayer, box: Control, slot: String) -> Control:
 	var _fac = load("res://scripts/ui/gear_board/anvil_forge_edit.gd")
 	var types: PackedStringArray = ForgeP.types_for(App.prog, slot)
 	if types.is_empty():
-		box.add_child(ThemeS.lab(App.tr("anvil_forge_edit_fill.analyze_this_slot_before_you"), 18, ThemeS.INK_SOFT))
+		box.add_child(ThemeS.lab(LocS.translate("anvil_forge_edit_fill.analyze_this_slot_before_you"), 18, ThemeS.INK_SOFT))
 		return null
 	_fac._ensure(ui, slot, types)
 	var want := str(ui.get_meta("forge_focus", ""))

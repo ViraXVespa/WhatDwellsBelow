@@ -2,6 +2,7 @@ extends Object
 
 const CatalogS := preload("res://scripts/data/catalog.gd")
 const Affix := preload("res://scripts/data/affixes.gd")
+const LocS := preload("res://scripts/localization/app_loc.gd")
 
 const COMBAT_KEYS: PackedStringArray = [
 	Affix.ID_DMG,
@@ -53,13 +54,13 @@ static func page_ids(ui: CanvasLayer) -> PackedStringArray:
 static func page_title(id: String) -> String:
 	match id:
 		"equipped":
-			return App.tr("stats.bonuses_from_this_kit")
+			return LocS.translate("stats.bonuses_from_this_kit")
 		"combat":
-			return App.tr("stats.all_combat_stats")
+			return LocS.translate("stats.all_combat_stats")
 		"utility":
-			return App.tr("stats.all_utility_stats")
+			return LocS.translate("stats.all_utility_stats")
 		_:
-			return App.tr("stats.artifact_sets")
+			return LocS.translate("stats.artifact_sets")
 
 static func equipped_only() -> String:
 	var lines := PackedStringArray()
@@ -68,7 +69,7 @@ static func equipped_only() -> String:
 	for id: String in UTIL_KEYS:
 		_add_if(lines, id, _sum(id))
 	if lines.is_empty():
-		return App.tr("stats.no_equipment_bonuses_on_this")
+		return LocS.translate("stats.no_equipment_bonuses_on_this")
 	return "\n".join(lines)
 
 static func all_block(keys: PackedStringArray) -> String:
@@ -76,9 +77,9 @@ static func all_block(keys: PackedStringArray) -> String:
 	for id: String in keys:
 		var v := _sum(id)
 		if absf(v) < 0.001:
-			lines.append(App.tr("stats.text") % Affix.label_of(id))
+			lines.append(LocS.translate("stats.text") % Affix.label_of(id))
 		else:
-			lines.append(App.tr("common.text_3") % [Affix.label_of(id), Affix.format_value(id, v)])
+			lines.append(LocS.translate("common.text_3") % [Affix.label_of(id), Affix.format_value(id, v)])
 	return "\n".join(lines)
 
 static func artifact_block() -> String:
@@ -88,12 +89,12 @@ static func artifact_block() -> String:
 		var n := int(counts.get(sid, 0))
 		if n <= 0:
 			continue
-		var bit := App.tr("stats.text_2") % [CatalogS.set_title(sid), n, CatalogS.set_size(sid)]
+		var bit := LocS.translate("stats.text_2") % [CatalogS.set_title(sid), n, CatalogS.set_size(sid)]
 		if n >= 2:
 			bit += "  —  " + CatalogS.set_bonus_line(sid, n)
 		lines.append(bit)
 	if lines.is_empty():
-		return App.tr("stats.no_artifacts_this_run")
+		return LocS.translate("stats.no_artifacts_this_run")
 	return "\n".join(lines)
 
 static func _sum(id: String) -> float:
@@ -110,4 +111,4 @@ static func _sum(id: String) -> float:
 static func _add_if(lines: PackedStringArray, id: String, v: float) -> void:
 	if absf(v) < 0.001:
 		return
-	lines.append(App.tr("common.text_3") % [Affix.label_of(id), Affix.format_value(id, v)])
+	lines.append(LocS.translate("common.text_3") % [Affix.label_of(id), Affix.format_value(id, v)])
