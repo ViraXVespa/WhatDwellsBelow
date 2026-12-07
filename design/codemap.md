@@ -59,6 +59,10 @@ written or its code lands, whichever comes first.
 | CM-content-items-and-equipment | content | design/content/items-and-equipment.md | — | planned |
 | CM-systems-quests | systems | design/systems/quests.md | — | planned |
 | CM-systems-state-packets | systems | design/systems/state-packets.md | — | planned |
+| CM-overview | overview | design/overview.md | — | planned |
+| CM-systems-input | systems | design/systems/input.md | — | planned |
+| CM-ui-menus-and-hud | ui | design/ui/menus-and-hud.md | — | planned |
+| CM-ui-character-creation | ui | design/ui/character-creation.md | — | planned |
 
 ## Skeleton rows (landed with the project skeleton)
 
