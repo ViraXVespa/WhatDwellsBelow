@@ -13,8 +13,8 @@ rework is the growth dimension the demo explicitly excluded.
 - What are hub upgrades and growth, and how do they tie into meta
   progression (`design/systems/meta-progression.md`)? *The growth shape
   is Vira's design call.*
-- Does the hub stay one authored space, or become code-built like the
-  demo's? (Open decision — see `design/architecture.md` §12.)
+- The hub is an **authored scene** (a structured space), per the
+  hybrid stance in `design/architecture.md` §12 — decided, not open.
 
 ## Demo reference
 

@@ -13,8 +13,8 @@ one-complex scope.
   multiple biomes and a full game's floor count?
 - How are floors structured at full scope (per `design/world/biomes-and-regions.md`)?
 - How do generated spaces consume DepthDriver tilesets and props?
-- Do dungeon spaces stay code-built, or move to authored scenes? (An
-  open decision — see `design/architecture.md` §12.)
+- Dungeon spaces are **code-built** (generated content), per the
+  hybrid stance in `design/architecture.md` §12 — decided, not open.
 
 ## Demo reference
 
