@@ -12,6 +12,7 @@ var _game_data: GameDataService
 var _export_reader: ExportReaderService
 var _save: SaveService
 var _quests: QuestService
+var _progression: ProgressionService
 var _input: InputService
 var _settings: SettingsService
 var _audio: AudioService
@@ -34,6 +35,8 @@ func _ready() -> void:
 	_quests = QuestService.new()
 	_quests.bind(_save, _game_data, _loc)
 	_quests.register_store()
+	_progression = ProgressionService.new()
+	_progression.bind(_save, _game_data)
 	_input = InputService.new()
 	add_child(_input)
 	_input.bind(_save, _loc)
@@ -83,6 +86,7 @@ func _boot_smoke() -> void:
 	problems.append_array(_reader_smoke(fixture))
 	problems.append_array(_save_smoke())
 	problems.append_array(_quest_smoke())
+	problems.append_array(_progression_smoke())
 	problems.append_array(await _input_smoke())
 	print("WDB BOOT OK spaces=%s strings=%d subjects=%d sets=%d exports=%d data_problems=%d" % [
 		",".join(visited), _loc.key_count(),
@@ -166,6 +170,54 @@ func _quest_smoke() -> Array[String]:
 	problems.append_array(smoke.problems())
 	if problems.is_empty():
 		print("WDB QUEST SMOKE OK templates=%d board=0" % quests.generator().template_ids().size())
+	return problems
+
+
+## Progression verification, part of the boot smoke: the framework
+## opens on a smoke character over a smoke-rooted save service, a
+## hub grant lands permanently at once, and a dungeon grant held
+## at risk on a campaign session resolves at death to the settled
+## 20% fragment. The full behaviour (curve math, pairing, Combat
+## Level, extraction, persistence) is proven by
+## tests/progression_service_check.gd; this is the boot-level
+## vital sign.
+func _progression_smoke() -> Array[String]:
+	var problems: Array[String] = []
+	var smoke := SaveService.new("user://wdb_progression_smoke")
+	smoke.bind_loc(_loc)
+	smoke.register_core_stores()
+	if not smoke.save_store("character", {"id": "smoke-delver",
+			"name": "Smoke Delver", "starting_configuration": "",
+			"customization": {}, "created_with_version": ""}, "smoke-delver"):
+		problems.append("progression smoke: seeding the smoke character failed")
+	var prog := ProgressionService.new()
+	prog.bind(smoke, _game_data)
+	if not prog.open_character("smoke-delver"):
+		problems.append("progression smoke: opening the character failed")
+	# The smoke root persists between runs, so the vital signs are
+	# deltas from wherever the smoke character already stands: a
+	# hub grant is permanent at once, and a death resolution banks
+	# exactly the 20% fragment of what the run held at risk.
+	var before := prog.permanent_xp("mining")
+	prog.grant("mining", 100.0, ProgressionService.VENUE_HUB)
+	if absf(prog.permanent_xp("mining") - (before + 100.0)) > 0.001:
+		problems.append("progression smoke: a hub grant did not land permanently")
+	var session := CampaignSession.open(smoke, "smoke-delver")
+	if session == null:
+		problems.append("progression smoke: the campaign session did not open")
+	else:
+		prog.attach_session(session)
+		session.begin_run(1)
+		prog.grant("mining", 100.0, ProgressionService.VENUE_DUNGEON)
+		var summary := prog.resolve_run(ProgressionService.OUTCOME_DEATH)
+		if summary.is_empty() \
+				or absf(prog.permanent_xp("mining") - (before + 120.0)) > 0.001:
+			problems.append("progression smoke: death did not keep the 20% fragment")
+	problems.append_array(prog.problems())
+	problems.append_array(smoke.problems())
+	if problems.is_empty():
+		print("WDB PROGRESSION SMOKE OK tracks=%d cl=%d" % [
+			prog.track_ids().size(), prog.combat_level_display()])
 	return problems
 
 

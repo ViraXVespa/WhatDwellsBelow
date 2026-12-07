@@ -27,6 +27,13 @@ The starting sets, each grounded in a settled design doc:
   configurations picked at character creation, from
   design/systems/combat.md. Its pieces are subject ids in
   data/subjects/; validation checks that every piece resolves.
+- `progression` — the progression framework's numbers, from
+  design/systems/progression.md: the XP curve (first step 100,
+  doubling every 14 levels, fully uncapped), the run-end keep
+  fraction (0.2), the per-venue gain rates, the flat kill bonus
+  for Hitpoints/Defense, and the weapon pairing table (each
+  weapon type's style and the partner skill its basic attacks
+  feed).
 
 Validation runs two ways, on the same rules: `tools/validate_data.py`
 is the mechanical prove gate, and the game enforces a mirror of the

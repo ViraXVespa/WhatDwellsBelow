@@ -78,6 +78,10 @@ const QUEST_BOSS_CLASSES: Array[String] = [
 const QUEST_RARITY_LADDER: Array[String] = [
 	"white", "green", "blue", "purple", "orange", "red",
 ]
+## Allowed style values in the progression set's weapon pairing
+## table, mirrored from data/sets/progression.schema.json and
+## design/systems/progression.md (the three combat styles).
+const PROGRESSION_STYLES: Array[String] = ["strength", "magic", "ranged"]
 
 var _subjects: Dictionary = {}
 var _sets: Dictionary = {}
@@ -180,6 +184,9 @@ func _load_set_file(path: String, set_name: String) -> void:
 		"quest_tuning":
 			if not _check_quest_tuning_shape(path, record):
 				return
+		"progression":
+			if not _check_progression_shape(path, record):
+				return
 	_sets[set_name] = record
 
 
@@ -279,6 +286,67 @@ func _check_quest_tuning_shape(path: String, record: Dictionary) -> bool:
 			if not QUEST_BOSS_CLASSES.has(boss_class):
 				_problems.append("%s: pool '%s' entry '%s' has an unknown boss_class"
 						% [path, pool_name, str(entry["subject"])])
+				return false
+	return true
+
+
+## The progression set's shape, mirrored from its schema and
+## design/systems/progression.md: the curve's two numbers, the
+## keep fraction in [0, 1], a positive rate per venue, the kill
+## bonus's two non-negative amounts, and a pairing table whose
+## styles are the three combat styles.
+func _check_progression_shape(path: String, record: Dictionary) -> bool:
+	for field in ["curve", "run_end_keep_fraction", "venue_rates",
+			"kill_bonus_xp", "weapon_styles"]:
+		if not record.has(field):
+			_problems.append("%s: missing required field '%s'" % [path, field])
+			return false
+	if typeof(record["curve"]) != TYPE_DICTIONARY:
+		_problems.append("%s: 'curve' must be an object" % path)
+		return false
+	var curve: Dictionary = record["curve"]
+	for field in ["xp_unit", "double_every_levels"]:
+		if not curve.has(field) or typeof(curve[field]) not in [TYPE_INT, TYPE_FLOAT] \
+				or float(curve[field]) < 1.0:
+			_problems.append("%s: 'curve.%s' must be a number >= 1" % [path, field])
+			return false
+	if typeof(record["run_end_keep_fraction"]) not in [TYPE_INT, TYPE_FLOAT] \
+			or float(record["run_end_keep_fraction"]) < 0.0 \
+			or float(record["run_end_keep_fraction"]) > 1.0:
+		_problems.append("%s: 'run_end_keep_fraction' must lie in [0, 1]" % path)
+		return false
+	if typeof(record["venue_rates"]) != TYPE_DICTIONARY:
+		_problems.append("%s: 'venue_rates' must be an object" % path)
+		return false
+	var rates: Dictionary = record["venue_rates"]
+	for venue in ["hub", "dungeon"]:
+		if not rates.has(venue) or typeof(rates[venue]) not in [TYPE_INT, TYPE_FLOAT] \
+				or float(rates[venue]) <= 0.0:
+			_problems.append("%s: 'venue_rates.%s' must be a positive number" % [path, venue])
+			return false
+	if typeof(record["kill_bonus_xp"]) != TYPE_DICTIONARY:
+		_problems.append("%s: 'kill_bonus_xp' must be an object" % path)
+		return false
+	var bonus: Dictionary = record["kill_bonus_xp"]
+	for key in ["hitpoints", "defense"]:
+		if not bonus.has(key) or typeof(bonus[key]) not in [TYPE_INT, TYPE_FLOAT] \
+				or float(bonus[key]) < 0.0:
+			_problems.append("%s: 'kill_bonus_xp.%s' must be a non-negative number" % [path, key])
+			return false
+	if typeof(record["weapon_styles"]) != TYPE_DICTIONARY \
+			or (record["weapon_styles"] as Dictionary).is_empty():
+		_problems.append("%s: 'weapon_styles' must be a non-empty object" % path)
+		return false
+	var table: Dictionary = record["weapon_styles"]
+	for weapon in table.keys():
+		if typeof(table[weapon]) != TYPE_DICTIONARY:
+			_problems.append("%s: 'weapon_styles.%s' must be an object" % [path, weapon])
+			return false
+		var row: Dictionary = table[weapon]
+		for field in ["style", "attack_partner"]:
+			if not PROGRESSION_STYLES.has(str(row.get(field, ""))):
+				_problems.append("%s: 'weapon_styles.%s.%s' must be one of %s"
+						% [path, weapon, field, ", ".join(PROGRESSION_STYLES)])
 				return false
 	return true
 
