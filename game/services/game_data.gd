@@ -100,6 +100,21 @@ const GEAR_MAX_BONUS_AFFIXES := 5
 const ENEMY_ROLES: Array[String] = [
 	"bruiser", "tank", "ranged", "mage", "support", "skirmisher",
 ]
+## The nine weapon and off-hand types combat defines attacks
+## for (design/systems/combat.md): the six main-hand types of
+## the starting configurations plus the three off-hand types.
+## Mirrored from data/sets/combat.schema.json; the progression
+## set's pairing table covers the main-hand six.
+const COMBAT_WEAPON_TYPES: Array[String] = [
+	"great-axe", "greatstaff", "longbow", "sword", "wand", "shortbow",
+	"shield", "tome", "quiver",
+]
+## The attack kinds a definition may take (combat.md's attack
+## shapes, as data): a melee arc, a projectile, an area, or a
+## lunge that closes distance and strikes.
+const COMBAT_ATTACK_KINDS: Array[String] = [
+	"melee_arc", "projectile", "area", "lunge",
+]
 
 var _subjects: Dictionary = {}
 var _sets: Dictionary = {}
@@ -210,6 +225,9 @@ func _load_set_file(path: String, set_name: String) -> void:
 				return
 		"enemy_tuning":
 			if not _check_enemy_tuning_shape(path, record):
+				return
+		"combat":
+			if not _check_combat_shape(path, record):
 				return
 	_sets[set_name] = record
 
@@ -706,6 +724,127 @@ func _check_enemy_tuning_shape(path: String, record: Dictionary) -> bool:
 			if not ENEMY_ROLES.has(str(slot)):
 				_problems.append("%s: pack template '%s' has unknown role slot '%s'"
 						% [path, str(template["id"]), str(slot)])
+				return false
+	return true
+
+
+## The combat set's shape, mirrored from
+## data/sets/combat.schema.json: the player body's tuning and
+## the attack definitions for the nine weapon/off-hand types.
+## The settled shape the mirror guards: every type carries at
+## least one special; the six main-hand types carry a primary
+## (the off-hand three carry none — their one ability is their
+## special); special ids are unique per type and each names its
+## string through an ability.* key; attack kinds are the closed
+## vocabulary. Numbers are tuning and are only checked sane
+## (non-negative, fractions in range).
+func _check_combat_shape(path: String, record: Dictionary) -> bool:
+	if not record.has("player") or typeof(record["player"]) != TYPE_DICTIONARY:
+		_problems.append("%s: 'player' must be an object" % path)
+		return false
+	var player: Dictionary = record["player"]
+	for field in ["max_hp", "mana_max", "mana_regen", "move_speed", "radius",
+			"hurt_iframe_seconds", "dash_speed_mult", "dash_duration",
+			"dash_cooldown", "hitstop_seconds", "attack_move_mult",
+			"xp_use", "xp_kill", "respawn_seconds"]:
+		if not player.has(field) or typeof(player[field]) not in [TYPE_INT, TYPE_FLOAT] \
+				or float(player[field]) < 0.0:
+			_problems.append("%s: 'player.%s' must be a non-negative number" % [path, field])
+			return false
+	if not player.has("adrenaline") or typeof(player["adrenaline"]) != TYPE_DICTIONARY:
+		_problems.append("%s: 'player.adrenaline' must be an object" % path)
+		return false
+	var rush: Dictionary = player["adrenaline"]
+	for field in ["window_seconds", "speed_mult", "xp_stack", "xp_max", "timeout_seconds"]:
+		if not rush.has(field) or typeof(rush[field]) not in [TYPE_INT, TYPE_FLOAT] \
+				or float(rush[field]) < 0.0:
+			_problems.append("%s: 'player.adrenaline.%s' must be a non-negative number"
+					% [path, field])
+			return false
+	if not rush.has("kills") or not _is_int_value(rush["kills"]) or int(rush["kills"]) < 1:
+		_problems.append("%s: 'player.adrenaline.kills' must be a positive integer" % path)
+		return false
+	if not record.has("weapons") or typeof(record["weapons"]) != TYPE_DICTIONARY:
+		_problems.append("%s: 'weapons' must be an object" % path)
+		return false
+	var weapons: Dictionary = record["weapons"]
+	for type_id in COMBAT_WEAPON_TYPES:
+		if not weapons.has(type_id) or typeof(weapons[type_id]) != TYPE_DICTIONARY:
+			_problems.append("%s: 'weapons' has no definition for type '%s'" % [path, type_id])
+			return false
+		var weapon: Dictionary = weapons[type_id]
+		var off_hand := type_id in ["shield", "tome", "quiver"]
+		if off_hand and weapon.has("primary"):
+			_problems.append("%s: off-hand type '%s' must not define a primary" % [path, type_id])
+			return false
+		if not off_hand:
+			if not weapon.has("primary") or typeof(weapon["primary"]) != TYPE_DICTIONARY:
+				_problems.append("%s: main-hand type '%s' must define a primary" % [path, type_id])
+				return false
+			if not _check_attack_def(path, type_id, "primary", weapon["primary"], false):
+				return false
+		if not weapon.has("specials") or typeof(weapon["specials"]) != TYPE_ARRAY \
+				or (weapon["specials"] as Array).is_empty():
+			_problems.append("%s: type '%s' must define at least one special" % [path, type_id])
+			return false
+		var seen: Dictionary = {}
+		for entry in weapon["specials"]:
+			if typeof(entry) != TYPE_DICTIONARY:
+				_problems.append("%s: type '%s' has a special that is not an object"
+						% [path, type_id])
+				return false
+			var special: Dictionary = entry
+			if not _check_attack_def(path, type_id, str(special.get("id", "?")), special, true):
+				return false
+			if seen.has(str(special["id"])):
+				_problems.append("%s: type '%s' repeats special id '%s'"
+						% [path, type_id, str(special["id"])])
+				return false
+			seen[str(special["id"])] = true
+	return true
+
+
+## One attack definition's shape (a primary, or a special when
+## `special` is set — specials additionally carry their id,
+## name key, mana cost, cooldown, and windup: the fields the
+## one-equipped-special rule binds).
+func _check_attack_def(path: String, type_id: String, label: String,
+		def: Dictionary, special: bool) -> bool:
+	var where := "%s: type '%s' attack '%s'" % [path, type_id, label]
+	if not def.has("kind") or not COMBAT_ATTACK_KINDS.has(str(def["kind"])):
+		_problems.append("%s: 'kind' must be one of %s" % [where, ", ".join(COMBAT_ATTACK_KINDS)])
+		return false
+	if not def.has("damage") or typeof(def["damage"]) not in [TYPE_INT, TYPE_FLOAT] \
+			or float(def["damage"]) < 0.0:
+		_problems.append("%s: 'damage' must be a non-negative number" % where)
+		return false
+	for field in ["range", "arc_degrees", "duration_seconds", "knockback",
+			"poise_damage", "projectile_speed", "spread_degrees", "radius",
+			"target_distance", "lunge_distance"]:
+		if def.has(field) and (typeof(def[field]) not in [TYPE_INT, TYPE_FLOAT]
+				or float(def[field]) < 0.0):
+			_problems.append("%s: '%s' must be a non-negative number" % [where, field])
+			return false
+	if def.has("hit_at") and (typeof(def["hit_at"]) not in [TYPE_INT, TYPE_FLOAT]
+			or float(def["hit_at"]) < 0.0 or float(def["hit_at"]) > 1.0):
+		_problems.append("%s: 'hit_at' must be a fraction in [0, 1]" % where)
+		return false
+	if def.has("arc_degrees") and float(def["arc_degrees"]) > 360.0:
+		_problems.append("%s: 'arc_degrees' must not exceed 360" % where)
+		return false
+	if special:
+		for field in ["id", "name_key"]:
+			if not def.has(field) or typeof(def[field]) != TYPE_STRING \
+					or str(def[field]).is_empty():
+				_problems.append("%s: a special must carry a non-empty '%s'" % [where, field])
+				return false
+		if not str(def["name_key"]).begins_with("ability."):
+			_problems.append("%s: 'name_key' must be an ability.* string key" % where)
+			return false
+		for field in ["mana_cost", "cooldown_seconds", "windup_seconds"]:
+			if not def.has(field) or typeof(def[field]) not in [TYPE_INT, TYPE_FLOAT] \
+					or float(def[field]) < 0.0:
+				_problems.append("%s: '%s' must be a non-negative number" % [where, field])
 				return false
 	return true
 

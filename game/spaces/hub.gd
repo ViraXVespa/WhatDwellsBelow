@@ -14,9 +14,12 @@ extends Node2D
 ##   and selecting among a campaign's characters lives in the
 ##   hub): the same roster screen the title's Characters entry
 ##   opens (game/menus/roster_screen).
+## - The PRACTICE YARD (design/world/hub.md: the TEST DUMMY is
+##   a carried hub unit): the yard at the dummy hosts the
+##   player combat core (game/spaces/practice_yard).
 ##
-## Both are presentation over their services; the hub space
-## hosts them and owns neither board nor roster state.
+## All are presentation over their services; the hub space
+## hosts them and owns neither board, roster, nor combat state.
 
 var _flow: FlowService
 var _loc: LocService
@@ -27,6 +30,8 @@ var _campaign: CampaignSession
 @onready var _characters_button: Button = $UI/Doors/CharactersButton
 @onready var _board: BoardScreen = $BoardScreen
 @onready var _roster_screen: RosterScreen = $RosterScreen
+@onready var _yard: PracticeYard = $PracticeYard
+@onready var _dummy_label: Label = $DummyLabel
 
 
 func setup(flow: FlowService, loc: LocService) -> void:
@@ -50,6 +55,8 @@ func _ready() -> void:
 	var input := _flow.input_service()
 	_board.setup(_flow, _loc, input, quests)
 	_roster_screen.setup(_flow, _loc, input, roster)
+	_dummy_label.text = _loc.text("hub.dummy")
+	_yard.setup(_flow, _loc, input)
 	_board_button.disabled = quests == null
 	_characters_button.disabled = roster == null
 	_board_button.pressed.connect(func() -> void: _board.open())

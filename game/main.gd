@@ -15,6 +15,7 @@ var _quests: QuestService
 var _roster: RosterService
 var _progression: ProgressionService
 var _inventory: InventoryService
+var _combat: CombatService
 var _input: InputService
 var _settings: SettingsService
 var _audio: AudioService
@@ -54,6 +55,11 @@ func _ready() -> void:
 	# progression (the deepest-floor record and the out-levelling
 	# determination) when a caller does not state it.
 	_quests.bind_progression(_progression)
+	# The combat service (combat.md): flow drives its lifecycle
+	# at the character-choice seams; its core's XP grants bind
+	# the progression the same leg opened.
+	_combat = CombatService.new()
+	_combat.bind(_game_data)
 	_input = InputService.new()
 	add_child(_input)
 	_input.bind(_save, _loc)
@@ -76,6 +82,7 @@ func _ready() -> void:
 	# and run-end seams, and closes at return to title.
 	_flow.bind_progression(_progression)
 	_flow.bind_quests(_quests)
+	_flow.bind_combat(_combat)
 	# Flow also hands the roster, settings, and input services
 	# to the spaces it installs: the title and the hub compose
 	# their screens (roster home, notice board, the title's
@@ -94,7 +101,8 @@ func _ready() -> void:
 	# when it opens; it is not a space and no leg reaches it.
 	_pause = (load("res://game/menus/pause_menu.tscn") as PackedScene) \
 			.instantiate() as PauseMenu
-	_pause.setup(_flow, _loc, _input, _settings, _progression, _quests, _inventory)
+	_pause.setup(_flow, _loc, _input, _settings, _progression, _quests, _inventory,
+			_combat)
 	add_child(_pause)
 	_flow.show_main_menu()
 	if "--wdb-boot-smoke" in OS.get_cmdline_user_args():
@@ -130,6 +138,7 @@ func _boot_smoke() -> void:
 	problems.append_array(_inventory_smoke())
 	problems.append_array(_roster_smoke())
 	problems.append_array(_progression_smoke())
+	problems.append_array(_combat_smoke())
 	problems.append_array(await _input_smoke())
 	problems.append_array(await _menus_smoke())
 	print("WDB BOOT OK spaces=%s strings=%d subjects=%d sets=%d exports=%d data_problems=%d" % [
@@ -369,6 +378,57 @@ func _progression_smoke() -> Array[String]:
 	return problems
 
 
+## Combat verification, part of the boot smoke: the combat
+## service opens on a smoke character (a greatstaff delver),
+## the core's primary lands on a training dummy through the
+## texel seam and costs no mana, and the equipped special
+## spends its mana. The full behaviour (swap rules, i-frames,
+## hit-stop, XP pairings, death) is proven by
+## tests/combat_check.gd; this is the boot-level vital sign.
+func _combat_smoke() -> Array[String]:
+	var problems: Array[String] = []
+	var smoke := SaveService.new("user://wdb_combat_smoke")
+	smoke.bind_loc(_loc)
+	smoke.register_core_stores()
+	if not smoke.save_store("character", {"id": "smoke-delver",
+			"name": "Smoke Delver", "starting_configuration": "greatstaff",
+			"customization": {}, "created_with_version": ""}, "smoke-delver"):
+		problems.append("combat smoke: seeding the smoke character failed")
+	var prog := ProgressionService.new()
+	prog.bind(smoke, _game_data)
+	if not prog.open_character("smoke-delver"):
+		problems.append("combat smoke: opening progression failed")
+	var combat := CombatService.new()
+	combat.bind(_game_data)
+	if not combat.open_character("smoke-delver",
+			{"starting_configuration": "greatstaff"}, prog):
+		problems.append("combat smoke: opening the character failed")
+		problems.append_array(combat.problems())
+		return problems
+	var core := combat.player()
+	var dummy := TrainingDummy.new()
+	dummy.setup(Vector2(60, 0), 1000.0)
+	dummy.hit_test = func(_point: Vector2) -> bool: return true
+	core.set_dummy(dummy, 30.0)
+	core.tick(0.05, {"move": Vector2.ZERO, "aim": Vector2.RIGHT,
+			"attack_held": true})
+	core.tick(0.4, {"move": Vector2.ZERO, "aim": Vector2.RIGHT})
+	if int(dummy.report()["hits_taken"]) != 1:
+		problems.append("combat smoke: the primary did not land on the dummy")
+	if absf(core.mana - core.mana_max()) > 0.001:
+		problems.append("combat smoke: the primary cost mana")
+	core.tick(0.05, {"move": Vector2.ZERO, "aim": Vector2.RIGHT,
+			"special_just": true})
+	core.tick(0.3, {"move": Vector2.ZERO, "aim": Vector2.RIGHT})
+	if absf(core.mana - (core.mana_max() - 20.0)) > 0.5:
+		problems.append("combat smoke: the special did not spend its mana")
+	problems.append_array(combat.problems())
+	if problems.is_empty():
+		print("WDB COMBAT SMOKE OK specials=%d dummy_hits=%d" % [
+			combat.available_specials().size(), int(dummy.report()["hits_taken"])])
+	return problems
+
+
 ## Input verification, part of the boot smoke: the input service
 ## has filled the InputMap from the bind table (every table action
 ## present, the settled pad map in place — Use on X, Jump on A),
@@ -454,6 +514,9 @@ func _flow_smoke(visited: Array[String]) -> Array[String]:
 	smoke_quests.bind(smoke, _game_data, _loc)
 	smoke_quests.register_store()
 	_flow.bind_quests(smoke_quests)
+	var smoke_combat := CombatService.new()
+	smoke_combat.bind(_game_data)
+	_flow.bind_combat(smoke_combat)
 	_flow.bind_roster(roster)
 	# The run-end leg now presents the recap and waits for its
 	# Continue; the smoke drives the screen's own seam — skip the
@@ -493,6 +556,7 @@ func _flow_smoke(visited: Array[String]) -> Array[String]:
 	_flow.bind_save(_save)
 	_flow.bind_progression(_progression)
 	_flow.bind_quests(_quests)
+	_flow.bind_combat(_combat)
 	_flow.bind_roster(_roster)
 	if problems.is_empty():
 		print("WDB FLOW SMOKE OK legs=5 modal=1")

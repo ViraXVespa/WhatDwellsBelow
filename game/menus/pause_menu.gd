@@ -50,6 +50,7 @@ var _flow: FlowService
 var _loc: LocService
 var _input: InputService
 var _settings: SettingsService
+var _combat: CombatService
 var _fade := MenuFade.new()
 var _open := false
 var _current := ""
@@ -65,14 +66,16 @@ var _collected := false
 ## the real pages render from.
 func setup(flow: FlowService, loc: LocService, input: InputService,
 		settings: SettingsService, progression: ProgressionService,
-		quests: QuestService, inventory: InventoryService) -> void:
+		quests: QuestService, inventory: InventoryService,
+		combat: CombatService) -> void:
 	_collect()
 	_flow = flow
 	_loc = loc
 	_input = input
 	_settings = settings
+	_combat = combat
 	_pages["inventory"].setup(loc, inventory)
-	_pages["abilities"].setup(loc)
+	_pages["abilities"].setup(loc, combat)
 	_pages["skills"].setup(loc, progression)
 	_pages["quests"].setup(loc, quests)
 	_pages["settings"].setup(loc, settings, input)
@@ -167,6 +170,10 @@ func close() -> void:
 	else:
 		_flow.close_modal(MODAL_ID)
 	get_tree().paused = false
+	# Pause closing is a combat event (combat.md): a pending
+	# special swap lands now, with its fresh cooldown.
+	if _combat != null:
+		_combat.note_pause_closed()
 	if _input != null:
 		_input.pad().swallow_close()
 	_fade.fade_out(get_node("Root/Center/Panel") as Control,

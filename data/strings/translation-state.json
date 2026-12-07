@@ -1,6 +1,78 @@
 {
   "languages": {
     "de": {
+      "ability.great_axe.slam": {
+        "engine": "offline",
+        "source_hash": "5b180dc7cc325d7f",
+        "status": "draft",
+        "value_hash": "b2adca5020597e29"
+      },
+      "ability.great_axe.whirlwind": {
+        "engine": "offline",
+        "source_hash": "c976afe002884825",
+        "status": "draft",
+        "value_hash": "9ac832c60c3094ba"
+      },
+      "ability.greatstaff.chain_bolt": {
+        "engine": "offline",
+        "source_hash": "e672d3a8d977c27b",
+        "status": "draft",
+        "value_hash": "8c0a6f7809d5654f"
+      },
+      "ability.greatstaff.lightning_nova": {
+        "engine": "offline",
+        "source_hash": "3e19d18f5fd93320",
+        "status": "draft",
+        "value_hash": "1ee26216fe781762"
+      },
+      "ability.longbow.piercing_shot": {
+        "engine": "offline",
+        "source_hash": "6bdf1ae84933bf32",
+        "status": "draft",
+        "value_hash": "1ca1bccc57d39f0e"
+      },
+      "ability.longbow.volley": {
+        "engine": "offline",
+        "source_hash": "b14947b91e276297",
+        "status": "draft",
+        "value_hash": "0bc876793860b6fb"
+      },
+      "ability.quiver.rain_of_arrows": {
+        "engine": "offline",
+        "source_hash": "d5c63e29cc3280a7",
+        "status": "draft",
+        "value_hash": "c88f59ec56df9ee7"
+      },
+      "ability.shield.shield_slam": {
+        "engine": "offline",
+        "source_hash": "f570841009bf5e0e",
+        "status": "draft",
+        "value_hash": "897cc9602459f6ed"
+      },
+      "ability.shortbow.triple_shot": {
+        "engine": "offline",
+        "source_hash": "103a99a07b84a19c",
+        "status": "draft",
+        "value_hash": "ee31edf4f1ef5d1b"
+      },
+      "ability.sword.lunge_strike": {
+        "engine": "offline",
+        "source_hash": "403d81625982f394",
+        "status": "draft",
+        "value_hash": "8d614887282bcada"
+      },
+      "ability.tome.unleash": {
+        "engine": "offline",
+        "source_hash": "a8ffc6cae4d271ab",
+        "status": "draft",
+        "value_hash": "7e7618d0f6bc1f0e"
+      },
+      "ability.wand.arcane_burst": {
+        "engine": "offline",
+        "source_hash": "a3231e678f4e0fe1",
+        "status": "draft",
+        "value_hash": "de5478bead456af7"
+      },
       "board.abandon": {
         "engine": "offline",
         "source_hash": "d09252c46a7b55e6",
@@ -90,6 +162,12 @@
         "source_hash": "8e2c1f5958ad7097",
         "status": "draft",
         "value_hash": "6623437953b597e1"
+      },
+      "hub.dummy": {
+        "engine": "offline",
+        "source_hash": "e5218d976a968dfd",
+        "status": "draft",
+        "value_hash": "5f5581bc27dc009d"
       },
       "hub.notice_board": {
         "engine": "offline",
@@ -241,11 +319,53 @@
         "status": "draft",
         "value_hash": "b3fbd0f0332194eb"
       },
+      "menu.abilities.equipped": {
+        "engine": "offline",
+        "source_hash": "c4dc8a3877a429eb",
+        "status": "draft",
+        "value_hash": "e99ddac45e92fec4"
+      },
+      "menu.abilities.mana_cost": {
+        "engine": "offline",
+        "source_hash": "c498671b6b6e3d17",
+        "status": "draft",
+        "value_hash": "e83ddb1ad5f0583f"
+      },
+      "menu.abilities.no_delver": {
+        "engine": "offline",
+        "source_hash": "2b07ca238968d368",
+        "status": "draft",
+        "value_hash": "617eb5f13db7295f"
+      },
       "menu.abilities.note": {
         "engine": "offline",
-        "source_hash": "94091aabee87297a",
+        "source_hash": "6deddcf8b9447aee",
         "status": "draft",
-        "value_hash": "589108099382ee6b"
+        "value_hash": "f369e4a426d113fd"
+      },
+      "menu.abilities.on_cooldown": {
+        "engine": "offline",
+        "source_hash": "5e96357737fd4823",
+        "status": "draft",
+        "value_hash": "97e796a1ddce3f82"
+      },
+      "menu.abilities.pending": {
+        "engine": "offline",
+        "source_hash": "9015f7dbdde729da",
+        "status": "draft",
+        "value_hash": "75f033753f8d8d63"
+      },
+      "menu.abilities.primary_tag": {
+        "engine": "offline",
+        "source_hash": "5ecdbaec7148f128",
+        "status": "draft",
+        "value_hash": "b9eefca89c9616b1"
+      },
+      "menu.abilities.swap_refused": {
+        "engine": "offline",
+        "source_hash": "693f632f2ea468d4",
+        "status": "draft",
+        "value_hash": "964a0f4af5b068ec"
       },
       "menu.back": {
         "engine": "offline",
@@ -1059,6 +1179,78 @@
       }
     },
     "es": {
+      "ability.great_axe.slam": {
+        "engine": "offline",
+        "source_hash": "5b180dc7cc325d7f",
+        "status": "draft",
+        "value_hash": "b2adca5020597e29"
+      },
+      "ability.great_axe.whirlwind": {
+        "engine": "offline",
+        "source_hash": "c976afe002884825",
+        "status": "draft",
+        "value_hash": "9ac832c60c3094ba"
+      },
+      "ability.greatstaff.chain_bolt": {
+        "engine": "offline",
+        "source_hash": "e672d3a8d977c27b",
+        "status": "draft",
+        "value_hash": "8c0a6f7809d5654f"
+      },
+      "ability.greatstaff.lightning_nova": {
+        "engine": "offline",
+        "source_hash": "3e19d18f5fd93320",
+        "status": "draft",
+        "value_hash": "1ee26216fe781762"
+      },
+      "ability.longbow.piercing_shot": {
+        "engine": "offline",
+        "source_hash": "6bdf1ae84933bf32",
+        "status": "draft",
+        "value_hash": "1ca1bccc57d39f0e"
+      },
+      "ability.longbow.volley": {
+        "engine": "offline",
+        "source_hash": "b14947b91e276297",
+        "status": "draft",
+        "value_hash": "0bc876793860b6fb"
+      },
+      "ability.quiver.rain_of_arrows": {
+        "engine": "offline",
+        "source_hash": "d5c63e29cc3280a7",
+        "status": "draft",
+        "value_hash": "c88f59ec56df9ee7"
+      },
+      "ability.shield.shield_slam": {
+        "engine": "offline",
+        "source_hash": "f570841009bf5e0e",
+        "status": "draft",
+        "value_hash": "897cc9602459f6ed"
+      },
+      "ability.shortbow.triple_shot": {
+        "engine": "offline",
+        "source_hash": "103a99a07b84a19c",
+        "status": "draft",
+        "value_hash": "ee31edf4f1ef5d1b"
+      },
+      "ability.sword.lunge_strike": {
+        "engine": "offline",
+        "source_hash": "403d81625982f394",
+        "status": "draft",
+        "value_hash": "8d614887282bcada"
+      },
+      "ability.tome.unleash": {
+        "engine": "offline",
+        "source_hash": "a8ffc6cae4d271ab",
+        "status": "draft",
+        "value_hash": "7e7618d0f6bc1f0e"
+      },
+      "ability.wand.arcane_burst": {
+        "engine": "offline",
+        "source_hash": "a3231e678f4e0fe1",
+        "status": "draft",
+        "value_hash": "de5478bead456af7"
+      },
       "board.abandon": {
         "engine": "offline",
         "source_hash": "d09252c46a7b55e6",
@@ -1148,6 +1340,12 @@
         "source_hash": "8e2c1f5958ad7097",
         "status": "draft",
         "value_hash": "6623437953b597e1"
+      },
+      "hub.dummy": {
+        "engine": "offline",
+        "source_hash": "e5218d976a968dfd",
+        "status": "draft",
+        "value_hash": "5f5581bc27dc009d"
       },
       "hub.notice_board": {
         "engine": "offline",
@@ -1299,11 +1497,53 @@
         "status": "draft",
         "value_hash": "b3fbd0f0332194eb"
       },
+      "menu.abilities.equipped": {
+        "engine": "offline",
+        "source_hash": "c4dc8a3877a429eb",
+        "status": "draft",
+        "value_hash": "e99ddac45e92fec4"
+      },
+      "menu.abilities.mana_cost": {
+        "engine": "offline",
+        "source_hash": "c498671b6b6e3d17",
+        "status": "draft",
+        "value_hash": "e83ddb1ad5f0583f"
+      },
+      "menu.abilities.no_delver": {
+        "engine": "offline",
+        "source_hash": "2b07ca238968d368",
+        "status": "draft",
+        "value_hash": "617eb5f13db7295f"
+      },
       "menu.abilities.note": {
         "engine": "offline",
-        "source_hash": "94091aabee87297a",
+        "source_hash": "6deddcf8b9447aee",
         "status": "draft",
-        "value_hash": "589108099382ee6b"
+        "value_hash": "f369e4a426d113fd"
+      },
+      "menu.abilities.on_cooldown": {
+        "engine": "offline",
+        "source_hash": "5e96357737fd4823",
+        "status": "draft",
+        "value_hash": "97e796a1ddce3f82"
+      },
+      "menu.abilities.pending": {
+        "engine": "offline",
+        "source_hash": "9015f7dbdde729da",
+        "status": "draft",
+        "value_hash": "75f033753f8d8d63"
+      },
+      "menu.abilities.primary_tag": {
+        "engine": "offline",
+        "source_hash": "5ecdbaec7148f128",
+        "status": "draft",
+        "value_hash": "b9eefca89c9616b1"
+      },
+      "menu.abilities.swap_refused": {
+        "engine": "offline",
+        "source_hash": "693f632f2ea468d4",
+        "status": "draft",
+        "value_hash": "964a0f4af5b068ec"
       },
       "menu.back": {
         "engine": "offline",
@@ -2117,6 +2357,78 @@
       }
     },
     "fr": {
+      "ability.great_axe.slam": {
+        "engine": "offline",
+        "source_hash": "5b180dc7cc325d7f",
+        "status": "draft",
+        "value_hash": "b2adca5020597e29"
+      },
+      "ability.great_axe.whirlwind": {
+        "engine": "offline",
+        "source_hash": "c976afe002884825",
+        "status": "draft",
+        "value_hash": "9ac832c60c3094ba"
+      },
+      "ability.greatstaff.chain_bolt": {
+        "engine": "offline",
+        "source_hash": "e672d3a8d977c27b",
+        "status": "draft",
+        "value_hash": "8c0a6f7809d5654f"
+      },
+      "ability.greatstaff.lightning_nova": {
+        "engine": "offline",
+        "source_hash": "3e19d18f5fd93320",
+        "status": "draft",
+        "value_hash": "1ee26216fe781762"
+      },
+      "ability.longbow.piercing_shot": {
+        "engine": "offline",
+        "source_hash": "6bdf1ae84933bf32",
+        "status": "draft",
+        "value_hash": "1ca1bccc57d39f0e"
+      },
+      "ability.longbow.volley": {
+        "engine": "offline",
+        "source_hash": "b14947b91e276297",
+        "status": "draft",
+        "value_hash": "0bc876793860b6fb"
+      },
+      "ability.quiver.rain_of_arrows": {
+        "engine": "offline",
+        "source_hash": "d5c63e29cc3280a7",
+        "status": "draft",
+        "value_hash": "c88f59ec56df9ee7"
+      },
+      "ability.shield.shield_slam": {
+        "engine": "offline",
+        "source_hash": "f570841009bf5e0e",
+        "status": "draft",
+        "value_hash": "897cc9602459f6ed"
+      },
+      "ability.shortbow.triple_shot": {
+        "engine": "offline",
+        "source_hash": "103a99a07b84a19c",
+        "status": "draft",
+        "value_hash": "ee31edf4f1ef5d1b"
+      },
+      "ability.sword.lunge_strike": {
+        "engine": "offline",
+        "source_hash": "403d81625982f394",
+        "status": "draft",
+        "value_hash": "8d614887282bcada"
+      },
+      "ability.tome.unleash": {
+        "engine": "offline",
+        "source_hash": "a8ffc6cae4d271ab",
+        "status": "draft",
+        "value_hash": "7e7618d0f6bc1f0e"
+      },
+      "ability.wand.arcane_burst": {
+        "engine": "offline",
+        "source_hash": "a3231e678f4e0fe1",
+        "status": "draft",
+        "value_hash": "de5478bead456af7"
+      },
       "board.abandon": {
         "engine": "offline",
         "source_hash": "d09252c46a7b55e6",
@@ -2206,6 +2518,12 @@
         "source_hash": "8e2c1f5958ad7097",
         "status": "draft",
         "value_hash": "6623437953b597e1"
+      },
+      "hub.dummy": {
+        "engine": "offline",
+        "source_hash": "e5218d976a968dfd",
+        "status": "draft",
+        "value_hash": "5f5581bc27dc009d"
       },
       "hub.notice_board": {
         "engine": "offline",
@@ -2357,11 +2675,53 @@
         "status": "draft",
         "value_hash": "b3fbd0f0332194eb"
       },
+      "menu.abilities.equipped": {
+        "engine": "offline",
+        "source_hash": "c4dc8a3877a429eb",
+        "status": "draft",
+        "value_hash": "e99ddac45e92fec4"
+      },
+      "menu.abilities.mana_cost": {
+        "engine": "offline",
+        "source_hash": "c498671b6b6e3d17",
+        "status": "draft",
+        "value_hash": "e83ddb1ad5f0583f"
+      },
+      "menu.abilities.no_delver": {
+        "engine": "offline",
+        "source_hash": "2b07ca238968d368",
+        "status": "draft",
+        "value_hash": "617eb5f13db7295f"
+      },
       "menu.abilities.note": {
         "engine": "offline",
-        "source_hash": "94091aabee87297a",
+        "source_hash": "6deddcf8b9447aee",
         "status": "draft",
-        "value_hash": "589108099382ee6b"
+        "value_hash": "f369e4a426d113fd"
+      },
+      "menu.abilities.on_cooldown": {
+        "engine": "offline",
+        "source_hash": "5e96357737fd4823",
+        "status": "draft",
+        "value_hash": "97e796a1ddce3f82"
+      },
+      "menu.abilities.pending": {
+        "engine": "offline",
+        "source_hash": "9015f7dbdde729da",
+        "status": "draft",
+        "value_hash": "75f033753f8d8d63"
+      },
+      "menu.abilities.primary_tag": {
+        "engine": "offline",
+        "source_hash": "5ecdbaec7148f128",
+        "status": "draft",
+        "value_hash": "b9eefca89c9616b1"
+      },
+      "menu.abilities.swap_refused": {
+        "engine": "offline",
+        "source_hash": "693f632f2ea468d4",
+        "status": "draft",
+        "value_hash": "964a0f4af5b068ec"
       },
       "menu.back": {
         "engine": "offline",
@@ -3175,6 +3535,78 @@
       }
     },
     "ja": {
+      "ability.great_axe.slam": {
+        "engine": "offline",
+        "source_hash": "5b180dc7cc325d7f",
+        "status": "draft",
+        "value_hash": "b2adca5020597e29"
+      },
+      "ability.great_axe.whirlwind": {
+        "engine": "offline",
+        "source_hash": "c976afe002884825",
+        "status": "draft",
+        "value_hash": "9ac832c60c3094ba"
+      },
+      "ability.greatstaff.chain_bolt": {
+        "engine": "offline",
+        "source_hash": "e672d3a8d977c27b",
+        "status": "draft",
+        "value_hash": "8c0a6f7809d5654f"
+      },
+      "ability.greatstaff.lightning_nova": {
+        "engine": "offline",
+        "source_hash": "3e19d18f5fd93320",
+        "status": "draft",
+        "value_hash": "1ee26216fe781762"
+      },
+      "ability.longbow.piercing_shot": {
+        "engine": "offline",
+        "source_hash": "6bdf1ae84933bf32",
+        "status": "draft",
+        "value_hash": "1ca1bccc57d39f0e"
+      },
+      "ability.longbow.volley": {
+        "engine": "offline",
+        "source_hash": "b14947b91e276297",
+        "status": "draft",
+        "value_hash": "0bc876793860b6fb"
+      },
+      "ability.quiver.rain_of_arrows": {
+        "engine": "offline",
+        "source_hash": "d5c63e29cc3280a7",
+        "status": "draft",
+        "value_hash": "c88f59ec56df9ee7"
+      },
+      "ability.shield.shield_slam": {
+        "engine": "offline",
+        "source_hash": "f570841009bf5e0e",
+        "status": "draft",
+        "value_hash": "897cc9602459f6ed"
+      },
+      "ability.shortbow.triple_shot": {
+        "engine": "offline",
+        "source_hash": "103a99a07b84a19c",
+        "status": "draft",
+        "value_hash": "ee31edf4f1ef5d1b"
+      },
+      "ability.sword.lunge_strike": {
+        "engine": "offline",
+        "source_hash": "403d81625982f394",
+        "status": "draft",
+        "value_hash": "8d614887282bcada"
+      },
+      "ability.tome.unleash": {
+        "engine": "offline",
+        "source_hash": "a8ffc6cae4d271ab",
+        "status": "draft",
+        "value_hash": "7e7618d0f6bc1f0e"
+      },
+      "ability.wand.arcane_burst": {
+        "engine": "offline",
+        "source_hash": "a3231e678f4e0fe1",
+        "status": "draft",
+        "value_hash": "de5478bead456af7"
+      },
       "board.abandon": {
         "engine": "offline",
         "source_hash": "d09252c46a7b55e6",
@@ -3264,6 +3696,12 @@
         "source_hash": "8e2c1f5958ad7097",
         "status": "draft",
         "value_hash": "6623437953b597e1"
+      },
+      "hub.dummy": {
+        "engine": "offline",
+        "source_hash": "e5218d976a968dfd",
+        "status": "draft",
+        "value_hash": "5f5581bc27dc009d"
       },
       "hub.notice_board": {
         "engine": "offline",
@@ -3415,11 +3853,53 @@
         "status": "draft",
         "value_hash": "b3fbd0f0332194eb"
       },
+      "menu.abilities.equipped": {
+        "engine": "offline",
+        "source_hash": "c4dc8a3877a429eb",
+        "status": "draft",
+        "value_hash": "e99ddac45e92fec4"
+      },
+      "menu.abilities.mana_cost": {
+        "engine": "offline",
+        "source_hash": "c498671b6b6e3d17",
+        "status": "draft",
+        "value_hash": "e83ddb1ad5f0583f"
+      },
+      "menu.abilities.no_delver": {
+        "engine": "offline",
+        "source_hash": "2b07ca238968d368",
+        "status": "draft",
+        "value_hash": "617eb5f13db7295f"
+      },
       "menu.abilities.note": {
         "engine": "offline",
-        "source_hash": "94091aabee87297a",
+        "source_hash": "6deddcf8b9447aee",
         "status": "draft",
-        "value_hash": "589108099382ee6b"
+        "value_hash": "f369e4a426d113fd"
+      },
+      "menu.abilities.on_cooldown": {
+        "engine": "offline",
+        "source_hash": "5e96357737fd4823",
+        "status": "draft",
+        "value_hash": "97e796a1ddce3f82"
+      },
+      "menu.abilities.pending": {
+        "engine": "offline",
+        "source_hash": "9015f7dbdde729da",
+        "status": "draft",
+        "value_hash": "75f033753f8d8d63"
+      },
+      "menu.abilities.primary_tag": {
+        "engine": "offline",
+        "source_hash": "5ecdbaec7148f128",
+        "status": "draft",
+        "value_hash": "b9eefca89c9616b1"
+      },
+      "menu.abilities.swap_refused": {
+        "engine": "offline",
+        "source_hash": "693f632f2ea468d4",
+        "status": "draft",
+        "value_hash": "964a0f4af5b068ec"
       },
       "menu.back": {
         "engine": "offline",
@@ -4233,6 +4713,78 @@
       }
     },
     "ko": {
+      "ability.great_axe.slam": {
+        "engine": "offline",
+        "source_hash": "5b180dc7cc325d7f",
+        "status": "draft",
+        "value_hash": "b2adca5020597e29"
+      },
+      "ability.great_axe.whirlwind": {
+        "engine": "offline",
+        "source_hash": "c976afe002884825",
+        "status": "draft",
+        "value_hash": "9ac832c60c3094ba"
+      },
+      "ability.greatstaff.chain_bolt": {
+        "engine": "offline",
+        "source_hash": "e672d3a8d977c27b",
+        "status": "draft",
+        "value_hash": "8c0a6f7809d5654f"
+      },
+      "ability.greatstaff.lightning_nova": {
+        "engine": "offline",
+        "source_hash": "3e19d18f5fd93320",
+        "status": "draft",
+        "value_hash": "1ee26216fe781762"
+      },
+      "ability.longbow.piercing_shot": {
+        "engine": "offline",
+        "source_hash": "6bdf1ae84933bf32",
+        "status": "draft",
+        "value_hash": "1ca1bccc57d39f0e"
+      },
+      "ability.longbow.volley": {
+        "engine": "offline",
+        "source_hash": "b14947b91e276297",
+        "status": "draft",
+        "value_hash": "0bc876793860b6fb"
+      },
+      "ability.quiver.rain_of_arrows": {
+        "engine": "offline",
+        "source_hash": "d5c63e29cc3280a7",
+        "status": "draft",
+        "value_hash": "c88f59ec56df9ee7"
+      },
+      "ability.shield.shield_slam": {
+        "engine": "offline",
+        "source_hash": "f570841009bf5e0e",
+        "status": "draft",
+        "value_hash": "897cc9602459f6ed"
+      },
+      "ability.shortbow.triple_shot": {
+        "engine": "offline",
+        "source_hash": "103a99a07b84a19c",
+        "status": "draft",
+        "value_hash": "ee31edf4f1ef5d1b"
+      },
+      "ability.sword.lunge_strike": {
+        "engine": "offline",
+        "source_hash": "403d81625982f394",
+        "status": "draft",
+        "value_hash": "8d614887282bcada"
+      },
+      "ability.tome.unleash": {
+        "engine": "offline",
+        "source_hash": "a8ffc6cae4d271ab",
+        "status": "draft",
+        "value_hash": "7e7618d0f6bc1f0e"
+      },
+      "ability.wand.arcane_burst": {
+        "engine": "offline",
+        "source_hash": "a3231e678f4e0fe1",
+        "status": "draft",
+        "value_hash": "de5478bead456af7"
+      },
       "board.abandon": {
         "engine": "offline",
         "source_hash": "d09252c46a7b55e6",
@@ -4322,6 +4874,12 @@
         "source_hash": "8e2c1f5958ad7097",
         "status": "draft",
         "value_hash": "6623437953b597e1"
+      },
+      "hub.dummy": {
+        "engine": "offline",
+        "source_hash": "e5218d976a968dfd",
+        "status": "draft",
+        "value_hash": "5f5581bc27dc009d"
       },
       "hub.notice_board": {
         "engine": "offline",
@@ -4473,11 +5031,53 @@
         "status": "draft",
         "value_hash": "b3fbd0f0332194eb"
       },
+      "menu.abilities.equipped": {
+        "engine": "offline",
+        "source_hash": "c4dc8a3877a429eb",
+        "status": "draft",
+        "value_hash": "e99ddac45e92fec4"
+      },
+      "menu.abilities.mana_cost": {
+        "engine": "offline",
+        "source_hash": "c498671b6b6e3d17",
+        "status": "draft",
+        "value_hash": "e83ddb1ad5f0583f"
+      },
+      "menu.abilities.no_delver": {
+        "engine": "offline",
+        "source_hash": "2b07ca238968d368",
+        "status": "draft",
+        "value_hash": "617eb5f13db7295f"
+      },
       "menu.abilities.note": {
         "engine": "offline",
-        "source_hash": "94091aabee87297a",
+        "source_hash": "6deddcf8b9447aee",
         "status": "draft",
-        "value_hash": "589108099382ee6b"
+        "value_hash": "f369e4a426d113fd"
+      },
+      "menu.abilities.on_cooldown": {
+        "engine": "offline",
+        "source_hash": "5e96357737fd4823",
+        "status": "draft",
+        "value_hash": "97e796a1ddce3f82"
+      },
+      "menu.abilities.pending": {
+        "engine": "offline",
+        "source_hash": "9015f7dbdde729da",
+        "status": "draft",
+        "value_hash": "75f033753f8d8d63"
+      },
+      "menu.abilities.primary_tag": {
+        "engine": "offline",
+        "source_hash": "5ecdbaec7148f128",
+        "status": "draft",
+        "value_hash": "b9eefca89c9616b1"
+      },
+      "menu.abilities.swap_refused": {
+        "engine": "offline",
+        "source_hash": "693f632f2ea468d4",
+        "status": "draft",
+        "value_hash": "964a0f4af5b068ec"
       },
       "menu.back": {
         "engine": "offline",
@@ -5291,6 +5891,78 @@
       }
     },
     "pt-BR": {
+      "ability.great_axe.slam": {
+        "engine": "offline",
+        "source_hash": "5b180dc7cc325d7f",
+        "status": "draft",
+        "value_hash": "b2adca5020597e29"
+      },
+      "ability.great_axe.whirlwind": {
+        "engine": "offline",
+        "source_hash": "c976afe002884825",
+        "status": "draft",
+        "value_hash": "9ac832c60c3094ba"
+      },
+      "ability.greatstaff.chain_bolt": {
+        "engine": "offline",
+        "source_hash": "e672d3a8d977c27b",
+        "status": "draft",
+        "value_hash": "8c0a6f7809d5654f"
+      },
+      "ability.greatstaff.lightning_nova": {
+        "engine": "offline",
+        "source_hash": "3e19d18f5fd93320",
+        "status": "draft",
+        "value_hash": "1ee26216fe781762"
+      },
+      "ability.longbow.piercing_shot": {
+        "engine": "offline",
+        "source_hash": "6bdf1ae84933bf32",
+        "status": "draft",
+        "value_hash": "1ca1bccc57d39f0e"
+      },
+      "ability.longbow.volley": {
+        "engine": "offline",
+        "source_hash": "b14947b91e276297",
+        "status": "draft",
+        "value_hash": "0bc876793860b6fb"
+      },
+      "ability.quiver.rain_of_arrows": {
+        "engine": "offline",
+        "source_hash": "d5c63e29cc3280a7",
+        "status": "draft",
+        "value_hash": "c88f59ec56df9ee7"
+      },
+      "ability.shield.shield_slam": {
+        "engine": "offline",
+        "source_hash": "f570841009bf5e0e",
+        "status": "draft",
+        "value_hash": "897cc9602459f6ed"
+      },
+      "ability.shortbow.triple_shot": {
+        "engine": "offline",
+        "source_hash": "103a99a07b84a19c",
+        "status": "draft",
+        "value_hash": "ee31edf4f1ef5d1b"
+      },
+      "ability.sword.lunge_strike": {
+        "engine": "offline",
+        "source_hash": "403d81625982f394",
+        "status": "draft",
+        "value_hash": "8d614887282bcada"
+      },
+      "ability.tome.unleash": {
+        "engine": "offline",
+        "source_hash": "a8ffc6cae4d271ab",
+        "status": "draft",
+        "value_hash": "7e7618d0f6bc1f0e"
+      },
+      "ability.wand.arcane_burst": {
+        "engine": "offline",
+        "source_hash": "a3231e678f4e0fe1",
+        "status": "draft",
+        "value_hash": "de5478bead456af7"
+      },
       "board.abandon": {
         "engine": "offline",
         "source_hash": "d09252c46a7b55e6",
@@ -5380,6 +6052,12 @@
         "source_hash": "8e2c1f5958ad7097",
         "status": "draft",
         "value_hash": "6623437953b597e1"
+      },
+      "hub.dummy": {
+        "engine": "offline",
+        "source_hash": "e5218d976a968dfd",
+        "status": "draft",
+        "value_hash": "5f5581bc27dc009d"
       },
       "hub.notice_board": {
         "engine": "offline",
@@ -5531,11 +6209,53 @@
         "status": "draft",
         "value_hash": "b3fbd0f0332194eb"
       },
+      "menu.abilities.equipped": {
+        "engine": "offline",
+        "source_hash": "c4dc8a3877a429eb",
+        "status": "draft",
+        "value_hash": "e99ddac45e92fec4"
+      },
+      "menu.abilities.mana_cost": {
+        "engine": "offline",
+        "source_hash": "c498671b6b6e3d17",
+        "status": "draft",
+        "value_hash": "e83ddb1ad5f0583f"
+      },
+      "menu.abilities.no_delver": {
+        "engine": "offline",
+        "source_hash": "2b07ca238968d368",
+        "status": "draft",
+        "value_hash": "617eb5f13db7295f"
+      },
       "menu.abilities.note": {
         "engine": "offline",
-        "source_hash": "94091aabee87297a",
+        "source_hash": "6deddcf8b9447aee",
         "status": "draft",
-        "value_hash": "589108099382ee6b"
+        "value_hash": "f369e4a426d113fd"
+      },
+      "menu.abilities.on_cooldown": {
+        "engine": "offline",
+        "source_hash": "5e96357737fd4823",
+        "status": "draft",
+        "value_hash": "97e796a1ddce3f82"
+      },
+      "menu.abilities.pending": {
+        "engine": "offline",
+        "source_hash": "9015f7dbdde729da",
+        "status": "draft",
+        "value_hash": "75f033753f8d8d63"
+      },
+      "menu.abilities.primary_tag": {
+        "engine": "offline",
+        "source_hash": "5ecdbaec7148f128",
+        "status": "draft",
+        "value_hash": "b9eefca89c9616b1"
+      },
+      "menu.abilities.swap_refused": {
+        "engine": "offline",
+        "source_hash": "693f632f2ea468d4",
+        "status": "draft",
+        "value_hash": "964a0f4af5b068ec"
       },
       "menu.back": {
         "engine": "offline",
@@ -6349,6 +7069,78 @@
       }
     },
     "ru": {
+      "ability.great_axe.slam": {
+        "engine": "offline",
+        "source_hash": "5b180dc7cc325d7f",
+        "status": "draft",
+        "value_hash": "b2adca5020597e29"
+      },
+      "ability.great_axe.whirlwind": {
+        "engine": "offline",
+        "source_hash": "c976afe002884825",
+        "status": "draft",
+        "value_hash": "9ac832c60c3094ba"
+      },
+      "ability.greatstaff.chain_bolt": {
+        "engine": "offline",
+        "source_hash": "e672d3a8d977c27b",
+        "status": "draft",
+        "value_hash": "8c0a6f7809d5654f"
+      },
+      "ability.greatstaff.lightning_nova": {
+        "engine": "offline",
+        "source_hash": "3e19d18f5fd93320",
+        "status": "draft",
+        "value_hash": "1ee26216fe781762"
+      },
+      "ability.longbow.piercing_shot": {
+        "engine": "offline",
+        "source_hash": "6bdf1ae84933bf32",
+        "status": "draft",
+        "value_hash": "1ca1bccc57d39f0e"
+      },
+      "ability.longbow.volley": {
+        "engine": "offline",
+        "source_hash": "b14947b91e276297",
+        "status": "draft",
+        "value_hash": "0bc876793860b6fb"
+      },
+      "ability.quiver.rain_of_arrows": {
+        "engine": "offline",
+        "source_hash": "d5c63e29cc3280a7",
+        "status": "draft",
+        "value_hash": "c88f59ec56df9ee7"
+      },
+      "ability.shield.shield_slam": {
+        "engine": "offline",
+        "source_hash": "f570841009bf5e0e",
+        "status": "draft",
+        "value_hash": "897cc9602459f6ed"
+      },
+      "ability.shortbow.triple_shot": {
+        "engine": "offline",
+        "source_hash": "103a99a07b84a19c",
+        "status": "draft",
+        "value_hash": "ee31edf4f1ef5d1b"
+      },
+      "ability.sword.lunge_strike": {
+        "engine": "offline",
+        "source_hash": "403d81625982f394",
+        "status": "draft",
+        "value_hash": "8d614887282bcada"
+      },
+      "ability.tome.unleash": {
+        "engine": "offline",
+        "source_hash": "a8ffc6cae4d271ab",
+        "status": "draft",
+        "value_hash": "7e7618d0f6bc1f0e"
+      },
+      "ability.wand.arcane_burst": {
+        "engine": "offline",
+        "source_hash": "a3231e678f4e0fe1",
+        "status": "draft",
+        "value_hash": "de5478bead456af7"
+      },
       "board.abandon": {
         "engine": "offline",
         "source_hash": "d09252c46a7b55e6",
@@ -6438,6 +7230,12 @@
         "source_hash": "8e2c1f5958ad7097",
         "status": "draft",
         "value_hash": "6623437953b597e1"
+      },
+      "hub.dummy": {
+        "engine": "offline",
+        "source_hash": "e5218d976a968dfd",
+        "status": "draft",
+        "value_hash": "5f5581bc27dc009d"
       },
       "hub.notice_board": {
         "engine": "offline",
@@ -6589,11 +7387,53 @@
         "status": "draft",
         "value_hash": "b3fbd0f0332194eb"
       },
+      "menu.abilities.equipped": {
+        "engine": "offline",
+        "source_hash": "c4dc8a3877a429eb",
+        "status": "draft",
+        "value_hash": "e99ddac45e92fec4"
+      },
+      "menu.abilities.mana_cost": {
+        "engine": "offline",
+        "source_hash": "c498671b6b6e3d17",
+        "status": "draft",
+        "value_hash": "e83ddb1ad5f0583f"
+      },
+      "menu.abilities.no_delver": {
+        "engine": "offline",
+        "source_hash": "2b07ca238968d368",
+        "status": "draft",
+        "value_hash": "617eb5f13db7295f"
+      },
       "menu.abilities.note": {
         "engine": "offline",
-        "source_hash": "94091aabee87297a",
+        "source_hash": "6deddcf8b9447aee",
         "status": "draft",
-        "value_hash": "589108099382ee6b"
+        "value_hash": "f369e4a426d113fd"
+      },
+      "menu.abilities.on_cooldown": {
+        "engine": "offline",
+        "source_hash": "5e96357737fd4823",
+        "status": "draft",
+        "value_hash": "97e796a1ddce3f82"
+      },
+      "menu.abilities.pending": {
+        "engine": "offline",
+        "source_hash": "9015f7dbdde729da",
+        "status": "draft",
+        "value_hash": "75f033753f8d8d63"
+      },
+      "menu.abilities.primary_tag": {
+        "engine": "offline",
+        "source_hash": "5ecdbaec7148f128",
+        "status": "draft",
+        "value_hash": "b9eefca89c9616b1"
+      },
+      "menu.abilities.swap_refused": {
+        "engine": "offline",
+        "source_hash": "693f632f2ea468d4",
+        "status": "draft",
+        "value_hash": "964a0f4af5b068ec"
       },
       "menu.back": {
         "engine": "offline",
@@ -7407,6 +8247,78 @@
       }
     },
     "sv": {
+      "ability.great_axe.slam": {
+        "engine": "offline",
+        "source_hash": "5b180dc7cc325d7f",
+        "status": "draft",
+        "value_hash": "b2adca5020597e29"
+      },
+      "ability.great_axe.whirlwind": {
+        "engine": "offline",
+        "source_hash": "c976afe002884825",
+        "status": "draft",
+        "value_hash": "9ac832c60c3094ba"
+      },
+      "ability.greatstaff.chain_bolt": {
+        "engine": "offline",
+        "source_hash": "e672d3a8d977c27b",
+        "status": "draft",
+        "value_hash": "8c0a6f7809d5654f"
+      },
+      "ability.greatstaff.lightning_nova": {
+        "engine": "offline",
+        "source_hash": "3e19d18f5fd93320",
+        "status": "draft",
+        "value_hash": "1ee26216fe781762"
+      },
+      "ability.longbow.piercing_shot": {
+        "engine": "offline",
+        "source_hash": "6bdf1ae84933bf32",
+        "status": "draft",
+        "value_hash": "1ca1bccc57d39f0e"
+      },
+      "ability.longbow.volley": {
+        "engine": "offline",
+        "source_hash": "b14947b91e276297",
+        "status": "draft",
+        "value_hash": "0bc876793860b6fb"
+      },
+      "ability.quiver.rain_of_arrows": {
+        "engine": "offline",
+        "source_hash": "d5c63e29cc3280a7",
+        "status": "draft",
+        "value_hash": "c88f59ec56df9ee7"
+      },
+      "ability.shield.shield_slam": {
+        "engine": "offline",
+        "source_hash": "f570841009bf5e0e",
+        "status": "draft",
+        "value_hash": "897cc9602459f6ed"
+      },
+      "ability.shortbow.triple_shot": {
+        "engine": "offline",
+        "source_hash": "103a99a07b84a19c",
+        "status": "draft",
+        "value_hash": "ee31edf4f1ef5d1b"
+      },
+      "ability.sword.lunge_strike": {
+        "engine": "offline",
+        "source_hash": "403d81625982f394",
+        "status": "draft",
+        "value_hash": "8d614887282bcada"
+      },
+      "ability.tome.unleash": {
+        "engine": "offline",
+        "source_hash": "a8ffc6cae4d271ab",
+        "status": "draft",
+        "value_hash": "7e7618d0f6bc1f0e"
+      },
+      "ability.wand.arcane_burst": {
+        "engine": "offline",
+        "source_hash": "a3231e678f4e0fe1",
+        "status": "draft",
+        "value_hash": "de5478bead456af7"
+      },
       "board.abandon": {
         "engine": "offline",
         "source_hash": "d09252c46a7b55e6",
@@ -7496,6 +8408,12 @@
         "source_hash": "8e2c1f5958ad7097",
         "status": "draft",
         "value_hash": "6623437953b597e1"
+      },
+      "hub.dummy": {
+        "engine": "offline",
+        "source_hash": "e5218d976a968dfd",
+        "status": "draft",
+        "value_hash": "5f5581bc27dc009d"
       },
       "hub.notice_board": {
         "engine": "offline",
@@ -7647,11 +8565,53 @@
         "status": "draft",
         "value_hash": "b3fbd0f0332194eb"
       },
+      "menu.abilities.equipped": {
+        "engine": "offline",
+        "source_hash": "c4dc8a3877a429eb",
+        "status": "draft",
+        "value_hash": "e99ddac45e92fec4"
+      },
+      "menu.abilities.mana_cost": {
+        "engine": "offline",
+        "source_hash": "c498671b6b6e3d17",
+        "status": "draft",
+        "value_hash": "e83ddb1ad5f0583f"
+      },
+      "menu.abilities.no_delver": {
+        "engine": "offline",
+        "source_hash": "2b07ca238968d368",
+        "status": "draft",
+        "value_hash": "617eb5f13db7295f"
+      },
       "menu.abilities.note": {
         "engine": "offline",
-        "source_hash": "94091aabee87297a",
+        "source_hash": "6deddcf8b9447aee",
         "status": "draft",
-        "value_hash": "589108099382ee6b"
+        "value_hash": "f369e4a426d113fd"
+      },
+      "menu.abilities.on_cooldown": {
+        "engine": "offline",
+        "source_hash": "5e96357737fd4823",
+        "status": "draft",
+        "value_hash": "97e796a1ddce3f82"
+      },
+      "menu.abilities.pending": {
+        "engine": "offline",
+        "source_hash": "9015f7dbdde729da",
+        "status": "draft",
+        "value_hash": "75f033753f8d8d63"
+      },
+      "menu.abilities.primary_tag": {
+        "engine": "offline",
+        "source_hash": "5ecdbaec7148f128",
+        "status": "draft",
+        "value_hash": "b9eefca89c9616b1"
+      },
+      "menu.abilities.swap_refused": {
+        "engine": "offline",
+        "source_hash": "693f632f2ea468d4",
+        "status": "draft",
+        "value_hash": "964a0f4af5b068ec"
       },
       "menu.back": {
         "engine": "offline",
@@ -8465,6 +9425,78 @@
       }
     },
     "zh-Hans": {
+      "ability.great_axe.slam": {
+        "engine": "offline",
+        "source_hash": "5b180dc7cc325d7f",
+        "status": "draft",
+        "value_hash": "b2adca5020597e29"
+      },
+      "ability.great_axe.whirlwind": {
+        "engine": "offline",
+        "source_hash": "c976afe002884825",
+        "status": "draft",
+        "value_hash": "9ac832c60c3094ba"
+      },
+      "ability.greatstaff.chain_bolt": {
+        "engine": "offline",
+        "source_hash": "e672d3a8d977c27b",
+        "status": "draft",
+        "value_hash": "8c0a6f7809d5654f"
+      },
+      "ability.greatstaff.lightning_nova": {
+        "engine": "offline",
+        "source_hash": "3e19d18f5fd93320",
+        "status": "draft",
+        "value_hash": "1ee26216fe781762"
+      },
+      "ability.longbow.piercing_shot": {
+        "engine": "offline",
+        "source_hash": "6bdf1ae84933bf32",
+        "status": "draft",
+        "value_hash": "1ca1bccc57d39f0e"
+      },
+      "ability.longbow.volley": {
+        "engine": "offline",
+        "source_hash": "b14947b91e276297",
+        "status": "draft",
+        "value_hash": "0bc876793860b6fb"
+      },
+      "ability.quiver.rain_of_arrows": {
+        "engine": "offline",
+        "source_hash": "d5c63e29cc3280a7",
+        "status": "draft",
+        "value_hash": "c88f59ec56df9ee7"
+      },
+      "ability.shield.shield_slam": {
+        "engine": "offline",
+        "source_hash": "f570841009bf5e0e",
+        "status": "draft",
+        "value_hash": "897cc9602459f6ed"
+      },
+      "ability.shortbow.triple_shot": {
+        "engine": "offline",
+        "source_hash": "103a99a07b84a19c",
+        "status": "draft",
+        "value_hash": "ee31edf4f1ef5d1b"
+      },
+      "ability.sword.lunge_strike": {
+        "engine": "offline",
+        "source_hash": "403d81625982f394",
+        "status": "draft",
+        "value_hash": "8d614887282bcada"
+      },
+      "ability.tome.unleash": {
+        "engine": "offline",
+        "source_hash": "a8ffc6cae4d271ab",
+        "status": "draft",
+        "value_hash": "7e7618d0f6bc1f0e"
+      },
+      "ability.wand.arcane_burst": {
+        "engine": "offline",
+        "source_hash": "a3231e678f4e0fe1",
+        "status": "draft",
+        "value_hash": "de5478bead456af7"
+      },
       "board.abandon": {
         "engine": "offline",
         "source_hash": "d09252c46a7b55e6",
@@ -8554,6 +9586,12 @@
         "source_hash": "8e2c1f5958ad7097",
         "status": "draft",
         "value_hash": "6623437953b597e1"
+      },
+      "hub.dummy": {
+        "engine": "offline",
+        "source_hash": "e5218d976a968dfd",
+        "status": "draft",
+        "value_hash": "5f5581bc27dc009d"
       },
       "hub.notice_board": {
         "engine": "offline",
@@ -8705,11 +9743,53 @@
         "status": "draft",
         "value_hash": "b3fbd0f0332194eb"
       },
+      "menu.abilities.equipped": {
+        "engine": "offline",
+        "source_hash": "c4dc8a3877a429eb",
+        "status": "draft",
+        "value_hash": "e99ddac45e92fec4"
+      },
+      "menu.abilities.mana_cost": {
+        "engine": "offline",
+        "source_hash": "c498671b6b6e3d17",
+        "status": "draft",
+        "value_hash": "e83ddb1ad5f0583f"
+      },
+      "menu.abilities.no_delver": {
+        "engine": "offline",
+        "source_hash": "2b07ca238968d368",
+        "status": "draft",
+        "value_hash": "617eb5f13db7295f"
+      },
       "menu.abilities.note": {
         "engine": "offline",
-        "source_hash": "94091aabee87297a",
+        "source_hash": "6deddcf8b9447aee",
         "status": "draft",
-        "value_hash": "589108099382ee6b"
+        "value_hash": "f369e4a426d113fd"
+      },
+      "menu.abilities.on_cooldown": {
+        "engine": "offline",
+        "source_hash": "5e96357737fd4823",
+        "status": "draft",
+        "value_hash": "97e796a1ddce3f82"
+      },
+      "menu.abilities.pending": {
+        "engine": "offline",
+        "source_hash": "9015f7dbdde729da",
+        "status": "draft",
+        "value_hash": "75f033753f8d8d63"
+      },
+      "menu.abilities.primary_tag": {
+        "engine": "offline",
+        "source_hash": "5ecdbaec7148f128",
+        "status": "draft",
+        "value_hash": "b9eefca89c9616b1"
+      },
+      "menu.abilities.swap_refused": {
+        "engine": "offline",
+        "source_hash": "693f632f2ea468d4",
+        "status": "draft",
+        "value_hash": "964a0f4af5b068ec"
       },
       "menu.back": {
         "engine": "offline",

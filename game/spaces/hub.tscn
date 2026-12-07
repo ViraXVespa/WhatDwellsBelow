@@ -1,8 +1,9 @@
-[gd_scene load_steps=4 format=3 uid="uid://wdb_hub_scene"]
+[gd_scene load_steps=5 format=3 uid="uid://wdb_hub_scene"]
 
 [ext_resource type="Script" path="res://game/spaces/hub.gd" id="1"]
 [ext_resource type="PackedScene" path="res://game/menus/board_screen.tscn" id="2"]
 [ext_resource type="PackedScene" path="res://game/menus/roster_screen.tscn" id="3"]
+[ext_resource type="Script" path="res://game/spaces/practice_yard.gd" id="4"]
 
 [node name="Hub" type="Node2D"]
 script = ExtResource("1")
@@ -36,6 +37,18 @@ text = "Notice Board"
 [node name="CharactersButton" type="Button" parent="UI/Doors"]
 layout_mode = 2
 text = "Characters"
+
+[node name="PracticeYard" type="Node2D" parent="."]
+position = Vector2(16, 240)
+script = ExtResource("4")
+
+[node name="DummyLabel" type="Label" parent="."]
+offset_left = 576.0
+offset_top = 408.0
+offset_right = 776.0
+offset_bottom = 436.0
+theme_override_font_sizes/font_size = 18
+text = "Test Dummy"
 
 [node name="BoardScreen" parent="." instance=ExtResource("2")]
 layer = 10
