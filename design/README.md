@@ -36,15 +36,16 @@ Rules that apply to every doc here (from Vira's design-doc notes):
 | Doc | Covers | Status |
 |---|---|---|
 | `systems/boot-and-flow.md` | Boot, flow, and the services layout that replaces the App hub. | not started |
-| `systems/combat.md` | Combat core: feel pillars, hits, weapons as DepthDriver-fed data. Port with rework. | not started |
+| `systems/combat.md` | Combat core: feel pillars, hits, weapons as DepthDriver-fed data. Port with rework. Hand slots and weapon-skill counts settled (2026-12-07). | not started |
 | `systems/enemy-ai.md` | Enemy behaviour: roles, guardians, named monsters at full-game scale. | not started |
-| `systems/dungeon-generation.md` | Procedural generation and streaming at full-game breadth. Port with rework. | not started |
-| `systems/progression.md` | In-run and per-run progression: XP, permanent gains, the domain stores. | not started |
+| `systems/dungeon-generation.md` | Procedural generation and streaming at full-game breadth. Port with rework. Water/fishing nodes settled as part of the DepthDriver-integration retune (2026-12-07). | not started |
+| `systems/progression.md` | In-run and per-run progression: XP, permanent gains, the domain stores. Crafting's single progression settled (2026-12-07). | not started |
 | `systems/meta-progression.md` | Cross-run permanent growth. New for the full game (a demo non-goal). | not started |
 | `systems/quests.md` | The quest system as an expansion of the rolled-errand model. | not started |
-| `systems/skills.md` | The skill set at full-game depth. | not started |
+| `systems/skills.md` | The skill set at full-game depth. Skills-by-type and the Crafting umbrella settled (2026-12-07). | not started |
+| `systems/crafting-and-gathering.md` | Crafting (Smithing / Cooking / Kit-making under one umbrella skill) and gathering (tool+kit pairings, locked per run; Fishing feeds Cooking). Added 2026-12-07 from the design inbox. | not started |
 | `systems/save.md` | Save shape for a campaign: slots, profiles, the playtest-profile pattern. | not started |
-| `systems/inventory-and-gear.md` | Inventory, gear, and forge — including rarity above blue and endgame gear. | not started |
+| `systems/inventory-and-gear.md` | Inventory, gear, and forge — including rarity above blue and endgame gear. Loadout slots and the gathering lock settled (2026-12-07). | not started |
 | `systems/economy.md` | Currencies, vendors, and sinks at full-game depth. | not started |
 | `systems/input.md` | Input and binds, gamepad-first for Xbox. | not started |
 | `systems/localization.md` | String externalization and the automated translation pipeline. | not started |
@@ -64,7 +65,7 @@ Rules that apply to every doc here (from Vira's design-doc notes):
 |---|---|---|
 | `content/content-pipeline.md` | How the game consumes DepthDriver's export: the single reader and the contract. | not started |
 | `content/enemies-and-npcs.md` | Enemy, boss, and NPC content as DepthDriver subjects. | not started |
-| `content/items-and-equipment.md` | Item and equipment content as DepthDriver subjects. | not started |
+| `content/items-and-equipment.md` | Item and equipment content as DepthDriver subjects. Gathering tools, kits, kit recipes, catches, and meals settled as content (2026-12-07). | not started |
 | `content/tilesets.md` | Tileset production through DepthDriver, including seam work. | not started |
 | `content/ui-art.md` | UI art as DepthDriver content. | not started |
 | `content/audio.md` | Music and sound direction; generation through DepthDriver's audio setup. | not started |
