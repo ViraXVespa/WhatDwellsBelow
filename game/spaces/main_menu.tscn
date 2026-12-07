@@ -1,6 +1,9 @@
-[gd_scene load_steps=2 format=3 uid="uid://wdb_main_menu"]
+[gd_scene load_steps=5 format=3 uid="uid://wdb_main_menu"]
 
 [ext_resource type="Script" path="res://game/spaces/main_menu.gd" id="1"]
+[ext_resource type="PackedScene" path="res://game/menus/roster_screen.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://game/menus/updates_screen.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://game/menus/pages/page_settings.tscn" id="4"]
 
 [node name="MainMenu" type="Control"]
 layout_mode = 3
@@ -30,6 +33,45 @@ layout_mode = 2
 text = "What Dwells Below"
 horizontal_alignment = 1
 
-[node name="NewGameButton" type="Button" parent="VBox"]
+[node name="PlayButton" type="Button" parent="VBox"]
 layout_mode = 2
 text = "New Game"
+
+[node name="CharactersButton" type="Button" parent="VBox"]
+layout_mode = 2
+text = "Characters"
+
+[node name="UpdatesButton" type="Button" parent="VBox"]
+layout_mode = 2
+text = "Updates"
+
+[node name="SettingsButton" type="Button" parent="VBox"]
+layout_mode = 2
+text = "Settings"
+
+[node name="QuitButton" type="Button" parent="VBox"]
+layout_mode = 2
+text = "Quit"
+
+[node name="RosterScreen" parent="." instance=ExtResource("2")]
+layer = 10
+
+[node name="UpdatesScreen" parent="." instance=ExtResource("3")]
+layer = 10
+
+[node name="SettingsLayer" type="CanvasLayer" parent="."]
+process_mode = 3
+layer = 11
+visible = false
+
+[node name="Center" type="CenterContainer" parent="SettingsLayer"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="SettingsPage" parent="SettingsLayer/Center" instance=ExtResource("4")]
+layout_mode = 2
+custom_minimum_size = Vector2(920, 600)

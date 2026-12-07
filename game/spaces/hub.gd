@@ -1,14 +1,32 @@
 extends Node2D
 
-## The hub — AUTHORED scene (architecture §12). Placeholder skeleton
-## content only: the real hub is designed in design/world/hub.md and
-## built when the systems that fill it exist.
+## The hub — AUTHORED scene (architecture §12). Vylenheim, the
+## guild foothold (design/world/hub.md): the place itself is
+## still the skeleton's placeholder yard — its growth, layout
+## spec, and units arrive with their systems — but two of its
+## settled surfaces are live here, reached from the hub as the
+## docs place them:
+##
+## - The NOTICE BOARD (design/systems/quests.md): the guild
+##   board unit, opening the board screen over the quest
+##   service's store (game/menus/board_screen).
+## - The character ROSTER HOME (design/world/hub.md: creating
+##   and selecting among a campaign's characters lives in the
+##   hub): the same roster screen the title's Characters entry
+##   opens (game/menus/roster_screen).
+##
+## Both are presentation over their services; the hub space
+## hosts them and owns neither board nor roster state.
 
 var _flow: FlowService
 var _loc: LocService
 var _campaign: CampaignSession
 
 @onready var _title: Label = $Title
+@onready var _board_button: Button = $UI/Doors/BoardButton
+@onready var _characters_button: Button = $UI/Doors/CharactersButton
+@onready var _board: BoardScreen = $BoardScreen
+@onready var _roster_screen: RosterScreen = $RosterScreen
 
 
 func setup(flow: FlowService, loc: LocService) -> void:
@@ -25,3 +43,14 @@ func setup_campaign(session: CampaignSession) -> void:
 
 func _ready() -> void:
 	_title.text = _loc.text("hub.title")
+	_board_button.text = _loc.text("hub.notice_board")
+	_characters_button.text = _loc.text("menu.characters")
+	var quests := _flow.quests()
+	var roster := _flow.roster()
+	var input := _flow.input_service()
+	_board.setup(_flow, _loc, input, quests)
+	_roster_screen.setup(_flow, _loc, input, roster)
+	_board_button.disabled = quests == null
+	_characters_button.disabled = roster == null
+	_board_button.pressed.connect(func() -> void: _board.open())
+	_characters_button.pressed.connect(func() -> void: _roster_screen.open())
