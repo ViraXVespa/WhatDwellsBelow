@@ -88,4 +88,4 @@ Rules that apply to every doc here (from Vira's design-doc notes):
 
 | Doc | Covers | Status |
 |---|---|---|
-| `graphics/lighting.md` | The bespoke 2D lighting stack, ported with rework and validated at full-game scale. | not started |
+| `graphics/lighting.md` | Lighting and rendering. The demo's light-RT system is recorded as the baseline reference; Vira settled (2026-12-07) that the approach is evaluated — RT, real dynamic lighting, and hybrids — at DepthDriver-integration time, with the contrast law, the source roster, and squash-mark shadows all part of the evaluation rather than settled carries. Nothing about lighting is settled until the evaluation reports. | not started |
