@@ -57,6 +57,8 @@ written or its code lands, whichever comes first.
 | CM-content-enemies-and-npcs | content | design/content/enemies-and-npcs.md | — | planned |
 | CM-systems-inventory-and-gear | systems | design/systems/inventory-and-gear.md | — | planned |
 | CM-content-items-and-equipment | content | design/content/items-and-equipment.md | — | planned |
+| CM-systems-quests | systems | design/systems/quests.md | — | planned |
+| CM-systems-state-packets | systems | design/systems/state-packets.md | — | planned |
 
 ## Skeleton rows (landed with the project skeleton)
 
