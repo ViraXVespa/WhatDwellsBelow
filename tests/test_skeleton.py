@@ -57,10 +57,11 @@ class TestDataScaffolds(unittest.TestCase):
                     "character.title", "dungeon.placeholder_note"):
             self.assertIn(key, table)
 
-    def test_subject_schema_requires_id_and_kind(self):
+    def test_subject_schema_requires_id_kind_and_schema_version(self):
         schema = json.loads(
             (ROOT / "data" / "subjects" / "subject.schema.json").read_text(encoding="utf-8"))
-        self.assertEqual(sorted(schema["required"]), ["id", "kind"])
+        self.assertEqual(sorted(schema["required"]),
+                         ["id", "kind", "schema_version"])
 
     def test_subject_template_parses(self):
         template = json.loads(
