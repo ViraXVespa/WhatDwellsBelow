@@ -1,0 +1,36 @@
+# Codemap
+
+Status: foundation — format defined, rows seeded per area. There is no
+code in this repo yet, so most rows have no code location; rows are
+completed as code lands.
+
+## The rule
+
+Design docs **never name code file paths**. A design doc that needs to
+point at code references a codemap row by its ID. This file is the one
+place that maps design areas to code locations, so when code moves, only
+this file changes.
+
+## Row format
+
+| Column | Meaning |
+|---|---|
+| ID | Stable identifier, `CM-<area>-<name>`, lowercase with hyphens. IDs never change once a design doc cites them; a retired row is marked retired, not deleted. |
+| Area | The design area the row belongs to (systems, content, world, ui, graphics). |
+| Design doc | The doc in `design/` that owns this piece of the design. |
+| Code | Where the code lives. The only column that may name code locations. `—` while no code exists. |
+| Status | `planned` (designed or queued, no code), `active` (code exists and matches), `retired` (kept for reference). |
+
+## Seed rows
+
+One row per top-level area, so design docs have something to cite from
+the start. Per-system rows are added when a system's design doc is
+written or its code lands, whichever comes first.
+
+| ID | Area | Design doc | Code | Status |
+|---|---|---|---|---|
+| CM-systems | systems | design/systems/ (per-system docs) | — | planned |
+| CM-content | content | design/content/ (per-topic docs) | — | planned |
+| CM-world | world | design/world/ (per-topic docs) | — | planned |
+| CM-ui | ui | design/ui/ (per-topic docs) | — | planned |
+| CM-graphics | graphics | design/graphics/lighting.md | — | planned |

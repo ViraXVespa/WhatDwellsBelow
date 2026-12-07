@@ -35,3 +35,12 @@ start, by decision.
   game tree.
 
 See `AGENTS.md` for the agent protocol this repo works under.
+
+## Documentation
+
+- **Design docs** live in `design/` — start at the
+  [design index](design/README.md), which is the queue of documents to
+  be written, and the [architecture doc](design/architecture.md), which
+  records the settled rules every system is designed under.
+- **Agent protocol docs** live in `protocol/`, indexed by
+  `protocol/README.md`. The repo-root `AGENTS.md` is the entry point.
