@@ -35,6 +35,7 @@ written or its code lands, whichever comes first.
 | CM-ui | ui | design/ui/ (per-topic docs) | — | planned |
 | CM-graphics | graphics | design/graphics/lighting.md | — | planned |
 | CM-systems-data-model | systems | design/systems/data-model.md | — | planned |
+| CM-systems-dungeon-generation | systems | design/systems/dungeon-generation.md | — | planned |
 
 ## Skeleton rows (landed with the project skeleton)
 
