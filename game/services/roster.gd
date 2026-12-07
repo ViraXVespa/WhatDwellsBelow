@@ -272,6 +272,27 @@ func select_character(character_id: String) -> Dictionary:
 	return {"status": "ok", "character_id": character_id, "session": session}
 
 
+## The plain-words refusal for a character whose campaign is
+## below the supported floor, or "" when the character can be
+## entered. This mirrors select_character's store check without
+## opening a session: a surface that moves by legs (the roster
+## home) asks this before running the leg, so the refusal is
+## shown on the surface instead of the leg failing out of sight.
+## The refusal itself is the save service's, phrased through the
+## localization door — the same words select_character surfaces.
+func refusal_for(character_id: String) -> String:
+	if _save == null:
+		_add_problem("roster used before bind()")
+		return ""
+	if not has_character(character_id):
+		return ""
+	for store_id in ["character", "run"]:
+		var result := _save.load_store(store_id, character_id)
+		if str(result.get("status", "")) == "unsupported":
+			return _save.refusal_message(result)
+	return ""
+
+
 # --- Deletion -----------------------------------------------------------------
 
 ## Delete a character: its whole store set, and nothing else (see

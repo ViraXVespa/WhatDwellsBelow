@@ -1,6 +1,8 @@
-[gd_scene load_steps=2 format=3 uid="uid://wdb_hub_scene"]
+[gd_scene load_steps=4 format=3 uid="uid://wdb_hub_scene"]
 
 [ext_resource type="Script" path="res://game/spaces/hub.gd" id="1"]
+[ext_resource type="PackedScene" path="res://game/menus/board_screen.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://game/menus/roster_screen.tscn" id="3"]
 
 [node name="Hub" type="Node2D"]
 script = ExtResource("1")
@@ -11,3 +13,32 @@ offset_top = 24.0
 offset_right = 600.0
 offset_bottom = 64.0
 text = "Hub"
+
+[node name="UI" type="Control" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Doors" type="VBoxContainer" parent="UI"]
+offset_left = 24.0
+offset_top = 90.0
+offset_right = 280.0
+offset_bottom = 220.0
+theme_override_constants/separation = 8
+
+[node name="BoardButton" type="Button" parent="UI/Doors"]
+layout_mode = 2
+text = "Notice Board"
+
+[node name="CharactersButton" type="Button" parent="UI/Doors"]
+layout_mode = 2
+text = "Characters"
+
+[node name="BoardScreen" parent="." instance=ExtResource("2")]
+layer = 10
+
+[node name="RosterScreen" parent="." instance=ExtResource("3")]
+layer = 10

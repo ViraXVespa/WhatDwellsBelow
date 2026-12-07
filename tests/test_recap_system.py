@@ -52,11 +52,14 @@ class TestRecapShape(unittest.TestCase):
                         leg.index("save_campaign(_save)"))
         # The rollback never resurrects resolved XP.
         self.assertIn("restored.erase(ProgressionService.PENDING_KEY)", leg)
-        # The quest service's run-end door is called at the seam;
-        # its other doors are not wired here.
+        # The quest service's run-end door is called at the seam.
+        # (Its other doors were out of this PR's scope; the
+        # hub-screens work has since wired them at their own
+        # seams — open at character choice, started at descent —
+        # which test_hub_screens.py pins.)
         self.assertIn("note_delve_ended()", leg)
-        self.assertNotIn("note_delve_started()", flow)
-        self.assertNotIn("_quests.open_character", flow)
+        self.assertIn("_quests.open_character(character_id)", flow)
+        self.assertIn("note_delve_started()", flow)
 
     def test_progression_lifecycle_rides_the_session(self):
         flow = _read("game/services/flow.gd")

@@ -66,6 +66,9 @@ var _loc: LocService
 var _save: SaveService
 var _progression: ProgressionService
 var _quests: QuestService
+var _roster: RosterService
+var _settings: SettingsService
+var _input: InputService
 var _last_recap_summary: Dictionary = {}
 var _current: Node = null
 var _current_id: String = ""
@@ -107,13 +110,49 @@ func bind_progression(progression: ProgressionService) -> void:
 	_progression = progression
 
 
-## The composer hands flow the quest service for the one door the
-## run-end leg owns: note_delve_ended, called at the run-end seam.
-## (The quest unit's open_character belongs to the character-choice
-## seam and note_delve_started to the descent seam; neither is
-## wired here.)
+## The composer hands flow the quest service: flow drives the
+## quest unit's lifecycle at the leg seams that own each door —
+## open_character at character choice (leg 1), note_delve_started
+## at the descent (leg 2), note_delve_ended at run end (leg 4),
+## close_character at return to title (leg 5). The board in the
+## hub renders the unit this lifecycle keeps open.
 func bind_quests(quests: QuestService) -> void:
 	_quests = quests
+
+
+## The composer hands flow the roster, settings, and input
+## services — not for flow's own use (flow holds none of their
+## state), but for the handover to spaces: the title and the hub
+## compose their screens (the roster home, the notice board, the
+## title's Settings and Updates layers) over these services, and
+## a space is handed exactly the coordinator that installed it.
+## The getters below are that handover, nothing more.
+func bind_roster(roster: RosterService) -> void:
+	_roster = roster
+
+
+func bind_settings(settings: SettingsService) -> void:
+	_settings = settings
+
+
+func bind_input(input: InputService) -> void:
+	_input = input
+
+
+func roster() -> RosterService:
+	return _roster
+
+
+func quests() -> QuestService:
+	return _quests
+
+
+func settings_service() -> SettingsService:
+	return _settings
+
+
+func input_service() -> InputService:
+	return _input
 
 
 func current_space() -> String:
@@ -176,14 +215,42 @@ func leg_title_to_hub(character_id: String) -> bool:
 			if not _progression.open_character(character_id):
 				return false
 			_progression.attach_session(_session)
+		# The quest unit opens on the same choice: the hub's
+		# notice board renders it, and the run-end door below
+		# expects it open. A refused quest store refuses the
+		# choice the same way.
+		if _quests != null:
+			if not _quests.open_character(character_id):
+				return false
 		return true
 	var ok := await _run_leg(LEG_TITLE_TO_HUB, "hub", seam,
 			func() -> Node: return _instantiate(HUB_SCENE))
 	if not ok:
 		if _progression != null:
 			_progression.close_character()
+		if _quests != null:
+			_quests.close_character()
 		_session = null
 	return ok
+
+
+## Character choice, as the roster home drives it: enter the
+## chosen character's campaign, switching if another character's
+## campaign is live. A switch goes through leg 5 first — two
+## campaigns never overlap (leg 1's own rule) — then leg 1.
+## Choosing the live character is already home: true at once.
+## Surfaces call this fire-and-forget (the legs replace the space
+## the surface lives in, so the surface cannot await its own
+## replacement); a failure is recorded in flow's problems, and
+## the designed refusal — a below-floor campaign — is the roster
+## service's to surface before this is ever called (refusal_for).
+func enter_character(character_id: String) -> bool:
+	if _session != null and _session.character_id() == character_id:
+		return true
+	if _session != null:
+		if not await leg_to_title():
+			return false
+	return await leg_title_to_hub(character_id)
 
 
 ## Leg 2, hub → dungeon: descend at the chosen floor. The save seam
@@ -207,6 +274,10 @@ func leg_hub_to_dungeon(floor_number: int) -> bool:
 			# descent's fact is progression's to record.
 			if _progression != null:
 				_progression.note_floor_reached(floor_number)
+			# The delve has begun, on the same saved entry: the
+			# quest board's refresh discipline reads it.
+			if _quests != null:
+				_quests.note_delve_started()
 			return true
 		_session.replace_run(before)
 		return false
@@ -267,7 +338,7 @@ func leg_run_end(outcome: String) -> bool:
 		# The delve ends with the run: the quest service's
 		# run-end door (single-delve progress resets; the delved
 		# flag is spent by the board later). Its run-start door
-		# belongs to leg 2 and is not wired here.
+		# is wired at leg 2's seam.
 		if _quests != null:
 			_quests.note_delve_ended()
 		_last_recap_summary = {}
@@ -348,9 +419,12 @@ func leg_to_title() -> bool:
 			func() -> Node: return _instantiate(MENU_SCENE))
 	if ok:
 		# The session is destroyed, so its attachments go with it:
-		# progression closes on the character it was opened for.
+		# progression and the quest unit close on the character
+		# they were opened for.
 		if _progression != null:
 			_progression.close_character()
+		if _quests != null:
+			_quests.close_character()
 		_session = null
 	return ok
 

@@ -71,10 +71,18 @@ func _ready() -> void:
 	_flow.bind_save(_save)
 	# Flow drives two domain lifecycles at its leg seams: the
 	# progression service opens on the chosen character (title →
-	# hub) and resolves the run at run end; the quest service's
-	# run-end door is called at the same seam.
+	# hub) and resolves the run at run end; the quest unit opens
+	# at the same choice, takes its delve notes at the descent
+	# and run-end seams, and closes at return to title.
 	_flow.bind_progression(_progression)
 	_flow.bind_quests(_quests)
+	# Flow also hands the roster, settings, and input services
+	# to the spaces it installs: the title and the hub compose
+	# their screens (roster home, notice board, the title's
+	# Settings and Updates layers) over them.
+	_flow.bind_roster(_roster)
+	_flow.bind_settings(_settings)
+	_flow.bind_input(_input)
 	# The modal seam (boot-and-flow.md): flow owns the modal stack;
 	# input reads it through this report — the stack's depth drives
 	# input's modal state, so the two never keep separate flags.
@@ -434,11 +442,19 @@ func _flow_smoke(visited: Array[String]) -> Array[String]:
 	# The legs drive progression through flow's binding, so the
 	# smoke binds a smoke-rooted progression too — the run-end
 	# resolution must persist into the smoke root, never the
-	# player's. (The quest door flow calls at run end no-ops while
-	# no character is open on the real quest service.)
+	# player's. The quest unit's lifecycle rides the same legs
+	# (open at character choice, delve notes at the descent and
+	# run end, close at return to title), so a smoke-rooted
+	# quest service is bound the same way, and the roster too —
+	# the title the last leg installs renders from it.
 	var smoke_prog := ProgressionService.new()
 	smoke_prog.bind(smoke, _game_data)
 	_flow.bind_progression(smoke_prog)
+	var smoke_quests := QuestService.new()
+	smoke_quests.bind(smoke, _game_data, _loc)
+	smoke_quests.register_store()
+	_flow.bind_quests(smoke_quests)
+	_flow.bind_roster(roster)
 	# The run-end leg now presents the recap and waits for its
 	# Continue; the smoke drives the screen's own seam — skip the
 	# drain, confirm — the moment it is presented.
@@ -476,6 +492,8 @@ func _flow_smoke(visited: Array[String]) -> Array[String]:
 	problems.append_array(smoke.problems())
 	_flow.bind_save(_save)
 	_flow.bind_progression(_progression)
+	_flow.bind_quests(_quests)
+	_flow.bind_roster(_roster)
 	if problems.is_empty():
 		print("WDB FLOW SMOKE OK legs=5 modal=1")
 	return problems
@@ -503,10 +521,43 @@ func _menus_smoke() -> Array[String]:
 	if str(created.get("status", "")) != "ok":
 		problems.append("menus smoke: seeding the smoke character failed")
 		return problems
+	# The hub the leg builds composes its screens over flow's
+	# handover, and the leg opens the quest unit through flow's
+	# binding — both are bound smoke-rooted here, like the save
+	# service, so the walk never touches player saves.
+	var smoke_quests := QuestService.new()
+	smoke_quests.bind(smoke, _game_data, _loc)
+	smoke_quests.register_store()
+	_flow.bind_quests(smoke_quests)
+	_flow.bind_roster(roster)
 	_flow.bind_save(smoke)
 	if not await _flow.leg_title_to_hub(str(created.get("character_id", ""))):
 		problems.append("menus smoke: leg title->hub failed")
 		return problems
+	# The hub's own screens ride the same walk: the notice board
+	# opens over the quest unit the leg opened (the shipped
+	# pools are empty, so the honest board is an empty one) and
+	# the roster home opens over the smoke roster.
+	var hub := _space_node("res://game/spaces/hub.gd")
+	if hub == null:
+		problems.append("menus smoke: the hub space was not installed")
+	else:
+		var board := hub.get_node("BoardScreen") as BoardScreen
+		board.open()
+		if not board.is_open() or _flow.current_modal() != BoardScreen.MODAL_ID:
+			problems.append("menus smoke: the notice board did not open over the hub")
+		if not smoke_quests.offered().is_empty():
+			problems.append("menus smoke: the board rolled offers from empty pools")
+		board.close()
+		var hub_roster := hub.get_node("RosterScreen") as RosterScreen
+		hub_roster.open()
+		if not hub_roster.is_open() or _flow.current_modal() != RosterScreen.MODAL_ID:
+			problems.append("menus smoke: the roster home did not open over the hub")
+		hub_roster.close()
+		if _flow.any_modal_open():
+			problems.append("menus smoke: the hub screens left a modal layer up")
+		if problems.is_empty():
+			print("WDB HUB SMOKE OK board=1 roster=1")
 	var remembered := str(_settings.get_setting("pause_last_page"))
 	if _pause.page_ids() != ["inventory", "abilities", "skills", "quests", "settings"]:
 		problems.append("menus smoke: the tab order is not the settled one")
@@ -539,10 +590,23 @@ func _menus_smoke() -> Array[String]:
 	if not await _flow.leg_to_title():
 		problems.append("menus smoke: leg any->title failed")
 	_flow.bind_save(_save)
+	_flow.bind_quests(_quests)
+	_flow.bind_roster(_roster)
 	problems.append_array(smoke.problems())
 	if problems.is_empty():
 		print("WDB MENUS SMOKE OK pages=5")
 	return problems
+
+
+## The installed space node for a space script (the boot smoke's
+## way of reaching a space's hosted screens: flow owns which
+## space is showing, the host's children are where it put it).
+func _space_node(script_path: String) -> Node:
+	for child in get_children():
+		var script := child.get_script() as Script
+		if script != null and script.resource_path == script_path:
+			return child
+	return null
 
 
 ## Reader verification, part of the boot smoke: the hand-made fixture
