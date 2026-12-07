@@ -1,0 +1,149 @@
+{
+	"actions": {
+		"abilities": [
+			{
+				"available": true,
+				"id": "sword-swing"
+			},
+			{
+				"available": true,
+				"id": "shield-bash"
+			}
+		],
+		"extraction_possible": false,
+		"interacts": [],
+		"menu": {
+			"open": true,
+			"options": [
+				"resume",
+				"inventory",
+				"abilities",
+				"skills",
+				"quests",
+				"settings"
+			],
+			"page": "inventory"
+		}
+	},
+	"goals": {
+		"active_quests": [],
+		"events": [],
+		"objectives": [
+			"Descend when ready"
+		]
+	},
+	"header": {
+		"build": "wdb 0.1.0 (golden fixture)",
+		"fixture": "fresh",
+		"run_id": "golden-menu-run",
+		"run_seed": 20261207
+	},
+	"kind": "decision",
+	"phase": "menu",
+	"player": {
+		"bag": {
+			"capacity": 12,
+			"count": 2,
+			"key_items": [
+				{
+					"count": 2,
+					"id": "minor-healing-potion"
+				}
+			]
+		},
+		"equipment": {
+			"off_hand": {
+				"abilities": [
+					{
+						"cooldown": 0,
+						"id": "shield-bash"
+					}
+				],
+				"subject": "shield"
+			},
+			"special_equipped": "shield-bash",
+			"weapon": {
+				"abilities": [
+					{
+						"cooldown": 0,
+						"id": "sword-swing"
+					}
+				],
+				"subject": "sword"
+			}
+		},
+		"gold": {
+			"banked": 0,
+			"carried": 10
+		},
+		"position": {
+			"cell": {
+				"x": 3,
+				"y": 3
+			},
+			"floor": 1
+		},
+		"resources": {
+			"banked": {},
+			"carried": {}
+		},
+		"skills": {
+			"defense": {
+				"level": 1,
+				"xp": 0
+			},
+			"hitpoints": {
+				"level": 1,
+				"xp": 0
+			},
+			"strength": {
+				"level": 1,
+				"xp": 0
+			},
+			"sword": {
+				"level": 1,
+				"xp": 0
+			}
+		},
+		"status_effects": [],
+		"vitals": {
+			"adrenaline": {
+				"max": 100,
+				"now": 0
+			},
+			"hp": {
+				"max": 50,
+				"now": 50
+			},
+			"stamina": {
+				"max": 40,
+				"now": 40
+			}
+		}
+	},
+	"sim_time": 12.0,
+	"ver": 1,
+	"world": {
+		"floor": {
+			"biome": "ashen-reach",
+			"number": 1
+		},
+		"map": {
+			"known_rooms": [
+				{
+					"id": "floor-1-room-1"
+				}
+			],
+			"revealed_cells": [
+				{
+					"x": 3,
+					"y": 3
+				},
+				{
+					"x": 3,
+					"y": 4
+				}
+			]
+		}
+	}
+}

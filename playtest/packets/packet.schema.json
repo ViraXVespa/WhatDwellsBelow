@@ -1,0 +1,895 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"additionalProperties": false,
+	"description": "The state-packet contract (design/systems/state-packets.md, roadmap 8.1): one document per packet, in the demo journal's envelope discipline (a kind and a ver), carrying five blocks — header (identity & version), player, world (perceived, fog-limited), actions (available actions / legal moves), goals (active quests, objectives, and the event stream since the last packet) — plus the optional debug_truth block. The envelope version is an integer, versioned independently of the game version and of save versioning, bumped by decision. On version mismatch a consumer fails loud and stops the run: there are no packet migrations, and there must never be. Field-level discipline: a block that is present must be internally complete (the required lists below); which blocks a packet must carry depends on its kind and phase and is enforced by tools/validate_packets.py alongside this schema, the same schema-plus-tool-rules split the data layer uses. Fields grow by decision in the design doc, never by an emitter improvising.",
+	"properties": {
+		"actions": {
+			"additionalProperties": false,
+			"description": "Block 4 — available actions / legal moves: what can be done now. This is the block that turns a state dump into a playable contract.",
+			"properties": {
+				"abilities": {
+					"description": "Ability availability right now, by ability id (cooldown values live in the player block; this is the legal-move answer).",
+					"items": {
+						"additionalProperties": false,
+						"properties": {
+							"available": {
+								"type": "boolean"
+							},
+							"id": {
+								"type": "string"
+							}
+						},
+						"required": [
+							"id",
+							"available"
+						],
+						"type": "object"
+					},
+					"type": "array"
+				},
+				"extraction_possible": {
+					"description": "Whether extraction is currently possible from here — the decision the whole stakes loop turns on. Always answerable, in every phase.",
+					"type": "boolean"
+				},
+				"hub": {
+					"additionalProperties": false,
+					"description": "Hub affordances, carried in the hub phase (enforced by the validator): the board's current offers, and forge/shop affordances with prices and affordability — the hub pass is half the playtester's value.",
+					"properties": {
+						"board_offers": {
+							"description": "The quest board's current offers: quest records in the quests system's own record shape, riding the packet unchanged.",
+							"items": {
+								"properties": {
+									"event": {
+										"type": "string"
+									},
+									"floor": {
+										"minimum": 0,
+										"type": "integer"
+									},
+									"have": {
+										"minimum": 0,
+										"type": "integer"
+									},
+									"id": {
+										"type": "string"
+									},
+									"kind": {
+										"type": "string"
+									},
+									"need": {
+										"minimum": 0,
+										"type": "integer"
+									},
+									"progress_mode": {
+										"enum": [
+											"persistent",
+											"single_delve"
+										]
+									},
+									"reward": {
+										"type": "object"
+									},
+									"source": {
+										"enum": [
+											"board",
+											"story"
+										]
+									},
+									"spawn_lock": {
+										"type": "boolean"
+									},
+									"target_name": {
+										"type": "string"
+									},
+									"target_subject": {
+										"type": "string"
+									},
+									"title_args": {
+										"type": "object"
+									},
+									"title_key": {
+										"type": "string"
+									},
+									"where": {
+										"additionalProperties": false,
+										"properties": {
+											"biome": {
+												"type": "string"
+											},
+											"floor_max": {
+												"minimum": 0,
+												"type": "integer"
+											},
+											"floor_min": {
+												"minimum": 0,
+												"type": "integer"
+											}
+										},
+										"required": [
+											"biome",
+											"floor_min",
+											"floor_max"
+										],
+										"type": "object"
+									}
+								},
+								"required": [
+									"id",
+									"kind",
+									"source",
+									"event",
+									"need",
+									"have"
+								],
+								"type": "object"
+							},
+							"type": "array"
+						},
+						"forge": {
+							"items": {
+								"additionalProperties": false,
+								"properties": {
+									"affordable": {
+										"type": "boolean"
+									},
+									"id": {
+										"type": "string"
+									},
+									"price": {
+										"minimum": 0,
+										"type": "integer"
+									}
+								},
+								"required": [
+									"id",
+									"price",
+									"affordable"
+								],
+								"type": "object"
+							},
+							"type": "array"
+						},
+						"shop": {
+							"items": {
+								"additionalProperties": false,
+								"properties": {
+									"affordable": {
+										"type": "boolean"
+									},
+									"id": {
+										"type": "string"
+									},
+									"price": {
+										"minimum": 0,
+										"type": "integer"
+									}
+								},
+								"required": [
+									"id",
+									"price",
+									"affordable"
+								],
+								"type": "object"
+							},
+							"type": "array"
+						}
+					},
+					"required": [
+						"board_offers",
+						"forge",
+						"shop"
+					],
+					"type": "object"
+				},
+				"interacts": {
+					"description": "Available interacts, each naming its target id and the action it performs.",
+					"items": {
+						"additionalProperties": false,
+						"properties": {
+							"action": {
+								"type": "string"
+							},
+							"target": {
+								"type": "string"
+							}
+						},
+						"required": [
+							"target",
+							"action"
+						],
+						"type": "object"
+					},
+					"type": "array"
+				},
+				"menu": {
+					"additionalProperties": false,
+					"description": "Menu state and its legal options. Required in the menu phase (enforced by the validator).",
+					"properties": {
+						"open": {
+							"type": "boolean"
+						},
+						"options": {
+							"items": {
+								"type": "string"
+							},
+							"type": "array"
+						},
+						"page": {
+							"type": "string"
+						}
+					},
+					"required": [
+						"open",
+						"options"
+					],
+					"type": "object"
+				}
+			},
+			"required": [
+				"extraction_possible"
+			],
+			"type": "object"
+		},
+		"debug_truth": {
+			"description": "Ground truth, for builders debugging — DISTINCTLY FENCED. The playtester is forbidden by its own rules from consuming debug_truth for decisions, and a block's presence in a run is recorded in that run's telemetry: evidence gathered with truth exposed is marked as such. The block's internal shape is a debugging surface and is deliberately not fenced by this schema; its name is the fence.",
+			"type": "object"
+		},
+		"goals": {
+			"additionalProperties": false,
+			"description": "Block 5 — goals & outcome events: the active quest record(s), current objectives, and the event stream since the last packet, so no consumer has to diff snapshots to learn outcomes.",
+			"properties": {
+				"active_quests": {
+					"description": "The active quest record(s), in the quests system's own record shape, riding the packet unchanged.",
+					"items": {
+						"properties": {
+							"event": {
+								"type": "string"
+							},
+							"floor": {
+								"minimum": 0,
+								"type": "integer"
+							},
+							"have": {
+								"minimum": 0,
+								"type": "integer"
+							},
+							"id": {
+								"type": "string"
+							},
+							"kind": {
+								"type": "string"
+							},
+							"need": {
+								"minimum": 0,
+								"type": "integer"
+							},
+							"progress_mode": {
+								"enum": [
+									"persistent",
+									"single_delve"
+								]
+							},
+							"reward": {
+								"type": "object"
+							},
+							"source": {
+								"enum": [
+									"board",
+									"story"
+								]
+							},
+							"spawn_lock": {
+								"type": "boolean"
+							},
+							"target_name": {
+								"type": "string"
+							},
+							"target_subject": {
+								"type": "string"
+							},
+							"title_args": {
+								"type": "object"
+							},
+							"title_key": {
+								"type": "string"
+							},
+							"where": {
+								"additionalProperties": false,
+								"properties": {
+									"biome": {
+										"type": "string"
+									},
+									"floor_max": {
+										"minimum": 0,
+										"type": "integer"
+									},
+									"floor_min": {
+										"minimum": 0,
+										"type": "integer"
+									}
+								},
+								"required": [
+									"biome",
+									"floor_min",
+									"floor_max"
+								],
+								"type": "object"
+							}
+						},
+						"required": [
+							"id",
+							"kind",
+							"source",
+							"event",
+							"need",
+							"have"
+						],
+						"type": "object"
+					},
+					"type": "array"
+				},
+				"events": {
+					"description": "Outcome events since the last packet, each with its own sim-time stamp. Quest events use the canonical names the quests doc settles (enemy_killed, resource_extracted, item_retrieved, base_cleared, guardian_killed, quest_progressed, quest_completed); combat outcome events (kills, damage thresholds crossed, extraction, death, floor change) ride the same stream. Event payload fields beyond name and sim_time are per-event and deliberately open here — an event's payload is settled by the system that emits it, in its own doc.",
+					"items": {
+						"properties": {
+							"name": {
+								"type": "string"
+							},
+							"sim_time": {
+								"minimum": 0,
+								"type": "number"
+							}
+						},
+						"required": [
+							"name",
+							"sim_time"
+						],
+						"type": "object"
+					},
+					"type": "array"
+				},
+				"objectives": {
+					"description": "Current objectives, as plain strings a consumer can weigh without the quest records' full detail.",
+					"items": {
+						"type": "string"
+					},
+					"type": "array"
+				}
+			},
+			"type": "object"
+		},
+		"header": {
+			"additionalProperties": false,
+			"description": "Block 1 — identity & version. The seed and build identity ride in every header so a run is reproducible from its packet log alone.",
+			"properties": {
+				"build": {
+					"description": "Game build identity (version plus whatever the build stamps itself with).",
+					"type": "string"
+				},
+				"fixture": {
+					"description": "The playtest fixture kind the run started from (design/systems/save.md), or human for a human-driven run — human runs emit the same packets.",
+					"enum": [
+						"fresh",
+						"progressed",
+						"campaign",
+						"human"
+					]
+				},
+				"run_id": {
+					"description": "Identity of the run this packet belongs to; constant across one run's stream.",
+					"type": "string"
+				},
+				"run_seed": {
+					"description": "The run's seed. Runs are seeded; the same seed and build reproduce the run.",
+					"type": "integer"
+				}
+			},
+			"required": [
+				"build",
+				"run_id",
+				"run_seed",
+				"fixture"
+			],
+			"type": "object"
+		},
+		"kind": {
+			"description": "Decision-cadence packets carry the full five blocks; event packets carry the header and the goals block's event stream.",
+			"enum": [
+				"decision",
+				"event"
+			]
+		},
+		"phase": {
+			"description": "The game-state phase, which doubles as the readiness signal: a consumer acts only when the packet's phase says acting is meaningful. The hub is a first-class phase, not a dungeon bolt-on.",
+			"enum": [
+				"hub",
+				"dungeon",
+				"menu",
+				"transition"
+			]
+		},
+		"player": {
+			"additionalProperties": false,
+			"description": "Block 2 — player state: enough to decide fight / flee / heal / extract without internals.",
+			"properties": {
+				"bag": {
+					"additionalProperties": false,
+					"description": "Bag contents summary: how much is carried, the capacity state, and the key items a decision turns on (potions, food).",
+					"properties": {
+						"capacity": {
+							"minimum": 0,
+							"type": "integer"
+						},
+						"count": {
+							"minimum": 0,
+							"type": "integer"
+						},
+						"key_items": {
+							"items": {
+								"additionalProperties": false,
+								"properties": {
+									"count": {
+										"minimum": 0,
+										"type": "integer"
+									},
+									"id": {
+										"type": "string"
+									}
+								},
+								"required": [
+									"id",
+									"count"
+								],
+								"type": "object"
+							},
+							"type": "array"
+						}
+					},
+					"required": [
+						"count",
+						"capacity",
+						"key_items"
+					],
+					"type": "object"
+				},
+				"equipment": {
+					"additionalProperties": false,
+					"description": "Equipped weapon and off-hand with their abilities (cooldowns included) and the one equipped special. off_hand is absent when both hands are the weapon (two-handers) or nothing is held off-hand.",
+					"properties": {
+						"off_hand": {
+							"additionalProperties": false,
+							"properties": {
+								"abilities": {
+									"items": {
+										"additionalProperties": false,
+										"properties": {
+											"cooldown": {
+												"minimum": 0,
+												"type": "number"
+											},
+											"id": {
+												"type": "string"
+											}
+										},
+										"required": [
+											"id",
+											"cooldown"
+										],
+										"type": "object"
+									},
+									"type": "array"
+								},
+								"subject": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"subject",
+								"abilities"
+							],
+							"type": "object"
+						},
+						"special_equipped": {
+							"description": "The ability id of the one equipped special (combat.md's one-equipped-special rule). Absent when no special is equipped.",
+							"type": "string"
+						},
+						"weapon": {
+							"additionalProperties": false,
+							"properties": {
+								"abilities": {
+									"items": {
+										"additionalProperties": false,
+										"properties": {
+											"cooldown": {
+												"description": "Sim-seconds until the ability is ready again; 0 means ready.",
+												"minimum": 0,
+												"type": "number"
+											},
+											"id": {
+												"type": "string"
+											}
+										},
+										"required": [
+											"id",
+											"cooldown"
+										],
+										"type": "object"
+									},
+									"type": "array"
+								},
+								"subject": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"subject",
+								"abilities"
+							],
+							"type": "object"
+						}
+					},
+					"required": [
+						"weapon"
+					],
+					"type": "object"
+				},
+				"gold": {
+					"additionalProperties": false,
+					"description": "Gold carried (at risk in the dungeon) vs banked (safe in the hub) — the stakes loop, as numbers.",
+					"properties": {
+						"banked": {
+							"minimum": 0,
+							"type": "integer"
+						},
+						"carried": {
+							"minimum": 0,
+							"type": "integer"
+						}
+					},
+					"required": [
+						"carried",
+						"banked"
+					],
+					"type": "object"
+				},
+				"position": {
+					"additionalProperties": false,
+					"description": "Where the player stands: floor (0 in the hub, which has no floor) and cell on that floor.",
+					"properties": {
+						"cell": {
+							"additionalProperties": false,
+							"properties": {
+								"x": {
+									"type": "integer"
+								},
+								"y": {
+									"type": "integer"
+								}
+							},
+							"required": [
+								"x",
+								"y"
+							],
+							"type": "object"
+						},
+						"floor": {
+							"minimum": 0,
+							"type": "integer"
+						}
+					},
+					"required": [
+						"floor",
+						"cell"
+					],
+					"type": "object"
+				},
+				"resources": {
+					"additionalProperties": false,
+					"description": "Resources carried vs banked, keyed by resource id with integer counts. The counts are checked by tools/validate_packets.py (the schema subset the repo's tooling checks cannot type map values).",
+					"properties": {
+						"banked": {
+							"type": "object"
+						},
+						"carried": {
+							"type": "object"
+						}
+					},
+					"required": [
+						"carried",
+						"banked"
+					],
+					"type": "object"
+				},
+				"skills": {
+					"description": "The skills relevant to decisions, keyed by skill id: {level, xp}. The values are checked by tools/validate_packets.py (map values, as with resources).",
+					"type": "object"
+				},
+				"status_effects": {
+					"description": "Active status effects, by name. Effect detail beyond the name is a field the packet grows by decision when a consumer needs it.",
+					"items": {
+						"type": "string"
+					},
+					"type": "array",
+					"uniqueItems": true
+				},
+				"vitals": {
+					"additionalProperties": false,
+					"properties": {
+						"adrenaline": {
+							"additionalProperties": false,
+							"properties": {
+								"max": {
+									"minimum": 0,
+									"type": "number"
+								},
+								"now": {
+									"minimum": 0,
+									"type": "number"
+								}
+							},
+							"required": [
+								"now",
+								"max"
+							],
+							"type": "object"
+						},
+						"hp": {
+							"additionalProperties": false,
+							"properties": {
+								"max": {
+									"minimum": 0,
+									"type": "number"
+								},
+								"now": {
+									"minimum": 0,
+									"type": "number"
+								}
+							},
+							"required": [
+								"now",
+								"max"
+							],
+							"type": "object"
+						},
+						"stamina": {
+							"additionalProperties": false,
+							"properties": {
+								"max": {
+									"minimum": 0,
+									"type": "number"
+								},
+								"now": {
+									"minimum": 0,
+									"type": "number"
+								}
+							},
+							"required": [
+								"now",
+								"max"
+							],
+							"type": "object"
+						}
+					},
+					"required": [
+						"hp",
+						"stamina",
+						"adrenaline"
+					],
+					"type": "object"
+				}
+			},
+			"required": [
+				"position",
+				"vitals",
+				"status_effects",
+				"equipment",
+				"bag",
+				"gold",
+				"resources",
+				"skills"
+			],
+			"type": "object"
+		},
+		"sim_time": {
+			"description": "Sim-time stamp of this packet — never wall-clock, so a playtester running slower than real time does not change the contract's meaning.",
+			"minimum": 0,
+			"type": "number"
+		},
+		"ver": {
+			"const": 1,
+			"description": "The packet schema version this packet speaks. A consumer that does not speak exactly this version refuses the session in plain words and stops the run — no migrations exist to fall back to.",
+			"type": "integer"
+		},
+		"world": {
+			"additionalProperties": false,
+			"description": "Block 3 — world state, PERCEIVED: what the player could know. The fog-limited map picture, known interactables, visible enemies, and guardian / boss-door known state. Ground truth never appears here; it ships only in debug_truth.",
+			"properties": {
+				"boss": {
+					"additionalProperties": false,
+					"description": "Guardian and boss-door KNOWN state — what the player knows, not what is true. All fields optional; absence means unknown.",
+					"properties": {
+						"boss_door_open": {
+							"type": "boolean"
+						},
+						"gate_master_known": {
+							"type": "boolean"
+						},
+						"guardian_defeated": {
+							"type": "boolean"
+						},
+						"guardian_known": {
+							"type": "boolean"
+						}
+					},
+					"type": "object"
+				},
+				"enemies": {
+					"description": "Visible and relevant enemies, as perceived: type, whether named, HP, distance, and telegraph state (the telegraph field is absent when the enemy is not telegraphing).",
+					"items": {
+						"additionalProperties": false,
+						"properties": {
+							"distance": {
+								"minimum": 0,
+								"type": "number"
+							},
+							"hp": {
+								"additionalProperties": false,
+								"properties": {
+									"max": {
+										"minimum": 0,
+										"type": "number"
+									},
+									"now": {
+										"minimum": 0,
+										"type": "number"
+									}
+								},
+								"required": [
+									"now",
+									"max"
+								],
+								"type": "object"
+							},
+							"id": {
+								"type": "string"
+							},
+							"named": {
+								"type": "boolean"
+							},
+							"telegraph": {
+								"type": "string"
+							},
+							"type": {
+								"type": "string"
+							}
+						},
+						"required": [
+							"id",
+							"type",
+							"named",
+							"hp",
+							"distance"
+						],
+						"type": "object"
+					},
+					"type": "array"
+				},
+				"floor": {
+					"additionalProperties": false,
+					"description": "Current floor identity. Required in the dungeon phase (enforced by the validator); absent in the hub, which has no floor.",
+					"properties": {
+						"biome": {
+							"type": "string"
+						},
+						"number": {
+							"minimum": 1,
+							"type": "integer"
+						}
+					},
+					"required": [
+						"number",
+						"biome"
+					],
+					"type": "object"
+				},
+				"interactables": {
+					"description": "Known interactables with distances: Extraction Gates, stairs and their locked state, transport crystals (bound), gathering nodes, chests, shrines, shops.",
+					"items": {
+						"additionalProperties": false,
+						"properties": {
+							"bound": {
+								"description": "For transport crystals: whether this crystal is bound/known as a destination.",
+								"type": "boolean"
+							},
+							"distance": {
+								"minimum": 0,
+								"type": "number"
+							},
+							"id": {
+								"type": "string"
+							},
+							"kind": {
+								"enum": [
+									"extraction_gate",
+									"stairs",
+									"transport_crystal",
+									"gathering_node",
+									"chest",
+									"shrine",
+									"shop"
+								]
+							},
+							"locked": {
+								"description": "For stairs and gates: whether the way is currently locked (stairs stay locked until the floor's boss dies).",
+								"type": "boolean"
+							}
+						},
+						"required": [
+							"id",
+							"kind",
+							"distance"
+						],
+						"type": "object"
+					},
+					"type": "array"
+				},
+				"map": {
+					"additionalProperties": false,
+					"description": "The fog-limited map picture: cells the player has revealed, and the rooms they know. Unrevealed cells are simply absent — the packet does not say what it does not know.",
+					"properties": {
+						"known_rooms": {
+							"description": "Rooms the player knows, by id. Room detail beyond identity grows by decision; extra room fields are tolerated here for that reason.",
+							"items": {
+								"properties": {
+									"id": {
+										"type": "string"
+									}
+								},
+								"required": [
+									"id"
+								],
+								"type": "object"
+							},
+							"type": "array"
+						},
+						"revealed_cells": {
+							"items": {
+								"additionalProperties": false,
+								"properties": {
+									"x": {
+										"type": "integer"
+									},
+									"y": {
+										"type": "integer"
+									}
+								},
+								"required": [
+									"x",
+									"y"
+								],
+								"type": "object"
+							},
+							"type": "array"
+						}
+					},
+					"required": [
+						"revealed_cells",
+						"known_rooms"
+					],
+					"type": "object"
+				}
+			},
+			"type": "object"
+		}
+	},
+	"required": [
+		"kind",
+		"ver",
+		"sim_time",
+		"phase",
+		"header"
+	],
+	"title": "WDB state packet",
+	"type": "object",
+	"version": 1
+}

@@ -1,0 +1,156 @@
+{
+	"actions": {
+		"abilities": [
+			{
+				"available": true,
+				"id": "staff-strike"
+			},
+			{
+				"available": false,
+				"id": "arc-burst"
+			}
+		],
+		"extraction_possible": false,
+		"interacts": [
+			{
+				"action": "mine",
+				"target": "node-f23-ember-ore-2"
+			}
+		]
+	},
+	"debug_truth": {
+		"all_enemies": [
+			{
+				"hp": {
+					"max": 30,
+					"now": 30
+				},
+				"id": "enemy-f23-130",
+				"type": "ember-slime"
+			},
+			{
+				"hp": {
+					"max": 120,
+					"now": 120
+				},
+				"id": "guardian-f23",
+				"type": "ash-golem"
+			}
+		],
+		"boss_door_open": false,
+		"full_map_revealed": true,
+		"guardian_position": {
+			"x": 30,
+			"y": 22
+		},
+		"note": "Golden fixture: ground truth present so the validator's debug_truth note and the view's fence banner are exercised. A real consumer must never decide from this block."
+	},
+	"goals": {
+		"active_quests": [],
+		"events": [],
+		"objectives": [
+			"Reach an Extraction Gate"
+		]
+	},
+	"header": {
+		"build": "wdb 0.1.0 (golden fixture)",
+		"fixture": "progressed",
+		"run_id": "golden-debug-run",
+		"run_seed": 20261207
+	},
+	"kind": "decision",
+	"phase": "dungeon",
+	"player": {
+		"bag": {
+			"capacity": 20,
+			"count": 7,
+			"key_items": [
+				{
+					"count": 2,
+					"id": "minor-healing-potion"
+				}
+			]
+		},
+		"equipment": {
+			"special_equipped": "arc-burst",
+			"weapon": {
+				"abilities": [
+					{
+						"cooldown": 0,
+						"id": "staff-strike"
+					},
+					{
+						"cooldown": 3.5,
+						"id": "arc-burst"
+					}
+				],
+				"subject": "greatstaff"
+			}
+		},
+		"gold": {
+			"banked": 860,
+			"carried": 134
+		},
+		"position": {
+			"cell": {
+				"x": 14,
+				"y": 9
+			},
+			"floor": 23
+		},
+		"resources": {
+			"banked": {
+				"ember-ore": 12
+			},
+			"carried": {
+				"ember-ore": 3
+			}
+		},
+		"skills": {
+			"greatstaff": {
+				"level": 13,
+				"xp": 1610
+			},
+			"magic": {
+				"level": 14,
+				"xp": 1820
+			}
+		},
+		"status_effects": [],
+		"vitals": {
+			"adrenaline": {
+				"max": 100,
+				"now": 25
+			},
+			"hp": {
+				"max": 88,
+				"now": 61
+			},
+			"stamina": {
+				"max": 50,
+				"now": 40
+			}
+		}
+	},
+	"sim_time": 400.0,
+	"ver": 1,
+	"world": {
+		"floor": {
+			"biome": "ashen-reach",
+			"number": 23
+		},
+		"map": {
+			"known_rooms": [
+				{
+					"id": "floor-23-room-4"
+				}
+			],
+			"revealed_cells": [
+				{
+					"x": 14,
+					"y": 9
+				}
+			]
+		}
+	}
+}
