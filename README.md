@@ -11,9 +11,16 @@ inefficiencies, and improvements as it is rebuilt.
 
 ## Status
 
-Skeleton. Design phase pending: the full-game design docs are written
-before any systems. No game code, no project file yet — a truly empty
-start, by decision.
+Project skeleton landed: a Godot 4.7 project that boots to a main
+menu, with the hybrid scene structure (authored menu / hub / character
+creator scenes; the dungeon floor built in code), domain services
+instead of a state hub, keyed string data, and the per-subject data
+scaffold. No gameplay systems yet — combat, dungeon generation, and
+lighting are built in design order. DepthDriver is present as the
+`tools/depthdriver/` submodule (pinned; it sits under `tools/`,
+behind that folder's `.gdignore`, so Godot never scans or imports
+the tool repo's own assets; its export reader lands with the
+integration pass).
 
 ## Direction (settled)
 
