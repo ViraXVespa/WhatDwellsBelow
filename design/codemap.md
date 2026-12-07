@@ -55,6 +55,8 @@ written or its code lands, whichever comes first.
 | CM-world-story-and-dialogue | world | design/world/story-and-dialogue.md | — | planned |
 | CM-systems-enemy-ai | systems | design/systems/enemy-ai.md | — | planned |
 | CM-content-enemies-and-npcs | content | design/content/enemies-and-npcs.md | — | planned |
+| CM-systems-quests | systems | design/systems/quests.md | — | planned |
+| CM-systems-state-packets | systems | design/systems/state-packets.md | — | planned |
 
 ## Skeleton rows (landed with the project skeleton)
 
