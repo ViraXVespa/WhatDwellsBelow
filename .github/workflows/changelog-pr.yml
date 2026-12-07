@@ -1,0 +1,26 @@
+name: Changelog — PR check
+
+# Every PR carries exactly one well-formed changelog entry (or is a
+# release PR whose assembled changelog accounts for the entries it
+# consumes). See protocol/changelog-mechanics.md. CI checks; it never
+# writes to the repo.
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  entry:
+    name: Changelog entry
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Check the PR carries its changelog entry
+        run: >-
+          python3 tools/changelog.py check-pr
+          --base "origin/${{ github.base_ref }}"
