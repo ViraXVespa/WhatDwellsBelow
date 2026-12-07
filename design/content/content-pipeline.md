@@ -502,6 +502,20 @@ Decided (Vira, 2026-12-07):
   are the yardstick the field test is measured against — the
   fixed reference points for judging whether the integrated
   result is in fact more cohesive and polished than the demo's.
+- **The generic fidelity lock (Vira, 2026-12-07):** ahead of
+  the per-content studio references, Vira has provided one
+  generic fidelity reference — a top-down pixel-art market
+  scene (dense environment dressing, soft painterly shading,
+  detailed props, muted natural palette). **The new game's art
+  style generically matches this reference's level of graphical
+  fidelity: it is the fidelity lock for the game's art** — the
+  standing target every style lock and generated subject is
+  judged against for fidelity level, distinct from the
+  per-content references that pin specific subjects' looks.
+  The reference image is held in the rebuild's goal files
+  (`fidelity-reference-market.jpg` in the hub's goal workspace)
+  until it is ingested as DepthDriver style-lock material when
+  content flows.
 - The feedback loop is the submodule rule, applied generally:
   what the field test exposes — bugs, gaps, friction — goes back
   to DepthDriver through its own process. The field test only

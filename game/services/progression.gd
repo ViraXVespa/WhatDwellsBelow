@@ -407,6 +407,21 @@ func permanent_level(track: String) -> int:
 	return XpCurve.level_from_xp(permanent_xp(track), _xp_unit, _double_every)
 
 
+## One track's standing, shaped for display (the Skills page):
+## the current level, the XP earned into it, the XP the next
+## level costs, and the fraction between the two. Levels read off
+## permanent + pending, as level() does.
+func progress_detail(track: String) -> Dictionary:
+	var total := total_xp(track)
+	return {
+		"level": level(track),
+		"total_xp": total,
+		"into_level": XpCurve.xp_into_level(total, _xp_unit, _double_every),
+		"to_next": XpCurve.xp_to_next(total, _xp_unit, _double_every),
+		"ratio": XpCurve.xp_ratio(total, _xp_unit, _double_every),
+	}
+
+
 ## One weapon's style score: (proficiency + style + Defense +
 ## Hitpoints) / 4, equally weighted (progression.md; the demo's
 ## combat-level doc).

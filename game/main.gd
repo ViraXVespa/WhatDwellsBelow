@@ -18,6 +18,7 @@ var _input: InputService
 var _settings: SettingsService
 var _audio: AudioService
 var _flow: FlowService
+var _pause: PauseMenu
 
 
 func _ready() -> void:
@@ -64,6 +65,14 @@ func _ready() -> void:
 	# input's modal state, so the two never keep separate flags.
 	_flow.modal_stack_changed.connect(
 		func(depth: int) -> void: _input.set_modal_open(depth > 0))
+	# The pause shell (menus-and-hud.md): an authored layer over
+	# the spaces, composed here and handed the services it
+	# composes over. It registers itself on flow's modal stack
+	# when it opens; it is not a space and no leg reaches it.
+	_pause = (load("res://game/menus/pause_menu.tscn") as PackedScene) \
+			.instantiate() as PauseMenu
+	_pause.setup(_flow, _loc, _input, _settings, _progression, _quests)
+	add_child(_pause)
 	_flow.show_main_menu()
 	if "--wdb-boot-smoke" in OS.get_cmdline_user_args():
 		_boot_smoke()
@@ -98,6 +107,7 @@ func _boot_smoke() -> void:
 	problems.append_array(_roster_smoke())
 	problems.append_array(_progression_smoke())
 	problems.append_array(await _input_smoke())
+	problems.append_array(await _menus_smoke())
 	print("WDB BOOT OK spaces=%s strings=%d subjects=%d sets=%d exports=%d data_problems=%d" % [
 		",".join(visited), _loc.key_count(),
 		_game_data.subject_ids().size(), _game_data.set_names().size(),
@@ -406,6 +416,70 @@ func _flow_smoke(visited: Array[String]) -> Array[String]:
 	_flow.bind_progression(_progression)
 	if problems.is_empty():
 		print("WDB FLOW SMOKE OK legs=5 modal=1")
+	return problems
+
+
+## Menus verification, part of the boot smoke: the pause shell
+## over a smoke campaign (a smoke-rooted save service bound into
+## flow for the walk, as the flow smoke does) — the closed tab
+## order, the modal registration (exactly one layer, and input's
+## modal seam sees it), page switching inside the one shell, the
+## last-used page memory with its View/Inventory shortcut, and a
+## clean close (stack empty, tree unpaused). The full behaviour
+## (back layers, the real pages' contents, the chrome) is proven
+## by tests/pause_menu_check.gd; this is the boot-level vital
+## sign.
+func _menus_smoke() -> Array[String]:
+	var problems: Array[String] = []
+	_wipe_dir("user://wdb_menus_smoke")
+	var smoke := SaveService.new("user://wdb_menus_smoke")
+	smoke.bind_loc(_loc)
+	smoke.register_core_stores()
+	var roster := RosterService.new()
+	roster.bind(smoke, _game_data)
+	var created := roster.create_character("Menus Smoke", "great-axe")
+	if str(created.get("status", "")) != "ok":
+		problems.append("menus smoke: seeding the smoke character failed")
+		return problems
+	_flow.bind_save(smoke)
+	if not await _flow.leg_title_to_hub(str(created.get("character_id", ""))):
+		problems.append("menus smoke: leg title->hub failed")
+		return problems
+	var remembered := str(_settings.get_setting("pause_last_page"))
+	if _pause.page_ids() != ["inventory", "abilities", "skills", "quests", "settings"]:
+		problems.append("menus smoke: the tab order is not the settled one")
+	_pause.open_inventory()
+	if not _pause.is_open() or _pause.current_page() != "inventory":
+		problems.append("menus smoke: View did not open pause on Inventory")
+	if _flow.modal_depth() != 1 or _flow.current_modal() != "pause" \
+			or not _input.modal_open() or not get_tree().paused:
+		problems.append("menus smoke: the modal registration is wrong")
+	_pause.show_page("skills")
+	_pause.show_page("quests")
+	if _pause.current_page() != "quests":
+		problems.append("menus smoke: page switching lost the page")
+	var hosts := 0
+	for child in get_children():
+		if child is PauseMenu:
+			hosts += 1
+	if hosts != 1:
+		problems.append("menus smoke: page switching duplicated the shell")
+	_pause.close()
+	if _pause.is_open() or _flow.any_modal_open() or _input.modal_open() \
+			or get_tree().paused:
+		problems.append("menus smoke: close did not unwind the modal and the pause")
+	_settings.set_setting("pause_last_page", "quests")
+	_pause.open()
+	if _pause.current_page() != "quests":
+		problems.append("menus smoke: plain pause did not open on the last-used page")
+	_pause.close()
+	_settings.set_setting("pause_last_page", remembered)
+	if not await _flow.leg_to_title():
+		problems.append("menus smoke: leg any->title failed")
+	_flow.bind_save(_save)
+	problems.append_array(smoke.problems())
+	if problems.is_empty():
+		print("WDB MENUS SMOKE OK pages=5")
 	return problems
 
 
