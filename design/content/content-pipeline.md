@@ -1,24 +1,268 @@
-# Content pipeline — consuming the DepthDriver export
+# DepthDriver integration — the content pipeline
 
 Status: not started.
 
-How the game takes in content. Settled stance (Vira): **DepthDriver's
-export is the only content source**, and a single reader consumes it.
-No second pipeline, no bridge format, no hardcoded art paths — the three
-failure modes the demo demonstrated.
+How the game and DepthDriver meet: what flows between them, on what
+terms, and what happens when it doesn't. Settled stance (Vira):
+**DepthDriver's export is the only content source**, a single reader
+consumes it, and the integration is designed so the demo's failure
+mode — three content pipelines coexisting, only the legacy one ever
+carrying content, DepthDriver configured but never used — cannot
+recur. The architecture rules this doc builds on are in
+`design/architecture.md` §2, §3, §5, and §11.
 
-## Questions this doc must answer
+## Settled: the export is the only content source
 
-- What is the export contract this repo consumes (layout, schemas,
-  versioning), and which DepthDriver content types does the full game
-  use? (The demo's config declared 15 types; the full game's list is to
-  be confirmed here.)
-- What is the single reader's shape, and how do systems ask it for
-  content? (Codemap row: CM-content.)
-- What happens when the export is missing, stale, or fails validation?
-- How does content get from DepthDriver into a build, step by step?
+Decided (Vira, 2026-12-06, audit decision 1; `design/architecture.md`
+§2):
+
+- All game content — art and the content built on it — enters this
+  repo through **DepthDriver's export**, and through nothing else.
+  There is no second content pipeline and no bridge format; the
+  demo's unified-pipeline bridge is retired and is not rebuilt here.
+- **A single reader consumes the export** (codemap row:
+  CM-content). Systems ask the reader for content; no system reads
+  export files directly, and no art is referenced by ad-hoc paths
+  the way the demo's shipped sprites were.
+- A content need DepthDriver cannot yet meet is a **DepthDriver
+  gap**, raised as DepthDriver feedback through DepthDriver's own
+  process (see the submodule rules below). It is never a reason to
+  start a side pipeline, hand-place an asset, or add a fallback
+  path in the game. That discipline is the point: in the demo,
+  every workaround became a pipeline, and the pipelines are why
+  the configured one carried nothing.
+
+## Settled: the consumption contract
+
+What an export is, and how the game takes it in:
+
+- **An export is a versioned handoff of subjects.** For each
+  subject it carries the subject's identity and type, its
+  generated assets, and the subject-record data the game needs at
+  runtime — including the subject's tunables, exported as data
+  (see subject attachment, below). The export as a whole carries
+  a schema/version identification the reader can check before
+  consuming anything.
+- **The contract's starting point is the demo's declared
+  configuration**: 15 content types (character, customization,
+  npc, enemy, sub-boss, boss, equipment, item, projectile,
+  decoration, resource, ui, biome, building, vfx), per-type style
+  locks, and an export targeted at the game's engine and tree.
+  The full game starts from the demo's list as-is (decided,
+  Vira, 2026-12-07). The list is a starting point, not a
+  permanent commitment: types can be added or dropped later, by
+  decision, as the game's needs settle.
+- **DepthDriver is an authoring-time tool, not a runtime
+  dependency.** The game at runtime reads only the ingested
+  export in its own tree. Nothing in a running build reaches back
+  into DepthDriver.
+
+How content gets from DepthDriver into a build, step by step:
+
+1. Subjects are authored and tuned in DepthDriver (the studio and
+   the `dd` surface), where their records live.
+2. An export is produced from DepthDriver and lands in this repo's
+   tree at the contracted location, as part of a deliberate change
+   to this repo — content arrives by decision, not by drift.
+3. The single reader **validates the export before anything
+   consumes it**: present, version-compatible, and complete for
+   the subjects the game asks about.
+4. Systems consume content through the reader only.
+5. Builds are made from the ingested export in the tree; a build
+   contains exactly the content the export carried.
+
+## Settled: missing or invalid content fails loud
+
+- If the export is **missing, stale, version-mismatched, or fails
+  validation**, development stops on a plain-words error naming
+  what is missing or mismatched. That is a content problem to fix
+  at the source — in DepthDriver or in the export step — never
+  something the game papers over.
+- **There is no silent fallback**: no placeholder art standing in
+  for a missing subject, no second pipeline to fall back to, no
+  hardcoded path that bypasses the reader. A fallback would hide
+  exactly the failures this integration exists to surface, and in
+  the demo the fallbacks became the real pipeline.
+
+## Settled: the submodule arrangement
+
+Decided (Vira, 2026-12-06 / 2026-12-07; `design/architecture.md`
+§2):
+
+- DepthDriver is a **submodule of this repo** (added when the
+  build starts), **editable in place** so issues found in real use
+  can be worked on where they are found.
+- **The pin belongs to this repo.** Moving the pin is a deliberate
+  change here, reviewed like any other; the submodule never drifts
+  forward on its own.
+- **Fixes land upstream, through DepthDriver's own PR process.**
+  An in-place edit is a working convenience, not a fork: the game
+  repo never patches its vendored copy as a permanent state and
+  never carries a local DepthDriver divergence. When a fix lands
+  in DepthDriver, the pin moves to include it.
+- The same rule covers gaps, not just bugs: something the game
+  needs DepthDriver to do is DepthDriver feedback (see the
+  paperdoll testbed, below), not a silent game-side workaround.
+
+## Settled: subject attachment at integration time
+
+Decided (Vira, 2026-12-07, decision 6; `design/architecture.md`
+§3). The dividing line is attachment — is a piece of data about a
+DepthDriver subject, or about the game?
+
+- **At authoring time**, everything about a subject — including
+  its subject-related tunables — lives in the subject's
+  DepthDriver record. Tuning a subject is a `dd` call against
+  that record, not a repo hop into this repo.
+- **What ships in the export** is the subject's assets plus the
+  record data the game needs at runtime, tunables included,
+  carried as exported data — so the runtime rule above holds and
+  the game never queries DepthDriver live.
+- **On the game side**, gamewide data and anything not tied to a
+  specific subject lives in this repo as per-subject data files
+  with a schema and a lookup — never as giant code-as-data tables.
+  The doc that introduces a piece of data names which side it
+  lands on and why.
+- Per-system applications of this rule are decided where they
+  belong: combat's data split, for example, is deferred to
+  implementation in `design/systems/combat.md`, not settled here.
+
+## Settled: the portable Godot testbed — the game's side
+
+The portable Godot testbed (scenes and scripts for testing how
+DepthDriver content is implemented in-game) is a **DepthDriver-side
+deliverable**; this game is its **first consumer**
+(`design/architecture.md` §11). What the game must provide, from
+this side of the integration:
+
+- The testbed's content is consumed **as delivered by
+  DepthDriver** — not rewritten or forked game-side. Its
+  delivery into the running project is by **copy or link, as a
+  setup step** (decided, Vira, 2026-12-07): the testbed is not
+  loaded from inside the submodule, whose tree the engine does
+  not scan. A project setup step copies or links the testbed
+  out of the submodule into the game tree; the step runs at
+  project setup and again whenever the submodule pin moves, and
+  the copy in the game tree is the one that runs — the game
+  tree owns that copy. Refreshing it is re-running the step,
+  never hand-editing the copy; changes to the testbed itself
+  are DepthDriver-side, through DepthDriver's process.
+- That copy/link step is not local to this game: it is part of
+  **DepthDriver's own setup steps for Godot projects**
+  generally. This integration places that requirement on
+  DepthDriver's Godot-project setup, and it is recorded here so
+  it is not lost; implementing it is DepthDriver-side work,
+  through DepthDriver's own process.
+- It runs against **real game content through the real path**:
+  subjects loaded from the same export, by the same single
+  reader, that the game itself uses. A test-only content path
+  would prove nothing about the integration.
+- Its job from the game's side is to make integration failures
+  visible early and in isolation: exported subjects appearing and
+  rendering correctly in-engine, customization and paperdoll
+  layering working (see below), consumption problems surfacing
+  before they reach systems work.
+- What it finds splits by owner: a DepthDriver-side failure is
+  DepthDriver feedback, fixed through DepthDriver's PR process;
+  a game-side consumption failure is a bug in the reader, fixed
+  here.
+
+## Settled: character creation is the paperdoll testbed
+
+The character creation/customization flow doubles as the testbed
+for DepthDriver's paperdoll/customization system
+(`design/architecture.md` §5). The flow itself is designed in
+`design/ui/character-creation.md`; the integration requirements
+from this side are:
+
+- The flow **exercises DepthDriver's customization support
+  in-game** — it is where that support is verified, not merely
+  used. What the flow needs the support to do (layering,
+  variants, per-subject tunables) is specified in the
+  character-creation doc.
+- Everything the flow shows comes through the same export and
+  the same reader as all other content — including the settled
+  starting-weapon pick, whose weapon subjects are ordinary
+  exported subjects.
+- **Gaps the flow exposes are DepthDriver feedback**, sent back
+  through DepthDriver's process. The flow does not grow game-side
+  workarounds that hide a paperdoll gap; a hidden gap would stay
+  broken for every DepthDriver user, not just this game.
+
+## Settled: the state-packet surface belongs to this integration
+
+The game emits **machine-readable game-state packets** as a
+designed surface of the game itself, and the local AI playtester
+in WhatDwellsBelow-tools consumes them and drives actual gameplay
+inputs (`design/architecture.md` §4). The packet schema — contents,
+cadence, versioning — is designed in
+`design/systems/state-packets.md`. This doc fixes only the
+surface's place in the integration:
+
+- The packet surface is part of the **integration pass**, built
+  alongside the first real content flow, not bolted on after the
+  systems exist.
+- It is a **contract**: versioned, and changed by decision, not
+  drift — the same discipline as the export contract above.
+- The playtester drives inputs through the game's normal input
+  path; the packet surface does not come with a second,
+  test-only way into the game.
+
+## Dependency: the dungeon-generation retune happens here
+
+The general dungeon-generation retune — DepthDriver tilesets in
+place of the demo's one-complex scope, and **water with fishing
+nodes** folded in — happens **at DepthDriver integration time**
+(settled in `design/systems/dungeon-generation.md`, which owns the
+retune itself). This doc records the dependency, not the design:
+
+- The retune cannot start before the export contract and the
+  single reader exist: generated floors consume tilesets through
+  the same reader as everything else.
+- It is sequenced with the integration pass, not scheduled as a
+  standalone task before it.
+
+## Settled: this integration is DepthDriver's field test
+
+Decided (Vira, 2026-12-07):
+
+- Setting up this repo **is** DepthDriver's thorough field test:
+  whether DepthDriver serves its intended purpose gets answered
+  by real content flowing into a real game, not by inspection.
+- The **demo's art is the baseline**; the aim for the new game's
+  content is a **more cohesive and polished** result than that
+  baseline.
+- **Fidelity references are created by Vira herself**, through
+  the DepthDriver studio once it is live on her machine. They
+  are the yardstick the field test is measured against — the
+  fixed reference points for judging whether the integrated
+  result is in fact more cohesive and polished than the demo's.
+- The feedback loop is the submodule rule, applied generally:
+  what the field test exposes — bugs, gaps, friction — goes back
+  to DepthDriver through its own process. The field test only
+  tests anything if its findings land there.
+
+## Questions this doc must still answer
+
+Open questions — Vira's to decide, or to be specified with the
+DepthDriver side when the integration is built. Nothing here is
+filled in by assumption:
+
+- **The export's exact schema and version numbering.** This doc
+  fixes that the export is versioned and the reader validates it
+  before consuming; the schema itself is specified with the
+  DepthDriver side at integration-build time.
+- **Shipped-build behaviour on invalid content.** Development
+  fails loud (settled above). What a shipped build does when its
+  ingested content fails validation is Vira's call, to be made
+  before the first release build.
+- **What the testbed ships.** Its contents are a DepthDriver-side
+  design; this doc fixes what the game must provide it (above),
+  not what it contains.
 
 ## Demo reference
 
-The demo's DepthDriver config and its (unused) bridge reader — the
-contract starting point and the cautionary tale, respectively.
+The demo's DepthDriver configuration (15 declared types, authored
+recipes, no subjects, no export), its unused bridge reader, and
+its legacy media pipeline — the contract starting point, and the
+cautionary tale this design exists to not repeat.
