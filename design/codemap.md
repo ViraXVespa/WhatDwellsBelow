@@ -50,6 +50,7 @@ written or its code lands, whichever comes first.
 | CM-systems-skills-fishing | systems | design/systems/skills/fishing.md | — | planned |
 | CM-systems-skills-foraging | systems | design/systems/skills/foraging.md | — | planned |
 | CM-systems-skills-farming | systems | design/systems/skills/farming.md | — | planned |
+| CM-world-hub | world | design/world/hub.md | — | planned |
 
 ## Skeleton rows (landed with the project skeleton)
 
