@@ -43,6 +43,17 @@ The starting sets, each grounded in a settled design doc:
   bag capacity and its upgrade steps, the forge's widening
   upgrades, and the salvage Smithing-XP table. The classes the
   rules roll for are DepthDriver subjects, never rows here.
+- `gathering` — the gathering mechanics' shared numbers, from
+  design/systems/skills.md and the four gathering skill docs:
+  the one rate profile the four skills share (XP per hit, cast,
+  and harvest, the depletion bonus, how yield chance scales
+  with level and tool Quality), the material grade bands keyed
+  to descent depth, the settled tool+kit pairings (Tackle Box,
+  Lumber Toolsack, Prospector Kit), and one fixture node family
+  per skill — the demo's mining and woodcutting reference
+  numbers carried as the split. Per-biome families are
+  DepthDriver subjects; the mechanics spawn nodes from records
+  of this same shape.
 
 Validation runs two ways, on the same rules: `tools/validate_data.py`
 is the mechanical prove gate, and the game enforces a mirror of the

@@ -229,6 +229,9 @@ func _load_set_file(path: String, set_name: String) -> void:
 		"combat":
 			if not _check_combat_shape(path, record):
 				return
+		"gathering":
+			if not _check_gathering_shape(path, record):
+				return
 	_sets[set_name] = record
 
 
@@ -846,6 +849,83 @@ func _check_attack_def(path: String, type_id: String, label: String,
 					or float(def[field]) < 0.0:
 				_problems.append("%s: '%s' must be a non-negative number" % [where, field])
 				return false
+	return true
+
+
+## The gathering set's shape, mirrored from
+## data/sets/gathering.schema.json: the shared gathering
+## profile (the four skills' one rate profile — non-negative
+## amounts and a chance cap in (0, 1]), the grade bands
+## ascending by floor, the settled tool+kit pairings naming
+## gathering skills and kit ids, and the fixture families —
+## each validated by the node record's own validator, the one
+## shape both the set's fixtures and a DepthDriver subject's
+## family record answer to. At least one family per gathering
+## skill must be present: the carry package's floor (one mining
+## and one wood family per biome in full content; here, one
+## fixture family per skill).
+func _check_gathering_shape(path: String, record: Dictionary) -> bool:
+	for field in ["profile", "grade_bands", "kits", "families"]:
+		if not record.has(field):
+			_problems.append("%s: missing required field '%s'" % [path, field])
+			return false
+	if typeof(record["profile"]) != TYPE_DICTIONARY:
+		_problems.append("%s: 'profile' must be an object" % path)
+		return false
+	var profile: Dictionary = record["profile"]
+	for field in ["xp_per_hit", "xp_on_deplete", "xp_per_cast", "xp_per_harvest",
+			"chance_per_level", "chance_per_quality", "chance_cap"]:
+		if not profile.has(field) or typeof(profile[field]) not in [TYPE_INT, TYPE_FLOAT] \
+				or float(profile[field]) < 0.0:
+			_problems.append("%s: 'profile.%s' must be a non-negative number" % [path, field])
+			return false
+	if float(profile["chance_cap"]) <= 0.0 or float(profile["chance_cap"]) > 1.0:
+		_problems.append("%s: 'profile.chance_cap' must lie in (0, 1]" % path)
+		return false
+	if typeof(record["grade_bands"]) != TYPE_ARRAY \
+			or (record["grade_bands"] as Array).is_empty():
+		_problems.append("%s: 'grade_bands' must be a non-empty array" % path)
+		return false
+	var last_floor := 0
+	for band in record["grade_bands"]:
+		if typeof(band) != TYPE_DICTIONARY \
+				or not _is_int_value((band as Dictionary).get("min_floor")) \
+				or int((band as Dictionary)["min_floor"]) <= last_floor \
+				or not _is_int_value((band as Dictionary).get("grade")) \
+				or int((band as Dictionary)["grade"]) < 1:
+			_problems.append("%s: 'grade_bands' must ascend by min_floor with grades >= 1"
+					% path)
+			return false
+		last_floor = int((band as Dictionary)["min_floor"])
+	if typeof(record["kits"]) != TYPE_DICTIONARY:
+		_problems.append("%s: 'kits' must be an object" % path)
+		return false
+	for skill in (record["kits"] as Dictionary).keys():
+		if not GatherNode.SKILLS.has(str(skill)) \
+				or not _is_subject_id(str((record["kits"] as Dictionary)[skill])):
+			_problems.append("%s: 'kits.%s' must name a gathering skill's kit id"
+					% [path, str(skill)])
+			return false
+	if typeof(record["families"]) != TYPE_DICTIONARY \
+			or (record["families"] as Dictionary).is_empty():
+		_problems.append("%s: 'families' must be a non-empty object" % path)
+		return false
+	var skills_seen: Dictionary = {}
+	for family_id in (record["families"] as Dictionary).keys():
+		if not _is_subject_id(str(family_id)):
+			_problems.append("%s: family id '%s' must be a kebab-case id"
+					% [path, str(family_id)])
+			return false
+		var family: Dictionary = (record["families"] as Dictionary)[family_id]
+		var family_problems := GatherNode.validate_family(family)
+		if not family_problems.is_empty():
+			_problems.append("%s: family '%s': %s" % [path, str(family_id), family_problems[0]])
+			return false
+		skills_seen[str(family["skill"])] = true
+	for skill in GatherNode.SKILLS:
+		if not skills_seen.has(skill):
+			_problems.append("%s: no fixture family for the %s skill" % [path, skill])
+			return false
 	return true
 
 

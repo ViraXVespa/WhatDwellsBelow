@@ -15,6 +15,7 @@ var _quests: QuestService
 var _roster: RosterService
 var _progression: ProgressionService
 var _inventory: InventoryService
+var _gathering: GatheringService
 var _combat: CombatService
 var _input: InputService
 var _settings: SettingsService
@@ -69,6 +70,15 @@ func _ready() -> void:
 	_settings.apply_boot_settings()
 	_inventory.bind_progression(_progression)
 	_inventory.bind_settings(_settings)
+	# The gathering mechanics (the four gathering skill docs):
+	# yields land through the inventory's material door, XP
+	# grants through progression, extractions are noted into
+	# the quest unit — all bound here, where they exist.
+	_gathering = GatheringService.new()
+	_gathering.bind(_game_data)
+	_gathering.bind_progression(_progression)
+	_gathering.bind_inventory(_inventory)
+	_gathering.bind_quests(_quests)
 	_audio = AudioService.new()
 	add_child(_audio)
 	_flow = FlowService.new()
@@ -138,6 +148,7 @@ func _boot_smoke() -> void:
 	problems.append_array(_inventory_smoke())
 	problems.append_array(_roster_smoke())
 	problems.append_array(_progression_smoke())
+	problems.append_array(_gathering_smoke())
 	problems.append_array(_combat_smoke())
 	problems.append_array(await _input_smoke())
 	problems.append_array(await _menus_smoke())
@@ -375,6 +386,82 @@ func _progression_smoke() -> Array[String]:
 	if problems.is_empty():
 		print("WDB PROGRESSION SMOKE OK tracks=%d cl=%d" % [
 			prog.track_ids().size(), prog.combat_level_display()])
+	return problems
+
+
+## Gathering verification, part of the boot smoke: the mechanics
+## over smoke-rooted services (player saves are never touched) —
+## a pickaxe loadout locks with its Prospector Kit, an iron vein
+## at floor 1 is worked to depletion in a live run, its XP waits
+## at risk on the session at the shared profile's rate, and any
+## ore it yielded sits in the bag tagged AT RISK. The full
+## discipline (gates, chances, the catch table, the full-bag
+## refusal) is proven by tests/gathering_check.gd; this is the
+## boot-level vital sign.
+func _gathering_smoke() -> Array[String]:
+	var problems: Array[String] = []
+	_wipe_dir("user://wdb_gathering_smoke")
+	var smoke := SaveService.new("user://wdb_gathering_smoke")
+	smoke.bind_loc(_loc)
+	smoke.register_core_stores()
+	if not smoke.save_store("character", {"id": "smoke-delver",
+			"name": "Smoke Delver", "starting_configuration": "",
+			"customization": {}, "created_with_version": ""}, "smoke-delver"):
+		problems.append("gathering smoke: seeding the smoke character failed")
+	var prog := ProgressionService.new()
+	prog.bind(smoke, _game_data)
+	if not prog.open_character("smoke-delver"):
+		problems.append("gathering smoke: opening progression failed")
+	var gear := InventoryService.new()
+	gear.bind(smoke, _game_data)
+	gear.register_store()
+	if not gear.open_character("smoke-delver"):
+		problems.append("gathering smoke: opening the bag failed")
+	var session := CampaignSession.open(smoke, "smoke-delver")
+	if session == null:
+		problems.append("gathering smoke: the campaign session did not open")
+		return problems
+	prog.attach_session(session)
+	var gathering := GatheringService.new()
+	gathering.bind(_game_data)
+	gathering.bind_progression(prog)
+	gathering.bind_inventory(gear)
+	gathering.attach_session(session)
+	gathering.seed_rng(1225)
+	# The lock is a pre-run act — it lands before the run begins,
+	# and the service refuses one attempted after.
+	var locked := gathering.lock_loadout(
+			{"class_id": "iron-pickaxe", "skill": "mining",
+				"tool_family": "pickaxe", "quality": 1.0, "gate_level": 0},
+			"prospector-kit")
+	if str(locked.get("status", "")) != "locked":
+		problems.append("gathering smoke: the pickaxe loadout did not lock: %s"
+				% str(locked))
+	session.begin_run(1)
+	var node := gathering.spawn_node("iron-vein", 1)
+	if node == null:
+		problems.append("gathering smoke: the iron vein did not spawn")
+	else:
+		var guard := 0
+		while not node.depleted() and guard < 12:
+			gathering.hit_node(node)
+			guard += 1
+		if not node.depleted() or node.attempts_taken() != 4:
+			problems.append("gathering smoke: the vein did not deplete in 4 hits")
+		if absf(prog.pending_xp("mining") - 34.0) > 0.001:
+			problems.append("gathering smoke: mining XP at risk is %s, not 34"
+					% prog.pending_xp("mining"))
+		for entry in gear.instances_at(GearRecord.LOC_BAG):
+			if str((entry as Dictionary)["kind"]) == GearRecord.KIND_MATERIAL \
+					and not bool((entry as Dictionary)["at_risk"]):
+				problems.append("gathering smoke: a run yield is not AT RISK")
+	problems.append_array(gathering.problems())
+	problems.append_array(prog.problems())
+	problems.append_array(gear.problems())
+	problems.append_array(smoke.problems())
+	if problems.is_empty():
+		print("WDB GATHERING SMOKE OK families=%d ore=%d" % [
+			gathering.family_ids().size(), gear.material_count("iron-ore")])
 	return problems
 
 

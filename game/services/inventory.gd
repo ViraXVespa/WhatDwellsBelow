@@ -458,6 +458,82 @@ func receive_consumable(descriptor: Dictionary, kind: String, count: int = 1,
 	return admitted.duplicate(true)
 
 
+## Receive a gathered material: ore, wood, a catch, a herb —
+## the gathering system's yields land here. A material is a
+## stack (one bag tile however deep it runs, like food):
+## receiving merges into the held stack of the class at the
+## location, or starts one. A stack started in the bag during a
+## run is tagged AT RISK by the caller (the gathering system's
+## venue decides) — and a yield merged into an at-risk stack is
+## at risk with it: the stack is one tile of cargo, and what the
+## bag carries below is what death takes. A full bag refuses a
+## NEW stack: the yield stays in its node, it does not vanish.
+## (Merging into a held stack needs no tile and always lands.)
+## Returns the stack (a copy), or {} when refused.
+func receive_material(class_id: String, count: int = 1, at_risk: bool = false,
+		location: String = GearRecord.LOC_BAG) -> Dictionary:
+	if not is_open():
+		_add_problem("material refused: no character is open")
+		return {}
+	if not GearRecord.is_id(class_id):
+		_add_problem("material refused: class_id must be a kebab-case subject id")
+		return {}
+	if count < 1:
+		_add_problem("material refused: count must be at least 1")
+		return {}
+	if not GearRecord.LOCATIONS.has(location):
+		_add_problem("material refused: unknown location '%s'" % location)
+		return {}
+	for entry in _state["instances"]:
+		var held: Dictionary = entry
+		if str(held["kind"]) == GearRecord.KIND_MATERIAL \
+				and str(held["class_id"]) == class_id \
+				and str(held["location"]) == location:
+			held["count"] = int(held["count"]) + count
+			if at_risk and location == GearRecord.LOC_BAG:
+				held["at_risk"] = true
+			_emit({"event": GearRecord.EVENT_MATERIAL_RECEIVED,
+				"instance_id": str(held["id"]), "class_id": class_id,
+				"count": count, "at_risk": bool(held["at_risk"])})
+			_persist()
+			return held.duplicate(true)
+	if location == GearRecord.LOC_BAG and bag_is_full():
+		return {}
+	var fields := GearRecord.blank()
+	fields["class_id"] = class_id
+	fields["slot"] = "tool"
+	fields["type"] = "material"
+	fields["kind"] = GearRecord.KIND_MATERIAL
+	fields["location"] = location
+	fields["count"] = count
+	fields["at_risk"] = at_risk and location in [
+		GearRecord.LOC_BAG, GearRecord.LOC_BANK]
+	var problems := GearRecord.validate_instance(_with_probe_id(fields))
+	if not problems.is_empty():
+		_add_problem("material refused: %s" % problems[0])
+		return {}
+	var admitted := _admit(fields)
+	_emit({"event": GearRecord.EVENT_MATERIAL_RECEIVED,
+		"instance_id": str(admitted["id"]), "class_id": class_id,
+		"count": count, "at_risk": bool(admitted["at_risk"])})
+	_persist()
+	return admitted.duplicate(true)
+
+
+## How much of a material the character holds at a location
+## (the gathering system's landing check reads it, and the
+## forge's material costs will when the economy lands).
+func material_count(class_id: String, location: String = GearRecord.LOC_BAG) -> int:
+	var total := 0
+	for entry in _state.get("instances", []):
+		var held: Dictionary = entry
+		if str(held["kind"]) == GearRecord.KIND_MATERIAL \
+				and str(held["class_id"]) == class_id \
+				and str(held["location"]) == location:
+			total += int(held["count"])
+	return total
+
+
 ## Validation needs a well-formed id before the service assigns
 ## the real one; probe with a placeholder of the right shape.
 func _with_probe_id(fields: Dictionary) -> Dictionary:
@@ -508,7 +584,8 @@ func note_taken_below(instance_id: String) -> bool:
 	if bag_is_full():
 		return false
 	piece["location"] = GearRecord.LOC_BAG
-	if str(piece["kind"]) in [GearRecord.KIND_GEAR, GearRecord.KIND_UNIQUE]:
+	if str(piece["kind"]) in [GearRecord.KIND_GEAR, GearRecord.KIND_UNIQUE,
+			GearRecord.KIND_MATERIAL]:
 		piece["at_risk"] = true
 	_persist()
 	return true
