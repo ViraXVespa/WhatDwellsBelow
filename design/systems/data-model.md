@@ -195,6 +195,14 @@ Decided (Vira, 2026-12-07; `design/architecture.md` §7):
 - The pipeline's end-to-end design, and how partial or unreviewed
   translations are handled at ship time, are
   `design/systems/localization.md`'s to answer.
+- **Subject-attached text** — a subject's name, description, and
+  dialogue are string data whose keys are derived from the
+  subject's identity (`subject.<subject-id>.<field-path>`); the
+  source wording is authored with the subject in DepthDriver
+  and ingested from the export into the source table, which
+  stays the only place display text is read from. The junction
+  is settled between `design/content/content-pipeline.md` and
+  `design/systems/localization.md` (roadmap item 2.3).
 
 ## Settled: character and player data, at the structural level
 
@@ -259,12 +267,6 @@ doc does not answer them by assumption:
   string data: picked at implementation time (2026-12-07) —
   JSON under JSON Schema, settled above under this doc's
   constraints.
-- **Subject-attached player-visible text** — a subject's name or
-  description is player-visible, so it must be string data with a
-  key; how those keys are carried between the DepthDriver export
-  and the string data is a junction question for
-  `design/content/content-pipeline.md` and
-  `design/systems/localization.md` to settle together.
 - **Save versioning and migration specifics** — which save data is
   versioned and how saves migrate between game versions is
   `design/systems/save.md`'s question; the domain split above is

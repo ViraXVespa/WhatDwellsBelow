@@ -127,6 +127,169 @@ DepthDriver subject, or about the game?
   belong: combat's data split, for example, is deferred to
   implementation in `design/systems/combat.md`, not settled here.
 
+## Settled: subject-attached text — the text-key junction
+
+Settled between this doc and `design/systems/localization.md`
+(roadmap item 2.3, 2026-12-07). A subject's name, description,
+and dialogue are player-visible, so they are string data under
+the localization layer's law: no player-visible string lives
+outside the string tables, and text is displayed only through
+the one lookup door (codemap row: CM-systems-loc). But a
+subject's text is also *about the subject* — authored with it in
+DepthDriver under the subject-attachment rule above. The
+junction is the seam where those two settled rules meet. This
+section settles it from the export side; the localization doc
+settles the string side of the same junction.
+
+### Keys are derived, never authored
+
+- Every player-visible text field of a subject is addressed by
+  a **derived key**: `subject.<subject-id>.<field-path>` — the
+  area segment `subject`, the subject's id verbatim, and the
+  dotted path of the text field within the subject's record
+  data. The key is a pure function of the subject's identity
+  and its record's shape: nobody authors a key string anywhere,
+  so no key can drift, be typo'd in one place only, or be
+  claimed by two subjects.
+- The key derives from the subject's **identity only**, not its
+  type. Subject ids are unique across an export (the reader
+  already treats a duplicate id as an export problem), and the
+  id is the join everywhere else in the data model; a subject
+  whose type is reclassified keeps its keys.
+- **Field paths are stable** in the same way keys are: renaming
+  a text field's path in a subject record is a breaking
+  authoring change, equivalent to renaming a key, and is made
+  by decision, not drift.
+- The standard text fields are the ones the export already
+  carries: the subject's **name** (`name`) and its **lore
+  description** (`facets.lore.description`). An icon's label is
+  the subject's `name` — icons are text-free art
+  (`design/content/ui-art.md`); the words rendered beside an
+  icon are the name string, looked up like any other. If a type
+  ever needs a distinct short label, it is one more text field
+  (`label`) on the record under the same derivation — a field
+  addition, not a new mechanism.
+- **Dialogue rides the same junction.** The story doc
+  (`design/world/story-and-dialogue.md`) settles that trees
+  hold keys and structure, never words. A dialogue tree is
+  subject content whose lines are identified by line ids in
+  the tree; each line's key is
+  `subject.<subject-id>.dialog.<line-id>`, and its source text
+  is a text entry of the speaking subject, like any other
+  field. Branch structure never carries wording.
+
+### What each side carries, and who is authoritative
+
+- **At authoring time**, a subject's text is authored with the
+  subject, in its DepthDriver record, in the source language —
+  decision 6's one-stop rule: naming a subject or writing its
+  lore is a `dd` act, not a repo hop into this repo's tables.
+- **The export carries text entries**: for each subject, its
+  text fields as field-path → source-language string pairs,
+  riding the subject's record data (codemap row: CM-content).
+  The export does not carry translations, and it never carries
+  key strings — keys are derived on both sides from the same
+  rule. The export contract (roadmap item 1.3) pins the
+  envelope these entries ride in; the junction fixes what they
+  mean. Two shapes were considered and rejected: references
+  only (keys with no source wording) would strand the source
+  text game-side and break one-stop authoring; full
+  per-language text in the export would duplicate the string
+  layer and its pipeline inside the content source.
+- **The string tables carry the words for every language**,
+  including the source table's `subject.*` family — which is
+  **ingested from the export, never hand-authored**. The
+  namespace splits ownership mechanically: `subject.*` keys in
+  the source table are export-owned; every other key is
+  game-owned. Neither side hand-edits the other's family.
+- **Authority.** The export is authoritative for *which*
+  subject text exists (the set of derived keys) and for the
+  source wording as authored with the subject. The string
+  tables are authoritative for *what is displayed*, in every
+  language including the source, once ingested. A running game
+  displays text only from the tables, through the one door —
+  there is no path that renders an export's raw text.
+- **Disagreement** between an export text entry and the source
+  table — a key missing on either side, or source wording that
+  differs — means the ingest is stale or incomplete: a data
+  problem (validation, below), fixed by re-running the ingest
+  in a deliberate change, never by hand-editing either side
+  into agreement.
+
+### The ingest is the junction's moving part
+
+What roadmap item 3.3 builds, fixed here so its work is an
+implementation, not a design:
+
+1. **When an export lands** (step 2 of the consumption
+   contract above — a deliberate change to this repo), a
+   game-side tooling step extracts every text entry from the
+   ingested export and rewrites the source string table's
+   `subject.*` family to match it exactly: new keys added,
+   changed source wording updated, and keys no current export
+   entry derives removed — orphan cleanup rides the same
+   change, visible in its diff like any content landing.
+2. **Non-source tables are not touched by the ingest.** The
+   translation pipeline (roadmap item 3.2) covers `subject.*`
+   keys like any other source keys; until a language's set
+   covers them, the fallback chain reads them as English.
+3. **At runtime there is no new machinery.** A system gets a
+   subject from the reader; the reader names the subject's
+   text keys — the derivation lives at the reader, so no
+   system concatenates keys privately (the data model's rule
+   that no system assembles the export/data join privately).
+   The words themselves come only from the localization
+   service, by key.
+4. Game-side strings that take a subject's name as an argument
+   (quest offer titles are the standing example) fill the
+   argument by resolving the subject's `name` key through the
+   same door — there is no second path to a subject's name.
+
+### Validation at the junction
+
+The junction is checked mechanically, as data problems in the
+boot-counted sense — the same problems surface in the prove
+gate over the tree and in the boot data check, following the
+data layer's two-sided validation pattern:
+
+- **Dangling subject text** — an export text entry whose
+  derived key is absent from the source string table, or whose
+  source-table value differs from the export's source string:
+  the ingest is incomplete. A data problem, reported in plain
+  words naming the subject and field.
+- **Orphaned subject string** — a `subject.*` key in the
+  source table that no current export entry derives: the
+  subject (or the field) left, and its strings did not. A data
+  problem. (The string layer's existing orphan rule — a key in
+  a non-source table but not in the source table — is
+  unchanged and covers the remaining direction.)
+- **Per-language completeness is not a data problem.** A
+  subject key absent from a non-source table is the pipeline's
+  normal state and reads as English through the fallback
+  chain. Coverage of subject strings is the translation
+  pipeline's report, never a boot count — stated here so it is
+  not later "fixed" into an error.
+- **Key legality** — a subject id or field path that cannot
+  form a legal key under the string layer's convention
+  (lowercase dotted segments) makes the export invalid at the
+  reader, in the same family as a duplicate subject id.
+
+### Failure at the junction
+
+The two halves keep their own settled failure modes, and the
+junction adds none of its own. Export-side junction failures
+(dangling text, orphaned strings, illegal keys) are data
+problems: counted by the boot data check and caught by the
+prove gate — development sees them in plain words before a
+player does. Lookup-side, if a subject key nonetheless
+resolves in no language at runtime, the localization layer's
+settled terminal behaviour applies unchanged: the key itself
+renders, visibly, and the miss is a counted data problem —
+never a silent blank, never a crash, and never a fallback to
+the export's raw text, which no code path reads for display.
+A missing or invalid export wholesale remains the reader's
+existing fail-loud stop, unchanged.
+
 ## Settled: the portable Godot testbed — the game's side
 
 The portable Godot testbed (scenes and scripts for testing how
