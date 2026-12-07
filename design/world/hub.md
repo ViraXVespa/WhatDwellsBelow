@@ -108,6 +108,21 @@ disciplines are the demo's, carried):
   guild's upgrade track is browsed and bought (the track
   itself is settled in `design/systems/economy.md`; the
   upgrade list is not, below).
+- **The guild hall's secret back door — an easter egg that is
+  also a test (Vira, 2026-12-07).** The guild building has a
+  **secret back door**: walking into the building **from the
+  top**, where the player is hidden from view, enters by the
+  back door and leads to a recreation of the **"I AM ERROR"**
+  NPC (Zelda II, NES). Its purpose is deliberately double:
+  it is the standing test that **multiple entry points on
+  one building are handled properly** — each entry routing
+  the player to its correct interior location (the game-side
+  half of the view-travel work; the DepthDriver half is the
+  linked interior/exterior view-pair support, DD issue #269,
+  where the guild hall is the acceptance case) — **and it
+  stays in the final game as an easter egg.** The front door
+  remains the guild hall's normal entry; the back door's
+  destination is its own small interior, not the hall proper.
 
 ## Settled: within a tier, upgrade existing units before new construction
 
