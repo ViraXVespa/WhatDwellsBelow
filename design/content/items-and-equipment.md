@@ -7,6 +7,20 @@ consumables, and gear pieces, with their art and subject tunables
 authored in DepthDriver. (The systems that use them are designed in
 `design/systems/inventory-and-gear.md` and `design/systems/combat.md`.)
 
+## Settled: starting weapons and off-hand types are item content
+
+Decided (Vira, 2026-12-07, combat talk-through): the starting
+weapon configurations picked at character creation (settled in
+`design/systems/combat.md`) put these types in the item pool:
+
+- **Two-handed weapon types:** great axe, greatstaff, longbow.
+- **One-handed weapon types:** sword, wand, shortbow.
+- **Off-hand types:** **shield, tome, and quiver** — the off-hand
+  half of the one-hand combos (sword and shield, wand and tome,
+  shortbow and quiver). Off-hands are types in their own right in
+  the pool, carrying their own special options under the
+  primary/special rules in `design/systems/combat.md`.
+
 ## Settled: gathering tools, kits, and kit recipes are item content
 
 Decided (Vira, 2026-12-07, design inbox):

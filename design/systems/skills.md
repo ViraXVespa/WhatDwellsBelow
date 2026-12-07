@@ -40,9 +40,21 @@ confirmed settled by Vira the same day):
 - **Weapon and off-hand skills are associated with types**, not with
   individual items. The hand-slot rules that decide how many skills
   a build carries — two for a two-hander; one each for a one-hander
-  and a sidearm, with the sidearm's slot optionally holding a second
-  primary weapon skill instead — are settled in
-  `design/systems/combat.md`.
+  and a sidearm — are settled in `design/systems/combat.md`.
+- **Weapon skills split into primary attacks and special attacks**
+  (Vira, 2026-12-07, combat talk-through): the primary attack is the
+  weapon's basic attack and uses no mana; the second skill is the
+  **special attack**, the equivalent of the demo's per-weapon special
+  (mana cost as in the demo). A two-hander has **two special
+  options** that can be set in its special slot; a one-hander has
+  **one special option** and its off-hand has another. The off-hand's
+  special slot may instead hold a **second special option for the
+  primary weapon** — the off-hand gives up its own special to deepen
+  the main-hand weapon's set. (This restates the earlier
+  design-inbox wording, "a second primary weapon skill", in
+  primary/special terms; the full rules, and the still-open question
+  of how a combo's two specials map onto the controls, live in
+  `design/systems/combat.md`.)
 - **Crafting is one umbrella skill**, with **Smithing, Cooking, and
   Kit-making** as disciplines specializing underneath it — one
   Crafting progression, not three parallel skills. The umbrella is
