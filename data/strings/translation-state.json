@@ -13,6 +13,36 @@
         "status": "draft",
         "value_hash": "bffb3751597d9686"
       },
+      "combat_skill.defense": {
+        "engine": "offline",
+        "source_hash": "6d3b491cc4b3b8c9",
+        "status": "draft",
+        "value_hash": "33d2d821f1837184"
+      },
+      "combat_skill.hitpoints": {
+        "engine": "offline",
+        "source_hash": "c35ed1964164e1c2",
+        "status": "draft",
+        "value_hash": "510925f0a7e77f4c"
+      },
+      "combat_skill.magic": {
+        "engine": "offline",
+        "source_hash": "ed1a5a81b8121ad1",
+        "status": "draft",
+        "value_hash": "810dce6ebf2d652b"
+      },
+      "combat_skill.ranged": {
+        "engine": "offline",
+        "source_hash": "3f0b51a2492f73ec",
+        "status": "draft",
+        "value_hash": "86f11eeb9de3de18"
+      },
+      "combat_skill.strength": {
+        "engine": "offline",
+        "source_hash": "63ee3a1b965a7bd2",
+        "status": "draft",
+        "value_hash": "38169fa5755bb46a"
+      },
       "dungeon.placeholder_note": {
         "engine": "offline",
         "source_hash": "66b576fce310dbf1",
@@ -169,6 +199,12 @@
         "status": "draft",
         "value_hash": "b3fbd0f0332194eb"
       },
+      "menu.abilities.note": {
+        "engine": "offline",
+        "source_hash": "94091aabee87297a",
+        "status": "draft",
+        "value_hash": "589108099382ee6b"
+      },
       "menu.back": {
         "engine": "offline",
         "source_hash": "76900f1bfd16c8d4",
@@ -187,11 +223,53 @@
         "status": "draft",
         "value_hash": "d8a944a153995128"
       },
+      "menu.inventory.note": {
+        "engine": "offline",
+        "source_hash": "815f31b5a221470d",
+        "status": "draft",
+        "value_hash": "302559deb043b210"
+      },
       "menu.new_game": {
         "engine": "offline",
         "source_hash": "28f9044138a54b95",
         "status": "draft",
         "value_hash": "668fa373aedc9f16"
+      },
+      "menu.page.abilities": {
+        "engine": "offline",
+        "source_hash": "81932b99d9d932d9",
+        "status": "draft",
+        "value_hash": "510b84325384f953"
+      },
+      "menu.page.inventory": {
+        "engine": "offline",
+        "source_hash": "758f487fe8e9fcc5",
+        "status": "draft",
+        "value_hash": "251ffab966193451"
+      },
+      "menu.page.quests": {
+        "engine": "offline",
+        "source_hash": "60d40d9b2a83282a",
+        "status": "draft",
+        "value_hash": "412c20c59e4c2e89"
+      },
+      "menu.page.settings": {
+        "engine": "offline",
+        "source_hash": "74a883a037bc227f",
+        "status": "draft",
+        "value_hash": "699aa6f57b084305"
+      },
+      "menu.page.skills": {
+        "engine": "offline",
+        "source_hash": "66d0f523a379b2de",
+        "status": "draft",
+        "value_hash": "c9cddec592e0f898"
+      },
+      "menu.select": {
+        "engine": "offline",
+        "source_hash": "2a78025de6aae5e7",
+        "status": "draft",
+        "value_hash": "0ae09ca9e2bbb392"
       },
       "quest.title.clear_base": {
         "engine": "offline",
@@ -247,11 +325,221 @@
         "status": "draft",
         "value_hash": "53ae89b3dcc38606"
       },
+      "quests.active_header": {
+        "engine": "offline",
+        "source_hash": "a283a1a174556581",
+        "status": "draft",
+        "value_hash": "75258a000e16cc11"
+      },
+      "quests.board_header": {
+        "engine": "offline",
+        "source_hash": "ab32817bf031e5e8",
+        "status": "draft",
+        "value_hash": "97e8f105bb5d3fb0"
+      },
+      "quests.board_offers": {
+        "engine": "offline",
+        "source_hash": "af5c280815ddbaf1",
+        "status": "draft",
+        "value_hash": "422c199147e5692c"
+      },
+      "quests.empty_active": {
+        "engine": "offline",
+        "source_hash": "df8adc75a7689e46",
+        "status": "draft",
+        "value_hash": "592c2b461dee7a97"
+      },
+      "quests.empty_board": {
+        "engine": "offline",
+        "source_hash": "d09aafe1324acfd4",
+        "status": "draft",
+        "value_hash": "69d9defa3df533b4"
+      },
+      "quests.progress": {
+        "engine": "offline",
+        "source_hash": "e534da1e50b0cbae",
+        "status": "draft",
+        "value_hash": "61e3f2e0cfbd3ca5"
+      },
       "save.unsupported_version": {
         "engine": "offline",
         "source_hash": "e4863fd402b70e39",
         "status": "draft",
         "value_hash": "9f6a002fc8e059e3"
+      },
+      "settings.audio.note": {
+        "engine": "offline",
+        "source_hash": "71b742644128f5fd",
+        "status": "draft",
+        "value_hash": "6da152ff55e4eea7"
+      },
+      "settings.camera_zoom": {
+        "engine": "offline",
+        "source_hash": "a3a35b570535e192",
+        "status": "draft",
+        "value_hash": "09c9f0a02b933c36"
+      },
+      "settings.category.audio": {
+        "engine": "offline",
+        "source_hash": "bc1b88907d3b748a",
+        "status": "draft",
+        "value_hash": "e9ad2e6f0232d00e"
+      },
+      "settings.category.controls": {
+        "engine": "offline",
+        "source_hash": "799c269135742a36",
+        "status": "draft",
+        "value_hash": "228cc1f467af8210"
+      },
+      "settings.category.gameplay": {
+        "engine": "offline",
+        "source_hash": "31bcb8940fffb7d1",
+        "status": "draft",
+        "value_hash": "96a336f9d0860ce4"
+      },
+      "settings.category.graphics": {
+        "engine": "offline",
+        "source_hash": "a874fca87cdd5e4e",
+        "status": "draft",
+        "value_hash": "d7cb18d29810ba14"
+      },
+      "settings.category.report_bug": {
+        "engine": "offline",
+        "source_hash": "e4ce476d3f54c2a5",
+        "status": "draft",
+        "value_hash": "ffddf121adc68abe"
+      },
+      "settings.category.ui": {
+        "engine": "offline",
+        "source_hash": "7c32699ff595e13b",
+        "status": "draft",
+        "value_hash": "12300ccf5c07ef40"
+      },
+      "settings.display.fullscreen": {
+        "engine": "offline",
+        "source_hash": "c461dbb2bab7d8bc",
+        "status": "draft",
+        "value_hash": "e465af8a9d91bc5a"
+      },
+      "settings.display.windowed": {
+        "engine": "offline",
+        "source_hash": "3f26603a2748fed3",
+        "status": "draft",
+        "value_hash": "c4f36364b01ae0e7"
+      },
+      "settings.display_mode": {
+        "engine": "offline",
+        "source_hash": "8e84f008a644bd01",
+        "status": "draft",
+        "value_hash": "4611ba66913046f1"
+      },
+      "settings.filter.linear": {
+        "engine": "offline",
+        "source_hash": "e6950b45d25c2027",
+        "status": "draft",
+        "value_hash": "7802052fd9f01a15"
+      },
+      "settings.filter.nearest": {
+        "engine": "offline",
+        "source_hash": "7e704c0b0be54024",
+        "status": "draft",
+        "value_hash": "c775ade146f1f1ec"
+      },
+      "settings.hud_scale": {
+        "engine": "offline",
+        "source_hash": "ce4743d0d9f19f8b",
+        "status": "draft",
+        "value_hash": "3a113ebec2038986"
+      },
+      "settings.language": {
+        "engine": "offline",
+        "source_hash": "a4fe65264ef7dbb3",
+        "status": "draft",
+        "value_hash": "04b3403393a63b09"
+      },
+      "settings.report_bug.note": {
+        "engine": "offline",
+        "source_hash": "553e7e52f3dcd66f",
+        "status": "draft",
+        "value_hash": "9310f8857c13fc35"
+      },
+      "settings.sprite_filter": {
+        "engine": "offline",
+        "source_hash": "216f8b16f81c435b",
+        "status": "draft",
+        "value_hash": "7457c51e93f0489c"
+      },
+      "skill.alchemy": {
+        "engine": "offline",
+        "source_hash": "2805fc43d2b5517d",
+        "status": "draft",
+        "value_hash": "fd86936a27e64265"
+      },
+      "skill.cooking": {
+        "engine": "offline",
+        "source_hash": "d3bdb65e5d82d70d",
+        "status": "draft",
+        "value_hash": "982a16bca65e1c90"
+      },
+      "skill.crafting": {
+        "engine": "offline",
+        "source_hash": "000b821603b66426",
+        "status": "draft",
+        "value_hash": "040f93b4d4d8d7f9"
+      },
+      "skill.farming": {
+        "engine": "offline",
+        "source_hash": "a61abd5d17a01f86",
+        "status": "draft",
+        "value_hash": "7365464447896916"
+      },
+      "skill.fishing": {
+        "engine": "offline",
+        "source_hash": "79cea8ff2ba190bb",
+        "status": "draft",
+        "value_hash": "40d7bdf817cc986a"
+      },
+      "skill.foraging": {
+        "engine": "offline",
+        "source_hash": "a4966b4bc08a051c",
+        "status": "draft",
+        "value_hash": "e00f852314f98dd1"
+      },
+      "skill.mining": {
+        "engine": "offline",
+        "source_hash": "bf94ba9e2d861e6c",
+        "status": "draft",
+        "value_hash": "719e18675990329c"
+      },
+      "skill.smithing": {
+        "engine": "offline",
+        "source_hash": "8eecc11bd6779b21",
+        "status": "draft",
+        "value_hash": "90b60cb899ca9258"
+      },
+      "skill.woodcutting": {
+        "engine": "offline",
+        "source_hash": "a2d4071c5ffbd773",
+        "status": "draft",
+        "value_hash": "db534cd2ed071c69"
+      },
+      "skills.combat_header": {
+        "engine": "offline",
+        "source_hash": "f2d87cb977acde20",
+        "status": "draft",
+        "value_hash": "fd4be63d99d2fd6e"
+      },
+      "skills.drill.note": {
+        "engine": "offline",
+        "source_hash": "1159d48ef91ac943",
+        "status": "draft",
+        "value_hash": "c3fbde735091bdc4"
+      },
+      "skills.level_xp": {
+        "engine": "offline",
+        "source_hash": "9c4585cead29a985",
+        "status": "draft",
+        "value_hash": "b717e5eb889a378b"
       }
     },
     "es": {
@@ -267,6 +555,36 @@
         "status": "draft",
         "value_hash": "bffb3751597d9686"
       },
+      "combat_skill.defense": {
+        "engine": "offline",
+        "source_hash": "6d3b491cc4b3b8c9",
+        "status": "draft",
+        "value_hash": "33d2d821f1837184"
+      },
+      "combat_skill.hitpoints": {
+        "engine": "offline",
+        "source_hash": "c35ed1964164e1c2",
+        "status": "draft",
+        "value_hash": "510925f0a7e77f4c"
+      },
+      "combat_skill.magic": {
+        "engine": "offline",
+        "source_hash": "ed1a5a81b8121ad1",
+        "status": "draft",
+        "value_hash": "810dce6ebf2d652b"
+      },
+      "combat_skill.ranged": {
+        "engine": "offline",
+        "source_hash": "3f0b51a2492f73ec",
+        "status": "draft",
+        "value_hash": "86f11eeb9de3de18"
+      },
+      "combat_skill.strength": {
+        "engine": "offline",
+        "source_hash": "63ee3a1b965a7bd2",
+        "status": "draft",
+        "value_hash": "38169fa5755bb46a"
+      },
       "dungeon.placeholder_note": {
         "engine": "offline",
         "source_hash": "66b576fce310dbf1",
@@ -423,6 +741,12 @@
         "status": "draft",
         "value_hash": "b3fbd0f0332194eb"
       },
+      "menu.abilities.note": {
+        "engine": "offline",
+        "source_hash": "94091aabee87297a",
+        "status": "draft",
+        "value_hash": "589108099382ee6b"
+      },
       "menu.back": {
         "engine": "offline",
         "source_hash": "76900f1bfd16c8d4",
@@ -441,11 +765,53 @@
         "status": "draft",
         "value_hash": "d8a944a153995128"
       },
+      "menu.inventory.note": {
+        "engine": "offline",
+        "source_hash": "815f31b5a221470d",
+        "status": "draft",
+        "value_hash": "302559deb043b210"
+      },
       "menu.new_game": {
         "engine": "offline",
         "source_hash": "28f9044138a54b95",
         "status": "draft",
         "value_hash": "668fa373aedc9f16"
+      },
+      "menu.page.abilities": {
+        "engine": "offline",
+        "source_hash": "81932b99d9d932d9",
+        "status": "draft",
+        "value_hash": "510b84325384f953"
+      },
+      "menu.page.inventory": {
+        "engine": "offline",
+        "source_hash": "758f487fe8e9fcc5",
+        "status": "draft",
+        "value_hash": "251ffab966193451"
+      },
+      "menu.page.quests": {
+        "engine": "offline",
+        "source_hash": "60d40d9b2a83282a",
+        "status": "draft",
+        "value_hash": "412c20c59e4c2e89"
+      },
+      "menu.page.settings": {
+        "engine": "offline",
+        "source_hash": "74a883a037bc227f",
+        "status": "draft",
+        "value_hash": "699aa6f57b084305"
+      },
+      "menu.page.skills": {
+        "engine": "offline",
+        "source_hash": "66d0f523a379b2de",
+        "status": "draft",
+        "value_hash": "c9cddec592e0f898"
+      },
+      "menu.select": {
+        "engine": "offline",
+        "source_hash": "2a78025de6aae5e7",
+        "status": "draft",
+        "value_hash": "0ae09ca9e2bbb392"
       },
       "quest.title.clear_base": {
         "engine": "offline",
@@ -501,11 +867,221 @@
         "status": "draft",
         "value_hash": "53ae89b3dcc38606"
       },
+      "quests.active_header": {
+        "engine": "offline",
+        "source_hash": "a283a1a174556581",
+        "status": "draft",
+        "value_hash": "75258a000e16cc11"
+      },
+      "quests.board_header": {
+        "engine": "offline",
+        "source_hash": "ab32817bf031e5e8",
+        "status": "draft",
+        "value_hash": "97e8f105bb5d3fb0"
+      },
+      "quests.board_offers": {
+        "engine": "offline",
+        "source_hash": "af5c280815ddbaf1",
+        "status": "draft",
+        "value_hash": "422c199147e5692c"
+      },
+      "quests.empty_active": {
+        "engine": "offline",
+        "source_hash": "df8adc75a7689e46",
+        "status": "draft",
+        "value_hash": "592c2b461dee7a97"
+      },
+      "quests.empty_board": {
+        "engine": "offline",
+        "source_hash": "d09aafe1324acfd4",
+        "status": "draft",
+        "value_hash": "69d9defa3df533b4"
+      },
+      "quests.progress": {
+        "engine": "offline",
+        "source_hash": "e534da1e50b0cbae",
+        "status": "draft",
+        "value_hash": "61e3f2e0cfbd3ca5"
+      },
       "save.unsupported_version": {
         "engine": "offline",
         "source_hash": "e4863fd402b70e39",
         "status": "draft",
         "value_hash": "9f6a002fc8e059e3"
+      },
+      "settings.audio.note": {
+        "engine": "offline",
+        "source_hash": "71b742644128f5fd",
+        "status": "draft",
+        "value_hash": "6da152ff55e4eea7"
+      },
+      "settings.camera_zoom": {
+        "engine": "offline",
+        "source_hash": "a3a35b570535e192",
+        "status": "draft",
+        "value_hash": "09c9f0a02b933c36"
+      },
+      "settings.category.audio": {
+        "engine": "offline",
+        "source_hash": "bc1b88907d3b748a",
+        "status": "draft",
+        "value_hash": "e9ad2e6f0232d00e"
+      },
+      "settings.category.controls": {
+        "engine": "offline",
+        "source_hash": "799c269135742a36",
+        "status": "draft",
+        "value_hash": "228cc1f467af8210"
+      },
+      "settings.category.gameplay": {
+        "engine": "offline",
+        "source_hash": "31bcb8940fffb7d1",
+        "status": "draft",
+        "value_hash": "96a336f9d0860ce4"
+      },
+      "settings.category.graphics": {
+        "engine": "offline",
+        "source_hash": "a874fca87cdd5e4e",
+        "status": "draft",
+        "value_hash": "d7cb18d29810ba14"
+      },
+      "settings.category.report_bug": {
+        "engine": "offline",
+        "source_hash": "e4ce476d3f54c2a5",
+        "status": "draft",
+        "value_hash": "ffddf121adc68abe"
+      },
+      "settings.category.ui": {
+        "engine": "offline",
+        "source_hash": "7c32699ff595e13b",
+        "status": "draft",
+        "value_hash": "12300ccf5c07ef40"
+      },
+      "settings.display.fullscreen": {
+        "engine": "offline",
+        "source_hash": "c461dbb2bab7d8bc",
+        "status": "draft",
+        "value_hash": "e465af8a9d91bc5a"
+      },
+      "settings.display.windowed": {
+        "engine": "offline",
+        "source_hash": "3f26603a2748fed3",
+        "status": "draft",
+        "value_hash": "c4f36364b01ae0e7"
+      },
+      "settings.display_mode": {
+        "engine": "offline",
+        "source_hash": "8e84f008a644bd01",
+        "status": "draft",
+        "value_hash": "4611ba66913046f1"
+      },
+      "settings.filter.linear": {
+        "engine": "offline",
+        "source_hash": "e6950b45d25c2027",
+        "status": "draft",
+        "value_hash": "7802052fd9f01a15"
+      },
+      "settings.filter.nearest": {
+        "engine": "offline",
+        "source_hash": "7e704c0b0be54024",
+        "status": "draft",
+        "value_hash": "c775ade146f1f1ec"
+      },
+      "settings.hud_scale": {
+        "engine": "offline",
+        "source_hash": "ce4743d0d9f19f8b",
+        "status": "draft",
+        "value_hash": "3a113ebec2038986"
+      },
+      "settings.language": {
+        "engine": "offline",
+        "source_hash": "a4fe65264ef7dbb3",
+        "status": "draft",
+        "value_hash": "04b3403393a63b09"
+      },
+      "settings.report_bug.note": {
+        "engine": "offline",
+        "source_hash": "553e7e52f3dcd66f",
+        "status": "draft",
+        "value_hash": "9310f8857c13fc35"
+      },
+      "settings.sprite_filter": {
+        "engine": "offline",
+        "source_hash": "216f8b16f81c435b",
+        "status": "draft",
+        "value_hash": "7457c51e93f0489c"
+      },
+      "skill.alchemy": {
+        "engine": "offline",
+        "source_hash": "2805fc43d2b5517d",
+        "status": "draft",
+        "value_hash": "fd86936a27e64265"
+      },
+      "skill.cooking": {
+        "engine": "offline",
+        "source_hash": "d3bdb65e5d82d70d",
+        "status": "draft",
+        "value_hash": "982a16bca65e1c90"
+      },
+      "skill.crafting": {
+        "engine": "offline",
+        "source_hash": "000b821603b66426",
+        "status": "draft",
+        "value_hash": "040f93b4d4d8d7f9"
+      },
+      "skill.farming": {
+        "engine": "offline",
+        "source_hash": "a61abd5d17a01f86",
+        "status": "draft",
+        "value_hash": "7365464447896916"
+      },
+      "skill.fishing": {
+        "engine": "offline",
+        "source_hash": "79cea8ff2ba190bb",
+        "status": "draft",
+        "value_hash": "40d7bdf817cc986a"
+      },
+      "skill.foraging": {
+        "engine": "offline",
+        "source_hash": "a4966b4bc08a051c",
+        "status": "draft",
+        "value_hash": "e00f852314f98dd1"
+      },
+      "skill.mining": {
+        "engine": "offline",
+        "source_hash": "bf94ba9e2d861e6c",
+        "status": "draft",
+        "value_hash": "719e18675990329c"
+      },
+      "skill.smithing": {
+        "engine": "offline",
+        "source_hash": "8eecc11bd6779b21",
+        "status": "draft",
+        "value_hash": "90b60cb899ca9258"
+      },
+      "skill.woodcutting": {
+        "engine": "offline",
+        "source_hash": "a2d4071c5ffbd773",
+        "status": "draft",
+        "value_hash": "db534cd2ed071c69"
+      },
+      "skills.combat_header": {
+        "engine": "offline",
+        "source_hash": "f2d87cb977acde20",
+        "status": "draft",
+        "value_hash": "fd4be63d99d2fd6e"
+      },
+      "skills.drill.note": {
+        "engine": "offline",
+        "source_hash": "1159d48ef91ac943",
+        "status": "draft",
+        "value_hash": "c3fbde735091bdc4"
+      },
+      "skills.level_xp": {
+        "engine": "offline",
+        "source_hash": "9c4585cead29a985",
+        "status": "draft",
+        "value_hash": "b717e5eb889a378b"
       }
     },
     "fr": {
@@ -521,6 +1097,36 @@
         "status": "draft",
         "value_hash": "bffb3751597d9686"
       },
+      "combat_skill.defense": {
+        "engine": "offline",
+        "source_hash": "6d3b491cc4b3b8c9",
+        "status": "draft",
+        "value_hash": "33d2d821f1837184"
+      },
+      "combat_skill.hitpoints": {
+        "engine": "offline",
+        "source_hash": "c35ed1964164e1c2",
+        "status": "draft",
+        "value_hash": "510925f0a7e77f4c"
+      },
+      "combat_skill.magic": {
+        "engine": "offline",
+        "source_hash": "ed1a5a81b8121ad1",
+        "status": "draft",
+        "value_hash": "810dce6ebf2d652b"
+      },
+      "combat_skill.ranged": {
+        "engine": "offline",
+        "source_hash": "3f0b51a2492f73ec",
+        "status": "draft",
+        "value_hash": "86f11eeb9de3de18"
+      },
+      "combat_skill.strength": {
+        "engine": "offline",
+        "source_hash": "63ee3a1b965a7bd2",
+        "status": "draft",
+        "value_hash": "38169fa5755bb46a"
+      },
       "dungeon.placeholder_note": {
         "engine": "offline",
         "source_hash": "66b576fce310dbf1",
@@ -677,6 +1283,12 @@
         "status": "draft",
         "value_hash": "b3fbd0f0332194eb"
       },
+      "menu.abilities.note": {
+        "engine": "offline",
+        "source_hash": "94091aabee87297a",
+        "status": "draft",
+        "value_hash": "589108099382ee6b"
+      },
       "menu.back": {
         "engine": "offline",
         "source_hash": "76900f1bfd16c8d4",
@@ -695,11 +1307,53 @@
         "status": "draft",
         "value_hash": "d8a944a153995128"
       },
+      "menu.inventory.note": {
+        "engine": "offline",
+        "source_hash": "815f31b5a221470d",
+        "status": "draft",
+        "value_hash": "302559deb043b210"
+      },
       "menu.new_game": {
         "engine": "offline",
         "source_hash": "28f9044138a54b95",
         "status": "draft",
         "value_hash": "668fa373aedc9f16"
+      },
+      "menu.page.abilities": {
+        "engine": "offline",
+        "source_hash": "81932b99d9d932d9",
+        "status": "draft",
+        "value_hash": "510b84325384f953"
+      },
+      "menu.page.inventory": {
+        "engine": "offline",
+        "source_hash": "758f487fe8e9fcc5",
+        "status": "draft",
+        "value_hash": "251ffab966193451"
+      },
+      "menu.page.quests": {
+        "engine": "offline",
+        "source_hash": "60d40d9b2a83282a",
+        "status": "draft",
+        "value_hash": "412c20c59e4c2e89"
+      },
+      "menu.page.settings": {
+        "engine": "offline",
+        "source_hash": "74a883a037bc227f",
+        "status": "draft",
+        "value_hash": "699aa6f57b084305"
+      },
+      "menu.page.skills": {
+        "engine": "offline",
+        "source_hash": "66d0f523a379b2de",
+        "status": "draft",
+        "value_hash": "c9cddec592e0f898"
+      },
+      "menu.select": {
+        "engine": "offline",
+        "source_hash": "2a78025de6aae5e7",
+        "status": "draft",
+        "value_hash": "0ae09ca9e2bbb392"
       },
       "quest.title.clear_base": {
         "engine": "offline",
@@ -755,11 +1409,221 @@
         "status": "draft",
         "value_hash": "53ae89b3dcc38606"
       },
+      "quests.active_header": {
+        "engine": "offline",
+        "source_hash": "a283a1a174556581",
+        "status": "draft",
+        "value_hash": "75258a000e16cc11"
+      },
+      "quests.board_header": {
+        "engine": "offline",
+        "source_hash": "ab32817bf031e5e8",
+        "status": "draft",
+        "value_hash": "97e8f105bb5d3fb0"
+      },
+      "quests.board_offers": {
+        "engine": "offline",
+        "source_hash": "af5c280815ddbaf1",
+        "status": "draft",
+        "value_hash": "422c199147e5692c"
+      },
+      "quests.empty_active": {
+        "engine": "offline",
+        "source_hash": "df8adc75a7689e46",
+        "status": "draft",
+        "value_hash": "592c2b461dee7a97"
+      },
+      "quests.empty_board": {
+        "engine": "offline",
+        "source_hash": "d09aafe1324acfd4",
+        "status": "draft",
+        "value_hash": "69d9defa3df533b4"
+      },
+      "quests.progress": {
+        "engine": "offline",
+        "source_hash": "e534da1e50b0cbae",
+        "status": "draft",
+        "value_hash": "61e3f2e0cfbd3ca5"
+      },
       "save.unsupported_version": {
         "engine": "offline",
         "source_hash": "e4863fd402b70e39",
         "status": "draft",
         "value_hash": "9f6a002fc8e059e3"
+      },
+      "settings.audio.note": {
+        "engine": "offline",
+        "source_hash": "71b742644128f5fd",
+        "status": "draft",
+        "value_hash": "6da152ff55e4eea7"
+      },
+      "settings.camera_zoom": {
+        "engine": "offline",
+        "source_hash": "a3a35b570535e192",
+        "status": "draft",
+        "value_hash": "09c9f0a02b933c36"
+      },
+      "settings.category.audio": {
+        "engine": "offline",
+        "source_hash": "bc1b88907d3b748a",
+        "status": "draft",
+        "value_hash": "e9ad2e6f0232d00e"
+      },
+      "settings.category.controls": {
+        "engine": "offline",
+        "source_hash": "799c269135742a36",
+        "status": "draft",
+        "value_hash": "228cc1f467af8210"
+      },
+      "settings.category.gameplay": {
+        "engine": "offline",
+        "source_hash": "31bcb8940fffb7d1",
+        "status": "draft",
+        "value_hash": "96a336f9d0860ce4"
+      },
+      "settings.category.graphics": {
+        "engine": "offline",
+        "source_hash": "a874fca87cdd5e4e",
+        "status": "draft",
+        "value_hash": "d7cb18d29810ba14"
+      },
+      "settings.category.report_bug": {
+        "engine": "offline",
+        "source_hash": "e4ce476d3f54c2a5",
+        "status": "draft",
+        "value_hash": "ffddf121adc68abe"
+      },
+      "settings.category.ui": {
+        "engine": "offline",
+        "source_hash": "7c32699ff595e13b",
+        "status": "draft",
+        "value_hash": "12300ccf5c07ef40"
+      },
+      "settings.display.fullscreen": {
+        "engine": "offline",
+        "source_hash": "c461dbb2bab7d8bc",
+        "status": "draft",
+        "value_hash": "e465af8a9d91bc5a"
+      },
+      "settings.display.windowed": {
+        "engine": "offline",
+        "source_hash": "3f26603a2748fed3",
+        "status": "draft",
+        "value_hash": "c4f36364b01ae0e7"
+      },
+      "settings.display_mode": {
+        "engine": "offline",
+        "source_hash": "8e84f008a644bd01",
+        "status": "draft",
+        "value_hash": "4611ba66913046f1"
+      },
+      "settings.filter.linear": {
+        "engine": "offline",
+        "source_hash": "e6950b45d25c2027",
+        "status": "draft",
+        "value_hash": "7802052fd9f01a15"
+      },
+      "settings.filter.nearest": {
+        "engine": "offline",
+        "source_hash": "7e704c0b0be54024",
+        "status": "draft",
+        "value_hash": "c775ade146f1f1ec"
+      },
+      "settings.hud_scale": {
+        "engine": "offline",
+        "source_hash": "ce4743d0d9f19f8b",
+        "status": "draft",
+        "value_hash": "3a113ebec2038986"
+      },
+      "settings.language": {
+        "engine": "offline",
+        "source_hash": "a4fe65264ef7dbb3",
+        "status": "draft",
+        "value_hash": "04b3403393a63b09"
+      },
+      "settings.report_bug.note": {
+        "engine": "offline",
+        "source_hash": "553e7e52f3dcd66f",
+        "status": "draft",
+        "value_hash": "9310f8857c13fc35"
+      },
+      "settings.sprite_filter": {
+        "engine": "offline",
+        "source_hash": "216f8b16f81c435b",
+        "status": "draft",
+        "value_hash": "7457c51e93f0489c"
+      },
+      "skill.alchemy": {
+        "engine": "offline",
+        "source_hash": "2805fc43d2b5517d",
+        "status": "draft",
+        "value_hash": "fd86936a27e64265"
+      },
+      "skill.cooking": {
+        "engine": "offline",
+        "source_hash": "d3bdb65e5d82d70d",
+        "status": "draft",
+        "value_hash": "982a16bca65e1c90"
+      },
+      "skill.crafting": {
+        "engine": "offline",
+        "source_hash": "000b821603b66426",
+        "status": "draft",
+        "value_hash": "040f93b4d4d8d7f9"
+      },
+      "skill.farming": {
+        "engine": "offline",
+        "source_hash": "a61abd5d17a01f86",
+        "status": "draft",
+        "value_hash": "7365464447896916"
+      },
+      "skill.fishing": {
+        "engine": "offline",
+        "source_hash": "79cea8ff2ba190bb",
+        "status": "draft",
+        "value_hash": "40d7bdf817cc986a"
+      },
+      "skill.foraging": {
+        "engine": "offline",
+        "source_hash": "a4966b4bc08a051c",
+        "status": "draft",
+        "value_hash": "e00f852314f98dd1"
+      },
+      "skill.mining": {
+        "engine": "offline",
+        "source_hash": "bf94ba9e2d861e6c",
+        "status": "draft",
+        "value_hash": "719e18675990329c"
+      },
+      "skill.smithing": {
+        "engine": "offline",
+        "source_hash": "8eecc11bd6779b21",
+        "status": "draft",
+        "value_hash": "90b60cb899ca9258"
+      },
+      "skill.woodcutting": {
+        "engine": "offline",
+        "source_hash": "a2d4071c5ffbd773",
+        "status": "draft",
+        "value_hash": "db534cd2ed071c69"
+      },
+      "skills.combat_header": {
+        "engine": "offline",
+        "source_hash": "f2d87cb977acde20",
+        "status": "draft",
+        "value_hash": "fd4be63d99d2fd6e"
+      },
+      "skills.drill.note": {
+        "engine": "offline",
+        "source_hash": "1159d48ef91ac943",
+        "status": "draft",
+        "value_hash": "c3fbde735091bdc4"
+      },
+      "skills.level_xp": {
+        "engine": "offline",
+        "source_hash": "9c4585cead29a985",
+        "status": "draft",
+        "value_hash": "b717e5eb889a378b"
       }
     },
     "ja": {
@@ -775,6 +1639,36 @@
         "status": "draft",
         "value_hash": "bffb3751597d9686"
       },
+      "combat_skill.defense": {
+        "engine": "offline",
+        "source_hash": "6d3b491cc4b3b8c9",
+        "status": "draft",
+        "value_hash": "33d2d821f1837184"
+      },
+      "combat_skill.hitpoints": {
+        "engine": "offline",
+        "source_hash": "c35ed1964164e1c2",
+        "status": "draft",
+        "value_hash": "510925f0a7e77f4c"
+      },
+      "combat_skill.magic": {
+        "engine": "offline",
+        "source_hash": "ed1a5a81b8121ad1",
+        "status": "draft",
+        "value_hash": "810dce6ebf2d652b"
+      },
+      "combat_skill.ranged": {
+        "engine": "offline",
+        "source_hash": "3f0b51a2492f73ec",
+        "status": "draft",
+        "value_hash": "86f11eeb9de3de18"
+      },
+      "combat_skill.strength": {
+        "engine": "offline",
+        "source_hash": "63ee3a1b965a7bd2",
+        "status": "draft",
+        "value_hash": "38169fa5755bb46a"
+      },
       "dungeon.placeholder_note": {
         "engine": "offline",
         "source_hash": "66b576fce310dbf1",
@@ -931,6 +1825,12 @@
         "status": "draft",
         "value_hash": "b3fbd0f0332194eb"
       },
+      "menu.abilities.note": {
+        "engine": "offline",
+        "source_hash": "94091aabee87297a",
+        "status": "draft",
+        "value_hash": "589108099382ee6b"
+      },
       "menu.back": {
         "engine": "offline",
         "source_hash": "76900f1bfd16c8d4",
@@ -949,11 +1849,53 @@
         "status": "draft",
         "value_hash": "d8a944a153995128"
       },
+      "menu.inventory.note": {
+        "engine": "offline",
+        "source_hash": "815f31b5a221470d",
+        "status": "draft",
+        "value_hash": "302559deb043b210"
+      },
       "menu.new_game": {
         "engine": "offline",
         "source_hash": "28f9044138a54b95",
         "status": "draft",
         "value_hash": "668fa373aedc9f16"
+      },
+      "menu.page.abilities": {
+        "engine": "offline",
+        "source_hash": "81932b99d9d932d9",
+        "status": "draft",
+        "value_hash": "510b84325384f953"
+      },
+      "menu.page.inventory": {
+        "engine": "offline",
+        "source_hash": "758f487fe8e9fcc5",
+        "status": "draft",
+        "value_hash": "251ffab966193451"
+      },
+      "menu.page.quests": {
+        "engine": "offline",
+        "source_hash": "60d40d9b2a83282a",
+        "status": "draft",
+        "value_hash": "412c20c59e4c2e89"
+      },
+      "menu.page.settings": {
+        "engine": "offline",
+        "source_hash": "74a883a037bc227f",
+        "status": "draft",
+        "value_hash": "699aa6f57b084305"
+      },
+      "menu.page.skills": {
+        "engine": "offline",
+        "source_hash": "66d0f523a379b2de",
+        "status": "draft",
+        "value_hash": "c9cddec592e0f898"
+      },
+      "menu.select": {
+        "engine": "offline",
+        "source_hash": "2a78025de6aae5e7",
+        "status": "draft",
+        "value_hash": "0ae09ca9e2bbb392"
       },
       "quest.title.clear_base": {
         "engine": "offline",
@@ -1009,11 +1951,221 @@
         "status": "draft",
         "value_hash": "53ae89b3dcc38606"
       },
+      "quests.active_header": {
+        "engine": "offline",
+        "source_hash": "a283a1a174556581",
+        "status": "draft",
+        "value_hash": "75258a000e16cc11"
+      },
+      "quests.board_header": {
+        "engine": "offline",
+        "source_hash": "ab32817bf031e5e8",
+        "status": "draft",
+        "value_hash": "97e8f105bb5d3fb0"
+      },
+      "quests.board_offers": {
+        "engine": "offline",
+        "source_hash": "af5c280815ddbaf1",
+        "status": "draft",
+        "value_hash": "422c199147e5692c"
+      },
+      "quests.empty_active": {
+        "engine": "offline",
+        "source_hash": "df8adc75a7689e46",
+        "status": "draft",
+        "value_hash": "592c2b461dee7a97"
+      },
+      "quests.empty_board": {
+        "engine": "offline",
+        "source_hash": "d09aafe1324acfd4",
+        "status": "draft",
+        "value_hash": "69d9defa3df533b4"
+      },
+      "quests.progress": {
+        "engine": "offline",
+        "source_hash": "e534da1e50b0cbae",
+        "status": "draft",
+        "value_hash": "61e3f2e0cfbd3ca5"
+      },
       "save.unsupported_version": {
         "engine": "offline",
         "source_hash": "e4863fd402b70e39",
         "status": "draft",
         "value_hash": "9f6a002fc8e059e3"
+      },
+      "settings.audio.note": {
+        "engine": "offline",
+        "source_hash": "71b742644128f5fd",
+        "status": "draft",
+        "value_hash": "6da152ff55e4eea7"
+      },
+      "settings.camera_zoom": {
+        "engine": "offline",
+        "source_hash": "a3a35b570535e192",
+        "status": "draft",
+        "value_hash": "09c9f0a02b933c36"
+      },
+      "settings.category.audio": {
+        "engine": "offline",
+        "source_hash": "bc1b88907d3b748a",
+        "status": "draft",
+        "value_hash": "e9ad2e6f0232d00e"
+      },
+      "settings.category.controls": {
+        "engine": "offline",
+        "source_hash": "799c269135742a36",
+        "status": "draft",
+        "value_hash": "228cc1f467af8210"
+      },
+      "settings.category.gameplay": {
+        "engine": "offline",
+        "source_hash": "31bcb8940fffb7d1",
+        "status": "draft",
+        "value_hash": "96a336f9d0860ce4"
+      },
+      "settings.category.graphics": {
+        "engine": "offline",
+        "source_hash": "a874fca87cdd5e4e",
+        "status": "draft",
+        "value_hash": "d7cb18d29810ba14"
+      },
+      "settings.category.report_bug": {
+        "engine": "offline",
+        "source_hash": "e4ce476d3f54c2a5",
+        "status": "draft",
+        "value_hash": "ffddf121adc68abe"
+      },
+      "settings.category.ui": {
+        "engine": "offline",
+        "source_hash": "7c32699ff595e13b",
+        "status": "draft",
+        "value_hash": "12300ccf5c07ef40"
+      },
+      "settings.display.fullscreen": {
+        "engine": "offline",
+        "source_hash": "c461dbb2bab7d8bc",
+        "status": "draft",
+        "value_hash": "e465af8a9d91bc5a"
+      },
+      "settings.display.windowed": {
+        "engine": "offline",
+        "source_hash": "3f26603a2748fed3",
+        "status": "draft",
+        "value_hash": "c4f36364b01ae0e7"
+      },
+      "settings.display_mode": {
+        "engine": "offline",
+        "source_hash": "8e84f008a644bd01",
+        "status": "draft",
+        "value_hash": "4611ba66913046f1"
+      },
+      "settings.filter.linear": {
+        "engine": "offline",
+        "source_hash": "e6950b45d25c2027",
+        "status": "draft",
+        "value_hash": "7802052fd9f01a15"
+      },
+      "settings.filter.nearest": {
+        "engine": "offline",
+        "source_hash": "7e704c0b0be54024",
+        "status": "draft",
+        "value_hash": "c775ade146f1f1ec"
+      },
+      "settings.hud_scale": {
+        "engine": "offline",
+        "source_hash": "ce4743d0d9f19f8b",
+        "status": "draft",
+        "value_hash": "3a113ebec2038986"
+      },
+      "settings.language": {
+        "engine": "offline",
+        "source_hash": "a4fe65264ef7dbb3",
+        "status": "draft",
+        "value_hash": "04b3403393a63b09"
+      },
+      "settings.report_bug.note": {
+        "engine": "offline",
+        "source_hash": "553e7e52f3dcd66f",
+        "status": "draft",
+        "value_hash": "9310f8857c13fc35"
+      },
+      "settings.sprite_filter": {
+        "engine": "offline",
+        "source_hash": "216f8b16f81c435b",
+        "status": "draft",
+        "value_hash": "7457c51e93f0489c"
+      },
+      "skill.alchemy": {
+        "engine": "offline",
+        "source_hash": "2805fc43d2b5517d",
+        "status": "draft",
+        "value_hash": "fd86936a27e64265"
+      },
+      "skill.cooking": {
+        "engine": "offline",
+        "source_hash": "d3bdb65e5d82d70d",
+        "status": "draft",
+        "value_hash": "982a16bca65e1c90"
+      },
+      "skill.crafting": {
+        "engine": "offline",
+        "source_hash": "000b821603b66426",
+        "status": "draft",
+        "value_hash": "040f93b4d4d8d7f9"
+      },
+      "skill.farming": {
+        "engine": "offline",
+        "source_hash": "a61abd5d17a01f86",
+        "status": "draft",
+        "value_hash": "7365464447896916"
+      },
+      "skill.fishing": {
+        "engine": "offline",
+        "source_hash": "79cea8ff2ba190bb",
+        "status": "draft",
+        "value_hash": "40d7bdf817cc986a"
+      },
+      "skill.foraging": {
+        "engine": "offline",
+        "source_hash": "a4966b4bc08a051c",
+        "status": "draft",
+        "value_hash": "e00f852314f98dd1"
+      },
+      "skill.mining": {
+        "engine": "offline",
+        "source_hash": "bf94ba9e2d861e6c",
+        "status": "draft",
+        "value_hash": "719e18675990329c"
+      },
+      "skill.smithing": {
+        "engine": "offline",
+        "source_hash": "8eecc11bd6779b21",
+        "status": "draft",
+        "value_hash": "90b60cb899ca9258"
+      },
+      "skill.woodcutting": {
+        "engine": "offline",
+        "source_hash": "a2d4071c5ffbd773",
+        "status": "draft",
+        "value_hash": "db534cd2ed071c69"
+      },
+      "skills.combat_header": {
+        "engine": "offline",
+        "source_hash": "f2d87cb977acde20",
+        "status": "draft",
+        "value_hash": "fd4be63d99d2fd6e"
+      },
+      "skills.drill.note": {
+        "engine": "offline",
+        "source_hash": "1159d48ef91ac943",
+        "status": "draft",
+        "value_hash": "c3fbde735091bdc4"
+      },
+      "skills.level_xp": {
+        "engine": "offline",
+        "source_hash": "9c4585cead29a985",
+        "status": "draft",
+        "value_hash": "b717e5eb889a378b"
       }
     },
     "ko": {
@@ -1029,6 +2181,36 @@
         "status": "draft",
         "value_hash": "bffb3751597d9686"
       },
+      "combat_skill.defense": {
+        "engine": "offline",
+        "source_hash": "6d3b491cc4b3b8c9",
+        "status": "draft",
+        "value_hash": "33d2d821f1837184"
+      },
+      "combat_skill.hitpoints": {
+        "engine": "offline",
+        "source_hash": "c35ed1964164e1c2",
+        "status": "draft",
+        "value_hash": "510925f0a7e77f4c"
+      },
+      "combat_skill.magic": {
+        "engine": "offline",
+        "source_hash": "ed1a5a81b8121ad1",
+        "status": "draft",
+        "value_hash": "810dce6ebf2d652b"
+      },
+      "combat_skill.ranged": {
+        "engine": "offline",
+        "source_hash": "3f0b51a2492f73ec",
+        "status": "draft",
+        "value_hash": "86f11eeb9de3de18"
+      },
+      "combat_skill.strength": {
+        "engine": "offline",
+        "source_hash": "63ee3a1b965a7bd2",
+        "status": "draft",
+        "value_hash": "38169fa5755bb46a"
+      },
       "dungeon.placeholder_note": {
         "engine": "offline",
         "source_hash": "66b576fce310dbf1",
@@ -1185,6 +2367,12 @@
         "status": "draft",
         "value_hash": "b3fbd0f0332194eb"
       },
+      "menu.abilities.note": {
+        "engine": "offline",
+        "source_hash": "94091aabee87297a",
+        "status": "draft",
+        "value_hash": "589108099382ee6b"
+      },
       "menu.back": {
         "engine": "offline",
         "source_hash": "76900f1bfd16c8d4",
@@ -1203,11 +2391,53 @@
         "status": "draft",
         "value_hash": "d8a944a153995128"
       },
+      "menu.inventory.note": {
+        "engine": "offline",
+        "source_hash": "815f31b5a221470d",
+        "status": "draft",
+        "value_hash": "302559deb043b210"
+      },
       "menu.new_game": {
         "engine": "offline",
         "source_hash": "28f9044138a54b95",
         "status": "draft",
         "value_hash": "668fa373aedc9f16"
+      },
+      "menu.page.abilities": {
+        "engine": "offline",
+        "source_hash": "81932b99d9d932d9",
+        "status": "draft",
+        "value_hash": "510b84325384f953"
+      },
+      "menu.page.inventory": {
+        "engine": "offline",
+        "source_hash": "758f487fe8e9fcc5",
+        "status": "draft",
+        "value_hash": "251ffab966193451"
+      },
+      "menu.page.quests": {
+        "engine": "offline",
+        "source_hash": "60d40d9b2a83282a",
+        "status": "draft",
+        "value_hash": "412c20c59e4c2e89"
+      },
+      "menu.page.settings": {
+        "engine": "offline",
+        "source_hash": "74a883a037bc227f",
+        "status": "draft",
+        "value_hash": "699aa6f57b084305"
+      },
+      "menu.page.skills": {
+        "engine": "offline",
+        "source_hash": "66d0f523a379b2de",
+        "status": "draft",
+        "value_hash": "c9cddec592e0f898"
+      },
+      "menu.select": {
+        "engine": "offline",
+        "source_hash": "2a78025de6aae5e7",
+        "status": "draft",
+        "value_hash": "0ae09ca9e2bbb392"
       },
       "quest.title.clear_base": {
         "engine": "offline",
@@ -1263,11 +2493,221 @@
         "status": "draft",
         "value_hash": "53ae89b3dcc38606"
       },
+      "quests.active_header": {
+        "engine": "offline",
+        "source_hash": "a283a1a174556581",
+        "status": "draft",
+        "value_hash": "75258a000e16cc11"
+      },
+      "quests.board_header": {
+        "engine": "offline",
+        "source_hash": "ab32817bf031e5e8",
+        "status": "draft",
+        "value_hash": "97e8f105bb5d3fb0"
+      },
+      "quests.board_offers": {
+        "engine": "offline",
+        "source_hash": "af5c280815ddbaf1",
+        "status": "draft",
+        "value_hash": "422c199147e5692c"
+      },
+      "quests.empty_active": {
+        "engine": "offline",
+        "source_hash": "df8adc75a7689e46",
+        "status": "draft",
+        "value_hash": "592c2b461dee7a97"
+      },
+      "quests.empty_board": {
+        "engine": "offline",
+        "source_hash": "d09aafe1324acfd4",
+        "status": "draft",
+        "value_hash": "69d9defa3df533b4"
+      },
+      "quests.progress": {
+        "engine": "offline",
+        "source_hash": "e534da1e50b0cbae",
+        "status": "draft",
+        "value_hash": "61e3f2e0cfbd3ca5"
+      },
       "save.unsupported_version": {
         "engine": "offline",
         "source_hash": "e4863fd402b70e39",
         "status": "draft",
         "value_hash": "9f6a002fc8e059e3"
+      },
+      "settings.audio.note": {
+        "engine": "offline",
+        "source_hash": "71b742644128f5fd",
+        "status": "draft",
+        "value_hash": "6da152ff55e4eea7"
+      },
+      "settings.camera_zoom": {
+        "engine": "offline",
+        "source_hash": "a3a35b570535e192",
+        "status": "draft",
+        "value_hash": "09c9f0a02b933c36"
+      },
+      "settings.category.audio": {
+        "engine": "offline",
+        "source_hash": "bc1b88907d3b748a",
+        "status": "draft",
+        "value_hash": "e9ad2e6f0232d00e"
+      },
+      "settings.category.controls": {
+        "engine": "offline",
+        "source_hash": "799c269135742a36",
+        "status": "draft",
+        "value_hash": "228cc1f467af8210"
+      },
+      "settings.category.gameplay": {
+        "engine": "offline",
+        "source_hash": "31bcb8940fffb7d1",
+        "status": "draft",
+        "value_hash": "96a336f9d0860ce4"
+      },
+      "settings.category.graphics": {
+        "engine": "offline",
+        "source_hash": "a874fca87cdd5e4e",
+        "status": "draft",
+        "value_hash": "d7cb18d29810ba14"
+      },
+      "settings.category.report_bug": {
+        "engine": "offline",
+        "source_hash": "e4ce476d3f54c2a5",
+        "status": "draft",
+        "value_hash": "ffddf121adc68abe"
+      },
+      "settings.category.ui": {
+        "engine": "offline",
+        "source_hash": "7c32699ff595e13b",
+        "status": "draft",
+        "value_hash": "12300ccf5c07ef40"
+      },
+      "settings.display.fullscreen": {
+        "engine": "offline",
+        "source_hash": "c461dbb2bab7d8bc",
+        "status": "draft",
+        "value_hash": "e465af8a9d91bc5a"
+      },
+      "settings.display.windowed": {
+        "engine": "offline",
+        "source_hash": "3f26603a2748fed3",
+        "status": "draft",
+        "value_hash": "c4f36364b01ae0e7"
+      },
+      "settings.display_mode": {
+        "engine": "offline",
+        "source_hash": "8e84f008a644bd01",
+        "status": "draft",
+        "value_hash": "4611ba66913046f1"
+      },
+      "settings.filter.linear": {
+        "engine": "offline",
+        "source_hash": "e6950b45d25c2027",
+        "status": "draft",
+        "value_hash": "7802052fd9f01a15"
+      },
+      "settings.filter.nearest": {
+        "engine": "offline",
+        "source_hash": "7e704c0b0be54024",
+        "status": "draft",
+        "value_hash": "c775ade146f1f1ec"
+      },
+      "settings.hud_scale": {
+        "engine": "offline",
+        "source_hash": "ce4743d0d9f19f8b",
+        "status": "draft",
+        "value_hash": "3a113ebec2038986"
+      },
+      "settings.language": {
+        "engine": "offline",
+        "source_hash": "a4fe65264ef7dbb3",
+        "status": "draft",
+        "value_hash": "04b3403393a63b09"
+      },
+      "settings.report_bug.note": {
+        "engine": "offline",
+        "source_hash": "553e7e52f3dcd66f",
+        "status": "draft",
+        "value_hash": "9310f8857c13fc35"
+      },
+      "settings.sprite_filter": {
+        "engine": "offline",
+        "source_hash": "216f8b16f81c435b",
+        "status": "draft",
+        "value_hash": "7457c51e93f0489c"
+      },
+      "skill.alchemy": {
+        "engine": "offline",
+        "source_hash": "2805fc43d2b5517d",
+        "status": "draft",
+        "value_hash": "fd86936a27e64265"
+      },
+      "skill.cooking": {
+        "engine": "offline",
+        "source_hash": "d3bdb65e5d82d70d",
+        "status": "draft",
+        "value_hash": "982a16bca65e1c90"
+      },
+      "skill.crafting": {
+        "engine": "offline",
+        "source_hash": "000b821603b66426",
+        "status": "draft",
+        "value_hash": "040f93b4d4d8d7f9"
+      },
+      "skill.farming": {
+        "engine": "offline",
+        "source_hash": "a61abd5d17a01f86",
+        "status": "draft",
+        "value_hash": "7365464447896916"
+      },
+      "skill.fishing": {
+        "engine": "offline",
+        "source_hash": "79cea8ff2ba190bb",
+        "status": "draft",
+        "value_hash": "40d7bdf817cc986a"
+      },
+      "skill.foraging": {
+        "engine": "offline",
+        "source_hash": "a4966b4bc08a051c",
+        "status": "draft",
+        "value_hash": "e00f852314f98dd1"
+      },
+      "skill.mining": {
+        "engine": "offline",
+        "source_hash": "bf94ba9e2d861e6c",
+        "status": "draft",
+        "value_hash": "719e18675990329c"
+      },
+      "skill.smithing": {
+        "engine": "offline",
+        "source_hash": "8eecc11bd6779b21",
+        "status": "draft",
+        "value_hash": "90b60cb899ca9258"
+      },
+      "skill.woodcutting": {
+        "engine": "offline",
+        "source_hash": "a2d4071c5ffbd773",
+        "status": "draft",
+        "value_hash": "db534cd2ed071c69"
+      },
+      "skills.combat_header": {
+        "engine": "offline",
+        "source_hash": "f2d87cb977acde20",
+        "status": "draft",
+        "value_hash": "fd4be63d99d2fd6e"
+      },
+      "skills.drill.note": {
+        "engine": "offline",
+        "source_hash": "1159d48ef91ac943",
+        "status": "draft",
+        "value_hash": "c3fbde735091bdc4"
+      },
+      "skills.level_xp": {
+        "engine": "offline",
+        "source_hash": "9c4585cead29a985",
+        "status": "draft",
+        "value_hash": "b717e5eb889a378b"
       }
     },
     "pt-BR": {
@@ -1283,6 +2723,36 @@
         "status": "draft",
         "value_hash": "bffb3751597d9686"
       },
+      "combat_skill.defense": {
+        "engine": "offline",
+        "source_hash": "6d3b491cc4b3b8c9",
+        "status": "draft",
+        "value_hash": "33d2d821f1837184"
+      },
+      "combat_skill.hitpoints": {
+        "engine": "offline",
+        "source_hash": "c35ed1964164e1c2",
+        "status": "draft",
+        "value_hash": "510925f0a7e77f4c"
+      },
+      "combat_skill.magic": {
+        "engine": "offline",
+        "source_hash": "ed1a5a81b8121ad1",
+        "status": "draft",
+        "value_hash": "810dce6ebf2d652b"
+      },
+      "combat_skill.ranged": {
+        "engine": "offline",
+        "source_hash": "3f0b51a2492f73ec",
+        "status": "draft",
+        "value_hash": "86f11eeb9de3de18"
+      },
+      "combat_skill.strength": {
+        "engine": "offline",
+        "source_hash": "63ee3a1b965a7bd2",
+        "status": "draft",
+        "value_hash": "38169fa5755bb46a"
+      },
       "dungeon.placeholder_note": {
         "engine": "offline",
         "source_hash": "66b576fce310dbf1",
@@ -1439,6 +2909,12 @@
         "status": "draft",
         "value_hash": "b3fbd0f0332194eb"
       },
+      "menu.abilities.note": {
+        "engine": "offline",
+        "source_hash": "94091aabee87297a",
+        "status": "draft",
+        "value_hash": "589108099382ee6b"
+      },
       "menu.back": {
         "engine": "offline",
         "source_hash": "76900f1bfd16c8d4",
@@ -1457,11 +2933,53 @@
         "status": "draft",
         "value_hash": "d8a944a153995128"
       },
+      "menu.inventory.note": {
+        "engine": "offline",
+        "source_hash": "815f31b5a221470d",
+        "status": "draft",
+        "value_hash": "302559deb043b210"
+      },
       "menu.new_game": {
         "engine": "offline",
         "source_hash": "28f9044138a54b95",
         "status": "draft",
         "value_hash": "668fa373aedc9f16"
+      },
+      "menu.page.abilities": {
+        "engine": "offline",
+        "source_hash": "81932b99d9d932d9",
+        "status": "draft",
+        "value_hash": "510b84325384f953"
+      },
+      "menu.page.inventory": {
+        "engine": "offline",
+        "source_hash": "758f487fe8e9fcc5",
+        "status": "draft",
+        "value_hash": "251ffab966193451"
+      },
+      "menu.page.quests": {
+        "engine": "offline",
+        "source_hash": "60d40d9b2a83282a",
+        "status": "draft",
+        "value_hash": "412c20c59e4c2e89"
+      },
+      "menu.page.settings": {
+        "engine": "offline",
+        "source_hash": "74a883a037bc227f",
+        "status": "draft",
+        "value_hash": "699aa6f57b084305"
+      },
+      "menu.page.skills": {
+        "engine": "offline",
+        "source_hash": "66d0f523a379b2de",
+        "status": "draft",
+        "value_hash": "c9cddec592e0f898"
+      },
+      "menu.select": {
+        "engine": "offline",
+        "source_hash": "2a78025de6aae5e7",
+        "status": "draft",
+        "value_hash": "0ae09ca9e2bbb392"
       },
       "quest.title.clear_base": {
         "engine": "offline",
@@ -1517,11 +3035,221 @@
         "status": "draft",
         "value_hash": "53ae89b3dcc38606"
       },
+      "quests.active_header": {
+        "engine": "offline",
+        "source_hash": "a283a1a174556581",
+        "status": "draft",
+        "value_hash": "75258a000e16cc11"
+      },
+      "quests.board_header": {
+        "engine": "offline",
+        "source_hash": "ab32817bf031e5e8",
+        "status": "draft",
+        "value_hash": "97e8f105bb5d3fb0"
+      },
+      "quests.board_offers": {
+        "engine": "offline",
+        "source_hash": "af5c280815ddbaf1",
+        "status": "draft",
+        "value_hash": "422c199147e5692c"
+      },
+      "quests.empty_active": {
+        "engine": "offline",
+        "source_hash": "df8adc75a7689e46",
+        "status": "draft",
+        "value_hash": "592c2b461dee7a97"
+      },
+      "quests.empty_board": {
+        "engine": "offline",
+        "source_hash": "d09aafe1324acfd4",
+        "status": "draft",
+        "value_hash": "69d9defa3df533b4"
+      },
+      "quests.progress": {
+        "engine": "offline",
+        "source_hash": "e534da1e50b0cbae",
+        "status": "draft",
+        "value_hash": "61e3f2e0cfbd3ca5"
+      },
       "save.unsupported_version": {
         "engine": "offline",
         "source_hash": "e4863fd402b70e39",
         "status": "draft",
         "value_hash": "9f6a002fc8e059e3"
+      },
+      "settings.audio.note": {
+        "engine": "offline",
+        "source_hash": "71b742644128f5fd",
+        "status": "draft",
+        "value_hash": "6da152ff55e4eea7"
+      },
+      "settings.camera_zoom": {
+        "engine": "offline",
+        "source_hash": "a3a35b570535e192",
+        "status": "draft",
+        "value_hash": "09c9f0a02b933c36"
+      },
+      "settings.category.audio": {
+        "engine": "offline",
+        "source_hash": "bc1b88907d3b748a",
+        "status": "draft",
+        "value_hash": "e9ad2e6f0232d00e"
+      },
+      "settings.category.controls": {
+        "engine": "offline",
+        "source_hash": "799c269135742a36",
+        "status": "draft",
+        "value_hash": "228cc1f467af8210"
+      },
+      "settings.category.gameplay": {
+        "engine": "offline",
+        "source_hash": "31bcb8940fffb7d1",
+        "status": "draft",
+        "value_hash": "96a336f9d0860ce4"
+      },
+      "settings.category.graphics": {
+        "engine": "offline",
+        "source_hash": "a874fca87cdd5e4e",
+        "status": "draft",
+        "value_hash": "d7cb18d29810ba14"
+      },
+      "settings.category.report_bug": {
+        "engine": "offline",
+        "source_hash": "e4ce476d3f54c2a5",
+        "status": "draft",
+        "value_hash": "ffddf121adc68abe"
+      },
+      "settings.category.ui": {
+        "engine": "offline",
+        "source_hash": "7c32699ff595e13b",
+        "status": "draft",
+        "value_hash": "12300ccf5c07ef40"
+      },
+      "settings.display.fullscreen": {
+        "engine": "offline",
+        "source_hash": "c461dbb2bab7d8bc",
+        "status": "draft",
+        "value_hash": "e465af8a9d91bc5a"
+      },
+      "settings.display.windowed": {
+        "engine": "offline",
+        "source_hash": "3f26603a2748fed3",
+        "status": "draft",
+        "value_hash": "c4f36364b01ae0e7"
+      },
+      "settings.display_mode": {
+        "engine": "offline",
+        "source_hash": "8e84f008a644bd01",
+        "status": "draft",
+        "value_hash": "4611ba66913046f1"
+      },
+      "settings.filter.linear": {
+        "engine": "offline",
+        "source_hash": "e6950b45d25c2027",
+        "status": "draft",
+        "value_hash": "7802052fd9f01a15"
+      },
+      "settings.filter.nearest": {
+        "engine": "offline",
+        "source_hash": "7e704c0b0be54024",
+        "status": "draft",
+        "value_hash": "c775ade146f1f1ec"
+      },
+      "settings.hud_scale": {
+        "engine": "offline",
+        "source_hash": "ce4743d0d9f19f8b",
+        "status": "draft",
+        "value_hash": "3a113ebec2038986"
+      },
+      "settings.language": {
+        "engine": "offline",
+        "source_hash": "a4fe65264ef7dbb3",
+        "status": "draft",
+        "value_hash": "04b3403393a63b09"
+      },
+      "settings.report_bug.note": {
+        "engine": "offline",
+        "source_hash": "553e7e52f3dcd66f",
+        "status": "draft",
+        "value_hash": "9310f8857c13fc35"
+      },
+      "settings.sprite_filter": {
+        "engine": "offline",
+        "source_hash": "216f8b16f81c435b",
+        "status": "draft",
+        "value_hash": "7457c51e93f0489c"
+      },
+      "skill.alchemy": {
+        "engine": "offline",
+        "source_hash": "2805fc43d2b5517d",
+        "status": "draft",
+        "value_hash": "fd86936a27e64265"
+      },
+      "skill.cooking": {
+        "engine": "offline",
+        "source_hash": "d3bdb65e5d82d70d",
+        "status": "draft",
+        "value_hash": "982a16bca65e1c90"
+      },
+      "skill.crafting": {
+        "engine": "offline",
+        "source_hash": "000b821603b66426",
+        "status": "draft",
+        "value_hash": "040f93b4d4d8d7f9"
+      },
+      "skill.farming": {
+        "engine": "offline",
+        "source_hash": "a61abd5d17a01f86",
+        "status": "draft",
+        "value_hash": "7365464447896916"
+      },
+      "skill.fishing": {
+        "engine": "offline",
+        "source_hash": "79cea8ff2ba190bb",
+        "status": "draft",
+        "value_hash": "40d7bdf817cc986a"
+      },
+      "skill.foraging": {
+        "engine": "offline",
+        "source_hash": "a4966b4bc08a051c",
+        "status": "draft",
+        "value_hash": "e00f852314f98dd1"
+      },
+      "skill.mining": {
+        "engine": "offline",
+        "source_hash": "bf94ba9e2d861e6c",
+        "status": "draft",
+        "value_hash": "719e18675990329c"
+      },
+      "skill.smithing": {
+        "engine": "offline",
+        "source_hash": "8eecc11bd6779b21",
+        "status": "draft",
+        "value_hash": "90b60cb899ca9258"
+      },
+      "skill.woodcutting": {
+        "engine": "offline",
+        "source_hash": "a2d4071c5ffbd773",
+        "status": "draft",
+        "value_hash": "db534cd2ed071c69"
+      },
+      "skills.combat_header": {
+        "engine": "offline",
+        "source_hash": "f2d87cb977acde20",
+        "status": "draft",
+        "value_hash": "fd4be63d99d2fd6e"
+      },
+      "skills.drill.note": {
+        "engine": "offline",
+        "source_hash": "1159d48ef91ac943",
+        "status": "draft",
+        "value_hash": "c3fbde735091bdc4"
+      },
+      "skills.level_xp": {
+        "engine": "offline",
+        "source_hash": "9c4585cead29a985",
+        "status": "draft",
+        "value_hash": "b717e5eb889a378b"
       }
     },
     "ru": {
@@ -1537,6 +3265,36 @@
         "status": "draft",
         "value_hash": "bffb3751597d9686"
       },
+      "combat_skill.defense": {
+        "engine": "offline",
+        "source_hash": "6d3b491cc4b3b8c9",
+        "status": "draft",
+        "value_hash": "33d2d821f1837184"
+      },
+      "combat_skill.hitpoints": {
+        "engine": "offline",
+        "source_hash": "c35ed1964164e1c2",
+        "status": "draft",
+        "value_hash": "510925f0a7e77f4c"
+      },
+      "combat_skill.magic": {
+        "engine": "offline",
+        "source_hash": "ed1a5a81b8121ad1",
+        "status": "draft",
+        "value_hash": "810dce6ebf2d652b"
+      },
+      "combat_skill.ranged": {
+        "engine": "offline",
+        "source_hash": "3f0b51a2492f73ec",
+        "status": "draft",
+        "value_hash": "86f11eeb9de3de18"
+      },
+      "combat_skill.strength": {
+        "engine": "offline",
+        "source_hash": "63ee3a1b965a7bd2",
+        "status": "draft",
+        "value_hash": "38169fa5755bb46a"
+      },
       "dungeon.placeholder_note": {
         "engine": "offline",
         "source_hash": "66b576fce310dbf1",
@@ -1693,6 +3451,12 @@
         "status": "draft",
         "value_hash": "b3fbd0f0332194eb"
       },
+      "menu.abilities.note": {
+        "engine": "offline",
+        "source_hash": "94091aabee87297a",
+        "status": "draft",
+        "value_hash": "589108099382ee6b"
+      },
       "menu.back": {
         "engine": "offline",
         "source_hash": "76900f1bfd16c8d4",
@@ -1711,11 +3475,53 @@
         "status": "draft",
         "value_hash": "d8a944a153995128"
       },
+      "menu.inventory.note": {
+        "engine": "offline",
+        "source_hash": "815f31b5a221470d",
+        "status": "draft",
+        "value_hash": "302559deb043b210"
+      },
       "menu.new_game": {
         "engine": "offline",
         "source_hash": "28f9044138a54b95",
         "status": "draft",
         "value_hash": "668fa373aedc9f16"
+      },
+      "menu.page.abilities": {
+        "engine": "offline",
+        "source_hash": "81932b99d9d932d9",
+        "status": "draft",
+        "value_hash": "510b84325384f953"
+      },
+      "menu.page.inventory": {
+        "engine": "offline",
+        "source_hash": "758f487fe8e9fcc5",
+        "status": "draft",
+        "value_hash": "251ffab966193451"
+      },
+      "menu.page.quests": {
+        "engine": "offline",
+        "source_hash": "60d40d9b2a83282a",
+        "status": "draft",
+        "value_hash": "412c20c59e4c2e89"
+      },
+      "menu.page.settings": {
+        "engine": "offline",
+        "source_hash": "74a883a037bc227f",
+        "status": "draft",
+        "value_hash": "699aa6f57b084305"
+      },
+      "menu.page.skills": {
+        "engine": "offline",
+        "source_hash": "66d0f523a379b2de",
+        "status": "draft",
+        "value_hash": "c9cddec592e0f898"
+      },
+      "menu.select": {
+        "engine": "offline",
+        "source_hash": "2a78025de6aae5e7",
+        "status": "draft",
+        "value_hash": "0ae09ca9e2bbb392"
       },
       "quest.title.clear_base": {
         "engine": "offline",
@@ -1771,11 +3577,221 @@
         "status": "draft",
         "value_hash": "53ae89b3dcc38606"
       },
+      "quests.active_header": {
+        "engine": "offline",
+        "source_hash": "a283a1a174556581",
+        "status": "draft",
+        "value_hash": "75258a000e16cc11"
+      },
+      "quests.board_header": {
+        "engine": "offline",
+        "source_hash": "ab32817bf031e5e8",
+        "status": "draft",
+        "value_hash": "97e8f105bb5d3fb0"
+      },
+      "quests.board_offers": {
+        "engine": "offline",
+        "source_hash": "af5c280815ddbaf1",
+        "status": "draft",
+        "value_hash": "422c199147e5692c"
+      },
+      "quests.empty_active": {
+        "engine": "offline",
+        "source_hash": "df8adc75a7689e46",
+        "status": "draft",
+        "value_hash": "592c2b461dee7a97"
+      },
+      "quests.empty_board": {
+        "engine": "offline",
+        "source_hash": "d09aafe1324acfd4",
+        "status": "draft",
+        "value_hash": "69d9defa3df533b4"
+      },
+      "quests.progress": {
+        "engine": "offline",
+        "source_hash": "e534da1e50b0cbae",
+        "status": "draft",
+        "value_hash": "61e3f2e0cfbd3ca5"
+      },
       "save.unsupported_version": {
         "engine": "offline",
         "source_hash": "e4863fd402b70e39",
         "status": "draft",
         "value_hash": "9f6a002fc8e059e3"
+      },
+      "settings.audio.note": {
+        "engine": "offline",
+        "source_hash": "71b742644128f5fd",
+        "status": "draft",
+        "value_hash": "6da152ff55e4eea7"
+      },
+      "settings.camera_zoom": {
+        "engine": "offline",
+        "source_hash": "a3a35b570535e192",
+        "status": "draft",
+        "value_hash": "09c9f0a02b933c36"
+      },
+      "settings.category.audio": {
+        "engine": "offline",
+        "source_hash": "bc1b88907d3b748a",
+        "status": "draft",
+        "value_hash": "e9ad2e6f0232d00e"
+      },
+      "settings.category.controls": {
+        "engine": "offline",
+        "source_hash": "799c269135742a36",
+        "status": "draft",
+        "value_hash": "228cc1f467af8210"
+      },
+      "settings.category.gameplay": {
+        "engine": "offline",
+        "source_hash": "31bcb8940fffb7d1",
+        "status": "draft",
+        "value_hash": "96a336f9d0860ce4"
+      },
+      "settings.category.graphics": {
+        "engine": "offline",
+        "source_hash": "a874fca87cdd5e4e",
+        "status": "draft",
+        "value_hash": "d7cb18d29810ba14"
+      },
+      "settings.category.report_bug": {
+        "engine": "offline",
+        "source_hash": "e4ce476d3f54c2a5",
+        "status": "draft",
+        "value_hash": "ffddf121adc68abe"
+      },
+      "settings.category.ui": {
+        "engine": "offline",
+        "source_hash": "7c32699ff595e13b",
+        "status": "draft",
+        "value_hash": "12300ccf5c07ef40"
+      },
+      "settings.display.fullscreen": {
+        "engine": "offline",
+        "source_hash": "c461dbb2bab7d8bc",
+        "status": "draft",
+        "value_hash": "e465af8a9d91bc5a"
+      },
+      "settings.display.windowed": {
+        "engine": "offline",
+        "source_hash": "3f26603a2748fed3",
+        "status": "draft",
+        "value_hash": "c4f36364b01ae0e7"
+      },
+      "settings.display_mode": {
+        "engine": "offline",
+        "source_hash": "8e84f008a644bd01",
+        "status": "draft",
+        "value_hash": "4611ba66913046f1"
+      },
+      "settings.filter.linear": {
+        "engine": "offline",
+        "source_hash": "e6950b45d25c2027",
+        "status": "draft",
+        "value_hash": "7802052fd9f01a15"
+      },
+      "settings.filter.nearest": {
+        "engine": "offline",
+        "source_hash": "7e704c0b0be54024",
+        "status": "draft",
+        "value_hash": "c775ade146f1f1ec"
+      },
+      "settings.hud_scale": {
+        "engine": "offline",
+        "source_hash": "ce4743d0d9f19f8b",
+        "status": "draft",
+        "value_hash": "3a113ebec2038986"
+      },
+      "settings.language": {
+        "engine": "offline",
+        "source_hash": "a4fe65264ef7dbb3",
+        "status": "draft",
+        "value_hash": "04b3403393a63b09"
+      },
+      "settings.report_bug.note": {
+        "engine": "offline",
+        "source_hash": "553e7e52f3dcd66f",
+        "status": "draft",
+        "value_hash": "9310f8857c13fc35"
+      },
+      "settings.sprite_filter": {
+        "engine": "offline",
+        "source_hash": "216f8b16f81c435b",
+        "status": "draft",
+        "value_hash": "7457c51e93f0489c"
+      },
+      "skill.alchemy": {
+        "engine": "offline",
+        "source_hash": "2805fc43d2b5517d",
+        "status": "draft",
+        "value_hash": "fd86936a27e64265"
+      },
+      "skill.cooking": {
+        "engine": "offline",
+        "source_hash": "d3bdb65e5d82d70d",
+        "status": "draft",
+        "value_hash": "982a16bca65e1c90"
+      },
+      "skill.crafting": {
+        "engine": "offline",
+        "source_hash": "000b821603b66426",
+        "status": "draft",
+        "value_hash": "040f93b4d4d8d7f9"
+      },
+      "skill.farming": {
+        "engine": "offline",
+        "source_hash": "a61abd5d17a01f86",
+        "status": "draft",
+        "value_hash": "7365464447896916"
+      },
+      "skill.fishing": {
+        "engine": "offline",
+        "source_hash": "79cea8ff2ba190bb",
+        "status": "draft",
+        "value_hash": "40d7bdf817cc986a"
+      },
+      "skill.foraging": {
+        "engine": "offline",
+        "source_hash": "a4966b4bc08a051c",
+        "status": "draft",
+        "value_hash": "e00f852314f98dd1"
+      },
+      "skill.mining": {
+        "engine": "offline",
+        "source_hash": "bf94ba9e2d861e6c",
+        "status": "draft",
+        "value_hash": "719e18675990329c"
+      },
+      "skill.smithing": {
+        "engine": "offline",
+        "source_hash": "8eecc11bd6779b21",
+        "status": "draft",
+        "value_hash": "90b60cb899ca9258"
+      },
+      "skill.woodcutting": {
+        "engine": "offline",
+        "source_hash": "a2d4071c5ffbd773",
+        "status": "draft",
+        "value_hash": "db534cd2ed071c69"
+      },
+      "skills.combat_header": {
+        "engine": "offline",
+        "source_hash": "f2d87cb977acde20",
+        "status": "draft",
+        "value_hash": "fd4be63d99d2fd6e"
+      },
+      "skills.drill.note": {
+        "engine": "offline",
+        "source_hash": "1159d48ef91ac943",
+        "status": "draft",
+        "value_hash": "c3fbde735091bdc4"
+      },
+      "skills.level_xp": {
+        "engine": "offline",
+        "source_hash": "9c4585cead29a985",
+        "status": "draft",
+        "value_hash": "b717e5eb889a378b"
       }
     },
     "sv": {
@@ -1791,6 +3807,36 @@
         "status": "draft",
         "value_hash": "bffb3751597d9686"
       },
+      "combat_skill.defense": {
+        "engine": "offline",
+        "source_hash": "6d3b491cc4b3b8c9",
+        "status": "draft",
+        "value_hash": "33d2d821f1837184"
+      },
+      "combat_skill.hitpoints": {
+        "engine": "offline",
+        "source_hash": "c35ed1964164e1c2",
+        "status": "draft",
+        "value_hash": "510925f0a7e77f4c"
+      },
+      "combat_skill.magic": {
+        "engine": "offline",
+        "source_hash": "ed1a5a81b8121ad1",
+        "status": "draft",
+        "value_hash": "810dce6ebf2d652b"
+      },
+      "combat_skill.ranged": {
+        "engine": "offline",
+        "source_hash": "3f0b51a2492f73ec",
+        "status": "draft",
+        "value_hash": "86f11eeb9de3de18"
+      },
+      "combat_skill.strength": {
+        "engine": "offline",
+        "source_hash": "63ee3a1b965a7bd2",
+        "status": "draft",
+        "value_hash": "38169fa5755bb46a"
+      },
       "dungeon.placeholder_note": {
         "engine": "offline",
         "source_hash": "66b576fce310dbf1",
@@ -1947,6 +3993,12 @@
         "status": "draft",
         "value_hash": "b3fbd0f0332194eb"
       },
+      "menu.abilities.note": {
+        "engine": "offline",
+        "source_hash": "94091aabee87297a",
+        "status": "draft",
+        "value_hash": "589108099382ee6b"
+      },
       "menu.back": {
         "engine": "offline",
         "source_hash": "76900f1bfd16c8d4",
@@ -1965,11 +4017,53 @@
         "status": "draft",
         "value_hash": "d8a944a153995128"
       },
+      "menu.inventory.note": {
+        "engine": "offline",
+        "source_hash": "815f31b5a221470d",
+        "status": "draft",
+        "value_hash": "302559deb043b210"
+      },
       "menu.new_game": {
         "engine": "offline",
         "source_hash": "28f9044138a54b95",
         "status": "draft",
         "value_hash": "668fa373aedc9f16"
+      },
+      "menu.page.abilities": {
+        "engine": "offline",
+        "source_hash": "81932b99d9d932d9",
+        "status": "draft",
+        "value_hash": "510b84325384f953"
+      },
+      "menu.page.inventory": {
+        "engine": "offline",
+        "source_hash": "758f487fe8e9fcc5",
+        "status": "draft",
+        "value_hash": "251ffab966193451"
+      },
+      "menu.page.quests": {
+        "engine": "offline",
+        "source_hash": "60d40d9b2a83282a",
+        "status": "draft",
+        "value_hash": "412c20c59e4c2e89"
+      },
+      "menu.page.settings": {
+        "engine": "offline",
+        "source_hash": "74a883a037bc227f",
+        "status": "draft",
+        "value_hash": "699aa6f57b084305"
+      },
+      "menu.page.skills": {
+        "engine": "offline",
+        "source_hash": "66d0f523a379b2de",
+        "status": "draft",
+        "value_hash": "c9cddec592e0f898"
+      },
+      "menu.select": {
+        "engine": "offline",
+        "source_hash": "2a78025de6aae5e7",
+        "status": "draft",
+        "value_hash": "0ae09ca9e2bbb392"
       },
       "quest.title.clear_base": {
         "engine": "offline",
@@ -2025,11 +4119,221 @@
         "status": "draft",
         "value_hash": "53ae89b3dcc38606"
       },
+      "quests.active_header": {
+        "engine": "offline",
+        "source_hash": "a283a1a174556581",
+        "status": "draft",
+        "value_hash": "75258a000e16cc11"
+      },
+      "quests.board_header": {
+        "engine": "offline",
+        "source_hash": "ab32817bf031e5e8",
+        "status": "draft",
+        "value_hash": "97e8f105bb5d3fb0"
+      },
+      "quests.board_offers": {
+        "engine": "offline",
+        "source_hash": "af5c280815ddbaf1",
+        "status": "draft",
+        "value_hash": "422c199147e5692c"
+      },
+      "quests.empty_active": {
+        "engine": "offline",
+        "source_hash": "df8adc75a7689e46",
+        "status": "draft",
+        "value_hash": "592c2b461dee7a97"
+      },
+      "quests.empty_board": {
+        "engine": "offline",
+        "source_hash": "d09aafe1324acfd4",
+        "status": "draft",
+        "value_hash": "69d9defa3df533b4"
+      },
+      "quests.progress": {
+        "engine": "offline",
+        "source_hash": "e534da1e50b0cbae",
+        "status": "draft",
+        "value_hash": "61e3f2e0cfbd3ca5"
+      },
       "save.unsupported_version": {
         "engine": "offline",
         "source_hash": "e4863fd402b70e39",
         "status": "draft",
         "value_hash": "9f6a002fc8e059e3"
+      },
+      "settings.audio.note": {
+        "engine": "offline",
+        "source_hash": "71b742644128f5fd",
+        "status": "draft",
+        "value_hash": "6da152ff55e4eea7"
+      },
+      "settings.camera_zoom": {
+        "engine": "offline",
+        "source_hash": "a3a35b570535e192",
+        "status": "draft",
+        "value_hash": "09c9f0a02b933c36"
+      },
+      "settings.category.audio": {
+        "engine": "offline",
+        "source_hash": "bc1b88907d3b748a",
+        "status": "draft",
+        "value_hash": "e9ad2e6f0232d00e"
+      },
+      "settings.category.controls": {
+        "engine": "offline",
+        "source_hash": "799c269135742a36",
+        "status": "draft",
+        "value_hash": "228cc1f467af8210"
+      },
+      "settings.category.gameplay": {
+        "engine": "offline",
+        "source_hash": "31bcb8940fffb7d1",
+        "status": "draft",
+        "value_hash": "96a336f9d0860ce4"
+      },
+      "settings.category.graphics": {
+        "engine": "offline",
+        "source_hash": "a874fca87cdd5e4e",
+        "status": "draft",
+        "value_hash": "d7cb18d29810ba14"
+      },
+      "settings.category.report_bug": {
+        "engine": "offline",
+        "source_hash": "e4ce476d3f54c2a5",
+        "status": "draft",
+        "value_hash": "ffddf121adc68abe"
+      },
+      "settings.category.ui": {
+        "engine": "offline",
+        "source_hash": "7c32699ff595e13b",
+        "status": "draft",
+        "value_hash": "12300ccf5c07ef40"
+      },
+      "settings.display.fullscreen": {
+        "engine": "offline",
+        "source_hash": "c461dbb2bab7d8bc",
+        "status": "draft",
+        "value_hash": "e465af8a9d91bc5a"
+      },
+      "settings.display.windowed": {
+        "engine": "offline",
+        "source_hash": "3f26603a2748fed3",
+        "status": "draft",
+        "value_hash": "c4f36364b01ae0e7"
+      },
+      "settings.display_mode": {
+        "engine": "offline",
+        "source_hash": "8e84f008a644bd01",
+        "status": "draft",
+        "value_hash": "4611ba66913046f1"
+      },
+      "settings.filter.linear": {
+        "engine": "offline",
+        "source_hash": "e6950b45d25c2027",
+        "status": "draft",
+        "value_hash": "7802052fd9f01a15"
+      },
+      "settings.filter.nearest": {
+        "engine": "offline",
+        "source_hash": "7e704c0b0be54024",
+        "status": "draft",
+        "value_hash": "c775ade146f1f1ec"
+      },
+      "settings.hud_scale": {
+        "engine": "offline",
+        "source_hash": "ce4743d0d9f19f8b",
+        "status": "draft",
+        "value_hash": "3a113ebec2038986"
+      },
+      "settings.language": {
+        "engine": "offline",
+        "source_hash": "a4fe65264ef7dbb3",
+        "status": "draft",
+        "value_hash": "04b3403393a63b09"
+      },
+      "settings.report_bug.note": {
+        "engine": "offline",
+        "source_hash": "553e7e52f3dcd66f",
+        "status": "draft",
+        "value_hash": "9310f8857c13fc35"
+      },
+      "settings.sprite_filter": {
+        "engine": "offline",
+        "source_hash": "216f8b16f81c435b",
+        "status": "draft",
+        "value_hash": "7457c51e93f0489c"
+      },
+      "skill.alchemy": {
+        "engine": "offline",
+        "source_hash": "2805fc43d2b5517d",
+        "status": "draft",
+        "value_hash": "fd86936a27e64265"
+      },
+      "skill.cooking": {
+        "engine": "offline",
+        "source_hash": "d3bdb65e5d82d70d",
+        "status": "draft",
+        "value_hash": "982a16bca65e1c90"
+      },
+      "skill.crafting": {
+        "engine": "offline",
+        "source_hash": "000b821603b66426",
+        "status": "draft",
+        "value_hash": "040f93b4d4d8d7f9"
+      },
+      "skill.farming": {
+        "engine": "offline",
+        "source_hash": "a61abd5d17a01f86",
+        "status": "draft",
+        "value_hash": "7365464447896916"
+      },
+      "skill.fishing": {
+        "engine": "offline",
+        "source_hash": "79cea8ff2ba190bb",
+        "status": "draft",
+        "value_hash": "40d7bdf817cc986a"
+      },
+      "skill.foraging": {
+        "engine": "offline",
+        "source_hash": "a4966b4bc08a051c",
+        "status": "draft",
+        "value_hash": "e00f852314f98dd1"
+      },
+      "skill.mining": {
+        "engine": "offline",
+        "source_hash": "bf94ba9e2d861e6c",
+        "status": "draft",
+        "value_hash": "719e18675990329c"
+      },
+      "skill.smithing": {
+        "engine": "offline",
+        "source_hash": "8eecc11bd6779b21",
+        "status": "draft",
+        "value_hash": "90b60cb899ca9258"
+      },
+      "skill.woodcutting": {
+        "engine": "offline",
+        "source_hash": "a2d4071c5ffbd773",
+        "status": "draft",
+        "value_hash": "db534cd2ed071c69"
+      },
+      "skills.combat_header": {
+        "engine": "offline",
+        "source_hash": "f2d87cb977acde20",
+        "status": "draft",
+        "value_hash": "fd4be63d99d2fd6e"
+      },
+      "skills.drill.note": {
+        "engine": "offline",
+        "source_hash": "1159d48ef91ac943",
+        "status": "draft",
+        "value_hash": "c3fbde735091bdc4"
+      },
+      "skills.level_xp": {
+        "engine": "offline",
+        "source_hash": "9c4585cead29a985",
+        "status": "draft",
+        "value_hash": "b717e5eb889a378b"
       }
     },
     "zh-Hans": {
@@ -2045,6 +4349,36 @@
         "status": "draft",
         "value_hash": "bffb3751597d9686"
       },
+      "combat_skill.defense": {
+        "engine": "offline",
+        "source_hash": "6d3b491cc4b3b8c9",
+        "status": "draft",
+        "value_hash": "33d2d821f1837184"
+      },
+      "combat_skill.hitpoints": {
+        "engine": "offline",
+        "source_hash": "c35ed1964164e1c2",
+        "status": "draft",
+        "value_hash": "510925f0a7e77f4c"
+      },
+      "combat_skill.magic": {
+        "engine": "offline",
+        "source_hash": "ed1a5a81b8121ad1",
+        "status": "draft",
+        "value_hash": "810dce6ebf2d652b"
+      },
+      "combat_skill.ranged": {
+        "engine": "offline",
+        "source_hash": "3f0b51a2492f73ec",
+        "status": "draft",
+        "value_hash": "86f11eeb9de3de18"
+      },
+      "combat_skill.strength": {
+        "engine": "offline",
+        "source_hash": "63ee3a1b965a7bd2",
+        "status": "draft",
+        "value_hash": "38169fa5755bb46a"
+      },
       "dungeon.placeholder_note": {
         "engine": "offline",
         "source_hash": "66b576fce310dbf1",
@@ -2201,6 +4535,12 @@
         "status": "draft",
         "value_hash": "b3fbd0f0332194eb"
       },
+      "menu.abilities.note": {
+        "engine": "offline",
+        "source_hash": "94091aabee87297a",
+        "status": "draft",
+        "value_hash": "589108099382ee6b"
+      },
       "menu.back": {
         "engine": "offline",
         "source_hash": "76900f1bfd16c8d4",
@@ -2219,11 +4559,53 @@
         "status": "draft",
         "value_hash": "d8a944a153995128"
       },
+      "menu.inventory.note": {
+        "engine": "offline",
+        "source_hash": "815f31b5a221470d",
+        "status": "draft",
+        "value_hash": "302559deb043b210"
+      },
       "menu.new_game": {
         "engine": "offline",
         "source_hash": "28f9044138a54b95",
         "status": "draft",
         "value_hash": "668fa373aedc9f16"
+      },
+      "menu.page.abilities": {
+        "engine": "offline",
+        "source_hash": "81932b99d9d932d9",
+        "status": "draft",
+        "value_hash": "510b84325384f953"
+      },
+      "menu.page.inventory": {
+        "engine": "offline",
+        "source_hash": "758f487fe8e9fcc5",
+        "status": "draft",
+        "value_hash": "251ffab966193451"
+      },
+      "menu.page.quests": {
+        "engine": "offline",
+        "source_hash": "60d40d9b2a83282a",
+        "status": "draft",
+        "value_hash": "412c20c59e4c2e89"
+      },
+      "menu.page.settings": {
+        "engine": "offline",
+        "source_hash": "74a883a037bc227f",
+        "status": "draft",
+        "value_hash": "699aa6f57b084305"
+      },
+      "menu.page.skills": {
+        "engine": "offline",
+        "source_hash": "66d0f523a379b2de",
+        "status": "draft",
+        "value_hash": "c9cddec592e0f898"
+      },
+      "menu.select": {
+        "engine": "offline",
+        "source_hash": "2a78025de6aae5e7",
+        "status": "draft",
+        "value_hash": "0ae09ca9e2bbb392"
       },
       "quest.title.clear_base": {
         "engine": "offline",
@@ -2279,11 +4661,221 @@
         "status": "draft",
         "value_hash": "53ae89b3dcc38606"
       },
+      "quests.active_header": {
+        "engine": "offline",
+        "source_hash": "a283a1a174556581",
+        "status": "draft",
+        "value_hash": "75258a000e16cc11"
+      },
+      "quests.board_header": {
+        "engine": "offline",
+        "source_hash": "ab32817bf031e5e8",
+        "status": "draft",
+        "value_hash": "97e8f105bb5d3fb0"
+      },
+      "quests.board_offers": {
+        "engine": "offline",
+        "source_hash": "af5c280815ddbaf1",
+        "status": "draft",
+        "value_hash": "422c199147e5692c"
+      },
+      "quests.empty_active": {
+        "engine": "offline",
+        "source_hash": "df8adc75a7689e46",
+        "status": "draft",
+        "value_hash": "592c2b461dee7a97"
+      },
+      "quests.empty_board": {
+        "engine": "offline",
+        "source_hash": "d09aafe1324acfd4",
+        "status": "draft",
+        "value_hash": "69d9defa3df533b4"
+      },
+      "quests.progress": {
+        "engine": "offline",
+        "source_hash": "e534da1e50b0cbae",
+        "status": "draft",
+        "value_hash": "61e3f2e0cfbd3ca5"
+      },
       "save.unsupported_version": {
         "engine": "offline",
         "source_hash": "e4863fd402b70e39",
         "status": "draft",
         "value_hash": "9f6a002fc8e059e3"
+      },
+      "settings.audio.note": {
+        "engine": "offline",
+        "source_hash": "71b742644128f5fd",
+        "status": "draft",
+        "value_hash": "6da152ff55e4eea7"
+      },
+      "settings.camera_zoom": {
+        "engine": "offline",
+        "source_hash": "a3a35b570535e192",
+        "status": "draft",
+        "value_hash": "09c9f0a02b933c36"
+      },
+      "settings.category.audio": {
+        "engine": "offline",
+        "source_hash": "bc1b88907d3b748a",
+        "status": "draft",
+        "value_hash": "e9ad2e6f0232d00e"
+      },
+      "settings.category.controls": {
+        "engine": "offline",
+        "source_hash": "799c269135742a36",
+        "status": "draft",
+        "value_hash": "228cc1f467af8210"
+      },
+      "settings.category.gameplay": {
+        "engine": "offline",
+        "source_hash": "31bcb8940fffb7d1",
+        "status": "draft",
+        "value_hash": "96a336f9d0860ce4"
+      },
+      "settings.category.graphics": {
+        "engine": "offline",
+        "source_hash": "a874fca87cdd5e4e",
+        "status": "draft",
+        "value_hash": "d7cb18d29810ba14"
+      },
+      "settings.category.report_bug": {
+        "engine": "offline",
+        "source_hash": "e4ce476d3f54c2a5",
+        "status": "draft",
+        "value_hash": "ffddf121adc68abe"
+      },
+      "settings.category.ui": {
+        "engine": "offline",
+        "source_hash": "7c32699ff595e13b",
+        "status": "draft",
+        "value_hash": "12300ccf5c07ef40"
+      },
+      "settings.display.fullscreen": {
+        "engine": "offline",
+        "source_hash": "c461dbb2bab7d8bc",
+        "status": "draft",
+        "value_hash": "e465af8a9d91bc5a"
+      },
+      "settings.display.windowed": {
+        "engine": "offline",
+        "source_hash": "3f26603a2748fed3",
+        "status": "draft",
+        "value_hash": "c4f36364b01ae0e7"
+      },
+      "settings.display_mode": {
+        "engine": "offline",
+        "source_hash": "8e84f008a644bd01",
+        "status": "draft",
+        "value_hash": "4611ba66913046f1"
+      },
+      "settings.filter.linear": {
+        "engine": "offline",
+        "source_hash": "e6950b45d25c2027",
+        "status": "draft",
+        "value_hash": "7802052fd9f01a15"
+      },
+      "settings.filter.nearest": {
+        "engine": "offline",
+        "source_hash": "7e704c0b0be54024",
+        "status": "draft",
+        "value_hash": "c775ade146f1f1ec"
+      },
+      "settings.hud_scale": {
+        "engine": "offline",
+        "source_hash": "ce4743d0d9f19f8b",
+        "status": "draft",
+        "value_hash": "3a113ebec2038986"
+      },
+      "settings.language": {
+        "engine": "offline",
+        "source_hash": "a4fe65264ef7dbb3",
+        "status": "draft",
+        "value_hash": "04b3403393a63b09"
+      },
+      "settings.report_bug.note": {
+        "engine": "offline",
+        "source_hash": "553e7e52f3dcd66f",
+        "status": "draft",
+        "value_hash": "9310f8857c13fc35"
+      },
+      "settings.sprite_filter": {
+        "engine": "offline",
+        "source_hash": "216f8b16f81c435b",
+        "status": "draft",
+        "value_hash": "7457c51e93f0489c"
+      },
+      "skill.alchemy": {
+        "engine": "offline",
+        "source_hash": "2805fc43d2b5517d",
+        "status": "draft",
+        "value_hash": "fd86936a27e64265"
+      },
+      "skill.cooking": {
+        "engine": "offline",
+        "source_hash": "d3bdb65e5d82d70d",
+        "status": "draft",
+        "value_hash": "982a16bca65e1c90"
+      },
+      "skill.crafting": {
+        "engine": "offline",
+        "source_hash": "000b821603b66426",
+        "status": "draft",
+        "value_hash": "040f93b4d4d8d7f9"
+      },
+      "skill.farming": {
+        "engine": "offline",
+        "source_hash": "a61abd5d17a01f86",
+        "status": "draft",
+        "value_hash": "7365464447896916"
+      },
+      "skill.fishing": {
+        "engine": "offline",
+        "source_hash": "79cea8ff2ba190bb",
+        "status": "draft",
+        "value_hash": "40d7bdf817cc986a"
+      },
+      "skill.foraging": {
+        "engine": "offline",
+        "source_hash": "a4966b4bc08a051c",
+        "status": "draft",
+        "value_hash": "e00f852314f98dd1"
+      },
+      "skill.mining": {
+        "engine": "offline",
+        "source_hash": "bf94ba9e2d861e6c",
+        "status": "draft",
+        "value_hash": "719e18675990329c"
+      },
+      "skill.smithing": {
+        "engine": "offline",
+        "source_hash": "8eecc11bd6779b21",
+        "status": "draft",
+        "value_hash": "90b60cb899ca9258"
+      },
+      "skill.woodcutting": {
+        "engine": "offline",
+        "source_hash": "a2d4071c5ffbd773",
+        "status": "draft",
+        "value_hash": "db534cd2ed071c69"
+      },
+      "skills.combat_header": {
+        "engine": "offline",
+        "source_hash": "f2d87cb977acde20",
+        "status": "draft",
+        "value_hash": "fd4be63d99d2fd6e"
+      },
+      "skills.drill.note": {
+        "engine": "offline",
+        "source_hash": "1159d48ef91ac943",
+        "status": "draft",
+        "value_hash": "c3fbde735091bdc4"
+      },
+      "skills.level_xp": {
+        "engine": "offline",
+        "source_hash": "9c4585cead29a985",
+        "status": "draft",
+        "value_hash": "b717e5eb889a378b"
       }
     }
   },
