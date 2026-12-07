@@ -66,6 +66,7 @@ var _loc: LocService
 var _save: SaveService
 var _progression: ProgressionService
 var _quests: QuestService
+var _combat: CombatService
 var _roster: RosterService
 var _settings: SettingsService
 var _input: InputService
@@ -120,6 +121,18 @@ func bind_quests(quests: QuestService) -> void:
 	_quests = quests
 
 
+## The composer hands flow the combat service: flow drives its
+## lifecycle at the same seams as progression's — the title →
+## hub leg opens combat on the chosen character (its loadout
+## assembles from the character record's starting
+## configuration, read through the roster handover, and its
+## grants bind the progression the same leg opened), and
+## return to title closes it. Spaces reach the open core
+## through the combat() handover below.
+func bind_combat(combat: CombatService) -> void:
+	_combat = combat
+
+
 ## The composer hands flow the roster, settings, and input
 ## services — not for flow's own use (flow holds none of their
 ## state), but for the handover to spaces: the title and the hub
@@ -145,6 +158,10 @@ func roster() -> RosterService:
 
 func quests() -> QuestService:
 	return _quests
+
+
+func combat() -> CombatService:
+	return _combat
 
 
 func settings_service() -> SettingsService:
@@ -222,6 +239,15 @@ func leg_title_to_hub(character_id: String) -> bool:
 		if _quests != null:
 			if not _quests.open_character(character_id):
 				return false
+		# Combat opens on the same choice: the delver takes the
+		# field in the hub (the practice yard is its host there),
+		# with the loadout the character record's starting
+		# configuration assembles. A refused loadout refuses the
+		# choice the same way.
+		if _combat != null:
+			if not _combat.open_character(character_id,
+					_character_record(character_id), _progression):
+				return false
 		return true
 	var ok := await _run_leg(LEG_TITLE_TO_HUB, "hub", seam,
 			func() -> Node: return _instantiate(HUB_SCENE))
@@ -230,8 +256,23 @@ func leg_title_to_hub(character_id: String) -> bool:
 			_progression.close_character()
 		if _quests != null:
 			_quests.close_character()
+		if _combat != null:
+			_combat.close_character()
 		_session = null
 	return ok
+
+
+## The chosen character's record facts combat assembles its
+## loadout from, read through the roster handover (the roster
+## is the record's owner; flow only carries the facts across).
+func _character_record(character_id: String) -> Dictionary:
+	if _roster == null:
+		return {}
+	for summary in _roster.characters():
+		if str(summary.get("id", "")) == character_id:
+			return {"starting_configuration": str(
+					summary.get("starting_configuration", ""))}
+	return {}
 
 
 ## Character choice, as the roster home drives it: enter the
@@ -419,12 +460,14 @@ func leg_to_title() -> bool:
 			func() -> Node: return _instantiate(MENU_SCENE))
 	if ok:
 		# The session is destroyed, so its attachments go with it:
-		# progression and the quest unit close on the character
-		# they were opened for.
+		# progression, the quest unit, and combat close on the
+		# character they were opened for.
 		if _progression != null:
 			_progression.close_character()
 		if _quests != null:
 			_quests.close_character()
+		if _combat != null:
+			_combat.close_character()
 		_session = null
 	return ok
 
