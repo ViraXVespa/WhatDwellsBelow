@@ -59,6 +59,25 @@ const DESCENT_FIELDS: Array[String] = [
 ## Allowed `hands` values in the starting_configurations set,
 ## mirrored from its schema.
 const CONFIG_HANDS: Array[String] = ["two_handed", "one_hand_combo"]
+## The quest tuning set's pool names, mirrored from
+## data/sets/quest_tuning.schema.json. Every pool is a declared
+## part of the set's shape; the generator draws only from these.
+const QUEST_POOLS: Array[String] = [
+	"cull_targets", "extract_resources", "fetch_items", "named_targets",
+	"gather_resources", "catch_resources", "base_targets",
+	"delivery_items", "guardian_targets", "recipe_rewards",
+]
+## Allowed `boss_class` values on quest pool entries, mirrored
+## from the quest tuning schema: how the generator's boss-target
+## filter classifies a pool entry (quests.md, "boss targets").
+const QUEST_BOSS_CLASSES: Array[String] = [
+	"none", "guardian", "gate_master", "milestone",
+]
+## The rarity ladder gear rewards name, mirrored from the quest
+## tuning schema (the ladder itself is inventory-and-gear.md's).
+const QUEST_RARITY_LADDER: Array[String] = [
+	"white", "green", "blue", "purple", "orange", "red",
+]
 
 var _subjects: Dictionary = {}
 var _sets: Dictionary = {}
@@ -158,6 +177,9 @@ func _load_set_file(path: String, set_name: String) -> void:
 		"starting_configurations":
 			if not _check_configurations_shape(path, record):
 				return
+		"quest_tuning":
+			if not _check_quest_tuning_shape(path, record):
+				return
 	_sets[set_name] = record
 
 
@@ -186,6 +208,78 @@ func _check_configurations_shape(path: String, record: Dictionary) -> bool:
 		if typeof(config["pieces"]) != TYPE_ARRAY or (config["pieces"] as Array).is_empty():
 			_problems.append("%s: configuration '%s' must name at least one piece" % [path, str(config["id"])])
 			return false
+	return true
+
+
+## The quest tuning set's shape, mirrored from
+## data/sets/quest_tuning.schema.json: offer parameters, template
+## weights, depth bands, and pools of subject-id entries. Pool
+## entries name DepthDriver subjects — they are checked for SHAPE
+## only, never for existence (quests.md: the game-side data names
+## subjects, it does not redefine them; DD content does not flow
+## yet, so the shipped pools are empty).
+func _check_quest_tuning_shape(path: String, record: Dictionary) -> bool:
+	for field in ["offer_count", "active_cap"]:
+		if not record.has(field) or not _is_int_value(record[field]) \
+				or int(record[field]) < 1:
+			_problems.append("%s: '%s' must be a positive integer" % [path, field])
+			return false
+	if not record.has("template_weights") \
+			or typeof(record["template_weights"]) != TYPE_DICTIONARY:
+		_problems.append("%s: 'template_weights' must be an object" % path)
+		return false
+	for template_id in (record["template_weights"] as Dictionary).keys():
+		var weight: Variant = record["template_weights"][template_id]
+		if typeof(weight) not in [TYPE_INT, TYPE_FLOAT] or float(weight) < 0.0:
+			_problems.append("%s: template weight for '%s' must be a non-negative number"
+					% [path, str(template_id)])
+			return false
+	if not record.has("depth_bands") or typeof(record["depth_bands"]) != TYPE_ARRAY \
+			or (record["depth_bands"] as Array).is_empty():
+		_problems.append("%s: 'depth_bands' must be a non-empty array" % path)
+		return false
+	for entry in record["depth_bands"]:
+		if typeof(entry) != TYPE_DICTIONARY:
+			_problems.append("%s: each depth band must be an object" % path)
+			return false
+		var band: Dictionary = entry
+		for field in ["floor_min", "floor_max", "xp", "gold"]:
+			if not band.has(field) or not _is_int_value(band[field]):
+				_problems.append("%s: depth band '%s' needs an integer '%s'"
+						% [path, str(band.get("id", "?")), field])
+				return false
+		if int(band["floor_min"]) < 1 or int(band["floor_max"]) < int(band["floor_min"]):
+			_problems.append("%s: depth band '%s' has an empty floor range"
+					% [path, str(band.get("id", "?"))])
+			return false
+		if not band.has("need_scale") or typeof(band["need_scale"]) not in [TYPE_INT, TYPE_FLOAT] \
+				or float(band["need_scale"]) < 0.0:
+			_problems.append("%s: depth band '%s' needs a non-negative 'need_scale'"
+					% [path, str(band.get("id", "?"))])
+			return false
+		if not QUEST_RARITY_LADDER.has(str(band.get("gear_rarity", ""))):
+			_problems.append("%s: depth band '%s' has an unknown 'gear_rarity'"
+					% [path, str(band.get("id", "?"))])
+			return false
+	if not record.has("pools") or typeof(record["pools"]) != TYPE_DICTIONARY:
+		_problems.append("%s: 'pools' must be an object" % path)
+		return false
+	for pool_name in QUEST_POOLS:
+		var pools: Dictionary = record["pools"]
+		if not pools.has(pool_name) or typeof(pools[pool_name]) != TYPE_ARRAY:
+			_problems.append("%s: 'pools.%s' must be an array" % [path, pool_name])
+			return false
+		for entry in pools[pool_name]:
+			if typeof(entry) != TYPE_DICTIONARY \
+					or not _is_subject_id(str((entry as Dictionary).get("subject", ""))):
+				_problems.append("%s: pool '%s' entry without a subject id"
+						% [path, pool_name])
+				return false
+			var boss_class := str((entry as Dictionary).get("boss_class", "none"))
+			if not QUEST_BOSS_CLASSES.has(boss_class):
+				_problems.append("%s: pool '%s' entry '%s' has an unknown boss_class"
+						% [path, pool_name, str(entry["subject"])])
+				return false
 	return true
 
 

@@ -1,0 +1,178 @@
+{
+	"checksum": "3922845ad778c6db8fa69a9feb6ff802f9f7022c1683d0fa7c42bc5000bc8fad",
+	"data": {
+		"active": [
+			{
+				"event": "enemy_killed",
+				"floor": 0,
+				"have": 0,
+				"id": "q-vanquish-89abcdef",
+				"kind": "vanquish",
+				"need": 1,
+				"progress_mode": "persistent",
+				"reward": {
+					"gold": 25
+				},
+				"source": "board",
+				"spawn_lock": true,
+				"target_name": "Gratash",
+				"target_subject": "gratash-the-named",
+				"title_args": {
+					"count": 1,
+					"name": "Gratash",
+					"target": "gratash-the-named"
+				},
+				"title_key": "quest.title.vanquish",
+				"where": {
+					"biome": "ashen-reach",
+					"floor_max": 6,
+					"floor_min": 2
+				}
+			}
+		],
+		"delved": true,
+		"offered": [
+			{
+				"event": "enemy_killed",
+				"floor": 0,
+				"have": 0,
+				"id": "q-cull-0a1b2c3d",
+				"kind": "cull",
+				"need": 5,
+				"progress_mode": "persistent",
+				"reward": {
+					"gold": 25
+				},
+				"source": "board",
+				"spawn_lock": false,
+				"target_name": "",
+				"target_subject": "ember-slime",
+				"title_args": {
+					"count": 5,
+					"target": "ember-slime"
+				},
+				"title_key": "quest.title.cull",
+				"where": {
+					"biome": "ashen-reach",
+					"floor_max": 5,
+					"floor_min": 1
+				}
+			},
+			{
+				"event": "item_retrieved",
+				"floor": 7,
+				"have": 0,
+				"id": "q-fetch-04e5f6a7",
+				"kind": "fetch",
+				"need": 1,
+				"progress_mode": "persistent",
+				"reward": {
+					"gear": {
+						"rarity": "green"
+					}
+				},
+				"source": "board",
+				"spawn_lock": false,
+				"target_name": "",
+				"target_subject": "guild-cache",
+				"title_args": {
+					"count": 1,
+					"target": "guild-cache"
+				},
+				"title_key": "quest.title.fetch",
+				"where": {
+					"biome": "ashen-reach",
+					"floor_max": 20,
+					"floor_min": 3
+				}
+			}
+		],
+		"pinned": [
+			{
+				"event": "enemy_killed",
+				"floor": 0,
+				"have": 0,
+				"id": "q-cull-0a1b2c3d",
+				"kind": "cull",
+				"need": 5,
+				"progress_mode": "persistent",
+				"reward": {
+					"gold": 25
+				},
+				"source": "board",
+				"spawn_lock": false,
+				"target_name": "",
+				"target_subject": "ember-slime",
+				"title_args": {
+					"count": 5,
+					"target": "ember-slime"
+				},
+				"title_key": "quest.title.cull",
+				"where": {
+					"biome": "ashen-reach",
+					"floor_max": 5,
+					"floor_min": 1
+				}
+			},
+			{
+				"event": "item_retrieved",
+				"floor": 7,
+				"have": 0,
+				"id": "q-fetch-04e5f6a7",
+				"kind": "fetch",
+				"need": 1,
+				"progress_mode": "persistent",
+				"reward": {
+					"gear": {
+						"rarity": "green"
+					}
+				},
+				"source": "board",
+				"spawn_lock": false,
+				"target_name": "",
+				"target_subject": "guild-cache",
+				"title_args": {
+					"count": 1,
+					"target": "guild-cache"
+				},
+				"title_key": "quest.title.fetch",
+				"where": {
+					"biome": "ashen-reach",
+					"floor_max": 20,
+					"floor_min": 3
+				}
+			},
+			{
+				"event": "enemy_killed",
+				"floor": 0,
+				"have": 0,
+				"id": "q-vanquish-89abcdef",
+				"kind": "vanquish",
+				"need": 1,
+				"progress_mode": "persistent",
+				"reward": {
+					"gold": 25
+				},
+				"source": "board",
+				"spawn_lock": true,
+				"target_name": "Gratash",
+				"target_subject": "gratash-the-named",
+				"title_args": {
+					"count": 1,
+					"name": "Gratash",
+					"target": "gratash-the-named"
+				},
+				"title_key": "quest.title.vanquish",
+				"where": {
+					"biome": "ashen-reach",
+					"floor_max": 6,
+					"floor_min": 2
+				}
+			}
+		],
+		"spawn_lock": "gratash-the-named"
+	},
+	"format": "wdb.save.store/1",
+	"schema_version": 1,
+	"store": "quests"
+}

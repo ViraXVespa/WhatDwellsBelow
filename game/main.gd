@@ -11,6 +11,7 @@ var _loc: LocService
 var _game_data: GameDataService
 var _export_reader: ExportReaderService
 var _save: SaveService
+var _quests: QuestService
 var _input: InputService
 var _settings: SettingsService
 var _audio: AudioService
@@ -27,6 +28,12 @@ func _ready() -> void:
 	_save = SaveService.new()
 	_save.bind_loc(_loc)
 	_save.register_core_stores()
+	# Domain services register their own stores with the save
+	# service's registry as their systems land (save.md); the
+	# quest service is the first domain system to do so.
+	_quests = QuestService.new()
+	_quests.bind(_save, _game_data, _loc)
+	_quests.register_store()
 	_input = InputService.new()
 	add_child(_input)
 	_input.bind(_save, _loc)
@@ -75,6 +82,7 @@ func _boot_smoke() -> void:
 	problems.append_array(flow_problems)
 	problems.append_array(_reader_smoke(fixture))
 	problems.append_array(_save_smoke())
+	problems.append_array(_quest_smoke())
 	problems.append_array(await _input_smoke())
 	print("WDB BOOT OK spaces=%s strings=%d subjects=%d sets=%d exports=%d data_problems=%d" % [
 		",".join(visited), _loc.key_count(),
@@ -113,6 +121,51 @@ func _save_smoke() -> Array[String]:
 	problems.append_array(smoke.problems())
 	if problems.is_empty():
 		print("WDB SAVE SMOKE OK stores=%d round_trip=1" % smoke.store_ids().size())
+	return problems
+
+
+## Quest verification, part of the boot smoke: the quest service
+## over a smoke-rooted save service (player saves are never
+## touched) registers its domain store, opens a smoke character,
+## and rolls the board over the shipped tuning. The shipped
+## target pools are empty — DepthDriver content does not flow
+## yet — so the honest board is an empty one; the unit must
+## still round-trip through the store exactly. The full
+## discipline (board rules, event-driven progress, the spawn
+## lock, the generator's filters) is proven by
+## tests/quest_service_check.gd; this is the boot-level vital
+## sign, including an offer title built through the string door.
+func _quest_smoke() -> Array[String]:
+	var problems: Array[String] = []
+	var smoke := SaveService.new("user://wdb_quest_smoke")
+	smoke.bind_loc(_loc)
+	smoke.register_core_stores()
+	var quests := QuestService.new()
+	quests.bind(smoke, _game_data, _loc)
+	if not quests.register_store():
+		problems.append("quest smoke: domain store registration failed")
+	if not quests.open_character("smoke-delver"):
+		problems.append("quest smoke: opening the smoke character failed")
+	var context := {"deepest_floor": 100, "outlevelled_biomes": []}
+	if not quests.populate_board(context):
+		problems.append("quest smoke: the first board population did not roll")
+	if not quests.offered().is_empty():
+		problems.append("quest smoke: shipped pools are empty, so the board must be")
+	var title := quests.offer_title({"title_key": "quest.title.cull",
+		"title_args": {"target": "ember-slime", "count": 5}, "floor": 0})
+	if title != "Cull 5 ember-slime":
+		problems.append("quest smoke: offer title did not build through the string door")
+	if not quests.close_character():
+		problems.append("quest smoke: closing the character failed")
+	if not quests.open_character("smoke-delver"):
+		problems.append("quest smoke: reopening the smoke character failed")
+	if quests.active_count() != 0 or quests.delved() \
+			or quests.locked_named_subject() != "":
+		problems.append("quest smoke: the unit did not round-trip exactly")
+	problems.append_array(quests.problems())
+	problems.append_array(smoke.problems())
+	if problems.is_empty():
+		print("WDB QUEST SMOKE OK templates=%d board=0" % quests.generator().template_ids().size())
 	return problems
 
 

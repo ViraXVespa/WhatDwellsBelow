@@ -17,6 +17,12 @@ The starting sets, each grounded in a settled design doc:
 - `descent_structure` — the finite descent's shape (100 floors, 20
   biomes of 5, milestone bosses every 25 floors, the final boss at
   floor 100), from design/systems/dungeon-generation.md.
+- `quest_tuning` — the quest generator's tuning: the offer
+  parameters (3 offers, one active at ship), template weights,
+  the depth bands needs and rewards scale by, and the target
+  pools quests draw from, from design/systems/quests.md. Pool
+  entries are subject ids; the pools ship empty until
+  DepthDriver content flows.
 - `starting_configurations` — the six starting weapon
   configurations picked at character creation, from
   design/systems/combat.md. Its pieces are subject ids in

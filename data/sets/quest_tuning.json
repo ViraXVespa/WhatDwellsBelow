@@ -1,0 +1,66 @@
+{
+  "active_cap": 1,
+  "depth_bands": [
+    {
+      "floor_max": 25,
+      "floor_min": 1,
+      "gear_rarity": "green",
+      "gold": 25,
+      "id": "shallows",
+      "need_scale": 1.0,
+      "xp": 40
+    },
+    {
+      "floor_max": 50,
+      "floor_min": 26,
+      "gear_rarity": "blue",
+      "gold": 60,
+      "id": "upper-depths",
+      "need_scale": 1.5,
+      "xp": 90
+    },
+    {
+      "floor_max": 75,
+      "floor_min": 51,
+      "gear_rarity": "purple",
+      "gold": 110,
+      "id": "lower-depths",
+      "need_scale": 2.0,
+      "xp": 160
+    },
+    {
+      "floor_max": 100,
+      "floor_min": 76,
+      "gear_rarity": "orange",
+      "gold": 180,
+      "id": "the-deep",
+      "need_scale": 2.5,
+      "xp": 260
+    }
+  ],
+  "offer_count": 3,
+  "pools": {
+    "base_targets": [],
+    "catch_resources": [],
+    "cull_targets": [],
+    "delivery_items": [],
+    "extract_resources": [],
+    "fetch_items": [],
+    "gather_resources": [],
+    "guardian_targets": [],
+    "named_targets": [],
+    "recipe_rewards": []
+  },
+  "schema_version": 1,
+  "template_weights": {
+    "clear_base": 7,
+    "cull": 10,
+    "deliver": 6,
+    "extract": 10,
+    "fetch": 8,
+    "fish_cook": 5,
+    "gather_wood": 8,
+    "guardian_cull": 4,
+    "vanquish": 6
+  }
+}

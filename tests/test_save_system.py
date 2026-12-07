@@ -30,6 +30,11 @@ CORE_STORES = {"profile", "character", "run"}
 # check can prove the migration chain and the version floor
 # before any real store has a v2.
 SYNTHETIC_STORES = {"testwidget", "testfloor"}
+# Domain stores registered by their own systems as they land
+# (save.md: domain stores plug in through the same registry);
+# each carries a golden from its first shipped version, loaded
+# and validated by its own system's behavioural check.
+DOMAIN_STORES = {"quests"}
 
 
 def canonical_json(value):
@@ -67,7 +72,7 @@ def load_envelope(path):
 class TestGoldenSaves(unittest.TestCase):
     def test_a_v1_golden_exists_for_every_store(self):
         stores = {p.name for p in GOLDEN.iterdir() if p.is_dir()}
-        self.assertEqual(stores, CORE_STORES | SYNTHETIC_STORES)
+        self.assertEqual(stores, CORE_STORES | SYNTHETIC_STORES | DOMAIN_STORES)
         for store in stores:
             self.assertTrue((GOLDEN / store / "v1.json").is_file(), store)
 
