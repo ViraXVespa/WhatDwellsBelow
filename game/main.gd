@@ -54,6 +54,12 @@ func _ready() -> void:
 	add_child(_flow)
 	_flow.bind(self, _loc)
 	_flow.bind_save(_save)
+	# Flow drives two domain lifecycles at its leg seams: the
+	# progression service opens on the chosen character (title →
+	# hub) and resolves the run at run end; the quest service's
+	# run-end door is called at the same seam.
+	_flow.bind_progression(_progression)
+	_flow.bind_quests(_quests)
 	# The modal seam (boot-and-flow.md): flow owns the modal stack;
 	# input reads it through this report — the stack's depth drives
 	# input's modal state, so the two never keep separate flags.
@@ -340,7 +346,8 @@ func _input_smoke() -> Array[String]:
 ## Flow verification, part of the boot smoke: the closed leg set
 ## walked end to end against a smoke-rooted save service — a
 ## character is seeded, chosen (session created), descends, takes
-## the next floor, ends the run, and returns to title (session
+## the next floor, ends the run (the recap presents and is
+## dismissed through its own seam), and returns to title (session
 ## destroyed) — plus a push/pop of the modal stack flow owns. The
 ## full guarantees (save seam before build, bounded-wait failure,
 ## session non-aliasing) are proven by tests/flow_service_check.gd;
@@ -362,6 +369,21 @@ func _flow_smoke(visited: Array[String]) -> Array[String]:
 		problems.append("flow smoke: seeding the smoke character failed")
 	var smoke_delver := str(created.get("character_id", ""))
 	_flow.bind_save(smoke)
+	# The legs drive progression through flow's binding, so the
+	# smoke binds a smoke-rooted progression too — the run-end
+	# resolution must persist into the smoke root, never the
+	# player's. (The quest door flow calls at run end no-ops while
+	# no character is open on the real quest service.)
+	var smoke_prog := ProgressionService.new()
+	smoke_prog.bind(smoke, _game_data)
+	_flow.bind_progression(smoke_prog)
+	# The run-end leg now presents the recap and waits for its
+	# Continue; the smoke drives the screen's own seam — skip the
+	# drain, confirm — the moment it is presented.
+	var dismiss_recap := func(screen: RecapScreen) -> void:
+		screen.skip_drain()
+		screen.confirm()
+	_flow.recap_presented.connect(dismiss_recap)
 	if await _flow.leg_title_to_hub(smoke_delver):
 		visited.append(_flow.current_space())
 	else:
@@ -387,9 +409,11 @@ func _flow_smoke(visited: Array[String]) -> Array[String]:
 		problems.append("flow smoke: leg any->title failed")
 	if _flow.has_campaign():
 		problems.append("flow smoke: the campaign session survived return to title")
+	_flow.recap_presented.disconnect(dismiss_recap)
 	problems.append_array(_flow.problems())
 	problems.append_array(smoke.problems())
 	_flow.bind_save(_save)
+	_flow.bind_progression(_progression)
 	if problems.is_empty():
 		print("WDB FLOW SMOKE OK legs=5 modal=1")
 	return problems

@@ -36,7 +36,7 @@ func _init() -> void:
 	_expect(loc.text("game.title") == "What Dwells Below",
 			"lookup hit returns the source string")
 	_expect(loc.has("game.title"), "has() sees a source key")
-	_expect(loc.key_count() == 90, "the seeded source set resolves 90 keys")
+	_expect(loc.key_count() == 136, "the seeded source set resolves 136 keys")
 
 	# The translation pipeline (roadmap 3.2) keeps every table
 	# complete over the source keys: Spanish serves its own string
