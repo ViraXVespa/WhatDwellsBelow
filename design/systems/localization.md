@@ -1,9 +1,9 @@
 # Localization
 
 Status: foundation — the string layer is live (written 2026-12-07
-from settled decisions). The translation pipeline is designed below
-as shape; building it is roadmap item 3.2. Where a choice is still
-Vira's, it is named as an open question, not answered.
+from settled decisions), and the translation pipeline designed
+below is built (roadmap item 3.2). Where a choice is still Vira's,
+it is named as an open question, not answered.
 
 This doc owns how the game's text exists as data: the string-data
 shape, the key convention, the language set, and how systems look
@@ -135,10 +135,12 @@ and the ingest. The string side:
   counted data problem. There is no fallback to the export's
   raw text — display text comes from these tables or nowhere.
 
-## The translation pipeline (shape)
+## The translation pipeline (built, roadmap item 3.2)
 
-Roadmap item 3.2 builds this; this doc fixes its shape so the
-layer above never has to change when it arrives:
+The pipeline is a tool over the string data (its own module in
+the repo's tooling, beside the data validator). This doc fixed
+its shape before it was built, so the layer above never had to
+change when it arrived:
 
 - **Input:** the source table — the full key set with its English
   strings — plus the registry's language list.
@@ -157,9 +159,32 @@ layer above never has to change when it arrives:
   the spirit of the repo's other data tooling — it is not part of
   the game, and the game never invokes it at runtime.
 
-Until the pipeline exists, the non-source tables ship empty and
-the fallback chain carries those languages in English. That is a
-supported state of the layer, not a placeholder for it.
+As built, the translation step sits behind a pluggable **engine
+seam** (one translate method per engine), because the repo takes
+no hard external-service dependency: the engine that ships is a
+deterministic **offline draft engine**, which returns the source
+text unchanged, and the pipeline **marks** every string it
+produces — an `[MT-DRAFT] ` prefix in the value itself — so
+unreviewed machine text is identifiable in the data, never
+silently presented as final. Provenance lives in a state file
+beside the tables (per key: draft / final / stale, the source
+text it was made from, the engine): a source change refreshes
+that key's drafts and flags its reviewed translations stale
+without touching their text, and review is **adoption by edit** —
+a reviewer replaces a draft value in the table, the next run
+records it as final, and finals are never overwritten. The
+pipeline also enforces the layer's discipline mechanically:
+every source key present in every table, orphans removed and
+reported, and placeholder tokens (`{name}`-style arguments,
+`%`-format codes) matching the source per key, failing loud on a
+mismatch. Its `--check` mode is the prove gate over the same
+rules.
+
+Before the pipeline existed, the non-source tables shipped empty
+and the fallback chain carried those languages in English. That
+remains a supported state of the layer, not a placeholder for it:
+a language the pipeline has not filled yet simply reads as
+English, and absence is never a data problem.
 
 ## Open questions
 

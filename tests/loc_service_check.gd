@@ -38,14 +38,20 @@ func _init() -> void:
 	_expect(loc.has("game.title"), "has() sees a source key")
 	_expect(loc.key_count() == 42, "the seeded source set resolves 42 keys")
 
-	# Fallback: Spanish ships empty, so its lookups read as English
-	# — and that absence is NOT a data problem.
+	# The translation pipeline (roadmap 3.2) keeps every table
+	# complete over the source keys: Spanish serves its own string
+	# for a key — today a machine draft, marked as one in the data
+	# ("[MT-DRAFT] " ahead of the source text) until a reviewed
+	# translation replaces it. Serving it is NOT a data problem.
+	# (A key absent from a language still falls back to the source
+	# string by the same chain; with the pipeline keeping tables
+	# complete, absence no longer occurs in the shipped data.)
 	loc.load_locale("es")
 	_expect(loc.locale() == "es", "active locale switches")
-	_expect(loc.text("game.title") == "What Dwells Below",
-			"a key absent from Spanish falls back to the English string")
+	_expect(loc.text("game.title") == "[MT-DRAFT] What Dwells Below",
+			"Spanish serves its own (marked machine-draft) string")
 	_expect(loc.problems().is_empty(),
-			"fallback to English records no problem, got: %s" % [loc.problems()])
+			"a complete non-source table records no problem, got: %s" % [loc.problems()])
 
 	# A key absent from the SOURCE table is a data problem: the key
 	# itself renders, and the miss is recorded for the boot check.

@@ -1,0 +1,2291 @@
+{
+  "languages": {
+    "de": {
+      "character.placeholder_note": {
+        "engine": "offline",
+        "source_hash": "c95136172e200ae3",
+        "status": "draft",
+        "value_hash": "b25f303f20dddb1c"
+      },
+      "character.title": {
+        "engine": "offline",
+        "source_hash": "b7d7c41a3cea84bb",
+        "status": "draft",
+        "value_hash": "bffb3751597d9686"
+      },
+      "dungeon.placeholder_note": {
+        "engine": "offline",
+        "source_hash": "66b576fce310dbf1",
+        "status": "draft",
+        "value_hash": "cd4268eba3e0589d"
+      },
+      "game.title": {
+        "engine": "offline",
+        "source_hash": "8e2c1f5958ad7097",
+        "status": "draft",
+        "value_hash": "6623437953b597e1"
+      },
+      "hub.title": {
+        "engine": "offline",
+        "source_hash": "d87c9ca31f373cc5",
+        "status": "draft",
+        "value_hash": "b633e842bfc9018e"
+      },
+      "input.aim": {
+        "engine": "offline",
+        "source_hash": "1b25c63de04259dc",
+        "status": "draft",
+        "value_hash": "0fc5b930c351fb51"
+      },
+      "input.attack": {
+        "engine": "offline",
+        "source_hash": "4cd548f3cc29cf9c",
+        "status": "draft",
+        "value_hash": "25e3a3840329db16"
+      },
+      "input.crystal_zoom": {
+        "engine": "offline",
+        "source_hash": "2fed775111ad5d6b",
+        "status": "draft",
+        "value_hash": "7832b645a1975eb3"
+      },
+      "input.dash": {
+        "engine": "offline",
+        "source_hash": "8c3ea2ea786aee26",
+        "status": "draft",
+        "value_hash": "d8f08ee73ef5808d"
+      },
+      "input.fire": {
+        "engine": "offline",
+        "source_hash": "99bbbf325e768846",
+        "status": "draft",
+        "value_hash": "48a28130988a5239"
+      },
+      "input.food": {
+        "engine": "offline",
+        "source_hash": "e4eb18069d65aaa9",
+        "status": "draft",
+        "value_hash": "d62165653c76069a"
+      },
+      "input.gear_drop": {
+        "engine": "offline",
+        "source_hash": "dc9dfef6a83be1fd",
+        "status": "draft",
+        "value_hash": "935ca3f808e7dd74"
+      },
+      "input.gear_tip": {
+        "engine": "offline",
+        "source_hash": "891d32565a67462c",
+        "status": "draft",
+        "value_hash": "d63a88a1a9a0cebc"
+      },
+      "input.inventory": {
+        "engine": "offline",
+        "source_hash": "758f487fe8e9fcc5",
+        "status": "draft",
+        "value_hash": "251ffab966193451"
+      },
+      "input.jump": {
+        "engine": "offline",
+        "source_hash": "9ee0ca3e24d60ea0",
+        "status": "draft",
+        "value_hash": "96f122cb764e588b"
+      },
+      "input.look_mode": {
+        "engine": "offline",
+        "source_hash": "86bc8677db121894",
+        "status": "draft",
+        "value_hash": "f294e8a486786a38"
+      },
+      "input.map_view": {
+        "engine": "offline",
+        "source_hash": "be176b0015c424b7",
+        "status": "draft",
+        "value_hash": "19b46134910149ad"
+      },
+      "input.move_down": {
+        "engine": "offline",
+        "source_hash": "40bb50da160cdc21",
+        "status": "draft",
+        "value_hash": "c9d097b43a5b4542"
+      },
+      "input.move_left": {
+        "engine": "offline",
+        "source_hash": "6c94221edd26ec06",
+        "status": "draft",
+        "value_hash": "8a2a48af33f3df81"
+      },
+      "input.move_right": {
+        "engine": "offline",
+        "source_hash": "8d60decd44f3c39e",
+        "status": "draft",
+        "value_hash": "56e5bdc997bf8265"
+      },
+      "input.move_up": {
+        "engine": "offline",
+        "source_hash": "c66feb5eb8f217c7",
+        "status": "draft",
+        "value_hash": "5b37784bf04408e2"
+      },
+      "input.pause": {
+        "engine": "offline",
+        "source_hash": "c97090f9e1c5623d",
+        "status": "draft",
+        "value_hash": "924d0eaa204694ec"
+      },
+      "input.potion": {
+        "engine": "offline",
+        "source_hash": "41e4ae984c221ad6",
+        "status": "draft",
+        "value_hash": "b459435fc6ec3499"
+      },
+      "input.special": {
+        "engine": "offline",
+        "source_hash": "f9b9b2471a32c4c2",
+        "status": "draft",
+        "value_hash": "2e00838b67679f42"
+      },
+      "input.tab_left": {
+        "engine": "offline",
+        "source_hash": "0f7e76b6bdf97c08",
+        "status": "draft",
+        "value_hash": "a7023482aa99c3a0"
+      },
+      "input.tab_right": {
+        "engine": "offline",
+        "source_hash": "334482d85083df86",
+        "status": "draft",
+        "value_hash": "4a263c6a2950db67"
+      },
+      "input.target_lock": {
+        "engine": "offline",
+        "source_hash": "302c3b3deeba1311",
+        "status": "draft",
+        "value_hash": "b12605aa98b3cf3b"
+      },
+      "input.use": {
+        "engine": "offline",
+        "source_hash": "c36d819e7bc6d2b7",
+        "status": "draft",
+        "value_hash": "b3fbd0f0332194eb"
+      },
+      "menu.back": {
+        "engine": "offline",
+        "source_hash": "76900f1bfd16c8d4",
+        "status": "draft",
+        "value_hash": "de44768fd8e523bc"
+      },
+      "menu.enter_dungeon": {
+        "engine": "offline",
+        "source_hash": "1bb8f68f3c2e1d2f",
+        "status": "draft",
+        "value_hash": "b822525d15fe7847"
+      },
+      "menu.enter_hub": {
+        "engine": "offline",
+        "source_hash": "3b21abe2bb46a92b",
+        "status": "draft",
+        "value_hash": "d8a944a153995128"
+      },
+      "menu.new_game": {
+        "engine": "offline",
+        "source_hash": "28f9044138a54b95",
+        "status": "draft",
+        "value_hash": "668fa373aedc9f16"
+      },
+      "quest.title.clear_base": {
+        "engine": "offline",
+        "source_hash": "b3bb21262b9b9e58",
+        "status": "draft",
+        "value_hash": "8075aa80e6000571"
+      },
+      "quest.title.cull": {
+        "engine": "offline",
+        "source_hash": "a12b1165d9548caf",
+        "status": "draft",
+        "value_hash": "3802b7ae88605bdf"
+      },
+      "quest.title.deliver": {
+        "engine": "offline",
+        "source_hash": "990fd5815394476b",
+        "status": "draft",
+        "value_hash": "86338ab23aab16bd"
+      },
+      "quest.title.extract": {
+        "engine": "offline",
+        "source_hash": "94495ad5cbb09e28",
+        "status": "draft",
+        "value_hash": "f621994299fd4289"
+      },
+      "quest.title.fetch": {
+        "engine": "offline",
+        "source_hash": "990fd5815394476b",
+        "status": "draft",
+        "value_hash": "86338ab23aab16bd"
+      },
+      "quest.title.fish_cook": {
+        "engine": "offline",
+        "source_hash": "9506b2ac83df4e80",
+        "status": "draft",
+        "value_hash": "1dfad0f224fb9c66"
+      },
+      "quest.title.gather_wood": {
+        "engine": "offline",
+        "source_hash": "7ab00318c6ab1709",
+        "status": "draft",
+        "value_hash": "6df857392f1e94f4"
+      },
+      "quest.title.guardian_cull": {
+        "engine": "offline",
+        "source_hash": "105b6aa689bbda3f",
+        "status": "draft",
+        "value_hash": "6e2057aa5bcbd34d"
+      },
+      "quest.title.vanquish": {
+        "engine": "offline",
+        "source_hash": "6abc432d28479686",
+        "status": "draft",
+        "value_hash": "53ae89b3dcc38606"
+      },
+      "save.unsupported_version": {
+        "engine": "offline",
+        "source_hash": "e4863fd402b70e39",
+        "status": "draft",
+        "value_hash": "9f6a002fc8e059e3"
+      }
+    },
+    "es": {
+      "character.placeholder_note": {
+        "engine": "offline",
+        "source_hash": "c95136172e200ae3",
+        "status": "draft",
+        "value_hash": "b25f303f20dddb1c"
+      },
+      "character.title": {
+        "engine": "offline",
+        "source_hash": "b7d7c41a3cea84bb",
+        "status": "draft",
+        "value_hash": "bffb3751597d9686"
+      },
+      "dungeon.placeholder_note": {
+        "engine": "offline",
+        "source_hash": "66b576fce310dbf1",
+        "status": "draft",
+        "value_hash": "cd4268eba3e0589d"
+      },
+      "game.title": {
+        "engine": "offline",
+        "source_hash": "8e2c1f5958ad7097",
+        "status": "draft",
+        "value_hash": "6623437953b597e1"
+      },
+      "hub.title": {
+        "engine": "offline",
+        "source_hash": "d87c9ca31f373cc5",
+        "status": "draft",
+        "value_hash": "b633e842bfc9018e"
+      },
+      "input.aim": {
+        "engine": "offline",
+        "source_hash": "1b25c63de04259dc",
+        "status": "draft",
+        "value_hash": "0fc5b930c351fb51"
+      },
+      "input.attack": {
+        "engine": "offline",
+        "source_hash": "4cd548f3cc29cf9c",
+        "status": "draft",
+        "value_hash": "25e3a3840329db16"
+      },
+      "input.crystal_zoom": {
+        "engine": "offline",
+        "source_hash": "2fed775111ad5d6b",
+        "status": "draft",
+        "value_hash": "7832b645a1975eb3"
+      },
+      "input.dash": {
+        "engine": "offline",
+        "source_hash": "8c3ea2ea786aee26",
+        "status": "draft",
+        "value_hash": "d8f08ee73ef5808d"
+      },
+      "input.fire": {
+        "engine": "offline",
+        "source_hash": "99bbbf325e768846",
+        "status": "draft",
+        "value_hash": "48a28130988a5239"
+      },
+      "input.food": {
+        "engine": "offline",
+        "source_hash": "e4eb18069d65aaa9",
+        "status": "draft",
+        "value_hash": "d62165653c76069a"
+      },
+      "input.gear_drop": {
+        "engine": "offline",
+        "source_hash": "dc9dfef6a83be1fd",
+        "status": "draft",
+        "value_hash": "935ca3f808e7dd74"
+      },
+      "input.gear_tip": {
+        "engine": "offline",
+        "source_hash": "891d32565a67462c",
+        "status": "draft",
+        "value_hash": "d63a88a1a9a0cebc"
+      },
+      "input.inventory": {
+        "engine": "offline",
+        "source_hash": "758f487fe8e9fcc5",
+        "status": "draft",
+        "value_hash": "251ffab966193451"
+      },
+      "input.jump": {
+        "engine": "offline",
+        "source_hash": "9ee0ca3e24d60ea0",
+        "status": "draft",
+        "value_hash": "96f122cb764e588b"
+      },
+      "input.look_mode": {
+        "engine": "offline",
+        "source_hash": "86bc8677db121894",
+        "status": "draft",
+        "value_hash": "f294e8a486786a38"
+      },
+      "input.map_view": {
+        "engine": "offline",
+        "source_hash": "be176b0015c424b7",
+        "status": "draft",
+        "value_hash": "19b46134910149ad"
+      },
+      "input.move_down": {
+        "engine": "offline",
+        "source_hash": "40bb50da160cdc21",
+        "status": "draft",
+        "value_hash": "c9d097b43a5b4542"
+      },
+      "input.move_left": {
+        "engine": "offline",
+        "source_hash": "6c94221edd26ec06",
+        "status": "draft",
+        "value_hash": "8a2a48af33f3df81"
+      },
+      "input.move_right": {
+        "engine": "offline",
+        "source_hash": "8d60decd44f3c39e",
+        "status": "draft",
+        "value_hash": "56e5bdc997bf8265"
+      },
+      "input.move_up": {
+        "engine": "offline",
+        "source_hash": "c66feb5eb8f217c7",
+        "status": "draft",
+        "value_hash": "5b37784bf04408e2"
+      },
+      "input.pause": {
+        "engine": "offline",
+        "source_hash": "c97090f9e1c5623d",
+        "status": "draft",
+        "value_hash": "924d0eaa204694ec"
+      },
+      "input.potion": {
+        "engine": "offline",
+        "source_hash": "41e4ae984c221ad6",
+        "status": "draft",
+        "value_hash": "b459435fc6ec3499"
+      },
+      "input.special": {
+        "engine": "offline",
+        "source_hash": "f9b9b2471a32c4c2",
+        "status": "draft",
+        "value_hash": "2e00838b67679f42"
+      },
+      "input.tab_left": {
+        "engine": "offline",
+        "source_hash": "0f7e76b6bdf97c08",
+        "status": "draft",
+        "value_hash": "a7023482aa99c3a0"
+      },
+      "input.tab_right": {
+        "engine": "offline",
+        "source_hash": "334482d85083df86",
+        "status": "draft",
+        "value_hash": "4a263c6a2950db67"
+      },
+      "input.target_lock": {
+        "engine": "offline",
+        "source_hash": "302c3b3deeba1311",
+        "status": "draft",
+        "value_hash": "b12605aa98b3cf3b"
+      },
+      "input.use": {
+        "engine": "offline",
+        "source_hash": "c36d819e7bc6d2b7",
+        "status": "draft",
+        "value_hash": "b3fbd0f0332194eb"
+      },
+      "menu.back": {
+        "engine": "offline",
+        "source_hash": "76900f1bfd16c8d4",
+        "status": "draft",
+        "value_hash": "de44768fd8e523bc"
+      },
+      "menu.enter_dungeon": {
+        "engine": "offline",
+        "source_hash": "1bb8f68f3c2e1d2f",
+        "status": "draft",
+        "value_hash": "b822525d15fe7847"
+      },
+      "menu.enter_hub": {
+        "engine": "offline",
+        "source_hash": "3b21abe2bb46a92b",
+        "status": "draft",
+        "value_hash": "d8a944a153995128"
+      },
+      "menu.new_game": {
+        "engine": "offline",
+        "source_hash": "28f9044138a54b95",
+        "status": "draft",
+        "value_hash": "668fa373aedc9f16"
+      },
+      "quest.title.clear_base": {
+        "engine": "offline",
+        "source_hash": "b3bb21262b9b9e58",
+        "status": "draft",
+        "value_hash": "8075aa80e6000571"
+      },
+      "quest.title.cull": {
+        "engine": "offline",
+        "source_hash": "a12b1165d9548caf",
+        "status": "draft",
+        "value_hash": "3802b7ae88605bdf"
+      },
+      "quest.title.deliver": {
+        "engine": "offline",
+        "source_hash": "990fd5815394476b",
+        "status": "draft",
+        "value_hash": "86338ab23aab16bd"
+      },
+      "quest.title.extract": {
+        "engine": "offline",
+        "source_hash": "94495ad5cbb09e28",
+        "status": "draft",
+        "value_hash": "f621994299fd4289"
+      },
+      "quest.title.fetch": {
+        "engine": "offline",
+        "source_hash": "990fd5815394476b",
+        "status": "draft",
+        "value_hash": "86338ab23aab16bd"
+      },
+      "quest.title.fish_cook": {
+        "engine": "offline",
+        "source_hash": "9506b2ac83df4e80",
+        "status": "draft",
+        "value_hash": "1dfad0f224fb9c66"
+      },
+      "quest.title.gather_wood": {
+        "engine": "offline",
+        "source_hash": "7ab00318c6ab1709",
+        "status": "draft",
+        "value_hash": "6df857392f1e94f4"
+      },
+      "quest.title.guardian_cull": {
+        "engine": "offline",
+        "source_hash": "105b6aa689bbda3f",
+        "status": "draft",
+        "value_hash": "6e2057aa5bcbd34d"
+      },
+      "quest.title.vanquish": {
+        "engine": "offline",
+        "source_hash": "6abc432d28479686",
+        "status": "draft",
+        "value_hash": "53ae89b3dcc38606"
+      },
+      "save.unsupported_version": {
+        "engine": "offline",
+        "source_hash": "e4863fd402b70e39",
+        "status": "draft",
+        "value_hash": "9f6a002fc8e059e3"
+      }
+    },
+    "fr": {
+      "character.placeholder_note": {
+        "engine": "offline",
+        "source_hash": "c95136172e200ae3",
+        "status": "draft",
+        "value_hash": "b25f303f20dddb1c"
+      },
+      "character.title": {
+        "engine": "offline",
+        "source_hash": "b7d7c41a3cea84bb",
+        "status": "draft",
+        "value_hash": "bffb3751597d9686"
+      },
+      "dungeon.placeholder_note": {
+        "engine": "offline",
+        "source_hash": "66b576fce310dbf1",
+        "status": "draft",
+        "value_hash": "cd4268eba3e0589d"
+      },
+      "game.title": {
+        "engine": "offline",
+        "source_hash": "8e2c1f5958ad7097",
+        "status": "draft",
+        "value_hash": "6623437953b597e1"
+      },
+      "hub.title": {
+        "engine": "offline",
+        "source_hash": "d87c9ca31f373cc5",
+        "status": "draft",
+        "value_hash": "b633e842bfc9018e"
+      },
+      "input.aim": {
+        "engine": "offline",
+        "source_hash": "1b25c63de04259dc",
+        "status": "draft",
+        "value_hash": "0fc5b930c351fb51"
+      },
+      "input.attack": {
+        "engine": "offline",
+        "source_hash": "4cd548f3cc29cf9c",
+        "status": "draft",
+        "value_hash": "25e3a3840329db16"
+      },
+      "input.crystal_zoom": {
+        "engine": "offline",
+        "source_hash": "2fed775111ad5d6b",
+        "status": "draft",
+        "value_hash": "7832b645a1975eb3"
+      },
+      "input.dash": {
+        "engine": "offline",
+        "source_hash": "8c3ea2ea786aee26",
+        "status": "draft",
+        "value_hash": "d8f08ee73ef5808d"
+      },
+      "input.fire": {
+        "engine": "offline",
+        "source_hash": "99bbbf325e768846",
+        "status": "draft",
+        "value_hash": "48a28130988a5239"
+      },
+      "input.food": {
+        "engine": "offline",
+        "source_hash": "e4eb18069d65aaa9",
+        "status": "draft",
+        "value_hash": "d62165653c76069a"
+      },
+      "input.gear_drop": {
+        "engine": "offline",
+        "source_hash": "dc9dfef6a83be1fd",
+        "status": "draft",
+        "value_hash": "935ca3f808e7dd74"
+      },
+      "input.gear_tip": {
+        "engine": "offline",
+        "source_hash": "891d32565a67462c",
+        "status": "draft",
+        "value_hash": "d63a88a1a9a0cebc"
+      },
+      "input.inventory": {
+        "engine": "offline",
+        "source_hash": "758f487fe8e9fcc5",
+        "status": "draft",
+        "value_hash": "251ffab966193451"
+      },
+      "input.jump": {
+        "engine": "offline",
+        "source_hash": "9ee0ca3e24d60ea0",
+        "status": "draft",
+        "value_hash": "96f122cb764e588b"
+      },
+      "input.look_mode": {
+        "engine": "offline",
+        "source_hash": "86bc8677db121894",
+        "status": "draft",
+        "value_hash": "f294e8a486786a38"
+      },
+      "input.map_view": {
+        "engine": "offline",
+        "source_hash": "be176b0015c424b7",
+        "status": "draft",
+        "value_hash": "19b46134910149ad"
+      },
+      "input.move_down": {
+        "engine": "offline",
+        "source_hash": "40bb50da160cdc21",
+        "status": "draft",
+        "value_hash": "c9d097b43a5b4542"
+      },
+      "input.move_left": {
+        "engine": "offline",
+        "source_hash": "6c94221edd26ec06",
+        "status": "draft",
+        "value_hash": "8a2a48af33f3df81"
+      },
+      "input.move_right": {
+        "engine": "offline",
+        "source_hash": "8d60decd44f3c39e",
+        "status": "draft",
+        "value_hash": "56e5bdc997bf8265"
+      },
+      "input.move_up": {
+        "engine": "offline",
+        "source_hash": "c66feb5eb8f217c7",
+        "status": "draft",
+        "value_hash": "5b37784bf04408e2"
+      },
+      "input.pause": {
+        "engine": "offline",
+        "source_hash": "c97090f9e1c5623d",
+        "status": "draft",
+        "value_hash": "924d0eaa204694ec"
+      },
+      "input.potion": {
+        "engine": "offline",
+        "source_hash": "41e4ae984c221ad6",
+        "status": "draft",
+        "value_hash": "b459435fc6ec3499"
+      },
+      "input.special": {
+        "engine": "offline",
+        "source_hash": "f9b9b2471a32c4c2",
+        "status": "draft",
+        "value_hash": "2e00838b67679f42"
+      },
+      "input.tab_left": {
+        "engine": "offline",
+        "source_hash": "0f7e76b6bdf97c08",
+        "status": "draft",
+        "value_hash": "a7023482aa99c3a0"
+      },
+      "input.tab_right": {
+        "engine": "offline",
+        "source_hash": "334482d85083df86",
+        "status": "draft",
+        "value_hash": "4a263c6a2950db67"
+      },
+      "input.target_lock": {
+        "engine": "offline",
+        "source_hash": "302c3b3deeba1311",
+        "status": "draft",
+        "value_hash": "b12605aa98b3cf3b"
+      },
+      "input.use": {
+        "engine": "offline",
+        "source_hash": "c36d819e7bc6d2b7",
+        "status": "draft",
+        "value_hash": "b3fbd0f0332194eb"
+      },
+      "menu.back": {
+        "engine": "offline",
+        "source_hash": "76900f1bfd16c8d4",
+        "status": "draft",
+        "value_hash": "de44768fd8e523bc"
+      },
+      "menu.enter_dungeon": {
+        "engine": "offline",
+        "source_hash": "1bb8f68f3c2e1d2f",
+        "status": "draft",
+        "value_hash": "b822525d15fe7847"
+      },
+      "menu.enter_hub": {
+        "engine": "offline",
+        "source_hash": "3b21abe2bb46a92b",
+        "status": "draft",
+        "value_hash": "d8a944a153995128"
+      },
+      "menu.new_game": {
+        "engine": "offline",
+        "source_hash": "28f9044138a54b95",
+        "status": "draft",
+        "value_hash": "668fa373aedc9f16"
+      },
+      "quest.title.clear_base": {
+        "engine": "offline",
+        "source_hash": "b3bb21262b9b9e58",
+        "status": "draft",
+        "value_hash": "8075aa80e6000571"
+      },
+      "quest.title.cull": {
+        "engine": "offline",
+        "source_hash": "a12b1165d9548caf",
+        "status": "draft",
+        "value_hash": "3802b7ae88605bdf"
+      },
+      "quest.title.deliver": {
+        "engine": "offline",
+        "source_hash": "990fd5815394476b",
+        "status": "draft",
+        "value_hash": "86338ab23aab16bd"
+      },
+      "quest.title.extract": {
+        "engine": "offline",
+        "source_hash": "94495ad5cbb09e28",
+        "status": "draft",
+        "value_hash": "f621994299fd4289"
+      },
+      "quest.title.fetch": {
+        "engine": "offline",
+        "source_hash": "990fd5815394476b",
+        "status": "draft",
+        "value_hash": "86338ab23aab16bd"
+      },
+      "quest.title.fish_cook": {
+        "engine": "offline",
+        "source_hash": "9506b2ac83df4e80",
+        "status": "draft",
+        "value_hash": "1dfad0f224fb9c66"
+      },
+      "quest.title.gather_wood": {
+        "engine": "offline",
+        "source_hash": "7ab00318c6ab1709",
+        "status": "draft",
+        "value_hash": "6df857392f1e94f4"
+      },
+      "quest.title.guardian_cull": {
+        "engine": "offline",
+        "source_hash": "105b6aa689bbda3f",
+        "status": "draft",
+        "value_hash": "6e2057aa5bcbd34d"
+      },
+      "quest.title.vanquish": {
+        "engine": "offline",
+        "source_hash": "6abc432d28479686",
+        "status": "draft",
+        "value_hash": "53ae89b3dcc38606"
+      },
+      "save.unsupported_version": {
+        "engine": "offline",
+        "source_hash": "e4863fd402b70e39",
+        "status": "draft",
+        "value_hash": "9f6a002fc8e059e3"
+      }
+    },
+    "ja": {
+      "character.placeholder_note": {
+        "engine": "offline",
+        "source_hash": "c95136172e200ae3",
+        "status": "draft",
+        "value_hash": "b25f303f20dddb1c"
+      },
+      "character.title": {
+        "engine": "offline",
+        "source_hash": "b7d7c41a3cea84bb",
+        "status": "draft",
+        "value_hash": "bffb3751597d9686"
+      },
+      "dungeon.placeholder_note": {
+        "engine": "offline",
+        "source_hash": "66b576fce310dbf1",
+        "status": "draft",
+        "value_hash": "cd4268eba3e0589d"
+      },
+      "game.title": {
+        "engine": "offline",
+        "source_hash": "8e2c1f5958ad7097",
+        "status": "draft",
+        "value_hash": "6623437953b597e1"
+      },
+      "hub.title": {
+        "engine": "offline",
+        "source_hash": "d87c9ca31f373cc5",
+        "status": "draft",
+        "value_hash": "b633e842bfc9018e"
+      },
+      "input.aim": {
+        "engine": "offline",
+        "source_hash": "1b25c63de04259dc",
+        "status": "draft",
+        "value_hash": "0fc5b930c351fb51"
+      },
+      "input.attack": {
+        "engine": "offline",
+        "source_hash": "4cd548f3cc29cf9c",
+        "status": "draft",
+        "value_hash": "25e3a3840329db16"
+      },
+      "input.crystal_zoom": {
+        "engine": "offline",
+        "source_hash": "2fed775111ad5d6b",
+        "status": "draft",
+        "value_hash": "7832b645a1975eb3"
+      },
+      "input.dash": {
+        "engine": "offline",
+        "source_hash": "8c3ea2ea786aee26",
+        "status": "draft",
+        "value_hash": "d8f08ee73ef5808d"
+      },
+      "input.fire": {
+        "engine": "offline",
+        "source_hash": "99bbbf325e768846",
+        "status": "draft",
+        "value_hash": "48a28130988a5239"
+      },
+      "input.food": {
+        "engine": "offline",
+        "source_hash": "e4eb18069d65aaa9",
+        "status": "draft",
+        "value_hash": "d62165653c76069a"
+      },
+      "input.gear_drop": {
+        "engine": "offline",
+        "source_hash": "dc9dfef6a83be1fd",
+        "status": "draft",
+        "value_hash": "935ca3f808e7dd74"
+      },
+      "input.gear_tip": {
+        "engine": "offline",
+        "source_hash": "891d32565a67462c",
+        "status": "draft",
+        "value_hash": "d63a88a1a9a0cebc"
+      },
+      "input.inventory": {
+        "engine": "offline",
+        "source_hash": "758f487fe8e9fcc5",
+        "status": "draft",
+        "value_hash": "251ffab966193451"
+      },
+      "input.jump": {
+        "engine": "offline",
+        "source_hash": "9ee0ca3e24d60ea0",
+        "status": "draft",
+        "value_hash": "96f122cb764e588b"
+      },
+      "input.look_mode": {
+        "engine": "offline",
+        "source_hash": "86bc8677db121894",
+        "status": "draft",
+        "value_hash": "f294e8a486786a38"
+      },
+      "input.map_view": {
+        "engine": "offline",
+        "source_hash": "be176b0015c424b7",
+        "status": "draft",
+        "value_hash": "19b46134910149ad"
+      },
+      "input.move_down": {
+        "engine": "offline",
+        "source_hash": "40bb50da160cdc21",
+        "status": "draft",
+        "value_hash": "c9d097b43a5b4542"
+      },
+      "input.move_left": {
+        "engine": "offline",
+        "source_hash": "6c94221edd26ec06",
+        "status": "draft",
+        "value_hash": "8a2a48af33f3df81"
+      },
+      "input.move_right": {
+        "engine": "offline",
+        "source_hash": "8d60decd44f3c39e",
+        "status": "draft",
+        "value_hash": "56e5bdc997bf8265"
+      },
+      "input.move_up": {
+        "engine": "offline",
+        "source_hash": "c66feb5eb8f217c7",
+        "status": "draft",
+        "value_hash": "5b37784bf04408e2"
+      },
+      "input.pause": {
+        "engine": "offline",
+        "source_hash": "c97090f9e1c5623d",
+        "status": "draft",
+        "value_hash": "924d0eaa204694ec"
+      },
+      "input.potion": {
+        "engine": "offline",
+        "source_hash": "41e4ae984c221ad6",
+        "status": "draft",
+        "value_hash": "b459435fc6ec3499"
+      },
+      "input.special": {
+        "engine": "offline",
+        "source_hash": "f9b9b2471a32c4c2",
+        "status": "draft",
+        "value_hash": "2e00838b67679f42"
+      },
+      "input.tab_left": {
+        "engine": "offline",
+        "source_hash": "0f7e76b6bdf97c08",
+        "status": "draft",
+        "value_hash": "a7023482aa99c3a0"
+      },
+      "input.tab_right": {
+        "engine": "offline",
+        "source_hash": "334482d85083df86",
+        "status": "draft",
+        "value_hash": "4a263c6a2950db67"
+      },
+      "input.target_lock": {
+        "engine": "offline",
+        "source_hash": "302c3b3deeba1311",
+        "status": "draft",
+        "value_hash": "b12605aa98b3cf3b"
+      },
+      "input.use": {
+        "engine": "offline",
+        "source_hash": "c36d819e7bc6d2b7",
+        "status": "draft",
+        "value_hash": "b3fbd0f0332194eb"
+      },
+      "menu.back": {
+        "engine": "offline",
+        "source_hash": "76900f1bfd16c8d4",
+        "status": "draft",
+        "value_hash": "de44768fd8e523bc"
+      },
+      "menu.enter_dungeon": {
+        "engine": "offline",
+        "source_hash": "1bb8f68f3c2e1d2f",
+        "status": "draft",
+        "value_hash": "b822525d15fe7847"
+      },
+      "menu.enter_hub": {
+        "engine": "offline",
+        "source_hash": "3b21abe2bb46a92b",
+        "status": "draft",
+        "value_hash": "d8a944a153995128"
+      },
+      "menu.new_game": {
+        "engine": "offline",
+        "source_hash": "28f9044138a54b95",
+        "status": "draft",
+        "value_hash": "668fa373aedc9f16"
+      },
+      "quest.title.clear_base": {
+        "engine": "offline",
+        "source_hash": "b3bb21262b9b9e58",
+        "status": "draft",
+        "value_hash": "8075aa80e6000571"
+      },
+      "quest.title.cull": {
+        "engine": "offline",
+        "source_hash": "a12b1165d9548caf",
+        "status": "draft",
+        "value_hash": "3802b7ae88605bdf"
+      },
+      "quest.title.deliver": {
+        "engine": "offline",
+        "source_hash": "990fd5815394476b",
+        "status": "draft",
+        "value_hash": "86338ab23aab16bd"
+      },
+      "quest.title.extract": {
+        "engine": "offline",
+        "source_hash": "94495ad5cbb09e28",
+        "status": "draft",
+        "value_hash": "f621994299fd4289"
+      },
+      "quest.title.fetch": {
+        "engine": "offline",
+        "source_hash": "990fd5815394476b",
+        "status": "draft",
+        "value_hash": "86338ab23aab16bd"
+      },
+      "quest.title.fish_cook": {
+        "engine": "offline",
+        "source_hash": "9506b2ac83df4e80",
+        "status": "draft",
+        "value_hash": "1dfad0f224fb9c66"
+      },
+      "quest.title.gather_wood": {
+        "engine": "offline",
+        "source_hash": "7ab00318c6ab1709",
+        "status": "draft",
+        "value_hash": "6df857392f1e94f4"
+      },
+      "quest.title.guardian_cull": {
+        "engine": "offline",
+        "source_hash": "105b6aa689bbda3f",
+        "status": "draft",
+        "value_hash": "6e2057aa5bcbd34d"
+      },
+      "quest.title.vanquish": {
+        "engine": "offline",
+        "source_hash": "6abc432d28479686",
+        "status": "draft",
+        "value_hash": "53ae89b3dcc38606"
+      },
+      "save.unsupported_version": {
+        "engine": "offline",
+        "source_hash": "e4863fd402b70e39",
+        "status": "draft",
+        "value_hash": "9f6a002fc8e059e3"
+      }
+    },
+    "ko": {
+      "character.placeholder_note": {
+        "engine": "offline",
+        "source_hash": "c95136172e200ae3",
+        "status": "draft",
+        "value_hash": "b25f303f20dddb1c"
+      },
+      "character.title": {
+        "engine": "offline",
+        "source_hash": "b7d7c41a3cea84bb",
+        "status": "draft",
+        "value_hash": "bffb3751597d9686"
+      },
+      "dungeon.placeholder_note": {
+        "engine": "offline",
+        "source_hash": "66b576fce310dbf1",
+        "status": "draft",
+        "value_hash": "cd4268eba3e0589d"
+      },
+      "game.title": {
+        "engine": "offline",
+        "source_hash": "8e2c1f5958ad7097",
+        "status": "draft",
+        "value_hash": "6623437953b597e1"
+      },
+      "hub.title": {
+        "engine": "offline",
+        "source_hash": "d87c9ca31f373cc5",
+        "status": "draft",
+        "value_hash": "b633e842bfc9018e"
+      },
+      "input.aim": {
+        "engine": "offline",
+        "source_hash": "1b25c63de04259dc",
+        "status": "draft",
+        "value_hash": "0fc5b930c351fb51"
+      },
+      "input.attack": {
+        "engine": "offline",
+        "source_hash": "4cd548f3cc29cf9c",
+        "status": "draft",
+        "value_hash": "25e3a3840329db16"
+      },
+      "input.crystal_zoom": {
+        "engine": "offline",
+        "source_hash": "2fed775111ad5d6b",
+        "status": "draft",
+        "value_hash": "7832b645a1975eb3"
+      },
+      "input.dash": {
+        "engine": "offline",
+        "source_hash": "8c3ea2ea786aee26",
+        "status": "draft",
+        "value_hash": "d8f08ee73ef5808d"
+      },
+      "input.fire": {
+        "engine": "offline",
+        "source_hash": "99bbbf325e768846",
+        "status": "draft",
+        "value_hash": "48a28130988a5239"
+      },
+      "input.food": {
+        "engine": "offline",
+        "source_hash": "e4eb18069d65aaa9",
+        "status": "draft",
+        "value_hash": "d62165653c76069a"
+      },
+      "input.gear_drop": {
+        "engine": "offline",
+        "source_hash": "dc9dfef6a83be1fd",
+        "status": "draft",
+        "value_hash": "935ca3f808e7dd74"
+      },
+      "input.gear_tip": {
+        "engine": "offline",
+        "source_hash": "891d32565a67462c",
+        "status": "draft",
+        "value_hash": "d63a88a1a9a0cebc"
+      },
+      "input.inventory": {
+        "engine": "offline",
+        "source_hash": "758f487fe8e9fcc5",
+        "status": "draft",
+        "value_hash": "251ffab966193451"
+      },
+      "input.jump": {
+        "engine": "offline",
+        "source_hash": "9ee0ca3e24d60ea0",
+        "status": "draft",
+        "value_hash": "96f122cb764e588b"
+      },
+      "input.look_mode": {
+        "engine": "offline",
+        "source_hash": "86bc8677db121894",
+        "status": "draft",
+        "value_hash": "f294e8a486786a38"
+      },
+      "input.map_view": {
+        "engine": "offline",
+        "source_hash": "be176b0015c424b7",
+        "status": "draft",
+        "value_hash": "19b46134910149ad"
+      },
+      "input.move_down": {
+        "engine": "offline",
+        "source_hash": "40bb50da160cdc21",
+        "status": "draft",
+        "value_hash": "c9d097b43a5b4542"
+      },
+      "input.move_left": {
+        "engine": "offline",
+        "source_hash": "6c94221edd26ec06",
+        "status": "draft",
+        "value_hash": "8a2a48af33f3df81"
+      },
+      "input.move_right": {
+        "engine": "offline",
+        "source_hash": "8d60decd44f3c39e",
+        "status": "draft",
+        "value_hash": "56e5bdc997bf8265"
+      },
+      "input.move_up": {
+        "engine": "offline",
+        "source_hash": "c66feb5eb8f217c7",
+        "status": "draft",
+        "value_hash": "5b37784bf04408e2"
+      },
+      "input.pause": {
+        "engine": "offline",
+        "source_hash": "c97090f9e1c5623d",
+        "status": "draft",
+        "value_hash": "924d0eaa204694ec"
+      },
+      "input.potion": {
+        "engine": "offline",
+        "source_hash": "41e4ae984c221ad6",
+        "status": "draft",
+        "value_hash": "b459435fc6ec3499"
+      },
+      "input.special": {
+        "engine": "offline",
+        "source_hash": "f9b9b2471a32c4c2",
+        "status": "draft",
+        "value_hash": "2e00838b67679f42"
+      },
+      "input.tab_left": {
+        "engine": "offline",
+        "source_hash": "0f7e76b6bdf97c08",
+        "status": "draft",
+        "value_hash": "a7023482aa99c3a0"
+      },
+      "input.tab_right": {
+        "engine": "offline",
+        "source_hash": "334482d85083df86",
+        "status": "draft",
+        "value_hash": "4a263c6a2950db67"
+      },
+      "input.target_lock": {
+        "engine": "offline",
+        "source_hash": "302c3b3deeba1311",
+        "status": "draft",
+        "value_hash": "b12605aa98b3cf3b"
+      },
+      "input.use": {
+        "engine": "offline",
+        "source_hash": "c36d819e7bc6d2b7",
+        "status": "draft",
+        "value_hash": "b3fbd0f0332194eb"
+      },
+      "menu.back": {
+        "engine": "offline",
+        "source_hash": "76900f1bfd16c8d4",
+        "status": "draft",
+        "value_hash": "de44768fd8e523bc"
+      },
+      "menu.enter_dungeon": {
+        "engine": "offline",
+        "source_hash": "1bb8f68f3c2e1d2f",
+        "status": "draft",
+        "value_hash": "b822525d15fe7847"
+      },
+      "menu.enter_hub": {
+        "engine": "offline",
+        "source_hash": "3b21abe2bb46a92b",
+        "status": "draft",
+        "value_hash": "d8a944a153995128"
+      },
+      "menu.new_game": {
+        "engine": "offline",
+        "source_hash": "28f9044138a54b95",
+        "status": "draft",
+        "value_hash": "668fa373aedc9f16"
+      },
+      "quest.title.clear_base": {
+        "engine": "offline",
+        "source_hash": "b3bb21262b9b9e58",
+        "status": "draft",
+        "value_hash": "8075aa80e6000571"
+      },
+      "quest.title.cull": {
+        "engine": "offline",
+        "source_hash": "a12b1165d9548caf",
+        "status": "draft",
+        "value_hash": "3802b7ae88605bdf"
+      },
+      "quest.title.deliver": {
+        "engine": "offline",
+        "source_hash": "990fd5815394476b",
+        "status": "draft",
+        "value_hash": "86338ab23aab16bd"
+      },
+      "quest.title.extract": {
+        "engine": "offline",
+        "source_hash": "94495ad5cbb09e28",
+        "status": "draft",
+        "value_hash": "f621994299fd4289"
+      },
+      "quest.title.fetch": {
+        "engine": "offline",
+        "source_hash": "990fd5815394476b",
+        "status": "draft",
+        "value_hash": "86338ab23aab16bd"
+      },
+      "quest.title.fish_cook": {
+        "engine": "offline",
+        "source_hash": "9506b2ac83df4e80",
+        "status": "draft",
+        "value_hash": "1dfad0f224fb9c66"
+      },
+      "quest.title.gather_wood": {
+        "engine": "offline",
+        "source_hash": "7ab00318c6ab1709",
+        "status": "draft",
+        "value_hash": "6df857392f1e94f4"
+      },
+      "quest.title.guardian_cull": {
+        "engine": "offline",
+        "source_hash": "105b6aa689bbda3f",
+        "status": "draft",
+        "value_hash": "6e2057aa5bcbd34d"
+      },
+      "quest.title.vanquish": {
+        "engine": "offline",
+        "source_hash": "6abc432d28479686",
+        "status": "draft",
+        "value_hash": "53ae89b3dcc38606"
+      },
+      "save.unsupported_version": {
+        "engine": "offline",
+        "source_hash": "e4863fd402b70e39",
+        "status": "draft",
+        "value_hash": "9f6a002fc8e059e3"
+      }
+    },
+    "pt-BR": {
+      "character.placeholder_note": {
+        "engine": "offline",
+        "source_hash": "c95136172e200ae3",
+        "status": "draft",
+        "value_hash": "b25f303f20dddb1c"
+      },
+      "character.title": {
+        "engine": "offline",
+        "source_hash": "b7d7c41a3cea84bb",
+        "status": "draft",
+        "value_hash": "bffb3751597d9686"
+      },
+      "dungeon.placeholder_note": {
+        "engine": "offline",
+        "source_hash": "66b576fce310dbf1",
+        "status": "draft",
+        "value_hash": "cd4268eba3e0589d"
+      },
+      "game.title": {
+        "engine": "offline",
+        "source_hash": "8e2c1f5958ad7097",
+        "status": "draft",
+        "value_hash": "6623437953b597e1"
+      },
+      "hub.title": {
+        "engine": "offline",
+        "source_hash": "d87c9ca31f373cc5",
+        "status": "draft",
+        "value_hash": "b633e842bfc9018e"
+      },
+      "input.aim": {
+        "engine": "offline",
+        "source_hash": "1b25c63de04259dc",
+        "status": "draft",
+        "value_hash": "0fc5b930c351fb51"
+      },
+      "input.attack": {
+        "engine": "offline",
+        "source_hash": "4cd548f3cc29cf9c",
+        "status": "draft",
+        "value_hash": "25e3a3840329db16"
+      },
+      "input.crystal_zoom": {
+        "engine": "offline",
+        "source_hash": "2fed775111ad5d6b",
+        "status": "draft",
+        "value_hash": "7832b645a1975eb3"
+      },
+      "input.dash": {
+        "engine": "offline",
+        "source_hash": "8c3ea2ea786aee26",
+        "status": "draft",
+        "value_hash": "d8f08ee73ef5808d"
+      },
+      "input.fire": {
+        "engine": "offline",
+        "source_hash": "99bbbf325e768846",
+        "status": "draft",
+        "value_hash": "48a28130988a5239"
+      },
+      "input.food": {
+        "engine": "offline",
+        "source_hash": "e4eb18069d65aaa9",
+        "status": "draft",
+        "value_hash": "d62165653c76069a"
+      },
+      "input.gear_drop": {
+        "engine": "offline",
+        "source_hash": "dc9dfef6a83be1fd",
+        "status": "draft",
+        "value_hash": "935ca3f808e7dd74"
+      },
+      "input.gear_tip": {
+        "engine": "offline",
+        "source_hash": "891d32565a67462c",
+        "status": "draft",
+        "value_hash": "d63a88a1a9a0cebc"
+      },
+      "input.inventory": {
+        "engine": "offline",
+        "source_hash": "758f487fe8e9fcc5",
+        "status": "draft",
+        "value_hash": "251ffab966193451"
+      },
+      "input.jump": {
+        "engine": "offline",
+        "source_hash": "9ee0ca3e24d60ea0",
+        "status": "draft",
+        "value_hash": "96f122cb764e588b"
+      },
+      "input.look_mode": {
+        "engine": "offline",
+        "source_hash": "86bc8677db121894",
+        "status": "draft",
+        "value_hash": "f294e8a486786a38"
+      },
+      "input.map_view": {
+        "engine": "offline",
+        "source_hash": "be176b0015c424b7",
+        "status": "draft",
+        "value_hash": "19b46134910149ad"
+      },
+      "input.move_down": {
+        "engine": "offline",
+        "source_hash": "40bb50da160cdc21",
+        "status": "draft",
+        "value_hash": "c9d097b43a5b4542"
+      },
+      "input.move_left": {
+        "engine": "offline",
+        "source_hash": "6c94221edd26ec06",
+        "status": "draft",
+        "value_hash": "8a2a48af33f3df81"
+      },
+      "input.move_right": {
+        "engine": "offline",
+        "source_hash": "8d60decd44f3c39e",
+        "status": "draft",
+        "value_hash": "56e5bdc997bf8265"
+      },
+      "input.move_up": {
+        "engine": "offline",
+        "source_hash": "c66feb5eb8f217c7",
+        "status": "draft",
+        "value_hash": "5b37784bf04408e2"
+      },
+      "input.pause": {
+        "engine": "offline",
+        "source_hash": "c97090f9e1c5623d",
+        "status": "draft",
+        "value_hash": "924d0eaa204694ec"
+      },
+      "input.potion": {
+        "engine": "offline",
+        "source_hash": "41e4ae984c221ad6",
+        "status": "draft",
+        "value_hash": "b459435fc6ec3499"
+      },
+      "input.special": {
+        "engine": "offline",
+        "source_hash": "f9b9b2471a32c4c2",
+        "status": "draft",
+        "value_hash": "2e00838b67679f42"
+      },
+      "input.tab_left": {
+        "engine": "offline",
+        "source_hash": "0f7e76b6bdf97c08",
+        "status": "draft",
+        "value_hash": "a7023482aa99c3a0"
+      },
+      "input.tab_right": {
+        "engine": "offline",
+        "source_hash": "334482d85083df86",
+        "status": "draft",
+        "value_hash": "4a263c6a2950db67"
+      },
+      "input.target_lock": {
+        "engine": "offline",
+        "source_hash": "302c3b3deeba1311",
+        "status": "draft",
+        "value_hash": "b12605aa98b3cf3b"
+      },
+      "input.use": {
+        "engine": "offline",
+        "source_hash": "c36d819e7bc6d2b7",
+        "status": "draft",
+        "value_hash": "b3fbd0f0332194eb"
+      },
+      "menu.back": {
+        "engine": "offline",
+        "source_hash": "76900f1bfd16c8d4",
+        "status": "draft",
+        "value_hash": "de44768fd8e523bc"
+      },
+      "menu.enter_dungeon": {
+        "engine": "offline",
+        "source_hash": "1bb8f68f3c2e1d2f",
+        "status": "draft",
+        "value_hash": "b822525d15fe7847"
+      },
+      "menu.enter_hub": {
+        "engine": "offline",
+        "source_hash": "3b21abe2bb46a92b",
+        "status": "draft",
+        "value_hash": "d8a944a153995128"
+      },
+      "menu.new_game": {
+        "engine": "offline",
+        "source_hash": "28f9044138a54b95",
+        "status": "draft",
+        "value_hash": "668fa373aedc9f16"
+      },
+      "quest.title.clear_base": {
+        "engine": "offline",
+        "source_hash": "b3bb21262b9b9e58",
+        "status": "draft",
+        "value_hash": "8075aa80e6000571"
+      },
+      "quest.title.cull": {
+        "engine": "offline",
+        "source_hash": "a12b1165d9548caf",
+        "status": "draft",
+        "value_hash": "3802b7ae88605bdf"
+      },
+      "quest.title.deliver": {
+        "engine": "offline",
+        "source_hash": "990fd5815394476b",
+        "status": "draft",
+        "value_hash": "86338ab23aab16bd"
+      },
+      "quest.title.extract": {
+        "engine": "offline",
+        "source_hash": "94495ad5cbb09e28",
+        "status": "draft",
+        "value_hash": "f621994299fd4289"
+      },
+      "quest.title.fetch": {
+        "engine": "offline",
+        "source_hash": "990fd5815394476b",
+        "status": "draft",
+        "value_hash": "86338ab23aab16bd"
+      },
+      "quest.title.fish_cook": {
+        "engine": "offline",
+        "source_hash": "9506b2ac83df4e80",
+        "status": "draft",
+        "value_hash": "1dfad0f224fb9c66"
+      },
+      "quest.title.gather_wood": {
+        "engine": "offline",
+        "source_hash": "7ab00318c6ab1709",
+        "status": "draft",
+        "value_hash": "6df857392f1e94f4"
+      },
+      "quest.title.guardian_cull": {
+        "engine": "offline",
+        "source_hash": "105b6aa689bbda3f",
+        "status": "draft",
+        "value_hash": "6e2057aa5bcbd34d"
+      },
+      "quest.title.vanquish": {
+        "engine": "offline",
+        "source_hash": "6abc432d28479686",
+        "status": "draft",
+        "value_hash": "53ae89b3dcc38606"
+      },
+      "save.unsupported_version": {
+        "engine": "offline",
+        "source_hash": "e4863fd402b70e39",
+        "status": "draft",
+        "value_hash": "9f6a002fc8e059e3"
+      }
+    },
+    "ru": {
+      "character.placeholder_note": {
+        "engine": "offline",
+        "source_hash": "c95136172e200ae3",
+        "status": "draft",
+        "value_hash": "b25f303f20dddb1c"
+      },
+      "character.title": {
+        "engine": "offline",
+        "source_hash": "b7d7c41a3cea84bb",
+        "status": "draft",
+        "value_hash": "bffb3751597d9686"
+      },
+      "dungeon.placeholder_note": {
+        "engine": "offline",
+        "source_hash": "66b576fce310dbf1",
+        "status": "draft",
+        "value_hash": "cd4268eba3e0589d"
+      },
+      "game.title": {
+        "engine": "offline",
+        "source_hash": "8e2c1f5958ad7097",
+        "status": "draft",
+        "value_hash": "6623437953b597e1"
+      },
+      "hub.title": {
+        "engine": "offline",
+        "source_hash": "d87c9ca31f373cc5",
+        "status": "draft",
+        "value_hash": "b633e842bfc9018e"
+      },
+      "input.aim": {
+        "engine": "offline",
+        "source_hash": "1b25c63de04259dc",
+        "status": "draft",
+        "value_hash": "0fc5b930c351fb51"
+      },
+      "input.attack": {
+        "engine": "offline",
+        "source_hash": "4cd548f3cc29cf9c",
+        "status": "draft",
+        "value_hash": "25e3a3840329db16"
+      },
+      "input.crystal_zoom": {
+        "engine": "offline",
+        "source_hash": "2fed775111ad5d6b",
+        "status": "draft",
+        "value_hash": "7832b645a1975eb3"
+      },
+      "input.dash": {
+        "engine": "offline",
+        "source_hash": "8c3ea2ea786aee26",
+        "status": "draft",
+        "value_hash": "d8f08ee73ef5808d"
+      },
+      "input.fire": {
+        "engine": "offline",
+        "source_hash": "99bbbf325e768846",
+        "status": "draft",
+        "value_hash": "48a28130988a5239"
+      },
+      "input.food": {
+        "engine": "offline",
+        "source_hash": "e4eb18069d65aaa9",
+        "status": "draft",
+        "value_hash": "d62165653c76069a"
+      },
+      "input.gear_drop": {
+        "engine": "offline",
+        "source_hash": "dc9dfef6a83be1fd",
+        "status": "draft",
+        "value_hash": "935ca3f808e7dd74"
+      },
+      "input.gear_tip": {
+        "engine": "offline",
+        "source_hash": "891d32565a67462c",
+        "status": "draft",
+        "value_hash": "d63a88a1a9a0cebc"
+      },
+      "input.inventory": {
+        "engine": "offline",
+        "source_hash": "758f487fe8e9fcc5",
+        "status": "draft",
+        "value_hash": "251ffab966193451"
+      },
+      "input.jump": {
+        "engine": "offline",
+        "source_hash": "9ee0ca3e24d60ea0",
+        "status": "draft",
+        "value_hash": "96f122cb764e588b"
+      },
+      "input.look_mode": {
+        "engine": "offline",
+        "source_hash": "86bc8677db121894",
+        "status": "draft",
+        "value_hash": "f294e8a486786a38"
+      },
+      "input.map_view": {
+        "engine": "offline",
+        "source_hash": "be176b0015c424b7",
+        "status": "draft",
+        "value_hash": "19b46134910149ad"
+      },
+      "input.move_down": {
+        "engine": "offline",
+        "source_hash": "40bb50da160cdc21",
+        "status": "draft",
+        "value_hash": "c9d097b43a5b4542"
+      },
+      "input.move_left": {
+        "engine": "offline",
+        "source_hash": "6c94221edd26ec06",
+        "status": "draft",
+        "value_hash": "8a2a48af33f3df81"
+      },
+      "input.move_right": {
+        "engine": "offline",
+        "source_hash": "8d60decd44f3c39e",
+        "status": "draft",
+        "value_hash": "56e5bdc997bf8265"
+      },
+      "input.move_up": {
+        "engine": "offline",
+        "source_hash": "c66feb5eb8f217c7",
+        "status": "draft",
+        "value_hash": "5b37784bf04408e2"
+      },
+      "input.pause": {
+        "engine": "offline",
+        "source_hash": "c97090f9e1c5623d",
+        "status": "draft",
+        "value_hash": "924d0eaa204694ec"
+      },
+      "input.potion": {
+        "engine": "offline",
+        "source_hash": "41e4ae984c221ad6",
+        "status": "draft",
+        "value_hash": "b459435fc6ec3499"
+      },
+      "input.special": {
+        "engine": "offline",
+        "source_hash": "f9b9b2471a32c4c2",
+        "status": "draft",
+        "value_hash": "2e00838b67679f42"
+      },
+      "input.tab_left": {
+        "engine": "offline",
+        "source_hash": "0f7e76b6bdf97c08",
+        "status": "draft",
+        "value_hash": "a7023482aa99c3a0"
+      },
+      "input.tab_right": {
+        "engine": "offline",
+        "source_hash": "334482d85083df86",
+        "status": "draft",
+        "value_hash": "4a263c6a2950db67"
+      },
+      "input.target_lock": {
+        "engine": "offline",
+        "source_hash": "302c3b3deeba1311",
+        "status": "draft",
+        "value_hash": "b12605aa98b3cf3b"
+      },
+      "input.use": {
+        "engine": "offline",
+        "source_hash": "c36d819e7bc6d2b7",
+        "status": "draft",
+        "value_hash": "b3fbd0f0332194eb"
+      },
+      "menu.back": {
+        "engine": "offline",
+        "source_hash": "76900f1bfd16c8d4",
+        "status": "draft",
+        "value_hash": "de44768fd8e523bc"
+      },
+      "menu.enter_dungeon": {
+        "engine": "offline",
+        "source_hash": "1bb8f68f3c2e1d2f",
+        "status": "draft",
+        "value_hash": "b822525d15fe7847"
+      },
+      "menu.enter_hub": {
+        "engine": "offline",
+        "source_hash": "3b21abe2bb46a92b",
+        "status": "draft",
+        "value_hash": "d8a944a153995128"
+      },
+      "menu.new_game": {
+        "engine": "offline",
+        "source_hash": "28f9044138a54b95",
+        "status": "draft",
+        "value_hash": "668fa373aedc9f16"
+      },
+      "quest.title.clear_base": {
+        "engine": "offline",
+        "source_hash": "b3bb21262b9b9e58",
+        "status": "draft",
+        "value_hash": "8075aa80e6000571"
+      },
+      "quest.title.cull": {
+        "engine": "offline",
+        "source_hash": "a12b1165d9548caf",
+        "status": "draft",
+        "value_hash": "3802b7ae88605bdf"
+      },
+      "quest.title.deliver": {
+        "engine": "offline",
+        "source_hash": "990fd5815394476b",
+        "status": "draft",
+        "value_hash": "86338ab23aab16bd"
+      },
+      "quest.title.extract": {
+        "engine": "offline",
+        "source_hash": "94495ad5cbb09e28",
+        "status": "draft",
+        "value_hash": "f621994299fd4289"
+      },
+      "quest.title.fetch": {
+        "engine": "offline",
+        "source_hash": "990fd5815394476b",
+        "status": "draft",
+        "value_hash": "86338ab23aab16bd"
+      },
+      "quest.title.fish_cook": {
+        "engine": "offline",
+        "source_hash": "9506b2ac83df4e80",
+        "status": "draft",
+        "value_hash": "1dfad0f224fb9c66"
+      },
+      "quest.title.gather_wood": {
+        "engine": "offline",
+        "source_hash": "7ab00318c6ab1709",
+        "status": "draft",
+        "value_hash": "6df857392f1e94f4"
+      },
+      "quest.title.guardian_cull": {
+        "engine": "offline",
+        "source_hash": "105b6aa689bbda3f",
+        "status": "draft",
+        "value_hash": "6e2057aa5bcbd34d"
+      },
+      "quest.title.vanquish": {
+        "engine": "offline",
+        "source_hash": "6abc432d28479686",
+        "status": "draft",
+        "value_hash": "53ae89b3dcc38606"
+      },
+      "save.unsupported_version": {
+        "engine": "offline",
+        "source_hash": "e4863fd402b70e39",
+        "status": "draft",
+        "value_hash": "9f6a002fc8e059e3"
+      }
+    },
+    "sv": {
+      "character.placeholder_note": {
+        "engine": "offline",
+        "source_hash": "c95136172e200ae3",
+        "status": "draft",
+        "value_hash": "b25f303f20dddb1c"
+      },
+      "character.title": {
+        "engine": "offline",
+        "source_hash": "b7d7c41a3cea84bb",
+        "status": "draft",
+        "value_hash": "bffb3751597d9686"
+      },
+      "dungeon.placeholder_note": {
+        "engine": "offline",
+        "source_hash": "66b576fce310dbf1",
+        "status": "draft",
+        "value_hash": "cd4268eba3e0589d"
+      },
+      "game.title": {
+        "engine": "offline",
+        "source_hash": "8e2c1f5958ad7097",
+        "status": "draft",
+        "value_hash": "6623437953b597e1"
+      },
+      "hub.title": {
+        "engine": "offline",
+        "source_hash": "d87c9ca31f373cc5",
+        "status": "draft",
+        "value_hash": "b633e842bfc9018e"
+      },
+      "input.aim": {
+        "engine": "offline",
+        "source_hash": "1b25c63de04259dc",
+        "status": "draft",
+        "value_hash": "0fc5b930c351fb51"
+      },
+      "input.attack": {
+        "engine": "offline",
+        "source_hash": "4cd548f3cc29cf9c",
+        "status": "draft",
+        "value_hash": "25e3a3840329db16"
+      },
+      "input.crystal_zoom": {
+        "engine": "offline",
+        "source_hash": "2fed775111ad5d6b",
+        "status": "draft",
+        "value_hash": "7832b645a1975eb3"
+      },
+      "input.dash": {
+        "engine": "offline",
+        "source_hash": "8c3ea2ea786aee26",
+        "status": "draft",
+        "value_hash": "d8f08ee73ef5808d"
+      },
+      "input.fire": {
+        "engine": "offline",
+        "source_hash": "99bbbf325e768846",
+        "status": "draft",
+        "value_hash": "48a28130988a5239"
+      },
+      "input.food": {
+        "engine": "offline",
+        "source_hash": "e4eb18069d65aaa9",
+        "status": "draft",
+        "value_hash": "d62165653c76069a"
+      },
+      "input.gear_drop": {
+        "engine": "offline",
+        "source_hash": "dc9dfef6a83be1fd",
+        "status": "draft",
+        "value_hash": "935ca3f808e7dd74"
+      },
+      "input.gear_tip": {
+        "engine": "offline",
+        "source_hash": "891d32565a67462c",
+        "status": "draft",
+        "value_hash": "d63a88a1a9a0cebc"
+      },
+      "input.inventory": {
+        "engine": "offline",
+        "source_hash": "758f487fe8e9fcc5",
+        "status": "draft",
+        "value_hash": "251ffab966193451"
+      },
+      "input.jump": {
+        "engine": "offline",
+        "source_hash": "9ee0ca3e24d60ea0",
+        "status": "draft",
+        "value_hash": "96f122cb764e588b"
+      },
+      "input.look_mode": {
+        "engine": "offline",
+        "source_hash": "86bc8677db121894",
+        "status": "draft",
+        "value_hash": "f294e8a486786a38"
+      },
+      "input.map_view": {
+        "engine": "offline",
+        "source_hash": "be176b0015c424b7",
+        "status": "draft",
+        "value_hash": "19b46134910149ad"
+      },
+      "input.move_down": {
+        "engine": "offline",
+        "source_hash": "40bb50da160cdc21",
+        "status": "draft",
+        "value_hash": "c9d097b43a5b4542"
+      },
+      "input.move_left": {
+        "engine": "offline",
+        "source_hash": "6c94221edd26ec06",
+        "status": "draft",
+        "value_hash": "8a2a48af33f3df81"
+      },
+      "input.move_right": {
+        "engine": "offline",
+        "source_hash": "8d60decd44f3c39e",
+        "status": "draft",
+        "value_hash": "56e5bdc997bf8265"
+      },
+      "input.move_up": {
+        "engine": "offline",
+        "source_hash": "c66feb5eb8f217c7",
+        "status": "draft",
+        "value_hash": "5b37784bf04408e2"
+      },
+      "input.pause": {
+        "engine": "offline",
+        "source_hash": "c97090f9e1c5623d",
+        "status": "draft",
+        "value_hash": "924d0eaa204694ec"
+      },
+      "input.potion": {
+        "engine": "offline",
+        "source_hash": "41e4ae984c221ad6",
+        "status": "draft",
+        "value_hash": "b459435fc6ec3499"
+      },
+      "input.special": {
+        "engine": "offline",
+        "source_hash": "f9b9b2471a32c4c2",
+        "status": "draft",
+        "value_hash": "2e00838b67679f42"
+      },
+      "input.tab_left": {
+        "engine": "offline",
+        "source_hash": "0f7e76b6bdf97c08",
+        "status": "draft",
+        "value_hash": "a7023482aa99c3a0"
+      },
+      "input.tab_right": {
+        "engine": "offline",
+        "source_hash": "334482d85083df86",
+        "status": "draft",
+        "value_hash": "4a263c6a2950db67"
+      },
+      "input.target_lock": {
+        "engine": "offline",
+        "source_hash": "302c3b3deeba1311",
+        "status": "draft",
+        "value_hash": "b12605aa98b3cf3b"
+      },
+      "input.use": {
+        "engine": "offline",
+        "source_hash": "c36d819e7bc6d2b7",
+        "status": "draft",
+        "value_hash": "b3fbd0f0332194eb"
+      },
+      "menu.back": {
+        "engine": "offline",
+        "source_hash": "76900f1bfd16c8d4",
+        "status": "draft",
+        "value_hash": "de44768fd8e523bc"
+      },
+      "menu.enter_dungeon": {
+        "engine": "offline",
+        "source_hash": "1bb8f68f3c2e1d2f",
+        "status": "draft",
+        "value_hash": "b822525d15fe7847"
+      },
+      "menu.enter_hub": {
+        "engine": "offline",
+        "source_hash": "3b21abe2bb46a92b",
+        "status": "draft",
+        "value_hash": "d8a944a153995128"
+      },
+      "menu.new_game": {
+        "engine": "offline",
+        "source_hash": "28f9044138a54b95",
+        "status": "draft",
+        "value_hash": "668fa373aedc9f16"
+      },
+      "quest.title.clear_base": {
+        "engine": "offline",
+        "source_hash": "b3bb21262b9b9e58",
+        "status": "draft",
+        "value_hash": "8075aa80e6000571"
+      },
+      "quest.title.cull": {
+        "engine": "offline",
+        "source_hash": "a12b1165d9548caf",
+        "status": "draft",
+        "value_hash": "3802b7ae88605bdf"
+      },
+      "quest.title.deliver": {
+        "engine": "offline",
+        "source_hash": "990fd5815394476b",
+        "status": "draft",
+        "value_hash": "86338ab23aab16bd"
+      },
+      "quest.title.extract": {
+        "engine": "offline",
+        "source_hash": "94495ad5cbb09e28",
+        "status": "draft",
+        "value_hash": "f621994299fd4289"
+      },
+      "quest.title.fetch": {
+        "engine": "offline",
+        "source_hash": "990fd5815394476b",
+        "status": "draft",
+        "value_hash": "86338ab23aab16bd"
+      },
+      "quest.title.fish_cook": {
+        "engine": "offline",
+        "source_hash": "9506b2ac83df4e80",
+        "status": "draft",
+        "value_hash": "1dfad0f224fb9c66"
+      },
+      "quest.title.gather_wood": {
+        "engine": "offline",
+        "source_hash": "7ab00318c6ab1709",
+        "status": "draft",
+        "value_hash": "6df857392f1e94f4"
+      },
+      "quest.title.guardian_cull": {
+        "engine": "offline",
+        "source_hash": "105b6aa689bbda3f",
+        "status": "draft",
+        "value_hash": "6e2057aa5bcbd34d"
+      },
+      "quest.title.vanquish": {
+        "engine": "offline",
+        "source_hash": "6abc432d28479686",
+        "status": "draft",
+        "value_hash": "53ae89b3dcc38606"
+      },
+      "save.unsupported_version": {
+        "engine": "offline",
+        "source_hash": "e4863fd402b70e39",
+        "status": "draft",
+        "value_hash": "9f6a002fc8e059e3"
+      }
+    },
+    "zh-Hans": {
+      "character.placeholder_note": {
+        "engine": "offline",
+        "source_hash": "c95136172e200ae3",
+        "status": "draft",
+        "value_hash": "b25f303f20dddb1c"
+      },
+      "character.title": {
+        "engine": "offline",
+        "source_hash": "b7d7c41a3cea84bb",
+        "status": "draft",
+        "value_hash": "bffb3751597d9686"
+      },
+      "dungeon.placeholder_note": {
+        "engine": "offline",
+        "source_hash": "66b576fce310dbf1",
+        "status": "draft",
+        "value_hash": "cd4268eba3e0589d"
+      },
+      "game.title": {
+        "engine": "offline",
+        "source_hash": "8e2c1f5958ad7097",
+        "status": "draft",
+        "value_hash": "6623437953b597e1"
+      },
+      "hub.title": {
+        "engine": "offline",
+        "source_hash": "d87c9ca31f373cc5",
+        "status": "draft",
+        "value_hash": "b633e842bfc9018e"
+      },
+      "input.aim": {
+        "engine": "offline",
+        "source_hash": "1b25c63de04259dc",
+        "status": "draft",
+        "value_hash": "0fc5b930c351fb51"
+      },
+      "input.attack": {
+        "engine": "offline",
+        "source_hash": "4cd548f3cc29cf9c",
+        "status": "draft",
+        "value_hash": "25e3a3840329db16"
+      },
+      "input.crystal_zoom": {
+        "engine": "offline",
+        "source_hash": "2fed775111ad5d6b",
+        "status": "draft",
+        "value_hash": "7832b645a1975eb3"
+      },
+      "input.dash": {
+        "engine": "offline",
+        "source_hash": "8c3ea2ea786aee26",
+        "status": "draft",
+        "value_hash": "d8f08ee73ef5808d"
+      },
+      "input.fire": {
+        "engine": "offline",
+        "source_hash": "99bbbf325e768846",
+        "status": "draft",
+        "value_hash": "48a28130988a5239"
+      },
+      "input.food": {
+        "engine": "offline",
+        "source_hash": "e4eb18069d65aaa9",
+        "status": "draft",
+        "value_hash": "d62165653c76069a"
+      },
+      "input.gear_drop": {
+        "engine": "offline",
+        "source_hash": "dc9dfef6a83be1fd",
+        "status": "draft",
+        "value_hash": "935ca3f808e7dd74"
+      },
+      "input.gear_tip": {
+        "engine": "offline",
+        "source_hash": "891d32565a67462c",
+        "status": "draft",
+        "value_hash": "d63a88a1a9a0cebc"
+      },
+      "input.inventory": {
+        "engine": "offline",
+        "source_hash": "758f487fe8e9fcc5",
+        "status": "draft",
+        "value_hash": "251ffab966193451"
+      },
+      "input.jump": {
+        "engine": "offline",
+        "source_hash": "9ee0ca3e24d60ea0",
+        "status": "draft",
+        "value_hash": "96f122cb764e588b"
+      },
+      "input.look_mode": {
+        "engine": "offline",
+        "source_hash": "86bc8677db121894",
+        "status": "draft",
+        "value_hash": "f294e8a486786a38"
+      },
+      "input.map_view": {
+        "engine": "offline",
+        "source_hash": "be176b0015c424b7",
+        "status": "draft",
+        "value_hash": "19b46134910149ad"
+      },
+      "input.move_down": {
+        "engine": "offline",
+        "source_hash": "40bb50da160cdc21",
+        "status": "draft",
+        "value_hash": "c9d097b43a5b4542"
+      },
+      "input.move_left": {
+        "engine": "offline",
+        "source_hash": "6c94221edd26ec06",
+        "status": "draft",
+        "value_hash": "8a2a48af33f3df81"
+      },
+      "input.move_right": {
+        "engine": "offline",
+        "source_hash": "8d60decd44f3c39e",
+        "status": "draft",
+        "value_hash": "56e5bdc997bf8265"
+      },
+      "input.move_up": {
+        "engine": "offline",
+        "source_hash": "c66feb5eb8f217c7",
+        "status": "draft",
+        "value_hash": "5b37784bf04408e2"
+      },
+      "input.pause": {
+        "engine": "offline",
+        "source_hash": "c97090f9e1c5623d",
+        "status": "draft",
+        "value_hash": "924d0eaa204694ec"
+      },
+      "input.potion": {
+        "engine": "offline",
+        "source_hash": "41e4ae984c221ad6",
+        "status": "draft",
+        "value_hash": "b459435fc6ec3499"
+      },
+      "input.special": {
+        "engine": "offline",
+        "source_hash": "f9b9b2471a32c4c2",
+        "status": "draft",
+        "value_hash": "2e00838b67679f42"
+      },
+      "input.tab_left": {
+        "engine": "offline",
+        "source_hash": "0f7e76b6bdf97c08",
+        "status": "draft",
+        "value_hash": "a7023482aa99c3a0"
+      },
+      "input.tab_right": {
+        "engine": "offline",
+        "source_hash": "334482d85083df86",
+        "status": "draft",
+        "value_hash": "4a263c6a2950db67"
+      },
+      "input.target_lock": {
+        "engine": "offline",
+        "source_hash": "302c3b3deeba1311",
+        "status": "draft",
+        "value_hash": "b12605aa98b3cf3b"
+      },
+      "input.use": {
+        "engine": "offline",
+        "source_hash": "c36d819e7bc6d2b7",
+        "status": "draft",
+        "value_hash": "b3fbd0f0332194eb"
+      },
+      "menu.back": {
+        "engine": "offline",
+        "source_hash": "76900f1bfd16c8d4",
+        "status": "draft",
+        "value_hash": "de44768fd8e523bc"
+      },
+      "menu.enter_dungeon": {
+        "engine": "offline",
+        "source_hash": "1bb8f68f3c2e1d2f",
+        "status": "draft",
+        "value_hash": "b822525d15fe7847"
+      },
+      "menu.enter_hub": {
+        "engine": "offline",
+        "source_hash": "3b21abe2bb46a92b",
+        "status": "draft",
+        "value_hash": "d8a944a153995128"
+      },
+      "menu.new_game": {
+        "engine": "offline",
+        "source_hash": "28f9044138a54b95",
+        "status": "draft",
+        "value_hash": "668fa373aedc9f16"
+      },
+      "quest.title.clear_base": {
+        "engine": "offline",
+        "source_hash": "b3bb21262b9b9e58",
+        "status": "draft",
+        "value_hash": "8075aa80e6000571"
+      },
+      "quest.title.cull": {
+        "engine": "offline",
+        "source_hash": "a12b1165d9548caf",
+        "status": "draft",
+        "value_hash": "3802b7ae88605bdf"
+      },
+      "quest.title.deliver": {
+        "engine": "offline",
+        "source_hash": "990fd5815394476b",
+        "status": "draft",
+        "value_hash": "86338ab23aab16bd"
+      },
+      "quest.title.extract": {
+        "engine": "offline",
+        "source_hash": "94495ad5cbb09e28",
+        "status": "draft",
+        "value_hash": "f621994299fd4289"
+      },
+      "quest.title.fetch": {
+        "engine": "offline",
+        "source_hash": "990fd5815394476b",
+        "status": "draft",
+        "value_hash": "86338ab23aab16bd"
+      },
+      "quest.title.fish_cook": {
+        "engine": "offline",
+        "source_hash": "9506b2ac83df4e80",
+        "status": "draft",
+        "value_hash": "1dfad0f224fb9c66"
+      },
+      "quest.title.gather_wood": {
+        "engine": "offline",
+        "source_hash": "7ab00318c6ab1709",
+        "status": "draft",
+        "value_hash": "6df857392f1e94f4"
+      },
+      "quest.title.guardian_cull": {
+        "engine": "offline",
+        "source_hash": "105b6aa689bbda3f",
+        "status": "draft",
+        "value_hash": "6e2057aa5bcbd34d"
+      },
+      "quest.title.vanquish": {
+        "engine": "offline",
+        "source_hash": "6abc432d28479686",
+        "status": "draft",
+        "value_hash": "53ae89b3dcc38606"
+      },
+      "save.unsupported_version": {
+        "engine": "offline",
+        "source_hash": "e4863fd402b70e39",
+        "status": "draft",
+        "value_hash": "9f6a002fc8e059e3"
+      }
+    }
+  },
+  "version": 1
+}
