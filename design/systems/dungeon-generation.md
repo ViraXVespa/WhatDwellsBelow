@@ -119,6 +119,25 @@ scaling** — the math behind guardians and bosses beyond the
 demo's 5 floors — is deferred to implementation under the combat
 talk-through ruling (see Deferred, below).
 
+## Settled: run structure — boss doors, locked stairs, the boss chest
+
+Carried from the demo with the boss placement above (Vira,
+2026-12-07 — the demo's gate and stairs rules, pulled for review
+and carried as run-structure rules):
+
+- **Bosses wait behind boss doors.** Each guardian and Gate
+  Master spawns behind a special boss door — one the player can
+  see and prepare in front of. The door shows "PREPARE" and
+  opens on interact; opening it unlocks nothing by itself.
+- **Stairs stay locked until the boss falls.** A floor's stairs
+  remain locked until its guardian / Gate Master is defeated —
+  door open or not, the kill is what frees them.
+- **Stairs only go deeper.** They permit travel deeper only,
+  and they are the only way to push deepest-progress to a floor
+  the player has not yet reached.
+- **The boss drops a chest.** On death, the boss drops a chest
+  containing guaranteed equipment plus one Artifact.
+
 ## Settled: the placement roster carries, varied per biome
 
 Decided (Vira, 2026-12-07, dungeon-generation talk-through): the
@@ -129,12 +148,21 @@ demo's whole placement roster carries over:
   spur walk back to the nearest multi-exit room is long enough,
   and it clears separation from spawn and from every
   already-placed crystal. Short hall stubs stay dark.
-- **Extraction Gates** and **stairs**.
+- **Extraction Gates**, under the demo's placement limits,
+  carried as rules: **a fixed number of gates per floor**, and
+  gate rooms **spread across the floor** — spacing starts wide
+  and relaxes step by step until enough candidate rooms are
+  marked; if the floor has fewer legal rooms than the gate
+  count, every legal room is marked. The count itself is one of
+  the per-biome-varied values below. **Stairs** are placed on
+  every floor too; the rule that locks them is settled with the
+  boss doors in the run-structure section above.
 - **Mining nodes and wood nodes** — the gathering nodes the demo
   places; fishing nodes join them through water (see the retune
   section below).
 - **Breakables, shrines, campfires, ghost shops, puzzle rooms,
-  and chests.**
+  and chests** — with at most **one ghost shop per floor**, as in
+  the demo.
 - **Guarded enemy bases** — the demo's procedural room type
   holding at least one chest, heavily guarded, meant to be
   challenging unless the player is over-levelled for the floor.
@@ -176,6 +204,13 @@ Decided (Vira, 2026-12-07, dungeon-generation talk-through), with
 the demo's semantics stated precisely, because they are easy to
 misread:
 
+- The demo states its target in one line: floors "MUST feel
+  expansive enough to support a 5–10 minute first successful
+  extraction for a new player and longer skilled runs, but rooms
+  and combat MUST be dense enough that the player is not
+  wandering empty halls for long stretches." The full game
+  carries that target, with "first successful extraction" read
+  precisely, as the next point settles.
 - The demo's **5–10 minute target is the time for a new player to
   reach an Extraction Gate** — the first bail-out decision point —
   **not the time to finish a floor**. The full game carries the
