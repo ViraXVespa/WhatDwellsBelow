@@ -82,6 +82,17 @@ const QUEST_RARITY_LADDER: Array[String] = [
 ## table, mirrored from data/sets/progression.schema.json and
 ## design/systems/progression.md (the three combat styles).
 const PROGRESSION_STYLES: Array[String] = ["strength", "magic", "ranged"]
+## The gear rules set's slot families, mirrored from
+## data/sets/gear_rules.schema.json: the pool families gear rolls
+## draw from (inventory-and-gear.md's per-slot primaries).
+const GEAR_SLOT_FAMILIES: Array[String] = [
+	"weapon", "armor", "tool", "shield", "tome", "quiver",
+]
+## The most bonus affixes any tier carries (red's primary + 5):
+## a slot family's pool must be able to fill it — the doc's
+## rollability guardrail, mirrored here and in the schema's
+## discipline (the gear service checks it again at bind).
+const GEAR_MAX_BONUS_AFFIXES := 5
 
 var _subjects: Dictionary = {}
 var _sets: Dictionary = {}
@@ -186,6 +197,9 @@ func _load_set_file(path: String, set_name: String) -> void:
 				return
 		"progression":
 			if not _check_progression_shape(path, record):
+				return
+		"gear_rules":
+			if not _check_gear_rules_shape(path, record):
 				return
 	_sets[set_name] = record
 
@@ -351,6 +365,246 @@ func _check_progression_shape(path: String, record: Dictionary) -> bool:
 	return true
 
 
+## The gear rules set's shape, mirrored from
+## data/sets/gear_rules.schema.json and
+## design/systems/inventory-and-gear.md: the ladder is exactly
+## the six tiers in order with non-decreasing bonus counts; every
+## source band names ladder tiers in order and weights only
+## tiers inside its band (bands are explicit, never shrugged);
+## every family's primaries and pool name affixes in the affix
+## table; and the rollability guardrail — each family's pool,
+## plus the Damage/Defense duplicate exception where it applies,
+## can fill the top tier's bonus count.
+func _check_gear_rules_shape(path: String, record: Dictionary) -> bool:
+	for field in ["rarity_order", "rarity_tiers", "white_fixed",
+			"quality_range", "luck_range", "affixes", "slot_families",
+			"sources", "forge", "bag", "forge_upgrades", "salvage",
+			"starter_conversion_xp"]:
+		if not record.has(field):
+			_problems.append("%s: missing required field '%s'" % [path, field])
+			return false
+	var ladder: Array = []
+	for tier in record["rarity_order"]:
+		ladder.append(str(tier))
+	if ladder != QUEST_RARITY_LADDER:
+		_problems.append("%s: 'rarity_order' must be the settled six-tier ladder" % path)
+		return false
+	if typeof(record["rarity_tiers"]) != TYPE_DICTIONARY:
+		_problems.append("%s: 'rarity_tiers' must be an object" % path)
+		return false
+	var tiers: Dictionary = record["rarity_tiers"]
+	var last_bonus := -1
+	for tier in ladder:
+		if not tiers.has(tier) or typeof(tiers[tier]) != TYPE_DICTIONARY:
+			_problems.append("%s: 'rarity_tiers.%s' must be an object" % [path, tier])
+			return false
+		var row: Dictionary = tiers[tier]
+		for field in ["bonus_affixes", "forge_locks"]:
+			if not row.has(field) or not _is_int_value(row[field]) or int(row[field]) < 0:
+				_problems.append("%s: 'rarity_tiers.%s.%s' must be a non-negative integer"
+						% [path, tier, field])
+				return false
+		if not row.has("base_multiplier") \
+				or typeof(row["base_multiplier"]) not in [TYPE_INT, TYPE_FLOAT] \
+				or float(row["base_multiplier"]) <= 0.0:
+			_problems.append("%s: 'rarity_tiers.%s.base_multiplier' must be positive"
+					% [path, tier])
+			return false
+		if int(row["bonus_affixes"]) < last_bonus:
+			_problems.append("%s: bonus affix counts must not decrease up the ladder" % path)
+			return false
+		last_bonus = int(row["bonus_affixes"])
+	if last_bonus != GEAR_MAX_BONUS_AFFIXES:
+		_problems.append("%s: the top tier must carry %d bonus affixes"
+				% [path, GEAR_MAX_BONUS_AFFIXES])
+		return false
+	if typeof(record["affixes"]) != TYPE_DICTIONARY \
+			or (record["affixes"] as Dictionary).is_empty():
+		_problems.append("%s: 'affixes' must be a non-empty object" % path)
+		return false
+	var affixes: Dictionary = record["affixes"]
+	for affix_id in affixes.keys():
+		if not _is_affix_id(str(affix_id)):
+			_problems.append("%s: affix id '%s' is not a snake-case affix id" % [path, str(affix_id)])
+			return false
+		if typeof(affixes[affix_id]) != TYPE_DICTIONARY:
+			_problems.append("%s: 'affixes.%s' must be an object" % [path, str(affix_id)])
+			return false
+		var arow: Dictionary = affixes[affix_id]
+		for field in ["base", "per_item_level"]:
+			if not arow.has(field) or typeof(arow[field]) not in [TYPE_INT, TYPE_FLOAT] \
+					or float(arow[field]) < 0.0:
+				_problems.append("%s: 'affixes.%s.%s' must be a non-negative number"
+						% [path, str(affix_id), field])
+				return false
+	if typeof(record["slot_families"]) != TYPE_DICTIONARY:
+		_problems.append("%s: 'slot_families' must be an object" % path)
+		return false
+	var families: Dictionary = record["slot_families"]
+	for family in GEAR_SLOT_FAMILIES:
+		if not families.has(family) or typeof(families[family]) != TYPE_DICTIONARY:
+			_problems.append("%s: 'slot_families.%s' must be an object" % [path, family])
+			return false
+		var frow: Dictionary = families[family]
+		for field in ["primaries", "pool"]:
+			if not frow.has(field) or typeof(frow[field]) != TYPE_ARRAY:
+				_problems.append("%s: 'slot_families.%s.%s' must be an array"
+						% [path, family, field])
+				return false
+		if str(frow.get("primary_pick", "")) not in ["all", "one"]:
+			_problems.append("%s: 'slot_families.%s.primary_pick' must be 'all' or 'one'"
+					% [path, family])
+			return false
+		if (frow["primaries"] as Array).is_empty():
+			_problems.append("%s: 'slot_families.%s' needs at least one primary"
+					% [path, family])
+			return false
+		var named: Dictionary = {}
+		for field in ["primaries", "pool"]:
+			for affix_id in frow[field]:
+				if not affixes.has(str(affix_id)):
+					_problems.append("%s: 'slot_families.%s.%s' names unknown affix '%s'"
+							% [path, family, field, str(affix_id)])
+					return false
+				if field == "pool":
+					if named.has(str(affix_id)):
+						_problems.append("%s: 'slot_families.%s.pool' repeats '%s'"
+								% [path, family, str(affix_id)])
+						return false
+					named[str(affix_id)] = true
+		# The guardrail: the pool (plus the Damage/Defense
+		# exception, when one of them is this family's primary)
+		# must be able to fill the top tier's bonus count.
+		var reachable := (frow["pool"] as Array).size()
+		for primary in frow["primaries"]:
+			if str(primary) in ["damage", "defense"]:
+				reachable += 1
+				break
+		if reachable < GEAR_MAX_BONUS_AFFIXES:
+			_problems.append(
+				"%s: 'slot_families.%s' pool cannot fill the top tier's %d bonus affixes"
+				% [path, family, GEAR_MAX_BONUS_AFFIXES])
+			return false
+	if typeof(record["sources"]) != TYPE_DICTIONARY:
+		_problems.append("%s: 'sources' must be an object" % path)
+		return false
+	for source in (record["sources"] as Dictionary).keys():
+		var band: Variant = record["sources"][source]
+		if typeof(band) != TYPE_DICTIONARY:
+			_problems.append("%s: 'sources.%s' must be an object" % [path, str(source)])
+			return false
+		var brow: Dictionary = band
+		var lo := ladder.find(str(brow.get("min_tier", "")))
+		var hi := ladder.find(str(brow.get("max_tier", "")))
+		if lo < 0 or hi < lo:
+			_problems.append("%s: 'sources.%s' band is not a ladder range in order"
+					% [path, str(source)])
+			return false
+		if typeof(brow.get("weights")) != TYPE_DICTIONARY:
+			_problems.append("%s: 'sources.%s.weights' must be an object" % [path, str(source)])
+			return false
+		var weights: Dictionary = brow["weights"]
+		for i in range(lo, hi + 1):
+			var w: Variant = weights.get(ladder[i], 0)
+			if typeof(w) not in [TYPE_INT, TYPE_FLOAT] or float(w) <= 0.0:
+				_problems.append("%s: 'sources.%s' gives tier '%s' no positive weight"
+						% [path, str(source), ladder[i]])
+				return false
+		for tier in weights.keys():
+			if ladder.find(str(tier)) < lo or ladder.find(str(tier)) > hi:
+				_problems.append("%s: 'sources.%s' weights tier '%s' outside its band"
+						% [path, str(source), str(tier)])
+				return false
+	for section in ["white_fixed", "quality_range", "luck_range"]:
+		if typeof(record[section]) != TYPE_DICTIONARY:
+			_problems.append("%s: '%s' must be an object" % [path, section])
+			return false
+	for field in ["quality", "luck"]:
+		var wf: Dictionary = record["white_fixed"]
+		if not wf.has(field) or typeof(wf[field]) not in [TYPE_INT, TYPE_FLOAT] \
+				or float(wf[field]) <= 0.0:
+			_problems.append("%s: 'white_fixed.%s' must be positive" % [path, field])
+			return false
+	for section in ["quality_range", "luck_range"]:
+		var range_row: Dictionary = record[section]
+		if not range_row.has("min") or not range_row.has("max") \
+				or typeof(range_row["min"]) not in [TYPE_INT, TYPE_FLOAT] \
+				or typeof(range_row["max"]) not in [TYPE_INT, TYPE_FLOAT] \
+				or float(range_row["min"]) <= 0.0 \
+				or float(range_row["max"]) < float(range_row["min"]):
+			_problems.append("%s: '%s' must be a positive min..max range" % [path, section])
+			return false
+	if typeof(record["forge"]) != TYPE_DICTIONARY:
+		_problems.append("%s: 'forge' must be an object" % path)
+		return false
+	var forge: Dictionary = record["forge"]
+	if not forge.has("holds_per_type") or not _is_int_value(forge["holds_per_type"]) \
+			or int(forge["holds_per_type"]) < 1:
+		_problems.append("%s: 'forge.holds_per_type' must be a positive integer" % path)
+		return false
+	for field in ["luck_window_floor", "lock_cost_multiplier", "smithing_xp_per_piece"]:
+		if not forge.has(field) or typeof(forge[field]) not in [TYPE_INT, TYPE_FLOAT] \
+				or float(forge[field]) < 0.0:
+			_problems.append("%s: 'forge.%s' must be a non-negative number" % [path, field])
+			return false
+	if float(forge["luck_window_floor"]) <= 0.0 or float(forge["luck_window_floor"]) > 1.0:
+		_problems.append("%s: 'forge.luck_window_floor' must lie in (0, 1]" % path)
+		return false
+	for field in ["cost_gold", "time_seconds"]:
+		if not forge.has(field) or typeof(forge[field]) != TYPE_DICTIONARY:
+			_problems.append("%s: 'forge.%s' must be an object" % [path, field])
+			return false
+		var table: Dictionary = forge[field]
+		if typeof(table.get("base_by_rarity")) != TYPE_DICTIONARY:
+			_problems.append("%s: 'forge.%s.base_by_rarity' must be an object" % [path, field])
+			return false
+		for tier in ladder:
+			if tier == "white":
+				continue
+			var v: Variant = (table["base_by_rarity"] as Dictionary).get(tier, -1)
+			if typeof(v) not in [TYPE_INT, TYPE_FLOAT] or float(v) < 0.0:
+				_problems.append("%s: 'forge.%s.base_by_rarity.%s' must be a non-negative number"
+						% [path, field, tier])
+				return false
+	if typeof(record["bag"]) != TYPE_DICTIONARY:
+		_problems.append("%s: 'bag' must be an object" % path)
+		return false
+	var bag: Dictionary = record["bag"]
+	if not bag.has("base_capacity") or not _is_int_value(bag["base_capacity"]) \
+			or int(bag["base_capacity"]) < 1:
+		_problems.append("%s: 'bag.base_capacity' must be a positive integer" % path)
+		return false
+	if typeof(bag.get("upgrades")) != TYPE_DICTIONARY:
+		_problems.append("%s: 'bag.upgrades' must be an object" % path)
+		return false
+	for upgrade in (bag["upgrades"] as Dictionary).keys():
+		var delta: Variant = bag["upgrades"][upgrade]
+		if not _is_subject_id(str(upgrade)) or not _is_int_value(delta) or int(delta) < 1:
+			_problems.append("%s: 'bag.upgrades.%s' must be a positive capacity step"
+					% [path, str(upgrade)])
+			return false
+	if typeof(record["forge_upgrades"]) != TYPE_DICTIONARY:
+		_problems.append("%s: 'forge_upgrades' must be an object" % path)
+		return false
+	if typeof(record["salvage"]) != TYPE_DICTIONARY \
+			or typeof((record["salvage"] as Dictionary).get("smithing_xp_by_rarity")) != TYPE_DICTIONARY:
+		_problems.append("%s: 'salvage.smithing_xp_by_rarity' must be an object" % path)
+		return false
+	for tier in ladder:
+		if tier == "white":
+			continue
+		var xp: Variant = (record["salvage"]["smithing_xp_by_rarity"] as Dictionary).get(tier, -1)
+		if typeof(xp) not in [TYPE_INT, TYPE_FLOAT] or float(xp) < 0.0:
+			_problems.append("%s: 'salvage.smithing_xp_by_rarity.%s' must be a non-negative number"
+					% [path, tier])
+			return false
+	if typeof(record["starter_conversion_xp"]) not in [TYPE_INT, TYPE_FLOAT] \
+			or float(record["starter_conversion_xp"]) < 0.0:
+		_problems.append("%s: 'starter_conversion_xp' must be a non-negative number" % path)
+		return false
+	return true
+
+
 ## Tree-level cross-check, mirrored from tools/validate_data.py:
 ## every piece a starting configuration names must resolve to a
 ## subject file.
@@ -390,6 +644,18 @@ func _is_subject_id(id: String) -> bool:
 		if not (c >= "a" and c <= "z") and not (c >= "0" and c <= "9") and c != "-":
 			return false
 	return not id.begins_with("-") and not id.ends_with("-")
+
+
+## Affix ids in the gear rules set are snake_case identifiers
+## (life_steal, node_preservation) — the rules' own vocabulary,
+## not subject ids.
+func _is_affix_id(id: String) -> bool:
+	if id.is_empty():
+		return false
+	for c in id:
+		if not (c >= "a" and c <= "z") and not (c >= "0" and c <= "9") and c != "_":
+			return false
+	return not id.begins_with("_") and not id.ends_with("_")
 
 
 ## The lookup surface. Systems ask; they never read the files

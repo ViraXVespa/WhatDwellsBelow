@@ -1,0 +1,264 @@
+{
+	"checksum": "f369b9749c613fd9bde159a84d996cd1fcaa741e937a29b67539d4984a621395",
+	"data": {
+		"equipped_potion": "piece-000005",
+		"forge_book": {
+			"shield:shield:green": {
+				"affixes": {
+					"block": 0.98,
+					"defense": 1.02,
+					"thorns": 1.02
+				},
+				"luck_peak": 1.02,
+				"max_item_level": 8
+			},
+			"weapon:sword:blue": {
+				"affixes": {
+					"attack_speed": 1.18,
+					"cooldown_reduction": 1.15,
+					"damage": 1.18,
+					"life_steal": 1.1
+				},
+				"luck_peak": 1.18,
+				"max_item_level": 12
+			}
+		},
+		"forge_paused": false,
+		"forge_queue": [
+			{
+				"class_id": "ember-sword",
+				"cost_paid": 260,
+				"id": "job-000007",
+				"item_level": 10,
+				"locks": [
+					"life_steal"
+				],
+				"made": 1,
+				"pieces": [
+					"piece-000008"
+				],
+				"quantity": 2,
+				"rarity": "blue",
+				"seconds_done": 30,
+				"seconds_total": 60,
+				"selectable_starter": false,
+				"slot": "weapon",
+				"state": "working",
+				"type": "sword"
+			}
+		],
+		"instances": [
+			{
+				"affixes": [
+					{
+						"id": "damage",
+						"value": 33.6
+					},
+					{
+						"id": "life_steal",
+						"value": 4.72
+					},
+					{
+						"id": "attack_speed",
+						"value": 6.29
+					}
+				],
+				"at_risk": true,
+				"charge_cap": 0,
+				"charges": 0,
+				"class_id": "ember-sword",
+				"count": 1,
+				"heal_amount": 0,
+				"heal_speed": 0,
+				"id": "piece-000001",
+				"item_level": 12,
+				"kind": "gear",
+				"location": "bag",
+				"luck": 1.18,
+				"quality": 1.05,
+				"rarity": "blue",
+				"selectable_starter": false,
+				"set_id": "",
+				"slot": "weapon",
+				"type": "sword"
+			},
+			{
+				"affixes": [
+					{
+						"id": "defense",
+						"value": 12.62
+					},
+					{
+						"id": "block",
+						"value": 7.28
+					},
+					{
+						"id": "thorns",
+						"value": 8.24
+					}
+				],
+				"at_risk": false,
+				"charge_cap": 0,
+				"charges": 0,
+				"class_id": "oak-shield",
+				"count": 1,
+				"heal_amount": 0,
+				"heal_speed": 0,
+				"id": "piece-000002",
+				"item_level": 8,
+				"kind": "gear",
+				"location": "bank",
+				"luck": 1.02,
+				"quality": 0.95,
+				"rarity": "green",
+				"selectable_starter": false,
+				"set_id": "",
+				"slot": "shield",
+				"type": "shield"
+			},
+			{
+				"affixes": [
+					{
+						"id": "damage",
+						"value": 34.44
+					},
+					{
+						"id": "life_steal",
+						"value": 4.83
+					},
+					{
+						"id": "cooldown_reduction",
+						"value": 4.6
+					}
+				],
+				"at_risk": false,
+				"charge_cap": 0,
+				"charges": 0,
+				"class_id": "ember-sword",
+				"count": 1,
+				"heal_amount": 0,
+				"heal_speed": 0,
+				"id": "piece-000003",
+				"item_level": 11,
+				"kind": "gear",
+				"location": "hold",
+				"luck": 1.15,
+				"quality": 1.12,
+				"rarity": "blue",
+				"selectable_starter": false,
+				"set_id": "",
+				"slot": "weapon",
+				"type": "sword"
+			},
+			{
+				"affixes": [
+					{
+						"id": "damage",
+						"value": 8.4
+					}
+				],
+				"at_risk": false,
+				"charge_cap": 0,
+				"charges": 0,
+				"class_id": "sword",
+				"count": 1,
+				"heal_amount": 0,
+				"heal_speed": 0,
+				"id": "piece-000004",
+				"item_level": 3,
+				"kind": "gear",
+				"location": "starter",
+				"luck": 1,
+				"quality": 1,
+				"rarity": "white",
+				"selectable_starter": true,
+				"set_id": "",
+				"slot": "weapon",
+				"type": "sword"
+			},
+			{
+				"affixes": [],
+				"at_risk": false,
+				"charge_cap": 3,
+				"charges": 2,
+				"class_id": "ember-draught",
+				"count": 1,
+				"heal_amount": 40,
+				"heal_speed": 8,
+				"id": "piece-000005",
+				"item_level": 1,
+				"kind": "potion",
+				"location": "bank",
+				"luck": 1.0,
+				"quality": 1.0,
+				"rarity": "",
+				"selectable_starter": false,
+				"set_id": "",
+				"slot": "tool",
+				"type": "potion"
+			},
+			{
+				"affixes": [],
+				"at_risk": false,
+				"charge_cap": 0,
+				"charges": 0,
+				"class_id": "trail-bread",
+				"count": 4,
+				"heal_amount": 12,
+				"heal_speed": 2,
+				"id": "piece-000006",
+				"item_level": 1,
+				"kind": "food",
+				"location": "bag",
+				"luck": 1.0,
+				"quality": 1.0,
+				"rarity": "",
+				"selectable_starter": false,
+				"set_id": "",
+				"slot": "tool",
+				"type": "food"
+			},
+			{
+				"affixes": [
+					{
+						"id": "damage",
+						"value": 27.44
+					},
+					{
+						"id": "life_steal",
+						"value": 3.85
+					},
+					{
+						"id": "splash",
+						"value": 6.16
+					}
+				],
+				"at_risk": false,
+				"charge_cap": 0,
+				"charges": 0,
+				"class_id": "ember-sword",
+				"count": 1,
+				"heal_amount": 0,
+				"heal_speed": 0,
+				"id": "piece-000008",
+				"item_level": 10,
+				"kind": "gear",
+				"location": "anvil",
+				"luck": 1.12,
+				"quality": 0.98,
+				"rarity": "blue",
+				"selectable_starter": false,
+				"set_id": "",
+				"slot": "weapon",
+				"type": "sword"
+			}
+		],
+		"next_seq": 9,
+		"upgrades": [
+			"canvas-satchel"
+		]
+	},
+	"format": "wdb.save.store/1",
+	"schema_version": 1,
+	"store": "inventory"
+}

@@ -65,13 +65,13 @@ var _collected := false
 ## the real pages render from.
 func setup(flow: FlowService, loc: LocService, input: InputService,
 		settings: SettingsService, progression: ProgressionService,
-		quests: QuestService) -> void:
+		quests: QuestService, inventory: InventoryService) -> void:
 	_collect()
 	_flow = flow
 	_loc = loc
 	_input = input
 	_settings = settings
-	_pages["inventory"].setup(loc)
+	_pages["inventory"].setup(loc, inventory)
 	_pages["abilities"].setup(loc)
 	_pages["skills"].setup(loc, progression)
 	_pages["quests"].setup(loc, quests)

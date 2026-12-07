@@ -34,6 +34,15 @@ The starting sets, each grounded in a settled design doc:
   for Hitpoints/Defense, and the weapon pairing table (each
   weapon type's style and the partner skill its basic attacks
   feed).
+- `gear_rules` — the gear system's rules, from
+  design/systems/inventory-and-gear.md: the six-tier rarity
+  ladder (bonus affix counts, base multipliers, forge lock
+  counts), the affix table and the per-slot-family pools with
+  their primaries, the explicit per-source rarity bands drops
+  roll within, the forge's cost/time formulas and luck window,
+  bag capacity and its upgrade steps, the forge's widening
+  upgrades, and the salvage Smithing-XP table. The classes the
+  rules roll for are DepthDriver subjects, never rows here.
 
 Validation runs two ways, on the same rules: `tools/validate_data.py`
 is the mechanical prove gate, and the game enforces a mirror of the

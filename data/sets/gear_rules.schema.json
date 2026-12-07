@@ -1,0 +1,960 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "The gear system's gamewide rules (design/systems/inventory-and-gear.md, the settled data split): the six-tier rarity ladder (bonus affix counts, base multipliers, forge trait-lock counts), the affix table (base value and per-item-level growth per affix) and the per-slot-family pools with their implicit primaries, the explicit per-source rarity bands drops roll within, the forge's cost/time formulas and luck window, bag capacity and its upgrade steps, the forge's widening upgrades, and the salvage Smithing-XP table. Numbers beyond the doc's settled shapes (bonus counts, holds per type, the band membership itself) are tuning. Named item classes are DepthDriver subjects, never rows here; per-instance rolled state is save data, never rows here.",
+  "properties": {
+    "affixes": {
+      "type": "object"
+    },
+    "bag": {
+      "additionalProperties": false,
+      "properties": {
+        "base_capacity": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "upgrades": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "base_capacity",
+        "upgrades"
+      ],
+      "type": "object"
+    },
+    "forge": {
+      "additionalProperties": false,
+      "properties": {
+        "cost_gold": {
+          "additionalProperties": false,
+          "properties": {
+            "base_by_rarity": {
+              "additionalProperties": false,
+              "properties": {
+                "blue": {
+                  "minimum": 0,
+                  "type": "number"
+                },
+                "green": {
+                  "minimum": 0,
+                  "type": "number"
+                },
+                "orange": {
+                  "minimum": 0,
+                  "type": "number"
+                },
+                "purple": {
+                  "minimum": 0,
+                  "type": "number"
+                },
+                "red": {
+                  "minimum": 0,
+                  "type": "number"
+                }
+              },
+              "required": [
+                "green",
+                "blue",
+                "purple",
+                "orange",
+                "red"
+              ],
+              "type": "object"
+            },
+            "per_item_level": {
+              "minimum": 0,
+              "type": "number"
+            }
+          },
+          "required": [
+            "base_by_rarity",
+            "per_item_level"
+          ],
+          "type": "object"
+        },
+        "holds_per_type": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "lock_cost_multiplier": {
+          "minimum": 1,
+          "type": "number"
+        },
+        "luck_window_floor": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "smithing_xp_per_piece": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "time_seconds": {
+          "additionalProperties": false,
+          "properties": {
+            "base_by_rarity": {
+              "additionalProperties": false,
+              "properties": {
+                "blue": {
+                  "minimum": 0,
+                  "type": "number"
+                },
+                "green": {
+                  "minimum": 0,
+                  "type": "number"
+                },
+                "orange": {
+                  "minimum": 0,
+                  "type": "number"
+                },
+                "purple": {
+                  "minimum": 0,
+                  "type": "number"
+                },
+                "red": {
+                  "minimum": 0,
+                  "type": "number"
+                }
+              },
+              "required": [
+                "green",
+                "blue",
+                "purple",
+                "orange",
+                "red"
+              ],
+              "type": "object"
+            },
+            "per_item_level": {
+              "minimum": 0,
+              "type": "number"
+            }
+          },
+          "required": [
+            "base_by_rarity",
+            "per_item_level"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "holds_per_type",
+        "luck_window_floor",
+        "lock_cost_multiplier",
+        "cost_gold",
+        "time_seconds",
+        "smithing_xp_per_piece"
+      ],
+      "type": "object"
+    },
+    "forge_upgrades": {
+      "type": "object"
+    },
+    "luck_range": {
+      "additionalProperties": false,
+      "properties": {
+        "max": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "min": {
+          "minimum": 0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "min",
+        "max"
+      ],
+      "type": "object"
+    },
+    "quality_range": {
+      "additionalProperties": false,
+      "properties": {
+        "max": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "min": {
+          "minimum": 0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "min",
+        "max"
+      ],
+      "type": "object"
+    },
+    "rarity_order": {
+      "items": {
+        "enum": [
+          "white",
+          "green",
+          "blue",
+          "purple",
+          "orange",
+          "red"
+        ],
+        "type": "string"
+      },
+      "type": "array",
+      "uniqueItems": true
+    },
+    "rarity_tiers": {
+      "additionalProperties": false,
+      "properties": {
+        "blue": {
+          "additionalProperties": false,
+          "properties": {
+            "base_multiplier": {
+              "minimum": 0,
+              "type": "number"
+            },
+            "bonus_affixes": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "forge_locks": {
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "bonus_affixes",
+            "base_multiplier",
+            "forge_locks"
+          ],
+          "type": "object"
+        },
+        "green": {
+          "additionalProperties": false,
+          "properties": {
+            "base_multiplier": {
+              "minimum": 0,
+              "type": "number"
+            },
+            "bonus_affixes": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "forge_locks": {
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "bonus_affixes",
+            "base_multiplier",
+            "forge_locks"
+          ],
+          "type": "object"
+        },
+        "orange": {
+          "additionalProperties": false,
+          "properties": {
+            "base_multiplier": {
+              "minimum": 0,
+              "type": "number"
+            },
+            "bonus_affixes": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "forge_locks": {
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "bonus_affixes",
+            "base_multiplier",
+            "forge_locks"
+          ],
+          "type": "object"
+        },
+        "purple": {
+          "additionalProperties": false,
+          "properties": {
+            "base_multiplier": {
+              "minimum": 0,
+              "type": "number"
+            },
+            "bonus_affixes": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "forge_locks": {
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "bonus_affixes",
+            "base_multiplier",
+            "forge_locks"
+          ],
+          "type": "object"
+        },
+        "red": {
+          "additionalProperties": false,
+          "properties": {
+            "base_multiplier": {
+              "minimum": 0,
+              "type": "number"
+            },
+            "bonus_affixes": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "forge_locks": {
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "bonus_affixes",
+            "base_multiplier",
+            "forge_locks"
+          ],
+          "type": "object"
+        },
+        "white": {
+          "additionalProperties": false,
+          "properties": {
+            "base_multiplier": {
+              "minimum": 0,
+              "type": "number"
+            },
+            "bonus_affixes": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "forge_locks": {
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "bonus_affixes",
+            "base_multiplier",
+            "forge_locks"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "white",
+        "green",
+        "blue",
+        "purple",
+        "orange",
+        "red"
+      ],
+      "type": "object"
+    },
+    "salvage": {
+      "additionalProperties": false,
+      "properties": {
+        "smithing_xp_by_rarity": {
+          "additionalProperties": false,
+          "properties": {
+            "blue": {
+              "minimum": 0,
+              "type": "number"
+            },
+            "green": {
+              "minimum": 0,
+              "type": "number"
+            },
+            "orange": {
+              "minimum": 0,
+              "type": "number"
+            },
+            "purple": {
+              "minimum": 0,
+              "type": "number"
+            },
+            "red": {
+              "minimum": 0,
+              "type": "number"
+            }
+          },
+          "required": [
+            "green",
+            "blue",
+            "purple",
+            "orange",
+            "red"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "smithing_xp_by_rarity"
+      ],
+      "type": "object"
+    },
+    "schema_version": {
+      "const": 1,
+      "type": "integer"
+    },
+    "slot_families": {
+      "additionalProperties": false,
+      "properties": {
+        "armor": {
+          "additionalProperties": false,
+          "properties": {
+            "pool": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array",
+              "uniqueItems": true
+            },
+            "primaries": {
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1,
+              "type": "array",
+              "uniqueItems": true
+            },
+            "primary_pick": {
+              "enum": [
+                "all",
+                "one"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "primaries",
+            "pool",
+            "primary_pick"
+          ],
+          "type": "object"
+        },
+        "quiver": {
+          "additionalProperties": false,
+          "properties": {
+            "pool": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array",
+              "uniqueItems": true
+            },
+            "primaries": {
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1,
+              "type": "array",
+              "uniqueItems": true
+            },
+            "primary_pick": {
+              "enum": [
+                "all",
+                "one"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "primaries",
+            "pool",
+            "primary_pick"
+          ],
+          "type": "object"
+        },
+        "shield": {
+          "additionalProperties": false,
+          "properties": {
+            "pool": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array",
+              "uniqueItems": true
+            },
+            "primaries": {
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1,
+              "type": "array",
+              "uniqueItems": true
+            },
+            "primary_pick": {
+              "enum": [
+                "all",
+                "one"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "primaries",
+            "pool",
+            "primary_pick"
+          ],
+          "type": "object"
+        },
+        "tome": {
+          "additionalProperties": false,
+          "properties": {
+            "pool": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array",
+              "uniqueItems": true
+            },
+            "primaries": {
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1,
+              "type": "array",
+              "uniqueItems": true
+            },
+            "primary_pick": {
+              "enum": [
+                "all",
+                "one"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "primaries",
+            "pool",
+            "primary_pick"
+          ],
+          "type": "object"
+        },
+        "tool": {
+          "additionalProperties": false,
+          "properties": {
+            "pool": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array",
+              "uniqueItems": true
+            },
+            "primaries": {
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1,
+              "type": "array",
+              "uniqueItems": true
+            },
+            "primary_pick": {
+              "enum": [
+                "all",
+                "one"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "primaries",
+            "pool",
+            "primary_pick"
+          ],
+          "type": "object"
+        },
+        "weapon": {
+          "additionalProperties": false,
+          "properties": {
+            "pool": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array",
+              "uniqueItems": true
+            },
+            "primaries": {
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1,
+              "type": "array",
+              "uniqueItems": true
+            },
+            "primary_pick": {
+              "enum": [
+                "all",
+                "one"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "primaries",
+            "pool",
+            "primary_pick"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "weapon",
+        "armor",
+        "tool",
+        "shield",
+        "tome",
+        "quiver"
+      ],
+      "type": "object"
+    },
+    "sources": {
+      "additionalProperties": false,
+      "properties": {
+        "final_boss": {
+          "additionalProperties": false,
+          "properties": {
+            "max_tier": {
+              "enum": [
+                "white",
+                "green",
+                "blue",
+                "purple",
+                "orange",
+                "red"
+              ],
+              "type": "string"
+            },
+            "min_tier": {
+              "enum": [
+                "white",
+                "green",
+                "blue",
+                "purple",
+                "orange",
+                "red"
+              ],
+              "type": "string"
+            },
+            "weights": {
+              "type": "object"
+            }
+          },
+          "required": [
+            "min_tier",
+            "max_tier",
+            "weights"
+          ],
+          "type": "object"
+        },
+        "gate_master": {
+          "additionalProperties": false,
+          "properties": {
+            "max_tier": {
+              "enum": [
+                "white",
+                "green",
+                "blue",
+                "purple",
+                "orange",
+                "red"
+              ],
+              "type": "string"
+            },
+            "min_tier": {
+              "enum": [
+                "white",
+                "green",
+                "blue",
+                "purple",
+                "orange",
+                "red"
+              ],
+              "type": "string"
+            },
+            "weights": {
+              "type": "object"
+            }
+          },
+          "required": [
+            "min_tier",
+            "max_tier",
+            "weights"
+          ],
+          "type": "object"
+        },
+        "guardian": {
+          "additionalProperties": false,
+          "properties": {
+            "max_tier": {
+              "enum": [
+                "white",
+                "green",
+                "blue",
+                "purple",
+                "orange",
+                "red"
+              ],
+              "type": "string"
+            },
+            "min_tier": {
+              "enum": [
+                "white",
+                "green",
+                "blue",
+                "purple",
+                "orange",
+                "red"
+              ],
+              "type": "string"
+            },
+            "weights": {
+              "type": "object"
+            }
+          },
+          "required": [
+            "min_tier",
+            "max_tier",
+            "weights"
+          ],
+          "type": "object"
+        },
+        "guardian_chest": {
+          "additionalProperties": false,
+          "properties": {
+            "max_tier": {
+              "enum": [
+                "white",
+                "green",
+                "blue",
+                "purple",
+                "orange",
+                "red"
+              ],
+              "type": "string"
+            },
+            "min_tier": {
+              "enum": [
+                "white",
+                "green",
+                "blue",
+                "purple",
+                "orange",
+                "red"
+              ],
+              "type": "string"
+            },
+            "weights": {
+              "type": "object"
+            }
+          },
+          "required": [
+            "min_tier",
+            "max_tier",
+            "weights"
+          ],
+          "type": "object"
+        },
+        "guardian_deep": {
+          "additionalProperties": false,
+          "properties": {
+            "max_tier": {
+              "enum": [
+                "white",
+                "green",
+                "blue",
+                "purple",
+                "orange",
+                "red"
+              ],
+              "type": "string"
+            },
+            "min_tier": {
+              "enum": [
+                "white",
+                "green",
+                "blue",
+                "purple",
+                "orange",
+                "red"
+              ],
+              "type": "string"
+            },
+            "weights": {
+              "type": "object"
+            }
+          },
+          "required": [
+            "min_tier",
+            "max_tier",
+            "weights"
+          ],
+          "type": "object"
+        },
+        "milestone_boss": {
+          "additionalProperties": false,
+          "properties": {
+            "max_tier": {
+              "enum": [
+                "white",
+                "green",
+                "blue",
+                "purple",
+                "orange",
+                "red"
+              ],
+              "type": "string"
+            },
+            "min_tier": {
+              "enum": [
+                "white",
+                "green",
+                "blue",
+                "purple",
+                "orange",
+                "red"
+              ],
+              "type": "string"
+            },
+            "weights": {
+              "type": "object"
+            }
+          },
+          "required": [
+            "min_tier",
+            "max_tier",
+            "weights"
+          ],
+          "type": "object"
+        },
+        "ordinary_chest": {
+          "additionalProperties": false,
+          "properties": {
+            "max_tier": {
+              "enum": [
+                "white",
+                "green",
+                "blue",
+                "purple",
+                "orange",
+                "red"
+              ],
+              "type": "string"
+            },
+            "min_tier": {
+              "enum": [
+                "white",
+                "green",
+                "blue",
+                "purple",
+                "orange",
+                "red"
+              ],
+              "type": "string"
+            },
+            "weights": {
+              "type": "object"
+            }
+          },
+          "required": [
+            "min_tier",
+            "max_tier",
+            "weights"
+          ],
+          "type": "object"
+        },
+        "trash_mob": {
+          "additionalProperties": false,
+          "properties": {
+            "max_tier": {
+              "enum": [
+                "white",
+                "green",
+                "blue",
+                "purple",
+                "orange",
+                "red"
+              ],
+              "type": "string"
+            },
+            "min_tier": {
+              "enum": [
+                "white",
+                "green",
+                "blue",
+                "purple",
+                "orange",
+                "red"
+              ],
+              "type": "string"
+            },
+            "weights": {
+              "type": "object"
+            }
+          },
+          "required": [
+            "min_tier",
+            "max_tier",
+            "weights"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "trash_mob",
+        "ordinary_chest",
+        "guardian",
+        "guardian_deep",
+        "guardian_chest",
+        "gate_master",
+        "milestone_boss",
+        "final_boss"
+      ],
+      "type": "object"
+    },
+    "starter_conversion_xp": {
+      "minimum": 0,
+      "type": "number"
+    },
+    "white_fixed": {
+      "additionalProperties": false,
+      "properties": {
+        "luck": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "quality": {
+          "minimum": 0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "quality",
+        "luck"
+      ],
+      "type": "object"
+    }
+  },
+  "required": [
+    "schema_version",
+    "rarity_order",
+    "rarity_tiers",
+    "white_fixed",
+    "quality_range",
+    "luck_range",
+    "affixes",
+    "slot_families",
+    "sources",
+    "forge",
+    "bag",
+    "forge_upgrades",
+    "salvage",
+    "starter_conversion_xp"
+  ],
+  "title": "WDB named set: gear_rules",
+  "type": "object",
+  "version": 1
+}
