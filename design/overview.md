@@ -168,12 +168,13 @@ accident.
   locked:** "They lived just to die. What a waste."
 - **The voluntary exit is always written "Dispel"**
   (quotation marks included) in player-facing text.
-- **Not carried:** the demo credit splash's "Shamelessly
-  Vibecoded with Grok" gag. It is *demo-build* flavour — a
-  joke about how the demo was made — not game flavour, and
-  the full game's flavour locks are decided fresh. The two
-  locks above are the current list; new locks are added by
-  decision, here.
+- **The credit splash's vandalized "Shamelessly Vibecoded
+  with Grok" line carries, locked.** This pass first
+  recorded the gag as not carried (demo-build flavour);
+  Vira reversed that the same day (2026-12-07) — the gag
+  is restored as locked flavour in the full game. The
+  three locks above are the current list; new locks are
+  added by decision, here.
 
 ## Acceptance bars
 
