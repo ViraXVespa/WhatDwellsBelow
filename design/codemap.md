@@ -36,6 +36,7 @@ written or its code lands, whichever comes first.
 | CM-graphics | graphics | design/graphics/lighting.md | — | planned |
 | CM-systems-data-model | systems | design/systems/data-model.md | — | planned |
 | CM-systems-dungeon-generation | systems | design/systems/dungeon-generation.md | — | planned |
+| CM-systems-progression | systems | design/systems/progression.md | — | planned |
 | CM-systems-save | systems | design/systems/save.md | — | planned |
 | CM-systems-skills | systems | design/systems/skills.md | — | planned |
 | CM-systems-smithing | systems | design/systems/skills/smithing.md | — | planned |
