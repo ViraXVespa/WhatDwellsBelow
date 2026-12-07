@@ -33,5 +33,19 @@ Decided (Vira, 2026-12-07, design inbox):
 
 ## Demo reference
 
-The demo had no mining system; this is new design work for the
-full game.
+The demo shipped mining as a full skill — one of its eleven
+mandatory skills — with a complete hit-based node system. Mining
+nodes were worked while the player stood stationary: 4 hits per
+node (range 3–5) at 2.4 s between hits, each hit rolling a reward
+immediately at a 65% base chance. Reward chance and quality scaled
+with Mining level, pickaxe quality, and node type; no progress bar
+was shown, and the node was destroyed when its hits ran out.
+Mining yielded ore, which fed forge costs directly (armor cost
+gold + ore; weapons and tools gold + ore + wood), and pickaxes
+were themselves forgeable. (Demo design docs:
+interactables-gather, tunables-combat, skills-gain,
+inventory-forge.)
+
+This doc's write-up starts from that implementation as reference.
+The mechanics are not settled for the full game — the questions
+above stay open for the skills talk-through.
