@@ -9,8 +9,10 @@ extends SceneTree
 ## round-trips, record-shape validation, the suggested-name
 ## fallback, id uniqueness for same-named characters, no aliasing
 ## between two characters' campaigns, deletion leaving the profile
-## and the other characters untouched, and the below-floor refusal
-## surfacing through selection in plain words.
+## and the other characters untouched, deletion freeing the slot
+## for reuse (no residue of the id anywhere under the save root,
+## the same name retaking the same id), and the below-floor
+## refusal surfacing through selection in plain words.
 ##
 ## Run it headlessly after an import:
 ##
@@ -36,6 +38,7 @@ func _init() -> void:
 	_suggested_names_and_unique_ids()
 	_no_aliasing()
 	_deletion()
+	_deletion_frees_the_slot()
 	_below_floor_refusal()
 	_wipe(ROOT)
 	if _failures.is_empty():
@@ -232,6 +235,142 @@ func _deletion() -> void:
 	var missing := roster.delete_character("nobody")
 	_expect(str(missing.get("status", "")) == "missing",
 			"delete: a missing character did not say so")
+
+
+## Deletion frees the slot completely — the property Vira asked
+## to have proven (2026-12-07): after a character is deleted,
+## nothing anywhere still holds its id, and the same name can be
+## created again in the same session, retaking the same base id,
+## so a deleted character can never lock a player out of a slot.
+##
+## The audit behind this section: a character's existence is
+## recorded in exactly one place — its directory under
+## characters/, which holds every character-scope store (record,
+## run, and any domain store registered later: the save service's
+## one path rule puts them all there) plus their rotating
+## backups and temp files. The profile store's writers (settings,
+## input binds) never record a character id — no roster list, no
+## counter, no last-selected id. The campaign session and the
+## domain services hold ids in memory only. The roster keeps no
+## cache: every listing is read back from the stores on disk.
+## There is no roster-size cap anywhere for deletion to hand
+## back, and the id suffix counter derives from the on-disk
+## listing, so a freed id — base or suffixed — is reusable the
+## moment the directory is gone.
+func _deletion_frees_the_slot() -> void:
+	var save := _save()
+	var roster := _roster(save)
+	# A full store set with the backup chain populated: re-save
+	# the record and the campaign so .bak1/.bak2 exist on disk.
+	var created := roster.create_character("Slot Cycle", "great-axe")
+	_expect(str(created.get("status", "")) == "ok", "slot: the first create was refused")
+	var slot_id := str(created.get("character_id", ""))
+	_expect(slot_id == "slot-cycle", "slot: unexpected first id %s" % slot_id)
+	var record: Dictionary = created.get("record", {})
+	for i in 3:
+		_expect(save.save_store("character", record, slot_id),
+				"slot: record re-save %d failed" % i)
+	var selected := roster.select_character(slot_id)
+	_expect(str(selected.get("status", "")) == "ok", "slot: the character would not select")
+	var session: CampaignSession = selected.get("session")
+	session.begin_run(3)
+	_expect(session.save_campaign(save), "slot: the campaign failed to save")
+	_expect(session.save_campaign(save), "slot: the campaign re-save failed")
+	var slot_dir := ROOT.path_join("characters").path_join(slot_id)
+	for leaf in ["character.json", "character.json.bak1", "character.json.bak2",
+			"run.json", "run.json.bak1"]:
+		_expect(FileAccess.file_exists(slot_dir.path_join(leaf)),
+				"slot: expected %s on disk before deletion" % leaf)
+	# Delete (the session is dropped, as return-to-title drops
+	# it), then scan the WHOLE save root: no path and no file's
+	# contents may still name the deleted id, profile included.
+	session = null
+	var removed := roster.delete_character(slot_id)
+	_expect(str(removed.get("status", "")) == "ok", "slot: the delete was refused")
+	var residue := _residue_of(slot_id)
+	_expect(residue.is_empty(),
+			"slot: residue of %s survived deletion: %s" % [slot_id, residue])
+	_expect(not roster.has_character(slot_id), "slot: the deleted character is still listed")
+	# Same session, same name: the base id itself comes back —
+	# the slot was freed, not merely vacated under a suffix.
+	var recreated := roster.create_character("Slot Cycle", "longbow")
+	_expect(str(recreated.get("status", "")) == "ok", "slot: the recreate was refused")
+	_expect(str(recreated.get("character_id", "")) == slot_id,
+			"slot: the recreate took id %s, not the freed %s"
+					% [str(recreated.get("character_id", "")), slot_id])
+	# The recreated character is fully usable: select, run, save.
+	var reselected := roster.select_character(slot_id)
+	_expect(str(reselected.get("status", "")) == "ok", "slot: the recreate would not select")
+	var new_session: CampaignSession = reselected.get("session")
+	new_session.begin_run(1)
+	_expect(new_session.save_campaign(save), "slot: the recreated campaign failed to save")
+	new_session = null
+	# Delete a second time: the id is just as gone, and a fresh
+	# pair of services over the same root reports no problems.
+	var removed_again := roster.delete_character(slot_id)
+	_expect(str(removed_again.get("status", "")) == "ok", "slot: the second delete was refused")
+	_expect(_residue_of(slot_id).is_empty(),
+			"slot: residue of %s survived the second deletion" % slot_id)
+	var third := roster.create_character("Slot Cycle", "greatstaff")
+	_expect(str(third.get("character_id", "")) == slot_id,
+			"slot: the third create did not retake the freed id")
+	var fresh_save := _save()
+	var fresh := _roster(fresh_save)
+	_expect(fresh.has_character(slot_id), "slot: a fresh roster lost the recreated character")
+	_expect(fresh_save.problems().is_empty(),
+			"slot: a fresh save service reports problems after the cycle: %s"
+					% [fresh_save.problems()])
+	# Suffix slots free too: with pair and pair-2 both present,
+	# deleting either one makes exactly its own id available again.
+	var pair_one := str(roster.create_character("Pair", "great-axe").get("character_id", ""))
+	var pair_two := str(roster.create_character("Pair", "longbow").get("character_id", ""))
+	_expect(pair_one == "pair" and pair_two == "pair-2",
+			"slot: unexpected pair ids %s / %s" % [pair_one, pair_two])
+	_expect(str(roster.delete_character(pair_one).get("status", "")) == "ok",
+			"slot: deleting pair was refused")
+	_expect(str(roster.create_character("Pair", "greatstaff").get("character_id", "")) == "pair",
+			"slot: the freed base id was not retaken while pair-2 lives")
+	_expect(str(roster.delete_character(pair_two).get("status", "")) == "ok",
+			"slot: deleting pair-2 was refused")
+	_expect(str(roster.create_character("Pair", "wand-and-tome").get("character_id", "")) == "pair-2",
+			"slot: the freed suffix id was not retaken")
+	# No hidden cap: a batch created, fully deleted, and created
+	# again never meets a refusal — cycles do not accumulate.
+	for cycle in 2:
+		var batch: Array[String] = []
+		for display_name in ["Batch A", "Batch B", "Batch C", "Batch D", "Batch E"]:
+			var made := roster.create_character(display_name, "great-axe")
+			_expect(str(made.get("status", "")) == "ok",
+					"slot: batch create refused %s in cycle %d" % [display_name, cycle])
+			batch.append(str(made.get("character_id", "")))
+		for character_id in batch:
+			_expect(str(roster.delete_character(character_id).get("status", "")) == "ok",
+					"slot: batch delete refused %s in cycle %d" % [character_id, cycle])
+
+
+## Every trace of `needle` under the save root: directory and
+## file paths that contain it, and files whose text contains it.
+## An empty result is the proof a deleted id is fully gone.
+func _residue_of(needle: String) -> Array[String]:
+	var found: Array[String] = []
+	_scan_residue(ROOT, needle, found)
+	return found
+
+
+func _scan_residue(path: String, needle: String, found: Array[String]) -> void:
+	if path.contains(needle):
+		found.append("path: " + path)
+	var dir := DirAccess.open(path)
+	if dir == null:
+		return
+	for name in dir.get_directories():
+		_scan_residue(path.path_join(name), needle, found)
+	for name in dir.get_files():
+		var file_path := path.path_join(name)
+		if file_path.contains(needle):
+			found.append("path: " + file_path)
+		if FileAccess.get_file_as_string(file_path).contains(needle):
+			found.append("contents: " + file_path)
 
 
 ## A below-floor campaign refuses plainly at selection: the

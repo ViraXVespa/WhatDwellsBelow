@@ -8,7 +8,9 @@ the flow layer's lifecycle, and no autoload has appeared. The
 behavioural half runs tests/roster_service_check.gd under Godot
 (when a binary is available): round-trips through real stores,
 record validation, suggested names, no aliasing between two
-characters' campaigns, deletion discipline, and the below-floor
+characters' campaigns, deletion discipline, deletion freeing the
+slot for reuse (a whole-root residue scan plus create → delete →
+recreate cycles retaking the same ids), and the below-floor
 refusal surfacing at selection.
 """
 
@@ -60,6 +62,14 @@ class TestRosterShape(unittest.TestCase):
 
     def test_no_autoload_state_hub(self):
         self.assertNotIn("[autoload]", _read("project.godot"))
+
+    def test_slot_freeing_cycle_is_checked(self):
+        # The create → delete → recreate proof lives in the
+        # behavioural check script; guard its presence so the
+        # slot-freeing property cannot silently lose its test.
+        check = _read("tests/roster_service_check.gd")
+        self.assertIn("_deletion_frees_the_slot", check)
+        self.assertIn("_residue_of", check)
 
     def test_codemap_names_the_roster(self):
         codemap = _read("design/codemap.md")
