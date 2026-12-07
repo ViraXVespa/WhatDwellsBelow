@@ -123,6 +123,17 @@ disciplines are the demo's, carried):
   stays in the final game as an easter egg.** The front door
   remains the guild hall's normal entry; the back door's
   destination is its own small interior, not the hall proper.
+  **The recreation is to be accurate** (Vira, 2026-12-07): a
+  faithful recreation of the original scene — the red-brick
+  room, the NPC in his purple-and-black garb, and the
+  blue-bordered black text box carrying his one line, "I AM
+  ERROR." — not a loose homage. Vira's reference screenshot
+  of the original is held in the rebuild hub's goal files
+  (`i-am-error-reference.jpg`) as the accuracy target for
+  whoever builds the room (its art flows through DepthDriver
+  like everything else; the fidelity lock's style governs
+  how the original's elements are rendered, not whether they
+  are the original's elements).
 
 ## Settled: within a tier, upgrade existing units before new construction
 
