@@ -14,7 +14,7 @@ Decided (Vira, 2026-12-07, design inbox):
   gathering slot**. A two-hander fills both hand slots; a one-hander
   and a sidearm fill one each. The gathering slot holds the gathering
   tool and its paired kit, and never competes with the hand slots.
-  (The skill counts each configuration carries are settled in
+  (The ability counts each configuration carries are settled in
   `design/systems/combat.md`.)
 
 ### Gather equipment: tool+kit pairings, owned here
