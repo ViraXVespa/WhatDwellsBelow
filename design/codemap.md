@@ -60,7 +60,7 @@ written or its code lands, whichever comes first.
 | CM-content-tilesets | content | design/content/tilesets.md | — | planned |
 | CM-content-ui-art | content | design/content/ui-art.md | — | planned |
 | CM-content-audio | content | design/content/audio.md | game/services/audio.gd (the audio service shell: music/sfx/voice bus layout and the one cue door over the cue table — empty until the Phase 5 audio rungs land cue content) | active |
-| CM-systems-quests | systems | design/systems/quests.md | — | planned |
+| CM-systems-quests | systems | design/systems/quests.md | game/services/quests.gd (the quest service: the domain store, the board discipline, event intake, the spawn lock); the generator and the record in game/quests/ (quest_generator.gd, quest_record.gd); the generator's tuning in data/sets/quest_tuning.json | active |
 | CM-systems-state-packets | systems | design/systems/state-packets.md | — | planned |
 | CM-overview | overview | design/overview.md | — | planned |
 | CM-systems-input | systems | design/systems/input.md | game/services/input.gd (the input service); the facades and mechanics in game/input/ (bind_table.gd the single home for binds, binds.gd, bind_pool.gd, bind_migrate.gd, letter_fit.gd, pad.gd, prompts.gd, look.gd, capture.gd) | active |
