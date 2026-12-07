@@ -247,6 +247,32 @@ starts well after Phase 1 (see its row).
 | 10.1 Fidelity references created by Vira herself through the DepthDriver studio (its native fidelity-reference feature), once the studio is live on her machine — the yardstick the field test is measured against. **Start-condition annotation (2026-12-07, from the main chat's DepthDriver-perspective review):** although this phase is cross-cutting "from the spike onward," 10.1 realistically starts **well after Phase 1** — it depends on two DepthDriver-side things that do not exist yet: the studio fidelity-reference feature itself (a real studio build, tied to DepthDriver's model review area), and the DepthDriver studio actually running on Vira's laptop (still owed on the DD side). The fidelity yardstick is not available during the spike | Vira | DD studio fidelity-reference feature (DD-side); the studio running on Vira's laptop (DD-side) | not started | pending |
 | 10.2 Field-test feedback loop running: findings go back to DepthDriver through its own PR process; DD fixes land upstream and the pin moves to include them. The standing, plan-wide form of the per-item feedback step. One of the loop's instruments is DepthDriver's smoke system: as each content type flows in Phase 5, that type's DepthDriver smoke cases are what keep its DD path verified afterward — the smoke watcher runs them on Vira's laptop; the connection is deliberate, not accidental (Phase 5's flows leave the cases behind as part of their done-state). The smoke system is fully built on the DD side: engine (DD PR #153), watch mode (DD PRs #160/#164/#166), studio Smoke page with Build-page setup badges (DD PR #162, merged 2026-12-07) | game | Phase 1 onward | not started | pending |
 
+## Future phase — Content migration + generation checklist (recorded 2026-12-07)
+
+Recorded ahead of its slot at Vira's direction (2026-12-07); not
+work to start now. At some point before initial release/testing,
+ALL of the relevant data — and the reference images/assets — must
+be transferred out of the WDB demo, and everything set up as one
+huge checklist of things to generate and implement via DepthDriver
+to get the full game ready for initial release and testing. In
+other words: a content migration + generation-checklist phase that
+inventories what the demo has, carries over what the full game
+reuses (data + reference material), and turns the remainder into a
+tracked generate/implement checklist driven through DepthDriver.
+
+No sequencing decision was made beyond "at some point": it
+naturally sits after the integration phases above have exercised
+the DepthDriver machinery (Phases 5–10 territory) and before
+Phase 11's release/testing work consumes its output. Scheduling it
+becomes a real question once those earlier phases are far enough
+along; until then this section is the record, not a queue entry.
+
+| Item | Owner | Depends on | State | Feedback |
+|---|---|---|---|---|
+| M.1 Demo inventory: everything the demo holds that the full game might reuse — data, reference images/assets — catalogued against the full game's settled content list | game | Phases 5–10 substantially exercised | not started — future phase, recorded ahead of its slot | pending |
+| M.2 Carry-over: the reusable data + reference material transferred out of the demo into the full game's DepthDriver store / repo as the migration's input | game | M.1 | not started | pending |
+| M.3 The generation checklist: the remainder becomes one tracked checklist of things to generate and implement via DepthDriver, worked through to initial-release/testing readiness | game | M.2 | not started | pending |
+
 ## Phase 11 — First build → itch pipeline
 
 The integration pass's end-point — last overall; the Phase 9
