@@ -1,8 +1,7 @@
-# Changelog mechanics — proposal
+# Changelog mechanics
 
-Status: **proposal, awaiting Vira's approval** (drafted 2026-12-07).
-Nothing here is in force yet. The open choices at the end are questions
-for Vira, not decisions.
+Status: **settled — decided by Vira, 2026-12-07.** This takes effect
+when this PR merges. The decisions are recorded at the end.
 
 ## Why the demo's scheme is not carried over
 
@@ -32,17 +31,53 @@ a PR was merged**.
 - **CI validates** that a PR carries its entry. CI checks; it never
   writes to the repo.
 
-## The proposed scheme
+## The scheme
 
 ### Entries ride in the PR
 
-Each PR adds exactly one small entry file to an *unreleased* folder
-alongside the changelog. The entry says, in plain words, what changed,
-and declares how the change bumps the version (the vocabulary is an
-open choice below). Because the entry merges with the change, the
-merged tree already contains its own history — there is nothing left
-for a bot to write afterwards. The first requirement is met by
-construction.
+Each PR adds exactly one small entry file to the *unreleased* folder,
+`design/changelog/unreleased/`, alongside the changelog itself in
+`design/changelog/`. There are no exempt changes: docs and protocol
+changes get entries like everything else (see "Inclusions, not
+exclusions" below).
+
+The entry says, in plain words, what changed, and declares two things:
+
+- **Its bump** — one of **major**, **minor**, or **patch**.
+- **Whether it ships** — whether the change affects the game build
+  (`ship: yes`) or not (`ship: no`, for docs- and protocol-only
+  changes).
+
+The entry file is named for the version it will release as, in the
+same `M.m.p` shape used everywhere else, plus a short slug so several
+entries aiming at the same version stay distinct files:
+`0.2.0-lantern-light-falloff.md`. The version in the name is the one
+derived when the PR is written — the latest tag raised by the largest
+pending bump, the entry's own included. The name is a label, not a
+promise: if a larger bump lands before the release, the release still
+takes the larger version, and the release PR assembles entries by
+their contents, not by their filenames.
+
+Because the entry merges with the change, the merged tree already
+contains its own history — there is nothing left for a bot to write
+afterwards. The first requirement is met by construction.
+
+### Inclusions, not exclusions
+
+Nothing is exempt from the entry requirement, so there is no
+exemption list to argue about. Instead, the `ship` declaration sorts
+out what a release *does*:
+
+- A release whose entries include at least one `ship: yes` change
+  triggers a **game rebuild and an itch.io upload**, as releases
+  normally do.
+- A release made only of `ship: no` entries — docs, protocol, and
+  other changes that do not touch the game build — is still recorded,
+  versioned, and tagged, but it **does not rebuild or upload the
+  game**. Nothing ships because nothing changed in the build.
+
+The version derivation below is the same either way; the `ship` flags
+only decide whether a release rebuilds the game.
 
 ### The version is derived, not stamped
 
@@ -58,20 +93,48 @@ read from the shape of the commit graph — so the answer is the same
 whether PRs landed as squash merges, merge commits, or rebases. The
 second requirement is met by construction.
 
+### Direct pushes to main: the audit
+
+Entries normally arrive by PR, where CI checks them before merge. A
+direct push to main skips that gate, so the same check also runs as
+an **audit on every push to main**, over the commits the push brought
+in:
+
+- If the push changed things and no entry arrived in the same push,
+  **CI fails on main and opens a tracking issue naming the push**.
+  Failing checks and opening issues are CI's only teeth — it still
+  never writes a commit.
+- The remedy is a small follow-up PR that adds the missing entry. It
+  joins the unreleased pool like any other entry, and the derived
+  version comes out exactly as it would have if the entry had ridden
+  in with the change — the audit delays the paperwork, never the
+  arithmetic.
+- PR merges pass the audit naturally, because the entry rides in with
+  the merge. A release merge passes because the assembled changelog
+  file accounts for the entries it consumed.
+
+So a direct push is never silently unrecorded: either its entry is
+with it, or the omission is a red check and an open issue until the
+follow-up lands.
+
 ### A release is a tag placed on a merge commit
 
 Cutting a release is a deliberate act, not a background process:
 
 1. A *release PR* assembles the unreleased entries into the changelog
-   file for the new version (named for it, e.g. `0.2.0.md`), writes
-   that version into the game's version file, and empties the
-   unreleased folder. It is an ordinary PR — reviewed like any other,
-   and merged in whatever style suits it.
-2. The release tag (`v0.2.0`) is placed **on that merge commit**.
-   Tagging creates no commits, so clones never drift from a release;
-   they pick the tag up on any ordinary fetch.
+   file for the new version (named for it, e.g.
+   `design/changelog/0.2.0.md`), writes that version into the game's
+   version file, and deletes the entry files from the unreleased
+   folder. It is an ordinary PR — reviewed like any other, and merged
+   in whatever style suits it.
+2. When the release PR merges, **CI places the release tag**
+   (`v0.2.0`) **on that merge commit** — no human step. Tagging
+   creates no commits, so clones never drift from a release; they
+   pick the tag up on any ordinary fetch.
 3. The GitHub release notes are assembled from the same entry files,
    so the published notes and the in-repo changelog cannot disagree.
+4. Whether the release also rebuilds the game and uploads it to
+   itch.io follows the entries' `ship` flags, as described above.
 
 Between releases, the version file still shows the last released
 version. A build that needs to name an in-between state derives it at
@@ -80,14 +143,19 @@ it back.
 
 ### CI's whole job
 
-- On a PR: fail if a change that needs an entry adds none, adds more
-  than one, or adds a malformed one (missing bump, empty summary, or a
-  filename that collides with an existing entry).
+- On a PR: fail if a change adds no entry, adds more than one, or
+  adds a malformed one (missing bump, missing `ship` declaration,
+  empty summary, or a filename that collides with an existing entry).
+- On a push to main: run the audit described above — fail and open a
+  tracking issue if changes arrived without their entry.
 - On a release PR: additionally check that the assembled changelog
-  file's version equals the derived next version, and that the version
-  file matches it.
+  file's version equals the derived next version, and that the
+  version file matches it.
+- When a release PR merges: place the release tag on the merge
+  commit.
 - CI never commits, never edits an entry, and never moves a version
-  on its own initiative.
+  on its own initiative. Placing a tag is none of those things — a
+  tag is a ref, not a commit.
 
 ## Numbering
 
@@ -100,21 +168,27 @@ WhatDwellsBelow-tools adopts the **same mechanics** on its own
 independent semver: the same entry-in-PR flow and tag-derived
 versions, with its own tags and its own numbering.
 
-## Open choices for Vira
+## Decided
 
-1. **Entry file naming** — by PR number, by short slug, or by date
-   plus slug? PR numbers are unique for free but are only known once
-   the PR is open; slugs read better in a folder listing.
-2. **Where the changelog lives** — under `design/` with the game docs,
-   where the demo kept it, or in a top-level `changelog/` folder of
-   its own? The unreleased-entries folder goes with it either way.
-3. **Who places the release tag** — a person runs one command after
-   the release PR merges, or CI places it when a release PR merges?
-   Either way it is a tag on an existing commit, never a new commit.
-4. **Bump vocabulary** — plain semver words (major / minor / patch),
-   or the demo's epoch / series / patch labels?
-5. **Which PRs are exempt from the entry requirement** — docs-only and
-   protocol-only PRs are the obvious candidates; is anything else?
-6. **Entry files at release time** — moved into the release changelog
-   file and deleted from the unreleased folder (as proposed above),
-   or kept in place and marked released?
+Settled by Vira, 2026-12-07:
+
+1. **Direct pushes to main** — allowed, and covered by the push
+   audit: CI re-checks every push, fails on main, and opens a
+   tracking issue when changes arrive without their entry; a
+   follow-up PR supplies it.
+2. **Entry file naming** — the `M.m.p` version the entry will release
+   as, derived when the PR is written, plus a short slug suffix so
+   entries targeting the same version stay distinct.
+3. **Changelog location** — under `design/` (`design/changelog/`),
+   with the unreleased-entries folder alongside it.
+4. **Release tag** — CI places it on the release PR's merge commit
+   when the release PR merges. No human step, and no bot commits: a
+   tag is a ref, not a commit.
+5. **Bump vocabulary** — major / minor / patch.
+6. **Inclusions, not exclusions** — no change is exempt from the
+   entry requirement, docs and protocol changes included. Each entry
+   declares whether it ships; a release triggers a game rebuild and
+   an itch.io upload only when it contains at least one
+   game-affecting entry.
+7. **Entry files at release time** — assembled into the release's
+   changelog file and deleted from the unreleased folder.
