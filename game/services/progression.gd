@@ -39,6 +39,37 @@ extends RefCounted
 ## run state is the session's), under PENDING_KEY in the session's
 ## run dict, so it persists with the resumable run and survives a
 ## mid-run quit exactly as the run does.
+##
+## The store also records the DEEPEST FLOOR the character has
+## stood on — a permanent fact (meta-progression.md: how far down
+## a character has reached stays reached). Flow notes it at the
+## descent seams (the descent leg and the next-floor leg, the
+## seams that move the run's floor), and attaching a session
+## folds in the floor of a run resumed from before the record
+## existed. The record is the input to out-levelling, below.
+##
+## OUT-LEVELLING — the determination the quest generator's
+## guardian gate consumes (quests.md: errands may target
+## guardians "once the player out-levels a biome"). Who decides
+## out-levelling is progression's to answer; the generator
+## consumes the determination and does not invent the formula.
+## THE READING IMPLEMENTED HERE — flagged for Vira's review,
+## because the docs name the concept but settle no formula: a
+## biome is out-levelled once the character's deepest floor lies
+## PAST the biome's final floor — the character has descended
+## through the whole biome and out its bottom, which under the
+## stairs rule (dungeon-generation.md: stairs stay locked until
+## the floor's boss falls, and stairs are the only way deeper)
+## means its Gate Master has fallen. "Out-level" is read as
+## levelled-past in the descent — the floors are the game's
+## levels. A Combat-Level threshold would need a per-biome
+## expected-level table that no doc settles (enemy scaling math
+## is explicitly deferred — shapes only), so this reading is
+## built from settled facts alone: the descent's shape and the
+## deepest-floor record. The caller supplies each biome's final
+## floor (biome ids and spans are content, not framework — the
+## same caller-supplied-definitions pattern as the milestone
+## keying below).
 
 const STORE_ID := "progression"
 const STORE_VERSION := 1
@@ -87,6 +118,7 @@ var _character_id := ""
 var _xp: Dictionary = {}
 var _stats: Dictionary = {}
 var _claimed: Array[String] = []
+var _deepest_floor := 0
 
 # The attached campaign session and the run XP pending on it.
 var _session: CampaignSession = null
@@ -103,7 +135,8 @@ func bind(save: SaveService, game_data: GameDataService) -> void:
 	_game_data = game_data
 	_save.register_store(STORE_ID, SaveService.SCOPE_CHARACTER,
 			STORE_VERSION,
-			{"xp": {}, "stats": {}, "milestones_claimed": []},
+			{"xp": {}, "stats": {}, "milestones_claimed": [],
+				"deepest_floor": 0},
 			Callable(self, "_validate_progression"))
 	_load_config()
 
@@ -172,6 +205,11 @@ func _validate_progression(data: Dictionary) -> Array[String]:
 			for entry in (data["milestones_claimed"] as Array):
 				if typeof(entry) != TYPE_STRING:
 					problems.append("key milestones_claimed: entries must be ids")
+	if data.has("deepest_floor"):
+		var deepest: Variant = data["deepest_floor"]
+		if (typeof(deepest) != TYPE_INT and typeof(deepest) != TYPE_FLOAT) \
+				or int(deepest) < 0:
+			problems.append("key deepest_floor: expected a non-negative floor number")
 	return problems
 
 
@@ -197,6 +235,10 @@ func open_character(character_id: String) -> bool:
 	_claimed.clear()
 	for entry in (data.get("milestones_claimed", []) as Array):
 		_claimed.append(str(entry))
+	# A store written before the field existed loads with the
+	# registered default (0) filled by the save service — the
+	# field is purely additive, so the store stays version 1.
+	_deepest_floor = int(data.get("deepest_floor", 0))
 	for track in track_ids():
 		if not _xp.has(track):
 			_xp[track] = 0.0
@@ -212,6 +254,7 @@ func close_character() -> void:
 	_xp.clear()
 	_stats.clear()
 	_claimed.clear()
+	_deepest_floor = 0
 	detach_session()
 
 
@@ -226,6 +269,7 @@ func _persist() -> void:
 		"xp": _xp.duplicate(true),
 		"stats": _stats.duplicate(true),
 		"milestones_claimed": _claimed.duplicate(),
+		"deepest_floor": _deepest_floor,
 	}, _character_id)
 
 
@@ -276,6 +320,12 @@ func attach_session(session: CampaignSession) -> void:
 	var held: Dictionary = run.get(PENDING_KEY, {})
 	for track in held.keys():
 		_pending[str(track)] = float(held[track])
+	# A run resumed from before the deepest-floor record existed
+	# (or from any gap in the descent seams' noting) states the
+	# floor it stands on in its run state; that floor was reached,
+	# so the record folds it in.
+	if _character_id != "" and _session.is_run_active():
+		_fold_floor(_session.current_floor())
 
 
 func detach_session() -> void:
@@ -292,6 +342,50 @@ func _write_pending() -> void:
 	else:
 		run[PENDING_KEY] = _pending.duplicate(true)
 	_session.replace_run(run)
+
+
+# --- Deepest floor and out-levelling --------------------------------
+
+## Note that the character has stood on `floor_number` — flow
+## calls this at the descent seams, when the run's floor is
+## actually entered and saved. The record only ever grows: how
+## far down a character has reached stays reached. A note with
+## no character open is refused and recorded, never silent.
+func note_floor_reached(floor_number: int) -> void:
+	if _character_id == "":
+		_add_problem("floor note refused: progression is not open on a character")
+		return
+	_fold_floor(floor_number)
+
+
+func _fold_floor(floor_number: int) -> void:
+	if floor_number > _deepest_floor:
+		_deepest_floor = floor_number
+		_persist()
+
+
+## The deepest floor the character has reached, for consumers
+## (the quest roll context is the first). Never below 1: floor 1
+## is the descent's entrance, reached by standing at its top —
+## a character who has never descended reads 1, so the first
+## board can offer the first floor's errands.
+func deepest_floor() -> int:
+	return maxi(_deepest_floor, 1)
+
+
+## The biomes the character out-levels, for quest generation
+## (see the header for the reading, flagged for review):
+## `biome_final_floors` maps each candidate biome's subject id
+## to the final floor of its span, and a biome is out-levelled
+## when the character's deepest floor lies past that final
+## floor. Sorted, so consumers are deterministic.
+func outlevelled_biomes(biome_final_floors: Dictionary) -> Array[String]:
+	var out: Array[String] = []
+	for biome in biome_final_floors.keys():
+		if _deepest_floor > int(biome_final_floors[biome]):
+			out.append(str(biome))
+	out.sort()
+	return out
 
 
 # --- Grants -----------------------------------------------------------

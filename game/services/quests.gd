@@ -48,6 +48,7 @@ const STORE_VERSION := 1
 var _save: SaveService
 var _game_data: GameDataService
 var _loc: LocService
+var _progression: ProgressionService
 var _generator: QuestGenerator
 var _rng := RandomNumberGenerator.new()
 var _character_id := ""
@@ -78,6 +79,18 @@ func bind(save: SaveService, game_data: GameDataService,
 				+ "the generator falls back to the shipped offer parameters")
 	_generator = QuestGenerator.new(tuning)
 	_generator.register_starter_templates()
+
+
+## The composer hands the service the progression service: the
+## roll context's deepest floor and out-levelled biomes are
+## progression's facts (its deepest-floor record and its
+## out-levelling determination), computed at roll time when the
+## caller does not state them. Without the binding, a roll
+## context the caller leaves unstated falls back to the
+## generator's own defaults (the entrance floor, nothing
+## out-levelled).
+func bind_progression(progression: ProgressionService) -> void:
+	_progression = progression
 
 
 ## Register the quest domain store with the save service's
@@ -177,20 +190,43 @@ func delved() -> bool:
 
 # --- The board --------------------------------------------------------
 
+## The effective roll context for a roll: the caller's statement
+## of the player's position wins key by key, and any key the
+## caller does not state is computed from progression — the
+## deepest floor from its record, the out-levelled biomes from
+## its determination over the guardian pool's biome spans. The
+## generator consumes the result unchanged; nothing about the
+## roll itself moves.
+func roll_context(context: Dictionary = {}) -> Dictionary:
+	var effective := context.duplicate(true)
+	if not effective.has("deepest_floor"):
+		effective["deepest_floor"] = _progression.deepest_floor() \
+				if _progression != null else 1
+	if not effective.has("outlevelled_biomes"):
+		var outlevelled: Array = []
+		if _progression != null and _generator != null:
+			outlevelled = _progression.outlevelled_biomes(
+					_generator.guardian_biome_final_floors())
+		effective["outlevelled_biomes"] = outlevelled
+	return effective
+
+
 ## Populate the board when it is due a roll: no quest active, and
 ## either the board has never been rolled or a delve has happened
 ## since the last roll. This is the ONLY door that rolls offers,
 ## and it refuses while a quest is active (the remaining posters
 ## stay in place) and before a delve (offers are a commitment).
+## The context is the caller's statement of the player's
+## position; keys it omits are computed (see roll_context).
 ## Returns whether it rolled.
-func populate_board(context: Dictionary) -> bool:
+func populate_board(context: Dictionary = {}) -> bool:
 	if not is_open() or _generator == null:
 		return false
 	if active_count() > 0:
 		return false
 	if not offered().is_empty() and not delved():
 		return false
-	_state["offered"] = _generator.roll_offers(context, _rng)
+	_state["offered"] = _generator.roll_offers(roll_context(context), _rng)
 	_state["delved"] = false
 	_persist()
 	return true
@@ -432,6 +468,14 @@ func _reconcile_lock() -> void:
 ## placeholders). Subject ids stand in for display names until
 ## DepthDriver content flows — names are the export/string
 ## junction's to resolve, and the id is the honest placeholder.
+##
+## This is the one formatter every title goes through, so the
+## numeric normalization lives here, not at call sites: a record
+## that has ridden the store comes back from JSON with every
+## number a float, and the string door renders 5.0 as "5.0" —
+## a whole-number argument must read "5" whether the record was
+## built in memory or loaded. Whole floats become ints here;
+## genuinely fractional values are left exactly as they are.
 func offer_title(record: Dictionary) -> String:
 	if _loc == null:
 		return str(record.get("title_key", ""))
@@ -439,6 +483,11 @@ func offer_title(record: Dictionary) -> String:
 	if str(args.get("name", "")) == "":
 		args["name"] = str(args.get("target", ""))
 	args["floor"] = int(record.get("floor", 0))
+	for key in args.keys():
+		var value: Variant = args[key]
+		if typeof(value) == TYPE_FLOAT and float(value) == floor(float(value)) \
+				and absf(float(value)) < 9007199254740992.0:
+			args[key] = int(float(value))
 	return _loc.text(str(record.get("title_key", ""))).format(args)
 
 

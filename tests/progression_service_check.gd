@@ -13,7 +13,11 @@ extends SceneTree
 ## resolution (extraction keeps all; death and Dispel keep the
 ## 20% fragment, endings equal), pending XP surviving a mid-run
 ## quit through the run store, and the stat layer with its
-## milestone keying persisting across service instances.
+## milestone keying persisting across service instances, the
+## deepest-floor record and the out-levelling determination the
+## quest generator's guardian gate consumes, and the golden
+## progression save (written before the deepest-floor field
+## existed) loading with the field's default filled.
 ##
 ## Run it headlessly after an import:
 ##
@@ -44,6 +48,8 @@ func _run() -> void:
 	_pairing_and_combat_level()
 	_venue_and_resolution()
 	_stats_and_milestones()
+	_deepest_floor_and_outlevelling()
+	_golden_save()
 	if _failures.is_empty():
 		print("WDB PROGRESSION CHECK OK")
 		quit(0)
@@ -313,4 +319,93 @@ func _stats_and_milestones() -> void:
 			"stats: lifetime totals persist across instances")
 	_expect(prog2.claimed_milestones() == ["check-first-blood"],
 			"stats: milestone claims persist across instances")
+	prog2.close_character()
+
+
+# --- Deepest floor and out-levelling -------------------------------------
+
+func _deepest_floor_and_outlevelling() -> void:
+	# A note with no character open is refused loudly, never
+	# silently eaten.
+	var closed := _progression(_save_service())
+	closed.note_floor_reached(3)
+	_expect(not closed.problems().is_empty(),
+			"deepest: a note with no character open was not refused")
+	var save := _save_service()
+	var prog := _progression(save)
+	_expect(prog.open_character("deep-delver"), "deepest: the character opens")
+	# A fresh character stands at the entrance: the read floors
+	# at floor 1, and nothing is out-levelled.
+	_expect(prog.deepest_floor() == 1,
+			"deepest: a fresh character reads the entrance floor")
+	_expect(prog.outlevelled_biomes({"ashen-reach": 5}).is_empty(),
+			"outlevelled: nothing is out-levelled before any descent")
+	# Standing ON a biome's final floor is not passing it: the
+	# Gate Master at that floor has not fallen until the
+	# character stands deeper (the stairs rule).
+	prog.note_floor_reached(5)
+	_expect(prog.deepest_floor() == 5, "deepest: the record takes the noted floor")
+	_expect(prog.outlevelled_biomes({"ashen-reach": 5}).is_empty(),
+			"outlevelled: a biome's final floor alone does not out-level it")
+	prog.note_floor_reached(6)
+	_expect(prog.outlevelled_biomes({"ashen-reach": 5}) == ["ashen-reach"],
+			"outlevelled: one floor past the biome's end out-levels it")
+	_expect(prog.outlevelled_biomes({"ashen-reach": 5, "frost-reach": 10,
+			"the-deep": 100}) == ["ashen-reach"],
+			"outlevelled: only fully passed biomes are named")
+	# The record never shrinks.
+	prog.note_floor_reached(3)
+	_expect(prog.deepest_floor() == 6,
+			"deepest: a shallower note does not shrink the record")
+	prog.close_character()
+	# The record persists across instances.
+	var prog2 := _progression(_save_service())
+	_expect(prog2.open_character("deep-delver"), "deepest: the character reopens")
+	_expect(prog2.deepest_floor() == 6,
+			"deepest: the record persists across instances")
+	# A resumed run's floor folds in on attach: the session
+	# stands on floor 9, deeper than the record.
+	var session := CampaignSession.open(save, "deep-delver")
+	_expect(session != null, "deepest: the campaign session opens")
+	session.begin_run(9)
+	prog2.attach_session(session)
+	_expect(prog2.deepest_floor() == 9,
+			"deepest: a resumed run's floor folds in on attach")
+	prog2.detach_session()
+	prog2.close_character()
+
+
+# --- The golden save -------------------------------------------------------
+
+## The golden progression save (tests/fixtures/saves/golden/
+## progression/v1.json) is the store's shipped v1 shape — written
+## before the deepest-floor field existed. It loads clean through
+## the real discipline, presents its XP and stat layer exactly,
+## and gains the field by the additive default (the store stays
+## version 1): the read floors at the entrance, and the record
+## grows and persists from there.
+func _golden_save() -> void:
+	var target := ROOT.path_join("characters/golden-delver")
+	DirAccess.make_dir_recursive_absolute(target)
+	var out := FileAccess.open(target.path_join("progression.json"), FileAccess.WRITE)
+	out.store_string(FileAccess.get_file_as_string(
+			"res://tests/fixtures/saves/golden/progression/v1.json"))
+	out.close()
+	var prog := _progression(_save_service())
+	_expect(prog.open_character("golden-delver"), "golden: the golden save did not open")
+	_expect_near(prog.permanent_xp("greatstaff"), 250.0,
+			"golden: the golden XP did not present")
+	_expect_near(prog.stat_total("kills"), 17.0,
+			"golden: the golden stat layer did not present")
+	_expect(prog.deepest_floor() == 1,
+			"golden: a pre-field save reads the entrance floor")
+	_expect(prog.problems().is_empty(),
+			"golden: unexpected problems %s" % str(prog.problems()))
+	prog.note_floor_reached(6)
+	_expect(prog.outlevelled_biomes({"ashen-reach": 5}) == ["ashen-reach"],
+			"golden: the grown record drives the determination")
+	prog.close_character()
+	var prog2 := _progression(_save_service())
+	_expect(prog2.open_character("golden-delver"), "golden: the golden save did not reopen")
+	_expect(prog2.deepest_floor() == 6, "golden: the grown record persisted")
 	prog2.close_character()
