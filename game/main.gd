@@ -50,6 +50,10 @@ func _ready() -> void:
 	_inventory = InventoryService.new()
 	_inventory.bind(_save, _game_data)
 	_inventory.register_store()
+	# The quest service computes its roll context from
+	# progression (the deepest-floor record and the out-levelling
+	# determination) when a caller does not state it.
+	_quests.bind_progression(_progression)
 	_input = InputService.new()
 	add_child(_input)
 	_input.bind(_save, _loc)

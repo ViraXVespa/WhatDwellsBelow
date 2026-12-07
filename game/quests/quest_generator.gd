@@ -31,11 +31,14 @@ extends RefCounted
 ##                       starts deeper is never offerable
 ##   outlevelled_biomes  the biome subject ids the caller has
 ##                       determined the player out-levels — the
-##                       gate for guardian targets. WHO decides
-##                       out-levelling (which levels, which
-##                       formula) is progression's open question;
-##                       the generator consumes the determination,
-##                       it does not invent the formula.
+##                       gate for guardian targets. Progression
+##                       makes the determination (its
+##                       deepest-floor reading — see
+##                       game/services/progression.gd); the
+##                       generator consumes it, it does not
+##                       invent the formula. The quest service
+##                       builds this context from progression
+##                       when the caller does not supply one.
 ##
 ## Boss targets (quests.md): Gate Masters and milestone bosses
 ## are NEVER valid targets — pool entries classed as either are
@@ -243,6 +246,29 @@ func active_cap() -> int:
 func template_weight(id: String) -> float:
 	var weights: Dictionary = _tuning.get("template_weights", {})
 	return float(weights.get(id, 0.0))
+
+
+## Each guardian-pool biome's final floor: for every biome the
+## guardian targets name, the deepest floor the pool places that
+## biome's boss content at. This is the caller-supplied span map
+## progression's out-levelling determination reads (biome spans
+## are content, and the pools are where this repo's content
+## states them) — with the shipped (empty) pools it is empty,
+## and no biome is out-levelled.
+func guardian_biome_final_floors() -> Dictionary:
+	var pools: Dictionary = _tuning.get("pools", {})
+	var finals: Dictionary = {}
+	for raw_entry in pools.get("guardian_targets", []):
+		if typeof(raw_entry) != TYPE_DICTIONARY:
+			continue
+		var entry: Dictionary = raw_entry
+		var biome := str(entry.get("biome", ""))
+		if biome == "":
+			continue
+		var top := int(entry.get("floor_max", 0))
+		if top > int(finals.get(biome, 0)):
+			finals[biome] = top
+	return finals
 
 
 ## The depth band a floor falls in (bands are the tuning's needs/

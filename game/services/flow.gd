@@ -97,10 +97,12 @@ func bind_save(save: SaveService) -> void:
 ## The composer hands flow the progression service: the title →
 ## hub leg opens it on the chosen character and attaches the
 ## session (pending run XP lives in the session's run state, so
-## the attachment is what lets grants land during a run), and the
-## run-end leg resolves the run through it at its save seam. Flow
-## owns none of progression's state — it drives the lifecycle the
-## session's own lifecycle dictates, nothing more.
+## the attachment is what lets grants land during a run), the
+## descent legs note each entered floor into its deepest-floor
+## record at their save seams, and the run-end leg resolves the
+## run through it at its save seam. Flow owns none of
+## progression's state — it drives the lifecycle the session's
+## own lifecycle dictates, nothing more.
 func bind_progression(progression: ProgressionService) -> void:
 	_progression = progression
 
@@ -201,6 +203,10 @@ func leg_hub_to_dungeon(floor_number: int) -> bool:
 		var before := _session.run_data()
 		_session.begin_run(floor_number)
 		if _session.save_campaign(_save):
+			# The floor is entered and the entry is saved: the
+			# descent's fact is progression's to record.
+			if _progression != null:
+				_progression.note_floor_reached(floor_number)
 			return true
 		_session.replace_run(before)
 		return false
@@ -222,6 +228,8 @@ func leg_next_floor() -> bool:
 		var before := _session.run_data()
 		_session.advance_floor()
 		if _session.save_campaign(_save):
+			if _progression != null:
+				_progression.note_floor_reached(_session.current_floor())
 			return true
 		_session.replace_run(before)
 		return false

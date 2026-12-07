@@ -100,6 +100,18 @@ class TestQuestCodeShape(unittest.TestCase):
         save = _read("game/services/save.gd")
         self.assertNotIn('"quests"', save)
 
+    def test_roll_context_is_computed_from_progression(self):
+        # The context keys a caller does not state are computed
+        # from progression: its binding is the seam, its spans
+        # come from the generator's guardian pool.
+        service = _read("game/services/quests.gd")
+        self.assertIn("func bind_progression(", service)
+        self.assertIn("func roll_context(", service)
+        generator = _read("game/quests/quest_generator.gd")
+        self.assertIn("func guardian_biome_final_floors(", generator)
+        main = _read("game/main.gd")
+        self.assertIn("_quests.bind_progression(_progression)", main)
+
 
 class TestQuestTuningSet(unittest.TestCase):
     def setUp(self):

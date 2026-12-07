@@ -13,7 +13,11 @@ extends SceneTree
 ## restore-on-load, single-delve progress reset, the story
 ## channel, and the generator over synthetic tuning (registry
 ## discipline, depth-scaled needs, fetch placement inside reach,
-## the boss-target filter, the guardian gate).
+## the boss-target filter, the guardian gate), the computed roll
+## context (progression's deepest-floor record and out-levelling
+## determination feeding the gate end to end), and offer titles
+## surviving the store's JSON round-trip whole ("5", never
+## "5.0").
 ##
 ## Run it headlessly after an import:
 ##
@@ -38,6 +42,8 @@ func _init() -> void:
 	_spawn_lock_lifecycle()
 	_single_delve_and_story()
 	_generator_over_synthetic_tuning()
+	_computed_roll_context()
+	_title_after_round_trip()
 	if _failures.is_empty():
 		print("WDB QUEST CHECK OK")
 		quit(0)
@@ -483,3 +489,137 @@ func _generator_over_synthetic_tuning() -> void:
 	rng.seed = 4242
 	var second := generator.roll_offers({"deepest_floor": 10, "outlevelled_biomes": []}, rng)
 	_expect(str(first) == str(second), "generator: a seeded roll did not repeat")
+
+
+# --- The computed roll context ------------------------------------------------
+
+## The roll context's unstated keys are progression's facts:
+## the deepest floor from its record, the out-levelled biomes
+## from its determination over the guardian pool's spans. A
+## caller's stated key wins over the computed one, key by key.
+## The guardian gate is then proven fed by the COMPUTED value
+## end to end: progression's record and the generator's own
+## spans in, the gate's behaviour out.
+func _computed_roll_context() -> void:
+	var root := "user://quest_check/context"
+	_wipe(root)
+	var save := SaveService.new(root)
+	save.bind_loc(_loc)
+	save.register_core_stores()
+	var prog := ProgressionService.new()
+	prog.bind(save, _game_data)
+	var quests := QuestService.new()
+	quests.bind(save, _game_data, _loc)
+	quests.register_store()
+	quests.bind_progression(prog)
+	_expect(prog.open_character("context-delver"), "context: progression open failed")
+	_expect(quests.open_character("context-delver"), "context: quest open failed")
+	# Nothing descended: the computed context is the entrance
+	# floor, and nothing out-levelled (the shipped guardian pool
+	# is empty, so there are no spans to judge against).
+	var effective := quests.roll_context({})
+	_expect(int(effective.get("deepest_floor", 0)) == 1,
+			"context: a fresh character's computed floor is not the entrance")
+	_expect((effective.get("outlevelled_biomes", []) as Array).is_empty(),
+			"context: a fresh character out-levels nothing")
+	# The computed floor follows progression's record; a stated
+	# key wins over the computed one.
+	prog.note_floor_reached(40)
+	effective = quests.roll_context({})
+	_expect(int(effective.get("deepest_floor", 0)) == 40,
+			"context: the computed floor did not follow progression's record")
+	effective = quests.roll_context({"deepest_floor": 10})
+	_expect(int(effective.get("deepest_floor", 0)) == 10,
+			"context: a stated floor lost to the computed one")
+	effective = quests.roll_context({"outlevelled_biomes": ["caller-biome"]})
+	_expect((effective.get("outlevelled_biomes", []) as Array) == ["caller-biome"],
+			"context: a stated out-levelled set lost to the computed one")
+	# Populate with no caller context at all rolls on the
+	# computed one (over the shipped empty pools, to the honest
+	# empty board).
+	_expect(quests.populate_board({}), "context: populate without a context did not roll")
+	_expect(quests.offered().is_empty(),
+			"context: shipped pools are empty, so the board must be")
+	quests.close_character()
+	prog.close_character()
+	# The gate, fed by the computed value: the synthetic
+	# generator's guardian pool spans ashen-reach to floor 5, so
+	# at deepest 5 the computed set is empty and the guardian
+	# stays gated; at 6 the set names the biome and culls come.
+	var generator := QuestGenerator.new(_synthetic_tuning())
+	generator.register_starter_templates()
+	var finals := generator.guardian_biome_final_floors()
+	_expect(int(finals.get("ashen-reach", 0)) == 5,
+			"context: the guardian pool's span for ashen-reach is not its final floor")
+	var gate_root := "user://quest_check/gate"
+	_wipe(gate_root)
+	var gate_save := SaveService.new(gate_root)
+	gate_save.register_core_stores()
+	var gate_prog := ProgressionService.new()
+	gate_prog.bind(gate_save, _game_data)
+	_expect(gate_prog.open_character("gate-delver"), "context: gate open failed")
+	gate_prog.note_floor_reached(5)
+	var gated := {"deepest_floor": gate_prog.deepest_floor(),
+		"outlevelled_biomes": gate_prog.outlevelled_biomes(finals)}
+	_expect((gated["outlevelled_biomes"] as Array).is_empty(),
+			"context: the computed set out-levels a biome the character still stands in")
+	var rng := RandomNumberGenerator.new()
+	for roll_index in 60:
+		rng.seed = 9000 + roll_index
+		for offer in generator.roll_offers(gated, rng):
+			_expect(str(offer["kind"]) != "guardian_cull",
+					"context: a guardian cull appeared on a computed context that gates it")
+	gate_prog.note_floor_reached(6)
+	var open_context := {"deepest_floor": gate_prog.deepest_floor(),
+		"outlevelled_biomes": gate_prog.outlevelled_biomes(finals)}
+	_expect((open_context["outlevelled_biomes"] as Array) == ["ashen-reach"],
+			"context: the computed set does not name the passed biome")
+	var guardian_saw := false
+	for roll_index in 60:
+		rng.seed = 9000 + roll_index
+		for offer in generator.roll_offers(open_context, rng):
+			if str(offer["kind"]) == "guardian_cull":
+				guardian_saw = true
+				_expect(str(offer["target_subject"]) == "ashen-guardian",
+						"context: a computed-context guardian cull targeted a non-guardian")
+	_expect(guardian_saw,
+			"context: no guardian cull appeared once the computed set out-levelled the biome")
+	gate_prog.close_character()
+
+
+# --- Titles after the store round-trip ------------------------------------------
+
+## A record built in memory carries an int count and its title
+## reads whole. The same record ridden through the store comes
+## back from JSON with every number a float — and the title
+## must read exactly the same ("5", never "5.0"): the formatter
+## (QuestService.offer_title, the one door titles go through)
+## normalizes whole floats back to ints. A genuinely fractional
+## argument is not the bug and renders as itself.
+func _title_after_round_trip() -> void:
+	var pair := _services("user://quest_check/titles")
+	var save: SaveService = pair[0]
+	var quests: QuestService = pair[1]
+	var record := _record("q-t", "cull", "enemy_killed", "ember-slime", 5)
+	_expect(quests.offer_title(record) == "Cull 5 ember-slime",
+			"titles: an in-memory title did not read whole")
+	_expect(save.save_store("quests", _unit([record], [], []), "delver-seven"),
+			"titles: seeding the unit was refused")
+	# A cold reopen over a fresh service pair: what comes back
+	# is what the file holds.
+	var save2 := SaveService.new("user://quest_check/titles")
+	save2.bind_loc(_loc)
+	save2.register_core_stores()
+	var quests2 := QuestService.new()
+	quests2.bind(save2, _game_data, _loc)
+	quests2.register_store()
+	_expect(quests2.open_character("delver-seven"), "titles: reopen failed")
+	var loaded: Dictionary = quests2.offered()[0]
+	_expect(typeof(loaded["title_args"]["count"]) == TYPE_FLOAT,
+			"titles: the round trip did not present the count as a float")
+	_expect(quests2.offer_title(loaded) == "Cull 5 ember-slime",
+			"titles: a round-tripped title rendered '%s'" % quests2.offer_title(loaded))
+	var fractional := _record("q-f", "cull", "enemy_killed", "ember-slime", 5)
+	fractional["title_args"] = {"target": "ember-slime", "count": 2.5}
+	_expect(quests2.offer_title(fractional) == "Cull 2.5 ember-slime",
+			"titles: a fractional argument did not render as itself")
