@@ -214,7 +214,7 @@ build even though its phase sits here.
 
 | Item | Owner | Depends on | State | Feedback |
 |---|---|---|---|---|
-| 8.1 Packet schema designed (contents, cadence, versioning) — `design/systems/state-packets.md` | game (design) | — | not started | pending |
+| 8.1 Packet schema designed (contents, cadence, versioning) — `design/systems/state-packets.md` | game (design) | — | done (PR #55) — design settled in `design/systems/state-packets.md`; the mechanical artifacts landed with it: the versioned schema file, `tools/validate_packets.py` (schema + per-kind/per-phase validation, the fail-loud version refusal, the latest-packet view), and golden packet fixtures per schema version (decision + event kinds; hub, dungeon, and menu phases; one `debug_truth` carrier) in the non-shipping playtest area. Emitting packets from the game is 8.2, not this item | none found |
 | 8.2 Packet surface implemented: the game emits machine-readable state packets; inputs are driven through the game's normal input path — no test-only way in | game | 8.1; alongside Phase 1/5 flow | not started | pending |
 | 8.3 AI playtester built in this repo's separated non-shipping area (architecture §11): consumes the packets, drives actual gameplay inputs | game | 8.2; real gameplay to test | not started | pending |
 

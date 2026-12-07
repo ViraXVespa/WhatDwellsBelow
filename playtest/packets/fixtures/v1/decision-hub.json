@@ -1,0 +1,188 @@
+{
+	"actions": {
+		"abilities": [
+			{
+				"available": true,
+				"id": "staff-strike"
+			},
+			{
+				"available": true,
+				"id": "arc-burst"
+			}
+		],
+		"extraction_possible": false,
+		"hub": {
+			"board_offers": [
+				{
+					"event": "enemy_killed",
+					"floor": 0,
+					"have": 0,
+					"id": "q-cull-0a1b2c3d",
+					"kind": "cull",
+					"need": 5,
+					"progress_mode": "persistent",
+					"reward": {
+						"gold": 25
+					},
+					"source": "board",
+					"spawn_lock": false,
+					"target_name": "",
+					"target_subject": "ember-slime",
+					"title_args": {
+						"count": 5,
+						"target": "ember-slime"
+					},
+					"title_key": "quest.title.cull",
+					"where": {
+						"biome": "ashen-reach",
+						"floor_max": 5,
+						"floor_min": 1
+					}
+				}
+			],
+			"forge": [
+				{
+					"affordable": true,
+					"id": "forge-roll-sword",
+					"price": 150
+				},
+				{
+					"affordable": false,
+					"id": "forge-roll-greatstaff",
+					"price": 420
+				}
+			],
+			"shop": [
+				{
+					"affordable": true,
+					"id": "minor-healing-potion",
+					"price": 40
+				},
+				{
+					"affordable": true,
+					"id": "trail-rations",
+					"price": 15
+				}
+			]
+		},
+		"interacts": [
+			{
+				"action": "read_board",
+				"target": "notice-board"
+			},
+			{
+				"action": "forge",
+				"target": "forge"
+			},
+			{
+				"action": "shop",
+				"target": "vendor"
+			}
+		]
+	},
+	"goals": {
+		"active_quests": [],
+		"events": [
+			{
+				"name": "quest_completed",
+				"quest": "q-extract-51f0aa19",
+				"sim_time": 96.0
+			}
+		],
+		"objectives": [
+			"Choose a quest from the board",
+			"Descend when ready"
+		]
+	},
+	"header": {
+		"build": "wdb 0.1.0 (golden fixture)",
+		"fixture": "campaign",
+		"run_id": "golden-hub-run",
+		"run_seed": 20261207
+	},
+	"kind": "decision",
+	"phase": "hub",
+	"player": {
+		"bag": {
+			"capacity": 20,
+			"count": 3,
+			"key_items": [
+				{
+					"count": 3,
+					"id": "minor-healing-potion"
+				}
+			]
+		},
+		"equipment": {
+			"special_equipped": "arc-burst",
+			"weapon": {
+				"abilities": [
+					{
+						"cooldown": 0,
+						"id": "staff-strike"
+					},
+					{
+						"cooldown": 0,
+						"id": "arc-burst"
+					}
+				],
+				"subject": "greatstaff"
+			}
+		},
+		"gold": {
+			"banked": 860,
+			"carried": 0
+		},
+		"position": {
+			"cell": {
+				"x": 6,
+				"y": 4
+			},
+			"floor": 0
+		},
+		"resources": {
+			"banked": {
+				"ashwood": 30,
+				"ember-ore": 12,
+				"soulshard": 4
+			},
+			"carried": {}
+		},
+		"skills": {
+			"defense": {
+				"level": 11,
+				"xp": 1100
+			},
+			"greatstaff": {
+				"level": 13,
+				"xp": 1610
+			},
+			"hitpoints": {
+				"level": 11,
+				"xp": 1155
+			},
+			"magic": {
+				"level": 14,
+				"xp": 1820
+			}
+		},
+		"status_effects": [],
+		"vitals": {
+			"adrenaline": {
+				"max": 100,
+				"now": 0
+			},
+			"hp": {
+				"max": 88,
+				"now": 88
+			},
+			"stamina": {
+				"max": 50,
+				"now": 50
+			}
+		}
+	},
+	"sim_time": 101.0,
+	"ver": 1,
+	"world": {}
+}

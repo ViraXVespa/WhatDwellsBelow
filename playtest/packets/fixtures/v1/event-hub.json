@@ -1,0 +1,21 @@
+{
+	"goals": {
+		"events": [
+			{
+				"name": "quest_completed",
+				"quest": "q-cull-0a1b2c3d",
+				"sim_time": 64.0
+			}
+		]
+	},
+	"header": {
+		"build": "wdb 0.1.0 (golden fixture)",
+		"fixture": "human",
+		"run_id": "golden-human-run",
+		"run_seed": 20261207
+	},
+	"kind": "event",
+	"phase": "hub",
+	"sim_time": 64.0,
+	"ver": 1
+}

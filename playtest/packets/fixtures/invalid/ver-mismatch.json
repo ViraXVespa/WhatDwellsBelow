@@ -1,0 +1,268 @@
+{
+	"actions": {
+		"abilities": [
+			{
+				"available": true,
+				"id": "staff-strike"
+			},
+			{
+				"available": false,
+				"id": "arc-burst"
+			}
+		],
+		"extraction_possible": false,
+		"interacts": [
+			{
+				"action": "mine",
+				"target": "node-f23-ember-ore-2"
+			},
+			{
+				"action": "attune",
+				"target": "crystal-f23-a"
+			}
+		]
+	},
+	"goals": {
+		"active_quests": [
+			{
+				"event": "enemy_killed",
+				"floor": 0,
+				"have": 0,
+				"id": "q-vanquish-89abcdef",
+				"kind": "vanquish",
+				"need": 1,
+				"progress_mode": "persistent",
+				"reward": {
+					"gold": 25
+				},
+				"source": "board",
+				"spawn_lock": true,
+				"target_name": "Gratash",
+				"target_subject": "gratash-the-named",
+				"title_args": {
+					"count": 1,
+					"name": "Gratash",
+					"target": "gratash-the-named"
+				},
+				"title_key": "quest.title.vanquish",
+				"where": {
+					"biome": "ashen-reach",
+					"floor_max": 6,
+					"floor_min": 2
+				}
+			}
+		],
+		"events": [
+			{
+				"name": "enemy_killed",
+				"sim_time": 408.0,
+				"target": "ember-slime"
+			},
+			{
+				"name": "quest_progressed",
+				"quest": "q-vanquish-89abcdef",
+				"sim_time": 408.0
+			}
+		],
+		"objectives": [
+			"Defeat Gratash",
+			"Reach an Extraction Gate"
+		]
+	},
+	"header": {
+		"build": "wdb 0.1.0 (golden fixture)",
+		"fixture": "progressed",
+		"run_id": "golden-dungeon-run",
+		"run_seed": 20261207
+	},
+	"kind": "decision",
+	"phase": "dungeon",
+	"player": {
+		"bag": {
+			"capacity": 20,
+			"count": 7,
+			"key_items": [
+				{
+					"count": 2,
+					"id": "minor-healing-potion"
+				},
+				{
+					"count": 1,
+					"id": "trail-rations"
+				}
+			]
+		},
+		"equipment": {
+			"special_equipped": "arc-burst",
+			"weapon": {
+				"abilities": [
+					{
+						"cooldown": 0,
+						"id": "staff-strike"
+					},
+					{
+						"cooldown": 3.5,
+						"id": "arc-burst"
+					}
+				],
+				"subject": "greatstaff"
+			}
+		},
+		"gold": {
+			"banked": 860,
+			"carried": 134
+		},
+		"position": {
+			"cell": {
+				"x": 14,
+				"y": 9
+			},
+			"floor": 23
+		},
+		"resources": {
+			"banked": {
+				"ashwood": 30,
+				"ember-ore": 12,
+				"soulshard": 4
+			},
+			"carried": {
+				"ashwood": 1,
+				"ember-ore": 3
+			}
+		},
+		"skills": {
+			"defense": {
+				"level": 11,
+				"xp": 1100
+			},
+			"greatstaff": {
+				"level": 13,
+				"xp": 1610
+			},
+			"hitpoints": {
+				"level": 11,
+				"xp": 1155
+			},
+			"magic": {
+				"level": 14,
+				"xp": 1820
+			}
+		},
+		"status_effects": [],
+		"vitals": {
+			"adrenaline": {
+				"max": 100,
+				"now": 25
+			},
+			"hp": {
+				"max": 88,
+				"now": 61
+			},
+			"stamina": {
+				"max": 50,
+				"now": 40
+			}
+		}
+	},
+	"sim_time": 412.5,
+	"ver": 2,
+	"world": {
+		"boss": {
+			"guardian_defeated": false,
+			"guardian_known": true
+		},
+		"enemies": [
+			{
+				"distance": 5.5,
+				"hp": {
+					"max": 30,
+					"now": 22
+				},
+				"id": "enemy-f23-118",
+				"named": false,
+				"telegraph": "lunge-windup",
+				"type": "ember-slime"
+			},
+			{
+				"distance": 8.0,
+				"hp": {
+					"max": 30,
+					"now": 30
+				},
+				"id": "enemy-f23-121",
+				"named": false,
+				"type": "ember-slime"
+			}
+		],
+		"floor": {
+			"biome": "ashen-reach",
+			"number": 23
+		},
+		"interactables": [
+			{
+				"distance": 18.0,
+				"id": "gate-f23-a",
+				"kind": "extraction_gate",
+				"locked": false
+			},
+			{
+				"distance": 26.5,
+				"id": "stairs-f23-down",
+				"kind": "stairs",
+				"locked": true
+			},
+			{
+				"bound": true,
+				"distance": 9.0,
+				"id": "crystal-f23-a",
+				"kind": "transport_crystal"
+			},
+			{
+				"distance": 4.0,
+				"id": "node-f23-ember-ore-2",
+				"kind": "gathering_node"
+			},
+			{
+				"distance": 11.0,
+				"id": "chest-f23-7",
+				"kind": "chest"
+			}
+		],
+		"map": {
+			"known_rooms": [
+				{
+					"id": "floor-23-room-4"
+				},
+				{
+					"id": "floor-23-room-5"
+				}
+			],
+			"revealed_cells": [
+				{
+					"x": 12,
+					"y": 9
+				},
+				{
+					"x": 13,
+					"y": 9
+				},
+				{
+					"x": 14,
+					"y": 9
+				},
+				{
+					"x": 14,
+					"y": 8
+				},
+				{
+					"x": 14,
+					"y": 10
+				},
+				{
+					"x": 15,
+					"y": 9
+				}
+			]
+		}
+	}
+}

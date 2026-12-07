@@ -1,0 +1,36 @@
+{
+	"goals": {
+		"events": [
+			{
+				"name": "enemy_killed",
+				"sim_time": 512.0,
+				"target": "ember-slime"
+			},
+			{
+				"name": "guardian_killed",
+				"sim_time": 540.5,
+				"target": "guardian-f23"
+			},
+			{
+				"name": "quest_progressed",
+				"quest": "q-vanquish-89abcdef",
+				"sim_time": 540.5
+			},
+			{
+				"name": "quest_completed",
+				"quest": "q-vanquish-89abcdef",
+				"sim_time": 540.5
+			}
+		]
+	},
+	"header": {
+		"build": "wdb 0.1.0 (golden fixture)",
+		"fixture": "progressed",
+		"run_id": "golden-dungeon-run",
+		"run_seed": 20261207
+	},
+	"kind": "event",
+	"phase": "dungeon",
+	"sim_time": 540.5,
+	"ver": 1
+}
