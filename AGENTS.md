@@ -1,0 +1,49 @@
+# What Dwells Below — agent protocol
+
+Status: seed. The rules settled before the rebuild starts. This file
+grows the way the demo's protocol did — by decisions, not by drift.
+
+## Two doc locations
+
+- **Game design docs** and **agent protocol docs** live in two separate
+  locations, so each is easy to navigate on its own terms. Design docs
+  describe the game; protocol docs describe how agents work here. Never
+  mix the two in one file.
+- Associated design files are organized into **subdirectories** by area,
+  not piled in one flat folder.
+
+## References
+
+- Design docs **never name code file paths**. They reference codemap
+  rows; the codemap is the one place that maps design areas to code.
+  When code moves, only the codemap changes.
+
+## Architecture
+
+- **The App state-hub pattern is banned.** No single autoload that every
+  system reaches into. Start from a services split: systems own their
+  state and talk through narrow seams.
+- Content comes from **DepthDriver's export only** — no second content
+  pipeline, no bridge formats.
+- Data placement follows subject attachment: anything tied to a
+  DepthDriver subject lives with that subject's record in DepthDriver
+  (tuned through `dd` calls); gamewide data lives in this repo as
+  per-subject data files with a schema and a lookup command.
+- The dev harness (smokes, playtest, shots) lives in WhatDwellsBelow-tools
+  and drives the game externally. This repo's tree stays game-only.
+
+## Versioning
+
+- This repo's versioning starts at **0.1.0**. The changelog starts with
+  `0.1.0.md` — the first entry is written when the first change ships,
+  not before.
+
+## Working shape
+
+- Design first: a system's design doc exists before its code.
+- Demo code is reference, not a source tree. Port with rework where the
+  plan says port; rewrite where it says rewrite; check everything either
+  way.
+- DepthDriver is a submodule (added when the build starts). It is
+  editable in place for real-use fixes; those fixes land in DepthDriver
+  through DepthDriver's own PR process.
