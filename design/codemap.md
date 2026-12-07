@@ -53,6 +53,8 @@ written or its code lands, whichever comes first.
 | CM-world-hub | world | design/world/hub.md | — | planned |
 | CM-world-biomes-and-regions | world | design/world/biomes-and-regions.md | — | planned |
 | CM-world-story-and-dialogue | world | design/world/story-and-dialogue.md | — | planned |
+| CM-systems-enemy-ai | systems | design/systems/enemy-ai.md | — | planned |
+| CM-content-enemies-and-npcs | content | design/content/enemies-and-npcs.md | — | planned |
 
 ## Skeleton rows (landed with the project skeleton)
 
