@@ -24,6 +24,9 @@ signal leg_started(leg_id: String)
 signal leg_step(leg_id: String, step: String)
 signal leg_finished(leg_id: String, ok: bool)
 signal modal_stack_changed(depth: int)
+## The run-end leg's recap is up (the screen itself, so smokes and
+## checks can drive its skip/confirm seam, as the demo's did).
+signal recap_presented(screen: RecapScreen)
 
 const MENU_SCENE := "res://game/spaces/main_menu.tscn"
 const HUB_SCENE := "res://game/spaces/hub.tscn"
@@ -61,6 +64,9 @@ const LEG_STEPS: Array[Dictionary] = [
 var _host: Node
 var _loc: LocService
 var _save: SaveService
+var _progression: ProgressionService
+var _quests: QuestService
+var _last_recap_summary: Dictionary = {}
 var _current: Node = null
 var _current_id: String = ""
 var _session: CampaignSession = null
@@ -86,6 +92,26 @@ func bind(host: Node, loc: LocService) -> void:
 ## verbs).
 func bind_save(save: SaveService) -> void:
 	_save = save
+
+
+## The composer hands flow the progression service: the title →
+## hub leg opens it on the chosen character and attaches the
+## session (pending run XP lives in the session's run state, so
+## the attachment is what lets grants land during a run), and the
+## run-end leg resolves the run through it at its save seam. Flow
+## owns none of progression's state — it drives the lifecycle the
+## session's own lifecycle dictates, nothing more.
+func bind_progression(progression: ProgressionService) -> void:
+	_progression = progression
+
+
+## The composer hands flow the quest service for the one door the
+## run-end leg owns: note_delve_ended, called at the run-end seam.
+## (The quest unit's open_character belongs to the character-choice
+## seam and note_delve_started to the descent seam; neither is
+## wired here.)
+func bind_quests(quests: QuestService) -> void:
+	_quests = quests
 
 
 func current_space() -> String:
@@ -138,10 +164,22 @@ func leg_title_to_hub(character_id: String) -> bool:
 		return false
 	var seam := func() -> bool:
 		_session = CampaignSession.open(_save, character_id)
-		return _session != null
+		if _session == null:
+			return false
+		# Progression opens on the same choice and attaches to the
+		# session, so the run's at-risk XP has somewhere to live
+		# from the first descent on. A refused progression store
+		# refuses the choice, exactly as a refused session does.
+		if _progression != null:
+			if not _progression.open_character(character_id):
+				return false
+			_progression.attach_session(_session)
+		return true
 	var ok := await _run_leg(LEG_TITLE_TO_HUB, "hub", seam,
 			func() -> Node: return _instantiate(HUB_SCENE))
 	if not ok:
+		if _progression != null:
+			_progression.close_character()
 		_session = null
 	return ok
 
@@ -191,11 +229,23 @@ func leg_next_floor() -> bool:
 			func() -> Node: return DungeonBuilder.build_floor(_loc))
 
 
-## Leg 4, run end: extraction, death, or "Dispel" → hub. The run
-## closes out and the campaign is saved at the seam. (The recap
-## presentation sits between the dungeon and the hub when the
-## menus land — design/ui/menus-and-hud.md owns it; the leg's
-## destination is the hub, and the outcome rides the session.)
+## Leg 4, run end: extraction, death, or "Dispel" → recap → hub
+## (boot-and-flow.md's leg 4, in that order).
+##
+## The seam resolves the run BEFORE the campaign is saved:
+## resolve_run banks the kept XP into the progression store and
+## clears the pending XP out of the session's run state, so the
+## state the seam persists is the resolved state — a saved run
+## can never resurrect XP that was already banked. (Saving first
+## and resolving after would persist the at-risk XP as if still
+## at risk, and the next session would resolve it a second time.)
+##
+## The recap presents at the leg's reveal seam (see _run_leg's
+## `present` step): the hub builds and warms beneath the cover,
+## the recap rides over it on the modal stack, and the reveal —
+## the hub becoming the live space — waits for the player's
+## Continue. The recap is this leg's missing consumer of the
+## outcome the session carries and the summary resolution returns.
 func leg_run_end(outcome: String) -> bool:
 	if _session == null or not _session.is_run_active():
 		_add_problem("leg %s: no run in progress" % LEG_RUN_END)
@@ -206,13 +256,74 @@ func leg_run_end(outcome: String) -> bool:
 		return false
 	var seam := func() -> bool:
 		var before := _session.run_data()
+		# The delve ends with the run: the quest service's
+		# run-end door (single-delve progress resets; the delved
+		# flag is spent by the board later). Its run-start door
+		# belongs to leg 2 and is not wired here.
+		if _quests != null:
+			_quests.note_delve_ended()
+		_last_recap_summary = {}
+		if _progression != null:
+			_last_recap_summary = _progression.resolve_run(outcome)
 		_session.end_run(outcome)
 		if _session.save_campaign(_save):
 			return true
-		_session.replace_run(before)
+		# Roll the run back — but never the resolution: the kept
+		# XP is already banked in the progression store, so the
+		# restored run state must not carry the pending key again
+		# (a later resolution would bank it twice). Restoring the
+		# run without it keeps the session consistent with the
+		# progression service's own cleared pending state, and a
+		# retried leg resolves nothing a second time.
+		var restored := before
+		restored.erase(ProgressionService.PENDING_KEY)
+		_session.replace_run(restored)
 		return false
+	var present := func() -> void:
+		await _present_recap(outcome)
 	return await _run_leg(LEG_RUN_END, "hub", seam,
-			func() -> Node: return _instantiate(HUB_SCENE))
+			func() -> Node: return _instantiate(HUB_SCENE), present)
+
+
+## The recap presentation, at the run-end leg's reveal seam: the
+## screen is flow's child (as the loader is — overlays are owned
+## by the service that uses them), registered on the modal stack
+## for the whole presentation, and dismissed by the player's
+## Continue, which `finished` reports. Until then the leg — and
+## with it the hub's reveal — waits.
+func _present_recap(outcome: String) -> void:
+	var recap := RecapScreen.new()
+	add_child(recap)
+	recap.setup(_loc, _progression)
+	push_modal(RecapScreen.MODAL_ID, recap)
+	recap.present(_last_recap_summary, _recap_facts(outcome))
+	recap_presented.emit(recap)
+	if not recap.is_finished():
+		await recap.finished
+	close_modal(RecapScreen.MODAL_ID)
+	recap.queue_free()
+
+
+## The run facts the recap renders from, read off the session at
+## presentation time: the outcome, the floor the run reached, and
+## whether the delver came back empty-handed (the run inventory
+## the session carries is empty). Extracted goods join the facts
+## when a system records them in the run state — none does yet —
+## and the recap's extracted step renders from exactly these keys.
+func _recap_facts(outcome: String) -> Dictionary:
+	var run := _session.run_data()
+	var inventory: Variant = run.get("run_inventory", {})
+	var facts := {
+		"outcome": outcome,
+		"floor": _session.current_floor(),
+		"empty_handed": typeof(inventory) != TYPE_DICTIONARY
+				or (inventory as Dictionary).is_empty(),
+	}
+	if run.has("extracted_gold"):
+		facts["extracted_gold"] = int(run["extracted_gold"])
+	if run.has("extracted_items"):
+		facts["extracted_items"] = (run["extracted_items"] as Array).duplicate()
+	return facts
 
 
 ## Leg 5, any → title: the campaign session is destroyed. The seam
@@ -228,6 +339,10 @@ func leg_to_title() -> bool:
 	var ok := await _run_leg(LEG_TO_TITLE, "main_menu", seam,
 			func() -> Node: return _instantiate(MENU_SCENE))
 	if ok:
+		# The session is destroyed, so its attachments go with it:
+		# progression closes on the character it was opened for.
+		if _progression != null:
+			_progression.close_character()
 		_session = null
 	return ok
 
@@ -236,11 +351,18 @@ func leg_to_title() -> bool:
 ## order — cover → save at the seam → build/load → warm-up →
 ## reveal — under the flow-owned loader. `seam` is the leg's save
 ## step (an invalid Callable skips it: the leg has nothing to
-## persist); `build` produces the destination space. A step that
-## fails ends the leg: the cover lifts, the problem is recorded,
-## the current space stays where it was, and the leg returns false.
-## Nothing here can hang: the only wait is the bounded warm-up.
-func _run_leg(leg_id: String, target_id: String, seam: Callable, build: Callable) -> bool:
+## persist); `build` produces the destination space. `present` is
+## the one presentation seam, used by the run-end leg alone: it
+## runs after warm-up, while the cover is still up, and the reveal
+## waits for it — what presents there (the recap) is dismissed
+## into the reveal, so the destination is never interactive
+## before its presentation. A step that fails ends the leg: the
+## cover lifts, the problem is recorded, the current space stays
+## where it was, and the leg returns false. Nothing here can hang:
+## the only waits are the bounded warm-up and a presentation the
+## player dismisses.
+func _run_leg(leg_id: String, target_id: String, seam: Callable, build: Callable,
+		present: Callable = Callable()) -> bool:
 	if _save == null:
 		_add_problem("leg %s: flow has no save service bound" % leg_id)
 		return false
@@ -273,6 +395,8 @@ func _run_leg(leg_id: String, target_id: String, seam: Callable, build: Callable
 			ok = await _warm_up(leg_id, built)
 			if ok:
 				_loader.advance("warm_up")
+	if ok and present.is_valid():
+		await present.call()
 	if ok:
 		leg_step.emit(leg_id, "reveal")
 		_loader.finish()

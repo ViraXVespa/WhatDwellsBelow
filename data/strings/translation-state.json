@@ -175,6 +175,12 @@
         "status": "draft",
         "value_hash": "de44768fd8e523bc"
       },
+      "menu.continue": {
+        "engine": "offline",
+        "source_hash": "31fbef162594de01",
+        "status": "draft",
+        "value_hash": "e6469056b8cf7576"
+      },
       "menu.enter_dungeon": {
         "engine": "offline",
         "source_hash": "1bb8f68f3c2e1d2f",
@@ -247,11 +253,281 @@
         "status": "draft",
         "value_hash": "53ae89b3dcc38606"
       },
+      "recap.draining": {
+        "engine": "offline",
+        "source_hash": "109f81e1adee61f3",
+        "status": "draft",
+        "value_hash": "24b50ebb2d5d26a4"
+      },
+      "recap.earned_kept": {
+        "engine": "offline",
+        "source_hash": "69dbb47372b937a4",
+        "status": "draft",
+        "value_hash": "09c1db8b75fe4ebe"
+      },
+      "recap.earned_kept_lost": {
+        "engine": "offline",
+        "source_hash": "1df218c60d969a86",
+        "status": "draft",
+        "value_hash": "79ff8a525cf79769"
+      },
+      "recap.end_death": {
+        "engine": "offline",
+        "source_hash": "fcd6fea72de7e6c0",
+        "status": "draft",
+        "value_hash": "efd85ab39a1e871b"
+      },
+      "recap.end_dispel": {
+        "engine": "offline",
+        "source_hash": "e307bcff0950dabc",
+        "status": "draft",
+        "value_hash": "0904e12e66f4e33e"
+      },
+      "recap.end_extracted": {
+        "engine": "offline",
+        "source_hash": "3ded2af71d1e6250",
+        "status": "draft",
+        "value_hash": "fb0db2b909e8a7b6"
+      },
+      "recap.end_line": {
+        "engine": "offline",
+        "source_hash": "91003b0b9c37aa38",
+        "status": "draft",
+        "value_hash": "53b88c7301ae33a3"
+      },
+      "recap.extracted_line": {
+        "engine": "offline",
+        "source_hash": "b0167fd61236f5c1",
+        "status": "draft",
+        "value_hash": "79b40963a080f492"
+      },
+      "recap.extracted_note": {
+        "engine": "offline",
+        "source_hash": "98f2b69168176f75",
+        "status": "draft",
+        "value_hash": "0e8009fa47880099"
+      },
+      "recap.fragment_note": {
+        "engine": "offline",
+        "source_hash": "50039d3f67112968",
+        "status": "draft",
+        "value_hash": "3841c0ae40e02e6d"
+      },
+      "recap.gold_bit": {
+        "engine": "offline",
+        "source_hash": "93a5021c20d7b499",
+        "status": "draft",
+        "value_hash": "d7c409bbd31512d0"
+      },
+      "recap.level_up_suffix": {
+        "engine": "offline",
+        "source_hash": "599aa72939318cb2",
+        "status": "draft",
+        "value_hash": "b94fcf9d26dcc816"
+      },
+      "recap.locked_floor1_line": {
+        "engine": "offline",
+        "source_hash": "928609bbbf5a50a9",
+        "status": "draft",
+        "value_hash": "b8f02202c630b968"
+      },
+      "recap.locked_in": {
+        "engine": "offline",
+        "source_hash": "e185765856c832ab",
+        "status": "draft",
+        "value_hash": "045896b0e8beb94e"
+      },
+      "recap.new_total": {
+        "engine": "offline",
+        "source_hash": "4ebafd2fe05fe8ea",
+        "status": "draft",
+        "value_hash": "75505d8dbbd98688"
+      },
+      "recap.row_draining": {
+        "engine": "offline",
+        "source_hash": "dab0da3472ac0a8b",
+        "status": "draft",
+        "value_hash": "299e0d21cc6fde46"
+      },
+      "recap.sub_deep": {
+        "engine": "offline",
+        "source_hash": "5f92adac50172fbe",
+        "status": "draft",
+        "value_hash": "f0b05da452a77270"
+      },
+      "recap.sub_default": {
+        "engine": "offline",
+        "source_hash": "5d8fff2ffaf4fe77",
+        "status": "draft",
+        "value_hash": "0977921a0976ffa4"
+      },
+      "recap.sub_dispel": {
+        "engine": "offline",
+        "source_hash": "0ade4d5683cb218c",
+        "status": "draft",
+        "value_hash": "7a3863c1cc42e431"
+      },
+      "recap.sub_extracted": {
+        "engine": "offline",
+        "source_hash": "efb0a90799e41b35",
+        "status": "draft",
+        "value_hash": "1ac352a045c0f946"
+      },
+      "recap.sub_floor1_empty": {
+        "engine": "offline",
+        "source_hash": "7ae3cc709b4a22b4",
+        "status": "draft",
+        "value_hash": "1c98e800ac5012a2"
+      },
+      "recap.title_deep": {
+        "engine": "offline",
+        "source_hash": "e9dcafbc1c6a5824",
+        "status": "draft",
+        "value_hash": "bb1b909b8940b08d"
+      },
+      "recap.title_default": {
+        "engine": "offline",
+        "source_hash": "6feba492b6f06bf0",
+        "status": "draft",
+        "value_hash": "ea4fb166aef08b3d"
+      },
+      "recap.title_dispel": {
+        "engine": "offline",
+        "source_hash": "e307bcff0950dabc",
+        "status": "draft",
+        "value_hash": "0904e12e66f4e33e"
+      },
+      "recap.title_extracted": {
+        "engine": "offline",
+        "source_hash": "44275f0f899242e4",
+        "status": "draft",
+        "value_hash": "21a630158834137d"
+      },
       "save.unsupported_version": {
         "engine": "offline",
         "source_hash": "e4863fd402b70e39",
         "status": "draft",
         "value_hash": "9f6a002fc8e059e3"
+      },
+      "track.alchemy": {
+        "engine": "offline",
+        "source_hash": "2805fc43d2b5517d",
+        "status": "draft",
+        "value_hash": "fd86936a27e64265"
+      },
+      "track.cooking": {
+        "engine": "offline",
+        "source_hash": "d3bdb65e5d82d70d",
+        "status": "draft",
+        "value_hash": "982a16bca65e1c90"
+      },
+      "track.crafting": {
+        "engine": "offline",
+        "source_hash": "000b821603b66426",
+        "status": "draft",
+        "value_hash": "040f93b4d4d8d7f9"
+      },
+      "track.defense": {
+        "engine": "offline",
+        "source_hash": "6d3b491cc4b3b8c9",
+        "status": "draft",
+        "value_hash": "33d2d821f1837184"
+      },
+      "track.farming": {
+        "engine": "offline",
+        "source_hash": "a61abd5d17a01f86",
+        "status": "draft",
+        "value_hash": "7365464447896916"
+      },
+      "track.fishing": {
+        "engine": "offline",
+        "source_hash": "79cea8ff2ba190bb",
+        "status": "draft",
+        "value_hash": "40d7bdf817cc986a"
+      },
+      "track.foraging": {
+        "engine": "offline",
+        "source_hash": "a4966b4bc08a051c",
+        "status": "draft",
+        "value_hash": "e00f852314f98dd1"
+      },
+      "track.great_axe": {
+        "engine": "offline",
+        "source_hash": "4e04bf5c590e70d2",
+        "status": "draft",
+        "value_hash": "33aa4b2bc5623dd9"
+      },
+      "track.greatstaff": {
+        "engine": "offline",
+        "source_hash": "c1a0124415f850de",
+        "status": "draft",
+        "value_hash": "98e9a87ae9bede87"
+      },
+      "track.hitpoints": {
+        "engine": "offline",
+        "source_hash": "c35ed1964164e1c2",
+        "status": "draft",
+        "value_hash": "510925f0a7e77f4c"
+      },
+      "track.longbow": {
+        "engine": "offline",
+        "source_hash": "31b2fb624d3698df",
+        "status": "draft",
+        "value_hash": "296defc5bfe4f82e"
+      },
+      "track.magic": {
+        "engine": "offline",
+        "source_hash": "ed1a5a81b8121ad1",
+        "status": "draft",
+        "value_hash": "810dce6ebf2d652b"
+      },
+      "track.mining": {
+        "engine": "offline",
+        "source_hash": "bf94ba9e2d861e6c",
+        "status": "draft",
+        "value_hash": "719e18675990329c"
+      },
+      "track.ranged": {
+        "engine": "offline",
+        "source_hash": "3f0b51a2492f73ec",
+        "status": "draft",
+        "value_hash": "86f11eeb9de3de18"
+      },
+      "track.shortbow": {
+        "engine": "offline",
+        "source_hash": "98469a9f08315d13",
+        "status": "draft",
+        "value_hash": "055136874d9c3cba"
+      },
+      "track.smithing": {
+        "engine": "offline",
+        "source_hash": "8eecc11bd6779b21",
+        "status": "draft",
+        "value_hash": "90b60cb899ca9258"
+      },
+      "track.strength": {
+        "engine": "offline",
+        "source_hash": "63ee3a1b965a7bd2",
+        "status": "draft",
+        "value_hash": "38169fa5755bb46a"
+      },
+      "track.sword": {
+        "engine": "offline",
+        "source_hash": "d0b9cd97fa22d3eb",
+        "status": "draft",
+        "value_hash": "afaa5f9dd8b52a4f"
+      },
+      "track.wand": {
+        "engine": "offline",
+        "source_hash": "3e7962d21cc549dd",
+        "status": "draft",
+        "value_hash": "6bedf3ae73731951"
+      },
+      "track.woodcutting": {
+        "engine": "offline",
+        "source_hash": "a2d4071c5ffbd773",
+        "status": "draft",
+        "value_hash": "db534cd2ed071c69"
       }
     },
     "es": {
@@ -429,6 +705,12 @@
         "status": "draft",
         "value_hash": "de44768fd8e523bc"
       },
+      "menu.continue": {
+        "engine": "offline",
+        "source_hash": "31fbef162594de01",
+        "status": "draft",
+        "value_hash": "e6469056b8cf7576"
+      },
       "menu.enter_dungeon": {
         "engine": "offline",
         "source_hash": "1bb8f68f3c2e1d2f",
@@ -501,11 +783,281 @@
         "status": "draft",
         "value_hash": "53ae89b3dcc38606"
       },
+      "recap.draining": {
+        "engine": "offline",
+        "source_hash": "109f81e1adee61f3",
+        "status": "draft",
+        "value_hash": "24b50ebb2d5d26a4"
+      },
+      "recap.earned_kept": {
+        "engine": "offline",
+        "source_hash": "69dbb47372b937a4",
+        "status": "draft",
+        "value_hash": "09c1db8b75fe4ebe"
+      },
+      "recap.earned_kept_lost": {
+        "engine": "offline",
+        "source_hash": "1df218c60d969a86",
+        "status": "draft",
+        "value_hash": "79ff8a525cf79769"
+      },
+      "recap.end_death": {
+        "engine": "offline",
+        "source_hash": "fcd6fea72de7e6c0",
+        "status": "draft",
+        "value_hash": "efd85ab39a1e871b"
+      },
+      "recap.end_dispel": {
+        "engine": "offline",
+        "source_hash": "e307bcff0950dabc",
+        "status": "draft",
+        "value_hash": "0904e12e66f4e33e"
+      },
+      "recap.end_extracted": {
+        "engine": "offline",
+        "source_hash": "3ded2af71d1e6250",
+        "status": "draft",
+        "value_hash": "fb0db2b909e8a7b6"
+      },
+      "recap.end_line": {
+        "engine": "offline",
+        "source_hash": "91003b0b9c37aa38",
+        "status": "draft",
+        "value_hash": "53b88c7301ae33a3"
+      },
+      "recap.extracted_line": {
+        "engine": "offline",
+        "source_hash": "b0167fd61236f5c1",
+        "status": "draft",
+        "value_hash": "79b40963a080f492"
+      },
+      "recap.extracted_note": {
+        "engine": "offline",
+        "source_hash": "98f2b69168176f75",
+        "status": "draft",
+        "value_hash": "0e8009fa47880099"
+      },
+      "recap.fragment_note": {
+        "engine": "offline",
+        "source_hash": "50039d3f67112968",
+        "status": "draft",
+        "value_hash": "3841c0ae40e02e6d"
+      },
+      "recap.gold_bit": {
+        "engine": "offline",
+        "source_hash": "93a5021c20d7b499",
+        "status": "draft",
+        "value_hash": "d7c409bbd31512d0"
+      },
+      "recap.level_up_suffix": {
+        "engine": "offline",
+        "source_hash": "599aa72939318cb2",
+        "status": "draft",
+        "value_hash": "b94fcf9d26dcc816"
+      },
+      "recap.locked_floor1_line": {
+        "engine": "offline",
+        "source_hash": "928609bbbf5a50a9",
+        "status": "draft",
+        "value_hash": "b8f02202c630b968"
+      },
+      "recap.locked_in": {
+        "engine": "offline",
+        "source_hash": "e185765856c832ab",
+        "status": "draft",
+        "value_hash": "045896b0e8beb94e"
+      },
+      "recap.new_total": {
+        "engine": "offline",
+        "source_hash": "4ebafd2fe05fe8ea",
+        "status": "draft",
+        "value_hash": "75505d8dbbd98688"
+      },
+      "recap.row_draining": {
+        "engine": "offline",
+        "source_hash": "dab0da3472ac0a8b",
+        "status": "draft",
+        "value_hash": "299e0d21cc6fde46"
+      },
+      "recap.sub_deep": {
+        "engine": "offline",
+        "source_hash": "5f92adac50172fbe",
+        "status": "draft",
+        "value_hash": "f0b05da452a77270"
+      },
+      "recap.sub_default": {
+        "engine": "offline",
+        "source_hash": "5d8fff2ffaf4fe77",
+        "status": "draft",
+        "value_hash": "0977921a0976ffa4"
+      },
+      "recap.sub_dispel": {
+        "engine": "offline",
+        "source_hash": "0ade4d5683cb218c",
+        "status": "draft",
+        "value_hash": "7a3863c1cc42e431"
+      },
+      "recap.sub_extracted": {
+        "engine": "offline",
+        "source_hash": "efb0a90799e41b35",
+        "status": "draft",
+        "value_hash": "1ac352a045c0f946"
+      },
+      "recap.sub_floor1_empty": {
+        "engine": "offline",
+        "source_hash": "7ae3cc709b4a22b4",
+        "status": "draft",
+        "value_hash": "1c98e800ac5012a2"
+      },
+      "recap.title_deep": {
+        "engine": "offline",
+        "source_hash": "e9dcafbc1c6a5824",
+        "status": "draft",
+        "value_hash": "bb1b909b8940b08d"
+      },
+      "recap.title_default": {
+        "engine": "offline",
+        "source_hash": "6feba492b6f06bf0",
+        "status": "draft",
+        "value_hash": "ea4fb166aef08b3d"
+      },
+      "recap.title_dispel": {
+        "engine": "offline",
+        "source_hash": "e307bcff0950dabc",
+        "status": "draft",
+        "value_hash": "0904e12e66f4e33e"
+      },
+      "recap.title_extracted": {
+        "engine": "offline",
+        "source_hash": "44275f0f899242e4",
+        "status": "draft",
+        "value_hash": "21a630158834137d"
+      },
       "save.unsupported_version": {
         "engine": "offline",
         "source_hash": "e4863fd402b70e39",
         "status": "draft",
         "value_hash": "9f6a002fc8e059e3"
+      },
+      "track.alchemy": {
+        "engine": "offline",
+        "source_hash": "2805fc43d2b5517d",
+        "status": "draft",
+        "value_hash": "fd86936a27e64265"
+      },
+      "track.cooking": {
+        "engine": "offline",
+        "source_hash": "d3bdb65e5d82d70d",
+        "status": "draft",
+        "value_hash": "982a16bca65e1c90"
+      },
+      "track.crafting": {
+        "engine": "offline",
+        "source_hash": "000b821603b66426",
+        "status": "draft",
+        "value_hash": "040f93b4d4d8d7f9"
+      },
+      "track.defense": {
+        "engine": "offline",
+        "source_hash": "6d3b491cc4b3b8c9",
+        "status": "draft",
+        "value_hash": "33d2d821f1837184"
+      },
+      "track.farming": {
+        "engine": "offline",
+        "source_hash": "a61abd5d17a01f86",
+        "status": "draft",
+        "value_hash": "7365464447896916"
+      },
+      "track.fishing": {
+        "engine": "offline",
+        "source_hash": "79cea8ff2ba190bb",
+        "status": "draft",
+        "value_hash": "40d7bdf817cc986a"
+      },
+      "track.foraging": {
+        "engine": "offline",
+        "source_hash": "a4966b4bc08a051c",
+        "status": "draft",
+        "value_hash": "e00f852314f98dd1"
+      },
+      "track.great_axe": {
+        "engine": "offline",
+        "source_hash": "4e04bf5c590e70d2",
+        "status": "draft",
+        "value_hash": "33aa4b2bc5623dd9"
+      },
+      "track.greatstaff": {
+        "engine": "offline",
+        "source_hash": "c1a0124415f850de",
+        "status": "draft",
+        "value_hash": "98e9a87ae9bede87"
+      },
+      "track.hitpoints": {
+        "engine": "offline",
+        "source_hash": "c35ed1964164e1c2",
+        "status": "draft",
+        "value_hash": "510925f0a7e77f4c"
+      },
+      "track.longbow": {
+        "engine": "offline",
+        "source_hash": "31b2fb624d3698df",
+        "status": "draft",
+        "value_hash": "296defc5bfe4f82e"
+      },
+      "track.magic": {
+        "engine": "offline",
+        "source_hash": "ed1a5a81b8121ad1",
+        "status": "draft",
+        "value_hash": "810dce6ebf2d652b"
+      },
+      "track.mining": {
+        "engine": "offline",
+        "source_hash": "bf94ba9e2d861e6c",
+        "status": "draft",
+        "value_hash": "719e18675990329c"
+      },
+      "track.ranged": {
+        "engine": "offline",
+        "source_hash": "3f0b51a2492f73ec",
+        "status": "draft",
+        "value_hash": "86f11eeb9de3de18"
+      },
+      "track.shortbow": {
+        "engine": "offline",
+        "source_hash": "98469a9f08315d13",
+        "status": "draft",
+        "value_hash": "055136874d9c3cba"
+      },
+      "track.smithing": {
+        "engine": "offline",
+        "source_hash": "8eecc11bd6779b21",
+        "status": "draft",
+        "value_hash": "90b60cb899ca9258"
+      },
+      "track.strength": {
+        "engine": "offline",
+        "source_hash": "63ee3a1b965a7bd2",
+        "status": "draft",
+        "value_hash": "38169fa5755bb46a"
+      },
+      "track.sword": {
+        "engine": "offline",
+        "source_hash": "d0b9cd97fa22d3eb",
+        "status": "draft",
+        "value_hash": "afaa5f9dd8b52a4f"
+      },
+      "track.wand": {
+        "engine": "offline",
+        "source_hash": "3e7962d21cc549dd",
+        "status": "draft",
+        "value_hash": "6bedf3ae73731951"
+      },
+      "track.woodcutting": {
+        "engine": "offline",
+        "source_hash": "a2d4071c5ffbd773",
+        "status": "draft",
+        "value_hash": "db534cd2ed071c69"
       }
     },
     "fr": {
@@ -683,6 +1235,12 @@
         "status": "draft",
         "value_hash": "de44768fd8e523bc"
       },
+      "menu.continue": {
+        "engine": "offline",
+        "source_hash": "31fbef162594de01",
+        "status": "draft",
+        "value_hash": "e6469056b8cf7576"
+      },
       "menu.enter_dungeon": {
         "engine": "offline",
         "source_hash": "1bb8f68f3c2e1d2f",
@@ -755,11 +1313,281 @@
         "status": "draft",
         "value_hash": "53ae89b3dcc38606"
       },
+      "recap.draining": {
+        "engine": "offline",
+        "source_hash": "109f81e1adee61f3",
+        "status": "draft",
+        "value_hash": "24b50ebb2d5d26a4"
+      },
+      "recap.earned_kept": {
+        "engine": "offline",
+        "source_hash": "69dbb47372b937a4",
+        "status": "draft",
+        "value_hash": "09c1db8b75fe4ebe"
+      },
+      "recap.earned_kept_lost": {
+        "engine": "offline",
+        "source_hash": "1df218c60d969a86",
+        "status": "draft",
+        "value_hash": "79ff8a525cf79769"
+      },
+      "recap.end_death": {
+        "engine": "offline",
+        "source_hash": "fcd6fea72de7e6c0",
+        "status": "draft",
+        "value_hash": "efd85ab39a1e871b"
+      },
+      "recap.end_dispel": {
+        "engine": "offline",
+        "source_hash": "e307bcff0950dabc",
+        "status": "draft",
+        "value_hash": "0904e12e66f4e33e"
+      },
+      "recap.end_extracted": {
+        "engine": "offline",
+        "source_hash": "3ded2af71d1e6250",
+        "status": "draft",
+        "value_hash": "fb0db2b909e8a7b6"
+      },
+      "recap.end_line": {
+        "engine": "offline",
+        "source_hash": "91003b0b9c37aa38",
+        "status": "draft",
+        "value_hash": "53b88c7301ae33a3"
+      },
+      "recap.extracted_line": {
+        "engine": "offline",
+        "source_hash": "b0167fd61236f5c1",
+        "status": "draft",
+        "value_hash": "79b40963a080f492"
+      },
+      "recap.extracted_note": {
+        "engine": "offline",
+        "source_hash": "98f2b69168176f75",
+        "status": "draft",
+        "value_hash": "0e8009fa47880099"
+      },
+      "recap.fragment_note": {
+        "engine": "offline",
+        "source_hash": "50039d3f67112968",
+        "status": "draft",
+        "value_hash": "3841c0ae40e02e6d"
+      },
+      "recap.gold_bit": {
+        "engine": "offline",
+        "source_hash": "93a5021c20d7b499",
+        "status": "draft",
+        "value_hash": "d7c409bbd31512d0"
+      },
+      "recap.level_up_suffix": {
+        "engine": "offline",
+        "source_hash": "599aa72939318cb2",
+        "status": "draft",
+        "value_hash": "b94fcf9d26dcc816"
+      },
+      "recap.locked_floor1_line": {
+        "engine": "offline",
+        "source_hash": "928609bbbf5a50a9",
+        "status": "draft",
+        "value_hash": "b8f02202c630b968"
+      },
+      "recap.locked_in": {
+        "engine": "offline",
+        "source_hash": "e185765856c832ab",
+        "status": "draft",
+        "value_hash": "045896b0e8beb94e"
+      },
+      "recap.new_total": {
+        "engine": "offline",
+        "source_hash": "4ebafd2fe05fe8ea",
+        "status": "draft",
+        "value_hash": "75505d8dbbd98688"
+      },
+      "recap.row_draining": {
+        "engine": "offline",
+        "source_hash": "dab0da3472ac0a8b",
+        "status": "draft",
+        "value_hash": "299e0d21cc6fde46"
+      },
+      "recap.sub_deep": {
+        "engine": "offline",
+        "source_hash": "5f92adac50172fbe",
+        "status": "draft",
+        "value_hash": "f0b05da452a77270"
+      },
+      "recap.sub_default": {
+        "engine": "offline",
+        "source_hash": "5d8fff2ffaf4fe77",
+        "status": "draft",
+        "value_hash": "0977921a0976ffa4"
+      },
+      "recap.sub_dispel": {
+        "engine": "offline",
+        "source_hash": "0ade4d5683cb218c",
+        "status": "draft",
+        "value_hash": "7a3863c1cc42e431"
+      },
+      "recap.sub_extracted": {
+        "engine": "offline",
+        "source_hash": "efb0a90799e41b35",
+        "status": "draft",
+        "value_hash": "1ac352a045c0f946"
+      },
+      "recap.sub_floor1_empty": {
+        "engine": "offline",
+        "source_hash": "7ae3cc709b4a22b4",
+        "status": "draft",
+        "value_hash": "1c98e800ac5012a2"
+      },
+      "recap.title_deep": {
+        "engine": "offline",
+        "source_hash": "e9dcafbc1c6a5824",
+        "status": "draft",
+        "value_hash": "bb1b909b8940b08d"
+      },
+      "recap.title_default": {
+        "engine": "offline",
+        "source_hash": "6feba492b6f06bf0",
+        "status": "draft",
+        "value_hash": "ea4fb166aef08b3d"
+      },
+      "recap.title_dispel": {
+        "engine": "offline",
+        "source_hash": "e307bcff0950dabc",
+        "status": "draft",
+        "value_hash": "0904e12e66f4e33e"
+      },
+      "recap.title_extracted": {
+        "engine": "offline",
+        "source_hash": "44275f0f899242e4",
+        "status": "draft",
+        "value_hash": "21a630158834137d"
+      },
       "save.unsupported_version": {
         "engine": "offline",
         "source_hash": "e4863fd402b70e39",
         "status": "draft",
         "value_hash": "9f6a002fc8e059e3"
+      },
+      "track.alchemy": {
+        "engine": "offline",
+        "source_hash": "2805fc43d2b5517d",
+        "status": "draft",
+        "value_hash": "fd86936a27e64265"
+      },
+      "track.cooking": {
+        "engine": "offline",
+        "source_hash": "d3bdb65e5d82d70d",
+        "status": "draft",
+        "value_hash": "982a16bca65e1c90"
+      },
+      "track.crafting": {
+        "engine": "offline",
+        "source_hash": "000b821603b66426",
+        "status": "draft",
+        "value_hash": "040f93b4d4d8d7f9"
+      },
+      "track.defense": {
+        "engine": "offline",
+        "source_hash": "6d3b491cc4b3b8c9",
+        "status": "draft",
+        "value_hash": "33d2d821f1837184"
+      },
+      "track.farming": {
+        "engine": "offline",
+        "source_hash": "a61abd5d17a01f86",
+        "status": "draft",
+        "value_hash": "7365464447896916"
+      },
+      "track.fishing": {
+        "engine": "offline",
+        "source_hash": "79cea8ff2ba190bb",
+        "status": "draft",
+        "value_hash": "40d7bdf817cc986a"
+      },
+      "track.foraging": {
+        "engine": "offline",
+        "source_hash": "a4966b4bc08a051c",
+        "status": "draft",
+        "value_hash": "e00f852314f98dd1"
+      },
+      "track.great_axe": {
+        "engine": "offline",
+        "source_hash": "4e04bf5c590e70d2",
+        "status": "draft",
+        "value_hash": "33aa4b2bc5623dd9"
+      },
+      "track.greatstaff": {
+        "engine": "offline",
+        "source_hash": "c1a0124415f850de",
+        "status": "draft",
+        "value_hash": "98e9a87ae9bede87"
+      },
+      "track.hitpoints": {
+        "engine": "offline",
+        "source_hash": "c35ed1964164e1c2",
+        "status": "draft",
+        "value_hash": "510925f0a7e77f4c"
+      },
+      "track.longbow": {
+        "engine": "offline",
+        "source_hash": "31b2fb624d3698df",
+        "status": "draft",
+        "value_hash": "296defc5bfe4f82e"
+      },
+      "track.magic": {
+        "engine": "offline",
+        "source_hash": "ed1a5a81b8121ad1",
+        "status": "draft",
+        "value_hash": "810dce6ebf2d652b"
+      },
+      "track.mining": {
+        "engine": "offline",
+        "source_hash": "bf94ba9e2d861e6c",
+        "status": "draft",
+        "value_hash": "719e18675990329c"
+      },
+      "track.ranged": {
+        "engine": "offline",
+        "source_hash": "3f0b51a2492f73ec",
+        "status": "draft",
+        "value_hash": "86f11eeb9de3de18"
+      },
+      "track.shortbow": {
+        "engine": "offline",
+        "source_hash": "98469a9f08315d13",
+        "status": "draft",
+        "value_hash": "055136874d9c3cba"
+      },
+      "track.smithing": {
+        "engine": "offline",
+        "source_hash": "8eecc11bd6779b21",
+        "status": "draft",
+        "value_hash": "90b60cb899ca9258"
+      },
+      "track.strength": {
+        "engine": "offline",
+        "source_hash": "63ee3a1b965a7bd2",
+        "status": "draft",
+        "value_hash": "38169fa5755bb46a"
+      },
+      "track.sword": {
+        "engine": "offline",
+        "source_hash": "d0b9cd97fa22d3eb",
+        "status": "draft",
+        "value_hash": "afaa5f9dd8b52a4f"
+      },
+      "track.wand": {
+        "engine": "offline",
+        "source_hash": "3e7962d21cc549dd",
+        "status": "draft",
+        "value_hash": "6bedf3ae73731951"
+      },
+      "track.woodcutting": {
+        "engine": "offline",
+        "source_hash": "a2d4071c5ffbd773",
+        "status": "draft",
+        "value_hash": "db534cd2ed071c69"
       }
     },
     "ja": {
@@ -937,6 +1765,12 @@
         "status": "draft",
         "value_hash": "de44768fd8e523bc"
       },
+      "menu.continue": {
+        "engine": "offline",
+        "source_hash": "31fbef162594de01",
+        "status": "draft",
+        "value_hash": "e6469056b8cf7576"
+      },
       "menu.enter_dungeon": {
         "engine": "offline",
         "source_hash": "1bb8f68f3c2e1d2f",
@@ -1009,11 +1843,281 @@
         "status": "draft",
         "value_hash": "53ae89b3dcc38606"
       },
+      "recap.draining": {
+        "engine": "offline",
+        "source_hash": "109f81e1adee61f3",
+        "status": "draft",
+        "value_hash": "24b50ebb2d5d26a4"
+      },
+      "recap.earned_kept": {
+        "engine": "offline",
+        "source_hash": "69dbb47372b937a4",
+        "status": "draft",
+        "value_hash": "09c1db8b75fe4ebe"
+      },
+      "recap.earned_kept_lost": {
+        "engine": "offline",
+        "source_hash": "1df218c60d969a86",
+        "status": "draft",
+        "value_hash": "79ff8a525cf79769"
+      },
+      "recap.end_death": {
+        "engine": "offline",
+        "source_hash": "fcd6fea72de7e6c0",
+        "status": "draft",
+        "value_hash": "efd85ab39a1e871b"
+      },
+      "recap.end_dispel": {
+        "engine": "offline",
+        "source_hash": "e307bcff0950dabc",
+        "status": "draft",
+        "value_hash": "0904e12e66f4e33e"
+      },
+      "recap.end_extracted": {
+        "engine": "offline",
+        "source_hash": "3ded2af71d1e6250",
+        "status": "draft",
+        "value_hash": "fb0db2b909e8a7b6"
+      },
+      "recap.end_line": {
+        "engine": "offline",
+        "source_hash": "91003b0b9c37aa38",
+        "status": "draft",
+        "value_hash": "53b88c7301ae33a3"
+      },
+      "recap.extracted_line": {
+        "engine": "offline",
+        "source_hash": "b0167fd61236f5c1",
+        "status": "draft",
+        "value_hash": "79b40963a080f492"
+      },
+      "recap.extracted_note": {
+        "engine": "offline",
+        "source_hash": "98f2b69168176f75",
+        "status": "draft",
+        "value_hash": "0e8009fa47880099"
+      },
+      "recap.fragment_note": {
+        "engine": "offline",
+        "source_hash": "50039d3f67112968",
+        "status": "draft",
+        "value_hash": "3841c0ae40e02e6d"
+      },
+      "recap.gold_bit": {
+        "engine": "offline",
+        "source_hash": "93a5021c20d7b499",
+        "status": "draft",
+        "value_hash": "d7c409bbd31512d0"
+      },
+      "recap.level_up_suffix": {
+        "engine": "offline",
+        "source_hash": "599aa72939318cb2",
+        "status": "draft",
+        "value_hash": "b94fcf9d26dcc816"
+      },
+      "recap.locked_floor1_line": {
+        "engine": "offline",
+        "source_hash": "928609bbbf5a50a9",
+        "status": "draft",
+        "value_hash": "b8f02202c630b968"
+      },
+      "recap.locked_in": {
+        "engine": "offline",
+        "source_hash": "e185765856c832ab",
+        "status": "draft",
+        "value_hash": "045896b0e8beb94e"
+      },
+      "recap.new_total": {
+        "engine": "offline",
+        "source_hash": "4ebafd2fe05fe8ea",
+        "status": "draft",
+        "value_hash": "75505d8dbbd98688"
+      },
+      "recap.row_draining": {
+        "engine": "offline",
+        "source_hash": "dab0da3472ac0a8b",
+        "status": "draft",
+        "value_hash": "299e0d21cc6fde46"
+      },
+      "recap.sub_deep": {
+        "engine": "offline",
+        "source_hash": "5f92adac50172fbe",
+        "status": "draft",
+        "value_hash": "f0b05da452a77270"
+      },
+      "recap.sub_default": {
+        "engine": "offline",
+        "source_hash": "5d8fff2ffaf4fe77",
+        "status": "draft",
+        "value_hash": "0977921a0976ffa4"
+      },
+      "recap.sub_dispel": {
+        "engine": "offline",
+        "source_hash": "0ade4d5683cb218c",
+        "status": "draft",
+        "value_hash": "7a3863c1cc42e431"
+      },
+      "recap.sub_extracted": {
+        "engine": "offline",
+        "source_hash": "efb0a90799e41b35",
+        "status": "draft",
+        "value_hash": "1ac352a045c0f946"
+      },
+      "recap.sub_floor1_empty": {
+        "engine": "offline",
+        "source_hash": "7ae3cc709b4a22b4",
+        "status": "draft",
+        "value_hash": "1c98e800ac5012a2"
+      },
+      "recap.title_deep": {
+        "engine": "offline",
+        "source_hash": "e9dcafbc1c6a5824",
+        "status": "draft",
+        "value_hash": "bb1b909b8940b08d"
+      },
+      "recap.title_default": {
+        "engine": "offline",
+        "source_hash": "6feba492b6f06bf0",
+        "status": "draft",
+        "value_hash": "ea4fb166aef08b3d"
+      },
+      "recap.title_dispel": {
+        "engine": "offline",
+        "source_hash": "e307bcff0950dabc",
+        "status": "draft",
+        "value_hash": "0904e12e66f4e33e"
+      },
+      "recap.title_extracted": {
+        "engine": "offline",
+        "source_hash": "44275f0f899242e4",
+        "status": "draft",
+        "value_hash": "21a630158834137d"
+      },
       "save.unsupported_version": {
         "engine": "offline",
         "source_hash": "e4863fd402b70e39",
         "status": "draft",
         "value_hash": "9f6a002fc8e059e3"
+      },
+      "track.alchemy": {
+        "engine": "offline",
+        "source_hash": "2805fc43d2b5517d",
+        "status": "draft",
+        "value_hash": "fd86936a27e64265"
+      },
+      "track.cooking": {
+        "engine": "offline",
+        "source_hash": "d3bdb65e5d82d70d",
+        "status": "draft",
+        "value_hash": "982a16bca65e1c90"
+      },
+      "track.crafting": {
+        "engine": "offline",
+        "source_hash": "000b821603b66426",
+        "status": "draft",
+        "value_hash": "040f93b4d4d8d7f9"
+      },
+      "track.defense": {
+        "engine": "offline",
+        "source_hash": "6d3b491cc4b3b8c9",
+        "status": "draft",
+        "value_hash": "33d2d821f1837184"
+      },
+      "track.farming": {
+        "engine": "offline",
+        "source_hash": "a61abd5d17a01f86",
+        "status": "draft",
+        "value_hash": "7365464447896916"
+      },
+      "track.fishing": {
+        "engine": "offline",
+        "source_hash": "79cea8ff2ba190bb",
+        "status": "draft",
+        "value_hash": "40d7bdf817cc986a"
+      },
+      "track.foraging": {
+        "engine": "offline",
+        "source_hash": "a4966b4bc08a051c",
+        "status": "draft",
+        "value_hash": "e00f852314f98dd1"
+      },
+      "track.great_axe": {
+        "engine": "offline",
+        "source_hash": "4e04bf5c590e70d2",
+        "status": "draft",
+        "value_hash": "33aa4b2bc5623dd9"
+      },
+      "track.greatstaff": {
+        "engine": "offline",
+        "source_hash": "c1a0124415f850de",
+        "status": "draft",
+        "value_hash": "98e9a87ae9bede87"
+      },
+      "track.hitpoints": {
+        "engine": "offline",
+        "source_hash": "c35ed1964164e1c2",
+        "status": "draft",
+        "value_hash": "510925f0a7e77f4c"
+      },
+      "track.longbow": {
+        "engine": "offline",
+        "source_hash": "31b2fb624d3698df",
+        "status": "draft",
+        "value_hash": "296defc5bfe4f82e"
+      },
+      "track.magic": {
+        "engine": "offline",
+        "source_hash": "ed1a5a81b8121ad1",
+        "status": "draft",
+        "value_hash": "810dce6ebf2d652b"
+      },
+      "track.mining": {
+        "engine": "offline",
+        "source_hash": "bf94ba9e2d861e6c",
+        "status": "draft",
+        "value_hash": "719e18675990329c"
+      },
+      "track.ranged": {
+        "engine": "offline",
+        "source_hash": "3f0b51a2492f73ec",
+        "status": "draft",
+        "value_hash": "86f11eeb9de3de18"
+      },
+      "track.shortbow": {
+        "engine": "offline",
+        "source_hash": "98469a9f08315d13",
+        "status": "draft",
+        "value_hash": "055136874d9c3cba"
+      },
+      "track.smithing": {
+        "engine": "offline",
+        "source_hash": "8eecc11bd6779b21",
+        "status": "draft",
+        "value_hash": "90b60cb899ca9258"
+      },
+      "track.strength": {
+        "engine": "offline",
+        "source_hash": "63ee3a1b965a7bd2",
+        "status": "draft",
+        "value_hash": "38169fa5755bb46a"
+      },
+      "track.sword": {
+        "engine": "offline",
+        "source_hash": "d0b9cd97fa22d3eb",
+        "status": "draft",
+        "value_hash": "afaa5f9dd8b52a4f"
+      },
+      "track.wand": {
+        "engine": "offline",
+        "source_hash": "3e7962d21cc549dd",
+        "status": "draft",
+        "value_hash": "6bedf3ae73731951"
+      },
+      "track.woodcutting": {
+        "engine": "offline",
+        "source_hash": "a2d4071c5ffbd773",
+        "status": "draft",
+        "value_hash": "db534cd2ed071c69"
       }
     },
     "ko": {
@@ -1191,6 +2295,12 @@
         "status": "draft",
         "value_hash": "de44768fd8e523bc"
       },
+      "menu.continue": {
+        "engine": "offline",
+        "source_hash": "31fbef162594de01",
+        "status": "draft",
+        "value_hash": "e6469056b8cf7576"
+      },
       "menu.enter_dungeon": {
         "engine": "offline",
         "source_hash": "1bb8f68f3c2e1d2f",
@@ -1263,11 +2373,281 @@
         "status": "draft",
         "value_hash": "53ae89b3dcc38606"
       },
+      "recap.draining": {
+        "engine": "offline",
+        "source_hash": "109f81e1adee61f3",
+        "status": "draft",
+        "value_hash": "24b50ebb2d5d26a4"
+      },
+      "recap.earned_kept": {
+        "engine": "offline",
+        "source_hash": "69dbb47372b937a4",
+        "status": "draft",
+        "value_hash": "09c1db8b75fe4ebe"
+      },
+      "recap.earned_kept_lost": {
+        "engine": "offline",
+        "source_hash": "1df218c60d969a86",
+        "status": "draft",
+        "value_hash": "79ff8a525cf79769"
+      },
+      "recap.end_death": {
+        "engine": "offline",
+        "source_hash": "fcd6fea72de7e6c0",
+        "status": "draft",
+        "value_hash": "efd85ab39a1e871b"
+      },
+      "recap.end_dispel": {
+        "engine": "offline",
+        "source_hash": "e307bcff0950dabc",
+        "status": "draft",
+        "value_hash": "0904e12e66f4e33e"
+      },
+      "recap.end_extracted": {
+        "engine": "offline",
+        "source_hash": "3ded2af71d1e6250",
+        "status": "draft",
+        "value_hash": "fb0db2b909e8a7b6"
+      },
+      "recap.end_line": {
+        "engine": "offline",
+        "source_hash": "91003b0b9c37aa38",
+        "status": "draft",
+        "value_hash": "53b88c7301ae33a3"
+      },
+      "recap.extracted_line": {
+        "engine": "offline",
+        "source_hash": "b0167fd61236f5c1",
+        "status": "draft",
+        "value_hash": "79b40963a080f492"
+      },
+      "recap.extracted_note": {
+        "engine": "offline",
+        "source_hash": "98f2b69168176f75",
+        "status": "draft",
+        "value_hash": "0e8009fa47880099"
+      },
+      "recap.fragment_note": {
+        "engine": "offline",
+        "source_hash": "50039d3f67112968",
+        "status": "draft",
+        "value_hash": "3841c0ae40e02e6d"
+      },
+      "recap.gold_bit": {
+        "engine": "offline",
+        "source_hash": "93a5021c20d7b499",
+        "status": "draft",
+        "value_hash": "d7c409bbd31512d0"
+      },
+      "recap.level_up_suffix": {
+        "engine": "offline",
+        "source_hash": "599aa72939318cb2",
+        "status": "draft",
+        "value_hash": "b94fcf9d26dcc816"
+      },
+      "recap.locked_floor1_line": {
+        "engine": "offline",
+        "source_hash": "928609bbbf5a50a9",
+        "status": "draft",
+        "value_hash": "b8f02202c630b968"
+      },
+      "recap.locked_in": {
+        "engine": "offline",
+        "source_hash": "e185765856c832ab",
+        "status": "draft",
+        "value_hash": "045896b0e8beb94e"
+      },
+      "recap.new_total": {
+        "engine": "offline",
+        "source_hash": "4ebafd2fe05fe8ea",
+        "status": "draft",
+        "value_hash": "75505d8dbbd98688"
+      },
+      "recap.row_draining": {
+        "engine": "offline",
+        "source_hash": "dab0da3472ac0a8b",
+        "status": "draft",
+        "value_hash": "299e0d21cc6fde46"
+      },
+      "recap.sub_deep": {
+        "engine": "offline",
+        "source_hash": "5f92adac50172fbe",
+        "status": "draft",
+        "value_hash": "f0b05da452a77270"
+      },
+      "recap.sub_default": {
+        "engine": "offline",
+        "source_hash": "5d8fff2ffaf4fe77",
+        "status": "draft",
+        "value_hash": "0977921a0976ffa4"
+      },
+      "recap.sub_dispel": {
+        "engine": "offline",
+        "source_hash": "0ade4d5683cb218c",
+        "status": "draft",
+        "value_hash": "7a3863c1cc42e431"
+      },
+      "recap.sub_extracted": {
+        "engine": "offline",
+        "source_hash": "efb0a90799e41b35",
+        "status": "draft",
+        "value_hash": "1ac352a045c0f946"
+      },
+      "recap.sub_floor1_empty": {
+        "engine": "offline",
+        "source_hash": "7ae3cc709b4a22b4",
+        "status": "draft",
+        "value_hash": "1c98e800ac5012a2"
+      },
+      "recap.title_deep": {
+        "engine": "offline",
+        "source_hash": "e9dcafbc1c6a5824",
+        "status": "draft",
+        "value_hash": "bb1b909b8940b08d"
+      },
+      "recap.title_default": {
+        "engine": "offline",
+        "source_hash": "6feba492b6f06bf0",
+        "status": "draft",
+        "value_hash": "ea4fb166aef08b3d"
+      },
+      "recap.title_dispel": {
+        "engine": "offline",
+        "source_hash": "e307bcff0950dabc",
+        "status": "draft",
+        "value_hash": "0904e12e66f4e33e"
+      },
+      "recap.title_extracted": {
+        "engine": "offline",
+        "source_hash": "44275f0f899242e4",
+        "status": "draft",
+        "value_hash": "21a630158834137d"
+      },
       "save.unsupported_version": {
         "engine": "offline",
         "source_hash": "e4863fd402b70e39",
         "status": "draft",
         "value_hash": "9f6a002fc8e059e3"
+      },
+      "track.alchemy": {
+        "engine": "offline",
+        "source_hash": "2805fc43d2b5517d",
+        "status": "draft",
+        "value_hash": "fd86936a27e64265"
+      },
+      "track.cooking": {
+        "engine": "offline",
+        "source_hash": "d3bdb65e5d82d70d",
+        "status": "draft",
+        "value_hash": "982a16bca65e1c90"
+      },
+      "track.crafting": {
+        "engine": "offline",
+        "source_hash": "000b821603b66426",
+        "status": "draft",
+        "value_hash": "040f93b4d4d8d7f9"
+      },
+      "track.defense": {
+        "engine": "offline",
+        "source_hash": "6d3b491cc4b3b8c9",
+        "status": "draft",
+        "value_hash": "33d2d821f1837184"
+      },
+      "track.farming": {
+        "engine": "offline",
+        "source_hash": "a61abd5d17a01f86",
+        "status": "draft",
+        "value_hash": "7365464447896916"
+      },
+      "track.fishing": {
+        "engine": "offline",
+        "source_hash": "79cea8ff2ba190bb",
+        "status": "draft",
+        "value_hash": "40d7bdf817cc986a"
+      },
+      "track.foraging": {
+        "engine": "offline",
+        "source_hash": "a4966b4bc08a051c",
+        "status": "draft",
+        "value_hash": "e00f852314f98dd1"
+      },
+      "track.great_axe": {
+        "engine": "offline",
+        "source_hash": "4e04bf5c590e70d2",
+        "status": "draft",
+        "value_hash": "33aa4b2bc5623dd9"
+      },
+      "track.greatstaff": {
+        "engine": "offline",
+        "source_hash": "c1a0124415f850de",
+        "status": "draft",
+        "value_hash": "98e9a87ae9bede87"
+      },
+      "track.hitpoints": {
+        "engine": "offline",
+        "source_hash": "c35ed1964164e1c2",
+        "status": "draft",
+        "value_hash": "510925f0a7e77f4c"
+      },
+      "track.longbow": {
+        "engine": "offline",
+        "source_hash": "31b2fb624d3698df",
+        "status": "draft",
+        "value_hash": "296defc5bfe4f82e"
+      },
+      "track.magic": {
+        "engine": "offline",
+        "source_hash": "ed1a5a81b8121ad1",
+        "status": "draft",
+        "value_hash": "810dce6ebf2d652b"
+      },
+      "track.mining": {
+        "engine": "offline",
+        "source_hash": "bf94ba9e2d861e6c",
+        "status": "draft",
+        "value_hash": "719e18675990329c"
+      },
+      "track.ranged": {
+        "engine": "offline",
+        "source_hash": "3f0b51a2492f73ec",
+        "status": "draft",
+        "value_hash": "86f11eeb9de3de18"
+      },
+      "track.shortbow": {
+        "engine": "offline",
+        "source_hash": "98469a9f08315d13",
+        "status": "draft",
+        "value_hash": "055136874d9c3cba"
+      },
+      "track.smithing": {
+        "engine": "offline",
+        "source_hash": "8eecc11bd6779b21",
+        "status": "draft",
+        "value_hash": "90b60cb899ca9258"
+      },
+      "track.strength": {
+        "engine": "offline",
+        "source_hash": "63ee3a1b965a7bd2",
+        "status": "draft",
+        "value_hash": "38169fa5755bb46a"
+      },
+      "track.sword": {
+        "engine": "offline",
+        "source_hash": "d0b9cd97fa22d3eb",
+        "status": "draft",
+        "value_hash": "afaa5f9dd8b52a4f"
+      },
+      "track.wand": {
+        "engine": "offline",
+        "source_hash": "3e7962d21cc549dd",
+        "status": "draft",
+        "value_hash": "6bedf3ae73731951"
+      },
+      "track.woodcutting": {
+        "engine": "offline",
+        "source_hash": "a2d4071c5ffbd773",
+        "status": "draft",
+        "value_hash": "db534cd2ed071c69"
       }
     },
     "pt-BR": {
@@ -1445,6 +2825,12 @@
         "status": "draft",
         "value_hash": "de44768fd8e523bc"
       },
+      "menu.continue": {
+        "engine": "offline",
+        "source_hash": "31fbef162594de01",
+        "status": "draft",
+        "value_hash": "e6469056b8cf7576"
+      },
       "menu.enter_dungeon": {
         "engine": "offline",
         "source_hash": "1bb8f68f3c2e1d2f",
@@ -1517,11 +2903,281 @@
         "status": "draft",
         "value_hash": "53ae89b3dcc38606"
       },
+      "recap.draining": {
+        "engine": "offline",
+        "source_hash": "109f81e1adee61f3",
+        "status": "draft",
+        "value_hash": "24b50ebb2d5d26a4"
+      },
+      "recap.earned_kept": {
+        "engine": "offline",
+        "source_hash": "69dbb47372b937a4",
+        "status": "draft",
+        "value_hash": "09c1db8b75fe4ebe"
+      },
+      "recap.earned_kept_lost": {
+        "engine": "offline",
+        "source_hash": "1df218c60d969a86",
+        "status": "draft",
+        "value_hash": "79ff8a525cf79769"
+      },
+      "recap.end_death": {
+        "engine": "offline",
+        "source_hash": "fcd6fea72de7e6c0",
+        "status": "draft",
+        "value_hash": "efd85ab39a1e871b"
+      },
+      "recap.end_dispel": {
+        "engine": "offline",
+        "source_hash": "e307bcff0950dabc",
+        "status": "draft",
+        "value_hash": "0904e12e66f4e33e"
+      },
+      "recap.end_extracted": {
+        "engine": "offline",
+        "source_hash": "3ded2af71d1e6250",
+        "status": "draft",
+        "value_hash": "fb0db2b909e8a7b6"
+      },
+      "recap.end_line": {
+        "engine": "offline",
+        "source_hash": "91003b0b9c37aa38",
+        "status": "draft",
+        "value_hash": "53b88c7301ae33a3"
+      },
+      "recap.extracted_line": {
+        "engine": "offline",
+        "source_hash": "b0167fd61236f5c1",
+        "status": "draft",
+        "value_hash": "79b40963a080f492"
+      },
+      "recap.extracted_note": {
+        "engine": "offline",
+        "source_hash": "98f2b69168176f75",
+        "status": "draft",
+        "value_hash": "0e8009fa47880099"
+      },
+      "recap.fragment_note": {
+        "engine": "offline",
+        "source_hash": "50039d3f67112968",
+        "status": "draft",
+        "value_hash": "3841c0ae40e02e6d"
+      },
+      "recap.gold_bit": {
+        "engine": "offline",
+        "source_hash": "93a5021c20d7b499",
+        "status": "draft",
+        "value_hash": "d7c409bbd31512d0"
+      },
+      "recap.level_up_suffix": {
+        "engine": "offline",
+        "source_hash": "599aa72939318cb2",
+        "status": "draft",
+        "value_hash": "b94fcf9d26dcc816"
+      },
+      "recap.locked_floor1_line": {
+        "engine": "offline",
+        "source_hash": "928609bbbf5a50a9",
+        "status": "draft",
+        "value_hash": "b8f02202c630b968"
+      },
+      "recap.locked_in": {
+        "engine": "offline",
+        "source_hash": "e185765856c832ab",
+        "status": "draft",
+        "value_hash": "045896b0e8beb94e"
+      },
+      "recap.new_total": {
+        "engine": "offline",
+        "source_hash": "4ebafd2fe05fe8ea",
+        "status": "draft",
+        "value_hash": "75505d8dbbd98688"
+      },
+      "recap.row_draining": {
+        "engine": "offline",
+        "source_hash": "dab0da3472ac0a8b",
+        "status": "draft",
+        "value_hash": "299e0d21cc6fde46"
+      },
+      "recap.sub_deep": {
+        "engine": "offline",
+        "source_hash": "5f92adac50172fbe",
+        "status": "draft",
+        "value_hash": "f0b05da452a77270"
+      },
+      "recap.sub_default": {
+        "engine": "offline",
+        "source_hash": "5d8fff2ffaf4fe77",
+        "status": "draft",
+        "value_hash": "0977921a0976ffa4"
+      },
+      "recap.sub_dispel": {
+        "engine": "offline",
+        "source_hash": "0ade4d5683cb218c",
+        "status": "draft",
+        "value_hash": "7a3863c1cc42e431"
+      },
+      "recap.sub_extracted": {
+        "engine": "offline",
+        "source_hash": "efb0a90799e41b35",
+        "status": "draft",
+        "value_hash": "1ac352a045c0f946"
+      },
+      "recap.sub_floor1_empty": {
+        "engine": "offline",
+        "source_hash": "7ae3cc709b4a22b4",
+        "status": "draft",
+        "value_hash": "1c98e800ac5012a2"
+      },
+      "recap.title_deep": {
+        "engine": "offline",
+        "source_hash": "e9dcafbc1c6a5824",
+        "status": "draft",
+        "value_hash": "bb1b909b8940b08d"
+      },
+      "recap.title_default": {
+        "engine": "offline",
+        "source_hash": "6feba492b6f06bf0",
+        "status": "draft",
+        "value_hash": "ea4fb166aef08b3d"
+      },
+      "recap.title_dispel": {
+        "engine": "offline",
+        "source_hash": "e307bcff0950dabc",
+        "status": "draft",
+        "value_hash": "0904e12e66f4e33e"
+      },
+      "recap.title_extracted": {
+        "engine": "offline",
+        "source_hash": "44275f0f899242e4",
+        "status": "draft",
+        "value_hash": "21a630158834137d"
+      },
       "save.unsupported_version": {
         "engine": "offline",
         "source_hash": "e4863fd402b70e39",
         "status": "draft",
         "value_hash": "9f6a002fc8e059e3"
+      },
+      "track.alchemy": {
+        "engine": "offline",
+        "source_hash": "2805fc43d2b5517d",
+        "status": "draft",
+        "value_hash": "fd86936a27e64265"
+      },
+      "track.cooking": {
+        "engine": "offline",
+        "source_hash": "d3bdb65e5d82d70d",
+        "status": "draft",
+        "value_hash": "982a16bca65e1c90"
+      },
+      "track.crafting": {
+        "engine": "offline",
+        "source_hash": "000b821603b66426",
+        "status": "draft",
+        "value_hash": "040f93b4d4d8d7f9"
+      },
+      "track.defense": {
+        "engine": "offline",
+        "source_hash": "6d3b491cc4b3b8c9",
+        "status": "draft",
+        "value_hash": "33d2d821f1837184"
+      },
+      "track.farming": {
+        "engine": "offline",
+        "source_hash": "a61abd5d17a01f86",
+        "status": "draft",
+        "value_hash": "7365464447896916"
+      },
+      "track.fishing": {
+        "engine": "offline",
+        "source_hash": "79cea8ff2ba190bb",
+        "status": "draft",
+        "value_hash": "40d7bdf817cc986a"
+      },
+      "track.foraging": {
+        "engine": "offline",
+        "source_hash": "a4966b4bc08a051c",
+        "status": "draft",
+        "value_hash": "e00f852314f98dd1"
+      },
+      "track.great_axe": {
+        "engine": "offline",
+        "source_hash": "4e04bf5c590e70d2",
+        "status": "draft",
+        "value_hash": "33aa4b2bc5623dd9"
+      },
+      "track.greatstaff": {
+        "engine": "offline",
+        "source_hash": "c1a0124415f850de",
+        "status": "draft",
+        "value_hash": "98e9a87ae9bede87"
+      },
+      "track.hitpoints": {
+        "engine": "offline",
+        "source_hash": "c35ed1964164e1c2",
+        "status": "draft",
+        "value_hash": "510925f0a7e77f4c"
+      },
+      "track.longbow": {
+        "engine": "offline",
+        "source_hash": "31b2fb624d3698df",
+        "status": "draft",
+        "value_hash": "296defc5bfe4f82e"
+      },
+      "track.magic": {
+        "engine": "offline",
+        "source_hash": "ed1a5a81b8121ad1",
+        "status": "draft",
+        "value_hash": "810dce6ebf2d652b"
+      },
+      "track.mining": {
+        "engine": "offline",
+        "source_hash": "bf94ba9e2d861e6c",
+        "status": "draft",
+        "value_hash": "719e18675990329c"
+      },
+      "track.ranged": {
+        "engine": "offline",
+        "source_hash": "3f0b51a2492f73ec",
+        "status": "draft",
+        "value_hash": "86f11eeb9de3de18"
+      },
+      "track.shortbow": {
+        "engine": "offline",
+        "source_hash": "98469a9f08315d13",
+        "status": "draft",
+        "value_hash": "055136874d9c3cba"
+      },
+      "track.smithing": {
+        "engine": "offline",
+        "source_hash": "8eecc11bd6779b21",
+        "status": "draft",
+        "value_hash": "90b60cb899ca9258"
+      },
+      "track.strength": {
+        "engine": "offline",
+        "source_hash": "63ee3a1b965a7bd2",
+        "status": "draft",
+        "value_hash": "38169fa5755bb46a"
+      },
+      "track.sword": {
+        "engine": "offline",
+        "source_hash": "d0b9cd97fa22d3eb",
+        "status": "draft",
+        "value_hash": "afaa5f9dd8b52a4f"
+      },
+      "track.wand": {
+        "engine": "offline",
+        "source_hash": "3e7962d21cc549dd",
+        "status": "draft",
+        "value_hash": "6bedf3ae73731951"
+      },
+      "track.woodcutting": {
+        "engine": "offline",
+        "source_hash": "a2d4071c5ffbd773",
+        "status": "draft",
+        "value_hash": "db534cd2ed071c69"
       }
     },
     "ru": {
@@ -1699,6 +3355,12 @@
         "status": "draft",
         "value_hash": "de44768fd8e523bc"
       },
+      "menu.continue": {
+        "engine": "offline",
+        "source_hash": "31fbef162594de01",
+        "status": "draft",
+        "value_hash": "e6469056b8cf7576"
+      },
       "menu.enter_dungeon": {
         "engine": "offline",
         "source_hash": "1bb8f68f3c2e1d2f",
@@ -1771,11 +3433,281 @@
         "status": "draft",
         "value_hash": "53ae89b3dcc38606"
       },
+      "recap.draining": {
+        "engine": "offline",
+        "source_hash": "109f81e1adee61f3",
+        "status": "draft",
+        "value_hash": "24b50ebb2d5d26a4"
+      },
+      "recap.earned_kept": {
+        "engine": "offline",
+        "source_hash": "69dbb47372b937a4",
+        "status": "draft",
+        "value_hash": "09c1db8b75fe4ebe"
+      },
+      "recap.earned_kept_lost": {
+        "engine": "offline",
+        "source_hash": "1df218c60d969a86",
+        "status": "draft",
+        "value_hash": "79ff8a525cf79769"
+      },
+      "recap.end_death": {
+        "engine": "offline",
+        "source_hash": "fcd6fea72de7e6c0",
+        "status": "draft",
+        "value_hash": "efd85ab39a1e871b"
+      },
+      "recap.end_dispel": {
+        "engine": "offline",
+        "source_hash": "e307bcff0950dabc",
+        "status": "draft",
+        "value_hash": "0904e12e66f4e33e"
+      },
+      "recap.end_extracted": {
+        "engine": "offline",
+        "source_hash": "3ded2af71d1e6250",
+        "status": "draft",
+        "value_hash": "fb0db2b909e8a7b6"
+      },
+      "recap.end_line": {
+        "engine": "offline",
+        "source_hash": "91003b0b9c37aa38",
+        "status": "draft",
+        "value_hash": "53b88c7301ae33a3"
+      },
+      "recap.extracted_line": {
+        "engine": "offline",
+        "source_hash": "b0167fd61236f5c1",
+        "status": "draft",
+        "value_hash": "79b40963a080f492"
+      },
+      "recap.extracted_note": {
+        "engine": "offline",
+        "source_hash": "98f2b69168176f75",
+        "status": "draft",
+        "value_hash": "0e8009fa47880099"
+      },
+      "recap.fragment_note": {
+        "engine": "offline",
+        "source_hash": "50039d3f67112968",
+        "status": "draft",
+        "value_hash": "3841c0ae40e02e6d"
+      },
+      "recap.gold_bit": {
+        "engine": "offline",
+        "source_hash": "93a5021c20d7b499",
+        "status": "draft",
+        "value_hash": "d7c409bbd31512d0"
+      },
+      "recap.level_up_suffix": {
+        "engine": "offline",
+        "source_hash": "599aa72939318cb2",
+        "status": "draft",
+        "value_hash": "b94fcf9d26dcc816"
+      },
+      "recap.locked_floor1_line": {
+        "engine": "offline",
+        "source_hash": "928609bbbf5a50a9",
+        "status": "draft",
+        "value_hash": "b8f02202c630b968"
+      },
+      "recap.locked_in": {
+        "engine": "offline",
+        "source_hash": "e185765856c832ab",
+        "status": "draft",
+        "value_hash": "045896b0e8beb94e"
+      },
+      "recap.new_total": {
+        "engine": "offline",
+        "source_hash": "4ebafd2fe05fe8ea",
+        "status": "draft",
+        "value_hash": "75505d8dbbd98688"
+      },
+      "recap.row_draining": {
+        "engine": "offline",
+        "source_hash": "dab0da3472ac0a8b",
+        "status": "draft",
+        "value_hash": "299e0d21cc6fde46"
+      },
+      "recap.sub_deep": {
+        "engine": "offline",
+        "source_hash": "5f92adac50172fbe",
+        "status": "draft",
+        "value_hash": "f0b05da452a77270"
+      },
+      "recap.sub_default": {
+        "engine": "offline",
+        "source_hash": "5d8fff2ffaf4fe77",
+        "status": "draft",
+        "value_hash": "0977921a0976ffa4"
+      },
+      "recap.sub_dispel": {
+        "engine": "offline",
+        "source_hash": "0ade4d5683cb218c",
+        "status": "draft",
+        "value_hash": "7a3863c1cc42e431"
+      },
+      "recap.sub_extracted": {
+        "engine": "offline",
+        "source_hash": "efb0a90799e41b35",
+        "status": "draft",
+        "value_hash": "1ac352a045c0f946"
+      },
+      "recap.sub_floor1_empty": {
+        "engine": "offline",
+        "source_hash": "7ae3cc709b4a22b4",
+        "status": "draft",
+        "value_hash": "1c98e800ac5012a2"
+      },
+      "recap.title_deep": {
+        "engine": "offline",
+        "source_hash": "e9dcafbc1c6a5824",
+        "status": "draft",
+        "value_hash": "bb1b909b8940b08d"
+      },
+      "recap.title_default": {
+        "engine": "offline",
+        "source_hash": "6feba492b6f06bf0",
+        "status": "draft",
+        "value_hash": "ea4fb166aef08b3d"
+      },
+      "recap.title_dispel": {
+        "engine": "offline",
+        "source_hash": "e307bcff0950dabc",
+        "status": "draft",
+        "value_hash": "0904e12e66f4e33e"
+      },
+      "recap.title_extracted": {
+        "engine": "offline",
+        "source_hash": "44275f0f899242e4",
+        "status": "draft",
+        "value_hash": "21a630158834137d"
+      },
       "save.unsupported_version": {
         "engine": "offline",
         "source_hash": "e4863fd402b70e39",
         "status": "draft",
         "value_hash": "9f6a002fc8e059e3"
+      },
+      "track.alchemy": {
+        "engine": "offline",
+        "source_hash": "2805fc43d2b5517d",
+        "status": "draft",
+        "value_hash": "fd86936a27e64265"
+      },
+      "track.cooking": {
+        "engine": "offline",
+        "source_hash": "d3bdb65e5d82d70d",
+        "status": "draft",
+        "value_hash": "982a16bca65e1c90"
+      },
+      "track.crafting": {
+        "engine": "offline",
+        "source_hash": "000b821603b66426",
+        "status": "draft",
+        "value_hash": "040f93b4d4d8d7f9"
+      },
+      "track.defense": {
+        "engine": "offline",
+        "source_hash": "6d3b491cc4b3b8c9",
+        "status": "draft",
+        "value_hash": "33d2d821f1837184"
+      },
+      "track.farming": {
+        "engine": "offline",
+        "source_hash": "a61abd5d17a01f86",
+        "status": "draft",
+        "value_hash": "7365464447896916"
+      },
+      "track.fishing": {
+        "engine": "offline",
+        "source_hash": "79cea8ff2ba190bb",
+        "status": "draft",
+        "value_hash": "40d7bdf817cc986a"
+      },
+      "track.foraging": {
+        "engine": "offline",
+        "source_hash": "a4966b4bc08a051c",
+        "status": "draft",
+        "value_hash": "e00f852314f98dd1"
+      },
+      "track.great_axe": {
+        "engine": "offline",
+        "source_hash": "4e04bf5c590e70d2",
+        "status": "draft",
+        "value_hash": "33aa4b2bc5623dd9"
+      },
+      "track.greatstaff": {
+        "engine": "offline",
+        "source_hash": "c1a0124415f850de",
+        "status": "draft",
+        "value_hash": "98e9a87ae9bede87"
+      },
+      "track.hitpoints": {
+        "engine": "offline",
+        "source_hash": "c35ed1964164e1c2",
+        "status": "draft",
+        "value_hash": "510925f0a7e77f4c"
+      },
+      "track.longbow": {
+        "engine": "offline",
+        "source_hash": "31b2fb624d3698df",
+        "status": "draft",
+        "value_hash": "296defc5bfe4f82e"
+      },
+      "track.magic": {
+        "engine": "offline",
+        "source_hash": "ed1a5a81b8121ad1",
+        "status": "draft",
+        "value_hash": "810dce6ebf2d652b"
+      },
+      "track.mining": {
+        "engine": "offline",
+        "source_hash": "bf94ba9e2d861e6c",
+        "status": "draft",
+        "value_hash": "719e18675990329c"
+      },
+      "track.ranged": {
+        "engine": "offline",
+        "source_hash": "3f0b51a2492f73ec",
+        "status": "draft",
+        "value_hash": "86f11eeb9de3de18"
+      },
+      "track.shortbow": {
+        "engine": "offline",
+        "source_hash": "98469a9f08315d13",
+        "status": "draft",
+        "value_hash": "055136874d9c3cba"
+      },
+      "track.smithing": {
+        "engine": "offline",
+        "source_hash": "8eecc11bd6779b21",
+        "status": "draft",
+        "value_hash": "90b60cb899ca9258"
+      },
+      "track.strength": {
+        "engine": "offline",
+        "source_hash": "63ee3a1b965a7bd2",
+        "status": "draft",
+        "value_hash": "38169fa5755bb46a"
+      },
+      "track.sword": {
+        "engine": "offline",
+        "source_hash": "d0b9cd97fa22d3eb",
+        "status": "draft",
+        "value_hash": "afaa5f9dd8b52a4f"
+      },
+      "track.wand": {
+        "engine": "offline",
+        "source_hash": "3e7962d21cc549dd",
+        "status": "draft",
+        "value_hash": "6bedf3ae73731951"
+      },
+      "track.woodcutting": {
+        "engine": "offline",
+        "source_hash": "a2d4071c5ffbd773",
+        "status": "draft",
+        "value_hash": "db534cd2ed071c69"
       }
     },
     "sv": {
@@ -1953,6 +3885,12 @@
         "status": "draft",
         "value_hash": "de44768fd8e523bc"
       },
+      "menu.continue": {
+        "engine": "offline",
+        "source_hash": "31fbef162594de01",
+        "status": "draft",
+        "value_hash": "e6469056b8cf7576"
+      },
       "menu.enter_dungeon": {
         "engine": "offline",
         "source_hash": "1bb8f68f3c2e1d2f",
@@ -2025,11 +3963,281 @@
         "status": "draft",
         "value_hash": "53ae89b3dcc38606"
       },
+      "recap.draining": {
+        "engine": "offline",
+        "source_hash": "109f81e1adee61f3",
+        "status": "draft",
+        "value_hash": "24b50ebb2d5d26a4"
+      },
+      "recap.earned_kept": {
+        "engine": "offline",
+        "source_hash": "69dbb47372b937a4",
+        "status": "draft",
+        "value_hash": "09c1db8b75fe4ebe"
+      },
+      "recap.earned_kept_lost": {
+        "engine": "offline",
+        "source_hash": "1df218c60d969a86",
+        "status": "draft",
+        "value_hash": "79ff8a525cf79769"
+      },
+      "recap.end_death": {
+        "engine": "offline",
+        "source_hash": "fcd6fea72de7e6c0",
+        "status": "draft",
+        "value_hash": "efd85ab39a1e871b"
+      },
+      "recap.end_dispel": {
+        "engine": "offline",
+        "source_hash": "e307bcff0950dabc",
+        "status": "draft",
+        "value_hash": "0904e12e66f4e33e"
+      },
+      "recap.end_extracted": {
+        "engine": "offline",
+        "source_hash": "3ded2af71d1e6250",
+        "status": "draft",
+        "value_hash": "fb0db2b909e8a7b6"
+      },
+      "recap.end_line": {
+        "engine": "offline",
+        "source_hash": "91003b0b9c37aa38",
+        "status": "draft",
+        "value_hash": "53b88c7301ae33a3"
+      },
+      "recap.extracted_line": {
+        "engine": "offline",
+        "source_hash": "b0167fd61236f5c1",
+        "status": "draft",
+        "value_hash": "79b40963a080f492"
+      },
+      "recap.extracted_note": {
+        "engine": "offline",
+        "source_hash": "98f2b69168176f75",
+        "status": "draft",
+        "value_hash": "0e8009fa47880099"
+      },
+      "recap.fragment_note": {
+        "engine": "offline",
+        "source_hash": "50039d3f67112968",
+        "status": "draft",
+        "value_hash": "3841c0ae40e02e6d"
+      },
+      "recap.gold_bit": {
+        "engine": "offline",
+        "source_hash": "93a5021c20d7b499",
+        "status": "draft",
+        "value_hash": "d7c409bbd31512d0"
+      },
+      "recap.level_up_suffix": {
+        "engine": "offline",
+        "source_hash": "599aa72939318cb2",
+        "status": "draft",
+        "value_hash": "b94fcf9d26dcc816"
+      },
+      "recap.locked_floor1_line": {
+        "engine": "offline",
+        "source_hash": "928609bbbf5a50a9",
+        "status": "draft",
+        "value_hash": "b8f02202c630b968"
+      },
+      "recap.locked_in": {
+        "engine": "offline",
+        "source_hash": "e185765856c832ab",
+        "status": "draft",
+        "value_hash": "045896b0e8beb94e"
+      },
+      "recap.new_total": {
+        "engine": "offline",
+        "source_hash": "4ebafd2fe05fe8ea",
+        "status": "draft",
+        "value_hash": "75505d8dbbd98688"
+      },
+      "recap.row_draining": {
+        "engine": "offline",
+        "source_hash": "dab0da3472ac0a8b",
+        "status": "draft",
+        "value_hash": "299e0d21cc6fde46"
+      },
+      "recap.sub_deep": {
+        "engine": "offline",
+        "source_hash": "5f92adac50172fbe",
+        "status": "draft",
+        "value_hash": "f0b05da452a77270"
+      },
+      "recap.sub_default": {
+        "engine": "offline",
+        "source_hash": "5d8fff2ffaf4fe77",
+        "status": "draft",
+        "value_hash": "0977921a0976ffa4"
+      },
+      "recap.sub_dispel": {
+        "engine": "offline",
+        "source_hash": "0ade4d5683cb218c",
+        "status": "draft",
+        "value_hash": "7a3863c1cc42e431"
+      },
+      "recap.sub_extracted": {
+        "engine": "offline",
+        "source_hash": "efb0a90799e41b35",
+        "status": "draft",
+        "value_hash": "1ac352a045c0f946"
+      },
+      "recap.sub_floor1_empty": {
+        "engine": "offline",
+        "source_hash": "7ae3cc709b4a22b4",
+        "status": "draft",
+        "value_hash": "1c98e800ac5012a2"
+      },
+      "recap.title_deep": {
+        "engine": "offline",
+        "source_hash": "e9dcafbc1c6a5824",
+        "status": "draft",
+        "value_hash": "bb1b909b8940b08d"
+      },
+      "recap.title_default": {
+        "engine": "offline",
+        "source_hash": "6feba492b6f06bf0",
+        "status": "draft",
+        "value_hash": "ea4fb166aef08b3d"
+      },
+      "recap.title_dispel": {
+        "engine": "offline",
+        "source_hash": "e307bcff0950dabc",
+        "status": "draft",
+        "value_hash": "0904e12e66f4e33e"
+      },
+      "recap.title_extracted": {
+        "engine": "offline",
+        "source_hash": "44275f0f899242e4",
+        "status": "draft",
+        "value_hash": "21a630158834137d"
+      },
       "save.unsupported_version": {
         "engine": "offline",
         "source_hash": "e4863fd402b70e39",
         "status": "draft",
         "value_hash": "9f6a002fc8e059e3"
+      },
+      "track.alchemy": {
+        "engine": "offline",
+        "source_hash": "2805fc43d2b5517d",
+        "status": "draft",
+        "value_hash": "fd86936a27e64265"
+      },
+      "track.cooking": {
+        "engine": "offline",
+        "source_hash": "d3bdb65e5d82d70d",
+        "status": "draft",
+        "value_hash": "982a16bca65e1c90"
+      },
+      "track.crafting": {
+        "engine": "offline",
+        "source_hash": "000b821603b66426",
+        "status": "draft",
+        "value_hash": "040f93b4d4d8d7f9"
+      },
+      "track.defense": {
+        "engine": "offline",
+        "source_hash": "6d3b491cc4b3b8c9",
+        "status": "draft",
+        "value_hash": "33d2d821f1837184"
+      },
+      "track.farming": {
+        "engine": "offline",
+        "source_hash": "a61abd5d17a01f86",
+        "status": "draft",
+        "value_hash": "7365464447896916"
+      },
+      "track.fishing": {
+        "engine": "offline",
+        "source_hash": "79cea8ff2ba190bb",
+        "status": "draft",
+        "value_hash": "40d7bdf817cc986a"
+      },
+      "track.foraging": {
+        "engine": "offline",
+        "source_hash": "a4966b4bc08a051c",
+        "status": "draft",
+        "value_hash": "e00f852314f98dd1"
+      },
+      "track.great_axe": {
+        "engine": "offline",
+        "source_hash": "4e04bf5c590e70d2",
+        "status": "draft",
+        "value_hash": "33aa4b2bc5623dd9"
+      },
+      "track.greatstaff": {
+        "engine": "offline",
+        "source_hash": "c1a0124415f850de",
+        "status": "draft",
+        "value_hash": "98e9a87ae9bede87"
+      },
+      "track.hitpoints": {
+        "engine": "offline",
+        "source_hash": "c35ed1964164e1c2",
+        "status": "draft",
+        "value_hash": "510925f0a7e77f4c"
+      },
+      "track.longbow": {
+        "engine": "offline",
+        "source_hash": "31b2fb624d3698df",
+        "status": "draft",
+        "value_hash": "296defc5bfe4f82e"
+      },
+      "track.magic": {
+        "engine": "offline",
+        "source_hash": "ed1a5a81b8121ad1",
+        "status": "draft",
+        "value_hash": "810dce6ebf2d652b"
+      },
+      "track.mining": {
+        "engine": "offline",
+        "source_hash": "bf94ba9e2d861e6c",
+        "status": "draft",
+        "value_hash": "719e18675990329c"
+      },
+      "track.ranged": {
+        "engine": "offline",
+        "source_hash": "3f0b51a2492f73ec",
+        "status": "draft",
+        "value_hash": "86f11eeb9de3de18"
+      },
+      "track.shortbow": {
+        "engine": "offline",
+        "source_hash": "98469a9f08315d13",
+        "status": "draft",
+        "value_hash": "055136874d9c3cba"
+      },
+      "track.smithing": {
+        "engine": "offline",
+        "source_hash": "8eecc11bd6779b21",
+        "status": "draft",
+        "value_hash": "90b60cb899ca9258"
+      },
+      "track.strength": {
+        "engine": "offline",
+        "source_hash": "63ee3a1b965a7bd2",
+        "status": "draft",
+        "value_hash": "38169fa5755bb46a"
+      },
+      "track.sword": {
+        "engine": "offline",
+        "source_hash": "d0b9cd97fa22d3eb",
+        "status": "draft",
+        "value_hash": "afaa5f9dd8b52a4f"
+      },
+      "track.wand": {
+        "engine": "offline",
+        "source_hash": "3e7962d21cc549dd",
+        "status": "draft",
+        "value_hash": "6bedf3ae73731951"
+      },
+      "track.woodcutting": {
+        "engine": "offline",
+        "source_hash": "a2d4071c5ffbd773",
+        "status": "draft",
+        "value_hash": "db534cd2ed071c69"
       }
     },
     "zh-Hans": {
@@ -2207,6 +4415,12 @@
         "status": "draft",
         "value_hash": "de44768fd8e523bc"
       },
+      "menu.continue": {
+        "engine": "offline",
+        "source_hash": "31fbef162594de01",
+        "status": "draft",
+        "value_hash": "e6469056b8cf7576"
+      },
       "menu.enter_dungeon": {
         "engine": "offline",
         "source_hash": "1bb8f68f3c2e1d2f",
@@ -2279,11 +4493,281 @@
         "status": "draft",
         "value_hash": "53ae89b3dcc38606"
       },
+      "recap.draining": {
+        "engine": "offline",
+        "source_hash": "109f81e1adee61f3",
+        "status": "draft",
+        "value_hash": "24b50ebb2d5d26a4"
+      },
+      "recap.earned_kept": {
+        "engine": "offline",
+        "source_hash": "69dbb47372b937a4",
+        "status": "draft",
+        "value_hash": "09c1db8b75fe4ebe"
+      },
+      "recap.earned_kept_lost": {
+        "engine": "offline",
+        "source_hash": "1df218c60d969a86",
+        "status": "draft",
+        "value_hash": "79ff8a525cf79769"
+      },
+      "recap.end_death": {
+        "engine": "offline",
+        "source_hash": "fcd6fea72de7e6c0",
+        "status": "draft",
+        "value_hash": "efd85ab39a1e871b"
+      },
+      "recap.end_dispel": {
+        "engine": "offline",
+        "source_hash": "e307bcff0950dabc",
+        "status": "draft",
+        "value_hash": "0904e12e66f4e33e"
+      },
+      "recap.end_extracted": {
+        "engine": "offline",
+        "source_hash": "3ded2af71d1e6250",
+        "status": "draft",
+        "value_hash": "fb0db2b909e8a7b6"
+      },
+      "recap.end_line": {
+        "engine": "offline",
+        "source_hash": "91003b0b9c37aa38",
+        "status": "draft",
+        "value_hash": "53b88c7301ae33a3"
+      },
+      "recap.extracted_line": {
+        "engine": "offline",
+        "source_hash": "b0167fd61236f5c1",
+        "status": "draft",
+        "value_hash": "79b40963a080f492"
+      },
+      "recap.extracted_note": {
+        "engine": "offline",
+        "source_hash": "98f2b69168176f75",
+        "status": "draft",
+        "value_hash": "0e8009fa47880099"
+      },
+      "recap.fragment_note": {
+        "engine": "offline",
+        "source_hash": "50039d3f67112968",
+        "status": "draft",
+        "value_hash": "3841c0ae40e02e6d"
+      },
+      "recap.gold_bit": {
+        "engine": "offline",
+        "source_hash": "93a5021c20d7b499",
+        "status": "draft",
+        "value_hash": "d7c409bbd31512d0"
+      },
+      "recap.level_up_suffix": {
+        "engine": "offline",
+        "source_hash": "599aa72939318cb2",
+        "status": "draft",
+        "value_hash": "b94fcf9d26dcc816"
+      },
+      "recap.locked_floor1_line": {
+        "engine": "offline",
+        "source_hash": "928609bbbf5a50a9",
+        "status": "draft",
+        "value_hash": "b8f02202c630b968"
+      },
+      "recap.locked_in": {
+        "engine": "offline",
+        "source_hash": "e185765856c832ab",
+        "status": "draft",
+        "value_hash": "045896b0e8beb94e"
+      },
+      "recap.new_total": {
+        "engine": "offline",
+        "source_hash": "4ebafd2fe05fe8ea",
+        "status": "draft",
+        "value_hash": "75505d8dbbd98688"
+      },
+      "recap.row_draining": {
+        "engine": "offline",
+        "source_hash": "dab0da3472ac0a8b",
+        "status": "draft",
+        "value_hash": "299e0d21cc6fde46"
+      },
+      "recap.sub_deep": {
+        "engine": "offline",
+        "source_hash": "5f92adac50172fbe",
+        "status": "draft",
+        "value_hash": "f0b05da452a77270"
+      },
+      "recap.sub_default": {
+        "engine": "offline",
+        "source_hash": "5d8fff2ffaf4fe77",
+        "status": "draft",
+        "value_hash": "0977921a0976ffa4"
+      },
+      "recap.sub_dispel": {
+        "engine": "offline",
+        "source_hash": "0ade4d5683cb218c",
+        "status": "draft",
+        "value_hash": "7a3863c1cc42e431"
+      },
+      "recap.sub_extracted": {
+        "engine": "offline",
+        "source_hash": "efb0a90799e41b35",
+        "status": "draft",
+        "value_hash": "1ac352a045c0f946"
+      },
+      "recap.sub_floor1_empty": {
+        "engine": "offline",
+        "source_hash": "7ae3cc709b4a22b4",
+        "status": "draft",
+        "value_hash": "1c98e800ac5012a2"
+      },
+      "recap.title_deep": {
+        "engine": "offline",
+        "source_hash": "e9dcafbc1c6a5824",
+        "status": "draft",
+        "value_hash": "bb1b909b8940b08d"
+      },
+      "recap.title_default": {
+        "engine": "offline",
+        "source_hash": "6feba492b6f06bf0",
+        "status": "draft",
+        "value_hash": "ea4fb166aef08b3d"
+      },
+      "recap.title_dispel": {
+        "engine": "offline",
+        "source_hash": "e307bcff0950dabc",
+        "status": "draft",
+        "value_hash": "0904e12e66f4e33e"
+      },
+      "recap.title_extracted": {
+        "engine": "offline",
+        "source_hash": "44275f0f899242e4",
+        "status": "draft",
+        "value_hash": "21a630158834137d"
+      },
       "save.unsupported_version": {
         "engine": "offline",
         "source_hash": "e4863fd402b70e39",
         "status": "draft",
         "value_hash": "9f6a002fc8e059e3"
+      },
+      "track.alchemy": {
+        "engine": "offline",
+        "source_hash": "2805fc43d2b5517d",
+        "status": "draft",
+        "value_hash": "fd86936a27e64265"
+      },
+      "track.cooking": {
+        "engine": "offline",
+        "source_hash": "d3bdb65e5d82d70d",
+        "status": "draft",
+        "value_hash": "982a16bca65e1c90"
+      },
+      "track.crafting": {
+        "engine": "offline",
+        "source_hash": "000b821603b66426",
+        "status": "draft",
+        "value_hash": "040f93b4d4d8d7f9"
+      },
+      "track.defense": {
+        "engine": "offline",
+        "source_hash": "6d3b491cc4b3b8c9",
+        "status": "draft",
+        "value_hash": "33d2d821f1837184"
+      },
+      "track.farming": {
+        "engine": "offline",
+        "source_hash": "a61abd5d17a01f86",
+        "status": "draft",
+        "value_hash": "7365464447896916"
+      },
+      "track.fishing": {
+        "engine": "offline",
+        "source_hash": "79cea8ff2ba190bb",
+        "status": "draft",
+        "value_hash": "40d7bdf817cc986a"
+      },
+      "track.foraging": {
+        "engine": "offline",
+        "source_hash": "a4966b4bc08a051c",
+        "status": "draft",
+        "value_hash": "e00f852314f98dd1"
+      },
+      "track.great_axe": {
+        "engine": "offline",
+        "source_hash": "4e04bf5c590e70d2",
+        "status": "draft",
+        "value_hash": "33aa4b2bc5623dd9"
+      },
+      "track.greatstaff": {
+        "engine": "offline",
+        "source_hash": "c1a0124415f850de",
+        "status": "draft",
+        "value_hash": "98e9a87ae9bede87"
+      },
+      "track.hitpoints": {
+        "engine": "offline",
+        "source_hash": "c35ed1964164e1c2",
+        "status": "draft",
+        "value_hash": "510925f0a7e77f4c"
+      },
+      "track.longbow": {
+        "engine": "offline",
+        "source_hash": "31b2fb624d3698df",
+        "status": "draft",
+        "value_hash": "296defc5bfe4f82e"
+      },
+      "track.magic": {
+        "engine": "offline",
+        "source_hash": "ed1a5a81b8121ad1",
+        "status": "draft",
+        "value_hash": "810dce6ebf2d652b"
+      },
+      "track.mining": {
+        "engine": "offline",
+        "source_hash": "bf94ba9e2d861e6c",
+        "status": "draft",
+        "value_hash": "719e18675990329c"
+      },
+      "track.ranged": {
+        "engine": "offline",
+        "source_hash": "3f0b51a2492f73ec",
+        "status": "draft",
+        "value_hash": "86f11eeb9de3de18"
+      },
+      "track.shortbow": {
+        "engine": "offline",
+        "source_hash": "98469a9f08315d13",
+        "status": "draft",
+        "value_hash": "055136874d9c3cba"
+      },
+      "track.smithing": {
+        "engine": "offline",
+        "source_hash": "8eecc11bd6779b21",
+        "status": "draft",
+        "value_hash": "90b60cb899ca9258"
+      },
+      "track.strength": {
+        "engine": "offline",
+        "source_hash": "63ee3a1b965a7bd2",
+        "status": "draft",
+        "value_hash": "38169fa5755bb46a"
+      },
+      "track.sword": {
+        "engine": "offline",
+        "source_hash": "d0b9cd97fa22d3eb",
+        "status": "draft",
+        "value_hash": "afaa5f9dd8b52a4f"
+      },
+      "track.wand": {
+        "engine": "offline",
+        "source_hash": "3e7962d21cc549dd",
+        "status": "draft",
+        "value_hash": "6bedf3ae73731951"
+      },
+      "track.woodcutting": {
+        "engine": "offline",
+        "source_hash": "a2d4071c5ffbd773",
+        "status": "draft",
+        "value_hash": "db534cd2ed071c69"
       }
     }
   },

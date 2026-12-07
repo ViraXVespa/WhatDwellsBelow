@@ -64,7 +64,7 @@ written or its code lands, whichever comes first.
 | CM-systems-state-packets | systems | design/systems/state-packets.md | — | planned |
 | CM-overview | overview | design/overview.md | — | planned |
 | CM-systems-input | systems | design/systems/input.md | game/services/input.gd (the input service); the facades and mechanics in game/input/ (bind_table.gd the single home for binds, binds.gd, bind_pool.gd, bind_migrate.gd, letter_fit.gd, pad.gd, prompts.gd, look.gd, capture.gd) | active |
-| CM-ui-menus-and-hud | ui | design/ui/menus-and-hud.md | — | planned |
+| CM-ui-menus-and-hud | ui | design/ui/menus-and-hud.md | game/ui/recap.gd (the recap screen: the run-end sequence, owned by flow's run-end leg and presented over its modal stack — the first of this doc's screens to land; the rest of the inventory is unbuilt) | active |
 | CM-ui-character-creation | ui | design/ui/character-creation.md | game/services/roster.gd (the character roster plumbing: create / list / select / delete over the save service's character stores, selection through the campaign session lifecycle; the creator flow itself is Phase 9) | active |
 
 ## Skeleton rows (landed with the project skeleton)

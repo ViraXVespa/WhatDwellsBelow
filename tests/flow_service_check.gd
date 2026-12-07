@@ -172,9 +172,32 @@ func _leg_walk() -> void:
 	save.fail_run_saves = false
 
 	# Leg 4: run end closes the run and returns to the hub; the
-	# session (and its outcome) survives the leg.
+	# session (and its outcome) survives the leg. The recap
+	# presents at the leg's reveal seam — on the modal stack, over
+	# the built hub, before the leg finishes — and the leg waits
+	# for its dismissal (driven here through the screen's seam).
+	var recap_seen := {"modal": "", "space": "", "leg_done": true}
+	var leg_done := {"run_end": false}
+	flow.leg_finished.connect(func(leg_id: String, _ok: bool) -> void:
+		if leg_id == FlowService.LEG_RUN_END:
+			leg_done["run_end"] = true)
+	var on_recap := func(screen: RecapScreen) -> void:
+		recap_seen["modal"] = flow.current_modal()
+		recap_seen["space"] = flow.current_space()
+		recap_seen["leg_done"] = leg_done["run_end"]
+		screen.skip_drain()
+		screen.confirm()
+	flow.recap_presented.connect(on_recap)
 	_expect(await flow.leg_run_end(FlowService.OUTCOME_DEATH),
 			"leg run end completes")
+	flow.recap_presented.disconnect(on_recap)
+	_expect(recap_seen["modal"] == RecapScreen.MODAL_ID,
+			"the recap rides the modal stack while it presents")
+	_expect(recap_seen["space"] == "hub",
+			"the hub builds beneath the recap")
+	_expect(not recap_seen["leg_done"],
+			"the leg does not finish before the recap is dismissed")
+	_expect(not flow.any_modal_open(), "dismissal pops the recap's modal")
 	_expect(flow.current_space() == "hub", "run end lands in the hub")
 	_expect(flow.has_campaign(), "the session survives run end")
 	_expect(flow.campaign_session().last_outcome() == FlowService.OUTCOME_DEATH,
