@@ -36,6 +36,7 @@ written or its code lands, whichever comes first.
 | CM-graphics | graphics | design/graphics/lighting.md | — | planned |
 | CM-systems-data-model | systems | design/systems/data-model.md | — | planned |
 | CM-systems-dungeon-generation | systems | design/systems/dungeon-generation.md | — | planned |
+| CM-systems-save | systems | design/systems/save.md | — | planned |
 
 ## Skeleton rows (landed with the project skeleton)
 
