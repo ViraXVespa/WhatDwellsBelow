@@ -195,7 +195,7 @@ class TestRuntimeDataLayer(unittest.TestCase):
         out = self.run_game("--wdb-boot-smoke")
         self.assertIn("WDB BOOT OK", out.stdout)
         self.assertIn("subjects=9", out.stdout)
-        self.assertIn("sets=5", out.stdout)
+        self.assertIn("sets=6", out.stdout)
         self.assertIn("data_problems=0", out.stdout)
 
     def test_lookup_doors_hit_and_fail_loud(self):
