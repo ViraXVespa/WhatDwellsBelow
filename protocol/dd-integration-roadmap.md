@@ -274,7 +274,11 @@ along; until then this section is the record, not a queue entry.
 | M.3 The generation checklist: the remainder becomes one tracked checklist of things to generate and implement via DepthDriver, worked through to initial-release/testing readiness | game | M.2 | not started | pending |
 
 **Named entries the checklist must carry** (recorded as they are
-named, so they cannot be silently missed when M.3 is built):
+named, so they cannot be silently missed when M.3 is built).
+**The order of this list is the order entries were named in —
+it carries no priority and no sequencing** (Vira, 2026-12-07):
+where each entry sits in the checklist's actual work order is
+decided when M.3 is built, not by its position here:
 
 - **Dispel's seppuku animation set** (Vira, 2026-12-07): the
   animations for Dispel must be in place for this version of
