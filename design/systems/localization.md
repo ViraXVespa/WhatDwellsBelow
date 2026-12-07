@@ -97,6 +97,44 @@ language's file, never read a table themselves.
 - Selecting a language the registry does not name is likewise a
   data problem; lookups continue in the source language.
 
+## Settled: subject-attached text — the string side of the junction
+
+Settled with `design/content/content-pipeline.md` (roadmap
+item 2.3, 2026-12-07); that doc owns the junction from the
+export side — the derivation rule, what the export carries,
+and the ingest. The string side:
+
+- Subject text lives in the **`subject.*` key family**: keys
+  derived from the subject's identity and record shape
+  (`subject.<subject-id>.<field-path>`), computed — never
+  authored as key strings anywhere.
+- The source table's `subject.*` entries are **ingested from
+  the DepthDriver export** when an export lands, and are
+  export-owned: never hand-authored or hand-edited in this
+  repo. Every other key is game-owned. The families are
+  disjoint by namespace, so ownership never needs adjudicating.
+- Once ingested, a subject string is an **ordinary string of
+  this layer**: looked up through the one door, translated by
+  the pipeline over the source keys, carried by the fallback
+  chain. A subject key absent from a non-source table is the
+  pipeline's normal state — it reads as English and is **not**
+  a data problem; per-language completeness for subject
+  strings is pipeline coverage (item 3.2), not a boot count.
+- This layer's validation gains the junction's two checks
+  (specified in the pipeline doc): a derived subject key
+  missing from the source table — or holding different source
+  wording than the export carries — is a **dangling** data
+  problem; a `subject.*` key in the source table that no
+  current export entry derives is an **orphaned subject
+  string**, likewise a data problem. The existing orphan rule
+  (a key in a non-source table but not in the source table)
+  is unchanged and covers the remaining direction.
+- If a subject key nonetheless resolves in no language at
+  runtime, this layer's settled terminal behaviour applies
+  unchanged: the key renders, visibly, and the miss is a
+  counted data problem. There is no fallback to the export's
+  raw text — display text comes from these tables or nowhere.
+
 ## The translation pipeline (built, roadmap item 3.2)
 
 The pipeline is a tool over the string data (its own module in
@@ -158,15 +196,6 @@ doc does not answer them by assumption:
   unreviewed, and what the player sees if it does (the fallback
   chain already guarantees they never see a missing string; the
   question is the release policy, not the mechanism). Vira's call.
-- **Subject-attached player-visible text** — a subject's name or
-  description is player-visible, so it must be string data with a
-  key; how those keys are carried between the DepthDriver export
-  and the string data is a junction question for
-  `design/content/content-pipeline.md` and this doc to settle
-  together (roadmap item 2.3). Until it settles, this layer
-  carries only game-side strings, and no subject text is invented
-  a home here.
-
 ## Demo reference
 
 The demo's localization framework (string routing and its single
