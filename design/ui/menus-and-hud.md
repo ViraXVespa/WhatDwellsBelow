@@ -21,6 +21,14 @@ menu page, the **Abilities menu**. Its job:
   and special abilities their configuration carries, so the choice
   above is made with the full set in view.
 
+Decided (Vira, 2026-12-07, combat talk-through): the Abilities
+menu is used **through the pause menu** — it is a pause page, not
+a separate mid-run screen. Changing the equipped special from
+this menu follows the cooldown rules settled in
+`design/systems/combat.md`: the equipped special cannot be
+changed while it is on cooldown, and a different special, once
+equipped, starts a fresh cooldown when the pause menu is closed.
+
 The name is deliberate: weapon and off-hand attacks are
 **abilities**, not skills, so this menu never clashes with the
 Skills page, which covers the game's actual Skills
@@ -29,10 +37,6 @@ Skills page, which covers the game's actual Skills
 ## Questions this doc must answer
 
 - What is the full menu and HUD set at full scope?
-- When can the Abilities menu be opened during a run — freely,
-  only out of combat, only at set points? Vira has not specified
-  this yet; the equip rule is settled, its mid-run availability is
-  not.
 - Menus and HUD are **authored scenes** (structured spaces), per the
   hybrid stance in `design/architecture.md` §12 — decided by Vira
   (2026-12-07), after the demo's code-built UI proved a major cost
