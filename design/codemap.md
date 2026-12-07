@@ -36,7 +36,7 @@ written or its code lands, whichever comes first.
 | CM-graphics | graphics | design/graphics/lighting.md | — | planned |
 | CM-systems-data-model | systems | design/systems/data-model.md | — | planned |
 | CM-systems-dungeon-generation | systems | design/systems/dungeon-generation.md | — | planned |
-| CM-systems-progression | systems | design/systems/progression.md | — | planned |
+| CM-systems-progression | systems | design/systems/progression.md | game/services/progression.gd (the progression service: the grant API and pairing rules, run-end resolution, Combat Level, the stat layer, and the progression domain store it registers); game/progression/xp_curve.gd (the pure curve math); the progression named set in data/sets/ (curve, keep fraction, venue rates, kill bonus, weapon pairing table) | active |
 | CM-systems-economy | systems | design/systems/economy.md | — | planned |
 | CM-systems-meta-progression | systems | design/systems/meta-progression.md | — | planned |
 | CM-systems-save | systems | design/systems/save.md | game/services/save.gd (the save service: store registry, migration chain, atomic writes, backups); playtest fixtures in playtest/fixtures/; golden saves in tests/fixtures/saves/golden/ | active |
