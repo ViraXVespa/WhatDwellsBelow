@@ -1,0 +1,348 @@
+{
+  "affixes": {
+    "ability_power": {
+      "base": 5.0,
+      "per_item_level": 1.0
+    },
+    "attack_speed": {
+      "base": 2.0,
+      "per_item_level": 0.25
+    },
+    "block": {
+      "base": 3.0,
+      "per_item_level": 0.5
+    },
+    "cooldown_reduction": {
+      "base": 1.5,
+      "per_item_level": 0.2
+    },
+    "damage": {
+      "base": 6.0,
+      "per_item_level": 1.2
+    },
+    "defense": {
+      "base": 4.0,
+      "per_item_level": 0.8
+    },
+    "double_yield_chance": {
+      "base": 1.5,
+      "per_item_level": 0.2
+    },
+    "elemental_damage": {
+      "base": 4.0,
+      "per_item_level": 0.9
+    },
+    "elemental_resist": {
+      "base": 3.0,
+      "per_item_level": 0.5
+    },
+    "elemental_status": {
+      "base": 2.0,
+      "per_item_level": 0.3
+    },
+    "gather_power": {
+      "base": 4.0,
+      "per_item_level": 0.7
+    },
+    "gather_speed": {
+      "base": 3.0,
+      "per_item_level": 0.5
+    },
+    "life_steal": {
+      "base": 1.5,
+      "per_item_level": 0.2
+    },
+    "node_preservation": {
+      "base": 1.5,
+      "per_item_level": 0.2
+    },
+    "projectile_modifier": {
+      "base": 2.0,
+      "per_item_level": 0.3
+    },
+    "rare_find_chance": {
+      "base": 1.5,
+      "per_item_level": 0.2
+    },
+    "resource_on_hit": {
+      "base": 1.0,
+      "per_item_level": 0.15
+    },
+    "splash": {
+      "base": 2.5,
+      "per_item_level": 0.4
+    },
+    "thorns": {
+      "base": 3.0,
+      "per_item_level": 0.6
+    },
+    "yield_chance": {
+      "base": 2.0,
+      "per_item_level": 0.25
+    }
+  },
+  "bag": {
+    "base_capacity": 28,
+    "upgrades": {
+      "canvas-satchel": 6,
+      "delvers-pack": 12,
+      "guild-chest-harness": 20
+    }
+  },
+  "forge": {
+    "cost_gold": {
+      "base_by_rarity": {
+        "blue": 45,
+        "green": 20,
+        "orange": 160,
+        "purple": 90,
+        "red": 260
+      },
+      "per_item_level": 2
+    },
+    "holds_per_type": 3,
+    "lock_cost_multiplier": 4.0,
+    "luck_window_floor": 0.9,
+    "smithing_xp_per_piece": 10,
+    "time_seconds": {
+      "base_by_rarity": {
+        "blue": 20,
+        "green": 10,
+        "orange": 55,
+        "purple": 35,
+        "red": 80
+      },
+      "per_item_level": 1
+    }
+  },
+  "forge_upgrades": {
+    "extra-hold": {
+      "holds_bonus": 1
+    },
+    "lock-relief": {
+      "lock_cost_multiplier": 2.0
+    },
+    "second-queue": {
+      "extra_lanes": 1
+    }
+  },
+  "luck_range": {
+    "max": 1.25,
+    "min": 0.8
+  },
+  "quality_range": {
+    "max": 1.2,
+    "min": 0.8
+  },
+  "rarity_order": [
+    "white",
+    "green",
+    "blue",
+    "purple",
+    "orange",
+    "red"
+  ],
+  "rarity_tiers": {
+    "blue": {
+      "base_multiplier": 1.25,
+      "bonus_affixes": 2,
+      "forge_locks": 2
+    },
+    "green": {
+      "base_multiplier": 1.1,
+      "bonus_affixes": 1,
+      "forge_locks": 1
+    },
+    "orange": {
+      "base_multiplier": 1.7,
+      "bonus_affixes": 4,
+      "forge_locks": 4
+    },
+    "purple": {
+      "base_multiplier": 1.45,
+      "bonus_affixes": 3,
+      "forge_locks": 3
+    },
+    "red": {
+      "base_multiplier": 2.0,
+      "bonus_affixes": 5,
+      "forge_locks": 5
+    },
+    "white": {
+      "base_multiplier": 1.0,
+      "bonus_affixes": 0,
+      "forge_locks": 0
+    }
+  },
+  "salvage": {
+    "smithing_xp_by_rarity": {
+      "blue": 8,
+      "green": 4,
+      "orange": 32,
+      "purple": 16,
+      "red": 64
+    }
+  },
+  "schema_version": 1,
+  "slot_families": {
+    "armor": {
+      "pool": [
+        "thorns",
+        "elemental_resist",
+        "life_steal",
+        "cooldown_reduction",
+        "resource_on_hit",
+        "attack_speed"
+      ],
+      "primaries": [
+        "defense"
+      ],
+      "primary_pick": "all"
+    },
+    "quiver": {
+      "pool": [
+        "projectile_modifier",
+        "splash",
+        "elemental_damage",
+        "elemental_status",
+        "life_steal",
+        "cooldown_reduction"
+      ],
+      "primaries": [
+        "attack_speed",
+        "damage"
+      ],
+      "primary_pick": "one"
+    },
+    "shield": {
+      "pool": [
+        "thorns",
+        "elemental_resist",
+        "life_steal",
+        "cooldown_reduction",
+        "resource_on_hit"
+      ],
+      "primaries": [
+        "defense",
+        "block"
+      ],
+      "primary_pick": "all"
+    },
+    "tome": {
+      "pool": [
+        "cooldown_reduction",
+        "resource_on_hit",
+        "elemental_damage",
+        "elemental_status",
+        "life_steal",
+        "attack_speed"
+      ],
+      "primaries": [
+        "ability_power"
+      ],
+      "primary_pick": "all"
+    },
+    "tool": {
+      "pool": [
+        "gather_power",
+        "yield_chance",
+        "double_yield_chance",
+        "rare_find_chance",
+        "node_preservation"
+      ],
+      "primaries": [
+        "gather_speed"
+      ],
+      "primary_pick": "all"
+    },
+    "weapon": {
+      "pool": [
+        "attack_speed",
+        "ability_power",
+        "life_steal",
+        "thorns",
+        "elemental_damage",
+        "resource_on_hit",
+        "cooldown_reduction",
+        "elemental_status",
+        "splash",
+        "projectile_modifier"
+      ],
+      "primaries": [
+        "damage"
+      ],
+      "primary_pick": "all"
+    }
+  },
+  "sources": {
+    "final_boss": {
+      "max_tier": "red",
+      "min_tier": "orange",
+      "weights": {
+        "orange": 50,
+        "red": 50
+      }
+    },
+    "gate_master": {
+      "max_tier": "purple",
+      "min_tier": "purple",
+      "weights": {
+        "purple": 1
+      }
+    },
+    "guardian": {
+      "max_tier": "blue",
+      "min_tier": "blue",
+      "weights": {
+        "blue": 1
+      }
+    },
+    "guardian_chest": {
+      "max_tier": "purple",
+      "min_tier": "blue",
+      "weights": {
+        "blue": 80,
+        "purple": 20
+      }
+    },
+    "guardian_deep": {
+      "max_tier": "purple",
+      "min_tier": "blue",
+      "weights": {
+        "blue": 75,
+        "purple": 25
+      }
+    },
+    "milestone_boss": {
+      "max_tier": "red",
+      "min_tier": "orange",
+      "weights": {
+        "orange": 70,
+        "red": 30
+      }
+    },
+    "ordinary_chest": {
+      "max_tier": "blue",
+      "min_tier": "white",
+      "weights": {
+        "blue": 15,
+        "green": 40,
+        "white": 45
+      }
+    },
+    "trash_mob": {
+      "max_tier": "blue",
+      "min_tier": "white",
+      "weights": {
+        "blue": 10,
+        "green": 35,
+        "white": 55
+      }
+    }
+  },
+  "starter_conversion_xp": 5,
+  "white_fixed": {
+    "luck": 1.0,
+    "quality": 1.0
+  }
+}

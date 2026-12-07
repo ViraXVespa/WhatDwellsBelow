@@ -55,7 +55,7 @@ written or its code lands, whichever comes first.
 | CM-world-story-and-dialogue | world | design/world/story-and-dialogue.md | — | planned |
 | CM-systems-enemy-ai | systems | design/systems/enemy-ai.md | — | planned |
 | CM-content-enemies-and-npcs | content | design/content/enemies-and-npcs.md | — | planned |
-| CM-systems-inventory-and-gear | systems | design/systems/inventory-and-gear.md | — | planned |
+| CM-systems-inventory-and-gear | systems | design/systems/inventory-and-gear.md | game/services/inventory.gd (the inventory service: the domain store, the stakes loop's tags, Analyze → the forge book → the forge, opt-in salvage, the bag and its upgrade API, the potion/food distinction, the reforge/augment refusal seams); the record and the roll engine in game/inventory/ (gear_record.gd the instance shape and event vocabulary, roll_engine.gd the band/pool/value dice over the rules set); the rules in data/sets/gear_rules.json (ladder, affix pools, source bands, forge formulas, bag steps) | active |
 | CM-content-items-and-equipment | content | design/content/items-and-equipment.md | — | planned |
 | CM-content-tilesets | content | design/content/tilesets.md | — | planned |
 | CM-content-ui-art | content | design/content/ui-art.md | — | planned |

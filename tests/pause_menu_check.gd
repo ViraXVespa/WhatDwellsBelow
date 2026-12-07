@@ -36,6 +36,7 @@ var _input: InputService
 var _settings: SettingsService
 var _progression: ProgressionService
 var _quests: QuestService
+var _inventory: InventoryService
 var _pause: PauseMenu
 
 
@@ -123,6 +124,9 @@ func _build_world() -> void:
 			"pinned": [], "active": [_record("q-c", 5, 2)],
 			"delved": false, "spawn_lock": ""}, "delver-1")
 	_expect(_quests.open_character("delver-1"), "world: quests open")
+	_inventory = InventoryService.new()
+	_inventory.bind(_save, game_data)
+	_inventory.register_store()
 	var host := Node.new()
 	root.add_child(host)
 	_flow = FlowService.new()
@@ -134,7 +138,7 @@ func _build_world() -> void:
 	_flow.show_main_menu()
 	_expect(await _flow.leg_title_to_hub("delver-1"), "world: the campaign opens")
 	_pause = (load(PAUSE_SCENE) as PackedScene).instantiate() as PauseMenu
-	_pause.setup(_flow, _loc, _input, _settings, _progression, _quests)
+	_pause.setup(_flow, _loc, _input, _settings, _progression, _quests, _inventory)
 	root.add_child(_pause)
 	await process_frame
 
@@ -380,7 +384,7 @@ func _memory_survives_instances() -> void:
 	settings.bind(_save, _loc)
 	settings.load_profile()
 	var shell := (load(PAUSE_SCENE) as PackedScene).instantiate() as PauseMenu
-	shell.setup(_flow, _loc, _input, settings, _progression, _quests)
+	shell.setup(_flow, _loc, _input, settings, _progression, _quests, _inventory)
 	root.add_child(shell)
 	await process_frame
 	shell.open()

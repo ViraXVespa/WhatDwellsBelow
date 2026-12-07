@@ -14,6 +14,7 @@ var _save: SaveService
 var _quests: QuestService
 var _roster: RosterService
 var _progression: ProgressionService
+var _inventory: InventoryService
 var _input: InputService
 var _settings: SettingsService
 var _audio: AudioService
@@ -41,6 +42,14 @@ func _ready() -> void:
 	_roster.bind(_save, _game_data)
 	_progression = ProgressionService.new()
 	_progression.bind(_save, _game_data)
+	# The inventory & gear machinery (inventory-and-gear.md):
+	# its domain store joins the registry the same way, and it
+	# reads the salvage discipline from the settings service and
+	# pays Smithing XP through progression, both bound below
+	# once they exist.
+	_inventory = InventoryService.new()
+	_inventory.bind(_save, _game_data)
+	_inventory.register_store()
 	_input = InputService.new()
 	add_child(_input)
 	_input.bind(_save, _loc)
@@ -48,6 +57,8 @@ func _ready() -> void:
 	_settings.bind(_save, _loc)
 	_settings.load_profile()
 	_settings.apply_boot_settings()
+	_inventory.bind_progression(_progression)
+	_inventory.bind_settings(_settings)
 	_audio = AudioService.new()
 	add_child(_audio)
 	_flow = FlowService.new()
@@ -71,7 +82,7 @@ func _ready() -> void:
 	# when it opens; it is not a space and no leg reaches it.
 	_pause = (load("res://game/menus/pause_menu.tscn") as PackedScene) \
 			.instantiate() as PauseMenu
-	_pause.setup(_flow, _loc, _input, _settings, _progression, _quests)
+	_pause.setup(_flow, _loc, _input, _settings, _progression, _quests, _inventory)
 	add_child(_pause)
 	_flow.show_main_menu()
 	if "--wdb-boot-smoke" in OS.get_cmdline_user_args():
@@ -104,6 +115,7 @@ func _boot_smoke() -> void:
 	problems.append_array(_reader_smoke(fixture))
 	problems.append_array(_save_smoke())
 	problems.append_array(_quest_smoke())
+	problems.append_array(_inventory_smoke())
 	problems.append_array(_roster_smoke())
 	problems.append_array(_progression_smoke())
 	problems.append_array(await _input_smoke())
@@ -190,6 +202,52 @@ func _quest_smoke() -> Array[String]:
 	problems.append_array(smoke.problems())
 	if problems.is_empty():
 		print("WDB QUEST SMOKE OK templates=%d board=0" % quests.generator().template_ids().size())
+	return problems
+
+
+## Inventory verification, part of the boot smoke: the gear
+## machinery over a smoke-rooted save service (player saves are
+## never touched) registers its domain store, opens a smoke
+## character, rolls a fixture drop from the trash band (the
+## band's tiers only — never above blue), and the piece
+## round-trips through the store exactly. The full discipline
+## (bands, the book, the forge, salvage, potions) is proven by
+## tests/inventory_service_check.gd; this is the boot-level
+## vital sign.
+func _inventory_smoke() -> Array[String]:
+	var problems: Array[String] = []
+	_wipe_dir("user://wdb_inventory_smoke")
+	var smoke := SaveService.new("user://wdb_inventory_smoke")
+	smoke.bind_loc(_loc)
+	smoke.register_core_stores()
+	var gear := InventoryService.new()
+	gear.bind(smoke, _game_data)
+	if not gear.register_store():
+		problems.append("inventory smoke: domain store registration failed")
+	if not gear.open_character("smoke-delver"):
+		problems.append("inventory smoke: opening the smoke character failed")
+	gear.seed_rng(4242)
+	var drop := gear.roll_drop("trash_mob",
+			{"class_id": "smoke-sword", "slot": "weapon", "type": "sword"}, 5)
+	if drop.is_empty():
+		problems.append("inventory smoke: the fixture drop did not roll")
+	elif not gear.source_band("trash_mob").has(str(drop["rarity"])):
+		problems.append("inventory smoke: the drop escaped its source band")
+	if gear.bag_count() != 1:
+		problems.append("inventory smoke: the drop is not in the bag")
+	var drop_id := str(drop.get("id", ""))
+	if not gear.close_character():
+		problems.append("inventory smoke: closing the character failed")
+	if not gear.open_character("smoke-delver"):
+		problems.append("inventory smoke: reopening the smoke character failed")
+	var back := gear.instance(drop_id)
+	if back.is_empty() or str(back.get("class_id", "")) != "smoke-sword":
+		problems.append("inventory smoke: the piece did not round-trip exactly")
+	problems.append_array(gear.problems())
+	problems.append_array(smoke.problems())
+	if problems.is_empty():
+		print("WDB INVENTORY SMOKE OK pieces=%d capacity=%d" % [
+			gear.instances().size(), gear.bag_capacity()])
 	return problems
 
 

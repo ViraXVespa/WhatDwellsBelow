@@ -4,18 +4,27 @@ extends PanelFrame
 ## pause chrome around the gear board; the board itself is owned
 ## by design/systems/inventory-and-gear.md).
 ##
-## STUB, deliberately: the gear board — the paper-doll inventory
-## presentation — is Queue C's gear machinery, which does not
-## exist yet. This page carries its settled title and place in
-## the tab order and says so in words; when the machinery lands,
-## the board composes into this page's content without the shell
-## or the chrome changing.
+## The gear machinery has landed (the inventory service), and
+## this page is wired to it: setup() receives the service, and
+## the board — when it is built — reads instances, holds, and
+## the forge book through it without the shell or the chrome
+## changing. The board's presentation itself is later work;
+## this page still carries its settled title and place in the
+## tab order and says so in words.
 
 var _loc: LocService
+var _inventory: InventoryService
 
 
-func setup(loc: LocService) -> void:
+func setup(loc: LocService, inventory: InventoryService = null) -> void:
 	_loc = loc
+	_inventory = inventory
+
+
+## The gear machinery this page renders from (the seam the
+## board build will consume).
+func inventory_service() -> InventoryService:
+	return _inventory
 
 
 func _ready() -> void:

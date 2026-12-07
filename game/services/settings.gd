@@ -29,6 +29,14 @@ const DEFAULT_SETTINGS := {
 	# Inventory). A profile-level UI preference, so it lives with
 	# the settings; "" means no page has been used yet.
 	"pause_last_page": "",
+	# Opt-in salvage (inventory-and-gear.md): off by default,
+	# with the demo's two keep-bars — a duplicate meeting either
+	# bar is kept. A bar of 0 is no bar at all (it protects
+	# nothing), so with neither bar set salvage breaks nothing
+	# down: the toggle alone never destroys a piece.
+	"salvage_spare_gear": false,
+	"salvage_finish_at_least": 0.0,
+	"salvage_fortune_at_least": 0.0,
 }
 
 var _save: SaveService
