@@ -1,0 +1,90 @@
+name: Changelog — release tag
+
+# When a release PR merges, its assembled changelog file
+# (design/changelog/<M.m.p>.md) lands on main. This workflow detects
+# that, places the tag v<M.m.p> on the merge commit, and reports
+# whether the release contains a game-affecting (ship: yes) entry —
+# the decision the game rebuild / itch.io upload step will key off.
+# The upload itself is future work; this workflow only exposes the
+# decision. Tagging creates no commits. See
+# protocol/changelog-mechanics.md.
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  tag:
+    name: Place the release tag
+    runs-on: ubuntu-latest
+    outputs:
+      released: ${{ steps.detect.outputs.released }}
+      version: ${{ steps.detect.outputs.version }}
+      ships: ${{ steps.detect.outputs.ships }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Detect an assembled changelog landing in this push
+        id: detect
+        env:
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.event.after }}
+        run: |
+          set -euo pipefail
+          if [ "$BEFORE" = "0000000000000000000000000000000000000000" ]; then
+            echo "released=false" >> "$GITHUB_OUTPUT"
+            echo "Push created the branch; no release to tag."
+            exit 0
+          fi
+          file=$(git diff --name-only --diff-filter=A "$BEFORE" "$AFTER" \
+            -- 'design/changelog/*.md' \
+            | grep -E '^design/changelog/[0-9]+\.[0-9]+\.[0-9]+\.md$' \
+            | head -n 1 || true)
+          if [ -z "$file" ]; then
+            echo "released=false" >> "$GITHUB_OUTPUT"
+            echo "No assembled changelog in this push; nothing to tag."
+            exit 0
+          fi
+          version=$(basename "$file" .md)
+          ships=$(python3 tools/changelog.py ships "$file")
+          {
+            echo "released=true"
+            echo "version=$version"
+            echo "ships=$ships"
+            echo "file=$file"
+          } >> "$GITHUB_OUTPUT"
+          echo "Release $version landed ($file); ships the game: $ships."
+      - name: Place the tag on the merge commit
+        if: steps.detect.outputs.released == 'true'
+        env:
+          VERSION: ${{ steps.detect.outputs.version }}
+          AFTER: ${{ github.event.after }}
+        run: |
+          set -euo pipefail
+          if git rev-parse "v$VERSION" >/dev/null 2>&1; then
+            echo "Tag v$VERSION already exists; leaving it where it is."
+            exit 0
+          fi
+          git tag "v$VERSION" "$AFTER"
+          git push origin "v$VERSION"
+          echo "Placed tag v$VERSION on $AFTER."
+      - name: Report the release
+        if: steps.detect.outputs.released == 'true'
+        env:
+          VERSION: ${{ steps.detect.outputs.version }}
+          SHIPS: ${{ steps.detect.outputs.ships }}
+        run: |
+          {
+            echo "## Release v$VERSION"
+            echo ""
+            echo "- Tag \`v$VERSION\` placed on the merge commit."
+            if [ "$SHIPS" = "yes" ]; then
+              echo "- Contains game-affecting changes: **yes** — this release triggers a game rebuild and itch.io upload (that step is future work)."
+            else
+              echo "- Contains game-affecting changes: **no** — recorded and tagged only; no game rebuild or itch.io upload."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"

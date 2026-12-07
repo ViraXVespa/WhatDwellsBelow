@@ -13,24 +13,20 @@ decisions, not by drift, the same way the root seed did.
 | Doc | Covers | Status |
 |---|---|---|
 | (root) `AGENTS.md` | The settled rules: doc locations, codemap references, architecture bans, data placement, versioning, working shape. | seed — in place |
-| `changelog-mechanics.md` | How changes are recorded and versions are cut: entry files riding in each PR, versions derived from entries plus the latest tag, releases as tags on merge commits. | proposal — awaiting Vira's approval |
+| `changelog-mechanics.md` | How changes are recorded and versions are cut: entry files riding in each PR, versions derived from entries plus the latest tag, releases as tags on merge commits. Implemented by `tools/changelog.py` and the `changelog-*` CI workflows; the entry guide is `design/changelog/README.md`. | settled — in force |
 
 ## Queued protocol work
 
-- **Changelog mechanics.** The demo's changelog discipline (a plain-words
-  entry per change, labels derived from one version stamp) carries over
-  in spirit, but its CI needs rework. Vira outlined the demo CI's two
-  issues on 2026-12-07, so the block on this work is lifted; both are
-  requirements for whatever scheme replaces it:
-  1. *No post-merge version commit.* In the demo, versioning creates a
-     new commit (the CI stamp commit after a merge) that then has to be
-     pulled — local clones drift after every version bump.
-  2. *No forced merge style.* In the demo, versioning correctly requires
-     PRs to be squash-and-merged — the merge style is forced by the
-     versioning scheme.
-  A scheme that avoids both is drafted in `changelog-mechanics.md`
-  (proposal, awaiting Vira's approval). This repo's versioning starts
-  at 0.1.0 (see root `AGENTS.md`).
+- **Changelog mechanics — done.** The demo's changelog discipline (a
+  plain-words entry per change) carries over, with its CI reworked to
+  avoid the two issues Vira outlined on 2026-12-07 (no post-merge
+  version commit; no forced merge style). The settled scheme is in
+  `changelog-mechanics.md` and is implemented: entry files in
+  `design/changelog/unreleased/`, the validator/release tool
+  `tools/changelog.py`, and CI that checks entries on PRs, audits
+  direct pushes to main, and places the release tag when a release PR
+  merges. This repo's versioning starts at 0.1.0 (see root
+  `AGENTS.md`).
 - **Gates and checks for this repo.** The demo's prove/gates discipline
   is a keeper, sized down for a fresh repo. What the gates are, and how
   they split between this repo and WhatDwellsBelow-tools, is designed

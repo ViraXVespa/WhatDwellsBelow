@@ -1,0 +1,57 @@
+name: Changelog — push audit
+
+# Direct pushes to main skip the PR gate, so the same entry check runs
+# here, after the fact, over the commits the push brought in. If
+# changes arrived without their entry, the run fails on main and a
+# tracking issue naming the push is opened; the remedy is a follow-up
+# PR adding the missing entry. See protocol/changelog-mechanics.md.
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  audit:
+    name: Push audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Audit the push for its changelog entry
+        id: audit
+        run: |
+          set +e
+          python3 tools/changelog.py check-push \
+            --before "${{ github.event.before }}" \
+            --after "${{ github.event.after }}"
+          echo "exit_code=$?" >> "$GITHUB_OUTPUT"
+      - name: Open a tracking issue if the audit failed
+        if: steps.audit.outputs.exit_code != '0'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PUSH_SHA: ${{ github.event.after }}
+        run: |
+          marker="changelog-audit:${PUSH_SHA}"
+          existing=$(gh issue list --state open --search "$marker" \
+            --json number --jq 'length')
+          if [ "$existing" != "0" ]; then
+            echo "A tracking issue for this push is already open; not duplicating it."
+            exit 0
+          fi
+          gh issue create \
+            --title "Changelog audit: push ${PUSH_SHA} arrived without its entry" \
+            --body "A push to main landed changes with no changelog entry (or a malformed one). The push audit in the \`changelog-audit\` workflow failed for commit ${PUSH_SHA}.
+
+          The remedy is a small follow-up PR that adds the missing entry file to \`design/changelog/unreleased/\` — see \`design/changelog/README.md\` for the format. The derived version is unaffected; the entry joins the unreleased pool like any other.
+
+          <!-- ${marker} -->"
+      - name: Fail the run if the audit failed
+        if: steps.audit.outputs.exit_code != '0'
+        run: |
+          echo "Push audit failed: this push arrived without a valid changelog entry."
+          exit 1
