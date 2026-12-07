@@ -34,3 +34,4 @@ written or its code lands, whichever comes first.
 | CM-world | world | design/world/ (per-topic docs) | — | planned |
 | CM-ui | ui | design/ui/ (per-topic docs) | — | planned |
 | CM-graphics | graphics | design/graphics/lighting.md | — | planned |
+| CM-systems-data-model | systems | design/systems/data-model.md | — | planned |

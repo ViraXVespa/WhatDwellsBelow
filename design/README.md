@@ -35,6 +35,7 @@ Rules that apply to every doc here (from Vira's design-doc notes):
 
 | Doc | Covers | Status |
 |---|---|---|
+| `systems/data-model.md` | Where every kind of data lives: the subject-attachment split (DepthDriver records vs game-repo files), the per-subject file layer with schema and lookup, the domain-split stores, and the string-data shape. Written 2026-12-07 from settled decisions. | foundation |
 | `systems/boot-and-flow.md` | Boot, flow, and the services layout that replaces the App hub. | not started |
 | `systems/combat.md` | Combat core: feel pillars, hits, weapons as DepthDriver-fed data. Port with rework. Hand slots, starting configurations, the primary/special ability split, the one-equipped-special rule (set in the Abilities menu), and the feel pillars settled (2026-12-07); combat-data split and enemy-side scaling deferred to implementation. | not started |
 | `systems/enemy-ai.md` | Enemy behaviour: roles, guardians, named monsters at full-game scale. | not started |
