@@ -59,7 +59,7 @@ written or its code lands, whichever comes first.
 | CM-content-items-and-equipment | content | design/content/items-and-equipment.md | — | planned |
 | CM-content-tilesets | content | design/content/tilesets.md | — | planned |
 | CM-content-ui-art | content | design/content/ui-art.md | — | planned |
-| CM-content-audio | content | design/content/audio.md | — | planned |
+| CM-content-audio | content | design/content/audio.md | game/services/audio.gd (the audio service shell: music/sfx/voice bus layout and the one cue door over the cue table — empty until the Phase 5 audio rungs land cue content) | active |
 | CM-systems-quests | systems | design/systems/quests.md | — | planned |
 | CM-systems-state-packets | systems | design/systems/state-packets.md | — | planned |
 | CM-overview | overview | design/overview.md | — | planned |
@@ -72,7 +72,9 @@ written or its code lands, whichever comes first.
 | ID | Area | Design doc | Code | Status |
 |---|---|---|---|---|
 | CM-systems-boot | systems | design/systems/boot-and-flow.md | game/main.gd, game/main.tscn | active |
-| CM-systems-flow | systems | design/systems/boot-and-flow.md | game/services/flow.gd | active |
+| CM-systems-flow | systems | design/systems/boot-and-flow.md | game/services/flow.gd (the closed leg set over spaces, the modal stack, the campaign session lifecycle); game/services/flow_loader.gd (the flow-owned loader/transition overlay: weighted milestones, never-backwards bar) | active |
+| CM-systems-campaign | systems | design/systems/boot-and-flow.md | game/services/campaign.gd (the campaign session: live run/campaign state scoped per character, created at character choice, destroyed at title) | active |
+| CM-systems-settings-profile | systems | design/systems/boot-and-flow.md | game/services/settings.gd (the settings/profile service: a facade over the profile store; loads and applies settings at boot) | active |
 | CM-systems-loc | systems | design/systems/localization.md | game/services/loc.gd; string tables in data/strings/ | active |
 | CM-systems-game-data | systems | design/architecture.md §3 | game/services/game_data.gd; per-subject files in data/subjects/; named sets in data/sets/; validator in tools/validate_data.py | active |
 | CM-ui-spaces | ui | design/ui/menus-and-hud.md, design/ui/character-creation.md, design/world/hub.md | game/spaces/ (authored scenes: main menu, hub, character creator) | active |

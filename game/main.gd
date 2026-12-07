@@ -12,10 +12,15 @@ var _game_data: GameDataService
 var _export_reader: ExportReaderService
 var _save: SaveService
 var _input: InputService
+var _settings: SettingsService
+var _audio: AudioService
 var _flow: FlowService
 
 
 func _ready() -> void:
+	# Boot is: construct the services (this composer) → load the
+	# profile and apply settings → title. There is no other boot
+	# path (design/systems/boot-and-flow.md, the closed roster).
 	_loc = LocService.new()
 	_game_data = GameDataService.new()
 	_export_reader = ExportReaderService.new()
@@ -25,9 +30,21 @@ func _ready() -> void:
 	_input = InputService.new()
 	add_child(_input)
 	_input.bind(_save, _loc)
+	_settings = SettingsService.new()
+	_settings.bind(_save, _loc)
+	_settings.load_profile()
+	_settings.apply_boot_settings()
+	_audio = AudioService.new()
+	add_child(_audio)
 	_flow = FlowService.new()
 	add_child(_flow)
 	_flow.bind(self, _loc)
+	_flow.bind_save(_save)
+	# The modal seam (boot-and-flow.md): flow owns the modal stack;
+	# input reads it through this report — the stack's depth drives
+	# input's modal state, so the two never keep separate flags.
+	_flow.modal_stack_changed.connect(
+		func(depth: int) -> void: _input.set_modal_open(depth > 0))
 	_flow.show_main_menu()
 	if "--wdb-boot-smoke" in OS.get_cmdline_user_args():
 		_boot_smoke()
@@ -43,22 +60,19 @@ func _boot_smoke() -> void:
 	await get_tree().process_frame
 	await get_tree().process_frame
 	var visited: Array[String] = [_flow.current_space()]
-	# Walk every route the flow offers: all three authored spaces and
-	# the code-built dungeon floor must instantiate without errors.
-	_flow.show_hub()
-	await get_tree().process_frame
-	visited.append(_flow.current_space())
+	# Walk the flow the way the game moves: the character creator
+	# within the title family, then the full leg set — title → hub,
+	# hub → dungeon, next floor, run end, any → title — against a
+	# smoke-rooted save service, so player saves are never touched.
+	# Every space the legs move between must build without errors.
 	_flow.show_character_creator()
 	await get_tree().process_frame
 	visited.append(_flow.current_space())
-	_flow.show_dungeon()
-	await get_tree().process_frame
-	visited.append(_flow.current_space())
-	_flow.show_main_menu()
-	await get_tree().process_frame
+	var flow_problems := await _flow_smoke(visited)
 	var fixture := ExportReaderService.new(ExportReaderService.FIXTURE_EXPORT_DIR)
 	var problems := _game_data.problems()
 	problems.append_array(_loc.problems())
+	problems.append_array(flow_problems)
 	problems.append_array(_reader_smoke(fixture))
 	problems.append_array(_save_smoke())
 	problems.append_array(await _input_smoke())
@@ -143,6 +157,58 @@ func _input_smoke() -> Array[String]:
 	if problems.is_empty():
 		print("WDB INPUT SMOKE OK actions=%d layout=%d scheme=pad" % [
 			binds.actions().size(), binds.layout()])
+	return problems
+
+
+## Flow verification, part of the boot smoke: the closed leg set
+## walked end to end against a smoke-rooted save service — a
+## character is seeded, chosen (session created), descends, takes
+## the next floor, ends the run, and returns to title (session
+## destroyed) — plus a push/pop of the modal stack flow owns. The
+## full guarantees (save seam before build, bounded-wait failure,
+## session non-aliasing) are proven by tests/flow_service_check.gd;
+## this is the boot-level vital sign. Appends each space reached to
+## `visited`.
+func _flow_smoke(visited: Array[String]) -> Array[String]:
+	var problems: Array[String] = []
+	var smoke := SaveService.new("user://wdb_flow_smoke")
+	smoke.bind_loc(_loc)
+	smoke.register_core_stores()
+	if not smoke.save_store("character", {"id": "smoke-delver",
+			"name": "Smoke Delver", "starting_configuration": "",
+			"customization": {}, "created_with_version": ""}, "smoke-delver"):
+		problems.append("flow smoke: seeding the smoke character failed")
+	_flow.bind_save(smoke)
+	if await _flow.leg_title_to_hub("smoke-delver"):
+		visited.append(_flow.current_space())
+	else:
+		problems.append("flow smoke: leg title->hub failed")
+	if await _flow.leg_hub_to_dungeon(1):
+		visited.append(_flow.current_space())
+	else:
+		problems.append("flow smoke: leg hub->dungeon failed")
+	if await _flow.leg_next_floor():
+		visited.append(_flow.current_space())
+	else:
+		problems.append("flow smoke: leg next floor failed")
+	if not _flow.push_modal("smoke-modal") or _flow.current_modal() != "smoke-modal" \
+			or _flow.pop_modal() != "smoke-modal" or _flow.any_modal_open():
+		problems.append("flow smoke: modal stack push/pop misbehaved")
+	if await _flow.leg_run_end(FlowService.OUTCOME_EXTRACTED):
+		visited.append(_flow.current_space())
+	else:
+		problems.append("flow smoke: leg run end failed")
+	if await _flow.leg_to_title():
+		visited.append(_flow.current_space())
+	else:
+		problems.append("flow smoke: leg any->title failed")
+	if _flow.has_campaign():
+		problems.append("flow smoke: the campaign session survived return to title")
+	problems.append_array(_flow.problems())
+	problems.append_array(smoke.problems())
+	_flow.bind_save(_save)
+	if problems.is_empty():
+		print("WDB FLOW SMOKE OK legs=5 modal=1")
 	return problems
 
 
