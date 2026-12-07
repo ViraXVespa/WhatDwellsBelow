@@ -5,18 +5,21 @@ grows the way the demo's protocol did — by decisions, not by drift.
 
 ## Two doc locations
 
-- **Game design docs** and **agent protocol docs** live in two separate
-  locations, so each is easy to navigate on its own terms. Design docs
+- **Game design docs** live in `design/`; **agent protocol docs** live
+  in `protocol/`. Each is easy to navigate on its own terms: design docs
   describe the game; protocol docs describe how agents work here. Never
   mix the two in one file.
-- Associated design files are organized into **subdirectories** by area,
-  not piled in one flat folder.
+- Associated design files are organized into **subdirectories** by area
+  (`design/systems/`, `design/content/`, `design/world/`, `design/ui/`,
+  `design/graphics/`), not piled in one flat folder.
+- `design/README.md` is the design index — the queue of design docs to
+  be written. `protocol/README.md` indexes the protocol docs.
 
 ## References
 
 - Design docs **never name code file paths**. They reference codemap
-  rows; the codemap is the one place that maps design areas to code.
-  When code moves, only the codemap changes.
+  rows; the codemap (`design/codemap.md`) is the one place that maps
+  design areas to code. When code moves, only the codemap changes.
 
 ## Architecture
 

@@ -1,0 +1,82 @@
+# Design index
+
+This is the design work queue for the full game. Every document the full
+game needs is listed here, grouped by area. Design comes before code: a
+system's doc is written (and its open questions answered by Vira) before
+its system is built.
+
+Status key: **foundation** = written as part of the repo foundation;
+**not started** = queued. Every queued doc exists as a stub naming the
+questions it must answer — the stub is the queue entry, not a design.
+
+Rules that apply to every doc here (from Vira's design-doc notes):
+
+- Never name code file paths — reference codemap rows (`design/codemap.md`).
+- Game design docs live here; agent protocol docs live in `protocol/`.
+  Never mix the two in one file.
+- A design choice that is Vira's and unmade stays an open question in the
+  doc. It is never filled in by assumption.
+
+## Foundation documents (in place)
+
+| Doc | What it is |
+|---|---|
+| `architecture.md` | The settled architecture rules every system is designed under. |
+| `codemap.md` | The one mapping from design areas to code; the only place code locations are named. |
+
+## Overview
+
+| Doc | Covers | Status |
+|---|---|---|
+| `overview.md` | Vision and pillars for the full game; what "full game" means now that the demo's non-goals are lifted. | not started |
+
+## Systems (`systems/`)
+
+| Doc | Covers | Status |
+|---|---|---|
+| `systems/boot-and-flow.md` | Boot, flow, and the services layout that replaces the App hub. | not started |
+| `systems/combat.md` | Combat core: feel pillars, hits, weapons as DepthDriver-fed data. Port with rework. | not started |
+| `systems/enemy-ai.md` | Enemy behaviour: roles, guardians, named monsters at full-game scale. | not started |
+| `systems/dungeon-generation.md` | Procedural generation and streaming at full-game breadth. Port with rework. | not started |
+| `systems/progression.md` | In-run and per-run progression: XP, permanent gains, the domain stores. | not started |
+| `systems/meta-progression.md` | Cross-run permanent growth. New for the full game (a demo non-goal). | not started |
+| `systems/quests.md` | The quest system as an expansion of the rolled-errand model. | not started |
+| `systems/skills.md` | The skill set at full-game depth. | not started |
+| `systems/save.md` | Save shape for a campaign: slots, profiles, the playtest-profile pattern. | not started |
+| `systems/inventory-and-gear.md` | Inventory, gear, and forge — including rarity above blue and endgame gear. | not started |
+| `systems/economy.md` | Currencies, vendors, and sinks at full-game depth. | not started |
+| `systems/input.md` | Input and binds, gamepad-first for Xbox. | not started |
+| `systems/localization.md` | String externalization and the automated translation pipeline. | not started |
+| `systems/state-packets.md` | The machine-readable state-packet contract the playtester consumes. | not started |
+
+## World (`world/`)
+
+| Doc | Covers | Status |
+|---|---|---|
+| `world/hub.md` | The hub: its units, plus the growth and upgrades the demo excluded. | not started |
+| `world/biomes-and-regions.md` | Biomes, regions, and floor structure beyond the demo's one complex. | not started |
+| `world/story-and-dialogue.md` | Story shape and dialogue at full-game scope. | not started |
+
+## Content (`content/`)
+
+| Doc | Covers | Status |
+|---|---|---|
+| `content/content-pipeline.md` | How the game consumes DepthDriver's export: the single reader and the contract. | not started |
+| `content/enemies-and-npcs.md` | Enemy, boss, and NPC content as DepthDriver subjects. | not started |
+| `content/items-and-equipment.md` | Item and equipment content as DepthDriver subjects. | not started |
+| `content/tilesets.md` | Tileset production through DepthDriver, including seam work. | not started |
+| `content/ui-art.md` | UI art as DepthDriver content. | not started |
+| `content/audio.md` | Music and sound direction; generation through DepthDriver's audio setup. | not started |
+
+## UI (`ui/`)
+
+| Doc | Covers | Status |
+|---|---|---|
+| `ui/menus-and-hud.md` | Menus, pause pages, and HUD at full-game scope. | not started |
+| `ui/character-creation.md` | The character customization/creation flow — also the DepthDriver paperdoll testbed. | not started |
+
+## Graphics (`graphics/`)
+
+| Doc | Covers | Status |
+|---|---|---|
+| `graphics/lighting.md` | The bespoke 2D lighting stack, ported with rework and validated at full-game scale. | not started |
