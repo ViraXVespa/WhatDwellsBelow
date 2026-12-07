@@ -12,6 +12,7 @@ var _game_data: GameDataService
 var _export_reader: ExportReaderService
 var _save: SaveService
 var _quests: QuestService
+var _roster: RosterService
 var _progression: ProgressionService
 var _input: InputService
 var _settings: SettingsService
@@ -35,6 +36,8 @@ func _ready() -> void:
 	_quests = QuestService.new()
 	_quests.bind(_save, _game_data, _loc)
 	_quests.register_store()
+	_roster = RosterService.new()
+	_roster.bind(_save, _game_data)
 	_progression = ProgressionService.new()
 	_progression.bind(_save, _game_data)
 	_input = InputService.new()
@@ -86,6 +89,7 @@ func _boot_smoke() -> void:
 	problems.append_array(_reader_smoke(fixture))
 	problems.append_array(_save_smoke())
 	problems.append_array(_quest_smoke())
+	problems.append_array(_roster_smoke())
 	problems.append_array(_progression_smoke())
 	problems.append_array(await _input_smoke())
 	print("WDB BOOT OK spaces=%s strings=%d subjects=%d sets=%d exports=%d data_problems=%d" % [
@@ -170,6 +174,64 @@ func _quest_smoke() -> Array[String]:
 	problems.append_array(smoke.problems())
 	if problems.is_empty():
 		print("WDB QUEST SMOKE OK templates=%d board=0" % quests.generator().template_ids().size())
+	return problems
+
+
+## Roster verification, part of the boot smoke: the character
+## roster plumbing (design/ui/character-creation.md) round-trips
+## against a smoke-rooted save service — characters are created
+## (one by suggested name, one a duplicate name taking a suffixed
+## id), an unsettled configuration is refused as invalid, the
+## roster lists all three, selection opens a campaign session for
+## the chosen character, the live character's deletion is refused
+## while it is named active, and deleting another character leaves
+## the rest of the roster intact. The full discipline (record
+## validation, no aliasing between two campaigns, the below-floor
+## refusal) is proven by tests/roster_service_check.gd; this is
+## the boot-level vital sign.
+func _roster_smoke() -> Array[String]:
+	var problems: Array[String] = []
+	# The roster smoke creates a variable number of characters, so
+	# unlike the fixed-id smokes it must start from an empty root —
+	# user:// persists between runs and leftovers would accumulate.
+	_wipe_dir("user://wdb_roster_smoke")
+	var smoke := SaveService.new("user://wdb_roster_smoke")
+	smoke.bind_loc(_loc)
+	smoke.register_core_stores()
+	var roster := RosterService.new()
+	roster.bind(smoke, _game_data)
+	var first := roster.create_character("Roster Smoke", "great-axe")
+	if str(first.get("status", "")) != "ok":
+		problems.append("roster smoke: first create failed: %s" % str(first))
+	var second := roster.create_character("", "wand-and-tome")
+	if str(second.get("status", "")) != "ok" \
+			or str((second.get("record", {}) as Dictionary).get("name", "")).is_empty():
+		problems.append("roster smoke: suggested-name create failed: %s" % str(second))
+	var third := roster.create_character("Roster Smoke", "longbow")
+	if str(third.get("status", "")) != "ok" \
+			or str(third.get("character_id", "")) == str(first.get("character_id", "")):
+		problems.append("roster smoke: duplicate-name create failed: %s" % str(third))
+	var invalid := roster.create_character("Nobody", "banana")
+	if str(invalid.get("status", "")) != "invalid":
+		problems.append("roster smoke: an unsettled configuration was accepted")
+	if roster.characters().size() != 3:
+		problems.append("roster smoke: expected 3 characters, got %d"
+				% roster.characters().size())
+	var first_id := str(first.get("character_id", ""))
+	var selected := roster.select_character(first_id)
+	if str(selected.get("status", "")) != "ok" \
+			or (selected.get("session") as CampaignSession).character_id() != first_id:
+		problems.append("roster smoke: selection did not open the chosen campaign")
+	var guarded := roster.delete_character(first_id, first_id)
+	if str(guarded.get("status", "")) != "active":
+		problems.append("roster smoke: deleting the active character was not refused")
+	var removed := roster.delete_character(str(third.get("character_id", "")))
+	if str(removed.get("status", "")) != "ok" or roster.characters().size() != 2:
+		problems.append("roster smoke: delete left the roster wrong: %s" % str(removed))
+	problems.append_array(roster.problems())
+	problems.append_array(smoke.problems())
+	if problems.is_empty():
+		print("WDB ROSTER SMOKE OK characters=%d" % roster.characters().size())
 	return problems
 
 
@@ -279,12 +341,18 @@ func _flow_smoke(visited: Array[String]) -> Array[String]:
 	var smoke := SaveService.new("user://wdb_flow_smoke")
 	smoke.bind_loc(_loc)
 	smoke.register_core_stores()
-	if not smoke.save_store("character", {"id": "smoke-delver",
-			"name": "Smoke Delver", "starting_configuration": "",
-			"customization": {}, "created_with_version": ""}, "smoke-delver"):
+	# The character the legs choose is created through the roster —
+	# the title → hub leg's character-choice point consumes a
+	# roster id, so the smoke proves that joint, not a hand-written
+	# record.
+	var roster := RosterService.new()
+	roster.bind(smoke, _game_data)
+	var created := roster.create_character("Smoke Delver", "great-axe")
+	if str(created.get("status", "")) != "ok":
 		problems.append("flow smoke: seeding the smoke character failed")
+	var smoke_delver := str(created.get("character_id", ""))
 	_flow.bind_save(smoke)
-	if await _flow.leg_title_to_hub("smoke-delver"):
+	if await _flow.leg_title_to_hub(smoke_delver):
 		visited.append(_flow.current_space())
 	else:
 		problems.append("flow smoke: leg title->hub failed")
@@ -349,6 +417,17 @@ func _reader_smoke(fixture: ExportReaderService) -> Array[String]:
 			problems.append(
 				"reader accepted a corrupted export fixture (%s) without a problem" % case_name)
 	return problems
+
+
+func _wipe_dir(path: String) -> void:
+	var dir := DirAccess.open(path)
+	if dir == null:
+		return
+	for name in dir.get_directories():
+		_wipe_dir(path.path_join(name))
+	for name in dir.get_files():
+		DirAccess.remove_absolute(path.path_join(name))
+	DirAccess.remove_absolute(path)
 
 
 func _copy_dir(from: String, to: String) -> void:
