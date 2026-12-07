@@ -47,6 +47,7 @@ func _boot_smoke() -> void:
 	_flow.show_main_menu()
 	await get_tree().process_frame
 	var problems := _game_data.problems()
+	problems.append_array(_loc.problems())
 	print("WDB BOOT OK spaces=%s strings=%d subjects=%d sets=%d data_problems=%d" % [
 		",".join(visited), _loc.key_count(),
 		_game_data.subject_ids().size(), _game_data.set_names().size(),

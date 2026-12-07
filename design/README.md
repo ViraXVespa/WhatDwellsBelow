@@ -55,7 +55,7 @@ Rules that apply to every doc here (from Vira's design-doc notes):
 | `systems/inventory-and-gear.md` | Inventory, gear, and forge — including rarity above blue and endgame gear. Loadout slots, the gather equipment (tool+kit pairings and the pre-run lock), and mid-run weapon changes settled (2026-12-07). | not started |
 | `systems/economy.md` | Currencies, vendors, and sinks at full-game depth. | not started |
 | `systems/input.md` | Input and binds, gamepad-first for Xbox. | not started |
-| `systems/localization.md` | String externalization and the automated translation pipeline. | not started |
+| `systems/localization.md` | String externalization and the automated translation pipeline. The string layer settled and live (2026-12-07): JSON tables keyed identically per language, the dot-namespaced stable-key convention, the language registry (English source plus the nine starter languages as data), one-door lookup with active → source → fail-loud fallback, and validation counted by the boot data check. The pipeline is designed as shape (source strings out, translated sets in, a review step); partial/unreviewed translations at ship time and the subject-attached text-key junction stay open. | not started |
 | `systems/state-packets.md` | The machine-readable state-packet contract the playtester consumes. | not started |
 
 ## World (`world/`)

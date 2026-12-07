@@ -121,7 +121,7 @@ discipline — cheap early, expensive to retrofit.
 
 | Item | Owner | Depends on | State | Feedback |
 |---|---|---|---|---|
-| 3.1 String-data layer live: no player-visible string in code; lookup by stable key through the localization service; per-language sets keyed identically; schema validation as in 2.2 | game | Phase 0 scaffolds, 2.2 discipline | not started | pending |
+| 3.1 String-data layer live: no player-visible string in code; lookup by stable key through the localization service; per-language sets keyed identically; schema validation as in 2.2 | game | Phase 0 scaffolds, 2.2 discipline | done — the localization string layer PR (this PR): registry + all 10 tables live, fallback chain and boot-counted validation in the service, skeleton strings proven through the lookup | none found |
 | 3.2 Automated translation pipeline running over the settled 9 starter languages (Spanish, French, German, Brazilian Portuguese, Japanese, Simplified Chinese, Korean, Russian, Swedish); adding a language later is a pipeline run | game | 3.1 | not started | pending |
 | 3.3 Subject strings flow through the 2.3 junction, joined to their subjects by key | game | 2.3, 3.1 | not started | pending |
 
