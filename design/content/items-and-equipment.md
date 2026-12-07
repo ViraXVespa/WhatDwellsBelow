@@ -19,8 +19,9 @@ Decided (Vira, 2026-12-07, design inbox):
   data — which side each lands on is part of the question below.
 - The pool likewise includes **fish and catch items** (Fishing's
   yield) and **meal items** (Cooking's output): the catch → ingredient
-  → meal chain settled in `design/systems/crafting-and-gathering.md`
-  runs through items this doc defines.
+  → meal chain settled in `design/systems/skills/fishing.md` and
+  `design/systems/skills/cooking.md` runs through items this doc
+  defines.
 
 ## Questions this doc must answer
 

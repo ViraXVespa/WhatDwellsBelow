@@ -42,10 +42,16 @@ Rules that apply to every doc here (from Vira's design-doc notes):
 | `systems/progression.md` | In-run and per-run progression: XP, permanent gains, the domain stores. Crafting's single progression settled (2026-12-07). | not started |
 | `systems/meta-progression.md` | Cross-run permanent growth. New for the full game (a demo non-goal). | not started |
 | `systems/quests.md` | The quest system as an expansion of the rolled-errand model. | not started |
-| `systems/skills.md` | The skill set at full-game depth. Skills-by-type and the Crafting umbrella settled (2026-12-07). | not started |
-| `systems/crafting-and-gathering.md` | Crafting (Smithing / Cooking / Kit-making under one umbrella skill) and gathering (tool+kit pairings, locked per run; Fishing feeds Cooking). Added 2026-12-07 from the design inbox. | not started |
+| `systems/skills.md` | The skills door doc: the skill landscape, skills-by-type, and the Crafting umbrella settled (2026-12-07). Points to one doc per skill, below. | not started |
+| `systems/skills/crafting.md` | Crafting: the umbrella skill — one progression, disciplines under it. Settled 2026-12-07. | not started |
+| `systems/skills/smithing.md` | Smithing: a Crafting discipline. | not started |
+| `systems/skills/cooking.md` | Cooking: a Crafting discipline, fed by Fishing's catch. Settled 2026-12-07. | not started |
+| `systems/skills/kit-making.md` | Kit-making: a Crafting discipline; crafts the gathering kits from dungeon-dropped recipes. Settled 2026-12-07. | not started |
+| `systems/skills/fishing.md` | Fishing: a gathering skill; feeds Cooking. Settled 2026-12-07. | not started |
+| `systems/skills/woodcutting.md` | Woodcutting: a gathering skill. | not started |
+| `systems/skills/mining.md` | Mining: a gathering skill. | not started |
 | `systems/save.md` | Save shape for a campaign: slots, profiles, the playtest-profile pattern. | not started |
-| `systems/inventory-and-gear.md` | Inventory, gear, and forge — including rarity above blue and endgame gear. Loadout slots and the gathering lock settled (2026-12-07). | not started |
+| `systems/inventory-and-gear.md` | Inventory, gear, and forge — including rarity above blue and endgame gear. Loadout slots, the gather equipment (tool+kit pairings and the pre-run lock), and mid-run weapon changes settled (2026-12-07). | not started |
 | `systems/economy.md` | Currencies, vendors, and sinks at full-game depth. | not started |
 | `systems/input.md` | Input and binds, gamepad-first for Xbox. | not started |
 | `systems/localization.md` | String externalization and the automated translation pipeline. | not started |

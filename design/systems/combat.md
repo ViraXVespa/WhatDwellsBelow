@@ -24,10 +24,14 @@ Decided (Vira, 2026-12-07, design inbox):
   to deepen the primary weapon's set.
 - The gathering loadout is **not part of this**: gathering tool+kit
   live in a separate slot entirely and never compete with the hand
-  slots (settled in `design/systems/crafting-and-gathering.md`).
+  slots. The gather equipment rules are an inventory consideration,
+  settled in `design/systems/inventory-and-gear.md`.
+- **Weapons can be changed mid-run** (settled by Vira, 2026-12-07),
+  as in the demo. Only the gathering tool+kit locks before a run;
+  the hand slots do not.
 
-How these slots are carried, shown, and locked is inventory's side of
-the same rules, recorded in `design/systems/inventory-and-gear.md`;
+How these slots are carried and shown is inventory's side of the
+same rules, recorded in `design/systems/inventory-and-gear.md`;
 the skill system itself is designed in `design/systems/skills.md`.
 
 ## Questions this doc must answer
@@ -35,9 +39,7 @@ the skill system itself is designed in `design/systems/skills.md`.
 - Which feel elements are pillars (telegraphs, hit-stop, knockback,
   Adrenaline Rush) and what exactly is ported for each?
 - Within the settled hand-slot rules: how are the two skills of a
-  two-hander chosen and used, and can a weapon's loadout change
-  mid-run, or is it fixed when the run starts? (The gathering
-  tool+kit lock is settled; the weapon side is not yet.)
+  two-hander chosen and used?
 - How do weapons and enemies become DepthDriver-fed data instead of
   hand-tuned code, without losing the tuning?
 - How does combat scale beyond the demo's 3 weapons and 5 floors?

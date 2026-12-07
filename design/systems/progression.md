@@ -17,8 +17,8 @@ Decided (Vira, 2026-12-07, design inbox):
   not each get a progression store or a parallel XP track of their
   own. Whatever store owns Crafting owns the umbrella; how discipline
   depth is recorded inside it is a question below, not a second store
-  by default. The disciplines are designed in
-  `design/systems/crafting-and-gathering.md`.
+  by default. The Crafting umbrella is designed in
+  `design/systems/skills/crafting.md`.
 
 ## Questions this doc must answer
 

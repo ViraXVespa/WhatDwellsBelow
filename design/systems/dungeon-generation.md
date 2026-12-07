@@ -18,7 +18,7 @@ Decided (Vira, 2026-12-07, design inbox):
   DepthDriver tileset work below.
 - Until that retune, this stays a recorded requirement, not a design
   to build early. Fishing itself is designed in
-  `design/systems/crafting-and-gathering.md`; this doc owns where the
+  `design/systems/skills/fishing.md`; this doc owns where the
   water and the nodes are placed when the retune comes.
 
 ## Questions this doc must answer
