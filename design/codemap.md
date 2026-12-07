@@ -45,4 +45,4 @@ written or its code lands, whichever comes first.
 | CM-systems-game-data | systems | design/architecture.md §3 | game/services/game_data.gd; per-subject files in data/subjects/ | active |
 | CM-ui-spaces | ui | design/ui/menus-and-hud.md, design/ui/character-creation.md, design/world/hub.md | game/spaces/ (authored scenes: main menu, hub, character creator) | active |
 | CM-systems-dungeon-entry | systems | design/systems/dungeon-generation.md | game/dungeon/dungeon_builder.gd (code-built floor entry; placeholder generation) | active |
-| CM-content-depthdriver | content | design/content/content-pipeline.md | depthdriver/ (git submodule, pinned; export reader not yet built) | active |
+| CM-content-depthdriver | content | design/content/content-pipeline.md | tools/depthdriver/ (git submodule, pinned, under tools/.gdignore so Godot never imports the tool repo; export reader not yet built) | active |

@@ -17,7 +17,9 @@ creator scenes; the dungeon floor built in code), domain services
 instead of a state hub, keyed string data, and the per-subject data
 scaffold. No gameplay systems yet — combat, dungeon generation, and
 lighting are built in design order. DepthDriver is present as the
-`depthdriver/` submodule (pinned; its export reader lands with the
+`tools/depthdriver/` submodule (pinned; it sits under `tools/`,
+behind that folder's `.gdignore`, so Godot never scans or imports
+the tool repo's own assets; its export reader lands with the
 integration pass).
 
 ## Direction (settled)

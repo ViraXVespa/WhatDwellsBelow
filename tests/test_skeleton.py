@@ -73,7 +73,17 @@ class TestDepthDriverSubmodule(unittest.TestCase):
     def test_gitmodules_pins_depthdriver(self):
         text = (ROOT / ".gitmodules").read_text(encoding="utf-8")
         self.assertIn("https://github.com/ViraXVespa/DepthDriver", text)
-        self.assertIn("depthdriver", text)
+        self.assertIn("path = tools/depthdriver", text)
+
+    def test_submodule_lives_under_tools_behind_gdignore(self):
+        # The submodule sits under tools/, and the parent repo owns
+        # tools/.gdignore, so Godot skips the whole tree: importing
+        # the project must never scan the tool repo or drop generated
+        # .import files inside it (which would dirty the submodule).
+        # The file inside the submodule's path cannot carry this fix —
+        # the parent only holds the gitlink — so the guard lives here.
+        self.assertTrue((ROOT / "tools" / ".gdignore").is_file())
+        self.assertFalse((ROOT / "depthdriver").exists())
 
 
 if __name__ == "__main__":
