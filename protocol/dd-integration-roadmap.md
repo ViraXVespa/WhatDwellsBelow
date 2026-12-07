@@ -156,14 +156,24 @@ afterward (see 10.2).
 | Item | Owner | Depends on | State | Feedback |
 |---|---|---|---|---|
 | 5.1 Decoration / building / ui / vfx content flow — the mostly static types; the simplest subjects in the list (records, style locks, export, delivery, no behaviour attached) | game | Phase 1 | not started | pending |
-| 5.2 Equipment / item / projectile / resource content flow, including the six starting weapon configurations' subjects — stat- and tunable-bearing, still no behaviour of their own | game | Phase 1 | not started | pending |
-| 5.3 Biome + tileset content flow — structurally the heaviest content so far. **Dependency exception:** it sits ahead of the enemy types only because Phases 6–7 consume real biome scenes. A first biome can flow before the full biome list settles | game | Phase 1; biome list (Vira, open) for the full set | not started | pending |
+| 5.2 Equipment / item / projectile / resource content flow, including the six starting weapon configurations' subjects — stat- and tunable-bearing, still no behaviour of their own. **Audio rung:** the SFX flow rides this item — event cues attach to the equipment/item subjects they belong to and flow with them (`design/content/audio.md`) | game | Phase 1 | not started | pending |
+| 5.3 Biome + tileset content flow — structurally the heaviest content so far. **Dependency exception:** it sits ahead of the enemy types only because Phases 6–7 consume real biome scenes. A first biome can flow before the full biome list settles. **Audio rung:** the music and ambience flow rides this item — tracks and loops are standalone subjects keyed to the biome/hub slots (`design/content/audio.md`) | game | Phase 1; biome list (Vira, open) for the full set | not started | pending |
 | 5.4 Enemy / sub-boss / boss / npc content flow (boss content serves the settled placement in the dungeon-generation design) — behaviour-bearing subjects, the most complex flow before the capstone's | game | Phase 1 | not started | pending |
 | 5.5 Character + customization content flow — last in the phase, feeding the Phase 9 capstone: the most complex subject shape in the list, flowing only once the shared pipeline underneath it is proven | game | Phase 1 | not started | pending |
 
-Audio (`design/content/audio.md`) is deliberately not sequenced
-here: no settled decision places it in the integration pass. It is
-a named gap, not an oversight to fill by assumption.
+Audio is sequenced as two rungs of this phase, not a phase of
+its own (settled, Vira, 2026-12-07, `design/content/audio.md`) —
+this closes item **5.6**, formerly recorded here as a named gap:
+the **SFX flow** rides 5.2 (event cues attach to the
+equipment/item subjects they belong to), and the **music and
+ambience flow** rides 5.3 (tracks and loops are standalone
+subjects, keyed to the biome and hub slots). Both rungs depend
+on DepthDriver's `sound` action being wired (catalogued,
+`wired: false`, port M8 — DepthDriver-side work, sequenced in
+the main chat) and on the studio's audio-review option (a
+settled DepthDriver requirement; see the audio doc). Music
+direction itself remains Vira's open call; the slots are
+settled so production is a fill-in when it lands.
 
 ## Phase 6 — Dungeon-generation retune at integration
 
