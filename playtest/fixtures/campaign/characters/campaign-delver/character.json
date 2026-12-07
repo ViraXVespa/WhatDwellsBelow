@@ -1,0 +1,15 @@
+{
+	"checksum": "0d40533164d48c9578943b40574beb10e544e392e51b69f5b0851081d76f11e3",
+	"data": {
+		"created_with_version": "0.1.0",
+		"customization": {
+			"body": "placeholder"
+		},
+		"id": "campaign-delver",
+		"name": "Campaign Delver",
+		"starting_configuration": "longbow"
+	},
+	"format": "wdb.save.store/1",
+	"schema_version": 1,
+	"store": "character"
+}

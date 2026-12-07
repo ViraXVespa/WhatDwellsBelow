@@ -1,0 +1,15 @@
+{
+	"checksum": "3769c2ccc225db75a168ffd4d93978cdf1fe383bbadf2920596ba9e971cd74b9",
+	"data": {
+		"created_with_version": "0.1.0",
+		"customization": {
+			"body": "placeholder"
+		},
+		"id": "golden-delver",
+		"name": "Golden Delver",
+		"starting_configuration": "sword-and-shield"
+	},
+	"format": "wdb.save.store/1",
+	"schema_version": 1,
+	"store": "character"
+}

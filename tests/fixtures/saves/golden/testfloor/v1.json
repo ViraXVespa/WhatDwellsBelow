@@ -1,0 +1,9 @@
+{
+	"checksum": "96b5ede54ed5d4f0ae4d5c47feff5ca9a75d2a10f23d14c96e173ecb1ce10380",
+	"data": {
+		"anything": true
+	},
+	"format": "wdb.save.store/1",
+	"schema_version": 1,
+	"store": "testfloor"
+}

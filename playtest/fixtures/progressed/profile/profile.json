@@ -1,0 +1,13 @@
+{
+	"checksum": "11f2c5c8cb74f99270ce127f8261cc0e07d2fdaa7f03e7a88c922d4722a890ce",
+	"data": {
+		"settings": {
+			"language": "en",
+			"last_seen_version": "0.1.0"
+		},
+		"shared": {}
+	},
+	"format": "wdb.save.store/1",
+	"schema_version": 1,
+	"store": "profile"
+}

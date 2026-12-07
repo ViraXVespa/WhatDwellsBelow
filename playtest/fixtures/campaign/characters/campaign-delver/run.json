@@ -1,0 +1,15 @@
+{
+	"checksum": "09e505cb1e8e5aa069d37cffbba70736702d3fb99e40a920785031d93315d45b",
+	"data": {
+		"floor": {
+			"floor_number": 0,
+			"generation": {}
+		},
+		"in_run": false,
+		"player": {},
+		"run_inventory": {}
+	},
+	"format": "wdb.save.store/1",
+	"schema_version": 1,
+	"store": "run"
+}
