@@ -1,0 +1,80 @@
+"""Structural checks for the Godot project skeleton.
+
+These tests guard the skeleton's load-bearing shapes — the project
+boots from the boot scene, the hybrid scene split holds (authored
+spaces exist as scenes; the dungeon floor has NO scene, it is built in
+code), the string data parses, the subject schema parses, and
+DepthDriver is pinned as a submodule — so a later change that quietly
+breaks one fails here instead of at first-build time.
+"""
+
+import json
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+class TestProjectFile(unittest.TestCase):
+    def test_project_godot_names_the_game_and_boot_scene(self):
+        text = (ROOT / "project.godot").read_text(encoding="utf-8")
+        self.assertIn('config/name="What Dwells Below"', text)
+        self.assertIn('run/main_scene="res://game/main.tscn"', text)
+
+    def test_no_web_posture_in_project(self):
+        # No web feature tag, and no export presets file smuggling a
+        # web preset in (architecture section 6: no web target).
+        text = (ROOT / "project.godot").read_text(encoding="utf-8")
+        self.assertNotIn('"Web"', text)
+        presets = ROOT / "export_presets.cfg"
+        if presets.is_file():
+            self.assertNotIn("Web", presets.read_text(encoding="utf-8"))
+
+
+class TestHybridScenes(unittest.TestCase):
+    def test_authored_spaces_exist_as_scenes(self):
+        for scene in ("main_menu.tscn", "hub.tscn", "character_creator.tscn"):
+            self.assertTrue((ROOT / "game" / "spaces" / scene).is_file(), scene)
+
+    def test_dungeon_floor_is_code_built_no_scene(self):
+        dungeon_dir = ROOT / "game" / "dungeon"
+        self.assertTrue((dungeon_dir / "dungeon_builder.gd").is_file())
+        self.assertEqual(list(dungeon_dir.glob("*.tscn")), [])
+
+    def test_boot_scene_exists(self):
+        self.assertTrue((ROOT / "game" / "main.tscn").is_file())
+        self.assertTrue((ROOT / "game" / "main.gd").is_file())
+
+    def test_no_autoload_state_hub(self):
+        text = (ROOT / "project.godot").read_text(encoding="utf-8")
+        self.assertNotIn("[autoload]", text)
+
+
+class TestDataScaffolds(unittest.TestCase):
+    def test_english_strings_parse_and_cover_the_skeleton(self):
+        table = json.loads((ROOT / "data" / "strings" / "en.json").read_text(encoding="utf-8"))
+        for key in ("game.title", "menu.new_game", "hub.title",
+                    "character.title", "dungeon.placeholder_note"):
+            self.assertIn(key, table)
+
+    def test_subject_schema_requires_id_and_kind(self):
+        schema = json.loads(
+            (ROOT / "data" / "subjects" / "subject.schema.json").read_text(encoding="utf-8"))
+        self.assertEqual(sorted(schema["required"]), ["id", "kind"])
+
+    def test_subject_template_parses(self):
+        template = json.loads(
+            (ROOT / "data" / "subjects" / "_template.json").read_text(encoding="utf-8"))
+        self.assertIn("id", template)
+        self.assertIn("kind", template)
+
+
+class TestDepthDriverSubmodule(unittest.TestCase):
+    def test_gitmodules_pins_depthdriver(self):
+        text = (ROOT / ".gitmodules").read_text(encoding="utf-8")
+        self.assertIn("https://github.com/ViraXVespa/DepthDriver", text)
+        self.assertIn("depthdriver", text)
+
+
+if __name__ == "__main__":
+    unittest.main()
