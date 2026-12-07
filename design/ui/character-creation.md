@@ -29,6 +29,15 @@ Decided (Vira, 2026-12-07, flow/UI talk-through):
   assembled paperdoll silhouette. Customization makes silhouettes
   variable, which is exactly when games quietly revert to a fixed
   cylinder — this doc forbids that in advance.
+- **The locked demo characters are restyled to the fidelity
+  lock (Vira, 2026-12-07):** the demo's locked female/male
+  character designs carry into the new game, restyled to match
+  the generic fidelity reference (see the fidelity lock in
+  `design/content/content-pipeline.md`) **as closely as
+  possible**, with whatever tweaks are required to make them
+  fit the fidelity level that reference establishes. Their
+  designs are the starting point — recognizably the same
+  characters at the new fidelity, not new characters.
 
 ## Settled: few axes, fully realized
 
