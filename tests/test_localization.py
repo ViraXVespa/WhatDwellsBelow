@@ -70,8 +70,11 @@ class TestLanguageRegistry(unittest.TestCase):
             self.assertTrue((STRINGS / f"{code}.json").is_file(), code)
 
     def test_every_table_file_is_a_registered_language(self):
-        # No stray tables the registry does not know about.
-        files = {p.stem for p in STRINGS.glob("*.json")} - {"languages"}
+        # No stray tables the registry does not know about. The
+        # registry itself and the translation pipeline's state file
+        # (tools/translate.py) are data about the tables, not tables.
+        files = {p.stem for p in STRINGS.glob("*.json")} \
+            - {"languages", "translation-state"}
         self.assertEqual(files, set(registered_codes()))
 
 
