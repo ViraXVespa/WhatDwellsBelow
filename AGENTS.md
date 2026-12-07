@@ -32,8 +32,10 @@ grows the way the demo's protocol did — by decisions, not by drift.
   DepthDriver subject lives with that subject's record in DepthDriver
   (tuned through `dd` calls); gamewide data lives in this repo as
   per-subject data files with a schema and a lookup command.
-- The dev harness (smokes, playtest, shots) lives in WhatDwellsBelow-tools
-  and drives the game externally. This repo's tree stays game-only.
+- The generic dev-harness tooling (smokes, shots) lives in
+  WhatDwellsBelow-tools and drives the game externally. The AI
+  playtester is game-specific and lives in this repo, in a separated
+  non-shipping area — never woven through the game tree.
 
 ## Versioning
 
