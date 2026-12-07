@@ -37,6 +37,12 @@ written or its code lands, whichever comes first.
 | CM-systems-data-model | systems | design/systems/data-model.md | — | planned |
 | CM-systems-dungeon-generation | systems | design/systems/dungeon-generation.md | — | planned |
 | CM-systems-save | systems | design/systems/save.md | — | planned |
+| CM-systems-skills-crafting | systems | design/systems/skills/crafting.md | — | planned |
+| CM-systems-skills-cooking | systems | design/systems/skills/cooking.md | — | planned |
+| CM-systems-skills-alchemy | systems | design/systems/skills/alchemy.md | — | planned |
+| CM-systems-skills-fishing | systems | design/systems/skills/fishing.md | — | planned |
+| CM-systems-skills-foraging | systems | design/systems/skills/foraging.md | — | planned |
+| CM-systems-skills-farming | systems | design/systems/skills/farming.md | — | planned |
 
 ## Skeleton rows (landed with the project skeleton)
 

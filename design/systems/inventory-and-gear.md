@@ -37,9 +37,9 @@ kit that supports it.
   only (see the weapon rule below).
 - Kits are inventory in their own right: crafted items that a run's
   loadout is built around, not consumables spent by gathering. They
-  are crafted under the Kit-making discipline of Crafting, from
+  are crafted under the Crafting skill, from
   recipes that drop in dungeons — the crafting side is designed in
-  `design/systems/skills/kit-making.md`; the gathering skills
+  `design/systems/skills/crafting.md`; the gathering skills
   themselves are in `design/systems/skills/fishing.md`,
   `design/systems/skills/woodcutting.md`, and
   `design/systems/skills/mining.md`.

@@ -28,7 +28,7 @@ Decided (Vira, 2026-12-07, design inbox):
 - The full item pool includes the **gathering tools** (for Fishing,
   Woodcutting, and Mining), their **paired kits** (Tackle Box, Lumber
   Toolsack, Prospector Kit), and the **kit recipes** that drop in
-  dungeons and teach Kit-making to craft those kits. All three are
+  dungeons and teach Crafting to craft those kits. All three are
   content this doc covers as DepthDriver subjects or gamewide item
   data — which side each lands on is part of the question below.
 - The pool likewise includes **fish and catch items** (Fishing's
