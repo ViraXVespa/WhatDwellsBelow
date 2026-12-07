@@ -75,7 +75,7 @@ written or its code lands, whichever comes first.
 | CM-systems-flow | systems | design/systems/boot-and-flow.md | game/services/flow.gd (the closed leg set over spaces, the modal stack, the campaign session lifecycle); game/services/flow_loader.gd (the flow-owned loader/transition overlay: weighted milestones, never-backwards bar) | active |
 | CM-systems-campaign | systems | design/systems/boot-and-flow.md | game/services/campaign.gd (the campaign session: live run/campaign state scoped per character, created at character choice, destroyed at title) | active |
 | CM-systems-settings-profile | systems | design/systems/boot-and-flow.md | game/services/settings.gd (the settings/profile service: a facade over the profile store; loads and applies settings at boot) | active |
-| CM-systems-loc | systems | design/systems/localization.md | game/services/loc.gd; string tables in data/strings/ | active |
+| CM-systems-loc | systems | design/systems/localization.md | game/services/loc.gd; string tables in data/strings/; translation pipeline tools/translate.py | active |
 | CM-systems-game-data | systems | design/architecture.md §3 | game/services/game_data.gd; per-subject files in data/subjects/; named sets in data/sets/; validator in tools/validate_data.py | active |
 | CM-ui-spaces | ui | design/ui/menus-and-hud.md, design/ui/character-creation.md, design/world/hub.md | game/spaces/ (authored scenes: main menu, hub, character creator) | active |
 | CM-systems-dungeon-entry | systems | design/systems/dungeon-generation.md | game/dungeon/dungeon_builder.gd (code-built floor entry; placeholder generation) | active |

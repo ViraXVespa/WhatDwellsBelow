@@ -12,12 +12,21 @@ German, Brazilian Portuguese, Japanese, Simplified Chinese, Korean,
 Russian, Swedish). Adding a language is a registry row plus one more
 table in this exact shape — data, never a code change.
 
-The non-English tables ship empty. The automated translation
-pipeline designed in `design/systems/localization.md` fills them
-over the source keys; until it does, lookups in those languages fall
-back to English. A key in a non-source table that the source set
-does not define is an orphan and fails validation — translations
-never invent keys.
+The automated translation pipeline (`tools/translate.py`, designed
+in `design/systems/localization.md`) keeps the non-English tables
+complete over the source keys. Until a real translation pass
+reviews them, every non-English string is a machine draft produced
+by the pipeline's offline engine: its value carries an
+`[MT-DRAFT] ` marker ahead of the source text, so unreviewed
+machine text is identifiable in the data and never silently
+presented as a final translation. Review is adoption by edit —
+replace a draft's value with the reviewed text and re-run the
+pipeline, which records it as final and never overwrites it.
+`translation-state.json`, kept beside the tables, is the pipeline's
+provenance record (per key: draft / final / stale, and the source
+text it was made from); it is data about the tables, not a table.
+A key in a non-source table that the source set does not define is
+an orphan and fails validation — translations never invent keys.
 
 Code looks strings up through the localization service (codemap row
 CM-systems-loc), never by reading these files. Lookup order: active
