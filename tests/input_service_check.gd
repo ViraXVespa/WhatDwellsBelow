@@ -95,14 +95,16 @@ func _table_integrity() -> void:
 	for r: Dictionary in BindTable.rebindable():
 		var total: int = BindTable.stock(r, "kb").size() + BindTable.stock(r, "pad").size()
 		_expect(total >= 1, "table: rebindable action has a default: %s" % str(r.id))
-	# The two recorded displacements (bind_table.gd's header):
-	# attack swapped to Y with Use; special has no pad default yet.
+	# The recorded displacements (bind_table.gd's header): attack
+	# swapped to Y with Use; special's pad default is RT.
 	var attack_pad: Array = BindTable.stock(BindTable.row("attack"), "pad")
 	_expect(attack_pad.size() == 1
 			and (attack_pad[0] as InputEventJoypadButton).button_index == JOY_BUTTON_Y,
 			"table: attack's pad default is Y (the Use swap)")
-	_expect(BindTable.stock(BindTable.row("special"), "pad").is_empty(),
-			"table: special has NO pad default (displaced by Jump, unsettled)")
+	var special_pad: Array = BindTable.stock(BindTable.row("special"), "pad")
+	_expect(special_pad.size() == 1
+			and (special_pad[0] as InputEventJoypadMotion).axis == JOY_AXIS_TRIGGER_RIGHT,
+			"table: special's pad default is RT (settled by Vira)")
 	_expect(BindTable.stock(BindTable.row("special"), "kb").size() == 1,
 			"table: special keeps its mouse default")
 	var jump_pad: Array = BindTable.stock(BindTable.row("jump"), "pad")

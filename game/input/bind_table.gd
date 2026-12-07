@@ -29,10 +29,15 @@ extends RefCounted
 ##   - Attack's pad home: the demo's X hold-to-attack does not
 ##     carry as mapped; Use "swaps to X" (Vira's wording), so
 ##     attack takes interact's old Y. Flagged for Vira's confirm.
-##   - Special's pad home: the demo's A was taken by Jump and no
-##     settled replacement exists, so special ships with NO pad
-##     default (mouse RMB carries it) until Vira names one. It
-##     stays rebindable in the pad pool.
+##   - Special's pad home: the demo's A was taken by Jump; Vira
+##     settled the replacement 2026-12-07 — special's pad default
+##     is RT (mouse RMB carries it in the kb pool). It stays
+##     rebindable in the pad pool.
+##   - The longbow's triggers: RT settling on special displaces
+##     the longbow's LT / RT aim / fire pair (the aim and fire
+##     rows below still carry their demo defaults). The pair's
+##     new home is an OPEN item owned by the combat / input
+##     docs — recorded here, deliberately not resolved.
 ## The keyboard pool is the alternate pool; where the pad-first
 ## amendments displaced a kb default (Jump takes Space), the kb
 ## rows follow: dash moves to Shift, and bow aim's kb Shift is
@@ -48,7 +53,7 @@ const ROWS: Array = [
 	{"id": "aim_up", "axis": [[JOY_AXIS_RIGHT_Y, -1.0]]},
 	{"id": "aim_down", "axis": [[JOY_AXIS_RIGHT_Y, 1.0]]},
 	{"id": "attack", "label": "input.attack", "rebind": "both", "mouse": [MOUSE_BUTTON_LEFT], "pad": [JOY_BUTTON_Y]},
-	{"id": "special", "label": "input.special", "rebind": "both", "mouse": [MOUSE_BUTTON_RIGHT]},
+	{"id": "special", "label": "input.special", "rebind": "both", "mouse": [MOUSE_BUTTON_RIGHT], "axis": [[JOY_AXIS_TRIGGER_RIGHT, 1.0]]},
 	{"id": "jump", "label": "input.jump", "rebind": "both", "kb": [KEY_SPACE], "pad": [JOY_BUTTON_A]},
 	{"id": "use", "label": "input.use", "rebind": "both", "kb": [KEY_E], "pad": [JOY_BUTTON_X]},
 	{"id": "dash", "label": "input.dash", "rebind": "both", "kb": [KEY_SHIFT], "pad": [JOY_BUTTON_RIGHT_SHOULDER]},
