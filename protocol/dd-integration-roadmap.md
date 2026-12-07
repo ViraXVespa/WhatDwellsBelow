@@ -1,0 +1,278 @@
+# DepthDriver integration roadmap
+
+Status: **living — decided shape, Vira, 2026-12-07.** This is the
+tracked roadmap for integrating DepthDriver into this game: the
+sequenced items, who owns each, what each waits on, and each item's
+state. The design it executes is in the design tree — principally
+`design/content/content-pipeline.md` (the integration design),
+`design/systems/data-model.md`,
+`design/systems/dungeon-generation.md`, and
+`design/graphics/lighting.md`. This doc decides nothing new; it
+sequences what those docs settled.
+
+## The sequencing principle
+
+**Ramp from simplest to most complex, maximizing shared-pipeline
+coverage early** (Vira, 2026-12-07). Starting with the most complex
+system gets everything sidetracked; so the sequence begins with
+the simplest systems, prefers early items that exercise the shared
+DepthDriver pieces (subject records, the data layer, style locks,
+export, in-game delivery) later systems will reuse, and works
+upward in complexity. **Customizable characters and the paperdoll
+system are the capstone — last, not first** — the character
+creator is the paperdoll testbed, but it is built only after the
+simpler systems have shaken out the shared pipeline underneath it.
+Where a dependency genuinely forces an order the ramp alone would
+not choose, the dependency wins and the exception is noted on the
+item. The fuller plan — ownership reasoning and per-phase ordering
+rationales — is the hub's `dd-integration-plan.md`; this roadmap is
+the tracked state.
+
+## Who drives this work
+
+The integration is co-owned (Vira, 2026-12-07). Most of the
+implementation work is driven **through DepthDriver** — this
+game's build-out is DepthDriver's field test, and the work doubles
+as the way DepthDriver's own bugs and gaps get identified — so the
+**main chat drives the DepthDriver-facing execution** and the
+DepthDriver bug pipeline that comes out of it. The **rebuild hub
+tracks the game-side status and decisions** recorded here.
+
+## How this roadmap is kept current
+
+- **The PR that lands an item updates that item's state — and its
+  Feedback field — in the same PR.** The roadmap edit rides with
+  the work, the same discipline as the changelog entry that rides
+  in every PR (`protocol/changelog-mechanics.md`). A PR that
+  completes an item without updating its state here is incomplete.
+- A state of **done** names its evidence — the PR that landed it.
+- **Every item has a feedback step, and it is part of the item's
+  definition of done.** The DepthDriver friction, gaps, and bugs
+  found while doing the item are logged in the item's Feedback
+  field as part of its output — to be filed as DepthDriver issues
+  and fixed through DepthDriver's own PR process, with that triage
+  driven from the main chat. An item is not done until its
+  Feedback field is filled: the logged findings, or "none found."
+  (This extends the settled rule that DepthDriver bugs found from
+  the game side are fixed via DepthDriver's own process, never by
+  developing inside the submodule.)
+- The rebuild hub verifies states against what actually merged at
+  phase boundaries; a missed update is fixed by a small follow-up
+  PR, never by editing history.
+- DepthDriver-side work is **not** tracked here beyond naming the
+  dependency (last section). It is tracked in DepthDriver's own
+  process; the pin moves recorded here are how its landings become
+  visible in this repo.
+
+States: **not started** / **in progress** / **done** / **blocked
+on** (naming what). Feedback: **pending** until the item is done,
+then the logged findings or **none found** (Phase 0 items predate
+the feedback rule: **n/a**).
+
+## Phase 0 — Foundations in place
+
+Pre-ramp: the ground the sequence stands on.
+
+| Item | State | Evidence / notes | Feedback |
+|---|---|---|---|
+| Integration design (export-only content, single reader, fail-loud, submodule/pin rules, subject attachment) | done | PR #7 | n/a |
+| Data-model design (three data homes, per-subject file layer, string data) | done | PR #8 | n/a |
+| Dungeon-generation design (finite descent, carve pillars, retune at integration) | done | PR #13 | n/a |
+| Lighting design (evaluation decision, demo baseline) | done | PR #14 | n/a |
+| Godot skeleton: bootable project, hybrid scene scaffolds, services split, data scaffolds, DepthDriver submodule at `tools/depthdriver` behind a parent-owned `.gdignore` | done | PR #9 | n/a |
+| Boot-smoke CI | done | PR #11 | n/a |
+| DepthDriver configurable storage backend (SQLite default for new stores) | done | DepthDriver PR #157 — DD-side; the game pin does not include it yet (see 1.1) | n/a |
+
+## Phase 1 — The integration spike
+
+First real content flows from DepthDriver into the game, end to
+end, through the real path. First by the principle itself: the
+spike is the shared pipeline's first end-to-end pass, on the
+simplest possible content.
+
+| Item | Owner | Depends on | State | Feedback |
+|---|---|---|---|---|
+| 1.1 Pin move: the submodule pin moves to a DepthDriver revision including the SQLite storage backend (DD PR #157 or later) — a deliberate, reviewed change here | game | Phase 0 | not started | pending |
+| 1.2 The game's DepthDriver data store is set up selecting the SQLite backend (SQLite is the default for new stores; the new game uses it — Vira, 2026-12-07) | game | 1.1 | not started | pending |
+| 1.3 The export contract is specified: exact schema and version numbering, specified with the DepthDriver side at integration-build time (open question in the integration design until then) | game + DD | 1.1 | not started | pending |
+| 1.4 The single export reader: validates the export before anything consumes it; missing, stale, or mismatched content fails loud in plain words — no placeholder art, no fallback, no ad-hoc paths (codemap CM-content) | game | 1.3 | not started | pending |
+| 1.5 First subjects authored in DepthDriver, exported, and landed in this tree at the contracted location as a deliberate change | game | 1.2, 1.3 | not started | pending |
+| 1.6 First content flowing end to end: the 1.5 subjects are consumed through the reader and render in the running game; the running build reads only the ingested export in its own tree | game | 1.4, 1.5 | not started | pending |
+
+## Phase 2 — The decision-6 data layer, completed
+
+Under `design/systems/data-model.md`. The skeleton shipped
+scaffolds; this phase makes the layer real. Simplest remaining
+work with the highest shared payoff: it completes the shared data
+seam every later system reads through.
+
+| Item | Owner | Depends on | State | Feedback |
+|---|---|---|---|---|
+| 2.1 Subject tunables ship in the export as data (assets plus the record data the game needs at runtime); the game never queries DepthDriver live | game | 1.4, 1.5 | not started | pending |
+| 2.2 Game-side per-subject files + schema + lookup completed: one file per subject keyed by subject id, named gamewide sets under the same discipline, declared versioned schemas, prove-gate validation, the single lookup seam (codemap CM-systems-data-model); includes the serialization-format pick under the data-model doc's settled constraints | game | Phase 0 scaffolds | not started | pending |
+| 2.3 Subject-attached text-key junction settled between the content-pipeline and localization docs: how a subject's player-visible text keys are carried between the export and the string data | game (design) | — (needed by 3.3, Phase 5) | not started | pending |
+
+## Phase 3 — Localization string data, live from the start
+
+Not a late phase: its first items land alongside the spike, and
+every later phase adds its strings as data in the same change. A
+simple, self-contained layer riding on Phase 2's schema
+discipline — cheap early, expensive to retrofit.
+
+| Item | Owner | Depends on | State | Feedback |
+|---|---|---|---|---|
+| 3.1 String-data layer live: no player-visible string in code; lookup by stable key through the localization service; per-language sets keyed identically; schema validation as in 2.2 | game | Phase 0 scaffolds, 2.2 discipline | not started | pending |
+| 3.2 Automated translation pipeline running over the settled 9 starter languages (Spanish, French, German, Brazilian Portuguese, Japanese, Simplified Chinese, Korean, Russian, Swedish); adding a language later is a pipeline run | game | 3.1 | not started | pending |
+| 3.3 Subject strings flow through the 2.3 junction, joined to their subjects by key | game | 2.3, 3.1 | not started | pending |
+
+## Phase 4 — Testbed delivery (game side)
+
+The portable Godot testbed is a DepthDriver-side deliverable; this
+repo is its first consumer. Only the game's half is tracked here.
+Mechanically the simplest step in the roadmap — but its slot is
+nominal: **dependency exception** — 4.1 cannot start until the
+DepthDriver testbed exists, whenever that lands.
+
+| Item | Owner | Depends on | State | Feedback |
+|---|---|---|---|---|
+| 4.1 Project setup step copies or links the testbed out of the gdignored submodule into the game tree; the game tree owns the copy; the step re-runs at setup and on every pin move; refreshing is re-running the step, never hand-editing the copy | game | DD testbed (DD-side) | blocked on the DepthDriver testbed | pending |
+| 4.2 The testbed runs against real game content through the real path (same export, same reader); findings split by owner — DepthDriver feedback for DD-side failures, game bugs for reader failures | game | 4.1, 1.6 | not started | pending |
+
+## Phase 5 — Content flow for the 15 starting content types
+
+The starting list is the demo's 15, as-is (Vira, 2026-12-07;
+changeable later by decision): character, customization, npc,
+enemy, sub-boss, boss, equipment, item, projectile, decoration,
+resource, ui, biome, building, vfx. Every type flows the same way:
+subjects authored in DepthDriver → export → the single reader →
+in-game. A content need DepthDriver cannot meet is DepthDriver
+feedback, never a side pipeline. Inside the phase the ramp rules:
+simplest subject types first, complexity upward, character +
+customization last as the capstone's feeder. Each type's flow
+also leaves DepthDriver smoke cases behind as part of its
+done-state — the cases that keep that type's DD path verified
+afterward (see 10.2).
+
+| Item | Owner | Depends on | State | Feedback |
+|---|---|---|---|---|
+| 5.1 Decoration / building / ui / vfx content flow — the mostly static types; the simplest subjects in the list (records, style locks, export, delivery, no behaviour attached) | game | Phase 1 | not started | pending |
+| 5.2 Equipment / item / projectile / resource content flow, including the six starting weapon configurations' subjects — stat- and tunable-bearing, still no behaviour of their own | game | Phase 1 | not started | pending |
+| 5.3 Biome + tileset content flow — structurally the heaviest content so far. **Dependency exception:** it sits ahead of the enemy types only because Phases 6–7 consume real biome scenes. A first biome can flow before the full biome list settles | game | Phase 1; biome list (Vira, open) for the full set | not started | pending |
+| 5.4 Enemy / sub-boss / boss / npc content flow (boss content serves the settled placement in the dungeon-generation design) — behaviour-bearing subjects, the most complex flow before the capstone's | game | Phase 1 | not started | pending |
+| 5.5 Character + customization content flow — last in the phase, feeding the Phase 9 capstone: the most complex subject shape in the list, flowing only once the shared pipeline underneath it is proven | game | Phase 1 | not started | pending |
+
+Audio (`design/content/audio.md`) is deliberately not sequenced
+here: no settled decision places it in the integration pass. It is
+a named gap, not an oversight to fill by assumption.
+
+## Phase 6 — Dungeon-generation retune at integration
+
+Owned by `design/systems/dungeon-generation.md`. The retune cannot
+start before the export contract and the single reader exist. The
+first genuinely complex system — also the heaviest exerciser of
+DepthDriver-side data (per-biome parameters in DD records) once
+the shared pipeline is proven, and Phase 7 needs its scenes.
+
+| Item | Owner | Depends on | State | Feedback |
+|---|---|---|---|---|
+| 6.1 The generator consumes DepthDriver biome/tileset content through the single reader, replacing the demo's one-complex scope; the carve pillars are unchanged | game | 1.4, 5.3 | not started | pending |
+| 6.2 Per-biome generation parameters live as DepthDriver biome data (subject attachment), exported as data — different feels per biome from the same disciplined core | game | 6.1, 2.1 | not started | pending |
+| 6.3 Water + fishing nodes folded into the retune (not a standalone task); how water sits in floors is a retune-time question and waits on the biome list | game | 6.1; biome list (Vira, open) | not started | pending |
+| 6.4 Artistic-interest pass: the concrete techniques beyond the demo's plain rectangular carve, designed at retune time against real tilesets | game | 6.1 | not started | pending |
+
+## Phase 7 — The lighting evaluation
+
+One evaluation at integration time, on real biome scenes, per
+`design/graphics/lighting.md`. It gates the lighting build only;
+nothing else here waits for it. **Dependency exception:** its slot
+is set by its dependency, not its complexity — it cannot run until
+Phase 6 produces real biome scenes to light.
+
+| Item | Owner | Depends on | State | Feedback |
+|---|---|---|---|---|
+| 7.1 Evaluation run: demo light-RT (baseline) vs real dynamic lighting vs hybrids, judged on the look (contrast law and per-biome mood range), Xbox-class performance with streamed floors, fit with per-biome feel data in DepthDriver, and production cost vs porting the RT system | game | 6.1 | not started | pending |
+| 7.2 Vira decides from the evaluation's report; the lighting build follows as systems work | Vira / game | 7.1 | not started | pending |
+
+## Phase 8 — State packets, then the AI playtester
+
+The packet surface is part of the integration pass — built
+alongside the first real content flow, not bolted on afterwards
+(integration design; `design/architecture.md` §4). **Dependency
+exception:** the playtester (8.3) is gated on enough real gameplay
+existing to test, so its build effectively waits on the systems
+build even though its phase sits here.
+
+| Item | Owner | Depends on | State | Feedback |
+|---|---|---|---|---|
+| 8.1 Packet schema designed (contents, cadence, versioning) — `design/systems/state-packets.md` | game (design) | — | not started | pending |
+| 8.2 Packet surface implemented: the game emits machine-readable state packets; inputs are driven through the game's normal input path — no test-only way in | game | 8.1; alongside Phase 1/5 flow | not started | pending |
+| 8.3 AI playtester built in this repo's separated non-shipping area (architecture §11): consumes the packets, drives actual gameplay inputs | game | 8.2; real gameplay to test | not started | pending |
+
+## Phase 9 — Character creation: the paperdoll capstone
+
+The flow is designed in `design/ui/character-creation.md`; its
+integration requirements are in the integration design. Gaps the
+flow exposes are DepthDriver feedback, never game-side workarounds.
+Last of the systems, by the sequencing principle: the capstone,
+built only after the simpler systems have shaken out the shared
+pipeline underneath it.
+
+| Item | Owner | Depends on | State | Feedback |
+|---|---|---|---|---|
+| 9.1 Creation/customization flow built on exported character + customization subjects through the same export and reader, exercising layering, variants, and per-subject tunables | game | 5.5, 1.6 | not started | pending |
+| 9.2 The six starting weapon configurations pickable in the flow — great axe, greatstaff, longbow; sword+shield, wand+tome, shortbow+quiver (settled in `design/systems/combat.md`) — as ordinary exported subjects; the pick is stored in the character record as subject ids | game | 9.1, 5.2 | not started | pending |
+| 9.3 Paperdoll gap loop running: gaps filed as DepthDriver feedback through DepthDriver's process; no workaround in the flow hides a gap | game | 9.1 | not started | pending |
+
+## Phase 10 — Fidelity references and the field-test loop
+
+This integration is DepthDriver's field test: the demo's art is
+the baseline; the aim is a more cohesive and polished result.
+Cross-cutting, not a sequence slot: this phase runs alongside the
+ramp from the spike onward. One exception, noted on its item:
+10.1 is cross-cutting in shape but not in start — it realistically
+starts well after Phase 1 (see its row).
+
+| Item | Owner | Depends on | State | Feedback |
+|---|---|---|---|---|
+| 10.1 Fidelity references created by Vira herself through the DepthDriver studio (its native fidelity-reference feature), once the studio is live on her machine — the yardstick the field test is measured against. **Start-condition annotation (2026-12-07, from the main chat's DepthDriver-perspective review):** although this phase is cross-cutting "from the spike onward," 10.1 realistically starts **well after Phase 1** — it depends on two DepthDriver-side things that do not exist yet: the studio fidelity-reference feature itself (a real studio build, tied to DepthDriver's model review area), and the DepthDriver studio actually running on Vira's laptop (still owed on the DD side). The fidelity yardstick is not available during the spike | Vira | DD studio fidelity-reference feature (DD-side); the studio running on Vira's laptop (DD-side) | not started | pending |
+| 10.2 Field-test feedback loop running: findings go back to DepthDriver through its own PR process; DD fixes land upstream and the pin moves to include them. The standing, plan-wide form of the per-item feedback step. One of the loop's instruments is DepthDriver's smoke system: as each content type flows in Phase 5, that type's DepthDriver smoke cases are what keep its DD path verified afterward — the smoke watcher runs them on Vira's laptop; the connection is deliberate, not accidental (Phase 5's flows leave the cases behind as part of their done-state). The smoke system is fully built on the DD side: engine (DD PR #153), watch mode (DD PRs #160/#164/#166), studio Smoke page with Build-page setup badges (DD PR #162, merged 2026-12-07) | game | Phase 1 onward | not started | pending |
+
+## Phase 11 — First build → itch pipeline
+
+The integration pass's end-point — last overall; the Phase 9
+capstone is the last system feeding it.
+
+| Item | Owner | Depends on | State | Feedback |
+|---|---|---|---|---|
+| 11.1 First build of the new game, assembled from the ingested export in the tree — a build contains exactly the content the export carried. Includes Vira's open call on shipped-build behaviour when ingested content fails validation, due before the first release build | game; Vira for the validation call | 1.6; enough of Phases 5, 6 and 9 | not started | pending |
+| 11.2 itch.io pipeline set up when builds exist (not before); Xbox is the primary development focus; no Pages, no archives. A release's `ship: yes` entries are the rebuild/upload trigger under the changelog scheme | game | 11.1 | not started | pending |
+
+## DepthDriver-side dependencies (cross-references, not tracked here)
+
+Tracked in DepthDriver's own process (the main chat); listed so
+the sequence above is honest about what it waits on:
+
+- **Portable Godot testbed** in DepthDriver — needed by 4.1. Open.
+- **DepthDriver's Godot-project setup steps**, including the
+  testbed copy/link step as a general setup step — the requirement
+  is recorded in the integration design. Open.
+- **Export schema/version specification** — the DepthDriver half
+  of 1.3, specified jointly at integration-build time. Open.
+- **Studio fidelity-reference feature** — native to DepthDriver,
+  a real studio build tied to its model review area; needed by
+  10.1, which also waits on the studio running on Vira's laptop.
+  Open.
+- **DepthDriver smoke system** — the engine, watch mode, and the
+  studio Smoke page with Build-page setup badges — **landed**,
+  DD PRs #153, #160/#164/#166, and #162 (2026-12-07). It is the
+  instrument 10.2 names: the watcher runs each Phase 5 content
+  type's smoke cases on Vira's laptop, keeping that type's DD
+  path verified after it flows.
+- **Studio animation-browser equivalent** — replaces the demo's
+  animation browser (not rebuilt in tools). Open; not on this
+  roadmap's critical path.
+- **media.py's generative half** in DepthDriver — bears on later
+  Phase 5 content breadth. Open.
+- **Configurable storage backend (SQLite default)** — **landed**,
+  DepthDriver PR #157 (2026-12-07). The game side catches up via
+  1.1 and 1.2.
