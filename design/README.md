@@ -51,7 +51,7 @@ Rules that apply to every doc here (from Vira's design-doc notes):
 | `systems/skills/fishing.md` | Fishing: a gathering skill; feeds Cooking. Settled 2026-12-07. | not started |
 | `systems/skills/woodcutting.md` | Woodcutting: a gathering skill. | not started |
 | `systems/skills/mining.md` | Mining: a gathering skill. | not started |
-| `systems/save.md` | Save shape for a campaign: slots, profiles, the playtest-profile pattern. | not started |
+| `systems/save.md` | Save shape for a campaign: slots, profiles, the playtest-profile pattern. One profile holding multiple characters, each with its own campaign, settled (2026-12-07); the profile holds settings and anything shared between characters — nothing is shared yet, and the profile is the designated home when that changes; run state persists, so a campaign carries a resumable run; versioning and migration settled as the full robust scheme (per-store schema versions, append-only migration steps, golden saves in CI, validate-after-migrate with atomic writes, checksums and rotating backups, unknown keys preserved, a minimum-supported-version floor); the demo's playtest fixtures carry; saves live in the signed-in Xbox profile's container, its specifics flagged for certification prep. | not started |
 | `systems/inventory-and-gear.md` | Inventory, gear, and forge — including rarity above blue and endgame gear. Loadout slots, the gather equipment (tool+kit pairings and the pre-run lock), and mid-run weapon changes settled (2026-12-07). | not started |
 | `systems/economy.md` | Currencies, vendors, and sinks at full-game depth. | not started |
 | `systems/input.md` | Input and binds, gamepad-first for Xbox. | not started |
