@@ -23,46 +23,49 @@ starting point; the depth is new design work.
 | Woodcutting | Gathering skill | `systems/skills/woodcutting.md` |
 | Mining | Gathering skill | `systems/skills/mining.md` |
 
-Weapon and off-hand skills are part of this landscape too; their
-settled rules are below, and the hand-slot rules they hang off are
-settled in `design/systems/combat.md`.
+Weapon and off-hand **abilities** are *not* Skills and are not
+part of this landscape: in the weapon/combat context, what might
+have been called weapon skills are called **abilities** instead, so
+the two systems never share a name. Their settled rules are below
+as a pointer; the full design is in `design/systems/combat.md`.
 
 The gathering skills' equipment — each tool and its paired kit, and
 the rule that the tool+kit loadout is locked before a run — is an
 inventory consideration, designed in
 `design/systems/inventory-and-gear.md`, not in the skill docs.
 
-## Settled: weapon skills attach to types; Crafting is an umbrella skill
+## Settled: weapon abilities attach to types; Crafting is an umbrella skill
 
 Decided (Vira, 2026-12-07, design inbox; gathering-slot reading
 confirmed settled by Vira the same day):
 
-- **Weapon and off-hand skills are associated with types**, not with
-  individual items. The hand-slot rules that decide how many skills
-  a build carries — two for a two-hander; one each for a one-hander
-  and a sidearm — are settled in `design/systems/combat.md`.
-- **Weapon skills split into primary attacks and special attacks**
-  (Vira, 2026-12-07, combat talk-through): the primary attack is the
-  weapon's basic attack and uses no mana; the second skill is the
-  **special attack**, the equivalent of the demo's per-weapon special
-  (mana cost as in the demo). A two-hander has **two special
-  options** that can be set in its special slot; a one-hander has
-  **one special option** and its off-hand has another. The off-hand's
-  special slot may instead hold a **second special option for the
-  primary weapon** — the off-hand gives up its own special to deepen
-  the main-hand weapon's set. (This restates the earlier
-  design-inbox wording, "a second primary weapon skill", in
-  primary/special terms; the full rules, and the still-open question
-  of how a combo's two specials map onto the controls, live in
-  `design/systems/combat.md`.)
+- **Weapon and off-hand abilities are associated with types**, not
+  with individual items. The hand-slot rules that decide how many
+  abilities a build carries — two for a two-hander; one each for a
+  one-hander and a sidearm — are settled in
+  `design/systems/combat.md`.
+- **Weapon abilities split into primary attacks and special
+  attacks** (Vira, 2026-12-07, combat talk-through): the primary
+  attack is the weapon's basic attack and uses no mana; the special
+  ability is the **special attack**, the equivalent of the demo's
+  per-weapon special (mana cost as in the demo). A two-hander has
+  **two special options** to choose from; a one-hander has **one
+  special option** and its off-hand has another — and the available
+  options for a one-hand combo may instead include a **second
+  special option for the main-hand weapon**, in place of the
+  off-hand's special. Whatever the options, the player equips
+  **exactly one special at a time**, set in the **Abilities menu**
+  (designed in `design/ui/menus-and-hud.md`); the full rules live
+  in `design/systems/combat.md`.
 - **Crafting is one umbrella skill**, with **Smithing, Cooking, and
   Kit-making** as disciplines specializing underneath it — one
   Crafting progression, not three parallel skills. The umbrella is
   designed in `design/systems/skills/crafting.md`; Crafting's single
   progression track is recorded in `design/systems/progression.md`.
-- **Gathering tools do not consume weapon skill slots** (settled,
-  confirmed by Vira): the gathering tool+kit occupy their own
-  separate slot, so gathering never takes a weapon skill slot.
+- **Gathering tools do not consume weapon ability slots**
+  (settled, confirmed by Vira): the gathering tool+kit occupy their
+  own separate slot, so gathering never takes a weapon ability
+  slot.
 
 ## Questions this doc must answer
 

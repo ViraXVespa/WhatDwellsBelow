@@ -51,19 +51,22 @@ creation/customization flow** (designed in
 Shield, tome, and quiver are off-hand types; their place in the item
 pool is recorded in `design/content/items-and-equipment.md`.
 
-## Settled: two hand slots, and weapon skills by type
+## Settled: two hand slots, and weapon abilities by type
 
-Decided (Vira, 2026-12-07, design inbox):
+Decided (Vira, 2026-12-07, design inbox). Terminology: in the
+weapon/combat context these are **abilities**, not skills — "Skills"
+names the game's actual Skills (Crafting, Smithing, Fishing, and
+the rest), which are a different system.
 
 - The loadout has **two independent hand slots**.
-- A **two-hander occupies both slots** and carries **two skills** by
-  default.
-- A **one-hander and a sidearm occupy one slot each** and carry **one
-  skill each** by default — so a build carries two skills either way;
-  neither configuration is a skill ahead of the other.
-- **Skills are associated with weapon and off-hand types**, not with
-  individual items: a skill belongs to a type, and any weapon of that
-  type can carry it.
+- A **two-hander occupies both slots** and carries **two abilities**
+  by default.
+- A **one-hander and a sidearm occupy one slot each** and carry
+  **one ability each** by default — so a build carries two abilities
+  either way; neither configuration is an ability ahead of the other.
+- **Abilities are associated with weapon and off-hand types**, not
+  with individual items: an ability belongs to a type, and any
+  weapon of that type can carry it.
 - The gathering loadout is **not part of this**: gathering tool+kit
   live in a separate slot entirely and never compete with the hand
   slots. The gather equipment rules are an inventory consideration,
@@ -73,43 +76,44 @@ Decided (Vira, 2026-12-07, design inbox):
   the hand slots do not.
 
 How these slots are carried and shown is inventory's side of the
-same rules, recorded in `design/systems/inventory-and-gear.md`;
-the skill system itself is designed in `design/systems/skills.md`.
+same rules, recorded in `design/systems/inventory-and-gear.md`.
+The game's actual Skills are a separate system, designed in
+`design/systems/skills.md`.
 
-## Settled: weapon skills split into primary and special attacks
+## Settled: weapon abilities split into primary and special attacks
 
 Decided (Vira, 2026-12-07, combat talk-through):
 
-- Weapon skills split into **primary attacks** and **special
+- Weapon abilities split into **primary attacks** and **special
   attacks**. A weapon's primary attack is its basic attack and uses
   **no mana**.
-- The **second skill is the special attack** — the equivalent of the
-  demo's per-weapon special, with mana cost as in the demo.
-- By default, a **two-handed weapon has two special options** that
-  can be set in its special slot.
+- The **special ability is the special attack** — the equivalent of
+  the demo's per-weapon special, with mana cost as in the demo.
+- By default, a **two-handed weapon has two special options** to
+  choose from.
 - By default, a **one-handed weapon has one special option**, and
   its **off-hand has another** — so a one-hand combo also has two
-  specials in its build, one from each hand.
-- The **off-hand's special may be given up** to deepen the primary
-  weapon instead: the off-hand's special slot may instead hold a
-  **second special option for the primary weapon**, giving the
-  one-handed weapon two settable special options like a two-hander,
-  at the cost of the off-hand's own special. (This restates the
-  earlier design-inbox rule — "a sidearm's skill slot may instead
-  hold a second primary weapon skill" — in primary/special terms:
-  "primary weapon" there names the main-hand weapon, and the slot
-  in question is its special slot.)
+  special options available, one from each hand.
+- The available options for a one-hand combo may instead include a
+  **second special option for the main-hand weapon**, in place of
+  the off-hand's special — the off-hand's special is given up to
+  deepen the main-hand weapon's set, giving it two special options
+  like a two-hander.
 - **Controls are the demo's current attack controls**: the
   basic-attack and special-attack inputs are unchanged.
 
-## Open questions
+## Settled: one special equipped at a time, set in the Abilities menu
 
-- **How do a one-hand combo's two specials map onto the controls?**
-  A combo carries two specials at once — the weapon's and the
-  off-hand's — but the demo has a single special-attack input.
-  Vira has not specified how the two are triggered (one input each,
-  a shared input with a switch, or something else). This stays open
-  until she decides it.
+Decided (Vira, 2026-12-07, combat talk-through): whatever options a
+configuration provides, the player equips **exactly one special
+attack at a time**. The demo's single special-attack input fires
+the one equipped special — there is no second special input and no
+in-combat switch between specials.
+
+The equipped special is set in the **Abilities menu**, a new menu
+whose job is setting the equipped special and presenting the
+player's available abilities. The menu itself is designed in
+`design/ui/menus-and-hud.md`.
 
 ## Deferred to implementation
 
