@@ -1,0 +1,48 @@
+name: Godot — boot smoke
+
+# Every PR proves the game still boots. The job downloads the pinned
+# Godot release, verifies it against the release's SHA512 checksums
+# (no unverified binaries), imports the project headlessly, and runs
+# the boot smoke through the seam in game/main.gd: the job passes only
+# when the smoke prints its WDB BOOT OK line with data_problems=0.
+# The checkout includes the DepthDriver submodule (tools/depthdriver);
+# its tree is .gdignore'd, so the import leaves the checkout clean.
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  boot:
+    name: Boot smoke
+    runs-on: ubuntu-latest
+    env:
+      GODOT_VERSION: 4.7.2-stable
+      GODOT_ZIP: Godot_v4.7.2-stable_linux.x86_64.zip
+      GODOT_BIN_NAME: Godot_v4.7.2-stable_linux.x86_64
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Download and verify Godot ${{ env.GODOT_VERSION }}
+        run: |
+          set -euo pipefail
+          base="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}"
+          curl -fsSL -o "$GODOT_ZIP" "$base/$GODOT_ZIP"
+          curl -fsSL -o SHA512-SUMS.txt "$base/SHA512-SUMS.txt"
+          grep "$GODOT_ZIP" SHA512-SUMS.txt | sha512sum -c -
+          unzip -q "$GODOT_ZIP"
+          chmod +x "$GODOT_BIN_NAME"
+          echo "GODOT_BIN=$PWD/$GODOT_BIN_NAME" >> "$GITHUB_ENV"
+          "./$GODOT_BIN_NAME" --version
+      - name: Import the project
+        run: '"$GODOT_BIN" --headless --import'
+      - name: Run the boot smoke
+        run: |
+          set -euo pipefail
+          out=$("$GODOT_BIN" --headless -- --wdb-boot-smoke 2>&1)
+          echo "$out"
+          echo "$out" | grep -E "^WDB BOOT OK .* data_problems=0$" > /dev/null
