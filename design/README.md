@@ -64,7 +64,7 @@ Rules that apply to every doc here (from Vira's design-doc notes):
 
 | Doc | Covers | Status |
 |---|---|---|
-| `world/hub.md` | The hub: its units, plus the growth and upgrades the demo excluded. | not started |
+| `world/hub.md` | The hub — Vylenheim, a growing guild foothold settled 2026-12-07: starts as a camp and grows per character by milestone-gated construction (descent milestones unlock buildable tiers, typed resources execute them), with Soulshard guild upgrades as their own track at the guild. The demo's Placeholdia roster carries (Floor Crystal, forge/anvil, vendor, guild hall + receptionist, notice board, test dummy, dumpster) under the single-layout-spec discipline and the wake-block rule; new surfaces are Farming's dedicated area, the character roster/creation home, and the guild's upgrades surface. Within a tier, upgrading existing units comes before new construction. | not started |
 | `world/biomes-and-regions.md` | Biomes, regions, and floor structure beyond the demo's one complex. | not started |
 | `world/story-and-dialogue.md` | Story shape and dialogue at full-game scope. | not started |
 
