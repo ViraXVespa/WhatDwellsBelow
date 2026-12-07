@@ -15,6 +15,7 @@ decisions, not by drift, the same way the root seed did.
 | (root) `AGENTS.md` | The settled rules: doc locations, codemap references, architecture bans, data placement, versioning, working shape. | seed — in place |
 | `changelog-mechanics.md` | How changes are recorded and versions are cut: entry files riding in each PR, versions derived from entries plus the latest tag, releases as tags on merge commits. Implemented by `tools/changelog.py` and the `changelog-*` CI workflows; the entry guide is `design/changelog/README.md`. | settled — in force |
 | `dd-integration-roadmap.md` | The tracked roadmap for integrating DepthDriver into the game: sequenced items with owners, dependencies, and states, from the integration spike to the first build and the itch.io pipeline. Kept current by the PRs that land its items. | living — updated by landing PRs |
+| `telemetry-cloudflare-setup.md` | The live Cloudflare telemetry receiving setup (Worker endpoint contract, anonymity rules, D1 schema, read-back route, client guidance) — the contract the Phase 8.3 telemetry implementation is built against. The telemetry decision itself stays deferred to the 8.3 playtester design (`design/systems/state-packets.md`); this doc is infrastructure, filed 2026-12-07 at Vira's direction. | built + verified 2026-12-07 |
 
 ## Queued protocol work
 
