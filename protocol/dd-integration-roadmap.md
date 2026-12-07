@@ -148,7 +148,10 @@ subjects authored in DepthDriver → export → the single reader →
 in-game. A content need DepthDriver cannot meet is DepthDriver
 feedback, never a side pipeline. Inside the phase the ramp rules:
 simplest subject types first, complexity upward, character +
-customization last as the capstone's feeder.
+customization last as the capstone's feeder. Each type's flow
+also leaves DepthDriver smoke cases behind as part of its
+done-state — the cases that keep that type's DD path verified
+afterward (see 10.2).
 
 | Item | Owner | Depends on | State | Feedback |
 |---|---|---|---|---|
@@ -225,12 +228,14 @@ pipeline underneath it.
 This integration is DepthDriver's field test: the demo's art is
 the baseline; the aim is a more cohesive and polished result.
 Cross-cutting, not a sequence slot: this phase runs alongside the
-ramp from the spike onward.
+ramp from the spike onward. One exception, noted on its item:
+10.1 is cross-cutting in shape but not in start — it realistically
+starts well after Phase 1 (see its row).
 
 | Item | Owner | Depends on | State | Feedback |
 |---|---|---|---|---|
-| 10.1 Fidelity references created by Vira herself through the DepthDriver studio (its native fidelity-reference feature), once the studio is live on her machine — the yardstick the field test is measured against | Vira | DD studio feature (DD-side) | not started | pending |
-| 10.2 Field-test feedback loop running: findings go back to DepthDriver through its own PR process; DD fixes land upstream and the pin moves to include them. The standing, plan-wide form of the per-item feedback step | game | Phase 1 onward | not started | pending |
+| 10.1 Fidelity references created by Vira herself through the DepthDriver studio (its native fidelity-reference feature), once the studio is live on her machine — the yardstick the field test is measured against. **Start-condition annotation (2026-12-07, from the main chat's DepthDriver-perspective review):** although this phase is cross-cutting "from the spike onward," 10.1 realistically starts **well after Phase 1** — it depends on two DepthDriver-side things that do not exist yet: the studio fidelity-reference feature itself (a real studio build, tied to DepthDriver's model review area), and the DepthDriver studio actually running on Vira's laptop (still owed on the DD side). The fidelity yardstick is not available during the spike | Vira | DD studio fidelity-reference feature (DD-side); the studio running on Vira's laptop (DD-side) | not started | pending |
+| 10.2 Field-test feedback loop running: findings go back to DepthDriver through its own PR process; DD fixes land upstream and the pin moves to include them. The standing, plan-wide form of the per-item feedback step. One of the loop's instruments is DepthDriver's smoke system: as each content type flows in Phase 5, that type's DepthDriver smoke cases are what keep its DD path verified afterward — the smoke watcher runs them on Vira's laptop; the connection is deliberate, not accidental (Phase 5's flows leave the cases behind as part of their done-state). The smoke system is fully built on the DD side: engine (DD PR #153), watch mode (DD PRs #160/#164/#166), studio Smoke page with Build-page setup badges (DD PR #162, merged 2026-12-07) | game | Phase 1 onward | not started | pending |
 
 ## Phase 11 — First build → itch pipeline
 
@@ -253,8 +258,16 @@ the sequence above is honest about what it waits on:
   is recorded in the integration design. Open.
 - **Export schema/version specification** — the DepthDriver half
   of 1.3, specified jointly at integration-build time. Open.
-- **Studio fidelity-reference feature** — native to DepthDriver;
-  needed by 10.1. Open.
+- **Studio fidelity-reference feature** — native to DepthDriver,
+  a real studio build tied to its model review area; needed by
+  10.1, which also waits on the studio running on Vira's laptop.
+  Open.
+- **DepthDriver smoke system** — the engine, watch mode, and the
+  studio Smoke page with Build-page setup badges — **landed**,
+  DD PRs #153, #160/#164/#166, and #162 (2026-12-07). It is the
+  instrument 10.2 names: the watcher runs each Phase 5 content
+  type's smoke cases on Vira's laptop, keeping that type's DD
+  path verified after it flows.
 - **Studio animation-browser equivalent** — replaces the demo's
   animation browser (not rebuilt in tools). Open; not on this
   roadmap's critical path.
