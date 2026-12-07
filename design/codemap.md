@@ -63,7 +63,7 @@ written or its code lands, whichever comes first.
 | CM-systems-quests | systems | design/systems/quests.md | — | planned |
 | CM-systems-state-packets | systems | design/systems/state-packets.md | — | planned |
 | CM-overview | overview | design/overview.md | — | planned |
-| CM-systems-input | systems | design/systems/input.md | — | planned |
+| CM-systems-input | systems | design/systems/input.md | game/services/input.gd (the input service); the facades and mechanics in game/input/ (bind_table.gd the single home for binds, binds.gd, bind_pool.gd, bind_migrate.gd, letter_fit.gd, pad.gd, prompts.gd, look.gd, capture.gd) | active |
 | CM-ui-menus-and-hud | ui | design/ui/menus-and-hud.md | — | planned |
 | CM-ui-character-creation | ui | design/ui/character-creation.md | — | planned |
 

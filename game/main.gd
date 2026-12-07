@@ -11,6 +11,7 @@ var _loc: LocService
 var _game_data: GameDataService
 var _export_reader: ExportReaderService
 var _save: SaveService
+var _input: InputService
 var _settings: SettingsService
 var _audio: AudioService
 var _flow: FlowService
@@ -26,6 +27,9 @@ func _ready() -> void:
 	_save = SaveService.new()
 	_save.bind_loc(_loc)
 	_save.register_core_stores()
+	_input = InputService.new()
+	add_child(_input)
+	_input.bind(_save, _loc)
 	_settings = SettingsService.new()
 	_settings.bind(_save, _loc)
 	_settings.load_profile()
@@ -36,6 +40,11 @@ func _ready() -> void:
 	add_child(_flow)
 	_flow.bind(self, _loc)
 	_flow.bind_save(_save)
+	# The modal seam (boot-and-flow.md): flow owns the modal stack;
+	# input reads it through this report — the stack's depth drives
+	# input's modal state, so the two never keep separate flags.
+	_flow.modal_stack_changed.connect(
+		func(depth: int) -> void: _input.set_modal_open(depth > 0))
 	_flow.show_main_menu()
 	if "--wdb-boot-smoke" in OS.get_cmdline_user_args():
 		_boot_smoke()
@@ -66,6 +75,7 @@ func _boot_smoke() -> void:
 	problems.append_array(flow_problems)
 	problems.append_array(_reader_smoke(fixture))
 	problems.append_array(_save_smoke())
+	problems.append_array(await _input_smoke())
 	print("WDB BOOT OK spaces=%s strings=%d subjects=%d sets=%d exports=%d data_problems=%d" % [
 		",".join(visited), _loc.key_count(),
 		_game_data.subject_ids().size(), _game_data.set_names().size(),
@@ -103,6 +113,50 @@ func _save_smoke() -> Array[String]:
 	problems.append_array(smoke.problems())
 	if problems.is_empty():
 		print("WDB SAVE SMOKE OK stores=%d round_trip=1" % smoke.store_ids().size())
+	return problems
+
+
+## Input verification, part of the boot smoke: the input service
+## has filled the InputMap from the bind table (every table action
+## present, the settled pad map in place — Use on X, Jump on A),
+## Space does not confirm in menus, and a synthetic joypad press
+## through the playtester seam flips the prompt scheme to the pad
+## exactly as a device press would. The full behaviour (swap /
+## refuse law, migration, capture, letter-fit) is proven by
+## tests/input_service_check.gd.
+func _input_smoke() -> Array[String]:
+	var problems: Array[String] = []
+	var binds := _input.binds()
+	for action in binds.actions():
+		if not InputMap.has_action(action):
+			problems.append("input smoke: table action missing from InputMap: %s" % action)
+	var use_pad: InputEvent = null
+	for e in InputMap.action_get_events("use"):
+		if e is InputEventJoypadButton:
+			use_pad = e
+	if use_pad == null \
+			or (use_pad as InputEventJoypadButton).button_index != JOY_BUTTON_X:
+		problems.append("input smoke: Use is not on pad X")
+	for e in InputMap.action_get_events("ui_accept"):
+		if e is InputEventKey:
+			var k := e as InputEventKey
+			if int(k.physical_keycode) == KEY_SPACE or int(k.keycode) == KEY_SPACE:
+				problems.append("input smoke: Space still confirms in menus")
+	var press := InputEventJoypadButton.new()
+	press.button_index = JOY_BUTTON_A
+	press.pressed = true
+	_input.inject_event(press)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	if _input.prompts().scheme() != "pad":
+		problems.append("input smoke: synthetic pad press did not flip the scheme")
+	var release := InputEventJoypadButton.new()
+	release.button_index = JOY_BUTTON_A
+	release.pressed = false
+	_input.inject_event(release)
+	if problems.is_empty():
+		print("WDB INPUT SMOKE OK actions=%d layout=%d scheme=pad" % [
+			binds.actions().size(), binds.layout()])
 	return problems
 
 
