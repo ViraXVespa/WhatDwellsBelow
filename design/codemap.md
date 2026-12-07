@@ -51,6 +51,7 @@ written or its code lands, whichever comes first.
 | CM-systems-skills-foraging | systems | design/systems/skills/foraging.md | — | planned |
 | CM-systems-skills-farming | systems | design/systems/skills/farming.md | — | planned |
 | CM-world-hub | world | design/world/hub.md | — | planned |
+| CM-world-biomes-and-regions | world | design/world/biomes-and-regions.md | — | planned |
 
 ## Skeleton rows (landed with the project skeleton)
 
