@@ -36,7 +36,7 @@ func _init() -> void:
 	_expect(loc.text("game.title") == "What Dwells Below",
 			"lookup hit returns the source string")
 	_expect(loc.has("game.title"), "has() sees a source key")
-	_expect(loc.key_count() == 10, "the seeded source set resolves 10 keys")
+	_expect(loc.key_count() == 33, "the seeded source set resolves 33 keys")
 
 	# Fallback: Spanish ships empty, so its lookups read as English
 	# — and that absence is NOT a data problem.
