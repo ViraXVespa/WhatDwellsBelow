@@ -262,6 +262,24 @@ silently lost with the demo's implementation:
   designed by implication from this doc — the packets carry
   state and events; what evidence is *kept* is 8.3's question.
 
+**Update (Vira, 2026-12-07): the "whether" is resolved.** The
+game **will** send telemetry: the receiving infrastructure
+already stands (Cloudflare Worker + D1, contract in
+`protocol/telemetry-cloudflare-setup.md`), and the dreaded
+setup was the blocker, not the idea. What remains 8.3's is
+the *what and how* — which packets form the capped set, the
+opt-in flow, cadence — under the discipline above (a capped
+evidence set, not an analytics product) and the endpoint's
+anonymity rules (the worker stores nothing the game does not
+send; opt-in is a client-side duty). One more settled piece:
+**a public dashboard** — a Pages site where people can view
+the game's telemetry data, carrying fun public stats; the
+launch set Vira named is **Total Floors Completed, Current
+Active Players, and Total Time Played** (Current Active
+Players implies a presence/session notion in what the game
+sends — an explicit input to the 8.3 design, not an
+afterthought).
+
 ## Demo reference
 
 The demo's playtest AI inside its debug tree — the system
