@@ -114,6 +114,18 @@ class TestProgressionShape(unittest.TestCase):
         self.assertIn("func attach_session(", service)
         self.assertIn("func resolve_run(", service)
 
+    def test_deepest_floor_record_and_outlevelling_surface(self):
+        # The quest generator's guardian gate consumes two
+        # progression facts: the deepest-floor record (a store
+        # field, additive-with-default so the store stays v1)
+        # and the out-levelling determination over caller-supplied
+        # biome spans.
+        service = _read("game/services/progression.gd")
+        self.assertIn('"deepest_floor": 0', service)
+        self.assertIn("func note_floor_reached(", service)
+        self.assertIn("func deepest_floor(", service)
+        self.assertIn("func outlevelled_biomes(", service)
+
     def test_codemap_row_is_active(self):
         codemap = _read("design/codemap.md")
         row = next(line for line in codemap.splitlines()

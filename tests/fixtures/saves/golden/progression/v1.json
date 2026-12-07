@@ -1,0 +1,21 @@
+{
+	"checksum": "0f534b04f1af5f6cab41c6343301047f7032042e53e0442c787f5ae60a4b30c5",
+	"data": {
+		"milestones_claimed": [],
+		"stats": {
+			"kills": 17,
+			"runs_extracted": 2
+		},
+		"xp": {
+			"defense": 11,
+			"fishing": 120,
+			"greatstaff": 250,
+			"hitpoints": 11,
+			"magic": 250,
+			"strength": 130
+		}
+	},
+	"format": "wdb.save.store/1",
+	"schema_version": 1,
+	"store": "progression"
+}
