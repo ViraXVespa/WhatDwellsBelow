@@ -93,6 +93,13 @@ const GEAR_SLOT_FAMILIES: Array[String] = [
 ## rollability guardrail, mirrored here and in the schema's
 ## discipline (the gear service checks it again at bind).
 const GEAR_MAX_BONUS_AFFIXES := 5
+## The six settled enemy roles (design/systems/enemy-ai.md),
+## mirrored from data/sets/enemy_tuning.schema.json: pack
+## templates compose encounters from role slots, and only these
+## roles may fill one.
+const ENEMY_ROLES: Array[String] = [
+	"bruiser", "tank", "ranged", "mage", "support", "skirmisher",
+]
 
 var _subjects: Dictionary = {}
 var _sets: Dictionary = {}
@@ -200,6 +207,9 @@ func _load_set_file(path: String, set_name: String) -> void:
 				return
 		"gear_rules":
 			if not _check_gear_rules_shape(path, record):
+				return
+		"enemy_tuning":
+			if not _check_enemy_tuning_shape(path, record):
 				return
 	_sets[set_name] = record
 
@@ -608,6 +618,98 @@ func _check_gear_rules_shape(path: String, record: Dictionary) -> bool:
 ## Tree-level cross-check, mirrored from tools/validate_data.py:
 ## every piece a starting configuration names must resolve to a
 ## subject file.
+## The enemy tuning set's shape, mirrored from
+## data/sets/enemy_tuning.schema.json (design/systems/enemy-ai.md):
+## the spawn ecology's caps, the per-floor XP budget's composition,
+## the pressure rule, the placement numbers, and the pack templates
+## whose slots may only name the six settled roles. The caps and
+## the budget's existence are the contract; the numbers are tuning.
+func _check_enemy_tuning_shape(path: String, record: Dictionary) -> bool:
+	for field in ["caps", "xp_budget", "pressure", "placement", "pack_templates"]:
+		if not record.has(field):
+			_problems.append("%s: missing required field '%s'" % [path, field])
+			return false
+	if typeof(record["caps"]) != TYPE_DICTIONARY:
+		_problems.append("%s: 'caps' must be an object" % path)
+		return false
+	var caps: Dictionary = record["caps"]
+	for field in ["max_active_enemies", "ambushes_per_floor",
+			"pressure_waves_per_floor", "flee_events_per_floor",
+			"reinforcements_per_flee", "summons_per_encounter"]:
+		if not caps.has(field) or not _is_int_value(caps[field]) or int(caps[field]) < 0:
+			_problems.append("%s: 'caps.%s' must be a non-negative integer" % [path, field])
+			return false
+	if int(caps["max_active_enemies"]) < 1:
+		_problems.append("%s: 'caps.max_active_enemies' must be at least 1" % path)
+		return false
+	if typeof(record["xp_budget"]) != TYPE_DICTIONARY:
+		_problems.append("%s: 'xp_budget' must be an object" % path)
+		return false
+	var budget: Dictionary = record["xp_budget"]
+	for field in ["room", "ambush", "pressure"]:
+		if not budget.has(field) or not _is_int_value(budget[field]) or int(budget[field]) < 0:
+			_problems.append("%s: 'xp_budget.%s' must be a non-negative integer" % [path, field])
+			return false
+	if typeof(record["pressure"]) != TYPE_DICTIONARY:
+		_problems.append("%s: 'pressure' must be an object" % path)
+		return false
+	var pressure: Dictionary = record["pressure"]
+	if not pressure.has("idle_seconds") \
+			or typeof(pressure["idle_seconds"]) not in [TYPE_INT, TYPE_FLOAT] \
+			or float(pressure["idle_seconds"]) <= 0.0:
+		_problems.append("%s: 'pressure.idle_seconds' must be positive" % path)
+		return false
+	if not pressure.has("wave_size") or not _is_int_value(pressure["wave_size"]) \
+			or int(pressure["wave_size"]) < 1:
+		_problems.append("%s: 'pressure.wave_size' must be a positive integer" % path)
+		return false
+	if typeof(record["placement"]) != TYPE_DICTIONARY:
+		_problems.append("%s: 'placement' must be an object" % path)
+		return false
+	var placement: Dictionary = record["placement"]
+	for field in ["spawn_min_distance", "spawn_max_distance", "traveller_spacing"]:
+		if not placement.has(field) or not _is_int_value(placement[field]) \
+				or int(placement[field]) < 0:
+			_problems.append("%s: 'placement.%s' must be a non-negative integer" % [path, field])
+			return false
+	if int(placement["spawn_max_distance"]) < int(placement["spawn_min_distance"]):
+		_problems.append("%s: 'placement.spawn_max_distance' must not be below the minimum" % path)
+		return false
+	if not placement.has("activation_rate_per_second") \
+			or typeof(placement["activation_rate_per_second"]) not in [TYPE_INT, TYPE_FLOAT] \
+			or float(placement["activation_rate_per_second"]) <= 0.0:
+		_problems.append("%s: 'placement.activation_rate_per_second' must be positive" % path)
+		return false
+	if typeof(record["pack_templates"]) != TYPE_ARRAY \
+			or (record["pack_templates"] as Array).is_empty():
+		_problems.append("%s: 'pack_templates' must be a non-empty array" % path)
+		return false
+	var seen: Dictionary = {}
+	for entry in record["pack_templates"]:
+		if typeof(entry) != TYPE_DICTIONARY:
+			_problems.append("%s: each pack template must be an object" % path)
+			return false
+		var template: Dictionary = entry
+		for field in ["id", "slots"]:
+			if not template.has(field):
+				_problems.append("%s: pack template missing required field '%s'" % [path, field])
+				return false
+		if seen.has(str(template["id"])):
+			_problems.append("%s: duplicate pack template id '%s'" % [path, str(template["id"])])
+			return false
+		seen[str(template["id"])] = true
+		if typeof(template["slots"]) != TYPE_ARRAY or (template["slots"] as Array).is_empty():
+			_problems.append("%s: pack template '%s' must name at least one role slot"
+					% [path, str(template["id"])])
+			return false
+		for slot in template["slots"]:
+			if not ENEMY_ROLES.has(str(slot)):
+				_problems.append("%s: pack template '%s' has unknown role slot '%s'"
+						% [path, str(template["id"]), str(slot)])
+				return false
+	return true
+
+
 func _check_starting_configurations() -> void:
 	if not _sets.has("starting_configurations"):
 		return
