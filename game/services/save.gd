@@ -386,6 +386,45 @@ func _write_envelope(base_path: String, envelope: Dictionary, rotate: bool) -> b
 	return true
 
 
+# --- Character removal --------------------------------------------------
+
+## Remove every persisted store for one character: the character's
+## whole directory under the save root — its stores and their
+## rotating backups — and nothing else. The profile and every other
+## character are untouched. Returns false when the id is invalid or
+## no such character exists on disk.
+##
+## The save service owns the mechanics because it owns the paths;
+## whether a character MAY be removed (the roster's guards, the
+## confirm chrome) is the caller's decision — menus-and-hud.md
+## assigns deletion semantics to save.md, which fixes the structure
+## this serves (one profile, per-character store sets) without
+## mechanics of its own.
+func delete_character_data(character_id: String) -> bool:
+	if not _valid_character_id(character_id):
+		_add_problem("delete needs a valid character id, got: %s" % character_id)
+		return false
+	var dir_path := _root.path_join("characters").path_join(character_id)
+	if not DirAccess.dir_exists_absolute(dir_path):
+		return false
+	_remove_dir_recursive(dir_path)
+	if DirAccess.dir_exists_absolute(dir_path):
+		_add_problem("could not fully remove character data: %s" % character_id)
+		return false
+	return true
+
+
+func _remove_dir_recursive(path: String) -> void:
+	var dir := DirAccess.open(path)
+	if dir == null:
+		return
+	for name in dir.get_directories():
+		_remove_dir_recursive(path.path_join(name))
+	for name in dir.get_files():
+		DirAccess.remove_absolute(path.path_join(name))
+	DirAccess.remove_absolute(path)
+
+
 # --- Run state --------------------------------------------------------
 
 ## Whether a character has a run in progress to resume (save.md:
