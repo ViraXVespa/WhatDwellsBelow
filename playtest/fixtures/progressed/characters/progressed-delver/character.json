@@ -1,0 +1,15 @@
+{
+	"checksum": "d4814c45bec9145709ec2906efed5f19e43c2c6d6437110cbbd6689512376ed5",
+	"data": {
+		"created_with_version": "0.1.0",
+		"customization": {
+			"body": "placeholder"
+		},
+		"id": "progressed-delver",
+		"name": "Progressed Delver",
+		"starting_configuration": "great-axe"
+	},
+	"format": "wdb.save.store/1",
+	"schema_version": 1,
+	"store": "character"
+}

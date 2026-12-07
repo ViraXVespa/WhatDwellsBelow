@@ -1,0 +1,22 @@
+{
+	"checksum": "dda72fab281b74c8deafcd4c31d132192fbec3b97ac6c531f9b725f68ab0065b",
+	"data": {
+		"floor": {
+			"floor_number": 7,
+			"generation": {
+				"biome": "placeholder",
+				"seed": 12345
+			}
+		},
+		"in_run": true,
+		"player": {
+			"hp": 10
+		},
+		"run_inventory": {
+			"items": []
+		}
+	},
+	"format": "wdb.save.store/1",
+	"schema_version": 1,
+	"store": "run"
+}

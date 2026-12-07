@@ -1,0 +1,12 @@
+{
+	"checksum": "670fdd7ece95bd72576dcbbcad7303e55949352a5d3dd97c891852cfec15f951",
+	"data": {
+		"mystery_key": {
+			"x": 1
+		},
+		"old_name": "Widget"
+	},
+	"format": "wdb.save.store/1",
+	"schema_version": 1,
+	"store": "testwidget"
+}

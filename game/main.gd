@@ -10,6 +10,7 @@ extends Node
 var _loc: LocService
 var _game_data: GameDataService
 var _export_reader: ExportReaderService
+var _save: SaveService
 var _flow: FlowService
 
 
@@ -17,6 +18,9 @@ func _ready() -> void:
 	_loc = LocService.new()
 	_game_data = GameDataService.new()
 	_export_reader = ExportReaderService.new()
+	_save = SaveService.new()
+	_save.bind_loc(_loc)
+	_save.register_core_stores()
 	_flow = FlowService.new()
 	add_child(_flow)
 	_flow.bind(self, _loc)
@@ -52,6 +56,7 @@ func _boot_smoke() -> void:
 	var problems := _game_data.problems()
 	problems.append_array(_loc.problems())
 	problems.append_array(_reader_smoke(fixture))
+	problems.append_array(_save_smoke())
 	print("WDB BOOT OK spaces=%s strings=%d subjects=%d sets=%d exports=%d data_problems=%d" % [
 		",".join(visited), _loc.key_count(),
 		_game_data.subject_ids().size(), _game_data.set_names().size(),
@@ -60,6 +65,36 @@ func _boot_smoke() -> void:
 	for problem in problems:
 		print("WDB DATA PROBLEM: ", problem)
 	get_tree().quit()
+
+
+## Save verification, part of the boot smoke: a save service rooted
+## in a smoke-only directory (player saves are never touched)
+## round-trips the core roster — a profile write/read, and a
+## resumable run state for a smoke character. The full discipline
+## (migration chain, fallback, golden saves) is proven by
+## tests/save_service_check.gd; this is the boot-level vital sign.
+func _save_smoke() -> Array[String]:
+	var problems: Array[String] = []
+	var smoke := SaveService.new("user://wdb_save_smoke")
+	smoke.bind_loc(_loc)
+	smoke.register_core_stores()
+	if not smoke.save_store("profile", {"settings": {"language": "en",
+			"last_seen_version": ""}, "shared": {}, "smoke_marker": "boot"}):
+		problems.append("save smoke: profile write failed")
+	var loaded := smoke.load_store("profile")
+	if str(loaded.get("status", "")) != "ok" \
+			or str((loaded["data"] as Dictionary).get("smoke_marker", "")) != "boot":
+		problems.append("save smoke: profile round-trip failed")
+	if not smoke.save_store("run", {"in_run": true,
+			"floor": {"floor_number": 3, "generation": {"seed": 1}},
+			"player": {}, "run_inventory": {}}, "smoke-delver"):
+		problems.append("save smoke: run write failed")
+	if not smoke.has_active_run("smoke-delver"):
+		problems.append("save smoke: saved run is not resumable")
+	problems.append_array(smoke.problems())
+	if problems.is_empty():
+		print("WDB SAVE SMOKE OK stores=%d round_trip=1" % smoke.store_ids().size())
+	return problems
 
 
 ## Reader verification, part of the boot smoke: the hand-made fixture
