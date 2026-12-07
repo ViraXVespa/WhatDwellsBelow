@@ -24,6 +24,11 @@ const DEFAULT_SETTINGS := {
 	"hud_scale": 1.0,
 	"sprite_filter": "nearest",
 	"display_mode": "windowed",
+	# The pause menu's last-used page (menus-and-hud.md: plain
+	# pause opens on the last-used page, falling back to
+	# Inventory). A profile-level UI preference, so it lives with
+	# the settings; "" means no page has been used yet.
+	"pause_last_page": "",
 }
 
 var _save: SaveService

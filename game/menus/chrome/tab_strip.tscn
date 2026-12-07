@@ -1,0 +1,8 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/menus/chrome/tab_strip.gd" id="1"]
+
+[node name="TabStrip" type="HBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 4
+script = ExtResource("1")
