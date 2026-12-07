@@ -87,9 +87,10 @@ Design docs never name code file paths; they reference codemap rows in
   translation pipeline works over data files.
 - Translations are produced by an **automated translation pipeline** over
   that string data, with a starter set of common languages.
-- *Open question (Vira's): the final starter language list.* The pipeline
-  design in `design/systems/localization.md` cannot be finished until
-  the list is picked.
+- **Starter language list (decided, Vira 2026-12-07):** Spanish,
+  French, German, Brazilian Portuguese, Japanese, Simplified Chinese,
+  Korean, Russian, and Swedish. The list lives in
+  `design/systems/localization.md`; the pipeline is designed for it.
 
 ## 8. Quests: expand the rolled-errand model
 
@@ -127,19 +128,20 @@ quietly re-impose a demo bound.
   deliverable) is consumed here as its first user: it is how DepthDriver's
   in-game implementation gets tested and debugged from this repo.
 
-## 12. Open questions this document does not decide
+## 12. Scenes: hybrid — authored where structured, code-built where generated
 
-- The starter language list (§7) — Vira's.
-- Whether levels and menus stay code-built or move to authored scenes.
-  The demo built nearly everything in code (7 scenes total) and paid for
-  it; the full game's stance is a design decision, to be made in the
-  dungeon-generation, hub, and menus-and-hud docs — not inherited by
-  default.
+Decided (Vira, 2026-12-07). The demo built nearly everything in code
+(7 scenes total) and paid for it; that stance is not inherited.
+
+- **Authored scenes** for the structured spaces: menus, the hub, and
+  the character creator — fixed-shape places design needs to see and
+  arrange directly.
+- **Code-built** for generated content: dungeon floors, and anything
+  else the generators produce at runtime.
+
+## 13. Open questions this document does not decide
+
 - Changelog mechanics for this repo. The demo's changelog discipline
   carries over in spirit, but its CI needs rework and Vira will outline
   the current issues when that work starts; until then no changelog
   format is fixed here.
-- The generic fidelity reference for DepthDriver (a fixed set of
-  content-neutral generation cases used as a regression yardstick while
-  this repo field-tests DepthDriver) is Muse's recommendation, recorded
-  in the split plan, awaiting Vira's confirmation.

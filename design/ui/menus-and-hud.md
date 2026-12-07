@@ -9,10 +9,10 @@ data/UI layer is **rewritten around DepthDriver**, not ported.
 ## Questions this doc must answer
 
 - What is the full menu and HUD set at full scope?
-- Authored scenes or code-built UI? The demo built everything in code
-  (7 scenes in the whole game) and it was a major cost driver; the full
-  game's stance is an open decision (see `design/architecture.md` §12).
-  *Vira's call, made here.*
+- Menus and HUD are **authored scenes** (structured spaces), per the
+  hybrid stance in `design/architecture.md` §12 — decided by Vira
+  (2026-12-07), after the demo's code-built UI proved a major cost
+  driver.
 - How does UI consume DepthDriver art (`design/content/ui-art.md`) and
   localized strings (`design/systems/localization.md`) from day one?
 

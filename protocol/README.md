@@ -26,8 +26,11 @@ decisions, not by drift, the same way the root seed did.
   is a keeper, sized down for a fresh repo. What the gates are, and how
   they split between this repo and WhatDwellsBelow-tools, is designed
   alongside the tools rebuild — not before it.
-- **Generic fidelity reference (DepthDriver).** A fixed set of
-  content-neutral DepthDriver generation cases, used as a regression
-  yardstick while this repo field-tests DepthDriver against the demo's
-  art as baseline. *Muse's recommendation, awaiting Vira's
-  confirmation* — recorded here so the decision isn't lost.
+- **Generic fidelity reference (DepthDriver) — decided (Vira,
+  2026-12-07).** The fidelity reference is a feature natively supported
+  by DepthDriver — built into its studio, alongside the model review
+  area — not an external pack maintained from this repo. Vira will
+  create the actual references herself through the studio once it is
+  live on her machine; this repo only consumes the feature while
+  field-testing DepthDriver. DepthDriver-side implication: the feature
+  is DepthDriver's to build.
