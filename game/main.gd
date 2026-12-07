@@ -386,23 +386,39 @@ func _flow_smoke(visited: Array[String]) -> Array[String]:
 
 
 ## Reader verification, part of the boot smoke: the hand-made fixture
-## export (tests/fixtures/export — a stand-in for the export contract
-## that roadmap item 1.3 has not settled yet) must load clean through
-## the single reader and answer lookups, and corrupted copies of it
-## must be rejected in plain words. A reader that accepts a corrupt
-## export is exactly the silent failure the integration design forbids.
+## export (tests/fixtures/export — shaped to the settled export
+## contract, roadmap item 1.3) must load ready through the single
+## reader and answer lookups; the incomplete fixture (index and data
+## document naming different subject sets) must be reported as
+## incompleteness — the completeness gate, not corruption — with
+## nothing consumed from it; and corrupted copies of the good
+## fixture must be rejected in plain words. A reader that accepts a
+## corrupt or partial export is exactly the silent failure the
+## integration design forbids. The full behaviour (the unknown-type
+## skip, the corruption variants) is proven by
+## tests/export_reader_check.gd; this is the boot-level vital sign.
 ## The real export directory is checked the same way by construction:
 ## `_export_reader` above loads it, and its problems surface the day a
 ## real export lands and anything consumes it.
 func _reader_smoke(fixture: ExportReaderService) -> Array[String]:
 	var problems: Array[String] = []
 	problems.append_array(fixture.problems())
+	if not fixture.is_ready():
+		problems.append("reader fixture: the well-formed fixture export is not ready")
 	if fixture.subject_ids().size() != 2:
 		problems.append("reader fixture: expected 2 subjects, got %d" % fixture.subject_ids().size())
 	if not fixture.has_subject("item", "spike-check-pebble"):
 		problems.append("reader fixture: subject item/spike-check-pebble not exposed")
 	if fixture.get_record("spike-check-pebble").is_empty():
 		problems.append("reader fixture: data record for spike-check-pebble not exposed")
+	var incomplete := ExportReaderService.new(ExportReaderService.FIXTURE_INCOMPLETE_DIR)
+	if incomplete.is_ready() or not incomplete.is_valid() \
+			or incomplete.completeness_problems().size() != 2 \
+			or not incomplete.subject_ids().is_empty() \
+			or not incomplete.get_record("camp-candle").is_empty():
+		problems.append(
+			"reader fixture: the incomplete export was not gated as incompleteness (valid=%s, completeness=%s, consumed=%d)"
+			% [incomplete.is_valid(), incomplete.completeness_problems(), incomplete.subject_ids().size()])
 	for case_name in ["bad_schema", "mismatched_subject"]:
 		var dir: String = "user://export_reader_smoke/" + case_name
 		_copy_dir(ExportReaderService.FIXTURE_EXPORT_DIR, dir)
@@ -416,6 +432,8 @@ func _reader_smoke(fixture: ExportReaderService) -> Array[String]:
 		if corrupt.problems().is_empty():
 			problems.append(
 				"reader accepted a corrupted export fixture (%s) without a problem" % case_name)
+	if problems.is_empty():
+		print("WDB READER SMOKE OK subjects=2 incomplete=2")
 	return problems
 
 

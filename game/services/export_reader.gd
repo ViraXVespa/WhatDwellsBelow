@@ -10,26 +10,49 @@ extends RefCounted
 ## and no ad-hoc file reference — the failure mode the integration design
 ## exists to prevent.
 ##
-## The reader validates the whole export at load, before anything
-## consumes it: the index, the data document, and every subject document
-## must be present, parse, carry the expected schema identification, and
-## agree with each other. Anything missing, malformed, or mismatched is
-## recorded in `problems()` in plain words — content problems are fixed
-## at the source (in DepthDriver or the export step), never papered
-## over here.
+## THE CONTRACT (roadmap item 1.3, settled): the export is three JSON
+## documents, each carrying its own schema identification, versioned
+## independently — `index.json` (`dd.export.index/1`), one subject
+## document per exported subject at `<type>/<id>.json` (`dd.export/1`),
+## and `data.json` (`dd.data-export/1`). The contract's joint source is
+## DepthDriver's `docs/EXPORT.md` and its `schemas/` files; the game's
+## statement of it is the export-contract section of the content-pipeline
+## design. Compatible changes stay within a version (new optional keys,
+## new lifted keys, new content types), so this reader ignores keys it
+## does not know, everywhere. Breaking changes bump the document's own
+## number, and a schema string that is not exactly a supported version
+## refuses the whole export.
 ##
-## STAND-IN NOTE: the export's exact schema and version numbering are
-## still an open question, specified with the DepthDriver side at
-## integration-build time (roadmap item 1.3). The shapes validated below
-## are the ones the pinned DepthDriver revision writes today —
-## `dd.export.index/1`, `dd.export/1`, `dd.data-export/1` — and the test
-## fixture under `tests/fixtures/export/` is hand-made from them and
-## marked as a stand-in. When the contract settles, the fixture and
-## these schema constants are what change; the one-door, fail-loud
-## shape of this reader does not.
+## The reader validates the whole export at load, before anything
+## consumes it, and keeps two kinds of failure apart:
+##
+## - CORRUPTION — a document missing, unreadable, malformed, carrying
+##   the wrong schema identification, or breaking a guaranteed shape
+##   (a promised subject document absent, ids or types disagreeing,
+##   a guaranteed key missing or of the wrong kind). `corruption_problems()`.
+## - INCOMPLETENESS — the export index and the data document name
+##   different subject sets: the tree was landed before the data
+##   export was regenerated, or copied mid-work. That is a
+##   completeness gate, not corruption: it is reported in plain words
+##   as an incomplete export (`completeness_problems()`), and the fix
+##   is at the source — land a complete export.
+##
+## Nothing is consumed from an export that is corrupt or incomplete:
+## every lookup answers empty until `is_ready()`. A subject whose type
+## this build does not consume is validated like everything else,
+## skipped in consumption, and named in `skipped_subjects()` — never a
+## reason to refuse the export, and never silently swallowed.
+##
+## The fixtures under `tests/fixtures/export*` are hand-made to these
+## documented shapes (they are test fixtures, never content). A real
+## export replaces them when the pin moves to a DepthDriver revision
+## carrying the settled contract and the first subjects land (roadmap
+## items 1.5 and the pin move).
 
 const DEFAULT_EXPORT_DIR := "res://depthdriver/export"
 const FIXTURE_EXPORT_DIR := "res://tests/fixtures/export"
+const FIXTURE_INCOMPLETE_DIR := "res://tests/fixtures/export-incomplete"
+const FIXTURE_UNKNOWN_TYPE_DIR := "res://tests/fixtures/export-unknown-type"
 const INDEX_SCHEMA := "dd.export.index/1"
 const SUBJECT_SCHEMA := "dd.export/1"
 const DATA_SCHEMA := "dd.data-export/1"
@@ -38,6 +61,8 @@ var _export_dir: String
 var _subjects: Dictionary = {}
 var _records: Dictionary = {}
 var _problems: Array[String] = []
+var _incomplete: Array[String] = []
+var _skipped: Array[String] = []
 
 
 func _init(export_dir: String = DEFAULT_EXPORT_DIR) -> void:
@@ -46,29 +71,58 @@ func _init(export_dir: String = DEFAULT_EXPORT_DIR) -> void:
 
 
 ## (Re)loads and validates the whole export. A bad export degrades
-## loudly here, at load, in `problems()` — never silently mid-game.
+## loudly here, at load, in the problem lists — never silently mid-game.
 func reload() -> void:
 	_subjects.clear()
 	_records.clear()
 	_problems.clear()
+	_incomplete.clear()
+	_skipped.clear()
 	var index := _load_document(_export_dir.path_join("index.json"), INDEX_SCHEMA, "export index")
 	if index.is_empty():
 		return
+	var entries := _index_entries(index)
+	if entries.is_empty() and not _problems.is_empty():
+		return
+	var data := _load_document(_export_dir.path_join("data.json"), DATA_SCHEMA, "export data document")
+	if data.is_empty():
+		# Without the data document the export cannot be judged
+		# complete or consumed at all; the missing document is the
+		# problem to report, not one complaint per subject.
+		return
+	_load_records(data)
+	for entry in entries:
+		_load_subject(entry)
+	_check_completeness(entries)
+	_note_skipped()
+
+
+## The index's subject rows, shape-checked. A row that breaks the
+## guaranteed shape is corruption; the export stops there.
+func _index_entries(index: Dictionary) -> Array:
 	var entries: Variant = index.get("subjects")
 	if typeof(entries) != TYPE_ARRAY:
 		_problems.append("export index %s: 'subjects' is not a list" % _export_dir.path_join("index.json"))
-		return
-	var data := _load_document(_export_dir.path_join("data.json"), DATA_SCHEMA, "export data document")
-	if not data.is_empty():
-		_load_records(data)
+		return []
+	var rows: Array = []
+	var seen: Dictionary = {}
 	for entry in entries:
-		_load_subject(entry)
-	# The index and the data document must name the same subjects: a
-	# subject on only one side means the export was cut mid-write or
-	# assembled from two different exports.
-	for id in _records:
-		if not _subjects.has(id):
-			_problems.append("export data document names subject '%s' that the export index does not" % id)
+		if typeof(entry) != TYPE_DICTIONARY:
+			_problems.append("export index: a subject entry is not an object")
+			continue
+		var id := str(entry.get("id", ""))
+		var type := str(entry.get("type", ""))
+		if id.is_empty() or type.is_empty() \
+				or typeof(entry.get("name")) != TYPE_STRING \
+				or typeof(entry.get("exported_at")) != TYPE_STRING:
+			_problems.append("export index: a subject entry is missing its id, type, name, or export stamp")
+			continue
+		if seen.has(id):
+			_problems.append("export index: duplicate subject id '%s'" % id)
+			continue
+		seen[id] = true
+		rows.append(entry)
+	return rows
 
 
 func _load_records(data: Dictionary) -> void:
@@ -81,8 +135,23 @@ func _load_records(data: Dictionary) -> void:
 			_problems.append("export data document: a subject record is not an object")
 			continue
 		var id := str(record.get("id", ""))
-		if id.is_empty():
-			_problems.append("export data document: a subject record has no id")
+		if id.is_empty() or typeof(record.get("type")) != TYPE_STRING \
+				or typeof(record.get("name")) != TYPE_STRING \
+				or typeof(record.get("facets")) != TYPE_DICTIONARY \
+				or typeof(record.get("links")) != TYPE_ARRAY:
+			_problems.append(
+				"export data document: subject record '%s' is missing a guaranteed key or carries one of the wrong kind (id, type, name, facets, links)"
+				% (id if not id.is_empty() else "(no id)"))
+			continue
+		var links_ok := true
+		for link in record["links"]:
+			if typeof(link) != TYPE_DICTIONARY \
+					or typeof(link.get("rel")) != TYPE_STRING \
+					or typeof(link.get("id")) != TYPE_STRING:
+				links_ok = false
+		if not links_ok:
+			_problems.append(
+				"export data document: subject record '%s' has a link that is not an object with a relation and a target id" % id)
 			continue
 		if _records.has(id):
 			_problems.append("export data document: duplicate subject id '%s'" % id)
@@ -90,18 +159,9 @@ func _load_records(data: Dictionary) -> void:
 		_records[id] = record
 
 
-func _load_subject(entry: Variant) -> void:
-	if typeof(entry) != TYPE_DICTIONARY:
-		_problems.append("export index: a subject entry is not an object")
-		return
+func _load_subject(entry: Dictionary) -> void:
 	var id := str(entry.get("id", ""))
 	var type := str(entry.get("type", ""))
-	if id.is_empty() or type.is_empty():
-		_problems.append("export index: a subject entry is missing its id or type")
-		return
-	if _subjects.has(id):
-		_problems.append("export index: duplicate subject id '%s'" % id)
-		return
 	var path := _export_dir.path_join(type).path_join(id + ".json")
 	var doc := _load_document(path, SUBJECT_SCHEMA, "subject '%s'" % id)
 	if doc.is_empty():
@@ -111,15 +171,113 @@ func _load_subject(entry: Variant) -> void:
 			"subject document %s: its id/type ('%s'/'%s') do not match the export index ('%s'/'%s')"
 			% [path, str(doc.get("id", "")), str(doc.get("type", "")), id, type])
 		return
-	if not _records.has(id):
-		_problems.append("export index names subject '%s' that the export data document does not" % id)
+	if not _check_subject_shape(doc, path):
 		return
 	_subjects[id] = doc
 
 
+## The subject document's guaranteed shape, per the settled contract:
+## the identity keys, the canvas, the section names and the sections
+## themselves (exactly the sections `areas` names — no more, no
+## fewer), the lifted keys always present, and the export stamp.
+## Keys this reader does not know are ignored, by the contract's
+## compatible-change rule. Every break is corruption, in plain words.
+func _check_subject_shape(doc: Dictionary, path: String) -> bool:
+	var ok := true
+	for key in ["id", "type", "name", "exported_at"]:
+		if typeof(doc.get(key)) != TYPE_STRING:
+			_problems.append("subject document %s: guaranteed key '%s' is missing or is not text" % [path, key])
+			ok = false
+	if not _is_integer(doc.get("canvas")):
+		_problems.append("subject document %s: guaranteed key 'canvas' is missing or is not a whole number" % path)
+		ok = false
+	var areas: Variant = doc.get("areas")
+	if typeof(areas) != TYPE_ARRAY:
+		_problems.append("subject document %s: guaranteed key 'areas' is missing or is not a list" % path)
+		ok = false
+	var sections: Variant = doc.get("sections")
+	if typeof(sections) != TYPE_DICTIONARY:
+		_problems.append("subject document %s: guaranteed key 'sections' is missing or is not an object" % path)
+		ok = false
+	if typeof(areas) == TYPE_ARRAY and typeof(sections) == TYPE_DICTIONARY:
+		var named: Array = []
+		for area in areas:
+			if typeof(area) != TYPE_STRING:
+				_problems.append("subject document %s: 'areas' names a section that is not text" % path)
+				ok = false
+			else:
+				named.append(str(area))
+		var carried: Array = []
+		for key in sections.keys():
+			carried.append(str(key))
+		named.sort()
+		carried.sort()
+		if named != carried:
+			_problems.append(
+				"subject document %s: its sections (%s) are not exactly the sections its 'areas' names (%s)"
+				% [path, ", ".join(PackedStringArray(carried)), ", ".join(PackedStringArray(named))])
+			ok = false
+	if typeof(doc.get("frames")) != TYPE_DICTIONARY:
+		_problems.append("subject document %s: lifted key 'frames' is missing or is not an object" % path)
+		ok = false
+	for key in ["sheets", "paperdoll", "rules", "dialog", "audio"]:
+		if typeof(doc.get(key)) != TYPE_ARRAY:
+			_problems.append("subject document %s: lifted key '%s' is missing or is not a list" % [path, key])
+			ok = false
+	if typeof(doc.get("stats")) != TYPE_DICTIONARY:
+		_problems.append("subject document %s: lifted key 'stats' is missing or is not an object" % path)
+		ok = false
+	if doc.has("draw_scale") and not _is_number(doc.get("draw_scale")):
+		_problems.append("subject document %s: 'draw_scale' is present but is not a number" % path)
+		ok = false
+	if doc.has("bypassed") and typeof(doc.get("bypassed")) != TYPE_ARRAY:
+		_problems.append("subject document %s: 'bypassed' is present but is not a list" % path)
+		ok = false
+	return ok
+
+
+## THE COMPLETENESS GATE. The index and the data document are written
+## by two different steps, so a tree landed between them — or copied
+## mid-work — names different subject sets on each side. That is an
+## incomplete export, not a corrupt one: each disagreement is reported
+## as incompleteness, in plain words, and (like corruption) it means
+## nothing is consumed. Whether the data document is *current* is the
+## producer's side of the gate (`dd check` before the tree lands);
+## the set agreement is the half a reader can check, and checks.
+func _check_completeness(entries: Array) -> void:
+	var index_ids: Dictionary = {}
+	for entry in entries:
+		index_ids[str(entry.get("id", ""))] = true
+	for entry in entries:
+		var id := str(entry.get("id", ""))
+		if not _records.has(id):
+			_incomplete.append(
+				"the export is incomplete: the index names subject '%s', but the data document does not — the data export was not regenerated after this subject was exported, or the tree was copied mid-work. Land a complete export: export the subjects, regenerate the data export, then land the whole tree together"
+				% id)
+	for id in _records:
+		if not index_ids.has(id):
+			_incomplete.append(
+				"the export is incomplete: the data document names subject '%s', but the export index does not — it has no exported subject document. Land a complete export: export the subjects, regenerate the data export, then land the whole tree together"
+				% id)
+
+
+## Subjects of a type this build does not consume are validated like
+## everything else, then skipped — and the skip is reported, never
+## silent. The known types are the game's own list (the game-data
+## service's mirror of the subject schema's kinds).
+func _note_skipped() -> void:
+	for id in _subjects:
+		var type := str(_subjects[id].get("type", ""))
+		if not GameDataService.SUBJECT_KINDS.has(type):
+			_skipped.append(
+				"subject '%s' has type '%s', which this build does not consume — validated, and skipped rather than consumed"
+				% [id, type])
+
+
 ## Reads one JSON document and checks its schema identification. Every
-## failure is a plain-words problem and an empty return — the caller
-## stops there rather than consuming a document it could not validate.
+## failure is a plain-words corruption problem and an empty return —
+## the caller stops there rather than consuming a document it could
+## not validate.
 func _load_document(path: String, expected_schema: String, what: String) -> Dictionary:
 	if not FileAccess.file_exists(path):
 		_problems.append("%s missing: %s — no DepthDriver export has landed there" % [what, path])
@@ -138,13 +296,75 @@ func _load_document(path: String, expected_schema: String, what: String) -> Dict
 	return doc
 
 
+func _is_integer(value: Variant) -> bool:
+	if typeof(value) == TYPE_INT:
+		return true
+	return typeof(value) == TYPE_FLOAT and float(value) == floorf(float(value))
+
+
+func _is_number(value: Variant) -> bool:
+	return typeof(value) == TYPE_INT or typeof(value) == TYPE_FLOAT
+
+
+## The state of the export. `problems()` is every problem of both
+## classes, for the boot count; the two classes stay separable,
+## because an incomplete export and a corrupt one are different
+## conversations with the source.
+
+## Corruption: missing, malformed, or shape-breaking documents.
+func corruption_problems() -> Array[String]:
+	return _problems
+
+
+## Incompleteness: the index and the data document disagree on the
+## subject set. A completeness gate, not corruption.
+func completeness_problems() -> Array[String]:
+	return _incomplete
+
+
+## Every problem, corruption first, then incompleteness.
+func problems() -> Array[String]:
+	var all: Array[String] = []
+	all.append_array(_problems)
+	all.append_array(_incomplete)
+	return all
+
+
+## The plain-words report of validated-but-skipped subjects (types
+## this build does not consume). Not problems: a skip is a visible
+## fact about the build, not a failure of the export.
+func skipped_subjects() -> Array[String]:
+	return _skipped
+
+
+func is_valid() -> bool:
+	return _problems.is_empty()
+
+
+func is_complete() -> bool:
+	return _incomplete.is_empty()
+
+
+## The consumption gate: the export is whole — valid and complete —
+## and may be consumed. Anything less, and every lookup answers empty.
+func is_ready() -> bool:
+	return is_valid() and is_complete()
+
+
 ## The lookup surface. Systems ask; they never read the files directly.
+## Every answer is empty until the export `is_ready()`, and subjects of
+## types this build does not consume are skipped (see
+## `skipped_subjects()`).
 
 ## The subject's export document (sections, frames, stats, …), or an
-## empty Dictionary when the export holds no such subject.
+## empty Dictionary when the export holds no such consumable subject.
 func get_subject(type: String, id: String) -> Dictionary:
+	if not is_ready():
+		return {}
 	var doc: Dictionary = _subjects.get(id, {})
 	if doc.is_empty() or str(doc.get("type", "")) != type:
+		return {}
+	if not GameDataService.SUBJECT_KINDS.has(type):
 		return {}
 	return doc
 
@@ -152,22 +372,31 @@ func get_subject(type: String, id: String) -> Dictionary:
 ## The subject's data-export record (facets and links — the record data
 ## the game needs at runtime), or an empty Dictionary.
 func get_record(id: String) -> Dictionary:
-	return _records.get(id, {})
+	if not is_ready():
+		return {}
+	var record: Dictionary = _records.get(id, {})
+	if record.is_empty():
+		return {}
+	if not GameDataService.SUBJECT_KINDS.has(str(record.get("type", ""))):
+		return {}
+	return record
 
 
 func has_subject(type: String, id: String) -> bool:
 	return not get_subject(type, id).is_empty()
 
 
-## Subject ids in the export, sorted; pass a type to narrow to it.
+## Subject ids this build consumes from the export, sorted; pass a
+## type to narrow to it.
 func subject_ids(type: String = "") -> Array:
 	var ids: Array = []
+	if not is_ready():
+		return ids
 	for id in _subjects:
-		if type.is_empty() or str(_subjects[id].get("type", "")) == type:
+		var subject_type := str(_subjects[id].get("type", ""))
+		if not GameDataService.SUBJECT_KINDS.has(subject_type):
+			continue
+		if type.is_empty() or subject_type == type:
 			ids.append(id)
 	ids.sort()
 	return ids
-
-
-func problems() -> Array[String]:
-	return _problems
