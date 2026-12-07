@@ -30,7 +30,7 @@ written or its code lands, whichever comes first.
 | ID | Area | Design doc | Code | Status |
 |---|---|---|---|---|
 | CM-systems | systems | design/systems/ (per-system docs) | — | planned |
-| CM-content | content | design/content/ (per-topic docs) | — | planned |
+| CM-content | content | design/content/ (per-topic docs) | game/services/export_reader.gd (the single export reader); ingested export lands in depthdriver/export/ | active |
 | CM-world | world | design/world/ (per-topic docs) | — | planned |
 | CM-ui | ui | design/ui/ (per-topic docs) | — | planned |
 | CM-graphics | graphics | design/graphics/lighting.md | — | planned |
@@ -47,4 +47,4 @@ written or its code lands, whichever comes first.
 | CM-systems-game-data | systems | design/architecture.md §3 | game/services/game_data.gd; per-subject files in data/subjects/ | active |
 | CM-ui-spaces | ui | design/ui/menus-and-hud.md, design/ui/character-creation.md, design/world/hub.md | game/spaces/ (authored scenes: main menu, hub, character creator) | active |
 | CM-systems-dungeon-entry | systems | design/systems/dungeon-generation.md | game/dungeon/dungeon_builder.gd (code-built floor entry; placeholder generation) | active |
-| CM-content-depthdriver | content | design/content/content-pipeline.md | tools/depthdriver/ (git submodule, pinned, under tools/.gdignore so Godot never imports the tool repo; export reader not yet built) | active |
+| CM-content-depthdriver | content | design/content/content-pipeline.md | tools/depthdriver/ (git submodule, pinned, under tools/.gdignore so Godot never imports the tool repo); the game's DepthDriver config and store live in depthdriver.toml and depthdriver/ at the repo root; export reader: CM-content | active |

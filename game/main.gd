@@ -9,12 +9,14 @@ extends Node
 
 var _loc: LocService
 var _game_data: GameDataService
+var _export_reader: ExportReaderService
 var _flow: FlowService
 
 
 func _ready() -> void:
 	_loc = LocService.new()
 	_game_data = GameDataService.new()
+	_export_reader = ExportReaderService.new()
 	_flow = FlowService.new()
 	add_child(_flow)
 	_flow.bind(self, _loc)
@@ -44,10 +46,66 @@ func _boot_smoke() -> void:
 	visited.append(_flow.current_space())
 	_flow.show_main_menu()
 	await get_tree().process_frame
+	var fixture := ExportReaderService.new(ExportReaderService.FIXTURE_EXPORT_DIR)
 	var problems := _game_data.problems()
-	print("WDB BOOT OK spaces=%s strings=%d subjects=%d data_problems=%d" % [
+	problems.append_array(_reader_smoke(fixture))
+	print("WDB BOOT OK spaces=%s strings=%d subjects=%d exports=%d data_problems=%d" % [
 		",".join(visited), _loc.key_count(),
-		_game_data.subject_ids().size(), problems.size()])
+		_game_data.subject_ids().size(), fixture.subject_ids().size(),
+		problems.size()])
 	for problem in problems:
 		print("WDB DATA PROBLEM: ", problem)
 	get_tree().quit()
+
+
+## Reader verification, part of the boot smoke: the hand-made fixture
+## export (tests/fixtures/export — a stand-in for the export contract
+## that roadmap item 1.3 has not settled yet) must load clean through
+## the single reader and answer lookups, and corrupted copies of it
+## must be rejected in plain words. A reader that accepts a corrupt
+## export is exactly the silent failure the integration design forbids.
+## The real export directory is checked the same way by construction:
+## `_export_reader` above loads it, and its problems surface the day a
+## real export lands and anything consumes it.
+func _reader_smoke(fixture: ExportReaderService) -> Array[String]:
+	var problems: Array[String] = []
+	problems.append_array(fixture.problems())
+	if fixture.subject_ids().size() != 2:
+		problems.append("reader fixture: expected 2 subjects, got %d" % fixture.subject_ids().size())
+	if not fixture.has_subject("item", "spike-check-pebble"):
+		problems.append("reader fixture: subject item/spike-check-pebble not exposed")
+	if fixture.get_record("spike-check-pebble").is_empty():
+		problems.append("reader fixture: data record for spike-check-pebble not exposed")
+	for case_name in ["bad_schema", "mismatched_subject"]:
+		var dir: String = "user://export_reader_smoke/" + case_name
+		_copy_dir(ExportReaderService.FIXTURE_EXPORT_DIR, dir)
+		if case_name == "bad_schema":
+			_rewrite_file(dir.path_join("index.json"),
+				"dd.export.index/1", "dd.export.index/999")
+		else:
+			_rewrite_file(dir.path_join("item/spike-check-pebble.json"),
+				"\"id\":\"spike-check-pebble\"", "\"id\":\"tampered-pebble\"")
+		var corrupt := ExportReaderService.new(dir)
+		if corrupt.problems().is_empty():
+			problems.append(
+				"reader accepted a corrupted export fixture (%s) without a problem" % case_name)
+	return problems
+
+
+func _copy_dir(from: String, to: String) -> void:
+	DirAccess.make_dir_recursive_absolute(to)
+	var dir := DirAccess.open(from)
+	if dir == null:
+		return
+	for name in dir.get_directories():
+		_copy_dir(from.path_join(name), to.path_join(name))
+	for name in dir.get_files():
+		if name.ends_with(".json"):
+			var out := FileAccess.open(to.path_join(name), FileAccess.WRITE)
+			out.store_string(FileAccess.get_file_as_string(from.path_join(name)))
+
+
+func _rewrite_file(path: String, needle: String, replacement: String) -> void:
+	var text := FileAccess.get_file_as_string(path).replace(needle, replacement)
+	var out := FileAccess.open(path, FileAccess.WRITE)
+	out.store_string(text)

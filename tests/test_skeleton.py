@@ -83,7 +83,12 @@ class TestDepthDriverSubmodule(unittest.TestCase):
         # The file inside the submodule's path cannot carry this fix —
         # the parent only holds the gitlink — so the guard lives here.
         self.assertTrue((ROOT / "tools" / ".gdignore").is_file())
-        self.assertFalse((ROOT / "depthdriver").exists())
+        # The root depthdriver/ folder is NOT the submodule: it is the
+        # game's DepthDriver content folder (roadmap item 1.2), named
+        # by the depthdriver.toml beside it, and it carries no .git of
+        # its own — the tool repo itself lives only under tools/.
+        self.assertTrue((ROOT / "depthdriver.toml").is_file())
+        self.assertFalse((ROOT / "depthdriver" / ".git").exists())
 
 
 if __name__ == "__main__":

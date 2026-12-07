@@ -1,0 +1,113 @@
+# DepthDriver game config. See docs/CONFIG.md in DepthDriver for every key.
+schema = "dd.config/1"
+name = "What Dwells Below"
+depthdriver = ">=0.1"
+
+[paths]
+content = "depthdriver"            # types, recipes, style, subjects (committed)
+wip = "depthdriver/wip"            # scratch (gitignored)
+export = "depthdriver/export"      # what the game reads
+
+[types]
+order = ["character", "npc", "enemy", "boss", "equipment", "item", "projectile", "decoration", "resource", "area", "building", "ui", "vfx", "lore"]
+
+# Where subject records live. "sqlite" keeps them in one database file
+# (depthdriver/subjects.sqlite, committed like the records were); "files"
+# keeps one JSON file per subject under depthdriver/subjects/. A game with
+# records already on disk as files keeps using them until it migrates with
+# `dd data migrate-store --to sqlite`. On sqlite, `dd data changelog`
+# renders the store's change record as readable markdown history for git.
+# See docs/STORAGE.md.
+[storage]
+backend = "sqlite"
+# changelog_keep_months = 12   # months of changelog kept as monthly files before a year rolls into its archive
+
+[export]
+target = "godot"
+godot_version = "4.7"    # the engine this game builds on (project.godot)
+canvas_px = 128          # size the game draws one frame or icon at
+source_px = 256          # size pictures are made at, before the finish pass (128/256 suit pixel art; raise both for painted or HD art)
+pixels_per_metre = 128
+
+[style]
+# Game-wide style lock: goes in front of every prompt. Describe YOUR game's look; DepthDriver assumes no style.
+# Examples: "Pixel art, readable at 128 pixels, flat colors, dark outline." (a pixel-art game)
+#           "Hand-painted look, soft light, muted earthy colors." (a painted game)
+prompt = "Game art, one clear subject, clean readable silhouette, consistent lighting, no text, no border."
+negative = ""
+refs = []
+# loras = [{name = "my-style.safetensors", strength = 0.8}]  # LoRA files the style lock names; the files stay on your PC, only the names live here
+
+[style.types.character]
+mode = "extend"
+prompt = "One character, full body, the locked front and side are the identity."
+
+[style.types.npc]
+mode = "extend"
+prompt = "One person, full body, readable face."
+
+[style.types.enemy]
+mode = "extend"
+prompt = "One creature, full body, the design sheet is the identity."
+
+[style.types.boss]
+mode = "extend"
+prompt = "One huge creature, full body, drawn for a larger source."
+
+[style.types.equipment]
+mode = "extend"
+prompt = "One held or worn object, centered."
+
+[style.types.item]
+mode = "extend"
+prompt = "One object, centered, plain background."
+
+[style.types.projectile]
+mode = "extend"
+prompt = "One projectile in flight, centered, plain background."
+
+[style.types.decoration]
+mode = "extend"
+prompt = "One prop, centered, plain background."
+
+[style.types.resource]
+mode = "extend"
+prompt = "One gatherable node standing in the world, centered, plain background."
+
+[style.types.building]
+mode = "extend"
+prompt = "One building, front view, plain background."
+
+[style.types.area]
+mode = "extend"
+prompt = "One environment view, no characters."
+
+[style.types.ui]
+mode = "extend"
+prompt = "One interface plate or icon, centered."
+
+[style.types.vfx]
+mode = "extend"
+prompt = "One effect burst, centered, plain background."
+
+# Which model each job uses. Left commented out on purpose: your machine's hardware profile picks models that
+# fit it. Uncomment a line (and the [models] heading) to pin that job to one model on every machine.
+# The profile default for still and edit is FLUX.2 klein base 4B (Apache-2.0). NOTE: Qwen-Image is under a
+# NON-COMMERCIAL license, so pin it for still/edit only for a game you will not sell.
+# [models]
+# still = "klein-base-4b"
+# edit = "klein-base-4b-edit"
+# review = "qwen3-vl-int8"
+# mesh = "hunyuan-2.1"
+# refine = "hi3d-int8"
+
+# Subjects or actions to keep safe (uncomment to use):
+# [[protect]]
+# subject = "hero"
+# actions = ["edit", "body", "smooth"]
+# reason = "The approved model. Never regenerated from the studio."
+
+# What the game already uses; each slot is done once a subject with that id is sent to the game.
+# [[coverage]]
+# type = "enemy"
+# files = "assets/enemies/*.png"
