@@ -1,24 +1,31 @@
-# Hand-made export fixture — a stand-in, not content
+# Hand-made export fixture — shaped to the settled contract, not content
 
 This folder is a **test fixture** for the export reader
 (`game/services/export_reader.gd`, CM-content). It is **not** a real
 DepthDriver export and must never be treated as game content: nothing
-in the running game loads it except the boot smoke's reader check.
+in the running game loads it except the boot smoke's reader check and
+the reader's behavioural check.
 
-Why it exists: the export's exact schema and version numbering are
-still an open question, to be specified with the DepthDriver side at
-integration-build time (roadmap item 1.3; `design/content/
-content-pipeline.md`). Until that contract settles, the reader is
-built and tested against this fixture, which is shaped by hand from
-what the **pinned DepthDriver revision actually writes today**:
+The export contract is settled (roadmap item 1.3): three documents,
+each with its own schema identification —
 
-- `index.json` — schema `dd.export.index/1`, one row per subject.
+- `index.json` — schema `dd.export.index/1`, one row per exported
+  subject, sorted by id.
 - `<type>/<id>.json` — schema `dd.export/1`, the subject's export
-  document (sections, frames, stats, …).
+  document (sections, the lifted keys, the export stamp).
 - `data.json` — schema `dd.data-export/1`, every subject's facets
   and links in one document.
 
-Those shapes were read from the pinned DepthDriver's export code
-(and a real round-trip through its data layer) when this fixture was
-made. When item 1.3 settles the contract, this fixture is the thing
-that changes — the reader's one-door, fail-loud shape does not.
+The contract's joint source is DepthDriver's `docs/EXPORT.md` and its
+`schemas/` files; the game's statement of it is the export-contract
+section of `design/content/content-pipeline.md`. This fixture is
+shaped by hand to those documents — and the pinned DepthDriver's
+export writers were verified to produce exactly these shapes — so the
+reader's tests exercise the real contract, not invented ones.
+
+A real export replaces this fixture when the first subjects are
+authored and landed (roadmap item 1.5) on a pin that carries the
+settled contract. Sibling fixtures cover the other reader cases:
+`tests/fixtures/export-incomplete/` (the completeness gate) and
+`tests/fixtures/export-unknown-type/` (a type this build does not
+consume).

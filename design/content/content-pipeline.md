@@ -40,9 +40,10 @@ What an export is, and how the game takes it in:
   subject it carries the subject's identity and type, its
   generated assets, and the subject-record data the game needs at
   runtime — including the subject's tunables, exported as data
-  (see subject attachment, below). The export as a whole carries
-  a schema/version identification the reader can check before
-  consuming anything.
+  (see subject attachment, below). Each of the export's documents
+  carries its own schema/version identification, which the reader
+  checks before consuming anything (see the export contract,
+  below).
 - **The contract's starting point is the demo's declared
   configuration**: 15 content types (character, customization,
   npc, enemy, sub-boss, boss, equipment, item, projectile,
@@ -65,8 +66,8 @@ How content gets from DepthDriver into a build, step by step:
    tree at the contracted location, as part of a deliberate change
    to this repo — content arrives by decision, not by drift.
 3. The single reader **validates the export before anything
-   consumes it**: present, version-compatible, and complete for
-   the subjects the game asks about.
+   consumes it**: present, version-compatible, and complete (see
+   the export contract, below).
 4. Systems consume content through the reader only.
 5. Builds are made from the ingested export in the tree; a build
    contains exactly the content the export carried.
@@ -83,6 +84,105 @@ How content gets from DepthDriver into a build, step by step:
   hardcoded path that bypasses the reader. A fallback would hide
   exactly the failures this integration exists to surface, and in
   the demo the fallbacks became the real pipeline.
+- **An incomplete export fails loud the same way** — and is
+  reported as what it is. If the export's documents disagree with
+  each other about which subjects the export contains, that is
+  incompleteness, not corruption (see the export contract,
+  below): the reader names it in plain words, and nothing is
+  consumed from a partial export.
+
+## Settled: the export contract
+
+Decided (Vira, 2026-12-07, roadmap item 1.3 — specified jointly
+with the DepthDriver side). The contract's DepthDriver-side home
+is DepthDriver's `docs/EXPORT.md` together with its `schemas/`
+files; this section states the same contract as the game's
+requirement. The two statements are one contract: neither side
+drifts from it silently (see "keeping the two in step", below).
+
+### The three documents
+
+An export is a folder of JSON documents — nothing else is part of
+the contract:
+
+- **`index.json`** — schema **`dd.export.index/1`**. One row per
+  subject whose subject export has run: its id, type, name, and
+  export stamp, sorted by id. A row promises the subject's
+  document exists.
+- **`<type>/<id>.json`** — schema **`dd.export/1`**, one subject
+  document per indexed subject. It carries the subject's
+  identity, its canvas and draw scale, exactly the sections its
+  `areas` list names (no more, no fewer), and the lifted keys —
+  `frames`, `sheets`, `paperdoll`, `rules`, `dialog`, `audio`,
+  `stats` — always present, empty when nothing qualifies.
+  Section contents and facet shapes are the type's own business,
+  carried verbatim; this contract does not enumerate them.
+- **`data.json`** — schema **`dd.data-export/1`**. Every subject
+  in the store, exported or not, sorted by id, each with its
+  facets and links — the record data the game needs at runtime.
+  It carries no timestamps, so an unchanged store regenerates it
+  identically.
+
+### Versioning
+
+- **Each document versions independently.** The number in a
+  document's schema string is that document's contract version.
+- **Compatible changes stay within the version**: a new optional
+  key at any level, a new lifted key, new content inside the
+  carried-verbatim areas, and **new content types** (below). The
+  reader-side rule that makes this work: **ignore keys you don't
+  know**, everywhere.
+- **Breaking changes bump the number** — removing or renaming a
+  guaranteed key, changing a guaranteed key's kind or meaning,
+  changing a file's name or place, dropping the sorting promise.
+  A bump ships as a new schema string; a published version's
+  meaning never changes underneath its readers. A document whose
+  schema string is not exactly a version the reader supports
+  refuses the whole export.
+- **New content types arrive inside the existing documents** —
+  new `type` values with that type's own sections and facets —
+  and need no bump. A subject of a type the game does not consume
+  is **validated like everything else, skipped in consumption,
+  and named in the reader's report**: never a reason to refuse an
+  export, never silently swallowed.
+
+### Completeness: a gate, not corruption
+
+The index and the data document are produced by different steps
+at different moments, so between those moments they legitimately
+name different subject sets. A **complete export** is one where
+they agree — every subject in the data document also appears in
+the index. (Whether the data document is *current* is the
+producer's half of the gate, verified by DepthDriver's check
+before the tree lands; the set agreement is the half the reader
+can check, and it is exactly the check that catches a tree copied
+or committed mid-work.)
+
+So the reader keeps two failure kinds apart:
+
+- **Corruption** — a document missing, unreadable, malformed,
+  carrying the wrong schema identification, or breaking a
+  guaranteed shape (a promised subject document absent, ids or
+  types disagreeing, a guaranteed key missing or of the wrong
+  kind). The export is broken; fix it at the source.
+- **Incompleteness** — the index and the data document name
+  different subject sets. The export is not broken, it is
+  unfinished: it is reported in plain words as an **incomplete
+  export**, never as corruption, and **nothing is consumed from
+  it** — no partial reads. The fix is to land a complete export:
+  export the subjects, regenerate the data export, and land the
+  whole tree together.
+
+### Keeping the two in step
+
+The pin belongs to this repo (above), and the contract moves
+only through it. A DepthDriver-side contract change reaches this
+game as part of a **pin move**: the change that moves the pin
+reviews this section against DepthDriver's export doc and
+schemas, and updates the reader and its fixtures in the same
+change if the contract moved. If the two statements of the
+contract are ever found to disagree, that is a defect to fix in
+whichever side drifted — never a discrepancy to code around.
 
 ## Settled: the submodule arrangement
 
@@ -249,10 +349,6 @@ Open questions — Vira's to decide, or to be specified with the
 DepthDriver side when the integration is built. Nothing here is
 filled in by assumption:
 
-- **The export's exact schema and version numbering.** This doc
-  fixes that the export is versioned and the reader validates it
-  before consuming; the schema itself is specified with the
-  DepthDriver side at integration-build time.
 - **Shipped-build behaviour on invalid content.** Development
   fails loud (settled above). What a shipped build does when its
   ingested content fails validation is Vira's call, to be made
