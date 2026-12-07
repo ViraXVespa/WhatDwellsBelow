@@ -62,6 +62,17 @@ Because the entry merges with the change, the merged tree already
 contains its own history — there is nothing left for a bot to write
 afterwards. The first requirement is met by construction.
 
+### Choosing the bump
+
+**Patch is the default.** Routine work — fixes, docs, batch ports,
+incremental additions of the ordinary kind — declares `bump: patch`,
+the third number. Minors and majors are incremented only on demand:
+a **minor** bump happens at a **Grok Build week start**; a **major**
+bump happens at **release milestones**. Because the derived version
+takes the largest pending bump, one stray minor in the pool pulls
+the whole release up with it — the larger bumps are deliberate acts,
+not habits.
+
 ### Inclusions, not exclusions
 
 Nothing is exempt from the entry requirement, so there is no
@@ -192,3 +203,6 @@ Settled by Vira, 2026-12-07:
    game-affecting entry.
 7. **Entry files at release time** — assembled into the release's
    changelog file and deleted from the unreleased folder.
+8. **Bump selection** — patch is the default for routine work; a
+   minor bump happens at a Grok Build week start, and a major bump
+   at release milestones (Vira, 2026-12-07).

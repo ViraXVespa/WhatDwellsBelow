@@ -45,7 +45,10 @@ instead of cutting off at the edge of their radius.
 ```
 
 - `bump:` is one of `major`, `minor`, or `patch` — how much this
-  change raises the version when it releases.
+  change raises the version when it releases. Choosing one: `patch`
+  is the default for routine work; minor and major are deliberate,
+  on-demand bumps — the policy is in
+  `protocol/changelog-mechanics.md` ("Choosing the bump").
 - `ship:` is `yes` if the change affects the game build, `no` if it
   does not (docs, protocol, tooling). A release rebuilds the game
   and uploads it to itch.io only when at least one of its entries
