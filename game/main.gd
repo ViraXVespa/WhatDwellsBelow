@@ -48,6 +48,7 @@ func _boot_smoke() -> void:
 	await get_tree().process_frame
 	var fixture := ExportReaderService.new(ExportReaderService.FIXTURE_EXPORT_DIR)
 	var problems := _game_data.problems()
+	problems.append_array(_loc.problems())
 	problems.append_array(_reader_smoke(fixture))
 	print("WDB BOOT OK spaces=%s strings=%d subjects=%d exports=%d data_problems=%d" % [
 		",".join(visited), _loc.key_count(),
