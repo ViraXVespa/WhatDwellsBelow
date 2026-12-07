@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "total_floors": 100,
+  "biome_count": 20,
+  "floors_per_biome": 5,
+  "milestone_boss_interval_floors": 25,
+  "final_floor": 100
+}

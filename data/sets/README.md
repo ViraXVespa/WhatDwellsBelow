@@ -1,0 +1,28 @@
+# Named gamewide data sets
+
+Gamewide data that attaches to no single subject lives here as
+**named data sets** (design/systems/data-model.md): one JSON file
+per set, a declared schema beside it (`<name>.schema.json`), and
+access through the same game-data lookup as the per-subject files
+(`get_set` / `get_set_value` in the game-data service, codemap row
+CM-systems-game-data). Adding a set is adding a file pair — never a
+code-as-data table.
+
+Every set carries `schema_version`, the version of its schema it is
+written against. Changing a schema bumps its version, and the new
+version's description names how existing files move to it.
+
+The starting sets, each grounded in a settled design doc:
+
+- `descent_structure` — the finite descent's shape (100 floors, 20
+  biomes of 5, milestone bosses every 25 floors, the final boss at
+  floor 100), from design/systems/dungeon-generation.md.
+- `starting_configurations` — the six starting weapon
+  configurations picked at character creation, from
+  design/systems/combat.md. Its pieces are subject ids in
+  data/subjects/; validation checks that every piece resolves.
+
+Validation runs two ways, on the same rules: `tools/validate_data.py`
+is the mechanical prove gate, and the game enforces a mirror of the
+schemas at load, reporting violations through the boot smoke's
+`data_problems` count.

@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "configurations": [
+    {
+      "id": "great-axe",
+      "hands": "two_handed",
+      "pieces": [
+        "great-axe"
+      ]
+    },
+    {
+      "id": "greatstaff",
+      "hands": "two_handed",
+      "pieces": [
+        "greatstaff"
+      ]
+    },
+    {
+      "id": "longbow",
+      "hands": "two_handed",
+      "pieces": [
+        "longbow"
+      ]
+    },
+    {
+      "id": "sword-and-shield",
+      "hands": "one_hand_combo",
+      "pieces": [
+        "sword",
+        "shield"
+      ]
+    },
+    {
+      "id": "wand-and-tome",
+      "hands": "one_hand_combo",
+      "pieces": [
+        "wand",
+        "tome"
+      ]
+    },
+    {
+      "id": "shortbow-and-quiver",
+      "hands": "one_hand_combo",
+      "pieces": [
+        "shortbow",
+        "quiver"
+      ]
+    }
+  ]
+}
