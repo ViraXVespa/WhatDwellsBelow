@@ -1,1 +1,1 @@
-{"_note":"Template for a per-subject game-data file. Copy it, name the copy after the subject, and replace the values. Files starting with an underscore are not loaded as subjects.","id":"replace-me","kind":"replace-me"}
+{"_note":"Template for a per-subject game-data file. Copy it, name the copy after the subject id, and replace the values. Files starting with an underscore are not loaded as subjects.","id":"replace-me","kind":"equipment","schema_version":1}

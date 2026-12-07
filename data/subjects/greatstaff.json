@@ -1,0 +1,6 @@
+{
+  "id": "greatstaff",
+  "kind": "equipment",
+  "schema_version": 1,
+  "hand_role": "two_handed"
+}

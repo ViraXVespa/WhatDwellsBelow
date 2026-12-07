@@ -23,6 +23,8 @@ func _ready() -> void:
 	_flow.show_main_menu()
 	if "--wdb-boot-smoke" in OS.get_cmdline_user_args():
 		_boot_smoke()
+	if "--wdb-data-selftest" in OS.get_cmdline_user_args():
+		_data_selftest()
 
 
 ## Headless boot verification: after the first frames, report the
@@ -50,9 +52,10 @@ func _boot_smoke() -> void:
 	var problems := _game_data.problems()
 	problems.append_array(_loc.problems())
 	problems.append_array(_reader_smoke(fixture))
-	print("WDB BOOT OK spaces=%s strings=%d subjects=%d exports=%d data_problems=%d" % [
+	print("WDB BOOT OK spaces=%s strings=%d subjects=%d sets=%d exports=%d data_problems=%d" % [
 		",".join(visited), _loc.key_count(),
-		_game_data.subject_ids().size(), fixture.subject_ids().size(),
+		_game_data.subject_ids().size(), _game_data.set_names().size(),
+		fixture.subject_ids().size(),
 		problems.size()])
 	for problem in problems:
 		print("WDB DATA PROBLEM: ", problem)
@@ -110,3 +113,24 @@ func _rewrite_file(path: String, needle: String, replacement: String) -> void:
 	var text := FileAccess.get_file_as_string(path).replace(needle, replacement)
 	var out := FileAccess.open(path, FileAccess.WRITE)
 	out.store_string(text)
+
+
+## Headless exercise of the data layer's lookup doors (the prove
+## seam tests/test_data_layer.py drives): a hit through the
+## fail-loud door, the two loud misses, and a named-set read. The
+## misses print EXPECTED-FAIL markers so a test can tell the loud
+## failure happened on purpose; the push_error output rides along
+## on stderr, which is the loud part.
+func _data_selftest() -> void:
+	await get_tree().process_frame
+	var role: Variant = _game_data.get_value("great-axe", "hand_role")
+	print("WDB DATA SELFTEST hit great-axe.hand_role=%s" % str(role))
+	var absent: Variant = _game_data.get_value("no-such-subject", "hand_role")
+	print("WDB DATA SELFTEST miss-subject null=%s EXPECTED-FAIL" % str(absent == null))
+	var no_key: Variant = _game_data.get_value("great-axe", "no_such_key")
+	print("WDB DATA SELFTEST miss-key null=%s EXPECTED-FAIL" % str(no_key == null))
+	var floors: Variant = _game_data.get_set_value("descent_structure", "total_floors")
+	print("WDB DATA SELFTEST set descent_structure.total_floors=%s" % str(floors))
+	var normal: Dictionary = _game_data.get_subject("no-such-subject")
+	print("WDB DATA SELFTEST absent-subject-is-normal empty=%s" % str(normal.is_empty()))
+	get_tree().quit()

@@ -84,9 +84,29 @@ files:
   GDScript tables; that pattern is explicitly not inherited
   (`design/architecture.md` §3). Files in this layer are plain data
   that both the game and the tooling can read, diff cleanly in
-  version control, and validate mechanically. The concrete
-  serialization format is an open question below, under settled
-  constraints.
+  version control, and validate mechanically. The format pick is
+  settled under "Serialization" below.
+
+## Settled: serialization — JSON under JSON Schema
+
+Picked at implementation time (2026-12-07, roadmap item 2.2),
+under the constraints this doc settled — plain data, diffable in
+version control, mechanically validatable against a schema,
+readable by both the game and the Python tooling:
+
+- **Format: JSON**, one file per subject and one per named set.
+  The game reads it with its built-in JSON parser; the tooling
+  reads it with Python's.
+- **Schemas: JSON Schema** (draft 2020-12), one per data kind,
+  stored beside the data they govern. Each file carries the
+  `schema_version` it is written against; changing a schema bumps
+  its version, and the new version's schema description names how
+  existing files move to it.
+- **Validation runs on both sides of the same rules:** the Python
+  validator is the mechanical prove gate in tests and review; the
+  game enforces a mirror of the schemas at load and reports
+  violations through the boot smoke's `data_problems` count, so a
+  bad file fails the boot check rather than surfacing mid-game.
 
 ## Settled: content — what the game stores vs what it consumes
 
@@ -236,11 +256,9 @@ doc does not answer them by assumption:
   unmade (`design/systems/meta-progression.md`); only its
   separateness is settled here.
 - **The serialization format** for the per-subject data files and
-  string data: not yet picked. The constraints are settled — plain
-  data, diffable in version control, mechanically validatable
-  against a schema, readable by both the game and the Python
-  tooling — the format itself is an implementation-time pick
-  under those constraints.
+  string data: picked at implementation time (2026-12-07) —
+  JSON under JSON Schema, settled above under this doc's
+  constraints.
 - **Subject-attached player-visible text** — a subject's name or
   description is player-visible, so it must be string data with a
   key; how those keys are carried between the DepthDriver export

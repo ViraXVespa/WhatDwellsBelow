@@ -1,0 +1,6 @@
+{
+  "id": "wand",
+  "kind": "equipment",
+  "schema_version": 1,
+  "hand_role": "one_hand"
+}

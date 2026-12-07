@@ -1,0 +1,6 @@
+{
+  "id": "shield",
+  "kind": "equipment",
+  "schema_version": 1,
+  "hand_role": "off_hand"
+}
