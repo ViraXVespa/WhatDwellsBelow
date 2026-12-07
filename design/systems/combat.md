@@ -115,6 +115,17 @@ whose job is setting the equipped special and presenting the
 player's available abilities. The menu itself is designed in
 `design/ui/menus-and-hud.md`.
 
+Decided (Vira, 2026-12-07, combat talk-through): the Abilities
+menu is used **through the pause menu**, and changing the equipped
+special is bound by the current special's cooldown:
+
+- **A special on cooldown cannot be swapped out.** While the
+  equipped special is on cooldown, it cannot be changed.
+- **A newly equipped special starts on cooldown.** If a different
+  special is equipped, it starts a **fresh cooldown when the pause
+  menu is closed** — swapping specials never hands the player a
+  ready special.
+
 ## Deferred to implementation
 
 Decided (Vira, 2026-12-07, combat talk-through): these are **not**

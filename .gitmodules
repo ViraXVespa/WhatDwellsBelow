@@ -1,0 +1,3 @@
+[submodule "depthdriver"]
+	path = tools/depthdriver
+	url = https://github.com/ViraXVespa/DepthDriver

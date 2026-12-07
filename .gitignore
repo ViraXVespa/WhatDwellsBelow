@@ -1,2 +1,6 @@
 __pycache__/
 *.pyc
+
+# Godot (editor state and import cache are per-machine)
+.godot/
+*.tmp

@@ -70,7 +70,7 @@ Rules that apply to every doc here (from Vira's design-doc notes):
 
 | Doc | Covers | Status |
 |---|---|---|
-| `content/content-pipeline.md` | How the game consumes DepthDriver's export: the single reader and the contract. | not started |
+| `content/content-pipeline.md` | How the game consumes DepthDriver's export: the single reader and the contract. Integration rules settled (2026-12-07): export as the only content source with fail-loud validation and no silent fallback, the submodule/pin and upstream-fix rules, subject attachment at integration time, the testbed and paperdoll-testbed surfaces from the game's side, the state-packet surface's place in the integration, the dungeon-generation retune dependency, and the field-test/fidelity stance. | not started |
 | `content/enemies-and-npcs.md` | Enemy, boss, and NPC content as DepthDriver subjects. | not started |
 | `content/items-and-equipment.md` | Item and equipment content as DepthDriver subjects. Gathering tools, kits, kit recipes, catches, and meals settled as content (2026-12-07); starting weapon types and the shield/tome/quiver off-hand types settled as content (2026-12-07). | not started |
 | `content/tilesets.md` | Tileset production through DepthDriver, including seam work. | not started |
