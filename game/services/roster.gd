@@ -45,6 +45,15 @@ extends RefCounted
 ##   their backups), touches neither the profile nor any other
 ##   character, and refuses the character whose campaign session
 ##   is live (the caller passes its id; return to title first).
+##   Deletion frees the slot for reuse, and that is verified
+##   behaviour, not an assumption: a character's existence is
+##   recorded only in its own store directory (the profile never
+##   names a character id, and the roster holds no cache or
+##   count), so once the directory is removed the same name can
+##   be created again in the same session and retakes the same
+##   id — base or suffixed. tests/roster_service_check.gd proves
+##   the full create → delete → recreate cycle and scans the
+##   whole save root for any residue of a deleted id.
 
 ## The appearance record's shape inside the character store's
 ## "customization" dictionary: a list of DepthDriver subject ids,
