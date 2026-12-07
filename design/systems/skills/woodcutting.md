@@ -33,5 +33,19 @@ Decided (Vira, 2026-12-07, design inbox):
 
 ## Demo reference
 
-The demo had no woodcutting system; this is new design work for the
-full game.
+The demo shipped woodcutting as a full skill — one of its eleven
+mandatory skills — with a complete hit-based node system. Wood
+nodes were worked while the player stood stationary: 8 hits per
+node (range 6–10) at 1.2 s between hits, each hit rolling a reward
+immediately at a ~32% base chance — deliberately about half
+mining's reliability, with more, faster hits. Reward chance and
+quality scaled with Woodcutting level, hatchet quality, and node
+type; no progress bar was shown, and the node was destroyed when
+its hits ran out. Woodcutting yielded wood, which fed forge costs
+directly (weapons and tools cost gold + ore + wood), and hatchets
+were themselves forgeable. (Demo design docs: interactables-gather,
+tunables-combat, skills-gain, inventory-forge.)
+
+This doc's write-up starts from that implementation as reference.
+The mechanics are not settled for the full game — the questions
+above stay open for the skills talk-through.
