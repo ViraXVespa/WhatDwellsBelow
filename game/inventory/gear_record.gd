@@ -40,8 +40,16 @@ const KIND_POTION := "potion"
 const KIND_FOOD := "food"
 const KIND_ARTIFACT := "artifact"
 const KIND_UNIQUE := "unique"
+## A gathered material (ore, wood, a catch, a herb): cargo, not
+## gear — a stack counted in `count`, like food, but it rides the
+## stakes loop the way gear does: what a run gathers is AT RISK
+## until it is mailed or extracted, because it is exactly what
+## the loop is about (the mail-legal list is ore, wood, root,
+## gold, and bag items — economy.md owns the list).
+const KIND_MATERIAL := "material"
 const KINDS: Array[String] = [
 	KIND_GEAR, KIND_POTION, KIND_FOOD, KIND_ARTIFACT, KIND_UNIQUE,
+	KIND_MATERIAL,
 ]
 
 ## Where an instance sits. The bag is what a run carries (and
@@ -70,6 +78,7 @@ const SLOT_FAMILIES: Array[String] = [
 ## state-packet stream carries the same names). Operations return
 ## them and the service's outbox collects them for drains.
 const EVENT_ITEM_PICKED_UP := "item_picked_up"
+const EVENT_MATERIAL_RECEIVED := "material_received"
 const EVENT_ITEM_ANALYZED := "item_analyzed"
 const EVENT_ITEM_FORGED := "item_forged"
 const EVENT_FORGE_COMPLETED := "forge_completed"
@@ -126,9 +135,9 @@ static func validate_descriptor(descriptor: Dictionary) -> Array[String]:
 ## The store validator's per-instance half: the full field list
 ## with the right kinds, the vocabularies respected, and the
 ## doc's invariants — rolled kinds carry a ladder rarity, the
-## rest carry none; only gear in the bag or bank can be at risk
-## (holds, starters, and artifacts never are); a potion's charges
-## never exceed its cap.
+## rest carry none; only gear and material cargo in the bag or
+## bank can be at risk (holds, starters, and artifacts never
+## are); a potion's charges never exceed its cap.
 static func validate_instance(instance: Dictionary) -> Array[String]:
 	var problems: Array[String] = []
 	for field in FIELDS:
@@ -184,7 +193,7 @@ static func validate_instance(instance: Dictionary) -> Array[String]:
 	elif bool(instance["at_risk"]):
 		if str(instance["location"]) not in [LOC_BAG, LOC_BANK]:
 			problems.append("only a bag or bank piece can be at risk")
-		if kind not in [KIND_GEAR, KIND_UNIQUE]:
+		if kind not in [KIND_GEAR, KIND_UNIQUE, KIND_MATERIAL]:
 			problems.append("a %s instance is never at risk" % kind)
 	if str(instance["set_id"]) != "" and not is_id(str(instance["set_id"])):
 		problems.append("instance set_id must be a kebab-case id or empty")

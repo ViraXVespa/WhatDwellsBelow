@@ -42,13 +42,13 @@ written or its code lands, whichever comes first.
 | CM-systems-save | systems | design/systems/save.md | game/services/save.gd (the save service: store registry, migration chain, atomic writes, backups); playtest fixtures in playtest/fixtures/; golden saves in tests/fixtures/saves/golden/ | active |
 | CM-systems-skills | systems | design/systems/skills.md | — | planned |
 | CM-systems-smithing | systems | design/systems/skills/smithing.md | — | planned |
-| CM-systems-woodcutting | systems | design/systems/skills/woodcutting.md | — | planned |
-| CM-systems-mining | systems | design/systems/skills/mining.md | — | planned |
+| CM-systems-woodcutting | systems | design/systems/skills/woodcutting.md | the shared gathering mechanics in game/services/gathering.gd (the pre-run loadout lock and its kit pairing, the hit resolution, yields through the inventory's material door, XP through progression, the quest system's resource_extracted notes) over the node model in game/gathering/gather_node.gd; the oak-stand fixture family (the demo's 8 hits at 1.2 s, ~32% per hit, Roots as its rare secondary) in data/sets/gathering.json | active |
+| CM-systems-mining | systems | design/systems/skills/mining.md | the shared gathering mechanics in game/services/gathering.gd (the pre-run loadout lock, the pickaxe's associated-skill gate read at the lock, the hit resolution, yields through the inventory's material door, XP through progression, the quest system's resource_extracted notes) over the node model in game/gathering/gather_node.gd; the iron-vein fixture family (the demo's 4 hits at 2.4 s, 65% per hit, ore grade keyed to depth) in data/sets/gathering.json | active |
 | CM-systems-skills-crafting | systems | design/systems/skills/crafting.md | — | planned |
 | CM-systems-skills-cooking | systems | design/systems/skills/cooking.md | — | planned |
 | CM-systems-skills-alchemy | systems | design/systems/skills/alchemy.md | — | planned |
-| CM-systems-skills-fishing | systems | design/systems/skills/fishing.md | — | planned |
-| CM-systems-skills-foraging | systems | design/systems/skills/foraging.md | — | planned |
+| CM-systems-skills-fishing | systems | design/systems/skills/fishing.md | the shared gathering mechanics in game/services/gathering.gd (the cast resolution — a cast always produces, the quality-weighted catch table decides what, depth moving the table through grade eligibility) over the node model in game/gathering/gather_node.gd; the still-pool fixture family in data/sets/gathering.json | active |
+| CM-systems-skills-foraging | systems | design/systems/skills/foraging.md | the shared gathering mechanics in game/services/gathering.gd (the harvest resolution over the shared profile, no tool — its doc settles no tool or kit pairing) over the node model in game/gathering/gather_node.gd; the herb-patch fixture family (Roots dual-sourced here as in woodcutting) in data/sets/gathering.json | active |
 | CM-systems-skills-farming | systems | design/systems/skills/farming.md | — | planned |
 | CM-world-hub | world | design/world/hub.md | — | planned |
 | CM-world-biomes-and-regions | world | design/world/biomes-and-regions.md | — | planned |
