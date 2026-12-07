@@ -48,9 +48,10 @@ What an export is, and how the game takes it in:
   npc, enemy, sub-boss, boss, equipment, item, projectile,
   decoration, resource, ui, biome, building, vfx), per-type style
   locks, and an export targeted at the game's engine and tree.
-  Which of those types the full game uses, and what it adds, is
-  an open question below — the demo's list is the starting point,
-  not the confirmed list.
+  The full game starts from the demo's list as-is (decided,
+  Vira, 2026-12-07). The list is a starting point, not a
+  permanent commitment: types can be added or dropped later, by
+  decision, as the game's needs settle.
 - **DepthDriver is an authoring-time tool, not a runtime
   dependency.** The game at runtime reads only the ingested
   export in its own tree. Nothing in a running build reaches back
@@ -134,8 +135,24 @@ deliverable**; this game is its **first consumer**
 (`design/architecture.md` §11). What the game must provide, from
 this side of the integration:
 
-- The testbed is consumed **as delivered by DepthDriver**, through
-  the submodule — not rewritten or forked game-side.
+- The testbed's content is consumed **as delivered by
+  DepthDriver** — not rewritten or forked game-side. Its
+  delivery into the running project is by **copy or link, as a
+  setup step** (decided, Vira, 2026-12-07): the testbed is not
+  loaded from inside the submodule, whose tree the engine does
+  not scan. A project setup step copies or links the testbed
+  out of the submodule into the game tree; the step runs at
+  project setup and again whenever the submodule pin moves, and
+  the copy in the game tree is the one that runs — the game
+  tree owns that copy. Refreshing it is re-running the step,
+  never hand-editing the copy; changes to the testbed itself
+  are DepthDriver-side, through DepthDriver's process.
+- That copy/link step is not local to this game: it is part of
+  **DepthDriver's own setup steps for Godot projects**
+  generally. This integration places that requirement on
+  DepthDriver's Godot-project setup, and it is recorded here so
+  it is not lost; implementing it is DepthDriver-side work,
+  through DepthDriver's own process.
 - It runs against **real game content through the real path**:
   subjects loaded from the same export, by the same single
   reader, that the game itself uses. A test-only content path
@@ -231,9 +248,6 @@ Open questions — Vira's to decide, or to be specified with the
 DepthDriver side when the integration is built. Nothing here is
 filled in by assumption:
 
-- **The full game's content-type list.** The demo's config
-  declared 15 types; which types the full game uses, and what it
-  adds or drops, is to be confirmed.
 - **The export's exact schema and version numbering.** This doc
   fixes that the export is versioned and the reader validates it
   before consuming; the schema itself is specified with the
