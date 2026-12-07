@@ -273,6 +273,15 @@ along; until then this section is the record, not a queue entry.
 | M.2 Carry-over: the reusable data + reference material transferred out of the demo into the full game's DepthDriver store / repo as the migration's input | game | M.1 | not started | pending |
 | M.3 The generation checklist: the remainder becomes one tracked checklist of things to generate and implement via DepthDriver, worked through to initial-release/testing readiness | game | M.2 | not started | pending |
 
+**Named entries the checklist must carry** (recorded as they are
+named, so they cannot be silently missed when M.3 is built):
+
+- **Dispel's seppuku animation set** (Vira, 2026-12-07): the
+  animations for Dispel must be in place for this version of
+  the game — generated through DepthDriver with the rest of
+  the game's animation content (alongside enemy walk+attack
+  animations), as a named, tracked checklist entry.
+
 ## Phase 11 — First build → itch pipeline
 
 The integration pass's end-point — last overall; the Phase 9
