@@ -52,10 +52,10 @@ Design docs never name code file paths; they reference codemap rows in
 
 - The game emits **machine-readable game-state info packets** as a
   designed surface of the game itself.
-- The local AI playtester (which lives with the dev harness in
-  WhatDwellsBelow-tools) consumes those packets and **drives actual
-  gameplay inputs**, replacing the demo playtester's limited internal
-  decision system.
+- The local AI playtester (which lives in this repo, in a separated
+  non-shipping area — see §11) consumes those packets and **drives
+  actual gameplay inputs**, replacing the demo playtester's limited
+  internal decision system.
 - The packet schema is a contract: it is designed in
   `design/systems/state-packets.md`, versioned, and changed by decision,
   not drift.
@@ -121,9 +121,12 @@ quietly re-impose a demo bound.
 
 ## 11. Tooling boundary
 
-- The dev harness (smokes, playtest, shots) lives in WhatDwellsBelow-tools
-  and drives the game from outside. This repo's tree stays game-only; the
-  demo's third-of-the-tree debug folder does not recur.
+- The generic dev-harness tooling (smokes, shots, the prove gates)
+  lives in WhatDwellsBelow-tools and drives the game from outside.
+  The playtester is game-specific, so it lives in this repo — in a
+  separated non-shipping area, not woven through the game tree: the
+  demo's mistake was entanglement (its debug folder was a third of
+  its tree), not location.
 - The portable Godot testbed for DepthDriver (a DepthDriver-side
   deliverable) is consumed here as its first user: it is how DepthDriver's
   in-game implementation gets tested and debugged from this repo.

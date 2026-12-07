@@ -193,8 +193,9 @@ from this side are:
 
 The game emits **machine-readable game-state packets** as a
 designed surface of the game itself, and the local AI playtester
-in WhatDwellsBelow-tools consumes them and drives actual gameplay
-inputs (`design/architecture.md` §4). The packet schema — contents,
+(which lives in this repo, in a separated non-shipping area)
+consumes them and drives actual gameplay inputs
+(`design/architecture.md` §4). The packet schema — contents,
 cadence, versioning — is designed in
 `design/systems/state-packets.md`. This doc fixes only the
 surface's place in the integration:
