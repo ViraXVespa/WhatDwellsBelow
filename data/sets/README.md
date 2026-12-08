@@ -55,6 +55,20 @@ The starting sets, each grounded in a settled design doc:
   DepthDriver subjects; the mechanics spawn nodes from records
   of this same shape.
 
+- `recipes` — the making skills' recipe records, from
+  design/systems/skills.md and the four making skill docs:
+  each recipe's owning skill, its level requirement in that
+  skill, an optional gate in the made item's associated
+  skill, its inputs, its output, how it arrives (levels
+  unlock recipes; Smithing learns Analyze-style; Cooking
+  discovers by trial and error and is also taught by drops
+  and dialogue; Crafting's kit recipes drop in dungeons),
+  and the XP a make pays — plus Cooking's discovery failure
+  food, the botched meal a failed experiment produces. The
+  recipes here are framework fixtures; the makeable items
+  themselves are DepthDriver subjects, and their full lists
+  arrive as records of this same shape.
+
 Validation runs two ways, on the same rules: `tools/validate_data.py`
 is the mechanical prove gate, and the game enforces a mirror of the
 schemas at load, reporting violations through the boot smoke's

@@ -79,6 +79,7 @@ const SLOT_FAMILIES: Array[String] = [
 ## them and the service's outbox collects them for drains.
 const EVENT_ITEM_PICKED_UP := "item_picked_up"
 const EVENT_MATERIAL_RECEIVED := "material_received"
+const EVENT_MATERIAL_CONSUMED := "material_consumed"
 const EVENT_ITEM_ANALYZED := "item_analyzed"
 const EVENT_ITEM_FORGED := "item_forged"
 const EVENT_FORGE_COMPLETED := "forge_completed"

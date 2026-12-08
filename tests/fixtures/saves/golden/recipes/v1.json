@@ -1,0 +1,36 @@
+{
+	"checksum": "a706c078ee776ea19f50f81956fb17c68285440da1d85a2225ab1823712a6d9f",
+	"data": {
+		"known": [
+			{
+				"recipe": "camp-breakfast",
+				"source": "dialogue"
+			},
+			{
+				"recipe": "grilled-dace",
+				"source": "discovery"
+			},
+			{
+				"recipe": "prospector-kit",
+				"source": "drop"
+			}
+		],
+		"owned": [
+			{
+				"class_id": "iron-pickaxe",
+				"gate_level": 2,
+				"kind": "tool",
+				"quality": 1,
+				"skill": "mining",
+				"tool_family": "pickaxe"
+			},
+			{
+				"class_id": "prospector-kit",
+				"kind": "kit"
+			}
+		]
+	},
+	"format": "wdb.save.store/1",
+	"schema_version": 1,
+	"store": "recipes"
+}

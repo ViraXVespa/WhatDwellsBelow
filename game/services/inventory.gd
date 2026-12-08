@@ -520,6 +520,45 @@ func receive_material(class_id: String, count: int = 1, at_risk: bool = false,
 	return admitted.duplicate(true)
 
 
+## Consume gathered materials: the making systems' inputs
+## leave through this door, the mirror of receive_material —
+## crafting never reaches into the store behind the service.
+## All-or-nothing: a stack short of the count consumes
+## nothing and returns false, so a craft that cannot be paid
+## for in full leaves every input exactly where it was. A
+## stack consumed to zero leaves the bag (its tile frees).
+## Returns whether the full count was consumed.
+func consume_material(class_id: String, count: int = 1,
+		location: String = GearRecord.LOC_BAG) -> bool:
+	if not is_open():
+		_add_problem("material consumption refused: no character is open")
+		return false
+	if not GearRecord.is_id(class_id):
+		_add_problem("material consumption refused: class_id must be a kebab-case subject id")
+		return false
+	if count < 1:
+		_add_problem("material consumption refused: count must be at least 1")
+		return false
+	if material_count(class_id, location) < count:
+		return false
+	# A class at a location is one stack (receive_material
+	# merges), so the consumption lands on that one record.
+	for entry in _state["instances"]:
+		var held: Dictionary = entry
+		if str(held["kind"]) != GearRecord.KIND_MATERIAL \
+				or str(held["class_id"]) != class_id \
+				or str(held["location"]) != location:
+			continue
+		held["count"] = int(held["count"]) - count
+		if int(held["count"]) <= 0:
+			_remove(str(held["id"]))
+		break
+	_emit({"event": GearRecord.EVENT_MATERIAL_CONSUMED,
+		"class_id": class_id, "count": count, "location": location})
+	_persist()
+	return true
+
+
 ## How much of a material the character holds at a location
 ## (the gathering system's landing check reads it, and the
 ## forge's material costs will when the economy lands).
@@ -1310,6 +1349,29 @@ func recharge_pickup() -> int:
 	if added <= 0:
 		return 0
 	piece["charges"] = int(piece["charge_cap"])
+	_emit({"event": GearRecord.EVENT_POTION_RECHARGED,
+		"instance_id": str(piece["id"]), "amount": added})
+	_persist()
+	return added
+
+
+## Refill a named held potion's charges, up to its cap: the
+## brewing side's door (Alchemy's charge model works through
+## it), distinct from recharge_pickup — a pickup tops up the
+## EQUIPPED potion only, mid-run; a brewer at the hub refills
+## the kind they brewed for, equipped or benched. Returns the
+## charges actually added (0 when the instance is not a held
+## potion, the ask is empty, or the potion is already full).
+func refill_potion(instance_id: String, charges: int) -> int:
+	if not is_open() or charges < 1:
+		return 0
+	var piece := _find(instance_id)
+	if piece.is_empty() or str(piece["kind"]) != GearRecord.KIND_POTION:
+		return 0
+	var added := mini(charges, int(piece["charge_cap"]) - int(piece["charges"]))
+	if added <= 0:
+		return 0
+	piece["charges"] = int(piece["charges"]) + added
 	_emit({"event": GearRecord.EVENT_POTION_RECHARGED,
 		"instance_id": str(piece["id"]), "amount": added})
 	_persist()
