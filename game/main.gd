@@ -18,12 +18,15 @@ var _inventory: InventoryService
 var _gathering: GatheringService
 var _making: MakingService
 var _hub: HubService
+var _story: StoryService
+var _dialogue: DialogueService
 var _combat: CombatService
 var _input: InputService
 var _settings: SettingsService
 var _audio: AudioService
 var _flow: FlowService
 var _pause: PauseMenu
+var _dialogue_box: DialogueBox
 
 
 func _ready() -> void:
@@ -102,6 +105,27 @@ func _ready() -> void:
 	_hub.register_store()
 	_hub.bind_progression(_progression)
 	_hub.bind_inventory(_inventory)
+	# The story state and the dialogue runtime
+	# (design/world/story-and-dialogue.md): the story service
+	# holds the per-character facts DepthDriver's authored
+	# conditions judge — the progression flags and the
+	# interaction log — and walks the condition trees the
+	# export carries; its catalogs arrive through the export
+	# reader, and its built-in game keys resolve through the
+	# progression and quest services. The dialogue runtime
+	# selects lines through it (their `when` keys) and
+	# registers its own game keys (choices, visits) on it.
+	_story = StoryService.new()
+	_story.bind(_save)
+	_story.register_store()
+	_story.bind_reader(_export_reader)
+	_story.bind_progression(_progression)
+	_story.bind_quests(_quests)
+	_dialogue = DialogueService.new()
+	_dialogue.bind(_save, _loc)
+	_dialogue.register_store()
+	_dialogue.bind_story(_story)
+	_dialogue.bind_reader(_export_reader)
 	_audio = AudioService.new()
 	add_child(_audio)
 	_flow = FlowService.new()
@@ -124,6 +148,8 @@ func _ready() -> void:
 	_flow.bind_inventory(_inventory)
 	_flow.bind_making(_making)
 	_flow.bind_hub(_hub)
+	_flow.bind_story(_story)
+	_flow.bind_dialogue(_dialogue)
 	# Flow also hands the roster, settings, and input services
 	# to the spaces it installs: the title and the hub compose
 	# their screens (roster home, notice board, the title's
@@ -145,6 +171,13 @@ func _ready() -> void:
 	_pause.setup(_flow, _loc, _input, _settings, _progression, _quests, _inventory,
 			_combat)
 	add_child(_pause)
+	# The conversation box (story-and-dialogue.md): a modal
+	# surface over the dialogue runtime, composed here and
+	# registered on flow's modal stack when it presents — it
+	# is not a space and no leg reaches it.
+	_dialogue_box = DialogueBox.new()
+	_dialogue_box.setup(_flow, _loc, _dialogue)
+	add_child(_dialogue_box)
 	_flow.show_main_menu()
 	if CliArgs.has("--wdb-boot-smoke"):
 		_boot_smoke()
@@ -189,6 +222,7 @@ func _boot_smoke() -> void:
 	problems.append_array(_gathering_smoke())
 	problems.append_array(_making_smoke())
 	problems.append_array(_hub_smoke())
+	problems.append_array(_dialogue_smoke())
 	problems.append_array(_combat_smoke())
 	problems.append_array(await _input_smoke())
 	problems.append_array(await _menus_smoke())
@@ -640,6 +674,128 @@ func _hub_smoke() -> Array[String]:
 	return problems
 
 
+## Story + dialogue verification, part of the boot smoke: the
+## condition evaluator over the PINNED DepthDriver fixture
+## export (a real producer-made tree carrying flags, conditions
+## and relations — the story service's catalogs load from it,
+## the gate condition walks from false to true as its facts
+## land, and back when the negated flag sets), and the dialogue
+## runtime over the hand-made dialogue fixture (a first Talk
+## speaks the once-line, the next the pool's first rotation
+## line). The full behaviour (every leaf shape, the store
+## discipline, the whole selection matrix) is proven by
+## tests/dialogue_check.gd; this is the boot-level vital sign.
+func _dialogue_smoke() -> Array[String]:
+	var problems: Array[String] = []
+	_wipe_dir("user://wdb_dialogue_smoke")
+	var smoke := SaveService.new("user://wdb_dialogue_smoke")
+	smoke.bind_loc(_loc)
+	smoke.register_core_stores()
+	for char_id in ["smoke-delver", "smoke-keeper"]:
+		if not smoke.save_store("character", {"id": char_id,
+				"name": "Smoke Delver", "starting_configuration": "",
+				"customization": {}, "created_with_version": ""}, char_id):
+			problems.append("dialogue smoke: seeding a smoke character failed")
+	var story := StoryService.new()
+	story.bind(smoke)
+	if not story.register_store():
+		problems.append("dialogue smoke: story store registration failed")
+	# The built-in game keys resolve through the composed
+	# progression and quest services, as in the real wiring —
+	# unopened here, so their reads are the inert defaults
+	# and the fixture's gated lines simply stay shut.
+	story.bind_progression(_progression)
+	story.bind_quests(_quests)
+	var pinned := ExportReaderService.new(ExportReaderService.FIXTURE_PINNED_DIR)
+	if not pinned.is_ready():
+		problems.append("dialogue smoke: the pinned fixture export is not ready")
+	story.bind_reader(pinned)
+	if not story.open_character("smoke-delver"):
+		problems.append("dialogue smoke: opening the story state failed")
+	var gate_key := {"value": false}
+	if not story.register_game_key("pin-check-game-key",
+			func() -> bool: return bool(gate_key["value"])):
+		problems.append("dialogue smoke: the game key did not register")
+	if story.evaluate_key("pin-check-gate"):
+		problems.append("dialogue smoke: the gate holds on a fresh character")
+	if not story.advance_stage("pin-check-quest", "advanced"):
+		problems.append("dialogue smoke: the stage advance was refused")
+	if story.evaluate_key("pin-check-gate"):
+		problems.append("dialogue smoke: the gate holds without its interaction")
+	if story.record_interaction("wards", "lit",
+			"decoration/pin-check-lantern", "item/pin-check-token") != 1:
+		problems.append("dialogue smoke: the interaction did not record")
+	if not story.evaluate_key("pin-check-gate"):
+		problems.append("dialogue smoke: the gate does not hold when its facts stand")
+	if not story.set_flag("pin-check-plain"):
+		problems.append("dialogue smoke: the plain flag did not set")
+	if story.evaluate_key("pin-check-gate"):
+		problems.append("dialogue smoke: the gate holds under the negated flag")
+	gate_key["value"] = true
+	if not story.evaluate_key("pin-check-gate"):
+		problems.append("dialogue smoke: the gate does not hold through the game key")
+	story.close_character()
+	# The dialogue fixture: the same story service rebinds to
+	# its catalogs (the keeper's own flags and condition), and
+	# the runtime talks over it.
+	var fixture := ExportReaderService.new(ExportReaderService.FIXTURE_DIALOGUE_DIR)
+	if not fixture.is_ready():
+		problems.append("dialogue smoke: the dialogue fixture export is not ready")
+	story.bind_reader(fixture)
+	if not story.open_character("smoke-keeper"):
+		problems.append("dialogue smoke: reopening the story state failed")
+	var dialogue := DialogueService.new()
+	dialogue.bind(smoke, _loc)
+	if not dialogue.register_store():
+		problems.append("dialogue smoke: dialogue store registration failed")
+	dialogue.bind_story(story)
+	dialogue.bind_reader(fixture)
+	if not dialogue.open_character("smoke-keeper"):
+		problems.append("dialogue smoke: opening the dialogue state failed")
+	# The fixture subject's strings are not in the tables —
+	# the subject-string ingest is roadmap 3.3, not yet
+	# built — so the talks record exactly the loc layer's
+	# missing-key problems for the speaker name and the two
+	# spoken lines, and the lines render as their keys (the
+	# layer's visible-gap discipline, pinned here so the
+	# state is proven, not passed over).
+	var loc_before := _loc.problems().size()
+	var first := dialogue.talk("fixture-keeper")
+	if str(first.get("status", "")) != "ok" \
+			or str(first.get("line_id", "")) != "first-words" \
+			or str(first.get("text", "")) != "subject.fixture-keeper.dialog.first-words":
+		problems.append("dialogue smoke: the first Talk did not speak the once-line: %s"
+				% str(first))
+	dialogue.advance()
+	var second := dialogue.talk("fixture-keeper")
+	if str(second.get("status", "")) != "ok" \
+			or str(second.get("line_id", "")) != "pool-one":
+		problems.append("dialogue smoke: the second Talk did not speak the pool's first line: %s"
+				% str(second))
+	dialogue.advance()
+	if dialogue.visit_count("fixture-keeper") != 2:
+		problems.append("dialogue smoke: the talks were not counted")
+	var loc_delta: Array[String] = []
+	for i in range(loc_before, _loc.problems().size()):
+		loc_delta.append(_loc.problems()[i])
+	loc_delta.sort()
+	var loc_expected: Array[String] = [
+		"missing string key 'subject.fixture-keeper.dialog.first-words' (absent from source language 'en')",
+		"missing string key 'subject.fixture-keeper.dialog.pool-one' (absent from source language 'en')",
+		"missing string key 'subject.fixture-keeper.name' (absent from source language 'en')",
+	]
+	if loc_delta != loc_expected:
+		problems.append("dialogue smoke: the talks recorded unexpected string problems: %s"
+				% str(loc_delta))
+	problems.append_array(story.problems())
+	problems.append_array(dialogue.problems())
+	problems.append_array(smoke.problems())
+	if problems.is_empty():
+		print("WDB DIALOGUE SMOKE OK conditions=%d talks=2"
+				% story.condition_ids().size())
+	return problems
+
+
 ## Combat verification, part of the boot smoke: the combat
 ## service opens on a smoke character (a greatstaff delver),
 ## the core's primary lands on a training dummy through the
@@ -800,6 +956,18 @@ func _flow_smoke(visited: Array[String]) -> Array[String]:
 	smoke_hub.bind_progression(smoke_prog)
 	smoke_hub.bind_inventory(smoke_gear)
 	_flow.bind_hub(smoke_hub)
+	# The story and dialogue stores ride the same legs: the
+	# story state opens at the choice (the dialogue state
+	# after it, over it), and both close at return to title.
+	var smoke_story := StoryService.new()
+	smoke_story.bind(smoke)
+	smoke_story.register_store()
+	_flow.bind_story(smoke_story)
+	var smoke_dialogue := DialogueService.new()
+	smoke_dialogue.bind(smoke, _loc)
+	smoke_dialogue.register_store()
+	smoke_dialogue.bind_story(smoke_story)
+	_flow.bind_dialogue(smoke_dialogue)
 	_flow.bind_roster(roster)
 	# The run-end leg now presents the recap and waits for its
 	# Continue; the smoke drives the screen's own seam — skip the
@@ -813,7 +981,8 @@ func _flow_smoke(visited: Array[String]) -> Array[String]:
 	else:
 		problems.append("flow smoke: leg title->hub failed")
 	if not smoke_gear.is_open() or not smoke_making.is_open() \
-			or not smoke_hub.is_open():
+			or not smoke_hub.is_open() or not smoke_story.is_open() \
+			or not smoke_dialogue.is_open():
 		problems.append("flow smoke: leg title->hub left a domain store closed")
 	if await _flow.leg_hub_to_dungeon(1):
 		visited.append(_flow.current_space())
@@ -836,7 +1005,8 @@ func _flow_smoke(visited: Array[String]) -> Array[String]:
 		problems.append("flow smoke: leg any->title failed")
 	if _flow.has_campaign():
 		problems.append("flow smoke: the campaign session survived return to title")
-	if smoke_gear.is_open() or smoke_making.is_open() or smoke_hub.is_open():
+	if smoke_gear.is_open() or smoke_making.is_open() or smoke_hub.is_open() \
+			or smoke_story.is_open() or smoke_dialogue.is_open():
 		problems.append("flow smoke: return to title left a domain store open")
 	_flow.recap_presented.disconnect(dismiss_recap)
 	problems.append_array(_flow.problems())
@@ -848,6 +1018,8 @@ func _flow_smoke(visited: Array[String]) -> Array[String]:
 	_flow.bind_inventory(_inventory)
 	_flow.bind_making(_making)
 	_flow.bind_hub(_hub)
+	_flow.bind_story(_story)
+	_flow.bind_dialogue(_dialogue)
 	_flow.bind_roster(_roster)
 	if problems.is_empty():
 		print("WDB FLOW SMOKE OK legs=5 modal=1")
@@ -901,6 +1073,15 @@ func _menus_smoke() -> Array[String]:
 	smoke_hub.register_store()
 	smoke_hub.bind_inventory(smoke_gear)
 	_flow.bind_hub(smoke_hub)
+	var smoke_story := StoryService.new()
+	smoke_story.bind(smoke)
+	smoke_story.register_store()
+	_flow.bind_story(smoke_story)
+	var smoke_dialogue := DialogueService.new()
+	smoke_dialogue.bind(smoke, _loc)
+	smoke_dialogue.register_store()
+	smoke_dialogue.bind_story(smoke_story)
+	_flow.bind_dialogue(smoke_dialogue)
 	_flow.bind_roster(roster)
 	_flow.bind_save(smoke)
 	if not await _flow.leg_title_to_hub(str(created.get("character_id", ""))):
@@ -966,6 +1147,8 @@ func _menus_smoke() -> Array[String]:
 	_flow.bind_inventory(_inventory)
 	_flow.bind_making(_making)
 	_flow.bind_hub(_hub)
+	_flow.bind_story(_story)
+	_flow.bind_dialogue(_dialogue)
 	_flow.bind_roster(_roster)
 	problems.append_array(smoke.problems())
 	if problems.is_empty():

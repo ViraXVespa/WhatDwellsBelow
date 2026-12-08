@@ -151,6 +151,79 @@ itself settled in `design/systems/localization.md`):
   in, a review step) as every other string in the game,
   under the layer's one-door lookup and fail-loud fallback.
 
+## Settled: the runtime's game-side shape
+
+Landed (the dialogue-runtime build, against DepthDriver's
+interaction-history design, DD PR #297 — the representation
+this doc's tree-format question waited on):
+
+- **The boundary is DepthDriver's design's own.**
+  DepthDriver authors the vocabulary — interaction kinds
+  declared on relations, the progression-flag catalog (plain
+  flags and ordered stage flags), and named compound
+  conditions (trees of `all` / `any` / `not` over flag,
+  history and key leaves) — exported on `dd.data-export/1`
+  as the `flags` / `conditions` / `relations` catalogs. The
+  game owns the facts and the judgement: a per-character
+  **story store** holds the flag values (a plain flag set or
+  unset; a stage flag at its furthest stage reached) and
+  the **interaction log** (one entry per relation +
+  interaction + subject pair, with a tally — DepthDriver
+  never stores entries), and the **evaluator** walks the
+  exported trees against that state. Nothing else writes
+  the story state; systems change it through the story
+  service's doors (set/clear a flag, advance a stage, record
+  an interaction), each validated against the catalogs.
+- **Content names conditions by key.** A line's `when` (and
+  a story scene's trigger, when scenes land) names a key: a
+  key matching a defined condition id means that condition;
+  any other key is the game's own, resolved through the
+  **game-key registry** — the flat vocabulary of the game's
+  own facts (`skill:<track><op><level>` on permanent levels,
+  `deepest-floor<op><n>`, `quest:<id>:<state>` and
+  `quest-progress:<id><op><n>` over the quest service,
+  `chose:<choice-id>` and `visits:<subject-id><op><n>` over
+  the dialogue runtime's own state), where game systems may
+  register further named checks. Unknown keys and malformed
+  trees are data problems, answered false and recorded —
+  never silently true or false. A `{key:}` leaf inside a
+  tree is the same door; it may not name a defined condition
+  (trees are self-contained, per the design).
+- **Line selection.** A subject's dialog lines are read from
+  the export as DepthDriver authors them. On a Talk:
+  state-dependent lines first — the first line in authored
+  order whose `when` key evaluates true — and otherwise the
+  talk pool above (the once-line on the first Talk ever,
+  then rotation through unseen lines, a cycle restarting
+  without repeating the previous cycle's last line first).
+  A subject with no lines, or none whose state holds, is
+  silent when it has no pool either — no conversation
+  starts. Presentation is a modal dialogue box over the
+  runtime; a presented line counts a visit and persists the
+  pool state at once.
+- **Text through the junction.** A line row's `key` is the
+  line's id; its string key is derived, never authored —
+  `subject.<subject-id>.dialog.<line-id>` — and displayed
+  text comes only from the string tables through the
+  localization door. The row's authored `text` is the
+  source wording the export carries for the ingest
+  (roadmap 3.3); the runtime never displays it. A bare
+  string line is its own text key (the older shape the
+  export contract carries).
+- **The honest gap, recorded as DepthDriver feedback.**
+  DepthDriver's landed dialog model has no authored
+  choice/branch structure — no choice rows, no
+  next-pointers — so branching today is exactly the
+  condition-selected lines above; the branching trees this
+  doc settles narratively wait on a DepthDriver-side choice
+  format. The runtime keeps the game's side of that future
+  ready without inventing the format: choices a player
+  makes are recorded as facts (`chose:` keys read them) by
+  whatever presents them. Also recorded: the npc type labels
+  the dialog `key` column "Text key", which sits against
+  the junction's never-authored rule — the runtime reads it
+  as the line id, and the label is DepthDriver's to settle.
+
 ## Settled: the demo cast carries and grows
 
 Decided (Vira, 2026-12-07, story talk-through):
@@ -200,12 +273,16 @@ her subject is created during the game's DD configuration:
   it is not built ahead of them.
 - **New cast beyond the carried three.** Who else the
   narrative needs, hub or dungeon, is Vira's to design.
-- **The branching tree format's specifics.** How trees,
-  choices, and branch state are represented as
-  DepthDriver-side content, and how branch state persists
-  in the save (the save doc's store discipline applies) —
-  integration-time work, with DepthDriver, flagged for the
-  DD-integration roadmap.
+- **The branching tree format's specifics.** Partly
+  settled by the landed runtime (see "the runtime's
+  game-side shape" above): condition trees are
+  DepthDriver's interaction-history design, branch state is
+  the story store's facts, and lines branch by condition
+  selection. What remains open is the authored choice
+  structure — how a line offers choices and where a choice
+  leads, as DepthDriver-side content — which is
+  DepthDriver-side design work, recorded as feedback in
+  the DD-integration roadmap's dependency list.
 - **The story/errand seam.** Quests are a rework of the
   rolled-errand model (`design/systems/quests.md`);
   authored story content and rolled errands must agree on

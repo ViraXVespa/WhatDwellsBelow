@@ -1,0 +1,23 @@
+{
+	"checksum": "7ec9361b6fbedd5ca05094202029992f10707a4b6f48f7af3d7a58b4fbefaf4f",
+	"data": {
+		"flags": {
+			"pin-check-plain": true
+		},
+		"interactions": [
+			{
+				"from": "decoration/pin-check-lantern",
+				"interaction": "lit",
+				"rel": "wards",
+				"tally": 2,
+				"to": "item/pin-check-token"
+			}
+		],
+		"stages": {
+			"pin-check-quest": "advanced"
+		}
+	},
+	"format": "wdb.save.store/1",
+	"schema_version": 1,
+	"store": "story"
+}

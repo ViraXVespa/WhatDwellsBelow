@@ -349,7 +349,27 @@ the sequence above is honest about what it waits on:
   `schemas/` files state the contract (DD PRs #211/#223,
   2026-12-07; DD issue #208 closed). The game-side half is item
   1.3, done; the pin move that brings a contract-carrying
-  DepthDriver revision into this repo is timed separately.
+  DepthDriver revision into this repo has since landed (game
+  PR #80, pin `59f9caf`), so both halves stand on the same
+  revision.
+- **Dialogue conditions (interaction-history)** — the
+  DepthDriver-side design the game's dialogue runtime waited
+  on — **landed**: DD PR #297 (2026-12-07) settles the split —
+  DepthDriver authors the vocabulary (interaction kinds on
+  relations), the progression-flag catalog, and named compound
+  conditions, exported on `dd.data-export/1`; the game owns
+  the interaction log, the flag values, and the evaluator.
+  The pin carrying it is game PR #80's; the game-side runtime
+  (the story store, the evaluator, the dialogue runtime) has
+  landed in the dialogue-runtime PR, which closes the hub
+  build queue's deferred dialogue item. Feedback recorded
+  there for the DepthDriver side: the npc dialog model's
+  `key` column is labelled "Text key" where the game's
+  text-key junction derives keys and never authors them (the
+  runtime reads the column as the line's id), and the landed
+  dialog model carries no authored choice/branch structure —
+  branching today is condition-selected lines; a choice
+  format is DepthDriver-side design work still to come.
 - **Studio fidelity-reference feature** — native to DepthDriver,
   a real studio build tied to its model review area; needed by
   10.1, which also waits on the studio running on Vira's laptop.
