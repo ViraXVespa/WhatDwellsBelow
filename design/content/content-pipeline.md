@@ -526,10 +526,12 @@ Decided (Vira, 2026-12-07):
   standing target every style lock and generated subject is
   judged against for fidelity level, distinct from the
   per-content references that pin specific subjects' looks.
-  The reference image is held in the rebuild's goal files
+  The reference image was held in the rebuild's goal files
   (`fidelity-reference-market.jpg` in the hub's goal workspace)
-  until it is ingested as DepthDriver style-lock material when
-  content flows.
+  until the store type pass (2026-12-07) ingested it as
+  DepthDriver style-lock material: it now sits in the store's
+  style references (`depthdriver/style/refs/`) and the
+  game-wide style lock names it.
 - The feedback loop is the submodule rule, applied generally:
   what the field test exposes — bugs, gaps, friction — goes back
   to DepthDriver through its own process. The field test only
