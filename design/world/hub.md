@@ -133,7 +133,15 @@ disciplines are the demo's, carried):
   whoever builds the room (its art flows through DepthDriver
   like everything else; the fidelity lock's style governs
   how the original's elements are rendered, not whether they
-  are the original's elements).
+  are the original's elements). **The room is also the
+  designated first end-to-end test of DepthDriver's dialogue
+  systems** (Vira, 2026-12-07): ERROR's line is dialogue
+  content — authored as dialogue in DepthDriver, exported
+  through the pipeline, and presented by the game's dialogue
+  runtime — so building the room proves the DD dialogue
+  machinery on the smallest possible case before the story's
+  real branching trees depend on it, alongside the room's
+  view-travel test role.
 
 ## Settled: within a tier, upgrade existing units before new construction
 
