@@ -171,6 +171,23 @@ Decided (Vira, 2026-12-07, story talk-through):
   narrative needs them and recorded here; this doc does
   not invent them.
 
+## Character notes: Ikael, the receptionist
+
+Recorded (Vira, 2026-12-07, via the design inbox) for the
+receptionist — her name is **Ikael**; her design carries
+over from the demo receptionist, and she is the fixed cast
+member of the post-creation dumpster-intro scene (see the
+hub doc), so these notes govern her scene dialogue as well
+as her hub presence. They are also carried into her
+DepthDriver subject record's data/personality notes when
+her subject is created during the game's DD configuration:
+
+- **Bluntly macabre, no filter.** She casually states her
+  dark thoughts as they come.
+- **Disinterested beyond her own little world.** Anything
+  that isn't part of it barely registers with her.
+- **She laughs by saying "Kek."**
+
 ## Questions this doc must still answer
 
 - **The lore answers themselves.** The crystal's origin,
