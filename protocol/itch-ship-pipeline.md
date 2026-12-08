@@ -132,7 +132,7 @@ the behavioural control for both.
 
 **First proof run (2026-12-08, this pipeline's landing).** The
 Windows export completed (`What Dwells Below.exe` 109,148,160
-bytes + `.pck` 5,461,584 bytes; zip 42,802,584 bytes). The Linux
+bytes + `.pck` 5,471,344 bytes; zip 42,804,153 bytes). The Linux
 proof build then earned its keep: its first boot-smoke run
 crashed — every menu screen reported its composed chrome nodes
 missing, and the run segfaulted before the OK line. The source
@@ -144,11 +144,12 @@ menus would have come up hollow. `project.godot` now sets
 `editor/export/convert_text_resources_to_binary=false` (its
 comment carries the details); with it, the exported Linux build
 boots to `WDB BOOT OK ... data_problems=0` with counts identical
-to the source control (strings=258, subjects=9, sets=10,
-exports=2), and the Windows build was re-exported under the same
-setting. What was NOT proven here: the Windows `.exe` running —
-that needs a Windows machine (Vira's laptop), and the icon's
-visual embedding rides along with that check at release time.
+to the source control (strings=262, subjects=9, sets=10,
+exports=2 — re-proven after merging the then-current main, whose
+string ingest had moved the count). What was NOT proven here:
+the Windows `.exe` running — that needs a Windows machine
+(Vira's laptop), and the icon's visual embedding rides along
+with that check at release time.
 
 ## Release time: the itch steps (not done by this pipeline)
 
