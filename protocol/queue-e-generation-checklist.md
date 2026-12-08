@@ -250,11 +250,16 @@ game.
   them from the export.
 - [ ] **2.16 Armor — head slot, 2–3 types** — CORE. Armor types
   are equipment subjects with their own primaries and forge-book
-  depth. **Gated on Vira's call V.3** (paperdoll overlays vs
-  stats-only) before authoring.
-- [ ] **2.17 Armor — body slot, 2–3 types** — CORE. Same gate
-  as 2.16.
-- [ ] **2.18 Armor — legs slot, 2–3 types** — CORE. Same gate
+  depth. Per Vira's ruling (V.3, answered 2026-12-08: "Armor is
+  visual overlays"), each type also owes its paperdoll overlay
+  pieces as DD subjects — overlay art per armor type, worn on
+  the locked body types (Step 5). Done when: the type equips
+  from the export and its overlay renders on both bodies in
+  game.
+- [ ] **2.17 Armor — body slot, 2–3 types** — CORE. Same terms
+  as 2.16: the equipment subject plus its overlay pieces, worn
+  on the locked body types (Step 5).
+- [ ] **2.18 Armor — legs slot, 2–3 types** — CORE. Same terms
   as 2.16.
 - [ ] **2.23 Affix pools — the shipped floor** — CORE. The
   gamewide affix pools (gear-rules data) verified against every
@@ -736,10 +741,12 @@ them.
   track and ambience is the author's choice, with "Bitter" as
   the reference. Settled in `design/content/audio.md`. Gates:
   3.04, 3.06 — gate lifted.
-- [ ] **V.3 Armor: paperdoll overlays vs stats-only** — **Vira.**
-  The items doc flags this as answerable only before the armor
-  types are authored — it changes what art each armor subject
-  owes. Gates: 2.16–2.18.
+- [x] **V.3 Armor: paperdoll overlays vs stats-only** —
+  **ANSWERED (Vira, 2026-12-08): "Armor is visual overlays."**
+  Armor pieces are authored as visual overlay content worn on
+  the character, not stats-only records — each armor subject
+  owes its paperdoll overlay pieces alongside its stats.
+  Gates (now open): 2.16–2.18.
 - [x] **V.4 Per-content fidelity references** — **ANSWERED
   as a gate (Vira, 2026-12-08): "Those locks shouldn't be
   required to start work. They're open slots you can fill in
