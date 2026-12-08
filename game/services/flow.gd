@@ -67,6 +67,9 @@ var _save: SaveService
 var _progression: ProgressionService
 var _quests: QuestService
 var _combat: CombatService
+var _inventory: InventoryService
+var _making: MakingService
+var _hub: HubService
 var _roster: RosterService
 var _settings: SettingsService
 var _input: InputService
@@ -133,6 +136,35 @@ func bind_combat(combat: CombatService) -> void:
 	_combat = combat
 
 
+## The composer hands flow the inventory service: flow drives
+## its lifecycle at the same seams as the quest unit's — the
+## title → hub leg opens it on the chosen character and return
+## to title closes it. The pause shell's Inventory page renders
+## the bag this lifecycle keeps open; until it was bound, the
+## live composition never opened the service and the page could
+## only render its no-delver state.
+func bind_inventory(inventory: InventoryService) -> void:
+	_inventory = inventory
+
+
+## The composer hands flow the making service: its recipes
+## store rides the same lifecycle — opened at character choice,
+## after the inventory it draws inputs from and lands outputs
+## in, and closed at return to title.
+func bind_making(making: MakingService) -> void:
+	_making = making
+
+
+## The composer hands flow the hub service: Vylenheim's growth
+## state rides the same lifecycle, opened last of the domain
+## stores at character choice — its open re-asserts the built
+## state's inventory effects, so the inventory it writes
+## through must already be open on the same character — and
+## closed at return to title.
+func bind_hub(hub: HubService) -> void:
+	_hub = hub
+
+
 ## The composer hands flow the roster, settings, and input
 ## services — not for flow's own use (flow holds none of their
 ## state), but for the handover to spaces: the title and the hub
@@ -162,6 +194,18 @@ func quests() -> QuestService:
 
 func combat() -> CombatService:
 	return _combat
+
+
+func inventory() -> InventoryService:
+	return _inventory
+
+
+func making() -> MakingService:
+	return _making
+
+
+func hub_service() -> HubService:
+	return _hub
 
 
 func settings_service() -> SettingsService:
@@ -248,6 +292,25 @@ func leg_title_to_hub(character_id: String) -> bool:
 			if not _combat.open_character(character_id,
 					_character_record(character_id), _progression):
 				return false
+		# The inventory opens on the same choice: the pause
+		# shell's Inventory page renders the bag it keeps open,
+		# and the gathering and making systems move their goods
+		# through its doors from the first hub moment on.
+		if _inventory != null:
+			if not _inventory.open_character(character_id):
+				return false
+		# The making systems open on the same choice, after the
+		# inventory their crafts draw from and land in.
+		if _making != null:
+			if not _making.open_character(character_id):
+				return false
+		# Vylenheim's growth state opens last: its open
+		# re-asserts the built state's inventory effects, which
+		# needs the inventory above already open on this
+		# character.
+		if _hub != null:
+			if not _hub.open_character(character_id):
+				return false
 		return true
 	var ok := await _run_leg(LEG_TITLE_TO_HUB, "hub", seam,
 			func() -> Node: return _instantiate(HUB_SCENE))
@@ -258,6 +321,12 @@ func leg_title_to_hub(character_id: String) -> bool:
 			_quests.close_character()
 		if _combat != null:
 			_combat.close_character()
+		if _inventory != null:
+			_inventory.close_character()
+		if _making != null:
+			_making.close_character()
+		if _hub != null:
+			_hub.close_character()
 		_session = null
 	return ok
 
@@ -460,14 +529,21 @@ func leg_to_title() -> bool:
 			func() -> Node: return _instantiate(MENU_SCENE))
 	if ok:
 		# The session is destroyed, so its attachments go with it:
-		# progression, the quest unit, and combat close on the
-		# character they were opened for.
+		# progression, the quest unit, combat, and the domain
+		# stores leg 1 opened (inventory, making, hub) close on
+		# the character they were opened for.
 		if _progression != null:
 			_progression.close_character()
 		if _quests != null:
 			_quests.close_character()
 		if _combat != null:
 			_combat.close_character()
+		if _inventory != null:
+			_inventory.close_character()
+		if _making != null:
+			_making.close_character()
+		if _hub != null:
+			_hub.close_character()
 		_session = null
 	return ok
 
