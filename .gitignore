@@ -5,6 +5,13 @@ __pycache__/
 .godot/
 *.tmp
 
+# Godot import sidecars under the delivered testbed copy: the
+# import regenerates them per machine beside the sample art the
+# delivery draws; they are never part of the delivery itself
+# (roadmap 4.1 — the copy is refreshed by re-running the step,
+# never hand-edited).
+/dd_testbed/**/*.import
+
 # GameRight shot-run output (protocol/shot-protocol.md); the
 # .gdignore keeps Godot from importing the captured frames.
 /_logs/*

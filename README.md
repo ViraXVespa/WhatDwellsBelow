@@ -22,6 +22,21 @@ behind that folder's `.gdignore`, so Godot never scans or imports
 the tool repo's own assets; its export reader lands with the
 integration pass).
 
+## Setup
+
+A fresh clone needs two steps beyond the checkout:
+
+```
+git submodule update --init
+python3 tools/setup_testbed.py
+```
+
+The second delivers the DepthDriver Godot testbed out of the
+pinned submodule into `dd_testbed/` in this tree (roadmap item
+4.1): the copy in the tree is the one that runs, refreshing it is
+re-running the step — never hand-editing the copy — and every
+pin move re-runs it, so the copy always matches the pin.
+
 ## Direction (settled)
 
 - **Full-game scope.** The demo's non-goals are lifted: meta progression,
