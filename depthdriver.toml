@@ -9,7 +9,7 @@ wip = "depthdriver/wip"            # scratch (gitignored)
 export = "depthdriver/export"      # what the game reads
 
 [types]
-order = ["character", "npc", "enemy", "boss", "equipment", "item", "projectile", "decoration", "resource", "area", "building", "ui", "vfx", "lore"]
+order = ["character", "customization", "npc", "enemy", "sub-boss", "boss", "equipment", "item", "projectile", "decoration", "resource", "biome", "building", "ui", "vfx", "lore", "story-scene"]
 
 # Where subject records live. "sqlite" keeps them in one database file
 # (depthdriver/subjects.sqlite, committed like the records were); "files"
@@ -35,7 +35,11 @@ pixels_per_metre = 128
 #           "Hand-painted look, soft light, muted earthy colors." (a painted game)
 prompt = "Game art, one clear subject, clean readable silhouette, consistent lighting, no text, no border."
 negative = ""
-refs = []
+# The generic fidelity lock (Vira, 2026-12-07; design/content/content-pipeline.md):
+# a top-down pixel-art market scene whose fidelity level is the standing target
+# every style lock and generated subject is judged against. It is the game-wide
+# style reference; per-subject references pin specific subjects' looks, not this.
+refs = ["style/refs/fidelity-market.jpg"]
 # loras = [{name = "my-style.safetensors", strength = 0.8}]  # LoRA files the style lock names; the files stay on your PC, only the names live here
 
 [style.types.character]
@@ -49,6 +53,10 @@ prompt = "One person, full body, readable face."
 [style.types.enemy]
 mode = "extend"
 prompt = "One creature, full body, the design sheet is the identity."
+
+[style.types.sub-boss]
+mode = "extend"
+prompt = "One large creature, full body, the design sheet is the identity."
 
 [style.types.boss]
 mode = "extend"
@@ -78,9 +86,9 @@ prompt = "One gatherable node standing in the world, centered, plain background.
 mode = "extend"
 prompt = "One building, front view, plain background."
 
-[style.types.area]
+[style.types.biome]
 mode = "extend"
-prompt = "One environment view, no characters."
+prompt = "One environment and its materials, no characters."
 
 [style.types.ui]
 mode = "extend"
@@ -89,6 +97,13 @@ prompt = "One interface plate or icon, centered."
 [style.types.vfx]
 mode = "extend"
 prompt = "One effect burst, centered, plain background."
+
+[style.types.story-scene]
+# Story scenes are a different register on purpose: this lock REPLACES the game
+# lock above instead of extending it, so scene panels do not read as game art.
+mode = "replace"
+prompt = "A cinematic story panel: a painted illustration, soft painterly light, rich detail, staged like a film still, no text, no border."
+negative = "pixel art, game sprite, flat magenta background, icon, screenshot, text, letters, watermark, border, frame"
 
 # Which model each job uses. Left commented out on purpose: your machine's hardware profile picks models that
 # fit it. Uncomment a line (and the [models] heading) to pin that job to one model on every machine.
