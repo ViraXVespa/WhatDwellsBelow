@@ -4,8 +4,8 @@ This folder is a **test fixture** for the export reader
 (`game/services/export_reader.gd`, CM-content). Unlike its hand-made
 siblings, this tree is a **real DepthDriver export**: it was produced
 by the pinned DepthDriver itself — pin
-`59f9caf1279e315cbf402770e0e75c4c4fc2ba65` (DepthDriver main's merge
-of PR #297, interaction-history; DepthDriver 0.2.0) — from a scratch
+`5914ec982ae4d12e0e6c658a5b656c79ca444d72` (DepthDriver main's merge
+of PR #332; DepthDriver 0.2.0) — from a scratch
 store built for this purpose. It is **not** game content: the two
 subjects (`pin-check-lantern`, `pin-check-token`) exist only to
 exercise the producer's machinery, nothing in the running game loads
@@ -29,6 +29,15 @@ guaranteed shapes:
   `watched`) and a typed prop (`strength: number`) — so
   `data.json` carries a real `relations` key, and the lantern's
   record carries the link with its prop value.
+
+One coverage gap, recorded rather than filled: the scratch store's
+two subjects are a decoration and an item, so this fixture carries
+no dialog record — in particular nothing exercising the authored
+decisions/options tables (DD PR #320) or a `picked` condition leaf
+(DD PR #326) against the producer's own output. Those shapes are
+not yet exercised against any fixture: their game-side adoption
+is roadmap item 1.7, and a dialog-bearing scratch subject should
+join this procedure when that lands.
 
 To regenerate (after a pin move, in a scratch directory — never
 against the game's store): `dd init` a throwaway game with the

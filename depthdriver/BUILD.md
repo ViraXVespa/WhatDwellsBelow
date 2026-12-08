@@ -60,25 +60,11 @@ Workflows with no saved file in DepthDriver yet. Save one from ComfyUI (docs/WOR
 
 Nothing here.
 
-## Missing actions (13)
+## Missing actions (0)
 
 Actions this game's steps offer that DepthDriver has not set up yet. Real mode says "Not set up yet" on each; practice mode runs them with made-up results.
 
-### Needs a GPU / ComfyUI (13)
-
-- Make pictures on **Character > Model** needs a recipe (`depthdriver/recipes/character/model.yaml`)
-- Auto-tune a picture on **Character > Model** needs a recipe (`depthdriver/recipes/character/model.yaml`)
-- Make pictures on **Character > Looks** needs a recipe (`depthdriver/recipes/character/looks.yaml`)
-- Make a variant on **Character > Looks** needs a recipe (`depthdriver/recipes/character/looks.yaml`)
-- Make pictures on **NPC > Body** needs a recipe (`depthdriver/recipes/npc/body.yaml`)
-- Auto-tune a picture on **NPC > Body** needs a recipe (`depthdriver/recipes/npc/body.yaml`)
-- Make a variant on **Enemy > Versions** needs a recipe (`depthdriver/recipes/enemy/versions.yaml`)
-- Make pictures on **Boss > Model** needs a recipe (`depthdriver/recipes/boss/model.yaml`)
-- Auto-tune a picture on **Boss > Model** needs a recipe (`depthdriver/recipes/boss/model.yaml`)
-- Make a variant on **Boss > Phases** needs a recipe (`depthdriver/recipes/boss/phases.yaml`)
-- Make pictures on **Building > Interior** needs a recipe (`depthdriver/recipes/building/interior.yaml`)
-- Auto-tune a picture on **Building > Interior** needs a recipe (`depthdriver/recipes/building/interior.yaml`)
-- Make a variant on **Building > Interior** needs a recipe (`depthdriver/recipes/building/interior.yaml`)
+Nothing here.
 
 ## Game seams (0)
 
