@@ -118,9 +118,13 @@ Decided (Vira, 2026-12-07, enemies talk-through):
   are fully authored boss subjects** — unique art, unique
   behaviour blocks, multi-phase fights (the grammar is
   enemy-ai's; the content is here). They are never variants of
-  anything. There are only five of them, and they are the
-  game's authored set-pieces: the behaviour and art budget is
-  spent here first.
+  anything. They are their own class — **the four big extra
+  special bosses** (Vira, 2026-12-08: "4 big extra special
+  bosses, and unique gate master bosses between biomes") —
+  distinct from the Gate Masters, the separate unique boss
+  class that stands between biomes; no single count spans the
+  two classes. They are the game's authored set-pieces: the
+  behaviour and art budget is spent here first.
 - Their placement and floor-sharing are settled elsewhere —
   placement in `design/systems/dungeon-generation.md`,
   sequential separate rooms in `design/systems/enemy-ai.md`;
@@ -196,7 +200,8 @@ every enemy-content decision is made under:
   pipeline's terms, a behaviour block, and tunables. The
   roster arithmetic the growth rule produces — roughly 28
   authored types, plus the guardian twists and 20 Gate Master
-  subjects, plus 5 unique bosses — is a large but plannable
+  subjects, plus the four big extra special bosses — is a
+  large but plannable
   budget *because* it is counted this way; a roster proposal
   that ignores per-subject art cost is not a real proposal.
 - **Enemies are not paperdoll subjects** — paperdoll is the
