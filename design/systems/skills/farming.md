@@ -24,33 +24,39 @@ Decided (Vira, 2026-12-07, skills talk-through):
   doc owns the skill, that doc owns the place, and the area's
   shape has to satisfy both.
 
-## Settled: the time model is per-run ticks
+## Settled: the time model is live gameplay time
 
-Decided (Vira, 2026-12-07, hub chat):
+Decided (Vira, 2026-12-07, hub chat — correcting an earlier
+settlement the same day; see the not-adopted list below):
 
-- **Crops advance as the player delves.** Farming's clock is
-  the **per-run tick**: one tick lands each time a run ends
-  and resolves — extraction, death, or Dispel all close a
-  run, so all three tick the crops. Growth is denominated in
-  ticks (a crop needs so many ticks to mature), never in
+- **Crops advance with actual time spent in live play.**
+  Farming's clock is **played time**: growth accrues while
+  the character is in play, in the hub and in the dungeon
+  alike. Growth is denominated in played time (a crop needs
+  so much time in play to mature), never in run counts or
   timestamps.
-- **Growth is tied to play.** Nothing grows while the player
-  is away from the game, and nothing grows while idling in
-  the hub — the only way to move crops forward is to delve.
-  A crop's state in a save is a tick count, so saves never
-  carry wall-clock growth.
+- **Growth requires live play.** Nothing grows while the
+  game is closed — closing the game stops the clock, and a
+  save carries accrued growth, never a wall-clock debt to
+  catch up on.
+- **Per-run ticks — considered and not adopted.** This was
+  the first settlement (Vira, 2026-12-07) and was superseded
+  minutes later: tying growth to run endings can be
+  exploited by loading in and out of the dungeon — cycling
+  quick runs ticks crops forward without really playing.
+  Live gameplay time has no such shortcut: the only way to
+  move crops forward is to actually play.
 - **Real time — considered and not adopted.** Crops growing
   while the player is away would reward absence and put
   growth on the wall clock rather than on play.
 - **In-game days — considered and not adopted.** A day cycle
   is a second clock the game would have to define and the
-  player would have to wait out; the descent already gives
-  the game its rhythm, and Farming rides on it instead.
-- **Finer denominations are tuning, not design.** Whether a
-  run should ever count for more than one tick, or a crop's
-  tick cost should vary by kind, is balancing to settle
-  against real numbers later — the settled unit is one tick
-  per completed run.
+  player would have to wait out.
+- **Open detail (tuning/implementation, not design):**
+  whether paused or idle time within a live session accrues
+  growth. The settled law is only that growth requires live
+  play and stops when the game closes; the finer accrual
+  rules are settled against real numbers later.
 
 ## Questions this doc must answer
 
