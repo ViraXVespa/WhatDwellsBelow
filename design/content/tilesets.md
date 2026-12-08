@@ -103,13 +103,21 @@ Decided (Vira, 2026-12-07, content-production talk-through):
   seams (`design/content/content-pipeline.md`). The game does not
   hide a seam with a local edit, a blend hack, or a replacement
   sheet placed by hand.
-- **Named dependency:** DepthDriver's seamless pass is **not yet
-  confirmed end-to-end** — horizontal joins measure clean;
-  vertical joins still showed a measurable seam (DepthDriver
-  issue #128). Phase 5.3 (biome + tileset flow) waits on that
-  confirmation; at 20 biomes an unconfirmed seam pass is a
-  production blocker, not a nuisance. The confirmation is
-  DepthDriver-side work through DepthDriver's own process.
+- **Named dependency — satisfied (2026-12-07):** DepthDriver's
+  seamless pass is **confirmed end-to-end**; the gate is met.
+  The blocker was DepthDriver issue #128 (vertical joins showed
+  a measurable seam). DepthDriver PR #151 fixed the root cause —
+  the seamless decode node was cropping a BHWC picture as if it
+  were BCHW — and closed the issue, and its confirmation section
+  records the full seam pass running end to end on Vira's PC
+  with the fixed pack reinstalled: seeds 1234 and 777 at 512
+  measured worst-axis seam ratios of 1.019 / 0.995, verdict ok
+  (the vertical axis measured 3.848 / 7.045 before the fix),
+  and at 128 a worst of 1.298 / 1.262, also ok. There is no
+  successor item; Phase 5.3's DepthDriver precondition no
+  longer stands in front of the flow. The gate itself is
+  unchanged: the pass bar still applies to every sheet, and a
+  failing sheet is still a DepthDriver-side fix.
 - The demo's golden-set regression habit carries in tileset
   form: a **pinned seam-check set** of sheets whose measured
   values are checked mechanically, so seam quality cannot regress
@@ -198,5 +206,6 @@ golden-set regression, and its DepthDriver config's unresolved
 carries is the discipline, restated as a budget and a gate. What
 is new: the sheets are DepthDriver biome content flowing through
 the export at 20-biome scale, transitions are a settled
-shader/mask blend, and seams are a measured export gate with a
-named DepthDriver dependency (issue #128) in front of them.
+shader/mask blend, and seams are a measured export gate whose
+named DepthDriver dependency (issue #128) is satisfied
+(DepthDriver PR #151).
