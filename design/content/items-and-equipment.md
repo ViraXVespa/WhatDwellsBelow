@@ -82,14 +82,15 @@ Decided (Vira, 2026-12-07, items-and-gear talk-through):
   the board. Armor types are equipment subjects like weapon
   types, with their own primaries (Defense, per the systems
   doc) and their own forge-book depth.
-- **Open, flagged before authoring: whether armor types get
-  paperdoll overlays or stay stats-only.** The demo's gear art
-  rule was weapon and tool overlays on the shipped unarmed
-  clips, with armor stats-only. Adding armor types forces the
-  question, and it must be answered **before the types are
-  authored** — it changes what art each armor subject owes.
-  This doc does not resolve it; it is named in the questions
-  below.
+- **Armor is visual overlays (Vira, 2026-12-08: "Armor is
+  visual overlays").** The pre-authoring question — whether
+  armor types get paperdoll overlays or stay stats-only — is
+  settled in favour of overlays: armor pieces are authored as
+  visual overlay content worn on the character, not stats-only
+  records. The demo's gear art rule was weapon and tool
+  overlays on the shipped unarmed clips, with armor stats-only;
+  the rebuild extends the overlay rule to armor, so each armor
+  subject owes its overlay pieces alongside its stats.
 
 ## Settled: uniques and gear sets are authored content at the top
 
@@ -175,18 +176,15 @@ class by class, answering this stub's standing question:
   CM-content-items-and-equipment and CM-content) — this doc
   adds no second path and no item-specific side channel.
 - **Gear art variants come through the same pipeline**: a
-  type's art — including its paperdoll overlay where the demo's
-  rule gives it one (weapons, tools) — is part of the subject's
-  assets, generated and exported like any other subject art.
-  Whether armor joins the overlay rule is the open question
-  above; affix visuals, if any ever exist, would be a pipeline
-  question answered when proposed, not assumed here.
+  type's art — including its paperdoll overlay — is part of
+  the subject's assets, generated and exported like any other
+  subject art. The overlay rule covers weapons, tools, and
+  armor (Vira, 2026-12-08: "Armor is visual overlays"); affix
+  visuals, if any ever exist, would be a pipeline question
+  answered when proposed, not assumed here.
 
 ## Questions this doc must still answer
 
-- **Whether armor types get paperdoll overlays or stay
-  stats-only.** Flagged above; a pre-authoring decision for
-  Vira, because it sets what art every armor subject owes.
 - **How top-tier gear sets relate to the run-only artifact
   sets.** Flagged in both docs; neither resolves it.
 - **The item subject types' exact field schema.** This doc
