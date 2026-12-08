@@ -232,6 +232,9 @@ func _load_set_file(path: String, set_name: String) -> void:
 		"gathering":
 			if not _check_gathering_shape(path, record):
 				return
+		"recipes":
+			if not _check_recipes_shape(path, record):
+				return
 	_sets[set_name] = record
 
 
@@ -925,6 +928,54 @@ func _check_gathering_shape(path: String, record: Dictionary) -> bool:
 	for skill in GatherNode.SKILLS:
 		if not skills_seen.has(skill):
 			_problems.append("%s: no fixture family for the %s skill" % [path, skill])
+			return false
+	return true
+
+
+## The recipes set's shape, mirrored from
+## data/sets/recipes.schema.json: the making skills' recipe
+## records — each validated whole by the recipe record's own
+## validator, the one shape the set's fixtures and the records
+## DepthDriver content will supply answer to — with unique ids
+## and at least one fixture recipe per making skill, plus
+## Cooking's discovery failure food (the botched meal a failed
+## experiment produces) naming a food class with its profile.
+func _check_recipes_shape(path: String, record: Dictionary) -> bool:
+	if typeof(record.get("recipes")) != TYPE_ARRAY \
+			or (record["recipes"] as Array).is_empty():
+		_problems.append("%s: 'recipes' must be a non-empty array" % path)
+		return false
+	var seen: Dictionary = {}
+	var skills_seen: Dictionary = {}
+	for entry in record["recipes"]:
+		if typeof(entry) != TYPE_DICTIONARY:
+			_problems.append("%s: each recipe must be an object" % path)
+			return false
+		var recipe: Dictionary = entry
+		var recipe_problems := RecipeRecord.validate_recipe(recipe)
+		if not recipe_problems.is_empty():
+			_problems.append("%s: recipe '%s': %s"
+					% [path, str(recipe.get("id", "?")), recipe_problems[0]])
+			return false
+		if seen.has(str(recipe["id"])):
+			_problems.append("%s: duplicate recipe id '%s'" % [path, str(recipe["id"])])
+			return false
+		seen[str(recipe["id"])] = true
+		skills_seen[str(recipe["skill"])] = true
+	for skill in RecipeRecord.SKILLS:
+		if not skills_seen.has(skill):
+			_problems.append("%s: no fixture recipe for the %s skill" % [path, skill])
+			return false
+	var discovery: Dictionary = record.get("discovery", {})
+	var failure: Dictionary = discovery.get("failure_food", {})
+	if not _is_subject_id(str(failure.get("class_id", ""))):
+		_problems.append("%s: 'discovery.failure_food' must name a food class" % path)
+		return false
+	for field in ["heal_amount", "heal_speed"]:
+		if typeof(failure.get(field)) not in [TYPE_INT, TYPE_FLOAT] \
+				or float(failure.get(field, -1.0)) < 0.0:
+			_problems.append("%s: 'discovery.failure_food.%s' must be a non-negative number"
+					% [path, field])
 			return false
 	return true
 

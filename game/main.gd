@@ -16,6 +16,7 @@ var _roster: RosterService
 var _progression: ProgressionService
 var _inventory: InventoryService
 var _gathering: GatheringService
+var _making: MakingService
 var _combat: CombatService
 var _input: InputService
 var _settings: SettingsService
@@ -79,6 +80,16 @@ func _ready() -> void:
 	_gathering.bind_progression(_progression)
 	_gathering.bind_inventory(_inventory)
 	_gathering.bind_quests(_quests)
+	# The making skills' systems (the four making skill docs):
+	# recipes arrive through its teach doors and level unlocks,
+	# inputs and bag outputs move through the inventory's
+	# doors, and crafting XP is paid through progression at
+	# the hub venue.
+	_making = MakingService.new()
+	_making.bind(_save, _game_data)
+	_making.register_store()
+	_making.bind_progression(_progression)
+	_making.bind_inventory(_inventory)
 	_audio = AudioService.new()
 	add_child(_audio)
 	_flow = FlowService.new()
@@ -149,6 +160,7 @@ func _boot_smoke() -> void:
 	problems.append_array(_roster_smoke())
 	problems.append_array(_progression_smoke())
 	problems.append_array(_gathering_smoke())
+	problems.append_array(_making_smoke())
 	problems.append_array(_combat_smoke())
 	problems.append_array(await _input_smoke())
 	problems.append_array(await _menus_smoke())
@@ -462,6 +474,69 @@ func _gathering_smoke() -> Array[String]:
 	if problems.is_empty():
 		print("WDB GATHERING SMOKE OK families=%d ore=%d" % [
 			gathering.family_ids().size(), gear.material_count("iron-ore")])
+	return problems
+
+
+## Making verification, part of the boot smoke: the making
+## systems over smoke-rooted services (player saves are never
+## touched) — the recipes store registers and opens, a
+## dialogue-taught Cooking recipe is taught through the teach
+## door, its ingredients are received as materials, the craft
+## consumes them exactly and lands the meal as a food stack,
+## and the taught recipe round-trips through the store. The
+## full discipline (gates, discovery, brewing and charges,
+## the cross-service kit/tool records) is proven by
+## tests/making_check.gd; this is the boot-level vital sign.
+func _making_smoke() -> Array[String]:
+	var problems: Array[String] = []
+	_wipe_dir("user://wdb_making_smoke")
+	var smoke := SaveService.new("user://wdb_making_smoke")
+	smoke.bind_loc(_loc)
+	smoke.register_core_stores()
+	if not smoke.save_store("character", {"id": "smoke-delver",
+			"name": "Smoke Delver", "starting_configuration": "",
+			"customization": {}, "created_with_version": ""}, "smoke-delver"):
+		problems.append("making smoke: seeding the smoke character failed")
+	var prog := ProgressionService.new()
+	prog.bind(smoke, _game_data)
+	if not prog.open_character("smoke-delver"):
+		problems.append("making smoke: opening progression failed")
+	var gear := InventoryService.new()
+	gear.bind(smoke, _game_data)
+	gear.register_store()
+	if not gear.open_character("smoke-delver"):
+		problems.append("making smoke: opening the bag failed")
+	var making := MakingService.new()
+	making.bind(smoke, _game_data)
+	if not making.register_store():
+		problems.append("making smoke: recipes store registration failed")
+	making.bind_progression(prog)
+	making.bind_inventory(gear)
+	if not making.open_character("smoke-delver"):
+		problems.append("making smoke: opening the recipes failed")
+	var taught := making.teach("camp-breakfast", "dialogue")
+	if str(taught.get("status", "")) != "taught":
+		problems.append("making smoke: the dialogue teach did not land: %s" % str(taught))
+	gear.receive_material("dace", 1)
+	gear.receive_material("root", 1)
+	var crafted := making.craft("camp-breakfast")
+	if str(crafted.get("status", "")) != "crafted":
+		problems.append("making smoke: the taught recipe did not craft: %s" % str(crafted))
+	if gear.food_count("camp-breakfast") != 1 \
+			or gear.material_count("dace") != 0 or gear.material_count("root") != 0:
+		problems.append("making smoke: the craft did not consume and produce exactly")
+	if not making.close_character():
+		problems.append("making smoke: closing the recipes failed")
+	if not making.open_character("smoke-delver"):
+		problems.append("making smoke: reopening the recipes failed")
+	if not making.knows("camp-breakfast"):
+		problems.append("making smoke: the taught recipe did not round-trip")
+	problems.append_array(making.problems())
+	problems.append_array(gear.problems())
+	problems.append_array(smoke.problems())
+	if problems.is_empty():
+		print("WDB MAKING SMOKE OK recipes=%d known=%d" % [
+			making.recipe_ids().size(), making.known_recipes().size()])
 	return problems
 
 
