@@ -407,15 +407,25 @@ the sequence above is honest about what it waits on:
   1.7, at the game's pace — the interim `chose:` keys keep
   working until conditions migrate per-condition.
 - **Scene-native decision points** — DD issue #318 —
-  **open** on the DD side, design-first, sequenced behind
-  #313/#314 (both now landed). The one genuinely-open DD
-  design dependency for dialogue. It intersects the game's
-  story-scene cinematics and the ERROR-room dialogue test
-  role (the ERROR room is the designated first end-to-end
-  test of DepthDriver's dialogue systems): scene-native
-  decision points are where that test's fuller form waits.
-  The game side waits on the design; nothing is built
-  against a stand-in for it.
+  **designed and closed** on the DD side (closed
+  COMPLETED, 2026-12-08): the design landed in DD's
+  `docs/design/dialogue-choices.md` (commit `ee51411`),
+  as that doc's "Decisions in story scenes" section —
+  the story-scene type's script step gains `decisions`
+  and `options` tables in exactly the npc dialog tables'
+  shape, a beat naming a decision is that decision
+  point, and the `picked` leaf resolves scene decisions
+  through the same index. What remains DD-side is the
+  **build**: DD issue #331 (spec item `scene-decisions`
+  in DD's own roadmap), open, its design-first step
+  done. The game's interest is unchanged: it intersects
+  the game's story-scene cinematics and the ERROR-room
+  dialogue test role (the ERROR room is the designated
+  first end-to-end test of DepthDriver's dialogue
+  systems): scene-native decision points are where that
+  test's fuller form waits. Game-side consumption waits
+  on the build and a pin move carrying it; nothing is
+  built against a stand-in for it.
 - **Studio fidelity-reference feature** — native to DepthDriver,
   a real studio build tied to its model review area; needed by
   10.1. The studio itself has been **live on Vira's laptop
