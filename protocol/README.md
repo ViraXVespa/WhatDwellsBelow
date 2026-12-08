@@ -18,6 +18,7 @@ decisions, not by drift, the same way the root seed did.
 | `telemetry-cloudflare-setup.md` | The live Cloudflare telemetry receiving setup (Worker endpoint contract, anonymity rules, D1 schema, read-back route, client guidance) — the contract the Phase 8.3 telemetry implementation is built against. The telemetry decision itself stays deferred to the 8.3 playtester design (`design/systems/state-packets.md`); this doc is infrastructure, filed 2026-12-07 at Vira's direction. | built + verified 2026-12-07 |
 | `shot-protocol.md` | The game-side half of GameRight's shot protocol: the `--gameright-shot-*` flag family, scene routing over the real flow legs, save isolation, the return contract, and the step-op vocabulary (with the ops that refuse plainly until their content exists). The driver itself lives in GameRight. | settled — implemented 2026-12-07 |
 | `pin-move-checklist.md` | The procedure every DepthDriver pin move follows, in order: target, contract review, submodule, store template refresh (with the settled deviations to preserve), testbed re-delivery, fixture regeneration, roadmap 1.1 update, verification. | settled — in force 2026-12-07 |
+| `queue-e-generation-checklist.md` | The M.3 work list: everything the content migration generates or implements through DepthDriver, as individually checkable entries in two tiers — Tier 1, the Condensed Core, executed first; Tier 2, Bonus Work, in the settled simplest-first order. Scope: maximal under the two-biome ruling (Vira, 2026-12-08). | living — updated by landing PRs |
 
 ## Queued protocol work
 
