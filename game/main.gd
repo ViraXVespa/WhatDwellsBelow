@@ -108,14 +108,22 @@ func _ready() -> void:
 	add_child(_flow)
 	_flow.bind(self, _loc)
 	_flow.bind_save(_save)
-	# Flow drives two domain lifecycles at its leg seams: the
+	# Flow drives the domain lifecycles at its leg seams: the
 	# progression service opens on the chosen character (title →
 	# hub) and resolves the run at run end; the quest unit opens
 	# at the same choice, takes its delve notes at the descent
-	# and run-end seams, and closes at return to title.
+	# and run-end seams, and closes at return to title; combat,
+	# the inventory, the making systems, and Vylenheim's growth
+	# state open at the same choice (the inventory first among
+	# the stores the others write through, the hub state last —
+	# its open re-asserts its effects into the open inventory)
+	# and close at the same return.
 	_flow.bind_progression(_progression)
 	_flow.bind_quests(_quests)
 	_flow.bind_combat(_combat)
+	_flow.bind_inventory(_inventory)
+	_flow.bind_making(_making)
+	_flow.bind_hub(_hub)
 	# Flow also hands the roster, settings, and input services
 	# to the spaces it installs: the title and the hub compose
 	# their screens (roster home, notice board, the title's
@@ -764,6 +772,27 @@ func _flow_smoke(visited: Array[String]) -> Array[String]:
 	var smoke_combat := CombatService.new()
 	smoke_combat.bind(_game_data)
 	_flow.bind_combat(smoke_combat)
+	# The domain stores leg 1 opens ride the same binding
+	# discipline: smoke-rooted inventory, making, and hub
+	# services, so the walk opens and closes them against the
+	# smoke root, never the player's saves.
+	var smoke_gear := InventoryService.new()
+	smoke_gear.bind(smoke, _game_data)
+	smoke_gear.register_store()
+	smoke_gear.bind_progression(smoke_prog)
+	_flow.bind_inventory(smoke_gear)
+	var smoke_making := MakingService.new()
+	smoke_making.bind(smoke, _game_data)
+	smoke_making.register_store()
+	smoke_making.bind_progression(smoke_prog)
+	smoke_making.bind_inventory(smoke_gear)
+	_flow.bind_making(smoke_making)
+	var smoke_hub := HubService.new()
+	smoke_hub.bind(smoke, _game_data)
+	smoke_hub.register_store()
+	smoke_hub.bind_progression(smoke_prog)
+	smoke_hub.bind_inventory(smoke_gear)
+	_flow.bind_hub(smoke_hub)
 	_flow.bind_roster(roster)
 	# The run-end leg now presents the recap and waits for its
 	# Continue; the smoke drives the screen's own seam — skip the
@@ -776,6 +805,9 @@ func _flow_smoke(visited: Array[String]) -> Array[String]:
 		visited.append(_flow.current_space())
 	else:
 		problems.append("flow smoke: leg title->hub failed")
+	if not smoke_gear.is_open() or not smoke_making.is_open() \
+			or not smoke_hub.is_open():
+		problems.append("flow smoke: leg title->hub left a domain store closed")
 	if await _flow.leg_hub_to_dungeon(1):
 		visited.append(_flow.current_space())
 	else:
@@ -797,6 +829,8 @@ func _flow_smoke(visited: Array[String]) -> Array[String]:
 		problems.append("flow smoke: leg any->title failed")
 	if _flow.has_campaign():
 		problems.append("flow smoke: the campaign session survived return to title")
+	if smoke_gear.is_open() or smoke_making.is_open() or smoke_hub.is_open():
+		problems.append("flow smoke: return to title left a domain store open")
 	_flow.recap_presented.disconnect(dismiss_recap)
 	problems.append_array(_flow.problems())
 	problems.append_array(smoke.problems())
@@ -804,6 +838,9 @@ func _flow_smoke(visited: Array[String]) -> Array[String]:
 	_flow.bind_progression(_progression)
 	_flow.bind_quests(_quests)
 	_flow.bind_combat(_combat)
+	_flow.bind_inventory(_inventory)
+	_flow.bind_making(_making)
+	_flow.bind_hub(_hub)
 	_flow.bind_roster(_roster)
 	if problems.is_empty():
 		print("WDB FLOW SMOKE OK legs=5 modal=1")
@@ -840,6 +877,23 @@ func _menus_smoke() -> Array[String]:
 	smoke_quests.bind(smoke, _game_data, _loc)
 	smoke_quests.register_store()
 	_flow.bind_quests(smoke_quests)
+	# The domain stores the leg opens are bound smoke-rooted
+	# the same way, so the walk opens them against the smoke
+	# root only.
+	var smoke_gear := InventoryService.new()
+	smoke_gear.bind(smoke, _game_data)
+	smoke_gear.register_store()
+	_flow.bind_inventory(smoke_gear)
+	var smoke_making := MakingService.new()
+	smoke_making.bind(smoke, _game_data)
+	smoke_making.register_store()
+	smoke_making.bind_inventory(smoke_gear)
+	_flow.bind_making(smoke_making)
+	var smoke_hub := HubService.new()
+	smoke_hub.bind(smoke, _game_data)
+	smoke_hub.register_store()
+	smoke_hub.bind_inventory(smoke_gear)
+	_flow.bind_hub(smoke_hub)
 	_flow.bind_roster(roster)
 	_flow.bind_save(smoke)
 	if not await _flow.leg_title_to_hub(str(created.get("character_id", ""))):
@@ -902,6 +956,9 @@ func _menus_smoke() -> Array[String]:
 		problems.append("menus smoke: leg any->title failed")
 	_flow.bind_save(_save)
 	_flow.bind_quests(_quests)
+	_flow.bind_inventory(_inventory)
+	_flow.bind_making(_making)
+	_flow.bind_hub(_hub)
 	_flow.bind_roster(_roster)
 	problems.append_array(smoke.problems())
 	if problems.is_empty():

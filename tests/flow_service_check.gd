@@ -13,8 +13,14 @@ extends SceneTree
 ## stack flow owns, the loader's never-backwards bar, the campaign
 ## session lifecycle (created at character choice, destroyed at
 ## title, never aliasing), settings/profile over the profile store,
-## and the audio shell (bus layout; an unknown cue fails loud; an
-## empty cue table boots clean).
+## the audio shell (bus layout; an unknown cue fails loud; an
+## empty cue table boots clean), and the domain lifecycles flow
+## drives in the live composition's shape: leg 1 opens the
+## inventory, making, and hub stores on the chosen character (the
+## pause shell's Inventory page then renders the real bag, not
+## its no-delver state), leg 5 closes them, and a domain store
+## refusing its open refuses the choice with every earlier open
+## closed behind it.
 ##
 ## Run it headlessly after an import:
 ##
@@ -58,6 +64,8 @@ func _run() -> void:
 	await process_frame
 	_loc = LocService.new()
 	await _leg_walk()
+	await _domain_lifecycles()
+	await _domain_open_refusal()
 	_modal_stack()
 	await _loader_bar()
 	_session_aliasing()
@@ -218,6 +226,190 @@ func _leg_walk() -> void:
 	_expect(await flow.leg_to_title(), "leg any->title completes")
 	_expect(flow.current_space() == "main_menu", "leg any->title lands on the title")
 	_expect(not flow.has_campaign(), "return to title destroys the session")
+
+
+## The full domain composition, built the way the composer
+## builds it (game/main.gd): every service flow drives is bound,
+## the character is created through the roster, and the bag is
+## seeded before the leg — leg 1 must open the domain stores on
+## the chosen character, and the pause shell's Inventory page
+## over the same inventory instance must render that open bag.
+func _domain_lifecycles() -> void:
+	var root_path := "user://flow_check/domain"
+	_wipe(root_path)
+	var save := SaveService.new(root_path)
+	save.bind_loc(_loc)
+	save.register_core_stores()
+	var game_data := GameDataService.new()
+	var roster := RosterService.new()
+	roster.bind(save, game_data)
+	var created := roster.create_character("Domain Delver", "great-axe")
+	_expect(str(created.get("status", "")) == "ok",
+			"domain: the character is created through the roster")
+	var delver := str(created.get("character_id", ""))
+	var progression := ProgressionService.new()
+	progression.bind(save, game_data)
+	var quests := QuestService.new()
+	quests.bind(save, game_data, _loc)
+	quests.register_store()
+	quests.bind_progression(progression)
+	var combat := CombatService.new()
+	combat.bind(game_data)
+	var inventory := InventoryService.new()
+	inventory.bind(save, game_data)
+	inventory.register_store()
+	inventory.bind_progression(progression)
+	var gathering := GatheringService.new()
+	gathering.bind(game_data)
+	gathering.bind_progression(progression)
+	gathering.bind_inventory(inventory)
+	gathering.bind_quests(quests)
+	var making := MakingService.new()
+	making.bind(save, game_data)
+	making.register_store()
+	making.bind_progression(progression)
+	making.bind_inventory(inventory)
+	var hub := HubService.new()
+	hub.bind(save, game_data)
+	hub.register_store()
+	hub.bind_progression(progression)
+	hub.bind_inventory(inventory)
+	# A bag worth rendering, persisted before the leg: the open
+	# leg 1 performs must present exactly it. (Gathering rides
+	# the composition with no store of its own to open — its
+	# goods move through the inventory and progression it is
+	# bound to, so there is no lifecycle of its to assert.)
+	_expect(inventory.open_character(delver), "domain: the bag seeds open")
+	inventory.receive_material("iron-ore", 3)
+	_expect(inventory.close_character(), "domain: the bag seeds closed")
+
+	var host := Node.new()
+	root.add_child(host)
+	var flow := FlowService.new()
+	root.add_child(flow)
+	flow.bind(host, _loc)
+	flow.bind_save(save)
+	flow.bind_progression(progression)
+	flow.bind_quests(quests)
+	flow.bind_combat(combat)
+	flow.bind_inventory(inventory)
+	flow.bind_making(making)
+	flow.bind_hub(hub)
+	flow.bind_roster(roster)
+	flow.show_main_menu()
+	_expect(await flow.leg_title_to_hub(delver), "domain: leg title->hub completes")
+	_expect(inventory.is_open() and inventory.character_id() == delver,
+			"domain: leg 1 opens the inventory on the chosen character")
+	_expect(making.is_open() and making.character_id() == delver
+			and hub.is_open() and hub.character_id() == delver,
+			"domain: leg 1 opens the making and hub stores on the same choice")
+	_expect(inventory.material_count("iron-ore") == 3,
+			"domain: the opened bag is the seeded one")
+
+	# The pause shell over the same instances, as the composer
+	# builds it: the Inventory page renders the open bag.
+	var settings := SettingsService.new()
+	settings.bind(save, _loc)
+	settings.load_profile()
+	var input := InputService.new()
+	root.add_child(input)
+	input.bind(save, _loc)
+	flow.bind_settings(settings)
+	flow.bind_input(input)
+	var pause := (load("res://game/menus/pause_menu.tscn") as PackedScene) \
+			.instantiate() as PauseMenu
+	pause.setup(flow, _loc, input, settings, progression, quests, inventory,
+			combat)
+	root.add_child(pause)
+	await process_frame
+	pause.open_inventory()
+	await process_frame
+	await process_frame
+	var page := pause.get_node(
+			"Root/Center/Panel/Content/ShellBody/PageHost/InventoryPage")
+	_expect((page.get_node("Content/Body/Status") as Label).text
+			!= _loc.text("inventory.no_delver"),
+			"domain: the Inventory page does not render its no-delver state")
+	_expect((page.get_node("Content/Body/Note") as Label).text == _loc.text(
+			"menu.inventory.note").format({
+				"count": inventory.bag_count(),
+				"capacity": inventory.bag_capacity()}),
+			"domain: the Inventory page renders the open bag's standing")
+	var rows := page.get_node("Content/Body/Scroll/Rows") as VBoxContainer
+	var ore_seen := false
+	for child in rows.get_children():
+		if child is ListRow and (child as ListRow).row_name() == "iron-ore":
+			ore_seen = true
+	_expect(ore_seen, "domain: the seeded material renders as a bag row")
+	pause.close()
+	await process_frame
+
+	_expect(await flow.leg_to_title(), "domain: leg any->title completes")
+	_expect(not inventory.is_open() and not making.is_open()
+			and not hub.is_open(),
+			"domain: leg 5 closes the domain stores leg 1 opened")
+	pause.queue_free()
+
+
+## A domain store refusing its open refuses the whole choice:
+## here the hub store is never registered, so its open fails at
+## the end of leg 1's seam — after progression, the quest unit,
+## combat, the inventory, and making have all opened — and the
+## leg's cleanup must close every one of them behind it.
+func _domain_open_refusal() -> void:
+	var root_path := "user://flow_check/domain_refusal"
+	_wipe(root_path)
+	var save := SaveService.new(root_path)
+	save.bind_loc(_loc)
+	save.register_core_stores()
+	var game_data := GameDataService.new()
+	var roster := RosterService.new()
+	roster.bind(save, game_data)
+	var created := roster.create_character("Refused Delver", "great-axe")
+	var delver := str(created.get("character_id", ""))
+	var progression := ProgressionService.new()
+	progression.bind(save, game_data)
+	var quests := QuestService.new()
+	quests.bind(save, game_data, _loc)
+	quests.register_store()
+	var combat := CombatService.new()
+	combat.bind(game_data)
+	var inventory := InventoryService.new()
+	inventory.bind(save, game_data)
+	inventory.register_store()
+	var making := MakingService.new()
+	making.bind(save, game_data)
+	making.register_store()
+	making.bind_inventory(inventory)
+	var hub := HubService.new()
+	hub.bind(save, game_data)
+	hub.bind_inventory(inventory)
+	# No hub.register_store(): the hub store is unknown to the
+	# registry, so its open refuses.
+	var host := Node.new()
+	root.add_child(host)
+	var flow := FlowService.new()
+	root.add_child(flow)
+	flow.bind(host, _loc)
+	flow.bind_save(save)
+	flow.bind_progression(progression)
+	flow.bind_quests(quests)
+	flow.bind_combat(combat)
+	flow.bind_inventory(inventory)
+	flow.bind_making(making)
+	flow.bind_hub(hub)
+	flow.bind_roster(roster)
+	flow.show_main_menu()
+	_expect(not await flow.leg_title_to_hub(delver),
+			"refusal: a domain store refusing its open refuses the choice")
+	_expect(not flow.has_campaign(),
+			"refusal: no session survives a refused choice")
+	_expect(flow.current_space() == "main_menu",
+			"refusal: the refused leg moves nothing")
+	_expect(progression.character_id() == "" and not quests.is_open()
+			and not combat.is_open() and not inventory.is_open()
+			and not making.is_open() and not hub.is_open(),
+			"refusal: the cleanup closes every store the seam opened")
 
 
 func _modal_stack() -> void:

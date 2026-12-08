@@ -19,11 +19,13 @@ extends SceneTree
 ## combination's botched meal), Alchemy brewing (charges on
 ## the instance) and the refill interplay with the inventory's
 ## equipped-only pickup rule, hub-venue XP, and the recipes
-## store's round-trip and per-character isolation.
+## store's round-trip, golden save, and per-character
+## isolation.
 
 const ROOT := "user://wdb_making_check"
 const CHAR_ID := "making-delver"
 const CHAR2_ID := "making-delver-2"
+const GOLDEN_ID := "recipes-golden-delver"
 
 var _failures: Array[String] = []
 var _game_data: GameDataService
@@ -76,6 +78,7 @@ func _init() -> void:
 	_alchemy()
 	_full_bag_refusal()
 	_store_round_trip()
+	_golden_save()
 	_second_character()
 
 	for service_problems in [_making.problems(), _prog.problems(),
@@ -420,6 +423,42 @@ func _store_round_trip() -> void:
 	_expect(not _making.tool_record("iron-pickaxe").is_empty()
 			and not _making.owned_item("prospector-kit").is_empty(),
 			"the made tool and kit survive the round-trip")
+
+
+func _golden_save() -> void:
+	# The golden recipes save: its data, written as the golden
+	# character's store, loads under the service's own
+	# validator and reads back exactly — the sweep's proof that
+	# the committed fixture still validates against the live
+	# store shape (the Python suite pins its envelope and
+	# checksum; this is the migrate-and-validate path).
+	var text := FileAccess.get_file_as_string(
+			"res://tests/fixtures/saves/golden/recipes/v1.json")
+	var envelope: Dictionary = JSON.parse_string(text)
+	_expect(str(envelope.get("store", "")) == "recipes",
+			"the golden envelope names the recipes store")
+	_expect(_save.save_store("recipes", envelope["data"], GOLDEN_ID),
+			"the golden data saves as a store")
+	_expect(_making.close_character(), "the first character's recipes close")
+	_expect(_making.open_character(GOLDEN_ID), "the golden character's recipes open")
+	_expect(_making.taught() == (envelope["data"] as Dictionary)["known"],
+			"the golden taught set reads back exactly under the service")
+	_expect(_making.knows("camp-breakfast") and _making.knows("grilled-dace")
+			and _making.knows("prospector-kit"),
+			"the golden character knows the golden taught set")
+	var tool := _making.owned_item("iron-pickaxe")
+	_expect(str(tool.get("kind", "")) == "tool"
+			and str(tool.get("skill", "")) == "mining"
+			and str(tool.get("tool_family", "")) == "pickaxe"
+			and int(tool.get("gate_level", -1)) == 2,
+			"the golden tool record reads back exactly")
+	_expect(GatheringService.validate_tool(
+			_making.tool_record("iron-pickaxe")).is_empty(),
+			"the golden tool record passes the gathering validator")
+	_expect(str(_making.owned_item("prospector-kit").get("kind", "")) == "kit",
+			"the golden kit record reads back")
+	_expect(_making.close_character(), "the golden character's recipes close")
+	_expect(_making.open_character(CHAR_ID), "the first character's recipes reopen")
 
 
 func _second_character() -> void:

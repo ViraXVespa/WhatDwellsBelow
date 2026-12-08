@@ -74,6 +74,25 @@ class TestFlowShape(unittest.TestCase):
         self.assertIn("func campaign_session(", flow)
         self.assertIn("CampaignSession.open", flow)
 
+    def test_flow_drives_the_domain_store_lifecycles(self):
+        # The stores leg 1 opens and leg 5 closes: inventory,
+        # making, and hub ride the same bind/open/close pattern
+        # as progression, quests, and combat — the wiring the
+        # Inventory page's live rendering depends on (PR #69
+        # flagged the inventory's absence; the making and hub
+        # stores shared the gap and the seam).
+        flow = _read("game/services/flow.gd")
+        main = _read("game/main.gd")
+        for service, member in (("InventoryService", "_inventory"),
+                                ("MakingService", "_making"),
+                                ("HubService", "_hub")):
+            bind = "bind_%s(" % member.strip("_")
+            self.assertIn("func %s" % bind, flow, service)
+            self.assertIn("%s.open_character(character_id)" % member,
+                          flow, service)
+            self.assertIn("%s.close_character()" % member, flow, service)
+            self.assertIn("_flow.%s%s)" % (bind, member), main, service)
+
     def test_codemap_rows_are_active(self):
         codemap = _read("design/codemap.md")
         for row_id, needle in (
