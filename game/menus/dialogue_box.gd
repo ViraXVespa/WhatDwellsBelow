@@ -11,6 +11,19 @@ extends CanvasLayer
 ## Leaving and returning shows exactly what the conversation
 ## holds, because the conversation is the service's.
 ##
+## When the current line carries an authored decision, the
+## box renders its offered options as buttons (in the
+## service's order — authored order) in place of Continue:
+## picking one calls the service's pick() door, and walking
+## away is close(), as ever. An option's consequence tag is
+## shown as itself, in brackets after its words — the tag's
+## presence, rendered minimally; what treatment a tag maps
+## to is a UI design question this box does not invent an
+## answer to. The check marker and the icon reference ride
+## the service's presentation data and are not rendered
+## here: no skill-check resolution and no icon machinery
+## exists in this surface yet, and neither is faked.
+##
 ## It is a modal surface in the established discipline: built
 ## in code (the recap's precedent — its content is
 ## per-conversation data, not a fixed layout), registered on
@@ -37,6 +50,7 @@ var _open := false
 var _root: PanelContainer
 var _speaker_label: Label
 var _line_label: Label
+var _options_box: VBoxContainer
 var _continue_button: Button
 
 
@@ -72,6 +86,9 @@ func _build() -> void:
 	_line_label = Label.new()
 	_line_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	column.add_child(_line_label)
+	_options_box = VBoxContainer.new()
+	_options_box.add_theme_constant_override("separation", 4)
+	column.add_child(_options_box)
 	_continue_button = Button.new()
 	_continue_button.text = _loc.text("dialogue.chrome.continue") \
 			if _loc != null else "dialogue.chrome.continue"
@@ -106,10 +123,45 @@ func present(subject_id: String) -> bool:
 
 ## Render the service's current line: speaker and text, both
 ## already resolved through the string door by the service.
+## A decision standing on the line replaces Continue with
+## its option buttons (see the header for the tag rendering).
 func _render() -> void:
 	var current := _dialogue.current()
 	_speaker_label.text = str(current.get("speaker_name", ""))
 	_line_label.text = str(current.get("text", ""))
+	for child in _options_box.get_children():
+		_options_box.remove_child(child)
+		child.free()
+	var decision: Dictionary = current.get("decision", {})
+	_continue_button.visible = decision.is_empty()
+	if decision.is_empty():
+		return
+	for option in (decision["options"] as Array):
+		var orow: Dictionary = option
+		var button := Button.new()
+		var label := str(orow.get("text", ""))
+		var tag := str(orow.get("consequence", ""))
+		if tag != "":
+			label += " [" + tag + "]"
+		button.text = label
+		var option_id := str(orow.get("id", ""))
+		button.pressed.connect(func() -> void: choose(option_id))
+		_options_box.add_child(button)
+
+
+## The player's pick of a presented option: the service
+## records it and ends the conversation, so the box
+## dismisses through the same door as confirm / close. A
+## refused pick (the option is no longer offered) leaves
+## the box standing, re-rendered on what the conversation
+## now holds.
+func choose(option_id: String) -> void:
+	if not _open:
+		return
+	if _dialogue.pick(option_id):
+		_dismiss()
+	else:
+		_render()
 
 
 ## The player's Continue: advance past the presented line —

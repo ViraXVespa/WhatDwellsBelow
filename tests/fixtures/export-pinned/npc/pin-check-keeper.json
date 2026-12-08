@@ -1,0 +1,78 @@
+{
+  "schema": "dd.export/1",
+  "id": "pin-check-keeper",
+  "type": "npc",
+  "name": "Pin Check Keeper",
+  "canvas": 128,
+  "draw_scale": 1,
+  "areas": [
+    "animation",
+    "body",
+    "details",
+    "dialog",
+    "portrait"
+  ],
+  "sections": {
+    "animation": {
+      "data": {}
+    },
+    "body": {
+      "data": {}
+    },
+    "details": {
+      "data": {}
+    },
+    "dialog": {
+      "data": {
+        "lines": [
+          {
+            "key": "pitch",
+            "text": "The lantern minds itself, mostly. Ask, and it is lit."
+          }
+        ],
+        "decisions": [
+          {
+            "id": "tend-the-lantern",
+            "after": "pitch"
+          }
+        ],
+        "options": [
+          {
+            "decision": "tend-the-lantern",
+            "id": "light-it",
+            "check": {
+              "what": "mining",
+              "threshold": 2
+            },
+            "consequence": "oath"
+          },
+          {
+            "decision": "tend-the-lantern",
+            "id": "leave-it"
+          },
+          {
+            "decision": "tend-the-lantern",
+            "id": "douse-it",
+            "when": "pin-check-warded"
+          }
+        ]
+      }
+    },
+    "portrait": {
+      "data": {}
+    }
+  },
+  "frames": {},
+  "sheets": [],
+  "paperdoll": [],
+  "rules": [],
+  "dialog": [
+    {
+      "key": "pitch",
+      "text": "The lantern minds itself, mostly. Ask, and it is lit."
+    }
+  ],
+  "audio": [],
+  "stats": {},
+  "exported_at": "2026-12-08T06:44:26+00:00"
+}

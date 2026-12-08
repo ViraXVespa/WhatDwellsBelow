@@ -191,7 +191,11 @@ func _load_records(data: Dictionary) -> void:
 ## id is corruption, in plain words, like every shape break here.
 ## What a condition tree MEANS is the evaluator's business; this
 ## reader checks only that each definition is an object with an id
-## and exactly one tree shape at its top.
+## and exactly one tree shape at its top. The shape vocabulary is
+## the condition vocabulary's one list (ConditionVocabulary —
+## shared with the story service's evaluator, so the two cannot
+## drift apart; it carries the `picked` leaf of DD PR #326 beside
+## the original shapes).
 func _load_catalogs(data: Dictionary) -> void:
 	if data.has("flags"):
 		var flags: Variant = data["flags"]
@@ -236,7 +240,7 @@ func _load_catalogs(data: Dictionary) -> void:
 					continue
 				var condition_id := str(entry["id"])
 				var shapes := 0
-				for shape in ["all", "any", "not", "flag", "history", "key"]:
+				for shape in ConditionVocabulary.SHAPE_KEYS:
 					if entry.has(shape):
 						shapes += 1
 				if shapes != 1:

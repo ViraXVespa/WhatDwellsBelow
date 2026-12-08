@@ -78,14 +78,23 @@ class TestGoldenSaves(unittest.TestCase):
             self.assertTrue((GOLDEN / store / "v1.json").is_file(), store)
 
     def test_golden_envelopes_are_well_formed_and_checksum_true(self):
+        # Every committed golden version file (v1.json, and later
+        # versions as stores gain them — the dialogue store's v2
+        # is the first) is an envelope for its store at the
+        # version its filename names, with a true checksum.
         for store_dir in sorted(GOLDEN.iterdir()):
-            envelope = load_envelope(store_dir / "v1.json")
-            self.assertEqual(envelope["format"], "wdb.save.store/1", store_dir.name)
-            self.assertEqual(envelope["store"], store_dir.name)
-            self.assertEqual(envelope["schema_version"], 1, store_dir.name)
-            self.assertIsInstance(envelope["data"], dict, store_dir.name)
-            self.assertEqual(envelope["checksum"], checksum_of(envelope["data"]),
-                             f"{store_dir.name}: checksum recomputed in Python must match")
+            for golden in sorted(store_dir.glob("v*.json")):
+                version = int(golden.stem[1:])
+                envelope = load_envelope(golden)
+                self.assertEqual(envelope["format"], "wdb.save.store/1",
+                                 golden.name)
+                self.assertEqual(envelope["store"], store_dir.name)
+                self.assertEqual(envelope["schema_version"], version,
+                                 golden.name)
+                self.assertIsInstance(envelope["data"], dict, store_dir.name)
+                self.assertEqual(envelope["checksum"], checksum_of(envelope["data"]),
+                                 f"{store_dir.name}/{golden.name}: checksum "
+                                 "recomputed in Python must match")
 
     def test_golden_profile_carries_an_unknown_key(self):
         # Unknown keys are preserved through migration (save.md);

@@ -73,7 +73,11 @@ extends RefCounted
 ##                                   progress count (0 when the
 ##                                   quest is not active)
 ## The dialogue service registers its own families (chose:,
-## visits:) for recorded choices and conversation counts.
+## visits:) for recorded choices and conversation counts, and
+## the picked-facts door (register_picked_facts) through which
+## the evaluator's {picked:} leaves — what the player took at
+## an authored dialogue decision (the dialogue decisions
+## design, DD PR #315) — are answered from its store.
 ## <op> is one of ==, !=, <, <=, >, >=. A key no condition
 ## defines and no registration resolves is UNKNOWN: evaluation
 ## records the problem and answers false — a data problem in
@@ -96,11 +100,11 @@ const EVENT_FLAG_CLEARED := "story_flag_cleared"
 const EVENT_STAGE_ADVANCED := "story_stage_advanced"
 const EVENT_INTERACTION_RECORDED := "story_interaction_recorded"
 
-## The condition tree's node shapes (the design's table): a
-## node is exactly one of these. `stage` and `at` are companions
-## of the flag shape, never shapes of their own.
-const SHAPE_KEYS: Array[String] = ["all", "any", "not", "flag", "history", "key"]
-const FLAG_COMPANIONS: Array[String] = ["stage", "at"]
+## The condition tree's node shapes are the condition
+## vocabulary's one list (game/services/condition_vocabulary.gd,
+## shared with the export reader): a node is exactly one shape,
+## and `stage` / `at` are companions of the flag shape, never
+## shapes of their own.
 
 ## The numeric comparison operators a game key may carry.
 const NUMERIC_OPS: Array[String] = ["<=", ">=", "==", "!=", "<", ">"]
@@ -124,6 +128,15 @@ var _relation_order: Array[String] = []
 # registration order.
 var _game_keys: Dictionary = {}
 var _key_families: Array = []
+
+# The bound export reader, kept beyond the catalog load: a
+# `picked` leaf's declarations (the decision and option it
+# names) are export content, checked through this one door.
+var _reader: ExportReaderService = null
+
+# The picked-facts door the dialogue service registers: what
+# was picked lives in its store, not this service's.
+var _picked_facts: Callable
 
 # The open character's facts (the story store).
 var _character_id := ""
@@ -213,8 +226,12 @@ func drain_events() -> Array:
 ## through the one door. Rebinding replaces the catalogs (the
 ## checks bind fixture readers the same way). A reader whose
 ## export is not ready yields empty catalogs — every door then
-## refuses the names it cannot find, in plain words.
+## refuses the names it cannot find, in plain words. The reader
+## itself is kept: a `picked` leaf names a decision and an
+## option declared in a subject's dialog, and those declarations
+## are export content this service checks through the same door.
 func bind_reader(reader: ExportReaderService) -> void:
+	_reader = reader
 	load_catalogs(reader.flags(), reader.conditions(), reader.relations())
 
 
@@ -544,6 +561,24 @@ func register_game_key(name: String, resolver: Callable) -> bool:
 	return true
 
 
+## Register the picked-facts door: a Callable(subject ref,
+## decision, option) -> bool answering whether the open
+## character picked that option at that decision of that
+## subject's dialog. The dialogue service registers it (its
+## store holds the facts — the game owns what was picked, this
+## service owns only the evaluation, per the dialogue
+## decisions design). Registering again replaces the door,
+## the way rebinding a reader replaces the catalogs. A
+## `picked` leaf evaluated with no door registered is a data
+## problem, answered false — never a guess.
+func register_picked_facts(resolver: Callable) -> bool:
+	if not resolver.is_valid():
+		_add_problem("picked facts registration refused: the resolver is not callable")
+		return false
+	_picked_facts = resolver
+	return true
+
+
 ## Register a prefix family of game keys: the resolver is a
 ## Callable(String) -> Variant answering true/false for a key
 ## it resolves, or null for a key that is not a well-formed
@@ -710,14 +745,15 @@ func _eval_node(node: Variant, where: String) -> bool:
 	var dict: Dictionary = node
 	var shapes: Array[String] = []
 	for key in dict.keys():
-		if SHAPE_KEYS.has(str(key)):
+		if ConditionVocabulary.SHAPE_KEYS.has(str(key)):
 			shapes.append(str(key))
 	if shapes.size() != 1:
 		_add_problem("condition evaluation: a node in %s carries %d shapes — a node is one shape only"
 				% [where, shapes.size()])
 		return false
 	for key in dict.keys():
-		if not SHAPE_KEYS.has(str(key)) and not FLAG_COMPANIONS.has(str(key)):
+		if not ConditionVocabulary.SHAPE_KEYS.has(str(key)) \
+				and not ConditionVocabulary.FLAG_COMPANIONS.has(str(key)):
 			_add_problem("condition evaluation: a node in %s carries the unknown key '%s'"
 					% [where, str(key)])
 			return false
@@ -751,6 +787,8 @@ func _eval_node(node: Variant, where: String) -> bool:
 				_add_problem("condition evaluation: a 'key' leaf in %s does not name a key" % where)
 				return false
 			return resolve_game_key(str(dict["key"]))
+		"picked":
+			return _eval_picked(dict["picked"], where)
 	return false
 
 
@@ -818,11 +856,107 @@ func _eval_history(leaf: Variant, where: String) -> bool:
 			str(row["from"]), str(row["to"])) >= times
 
 
+## A `picked` leaf (the dialogue decisions design, DD PRs
+## #315/#326): {picked: {subject, decision, option}} holds
+## when the open character picked that option at that decision
+## of that subject's dialog. The leaf's references are checked
+## against the authored dialog (through the bound reader, the
+## one door — the same references `dd check` validates at
+## authoring time); the FACT is the dialogue service's, asked
+## through the door it registered. An undeclared decision or
+## option is a catalog problem in plain words, answered false
+## — never a silent miss.
+func _eval_picked(leaf: Variant, where: String) -> bool:
+	if typeof(leaf) != TYPE_DICTIONARY:
+		_add_problem("condition evaluation: a 'picked' leaf in %s is not a record" % where)
+		return false
+	var row: Dictionary = leaf
+	for field in ["subject", "decision", "option"]:
+		if typeof(row.get(field)) != TYPE_STRING or str(row.get(field, "")).is_empty():
+			_add_problem("condition evaluation: a 'picked' leaf in %s is missing its '%s'" % [where, field])
+			return false
+	var declared := _picked_declaration_problems(row, where, "condition evaluation: ")
+	if not declared.is_empty():
+		for problem in declared:
+			_add_problem(problem)
+		return false
+	if not _picked_facts.is_valid():
+		_add_problem("condition evaluation: a 'picked' leaf in %s cannot be answered — no dialogue source is registered to say what was picked" % where)
+		return false
+	return bool(_picked_facts.call(str(row["subject"]),
+			str(row["decision"]), str(row["option"])))
+
+
+## The declaration half of a picked leaf's checks, shared by
+## the load-time walk and evaluation: the leaf's subject must
+## be a type/id reference the export carries, its dialog must
+## declare the named decision, and the decision must offer the
+## named option. With no reader bound there is nothing to
+## check against and this half passes unchecked — the catalogs
+## then came from somewhere other than the one door, and
+## DepthDriver's `dd check` remains the authoring-side half of
+## the bargain. `prefix` phrases the problems for the caller
+## (the load walk and evaluation word theirs alike but apart).
+func _picked_declaration_problems(row: Dictionary, where: String,
+		prefix: String) -> Array[String]:
+	var problems: Array[String] = []
+	if _reader == null:
+		return problems
+	var subject_ref := str(row.get("subject", ""))
+	var parts := subject_ref.split("/")
+	if parts.size() != 2 or parts[0].is_empty() or parts[1].is_empty():
+		problems.append("%sa 'picked' leaf in %s names subject '%s', which is not a type/id reference"
+				% [prefix, where, subject_ref])
+		return problems
+	var doc := _reader.get_subject(parts[0], parts[1])
+	if doc.is_empty():
+		problems.append("%sa 'picked' leaf in %s names subject '%s', which the export does not carry"
+				% [prefix, where, subject_ref])
+		return problems
+	var declared := _dialog_decisions(doc)
+	var decision := str(row.get("decision", ""))
+	if not declared.has(decision):
+		problems.append("%sa 'picked' leaf in %s names decision '%s', which the dialog of '%s' does not declare"
+				% [prefix, where, decision, subject_ref])
+		return problems
+	if not (declared[decision] as Array).has(str(row.get("option", ""))):
+		problems.append("%sa 'picked' leaf in %s names option '%s', which decision '%s' of '%s' does not offer"
+				% [prefix, where, str(row.get("option", "")), decision, subject_ref])
+	return problems
+
+
+## A subject document's authored dialog decisions, read from
+## its dialog section (the decisions/options tables ride the
+## section; the lifted `dialog` key stays the lines list):
+## {decision id: [option ids, in authored order]}. An empty
+## Dictionary when the subject declares no decisions.
+func _dialog_decisions(doc: Dictionary) -> Dictionary:
+	var declared: Dictionary = {}
+	var sections: Dictionary = doc.get("sections", {})
+	var dialog: Dictionary = sections.get("dialog", {})
+	var data: Dictionary = dialog.get("data", {})
+	for entry in (data.get("decisions", []) as Array):
+		if typeof(entry) == TYPE_DICTIONARY:
+			var id := str((entry as Dictionary).get("id", ""))
+			if not id.is_empty() and not declared.has(id):
+				declared[id] = []
+	for entry in (data.get("options", []) as Array):
+		if typeof(entry) == TYPE_DICTIONARY:
+			var row: Dictionary = entry
+			var decision := str(row.get("decision", ""))
+			var id := str(row.get("id", ""))
+			if declared.has(decision) and not id.is_empty():
+				(declared[decision] as Array).append(id)
+	return declared
+
+
 ## The load-time mirror of the evaluator: the same shape rules
 ## plus the catalog checks the design assigns to validation —
 ## every flag and stage a tree names exists, every relation
-## and interaction exists, and no {key:} leaf names a defined
-## condition (conditions do not build on other conditions).
+## and interaction exists, every decision and option a
+## {picked:} leaf names is declared in its subject's dialog,
+## and no {key:} leaf names a defined condition (conditions
+## do not build on other conditions).
 ## (The subject-end checks on history leaves — the named
 ## subjects exist and sit at the relation's declared ends —
 ## are DepthDriver's `dd check` half of the bargain: the
@@ -838,9 +972,9 @@ func _validate_node(node: Variant, where: String) -> Array[String]:
 	var dict: Dictionary = node
 	var shapes: Array[String] = []
 	for key in dict.keys():
-		if SHAPE_KEYS.has(str(key)):
+		if ConditionVocabulary.SHAPE_KEYS.has(str(key)):
 			shapes.append(str(key))
-		elif not FLAG_COMPANIONS.has(str(key)):
+		elif not ConditionVocabulary.FLAG_COMPANIONS.has(str(key)):
 			problems.append("%s carries the unknown key '%s' — a node is one shape only" % [where, str(key)])
 	if shapes.size() != 1:
 		problems.append("%s carries %d shapes — a node is one shape only" % [where, shapes.size()])
@@ -898,6 +1032,21 @@ func _validate_node(node: Variant, where: String) -> Array[String]:
 			elif _conditions.has(str(dict["key"])):
 				problems.append("a 'key' leaf in %s names the defined condition '%s' — conditions do not build on other conditions"
 						% [where, str(dict["key"])])
+		"picked":
+			var leaf: Variant = dict["picked"]
+			if typeof(leaf) != TYPE_DICTIONARY:
+				problems.append("a 'picked' leaf in %s is not a record" % where)
+			else:
+				var row: Dictionary = leaf
+				var whole := true
+				for field in ["subject", "decision", "option"]:
+					if typeof(row.get(field)) != TYPE_STRING \
+							or str(row.get(field, "")).is_empty():
+						problems.append("a 'picked' leaf in %s is missing its '%s'" % [where, field])
+						whole = false
+				if whole:
+					problems.append_array(
+							_picked_declaration_problems(row, where, ""))
 	return problems
 
 

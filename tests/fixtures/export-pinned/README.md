@@ -6,12 +6,13 @@ siblings, this tree is a **real DepthDriver export**: it was produced
 by the pinned DepthDriver itself — pin
 `5914ec982ae4d12e0e6c658a5b656c79ca444d72` (DepthDriver main's merge
 of PR #332; DepthDriver 0.2.0) — from a scratch
-store built for this purpose. It is **not** game content: the two
-subjects (`pin-check-lantern`, `pin-check-token`) exist only to
-exercise the producer's machinery, nothing in the running game loads
-this tree except the reader's behavioural check, and no subject here
-is authored content for the game (that is roadmap item 1.5, against
-the game's own store).
+store built for this purpose. It is **not** game content: the three
+subjects (`pin-check-lantern`, `pin-check-token`,
+`pin-check-keeper`) exist only to exercise the producer's
+machinery, nothing in the running game loads this tree except the
+reader's behavioural check, and no subject here is authored
+content for the game (that is roadmap item 1.5, against the
+game's own store).
 
 What the scratch store exercised, beyond the three documents'
 guaranteed shapes:
@@ -29,22 +30,27 @@ guaranteed shapes:
   `watched`) and a typed prop (`strength: number`) — so
   `data.json` carries a real `relations` key, and the lantern's
   record carries the link with its prop value.
-
-One coverage gap, recorded rather than filled: the scratch store's
-two subjects are a decoration and an item, so this fixture carries
-no dialog record — in particular nothing exercising the authored
-decisions/options tables (DD PR #320) or a `picked` condition leaf
-(DD PR #326) against the producer's own output. Those shapes are
-not yet exercised against any fixture: their game-side adoption
-is roadmap item 1.7, and a dialog-bearing scratch subject should
-join this procedure when that lands.
+- An npc subject (`pin-check-keeper`) whose dialog step carries
+  one line (`pitch`), a `decisions` row offered after it
+  (`tend-the-lantern`), and three `options` rows — one carrying
+  the per-option extras (a `check` marker and a `consequence`
+  tag), one plain, one gated by a `when` key — the authored
+  decisions tables of DepthDriver PR #320, riding the subject
+  document's dialog section while the lifted `dialog` key stays
+  the lines list. The catalog gained two conditions for them
+  (roadmap item 1.7): `pin-check-warded` (a `history` leaf over
+  the `watched` interaction — the gated option's `when`), and
+  `pin-check-picked`, whose whole tree is a bare `picked` leaf
+  (DepthDriver PR #326) naming the keeper's decision and its
+  `light-it` option.
 
 To regenerate (after a pin move, in a scratch directory — never
 against the game's store): `dd init` a throwaway game with the
 pinned DepthDriver, write the two catalog files above into its
-`depthdriver/` folder, create the two subjects and the link through
-DepthDriver's data layer, export each subject, run
-`dd data export`, and copy the export tree (`index.json`,
-`data.json`, `<type>/<id>.json`) over this folder. The subject
-documents' `exported_at` stamps are the producer's clock and will
-differ on regeneration; everything else is deterministic.
+`depthdriver/` folder, create the three subjects, the keeper's
+dialog tables and the link through DepthDriver's data layer,
+export each subject, run `dd data export`, and copy the export
+tree (`index.json`, `data.json`, `<type>/<id>.json`) over this
+folder. The subject documents' `exported_at` stamps are the
+producer's clock and will differ on regeneration; everything
+else is deterministic.

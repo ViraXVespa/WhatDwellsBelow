@@ -2,16 +2,22 @@
   "schema": "dd.export.index/1",
   "subjects": [
     {
+      "id": "pin-check-keeper",
+      "type": "npc",
+      "name": "Pin Check Keeper",
+      "exported_at": "2026-12-08T06:44:26+00:00"
+    },
+    {
       "id": "pin-check-lantern",
       "type": "decoration",
       "name": "Pin Check Lantern",
-      "exported_at": "2026-12-08T06:09:12+00:00"
+      "exported_at": "2026-12-08T06:44:26+00:00"
     },
     {
       "id": "pin-check-token",
       "type": "item",
       "name": "Pin Check Token",
-      "exported_at": "2026-12-08T06:09:12+00:00"
+      "exported_at": "2026-12-08T06:44:26+00:00"
     }
   ]
 }
