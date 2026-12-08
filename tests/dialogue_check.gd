@@ -60,12 +60,18 @@ extends SceneTree
 ## interim pick record — is proven in section B, where the
 ## golden lives.
 ##
-## The fixture subjects' strings are not in the tables (the
-## subject-string ingest is roadmap 3.3, not yet built), so
-## the talks resolve through the loc layer's terminal
-## behaviour — the key renders, the miss is counted — and the
-## check pins the exact set of those counted misses at the
-## end: proven, not passed over.
+## The hand-made fixture's strings are not in the tables (that
+## fixture is not an ingest landing), and neither are the
+## pinned keeper's option strings — an option carries no
+## export wording anywhere (DD PR #315: an option row is id
+## and eligibility only), so there is nothing for the ingest
+## to carry. Those talks resolve through the loc layer's
+## terminal behaviour — the key renders, the miss is counted
+## — and the check pins the exact set of those counted misses
+## at the end: proven, not passed over. The pinned keeper's
+## export-carried strings (its name and its pitch line) ARE
+## in the tables since the string ingest landed (roadmap
+## 3.3), and section D proves they resolve.
 
 const ROOT_A := "user://wdb_dialogue_check_story"
 const ROOT_B := "user://wdb_dialogue_check_talk"
@@ -392,7 +398,7 @@ func _talk_section() -> void:
 			"talk: the first Talk speaks the once-line")
 	_expect(str(first.get("text", "")) == "subject.fixture-keeper.dialog.first-words"
 			and str(first.get("speaker_name", "")) == "subject.fixture-keeper.name",
-			"talk: text and speaker arrive through the string door (keys, pre-ingest)")
+			"talk: text and speaker arrive through the string door (keys — the hand-made fixture is not an ingest landing)")
 	_expect(dialogue.is_active(), "talk: a conversation is active")
 	var busy := dialogue.talk("fixture-keeper")
 	_expect(str(busy.get("status", "")) == "refused"
@@ -747,13 +753,18 @@ func _decisions_section() -> void:
 
 # --- The loc layer's counted misses -------------------------------------
 
-## The fixture subjects' strings are not in the tables
-## (roadmap 3.3's ingest is not built), so every spoken line,
-## speaker name and presented option resolves through the
-## loc layer's terminal behaviour. The misses it counted
-## across the whole check are exactly the fixtures' keys
-## (both speakers' names, every line the sequences spoke,
-## and every option the decision sequence offered) — proven
+## What is not in the tables resolves through the loc layer's
+## terminal behaviour, and the misses it counted across the
+## whole check are exactly the keys with no table entry: the
+## hand-made fixture-keeper's strings (that fixture is not an
+## ingest landing) and the pinned keeper's three option keys.
+## The keeper's name and pitch line are NOT here — the string
+## ingest (roadmap 3.3) carried them from the pinned export
+## into the tables, and section D proves they resolve. The
+## option keys remain because an option carries no wording in
+## the export at all (DD PR #315: an option is id and
+## eligibility only), so there is nothing for the ingest to
+## carry and subject.* keys are never hand-authored — proven
 ## here, so the state is pinned rather than passed over.
 func _loc_misses() -> void:
 	var got := _loc.problems().duplicate()
@@ -766,11 +777,9 @@ func _loc_misses() -> void:
 		"missing string key 'subject.fixture-keeper.dialog.pool-one' (absent from source language 'en')",
 		"missing string key 'subject.fixture-keeper.dialog.pool-two' (absent from source language 'en')",
 		"missing string key 'subject.fixture-keeper.name' (absent from source language 'en')",
-		"missing string key 'subject.pin-check-keeper.dialog.pitch' (absent from source language 'en')",
 		"missing string key 'subject.pin-check-keeper.dialog.tend-the-lantern.douse-it' (absent from source language 'en')",
 		"missing string key 'subject.pin-check-keeper.dialog.tend-the-lantern.leave-it' (absent from source language 'en')",
 		"missing string key 'subject.pin-check-keeper.dialog.tend-the-lantern.light-it' (absent from source language 'en')",
-		"missing string key 'subject.pin-check-keeper.name' (absent from source language 'en')",
 	]
 	_expect(got == expected,
 			"loc: the talks counted exactly the fixture's missing keys: %s" % str(got))
