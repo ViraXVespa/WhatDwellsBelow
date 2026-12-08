@@ -24,15 +24,36 @@ Decided (Vira, 2026-12-07, skills talk-through):
   doc owns the skill, that doc owns the place, and the area's
   shape has to satisfy both.
 
+## Settled: the time model is per-run ticks
+
+Decided (Vira, 2026-12-07, hub chat):
+
+- **Crops advance as the player delves.** Farming's clock is
+  the **per-run tick**: one tick lands each time a run ends
+  and resolves — extraction, death, or Dispel all close a
+  run, so all three tick the crops. Growth is denominated in
+  ticks (a crop needs so many ticks to mature), never in
+  timestamps.
+- **Growth is tied to play.** Nothing grows while the player
+  is away from the game, and nothing grows while idling in
+  the hub — the only way to move crops forward is to delve.
+  A crop's state in a save is a tick count, so saves never
+  carry wall-clock growth.
+- **Real time — considered and not adopted.** Crops growing
+  while the player is away would reward absence and put
+  growth on the wall clock rather than on play.
+- **In-game days — considered and not adopted.** A day cycle
+  is a second clock the game would have to define and the
+  player would have to wait out; the descent already gives
+  the game its rhythm, and Farming rides on it instead.
+- **Finer denominations are tuning, not design.** Whether a
+  run should ever count for more than one tick, or a crop's
+  tick cost should vary by kind, is balancing to settle
+  against real numbers later — the settled unit is one tick
+  per completed run.
+
 ## Questions this doc must answer
 
-- **What is the time model?** This is the doc's headline open
-  question. The candidates: **real time** (crops grow while the
-  player is away), **in-game days** (growth keyed to a day cycle
-  the game defines), or **per-run ticks** (growth advances as
-  runs are played). Each gives Farming a different rhythm and a
-  different relationship to sessions and saves; none is picked
-  here.
 - What does Farming grow — which Cooking ingredients and which
   Crafting materials, and what can it *not* grow (what stays
   dungeon-sourced)?
