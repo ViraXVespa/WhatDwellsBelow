@@ -27,6 +27,14 @@ STRINGS = ROOT / "data" / "strings"
 SOURCE = "en"
 STARTER = {"es", "fr", "de", "pt-BR", "ja", "zh-Hans", "ko", "ru", "sv"}
 KEY_RE = re.compile(r"^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$")
+# The subject.* family is DERIVED, never authored (the text-key
+# junction in design/content/content-pipeline.md): the subject id
+# rides into the key verbatim, and DepthDriver ids are kebab-case,
+# so subject-family segments may carry hyphens. The doc settles
+# "lowercase dotted segments" plus "the subject's id verbatim";
+# this is the form those two settlements take together.
+SUBJECT_KEY_RE = re.compile(
+    r"^subject(\.[a-z][a-z0-9]*(?:[-_][a-z0-9]+)*)+$")
 
 
 def load_table(code):
@@ -81,7 +89,10 @@ class TestLanguageRegistry(unittest.TestCase):
 class TestStringTables(unittest.TestCase):
     def test_source_table_obeys_the_key_convention(self):
         for key, value in load_table(SOURCE).items():
-            self.assertRegex(key, KEY_RE, key)
+            if key.startswith("subject."):
+                self.assertRegex(key, SUBJECT_KEY_RE, key)
+            else:
+                self.assertRegex(key, KEY_RE, key)
             self.assertIsInstance(value, str, key)
             self.assertNotEqual(value.strip(), "", key)
 
