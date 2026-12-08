@@ -108,6 +108,29 @@ class TestPauseShellShape(unittest.TestCase):
         self.assertIn("| active |", row)
 
 
+class TestInventoryPageIsReal(unittest.TestCase):
+    def test_page_renders_and_acts_through_the_service_doors(self):
+        page = _read("game/menus/pages/page_inventory.gd")
+        for door in ("instances_at", "equipped_potion", "bag_is_full",
+                     "book_coverage", "equip_potion", "use_potion",
+                     "consume_food", "is_duplicate", "salvage_piece"):
+            self.assertIn(door, page, door)
+        # The stub's promise note is gone: the board is built.
+        self.assertNotIn("arrives with the inventory system", page)
+
+    def test_page_scene_carries_the_detail_layer_and_the_slip(self):
+        scene = _read("game/menus/pages/page_inventory.tscn")
+        self.assertIn("chrome/confirm_slip.tscn", scene)
+        self.assertIn('name="Detail"', scene)
+        self.assertIn('name="BagFull"', scene)
+        # The fullness line starts hidden: it may appear only
+        # when the bag is full (the amended law).
+        bag_full = next(line for line in scene.splitlines()
+                        if 'name="BagFull"' in line)
+        self.assertIn("visible = false", scene.split(bag_full, 1)[1]
+                      .split("[node", 1)[0])
+
+
 def _godot_binary():
     candidates = [
         os.environ.get("GODOT_BIN"),
