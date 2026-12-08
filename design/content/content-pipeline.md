@@ -230,6 +230,47 @@ Decided (Vira, 2026-12-06 / 2026-12-07; `design/architecture.md`
   needs DepthDriver to do is DepthDriver feedback (see the
   paperdoll testbed, below), not a silent game-side workaround.
 
+## Settled: the store's readable history
+
+Decided (2026-12-08, DD-surface audit finding F11 — the wiring
+landed before the first subject, while it still costs nothing):
+
+The game's store is the SQLite backend, so its records live in one
+committed binary, `depthdriver/subjects.sqlite`. A binary's git
+history says only "the store changed", so the readable history is
+carried separately, by the mechanism DepthDriver's storage design
+provides (DepthDriver `docs/STORAGE.md`, "The readable
+changelog"): the backend keeps an append-only change record of
+every save — subject records and marks alike — and the pinned
+DepthDriver renders it as deterministic markdown in
+`depthdriver/changelog/`, one file per month.
+
+- **The binary is never reviewed directly.** A change that touches
+  the store is reviewed through its rendered changelog diff.
+- **Any change that lands a store change** — a subject authored or
+  edited through DepthDriver, a marks change, a store migration —
+  **regenerates the changelog in the same change** and commits the
+  rendered files alongside the database:
+
+  ```
+  python3 tools/depthdriver/dd.py data changelog --game .
+  ```
+
+- **Roll-up is occasional maintenance, not per-change:**
+  `dd data changelog --roll-up` folds a finished year into its
+  archive file once it is older than `[storage]
+  changelog_keep_months` (default 12). The change record itself is
+  never rolled up; only the rendering is.
+- **Regeneration is deliberately manual.** DepthDriver offers an
+  opt-in pre-commit hook (`dd data install-changelog-hook`) that
+  regenerates and stages the changelog whenever a commit stages
+  the database — but a hook lives in a clone's own `.git/hooks`,
+  which no repo can carry, and it runs the clone owner's own
+  Python environment. So the hook stays a per-clone convenience
+  (the README's Setup section names it), and the discipline above
+  — the command run as part of the change — is what this repo
+  relies on.
+
 ## Settled: subject attachment at integration time
 
 Decided (Vira, 2026-12-07, decision 6; `design/architecture.md`
