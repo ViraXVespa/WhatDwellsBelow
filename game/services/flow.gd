@@ -65,6 +65,7 @@ var _host: Node
 var _loc: LocService
 var _save: SaveService
 var _progression: ProgressionService
+var _gathering: GatheringService
 var _quests: QuestService
 var _story: StoryService
 var _dialogue: DialogueService
@@ -78,6 +79,8 @@ var _input: InputService
 var _last_recap_summary: Dictionary = {}
 var _current: Node = null
 var _current_id: String = ""
+var _staged: Node = null
+var _staged_id: String = ""
 var _session: CampaignSession = null
 var _loader: FlowLoader
 var _modal_stack: Array[Dictionary] = []
@@ -114,6 +117,21 @@ func bind_save(save: SaveService) -> void:
 ## own lifecycle dictates, nothing more.
 func bind_progression(progression: ProgressionService) -> void:
 	_progression = progression
+
+
+## The composer hands flow the gathering service: it holds no
+## store of its own to open — its lifecycle is the session
+## attachment progression's pattern sets. The title → hub leg
+## attaches it to the fresh session (its venue and its loadout
+## lock read the run state from there), and return to title
+## detaches it and clears the locked loadout. Without the
+## attachment the composed instance reads venue "hub" forever:
+## yields would never land AT RISK, gathering XP would bank
+## permanently mid-run, and the loadout lock would never
+## refuse once a run has started — a silent wrong-venue
+## failure, the class the venue discipline exists to prevent.
+func bind_gathering(gathering: GatheringService) -> void:
+	_gathering = gathering
 
 
 ## The composer hands flow the quest service: flow drives the
@@ -306,6 +324,11 @@ func leg_title_to_hub(character_id: String) -> bool:
 			if not _progression.open_character(character_id):
 				return false
 			_progression.attach_session(_session)
+		# Gathering attaches to the same session: its venue
+		# and loadout lock read the run state from it, so the
+		# composed instance is never callable unattached.
+		if _gathering != null:
+			_gathering.attach_session(_session)
 		# The quest unit opens on the same choice: the hub's
 		# notice board renders it, and the run-end door below
 		# expects it open. A refused quest store refuses the
@@ -361,6 +384,9 @@ func leg_title_to_hub(character_id: String) -> bool:
 	if not ok:
 		if _progression != null:
 			_progression.close_character()
+		if _gathering != null:
+			_gathering.detach_session()
+			_gathering.clear_loadout()
 		if _quests != null:
 			_quests.close_character()
 		if _story != null:
@@ -580,9 +606,13 @@ func leg_to_title() -> bool:
 		# progression, the quest unit, the story and dialogue
 		# state, combat, and the domain stores leg 1 opened
 		# (inventory, making, hub) close on the character they
-		# were opened for.
+		# were opened for. Gathering's attachment goes with it
+		# too, and its locked loadout clears with the campaign.
 		if _progression != null:
 			_progression.close_character()
+		if _gathering != null:
+			_gathering.detach_session()
+			_gathering.clear_loadout()
 		if _quests != null:
 			_quests.close_character()
 		if _story != null:
@@ -644,11 +674,19 @@ func _run_leg(leg_id: String, target_id: String, seam: Callable, build: Callable
 			ok = false
 		else:
 			_loader.advance("build")
-			_install(target_id, built)
+			# The new space stages under the cover; the swap
+			# commits only once warm-up has passed, so a
+			# warm-up failure leaves the current space where
+			# it was (this runner's contract, above) and the
+			# staged space is discarded instead.
+			_stage(target_id, built)
 			leg_step.emit(leg_id, "warm_up")
 			ok = await _warm_up(leg_id, built)
 			if ok:
 				_loader.advance("warm_up")
+				_commit_staged()
+			else:
+				_discard_staged()
 	if ok and present.is_valid():
 		await present.call()
 	if ok:
@@ -769,16 +807,63 @@ func _instantiate(scene_path: String) -> Node:
 	return packed.instantiate()
 
 
+## Install a space outright (the boot and title-family shows —
+## no leg, no warm-up to survive): stage and commit in one move.
 func _install(space_id: String, node: Node) -> void:
-	if _current != null:
-		_current.queue_free()
-	_current = node
-	_current_id = space_id
+	_stage(space_id, node)
+	_commit_staged()
+
+
+## Stage a built space: it is set up and added under the host,
+## beneath the leg's cover. The current space leaves the tree
+## but is NOT freed — it waits aside until the staged space
+## has warmed up. Out of the tree it takes no input and runs
+## no per-frame work, so the destination warms up in a tree
+## that holds only it (a space left live under the cover can
+## still act — the title's own screens answer input there —
+## and its acts would land on the incoming space's seams).
+## `_current_id` does not move either: the leg contract is
+## that a failed step leaves the current space where it was,
+## so the swap commits only once warm-up has passed
+## (_commit_staged); a leg that fails first discards the
+## staged space and puts the waiting space back
+## (_discard_staged).
+func _stage(space_id: String, node: Node) -> void:
+	if _current != null and _current.is_inside_tree():
+		_host.remove_child(_current)
+	_staged = node
+	_staged_id = space_id
 	if node.has_method("setup"):
 		node.call("setup", self, _loc)
 	if _session != null and node.has_method("setup_campaign"):
 		node.call("setup_campaign", _session)
 	_host.add_child(node)
+
+
+## Commit the staged swap: the space that waited aside is
+## freed and the staged space becomes the current one.
+func _commit_staged() -> void:
+	if _current != null:
+		_current.queue_free()
+	_current = _staged
+	_current_id = _staged_id
+	_staged = null
+	_staged_id = ""
+
+
+## Discard the staged space (a leg failed after the build):
+## the staged space goes away and the space that waited aside
+## returns to the tree, exactly where it was — never freed,
+## its state untouched (leaving and re-entering the tree does
+## not re-run its _ready; what it composed stays composed).
+func _discard_staged() -> void:
+	if _staged != null and is_instance_valid(_staged):
+		_staged.queue_free()
+	_staged = null
+	_staged_id = ""
+	if _current != null and is_instance_valid(_current) \
+			and not _current.is_inside_tree():
+		_host.add_child(_current)
 
 
 func _add_problem(problem: String) -> void:

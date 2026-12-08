@@ -95,6 +95,24 @@ class TestFlowShape(unittest.TestCase):
             self.assertIn("%s.close_character()" % member, flow, service)
             self.assertIn("_flow.%s%s)" % (bind, member), main, service)
 
+    def test_gathering_session_attachment_is_wired(self):
+        # Gathering holds no store to open: its lifecycle is
+        # the session attachment, driven by flow at the same
+        # seams as progression's — attach at leg 1, detach with
+        # the loadout cleared at leg 5 (and in leg 1's failure
+        # cleanup) — and the composer binds it into flow. An
+        # unattached composed instance reads venue "hub"
+        # forever, which is the silent failure this wiring
+        # exists to prevent; the behaviour is proven by
+        # tests/flow_service_check.gd's domain case.
+        flow = _read("game/services/flow.gd")
+        main = _read("game/main.gd")
+        self.assertIn("func bind_gathering(", flow)
+        self.assertIn("_gathering.attach_session(_session)", flow)
+        self.assertIn("_gathering.detach_session()", flow)
+        self.assertIn("_gathering.clear_loadout()", flow)
+        self.assertIn("_flow.bind_gathering(_gathering)", main)
+
     def test_codemap_rows_are_active(self):
         codemap = _read("design/codemap.md")
         for row_id, needle in (

@@ -198,6 +198,37 @@ class TestRuntimeDataLayer(unittest.TestCase):
         self.assertIn("sets=10", out.stdout)
         self.assertIn("data_problems=0", out.stdout)
 
+    def test_boot_smoke_counts_a_corrupt_real_export(self):
+        # The composed reader loads res://depthdriver/export at
+        # boot. Before the first real export lands (roadmap
+        # 1.5) the directory's absence is the expected state and
+        # counts nothing; once a tree exists there, its problems
+        # count — a corrupt first export must move the boot
+        # count, not leave the story and dialogue systems
+        # running silently on empty catalogs. Proven against a
+        # scratch copy of the tree: the real tree never carries
+        # the corrupt export.
+        with tempfile.TemporaryDirectory() as tmp:
+            copy = Path(tmp) / "game"
+            shutil.copytree(ROOT, copy, ignore=shutil.ignore_patterns(
+                ".git", ".godot", "reference", "__pycache__"))
+            export_dir = copy / "depthdriver" / "export"
+            export_dir.mkdir(parents=True)
+            (export_dir / "index.json").write_text(
+                '{"schema": "dd.export.index/999", "subjects": []}',
+                encoding="utf-8")
+            subprocess.run(
+                [GODOT, "--headless", "--path", str(copy), "--import"],
+                capture_output=True, text=True, timeout=600)
+            out = subprocess.run(
+                [GODOT, "--headless", "--path", str(copy),
+                 "--", "--wdb-boot-smoke"],
+                capture_output=True, text=True, timeout=300)
+            self.assertIn("WDB BOOT OK", out.stdout,
+                          out.stdout + out.stderr)
+            self.assertNotIn("data_problems=0", out.stdout)
+            self.assertIn("schema is 'dd.export.index/999'", out.stdout)
+
     def test_lookup_doors_hit_and_fail_loud(self):
         out = self.run_game("--wdb-data-selftest")
         self.assertIn(

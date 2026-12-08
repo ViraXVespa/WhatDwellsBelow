@@ -20,7 +20,15 @@ extends SceneTree
 ## pause shell's Inventory page then renders the real bag, not
 ## its no-delver state), leg 5 closes them, and a domain store
 ## refusing its open refuses the choice with every earlier open
-## closed behind it.
+## closed behind it. Gathering's lifecycle rides the same legs
+## as a session attachment: attached at leg 1 (its loadout lock
+## then reads the run state — a lock is refused once a run has
+## started), detached with its loadout cleared at leg 5. And a
+## space that frees itself during warm-up fails its leg with
+## the current space standing exactly where it was — the leg
+## contract's "the current space stays where it was", proven
+## against the failure that used to break it (the swap used to
+## commit at install, before warm-up ran).
 ##
 ## Run it headlessly after an import:
 ##
@@ -49,6 +57,16 @@ class ProbeSave:
 		return super.save_store(id, data, character_id)
 
 
+## A space that frees itself the moment it enters the tree:
+## its warm-up can never pass, which is exactly the failure
+## the warm-up-failure case below drives through a leg.
+class SelfFreeingSpace:
+	extends Node
+
+	func _ready() -> void:
+		queue_free()
+
+
 var _failures: Array[String] = []
 var _loc: LocService
 var _steps: Array[String] = []
@@ -66,6 +84,7 @@ func _run() -> void:
 	await _leg_walk()
 	await _domain_lifecycles()
 	await _domain_open_refusal()
+	await _warm_up_failure()
 	_modal_stack()
 	await _loader_bar()
 	_session_aliasing()
@@ -277,8 +296,8 @@ func _domain_lifecycles() -> void:
 	# A bag worth rendering, persisted before the leg: the open
 	# leg 1 performs must present exactly it. (Gathering rides
 	# the composition with no store of its own to open — its
-	# goods move through the inventory and progression it is
-	# bound to, so there is no lifecycle of its to assert.)
+	# lifecycle is the session attachment leg 1 performs and
+	# leg 5 undoes, asserted below where the legs run.)
 	_expect(inventory.open_character(delver), "domain: the bag seeds open")
 	inventory.receive_material("iron-ore", 3)
 	_expect(inventory.close_character(), "domain: the bag seeds closed")
@@ -290,6 +309,7 @@ func _domain_lifecycles() -> void:
 	flow.bind(host, _loc)
 	flow.bind_save(save)
 	flow.bind_progression(progression)
+	flow.bind_gathering(gathering)
 	flow.bind_quests(quests)
 	flow.bind_combat(combat)
 	flow.bind_inventory(inventory)
@@ -344,10 +364,38 @@ func _domain_lifecycles() -> void:
 	pause.close()
 	await process_frame
 
+	# Gathering's session attachment, proven through its own
+	# doors: at the hub (leg 1 attached it, no run in
+	# progress) the loadout locks; once the descent starts a
+	# run, the same lock is refused — the venue and the lock
+	# read the run state off the session flow attached, where
+	# an unattached service would read "hub" forever and lock
+	# happily mid-run.
+	var tool := {"class_id": "iron-pickaxe", "skill": "mining",
+			"tool_family": "pickaxe"}
+	_expect(str(gathering.lock_loadout(tool, "prospector-kit")
+			.get("status", "")) == "locked",
+			"gathering: the loadout locks at the hub, session attached")
+	_expect(await flow.leg_hub_to_dungeon(1), "domain: leg hub->dungeon completes")
+	var mid_run := gathering.lock_loadout(tool, "prospector-kit")
+	_expect(str(mid_run.get("status", "")) == "refused"
+			and str(mid_run.get("reason", "")).contains("run has started"),
+			"gathering: the lock refuses once the attached session's run has started")
+
 	_expect(await flow.leg_to_title(), "domain: leg any->title completes")
 	_expect(not inventory.is_open() and not making.is_open()
 			and not hub.is_open(),
 			"domain: leg 5 closes the domain stores leg 1 opened")
+	# Leg 5 detached gathering and cleared its loadout: the
+	# lock is empty, and a fresh lock succeeds even though the
+	# destroyed session's run never ended — had the attachment
+	# survived, the service would still be reading that run
+	# and refusing.
+	_expect(gathering.loadout().is_empty(),
+			"gathering: leg 5 clears the locked loadout")
+	_expect(str(gathering.lock_loadout(tool, "prospector-kit")
+			.get("status", "")) == "locked",
+			"gathering: leg 5 detaches the session — the dead run no longer governs")
 	pause.queue_free()
 
 
@@ -410,6 +458,40 @@ func _domain_open_refusal() -> void:
 			and not combat.is_open() and not inventory.is_open()
 			and not making.is_open() and not hub.is_open(),
 			"refusal: the cleanup closes every store the seam opened")
+
+
+## A warm-up failure ends the leg with the current space
+## standing exactly where it was (the leg runner's contract):
+## the built space frees itself during warm-up, the leg
+## returns false, the problem is recorded, and the space that
+## was showing is still the current one — alive, in the tree,
+## never freed and never replaced.
+func _warm_up_failure() -> void:
+	var root_path := "user://flow_check/warmup"
+	_wipe(root_path)
+	var save := SaveService.new(root_path)
+	save.bind_loc(_loc)
+	save.register_core_stores()
+	var host := Node.new()
+	root.add_child(host)
+	var flow := FlowService.new()
+	root.add_child(flow)
+	flow.bind(host, _loc)
+	flow.bind_save(save)
+	flow.show_main_menu()
+	_expect(flow.current_space() == "main_menu", "warm-up: the title is showing")
+	var menu_node: Node = host.get_child(0)
+	var problems_before := flow.problems().size()
+	_expect(not await flow._run_leg("test_warmup_fail", "hub", Callable(),
+			func() -> Node: return SelfFreeingSpace.new()),
+			"warm-up: a space freed during warm-up fails its leg")
+	_expect(flow.current_space() == "main_menu",
+			"warm-up: the failed leg leaves the current space in place")
+	_expect(is_instance_valid(menu_node) and menu_node.is_inside_tree(),
+			"warm-up: the current space survives the failed leg, in the tree")
+	_expect(flow.problems().size() > problems_before
+			and str(flow.problems()[flow.problems().size() - 1]).contains("warm-up"),
+			"warm-up: the failure is recorded as a problem")
 
 
 func _modal_stack() -> void:
