@@ -33,8 +33,8 @@ pixels_per_metre = 128
 # Game-wide style lock: goes in front of every prompt. Describe YOUR game's look; DepthDriver assumes no style.
 # Examples: "Pixel art, readable at 128 pixels, flat colors, dark outline." (a pixel-art game)
 #           "Hand-painted look, soft light, muted earthy colors." (a painted game)
-prompt = "Game art, one clear subject, clean readable silhouette, consistent lighting, no text, no border."
-negative = ""
+prompt = "Top-down pixel art at the fidelity reference's level: fine-grained pixel work, soft painterly shading with dithered colour transitions, forms modelled by value and warm/cool contrast instead of black outlines. Muted natural palette — sage and olive greens, warm wood browns, worn stone greys, soft water blues — with saturated accents kept small and purposeful. Dense, lived-in detail: surfaces textured throughout, every prop individually rendered, no flat empty areas. Soft, even lighting. Readable at 128 pixels, made at 256. No text, no letters, no border, no watermark."
+negative = "photorealistic, 3d render, smooth vector shapes, flat colour blocks, hard black outlines, blurry, text, letters, numerals, watermark, border, frame"
 # The generic fidelity lock (Vira, 2026-12-07; design/content/content-pipeline.md):
 # a top-down pixel-art market scene whose fidelity level is the standing target
 # every style lock and generated subject is judged against. It is the game-wide
@@ -44,59 +44,63 @@ refs = ["style/refs/fidelity-market.jpg"]
 
 [style.types.character]
 mode = "extend"
-prompt = "One character, full body, the locked front and side are the identity."
+prompt = "One character, full body, top-down game view, the locked front and side are the identity; costume, hair, and proportions read clearly at sprite size, in the reference's soft painterly pixel shading."
+
+[style.types.customization]
+mode = "extend"
+prompt = "One facial feature piece — eyes, brows, nose, mouth, or ears — drawn to sit on the locked character faces: same pixel grain, same soft shading, sized and angled for the front view it attaches to."
 
 [style.types.npc]
 mode = "extend"
-prompt = "One person, full body, readable face."
+prompt = "One person, full body, top-down game view, readable face; their role — vendor, quest giver, townsperson, guard — reads from silhouette, dress, and carried props alone."
 
 [style.types.enemy]
 mode = "extend"
-prompt = "One creature, full body, the design sheet is the identity."
+prompt = "One creature, full body, the design sheet is the identity; silhouette and posture carry the threat read at sprite size."
 
 [style.types.sub-boss]
 mode = "extend"
-prompt = "One large creature, full body, the design sheet is the identity."
+prompt = "One large creature, full body, the design sheet is the identity; a common enemy's register at larger presence, with more surface detail in the same palette discipline."
 
 [style.types.boss]
 mode = "extend"
-prompt = "One huge creature, full body, drawn for a larger source."
+prompt = "One huge creature, full body, drawn for a larger source; detail density above the common register, palette and shading still the game's own."
 
 [style.types.equipment]
 mode = "extend"
-prompt = "One held or worn object, centered."
+prompt = "One held or worn object, centered, front-on; its materials — wood grain, leather, worn metal, cloth — rendered at the reference's prop fidelity, readable at icon size."
 
 [style.types.item]
 mode = "extend"
-prompt = "One object, centered, plain background."
+prompt = "One object, centered, plain background, rendered like one of the reference's market props: individually detailed, softly shaded, readable at icon size."
 
 [style.types.projectile]
 mode = "extend"
-prompt = "One projectile in flight, centered, plain background."
+prompt = "One projectile in flight, centered, plain background; its shape and element read in a single frame at sprite size."
 
 [style.types.decoration]
 mode = "extend"
-prompt = "One prop, centered, plain background."
+prompt = "One prop, centered, plain background, built and weathered like the reference's market dressing — crates, barrels, fences, stalls — never a bare catalogue object."
 
 [style.types.resource]
 mode = "extend"
-prompt = "One gatherable node standing in the world, centered, plain background."
+prompt = "One gatherable node standing in the world, centered, plain background; the gatherable material — ore, timber, catch, herb — reads at a glance."
 
 [style.types.building]
 mode = "extend"
-prompt = "One building, front view, plain background."
+prompt = "One building, front view, plain background, built from the reference's materials — timber framing, striped canvas, worn stone — with its use readable from its dressing."
 
 [style.types.biome]
 mode = "extend"
-prompt = "One environment and its materials, no characters."
+prompt = "One environment and its materials, no characters: ground, water, growth, and stone textured throughout at the reference's density, in this biome's own variant of the game's muted natural palette."
 
 [style.types.ui]
 mode = "extend"
-prompt = "One interface plate or icon, centered."
+prompt = "One interface plate or icon, centered, front-on, single object, absolutely no text, letters, or numerals — words are rendered by the game, never baked into art; materials match the world's timber, leather, and worn metal."
 
 [style.types.vfx]
 mode = "extend"
-prompt = "One effect burst, centered, plain background."
+prompt = "One effect burst, centered, plain background, readable as a single shape at sprite size; the one place saturation may spike — briefly, and on purpose."
 
 [style.types.story-scene]
 # Story scenes are a different register on purpose: this lock REPLACES the game
