@@ -67,6 +67,10 @@ Decided (Vira, 2026-12-07, design inbox and skills talk-through):
   no-solo-fallback rule. (Campfires otherwise exist in the
   placement roster, per `design/systems/dungeon-generation.md`;
   this rule is about what they may not unlock.)
+- **The session shape is settled** (Vira, 2026-12-07, hub
+  chat): the synergy lives inside co-op's locked-party runs —
+  the partner is a fellow party member in the same run, under
+  the party lock in `design/systems/co-op.md`.
 
 ## Questions this doc must answer
 

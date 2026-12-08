@@ -161,7 +161,11 @@ name:
 ## Still open
 
 - Co-op's flow questions (host model, drop-in/drop-out, a guest's
-  run state) are named open follow-ons in `design/overview.md`;
-  legs and session scoping above are written single-player-first
-  and must be revisited — by amending this doc — when co-op design
-  reaches them. No answer is assumed here.
+  run state) were named open follow-ons in `design/overview.md`
+  and are now settled in `design/systems/co-op.md` (runs only;
+  ready-up between runs; the party locked for the run; guests
+  bring their own characters). Legs and session scoping above
+  are written single-player-first and must still be revisited —
+  by amending this doc — when co-op implementation reaches
+  them; the answers they must land are the co-op doc's, not
+  assumed here.

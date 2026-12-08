@@ -150,13 +150,20 @@ replaces the demo's non-goals list: every demo bound is lifted
   `design/systems/skills/cooking.md` (a fishing player cooks
   in-dungeon only with a geared woodcutting partner present,
   no solo fallback) is written against this scope.
-  - **Named open follow-ons — flagged here, settled nowhere
-    yet:** the host model; drop-in/drop-out; how a guest's
-    character and run state are handled; party-size scaling
-    of encounter and spawn budgets. Each is settled in the
-    doc that owns it (save, boot-and-flow, combat,
-    enemy-ai) when co-op design reaches it; no doc may
-    silently assume an answer in the meantime.
+  - **The follow-ons are settled** (Vira, 2026-12-07, hub
+    chat) in `design/systems/co-op.md`, which owns the
+    session shape: the host model is **runs only** (hubs and
+    campaigns stay solo; the run is the shared space); the
+    session persists across runs, with **ready-up between
+    runs** from each player's own hub; the **party is locked
+    for the run** once it starts; guests bring **their own
+    characters** from their own campaigns; progression is
+    gated by a **reward cap** (anyone may join any run, but
+    gains resolve at the character's own depth band); and
+    **spawning scales with party size** — more enemies and
+    tougher ones. The pieces co-op touches stay owned by
+    their docs (boot-and-flow, progression, enemy-ai, save),
+    implemented under the co-op doc's law.
 
 ## Locked flavour
 
