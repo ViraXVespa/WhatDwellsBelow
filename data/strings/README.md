@@ -28,6 +28,14 @@ text it was made from); it is data about the tables, not a table.
 A key in a non-source table that the source set does not define is
 an orphan and fails validation — translations never invent keys.
 
+The source table's `subject.*` family is not hand-authored: it is
+ingested from the DepthDriver export by the subject-string ingest
+(`tools/ingest_strings.py`, designed in
+`design/content/content-pipeline.md` — the text-key junction), which
+rewrites that family to match the export exactly. Edit a subject's
+wording in DepthDriver and re-run the ingest; never edit a
+`subject.*` value here.
+
 Code looks strings up through the localization service (codemap row
 CM-systems-loc), never by reading these files. Lookup order: active
 language, then the source language. A key missing from the source
