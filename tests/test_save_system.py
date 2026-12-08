@@ -34,7 +34,7 @@ SYNTHETIC_STORES = {"testwidget", "testfloor"}
 # (save.md: domain stores plug in through the same registry);
 # each carries a golden from its first shipped version, loaded
 # and validated by its own system's behavioural check.
-DOMAIN_STORES = {"quests", "inventory", "progression", "recipes", "hub"}
+DOMAIN_STORES = {"quests", "inventory", "progression", "recipes", "hub", "dialogue"}
 
 
 def canonical_json(value):
