@@ -66,6 +66,8 @@ var _loc: LocService
 var _save: SaveService
 var _progression: ProgressionService
 var _quests: QuestService
+var _story: StoryService
+var _dialogue: DialogueService
 var _combat: CombatService
 var _inventory: InventoryService
 var _making: MakingService
@@ -122,6 +124,26 @@ func bind_progression(progression: ProgressionService) -> void:
 ## hub renders the unit this lifecycle keeps open.
 func bind_quests(quests: QuestService) -> void:
 	_quests = quests
+
+
+## The composer hands flow the story service: the title → hub
+## leg opens the character's story state (the progression
+## flags and the interaction log the condition evaluator
+## judges) at the same choice, and return to title closes it.
+## It opens before the dialogue runtime that evaluates
+## through it.
+func bind_story(story: StoryService) -> void:
+	_story = story
+
+
+## The composer hands flow the dialogue service: its state
+## (choices, visits, pool rotation) rides the same lifecycle —
+## opened at character choice, after the story state its
+## conditions read, and closed at return to title. The
+## dialogue box composes over the open service through the
+## dialogue() handover below.
+func bind_dialogue(dialogue: DialogueService) -> void:
+	_dialogue = dialogue
 
 
 ## The composer hands flow the combat service: flow drives its
@@ -190,6 +212,14 @@ func roster() -> RosterService:
 
 func quests() -> QuestService:
 	return _quests
+
+
+func story() -> StoryService:
+	return _story
+
+
+func dialogue() -> DialogueService:
+	return _dialogue
 
 
 func combat() -> CombatService:
@@ -283,6 +313,20 @@ func leg_title_to_hub(character_id: String) -> bool:
 		if _quests != null:
 			if not _quests.open_character(character_id):
 				return false
+		# The story state opens on the same choice: the flags
+		# and interaction log the condition evaluator judges
+		# are this character's facts, loaded before anything
+		# can ask what their story allows.
+		if _story != null:
+			if not _story.open_character(character_id):
+				return false
+		# The dialogue state opens after it: conversations
+		# read the story state their lines' conditions judge,
+		# and the runtime's own facts (choices, visits, pool
+		# rotation) are per-character like every domain's.
+		if _dialogue != null:
+			if not _dialogue.open_character(character_id):
+				return false
 		# Combat opens on the same choice: the delver takes the
 		# field in the hub (the practice yard is its host there),
 		# with the loadout the character record's starting
@@ -319,6 +363,10 @@ func leg_title_to_hub(character_id: String) -> bool:
 			_progression.close_character()
 		if _quests != null:
 			_quests.close_character()
+		if _story != null:
+			_story.close_character()
+		if _dialogue != null:
+			_dialogue.close_character()
 		if _combat != null:
 			_combat.close_character()
 		if _inventory != null:
@@ -529,13 +577,18 @@ func leg_to_title() -> bool:
 			func() -> Node: return _instantiate(MENU_SCENE))
 	if ok:
 		# The session is destroyed, so its attachments go with it:
-		# progression, the quest unit, combat, and the domain
-		# stores leg 1 opened (inventory, making, hub) close on
-		# the character they were opened for.
+		# progression, the quest unit, the story and dialogue
+		# state, combat, and the domain stores leg 1 opened
+		# (inventory, making, hub) close on the character they
+		# were opened for.
 		if _progression != null:
 			_progression.close_character()
 		if _quests != null:
 			_quests.close_character()
+		if _story != null:
+			_story.close_character()
+		if _dialogue != null:
+			_dialogue.close_character()
 		if _combat != null:
 			_combat.close_character()
 		if _inventory != null:

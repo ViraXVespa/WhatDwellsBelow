@@ -85,7 +85,9 @@ class TestFlowShape(unittest.TestCase):
         main = _read("game/main.gd")
         for service, member in (("InventoryService", "_inventory"),
                                 ("MakingService", "_making"),
-                                ("HubService", "_hub")):
+                                ("HubService", "_hub"),
+                                ("StoryService", "_story"),
+                                ("DialogueService", "_dialogue")):
             bind = "bind_%s(" % member.strip("_")
             self.assertIn("func %s" % bind, flow, service)
             self.assertIn("%s.open_character(character_id)" % member,
