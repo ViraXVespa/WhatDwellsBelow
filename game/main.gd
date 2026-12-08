@@ -18,6 +18,7 @@ var _inventory: InventoryService
 var _gathering: GatheringService
 var _making: MakingService
 var _hub: HubService
+var _dialogue: DialogueService
 var _combat: CombatService
 var _input: InputService
 var _settings: SettingsService
@@ -102,6 +103,17 @@ func _ready() -> void:
 	_hub.register_store()
 	_hub.bind_progression(_progression)
 	_hub.bind_inventory(_inventory)
+	# The dialogue runtime (story-and-dialogue.md): the tree
+	# walk and the talk pools over the dialogue domain store.
+	# Its conditions read the quest unit and the progression
+	# record through their own doors, bound here; its trees
+	# arrive through register_tree() when DepthDriver story
+	# content flows (the export reader is their door then).
+	_dialogue = DialogueService.new()
+	_dialogue.bind(_save, _loc)
+	_dialogue.register_store()
+	_dialogue.bind_quests(_quests)
+	_dialogue.bind_progression(_progression)
 	_audio = AudioService.new()
 	add_child(_audio)
 	_flow = FlowService.new()
@@ -124,6 +136,7 @@ func _ready() -> void:
 	_flow.bind_inventory(_inventory)
 	_flow.bind_making(_making)
 	_flow.bind_hub(_hub)
+	_flow.bind_dialogue(_dialogue)
 	# Flow also hands the roster, settings, and input services
 	# to the spaces it installs: the title and the hub compose
 	# their screens (roster home, notice board, the title's
@@ -182,6 +195,7 @@ func _boot_smoke() -> void:
 	problems.append_array(_gathering_smoke())
 	problems.append_array(_making_smoke())
 	problems.append_array(_hub_smoke())
+	problems.append_array(_dialogue_smoke())
 	problems.append_array(_combat_smoke())
 	problems.append_array(await _input_smoke())
 	problems.append_array(await _menus_smoke())
@@ -638,6 +652,62 @@ func _hub_smoke() -> Array[String]:
 ## the core's primary lands on a training dummy through the
 ## texel seam and costs no mana, and the equipped special
 ## spends its mana. The full behaviour (swap rules, i-frames,
+## Dialogue verification, part of the boot smoke: the runtime
+## over smoke-rooted services (player saves are never
+## touched) — the dialogue store registers and opens, the
+## ERROR fixture's minimal tree (the back-door room's
+## dialogue test, design/world/hub.md) registers and walks
+## to its one line, resolved through the string door, and
+## the visit the walk counted round-trips through the store.
+## The fixture trees ship with the checks
+## (tests/fixtures/dialogue/) — they are runtime fixtures,
+## not content; real trees arrive through the DepthDriver
+## export. The full discipline (the condition vocabulary,
+## branching by state, choice recording, the talk pools,
+## validation) is proven by tests/dialogue_check.gd; this is
+## the boot-level vital sign.
+func _dialogue_smoke() -> Array[String]:
+	var problems: Array[String] = []
+	_wipe_dir("user://wdb_dialogue_smoke")
+	var smoke := SaveService.new("user://wdb_dialogue_smoke")
+	smoke.bind_loc(_loc)
+	smoke.register_core_stores()
+	var dialogue := DialogueService.new()
+	dialogue.bind(smoke, _loc)
+	if not dialogue.register_store():
+		problems.append("dialogue smoke: domain store registration failed")
+	if not dialogue.open_character("smoke-delver"):
+		problems.append("dialogue smoke: opening the smoke character failed")
+	var fixtures: Variant = JSON.parse_string(FileAccess.get_file_as_string(
+			"res://tests/fixtures/dialogue/fixtures.json"))
+	if typeof(fixtures) != TYPE_DICTIONARY:
+		problems.append("dialogue smoke: the fixture file did not parse")
+		return problems
+	for tree in (fixtures as Dictionary).get("trees", []):
+		var registered := dialogue.register_tree(tree)
+		if str(registered.get("status", "")) != "registered":
+			problems.append("dialogue smoke: fixture tree refused: %s" % str(registered))
+	var started := dialogue.start("error-room")
+	if str(started.get("status", "")) != "started":
+		problems.append("dialogue smoke: the ERROR walk did not start: %s" % str(started))
+	var view := dialogue.current()
+	if str(view.get("text", "")) != "I AM ERROR.":
+		problems.append("dialogue smoke: the ERROR line did not resolve: %s" % str(view))
+	if str(dialogue.advance().get("status", "")) != "ended":
+		problems.append("dialogue smoke: the ERROR walk did not end after its line")
+	if not dialogue.close_character():
+		problems.append("dialogue smoke: closing the character failed")
+	if not dialogue.open_character("smoke-delver"):
+		problems.append("dialogue smoke: reopening the smoke character failed")
+	if dialogue.visit_count("error-room", "only") != 1:
+		problems.append("dialogue smoke: the visit did not round-trip")
+	problems.append_array(dialogue.problems())
+	problems.append_array(smoke.problems())
+	if problems.is_empty():
+		print("WDB DIALOGUE SMOKE OK trees=%d line=1" % dialogue.tree_ids().size())
+	return problems
+
+
 ## hit-stop, XP pairings, death) is proven by
 ## tests/combat_check.gd; this is the boot-level vital sign.
 func _combat_smoke() -> Array[String]:
@@ -793,6 +863,12 @@ func _flow_smoke(visited: Array[String]) -> Array[String]:
 	smoke_hub.bind_progression(smoke_prog)
 	smoke_hub.bind_inventory(smoke_gear)
 	_flow.bind_hub(smoke_hub)
+	var smoke_dialogue := DialogueService.new()
+	smoke_dialogue.bind(smoke, _loc)
+	smoke_dialogue.register_store()
+	smoke_dialogue.bind_quests(smoke_quests)
+	smoke_dialogue.bind_progression(smoke_prog)
+	_flow.bind_dialogue(smoke_dialogue)
 	_flow.bind_roster(roster)
 	# The run-end leg now presents the recap and waits for its
 	# Continue; the smoke drives the screen's own seam — skip the
@@ -806,7 +882,7 @@ func _flow_smoke(visited: Array[String]) -> Array[String]:
 	else:
 		problems.append("flow smoke: leg title->hub failed")
 	if not smoke_gear.is_open() or not smoke_making.is_open() \
-			or not smoke_hub.is_open():
+			or not smoke_hub.is_open() or not smoke_dialogue.is_open():
 		problems.append("flow smoke: leg title->hub left a domain store closed")
 	if await _flow.leg_hub_to_dungeon(1):
 		visited.append(_flow.current_space())
@@ -829,7 +905,8 @@ func _flow_smoke(visited: Array[String]) -> Array[String]:
 		problems.append("flow smoke: leg any->title failed")
 	if _flow.has_campaign():
 		problems.append("flow smoke: the campaign session survived return to title")
-	if smoke_gear.is_open() or smoke_making.is_open() or smoke_hub.is_open():
+	if smoke_gear.is_open() or smoke_making.is_open() or smoke_hub.is_open() \
+			or smoke_dialogue.is_open():
 		problems.append("flow smoke: return to title left a domain store open")
 	_flow.recap_presented.disconnect(dismiss_recap)
 	problems.append_array(_flow.problems())
@@ -841,6 +918,7 @@ func _flow_smoke(visited: Array[String]) -> Array[String]:
 	_flow.bind_inventory(_inventory)
 	_flow.bind_making(_making)
 	_flow.bind_hub(_hub)
+	_flow.bind_dialogue(_dialogue)
 	_flow.bind_roster(_roster)
 	if problems.is_empty():
 		print("WDB FLOW SMOKE OK legs=5 modal=1")
@@ -894,6 +972,11 @@ func _menus_smoke() -> Array[String]:
 	smoke_hub.register_store()
 	smoke_hub.bind_inventory(smoke_gear)
 	_flow.bind_hub(smoke_hub)
+	var smoke_dialogue := DialogueService.new()
+	smoke_dialogue.bind(smoke, _loc)
+	smoke_dialogue.register_store()
+	smoke_dialogue.bind_quests(smoke_quests)
+	_flow.bind_dialogue(smoke_dialogue)
 	_flow.bind_roster(roster)
 	_flow.bind_save(smoke)
 	if not await _flow.leg_title_to_hub(str(created.get("character_id", ""))):
@@ -959,6 +1042,7 @@ func _menus_smoke() -> Array[String]:
 	_flow.bind_inventory(_inventory)
 	_flow.bind_making(_making)
 	_flow.bind_hub(_hub)
+	_flow.bind_dialogue(_dialogue)
 	_flow.bind_roster(_roster)
 	problems.append_array(smoke.problems())
 	if problems.is_empty():

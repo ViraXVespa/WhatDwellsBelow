@@ -70,6 +70,7 @@ var _combat: CombatService
 var _inventory: InventoryService
 var _making: MakingService
 var _hub: HubService
+var _dialogue: DialogueService
 var _roster: RosterService
 var _settings: SettingsService
 var _input: InputService
@@ -165,6 +166,17 @@ func bind_hub(hub: HubService) -> void:
 	_hub = hub
 
 
+## The composer hands flow the dialogue service: the dialogue
+## state rides the same lifecycle — opened at character choice
+## (after the quest unit and the progression record its
+## conditions read, so a conversation in the hub's first
+## moments already evaluates against them) and closed at
+## return to title. Spaces reach the open service through
+## the dialogue() handover below to present conversations.
+func bind_dialogue(dialogue: DialogueService) -> void:
+	_dialogue = dialogue
+
+
 ## The composer hands flow the roster, settings, and input
 ## services — not for flow's own use (flow holds none of their
 ## state), but for the handover to spaces: the title and the hub
@@ -206,6 +218,10 @@ func making() -> MakingService:
 
 func hub_service() -> HubService:
 	return _hub
+
+
+func dialogue() -> DialogueService:
+	return _dialogue
 
 
 func settings_service() -> SettingsService:
@@ -311,6 +327,11 @@ func leg_title_to_hub(character_id: String) -> bool:
 		if _hub != null:
 			if not _hub.open_character(character_id):
 				return false
+		# The dialogue state opens on the same choice, after
+		# the quest unit and progression its conditions read.
+		if _dialogue != null:
+			if not _dialogue.open_character(character_id):
+				return false
 		return true
 	var ok := await _run_leg(LEG_TITLE_TO_HUB, "hub", seam,
 			func() -> Node: return _instantiate(HUB_SCENE))
@@ -327,6 +348,8 @@ func leg_title_to_hub(character_id: String) -> bool:
 			_making.close_character()
 		if _hub != null:
 			_hub.close_character()
+		if _dialogue != null:
+			_dialogue.close_character()
 		_session = null
 	return ok
 
@@ -544,6 +567,8 @@ func leg_to_title() -> bool:
 			_making.close_character()
 		if _hub != null:
 			_hub.close_character()
+		if _dialogue != null:
+			_dialogue.close_character()
 		_session = null
 	return ok
 

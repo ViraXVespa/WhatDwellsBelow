@@ -1,0 +1,29 @@
+{
+	"checksum": "ae594a5c36b0f6693e40575cf05cbaa8b48a36d6d42bb13f52c8cca98964663f",
+	"data": {
+		"flags": {
+			"met-ikael": true
+		},
+		"choices": {
+			"ikael-greeted-politely": 1
+		},
+		"visits": {
+			"error-room/only": 1,
+			"ikael-desk/greet-first": 1,
+			"ikael-desk/start": 2
+		},
+		"pools": {
+			"ikael-ambient": {
+				"seen": [
+					0,
+					1
+				],
+				"last": 1,
+				"once_done": true
+			}
+		}
+	},
+	"format": "wdb.save.store/1",
+	"schema_version": 1,
+	"store": "dialogue"
+}
