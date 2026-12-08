@@ -4,3 +4,8 @@ __pycache__/
 # Godot (editor state and import cache are per-machine)
 .godot/
 *.tmp
+
+# GameRight shot-run output (protocol/shot-protocol.md); the
+# .gdignore keeps Godot from importing the captured frames.
+/_logs/*
+!/_logs/.gdignore
