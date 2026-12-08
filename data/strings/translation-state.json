@@ -73,6 +73,126 @@
         "status": "draft",
         "value_hash": "de5478bead456af7"
       },
+      "affix.ability_power": {
+        "engine": "offline",
+        "source_hash": "ec30681cec61cacc",
+        "status": "draft",
+        "value_hash": "de8688fca482c591"
+      },
+      "affix.attack_speed": {
+        "engine": "offline",
+        "source_hash": "736e26ef215e2adc",
+        "status": "draft",
+        "value_hash": "64e3c03127969742"
+      },
+      "affix.block": {
+        "engine": "offline",
+        "source_hash": "211d0bb8cf4f5b52",
+        "status": "draft",
+        "value_hash": "e6ed68c051c665ec"
+      },
+      "affix.cooldown_reduction": {
+        "engine": "offline",
+        "source_hash": "c217f67003444a3b",
+        "status": "draft",
+        "value_hash": "a36f4e971987a755"
+      },
+      "affix.damage": {
+        "engine": "offline",
+        "source_hash": "0c874f581a4534f1",
+        "status": "draft",
+        "value_hash": "139897ef68861e52"
+      },
+      "affix.defense": {
+        "engine": "offline",
+        "source_hash": "6d3b491cc4b3b8c9",
+        "status": "draft",
+        "value_hash": "33d2d821f1837184"
+      },
+      "affix.double_yield_chance": {
+        "engine": "offline",
+        "source_hash": "59db2252866bf2af",
+        "status": "draft",
+        "value_hash": "92dd33d6aa212446"
+      },
+      "affix.elemental_damage": {
+        "engine": "offline",
+        "source_hash": "997009dab2e9d33d",
+        "status": "draft",
+        "value_hash": "d5cd5ac963d3c443"
+      },
+      "affix.elemental_resist": {
+        "engine": "offline",
+        "source_hash": "4444b591a0418f4b",
+        "status": "draft",
+        "value_hash": "43ee92552e18f9c1"
+      },
+      "affix.elemental_status": {
+        "engine": "offline",
+        "source_hash": "54bf260fb60057d4",
+        "status": "draft",
+        "value_hash": "4e06425451e683ea"
+      },
+      "affix.gather_power": {
+        "engine": "offline",
+        "source_hash": "2fb5028337f94b3f",
+        "status": "draft",
+        "value_hash": "bff4fd188b13ad26"
+      },
+      "affix.gather_speed": {
+        "engine": "offline",
+        "source_hash": "01ec268f38e3a77a",
+        "status": "draft",
+        "value_hash": "bd3584019cd9a912"
+      },
+      "affix.life_steal": {
+        "engine": "offline",
+        "source_hash": "36bf64543f2a5044",
+        "status": "draft",
+        "value_hash": "ce29f80a3ea0a543"
+      },
+      "affix.node_preservation": {
+        "engine": "offline",
+        "source_hash": "88daf28e7e67306e",
+        "status": "draft",
+        "value_hash": "b3b8f14663f681b1"
+      },
+      "affix.projectile_modifier": {
+        "engine": "offline",
+        "source_hash": "12eecc9e18c807e0",
+        "status": "draft",
+        "value_hash": "806691800ea63c9e"
+      },
+      "affix.rare_find_chance": {
+        "engine": "offline",
+        "source_hash": "54bc669ada615879",
+        "status": "draft",
+        "value_hash": "2d849451edd39795"
+      },
+      "affix.resource_on_hit": {
+        "engine": "offline",
+        "source_hash": "1c37ec7ffc7ba535",
+        "status": "draft",
+        "value_hash": "e8692ebacbf77976"
+      },
+      "affix.splash": {
+        "engine": "offline",
+        "source_hash": "c3fa854c3d0cb745",
+        "status": "draft",
+        "value_hash": "a4c5c46746d93e91"
+      },
+      "affix.thorns": {
+        "engine": "offline",
+        "source_hash": "d20c5a45f3025088",
+        "status": "draft",
+        "value_hash": "87a51de60163225f"
+      },
+      "affix.yield_chance": {
+        "engine": "offline",
+        "source_hash": "9579858855d59000",
+        "status": "draft",
+        "value_hash": "a601c8c582db772c"
+      },
       "board.abandon": {
         "engine": "offline",
         "source_hash": "d09252c46a7b55e6",
@@ -319,6 +439,252 @@
         "status": "draft",
         "value_hash": "b3fbd0f0332194eb"
       },
+      "inventory.action_refused": {
+        "engine": "offline",
+        "source_hash": "7b60aa169d77d4b7",
+        "status": "draft",
+        "value_hash": "b12e17097f0a5286"
+      },
+      "inventory.at_risk": {
+        "engine": "offline",
+        "source_hash": "bd922fca36f5c16a",
+        "status": "draft",
+        "value_hash": "66898181a1363787"
+      },
+      "inventory.bag_full": {
+        "engine": "offline",
+        "source_hash": "fa08212292334dda",
+        "status": "draft",
+        "value_hash": "44ab79e248d76c56"
+      },
+      "inventory.card.affix": {
+        "engine": "offline",
+        "source_hash": "203426f655b2707d",
+        "status": "draft",
+        "value_hash": "b6ac8436b8547061"
+      },
+      "inventory.card.artifact_note": {
+        "engine": "offline",
+        "source_hash": "211848cfc06eef96",
+        "status": "draft",
+        "value_hash": "53b5e685bf1488cf"
+      },
+      "inventory.card.at_risk": {
+        "engine": "offline",
+        "source_hash": "42999c5fc340bbf8",
+        "status": "draft",
+        "value_hash": "934ebea1c276a1a8"
+      },
+      "inventory.card.charges": {
+        "engine": "offline",
+        "source_hash": "c762639f2c2a1f35",
+        "status": "draft",
+        "value_hash": "b6a0a856d10e3a2f"
+      },
+      "inventory.card.count": {
+        "engine": "offline",
+        "source_hash": "5f7024f36fb1cf08",
+        "status": "draft",
+        "value_hash": "11fa4a92ee926e1c"
+      },
+      "inventory.card.coverage": {
+        "engine": "offline",
+        "source_hash": "e84c82e069a27b1f",
+        "status": "draft",
+        "value_hash": "837ff686afac6f86"
+      },
+      "inventory.card.heal": {
+        "engine": "offline",
+        "source_hash": "13c23120089bf631",
+        "status": "draft",
+        "value_hash": "fed6159e99453d7b"
+      },
+      "inventory.card.item_level": {
+        "engine": "offline",
+        "source_hash": "f58f1fdd05ceb6ef",
+        "status": "draft",
+        "value_hash": "da67322a311cba43"
+      },
+      "inventory.card.luck": {
+        "engine": "offline",
+        "source_hash": "174b703cc3a95ae6",
+        "status": "draft",
+        "value_hash": "de9b23aeee0f3b3b"
+      },
+      "inventory.card.quality": {
+        "engine": "offline",
+        "source_hash": "4272ce9674e71ca4",
+        "status": "draft",
+        "value_hash": "6d0c5c67936df87d"
+      },
+      "inventory.card.rarity": {
+        "engine": "offline",
+        "source_hash": "b8ab3a3629dab6e2",
+        "status": "draft",
+        "value_hash": "447f272d4b8ef504"
+      },
+      "inventory.card.set": {
+        "engine": "offline",
+        "source_hash": "39b826ab739dd78b",
+        "status": "draft",
+        "value_hash": "f56d64230c2ed766"
+      },
+      "inventory.charges": {
+        "engine": "offline",
+        "source_hash": "9b86600adaf4269e",
+        "status": "draft",
+        "value_hash": "84e59a9664a632fd"
+      },
+      "inventory.consumables_header": {
+        "engine": "offline",
+        "source_hash": "7cb53ac08582f52d",
+        "status": "draft",
+        "value_hash": "a45f5777fb528630"
+      },
+      "inventory.count": {
+        "engine": "offline",
+        "source_hash": "8f5a16b1b0a76061",
+        "status": "draft",
+        "value_hash": "f74b60db50a3facf"
+      },
+      "inventory.empty": {
+        "engine": "offline",
+        "source_hash": "f41bf2acb73be813",
+        "status": "draft",
+        "value_hash": "e656d3ebc3f0b282"
+      },
+      "inventory.equip": {
+        "engine": "offline",
+        "source_hash": "885fd3041d12884b",
+        "status": "draft",
+        "value_hash": "e163edb99841cba5"
+      },
+      "inventory.equipped_header": {
+        "engine": "offline",
+        "source_hash": "c4dc8a3877a429eb",
+        "status": "draft",
+        "value_hash": "e99ddac45e92fec4"
+      },
+      "inventory.equipped_potion": {
+        "engine": "offline",
+        "source_hash": "a2802beb2fdae3a6",
+        "status": "draft",
+        "value_hash": "7cf65780751c9fa5"
+      },
+      "inventory.gear_header": {
+        "engine": "offline",
+        "source_hash": "d6eaec65e74285ce",
+        "status": "draft",
+        "value_hash": "0e7cc2f8dbd3ba35"
+      },
+      "inventory.kind.artifact": {
+        "engine": "offline",
+        "source_hash": "e06171a1c467f2d4",
+        "status": "draft",
+        "value_hash": "7cb55e670d5229dc"
+      },
+      "inventory.materials_header": {
+        "engine": "offline",
+        "source_hash": "fd10a146e9625bfd",
+        "status": "draft",
+        "value_hash": "e823d40db5e6a971"
+      },
+      "inventory.no_delver": {
+        "engine": "offline",
+        "source_hash": "2b07ca238968d368",
+        "status": "draft",
+        "value_hash": "617eb5f13db7295f"
+      },
+      "inventory.no_potion": {
+        "engine": "offline",
+        "source_hash": "f10c5edbcfeb5aa6",
+        "status": "draft",
+        "value_hash": "0ae42925fe5b0ba8"
+      },
+      "inventory.rarity.blue": {
+        "engine": "offline",
+        "source_hash": "ec7d56a01607001e",
+        "status": "draft",
+        "value_hash": "fc79dfe758d1c4cb"
+      },
+      "inventory.rarity.green": {
+        "engine": "offline",
+        "source_hash": "d486dfbd5fb57834",
+        "status": "draft",
+        "value_hash": "d6f1106967c2c74b"
+      },
+      "inventory.rarity.orange": {
+        "engine": "offline",
+        "source_hash": "78e7771b8b46e11d",
+        "status": "draft",
+        "value_hash": "bdd07db10d60cd54"
+      },
+      "inventory.rarity.purple": {
+        "engine": "offline",
+        "source_hash": "7d465fb9b9314846",
+        "status": "draft",
+        "value_hash": "5db087242fe17810"
+      },
+      "inventory.rarity.red": {
+        "engine": "offline",
+        "source_hash": "ba19e9c3d5f49882",
+        "status": "draft",
+        "value_hash": "29796503e9d194c4"
+      },
+      "inventory.rarity.white": {
+        "engine": "offline",
+        "source_hash": "3495e757855a5c67",
+        "status": "draft",
+        "value_hash": "02d4804abce6dce2"
+      },
+      "inventory.row.gear": {
+        "engine": "offline",
+        "source_hash": "4fae1f2143307977",
+        "status": "draft",
+        "value_hash": "0e1f161a48b581d2"
+      },
+      "inventory.salvage": {
+        "engine": "offline",
+        "source_hash": "75f34b26c92bf9cb",
+        "status": "draft",
+        "value_hash": "acf13ef79374db82"
+      },
+      "inventory.salvage_confirm": {
+        "engine": "offline",
+        "source_hash": "620128644eddb52f",
+        "status": "draft",
+        "value_hash": "f11e15cfe0b0202d"
+      },
+      "inventory.salvage_kept": {
+        "engine": "offline",
+        "source_hash": "f9903aefeb3bd351",
+        "status": "draft",
+        "value_hash": "2be8a5d31c75a6bc"
+      },
+      "inventory.salvaged": {
+        "engine": "offline",
+        "source_hash": "1829c632e8f9438c",
+        "status": "draft",
+        "value_hash": "b44f6e991fa5a97a"
+      },
+      "inventory.use": {
+        "engine": "offline",
+        "source_hash": "c36d819e7bc6d2b7",
+        "status": "draft",
+        "value_hash": "b3fbd0f0332194eb"
+      },
+      "inventory.used_food": {
+        "engine": "offline",
+        "source_hash": "ad45d3d0161927bd",
+        "status": "draft",
+        "value_hash": "d70db6d85726b49b"
+      },
+      "inventory.used_potion": {
+        "engine": "offline",
+        "source_hash": "edb97c1801d58eae",
+        "status": "draft",
+        "value_hash": "b564b4a986e9cdab"
+      },
       "menu.abilities.equipped": {
         "engine": "offline",
         "source_hash": "c4dc8a3877a429eb",
@@ -405,9 +771,9 @@
       },
       "menu.inventory.note": {
         "engine": "offline",
-        "source_hash": "815f31b5a221470d",
+        "source_hash": "d4a72e07f00623f3",
         "status": "draft",
-        "value_hash": "302559deb043b210"
+        "value_hash": "4edfd67acf9337cd"
       },
       "menu.new_game": {
         "engine": "offline",
@@ -1251,6 +1617,126 @@
         "status": "draft",
         "value_hash": "de5478bead456af7"
       },
+      "affix.ability_power": {
+        "engine": "offline",
+        "source_hash": "ec30681cec61cacc",
+        "status": "draft",
+        "value_hash": "de8688fca482c591"
+      },
+      "affix.attack_speed": {
+        "engine": "offline",
+        "source_hash": "736e26ef215e2adc",
+        "status": "draft",
+        "value_hash": "64e3c03127969742"
+      },
+      "affix.block": {
+        "engine": "offline",
+        "source_hash": "211d0bb8cf4f5b52",
+        "status": "draft",
+        "value_hash": "e6ed68c051c665ec"
+      },
+      "affix.cooldown_reduction": {
+        "engine": "offline",
+        "source_hash": "c217f67003444a3b",
+        "status": "draft",
+        "value_hash": "a36f4e971987a755"
+      },
+      "affix.damage": {
+        "engine": "offline",
+        "source_hash": "0c874f581a4534f1",
+        "status": "draft",
+        "value_hash": "139897ef68861e52"
+      },
+      "affix.defense": {
+        "engine": "offline",
+        "source_hash": "6d3b491cc4b3b8c9",
+        "status": "draft",
+        "value_hash": "33d2d821f1837184"
+      },
+      "affix.double_yield_chance": {
+        "engine": "offline",
+        "source_hash": "59db2252866bf2af",
+        "status": "draft",
+        "value_hash": "92dd33d6aa212446"
+      },
+      "affix.elemental_damage": {
+        "engine": "offline",
+        "source_hash": "997009dab2e9d33d",
+        "status": "draft",
+        "value_hash": "d5cd5ac963d3c443"
+      },
+      "affix.elemental_resist": {
+        "engine": "offline",
+        "source_hash": "4444b591a0418f4b",
+        "status": "draft",
+        "value_hash": "43ee92552e18f9c1"
+      },
+      "affix.elemental_status": {
+        "engine": "offline",
+        "source_hash": "54bf260fb60057d4",
+        "status": "draft",
+        "value_hash": "4e06425451e683ea"
+      },
+      "affix.gather_power": {
+        "engine": "offline",
+        "source_hash": "2fb5028337f94b3f",
+        "status": "draft",
+        "value_hash": "bff4fd188b13ad26"
+      },
+      "affix.gather_speed": {
+        "engine": "offline",
+        "source_hash": "01ec268f38e3a77a",
+        "status": "draft",
+        "value_hash": "bd3584019cd9a912"
+      },
+      "affix.life_steal": {
+        "engine": "offline",
+        "source_hash": "36bf64543f2a5044",
+        "status": "draft",
+        "value_hash": "ce29f80a3ea0a543"
+      },
+      "affix.node_preservation": {
+        "engine": "offline",
+        "source_hash": "88daf28e7e67306e",
+        "status": "draft",
+        "value_hash": "b3b8f14663f681b1"
+      },
+      "affix.projectile_modifier": {
+        "engine": "offline",
+        "source_hash": "12eecc9e18c807e0",
+        "status": "draft",
+        "value_hash": "806691800ea63c9e"
+      },
+      "affix.rare_find_chance": {
+        "engine": "offline",
+        "source_hash": "54bc669ada615879",
+        "status": "draft",
+        "value_hash": "2d849451edd39795"
+      },
+      "affix.resource_on_hit": {
+        "engine": "offline",
+        "source_hash": "1c37ec7ffc7ba535",
+        "status": "draft",
+        "value_hash": "e8692ebacbf77976"
+      },
+      "affix.splash": {
+        "engine": "offline",
+        "source_hash": "c3fa854c3d0cb745",
+        "status": "draft",
+        "value_hash": "a4c5c46746d93e91"
+      },
+      "affix.thorns": {
+        "engine": "offline",
+        "source_hash": "d20c5a45f3025088",
+        "status": "draft",
+        "value_hash": "87a51de60163225f"
+      },
+      "affix.yield_chance": {
+        "engine": "offline",
+        "source_hash": "9579858855d59000",
+        "status": "draft",
+        "value_hash": "a601c8c582db772c"
+      },
       "board.abandon": {
         "engine": "offline",
         "source_hash": "d09252c46a7b55e6",
@@ -1497,6 +1983,252 @@
         "status": "draft",
         "value_hash": "b3fbd0f0332194eb"
       },
+      "inventory.action_refused": {
+        "engine": "offline",
+        "source_hash": "7b60aa169d77d4b7",
+        "status": "draft",
+        "value_hash": "b12e17097f0a5286"
+      },
+      "inventory.at_risk": {
+        "engine": "offline",
+        "source_hash": "bd922fca36f5c16a",
+        "status": "draft",
+        "value_hash": "66898181a1363787"
+      },
+      "inventory.bag_full": {
+        "engine": "offline",
+        "source_hash": "fa08212292334dda",
+        "status": "draft",
+        "value_hash": "44ab79e248d76c56"
+      },
+      "inventory.card.affix": {
+        "engine": "offline",
+        "source_hash": "203426f655b2707d",
+        "status": "draft",
+        "value_hash": "b6ac8436b8547061"
+      },
+      "inventory.card.artifact_note": {
+        "engine": "offline",
+        "source_hash": "211848cfc06eef96",
+        "status": "draft",
+        "value_hash": "53b5e685bf1488cf"
+      },
+      "inventory.card.at_risk": {
+        "engine": "offline",
+        "source_hash": "42999c5fc340bbf8",
+        "status": "draft",
+        "value_hash": "934ebea1c276a1a8"
+      },
+      "inventory.card.charges": {
+        "engine": "offline",
+        "source_hash": "c762639f2c2a1f35",
+        "status": "draft",
+        "value_hash": "b6a0a856d10e3a2f"
+      },
+      "inventory.card.count": {
+        "engine": "offline",
+        "source_hash": "5f7024f36fb1cf08",
+        "status": "draft",
+        "value_hash": "11fa4a92ee926e1c"
+      },
+      "inventory.card.coverage": {
+        "engine": "offline",
+        "source_hash": "e84c82e069a27b1f",
+        "status": "draft",
+        "value_hash": "837ff686afac6f86"
+      },
+      "inventory.card.heal": {
+        "engine": "offline",
+        "source_hash": "13c23120089bf631",
+        "status": "draft",
+        "value_hash": "fed6159e99453d7b"
+      },
+      "inventory.card.item_level": {
+        "engine": "offline",
+        "source_hash": "f58f1fdd05ceb6ef",
+        "status": "draft",
+        "value_hash": "da67322a311cba43"
+      },
+      "inventory.card.luck": {
+        "engine": "offline",
+        "source_hash": "174b703cc3a95ae6",
+        "status": "draft",
+        "value_hash": "de9b23aeee0f3b3b"
+      },
+      "inventory.card.quality": {
+        "engine": "offline",
+        "source_hash": "4272ce9674e71ca4",
+        "status": "draft",
+        "value_hash": "6d0c5c67936df87d"
+      },
+      "inventory.card.rarity": {
+        "engine": "offline",
+        "source_hash": "b8ab3a3629dab6e2",
+        "status": "draft",
+        "value_hash": "447f272d4b8ef504"
+      },
+      "inventory.card.set": {
+        "engine": "offline",
+        "source_hash": "39b826ab739dd78b",
+        "status": "draft",
+        "value_hash": "f56d64230c2ed766"
+      },
+      "inventory.charges": {
+        "engine": "offline",
+        "source_hash": "9b86600adaf4269e",
+        "status": "draft",
+        "value_hash": "84e59a9664a632fd"
+      },
+      "inventory.consumables_header": {
+        "engine": "offline",
+        "source_hash": "7cb53ac08582f52d",
+        "status": "draft",
+        "value_hash": "a45f5777fb528630"
+      },
+      "inventory.count": {
+        "engine": "offline",
+        "source_hash": "8f5a16b1b0a76061",
+        "status": "draft",
+        "value_hash": "f74b60db50a3facf"
+      },
+      "inventory.empty": {
+        "engine": "offline",
+        "source_hash": "f41bf2acb73be813",
+        "status": "draft",
+        "value_hash": "e656d3ebc3f0b282"
+      },
+      "inventory.equip": {
+        "engine": "offline",
+        "source_hash": "885fd3041d12884b",
+        "status": "draft",
+        "value_hash": "e163edb99841cba5"
+      },
+      "inventory.equipped_header": {
+        "engine": "offline",
+        "source_hash": "c4dc8a3877a429eb",
+        "status": "draft",
+        "value_hash": "e99ddac45e92fec4"
+      },
+      "inventory.equipped_potion": {
+        "engine": "offline",
+        "source_hash": "a2802beb2fdae3a6",
+        "status": "draft",
+        "value_hash": "7cf65780751c9fa5"
+      },
+      "inventory.gear_header": {
+        "engine": "offline",
+        "source_hash": "d6eaec65e74285ce",
+        "status": "draft",
+        "value_hash": "0e7cc2f8dbd3ba35"
+      },
+      "inventory.kind.artifact": {
+        "engine": "offline",
+        "source_hash": "e06171a1c467f2d4",
+        "status": "draft",
+        "value_hash": "7cb55e670d5229dc"
+      },
+      "inventory.materials_header": {
+        "engine": "offline",
+        "source_hash": "fd10a146e9625bfd",
+        "status": "draft",
+        "value_hash": "e823d40db5e6a971"
+      },
+      "inventory.no_delver": {
+        "engine": "offline",
+        "source_hash": "2b07ca238968d368",
+        "status": "draft",
+        "value_hash": "617eb5f13db7295f"
+      },
+      "inventory.no_potion": {
+        "engine": "offline",
+        "source_hash": "f10c5edbcfeb5aa6",
+        "status": "draft",
+        "value_hash": "0ae42925fe5b0ba8"
+      },
+      "inventory.rarity.blue": {
+        "engine": "offline",
+        "source_hash": "ec7d56a01607001e",
+        "status": "draft",
+        "value_hash": "fc79dfe758d1c4cb"
+      },
+      "inventory.rarity.green": {
+        "engine": "offline",
+        "source_hash": "d486dfbd5fb57834",
+        "status": "draft",
+        "value_hash": "d6f1106967c2c74b"
+      },
+      "inventory.rarity.orange": {
+        "engine": "offline",
+        "source_hash": "78e7771b8b46e11d",
+        "status": "draft",
+        "value_hash": "bdd07db10d60cd54"
+      },
+      "inventory.rarity.purple": {
+        "engine": "offline",
+        "source_hash": "7d465fb9b9314846",
+        "status": "draft",
+        "value_hash": "5db087242fe17810"
+      },
+      "inventory.rarity.red": {
+        "engine": "offline",
+        "source_hash": "ba19e9c3d5f49882",
+        "status": "draft",
+        "value_hash": "29796503e9d194c4"
+      },
+      "inventory.rarity.white": {
+        "engine": "offline",
+        "source_hash": "3495e757855a5c67",
+        "status": "draft",
+        "value_hash": "02d4804abce6dce2"
+      },
+      "inventory.row.gear": {
+        "engine": "offline",
+        "source_hash": "4fae1f2143307977",
+        "status": "draft",
+        "value_hash": "0e1f161a48b581d2"
+      },
+      "inventory.salvage": {
+        "engine": "offline",
+        "source_hash": "75f34b26c92bf9cb",
+        "status": "draft",
+        "value_hash": "acf13ef79374db82"
+      },
+      "inventory.salvage_confirm": {
+        "engine": "offline",
+        "source_hash": "620128644eddb52f",
+        "status": "draft",
+        "value_hash": "f11e15cfe0b0202d"
+      },
+      "inventory.salvage_kept": {
+        "engine": "offline",
+        "source_hash": "f9903aefeb3bd351",
+        "status": "draft",
+        "value_hash": "2be8a5d31c75a6bc"
+      },
+      "inventory.salvaged": {
+        "engine": "offline",
+        "source_hash": "1829c632e8f9438c",
+        "status": "draft",
+        "value_hash": "b44f6e991fa5a97a"
+      },
+      "inventory.use": {
+        "engine": "offline",
+        "source_hash": "c36d819e7bc6d2b7",
+        "status": "draft",
+        "value_hash": "b3fbd0f0332194eb"
+      },
+      "inventory.used_food": {
+        "engine": "offline",
+        "source_hash": "ad45d3d0161927bd",
+        "status": "draft",
+        "value_hash": "d70db6d85726b49b"
+      },
+      "inventory.used_potion": {
+        "engine": "offline",
+        "source_hash": "edb97c1801d58eae",
+        "status": "draft",
+        "value_hash": "b564b4a986e9cdab"
+      },
       "menu.abilities.equipped": {
         "engine": "offline",
         "source_hash": "c4dc8a3877a429eb",
@@ -1583,9 +2315,9 @@
       },
       "menu.inventory.note": {
         "engine": "offline",
-        "source_hash": "815f31b5a221470d",
+        "source_hash": "d4a72e07f00623f3",
         "status": "draft",
-        "value_hash": "302559deb043b210"
+        "value_hash": "4edfd67acf9337cd"
       },
       "menu.new_game": {
         "engine": "offline",
@@ -2429,6 +3161,126 @@
         "status": "draft",
         "value_hash": "de5478bead456af7"
       },
+      "affix.ability_power": {
+        "engine": "offline",
+        "source_hash": "ec30681cec61cacc",
+        "status": "draft",
+        "value_hash": "de8688fca482c591"
+      },
+      "affix.attack_speed": {
+        "engine": "offline",
+        "source_hash": "736e26ef215e2adc",
+        "status": "draft",
+        "value_hash": "64e3c03127969742"
+      },
+      "affix.block": {
+        "engine": "offline",
+        "source_hash": "211d0bb8cf4f5b52",
+        "status": "draft",
+        "value_hash": "e6ed68c051c665ec"
+      },
+      "affix.cooldown_reduction": {
+        "engine": "offline",
+        "source_hash": "c217f67003444a3b",
+        "status": "draft",
+        "value_hash": "a36f4e971987a755"
+      },
+      "affix.damage": {
+        "engine": "offline",
+        "source_hash": "0c874f581a4534f1",
+        "status": "draft",
+        "value_hash": "139897ef68861e52"
+      },
+      "affix.defense": {
+        "engine": "offline",
+        "source_hash": "6d3b491cc4b3b8c9",
+        "status": "draft",
+        "value_hash": "33d2d821f1837184"
+      },
+      "affix.double_yield_chance": {
+        "engine": "offline",
+        "source_hash": "59db2252866bf2af",
+        "status": "draft",
+        "value_hash": "92dd33d6aa212446"
+      },
+      "affix.elemental_damage": {
+        "engine": "offline",
+        "source_hash": "997009dab2e9d33d",
+        "status": "draft",
+        "value_hash": "d5cd5ac963d3c443"
+      },
+      "affix.elemental_resist": {
+        "engine": "offline",
+        "source_hash": "4444b591a0418f4b",
+        "status": "draft",
+        "value_hash": "43ee92552e18f9c1"
+      },
+      "affix.elemental_status": {
+        "engine": "offline",
+        "source_hash": "54bf260fb60057d4",
+        "status": "draft",
+        "value_hash": "4e06425451e683ea"
+      },
+      "affix.gather_power": {
+        "engine": "offline",
+        "source_hash": "2fb5028337f94b3f",
+        "status": "draft",
+        "value_hash": "bff4fd188b13ad26"
+      },
+      "affix.gather_speed": {
+        "engine": "offline",
+        "source_hash": "01ec268f38e3a77a",
+        "status": "draft",
+        "value_hash": "bd3584019cd9a912"
+      },
+      "affix.life_steal": {
+        "engine": "offline",
+        "source_hash": "36bf64543f2a5044",
+        "status": "draft",
+        "value_hash": "ce29f80a3ea0a543"
+      },
+      "affix.node_preservation": {
+        "engine": "offline",
+        "source_hash": "88daf28e7e67306e",
+        "status": "draft",
+        "value_hash": "b3b8f14663f681b1"
+      },
+      "affix.projectile_modifier": {
+        "engine": "offline",
+        "source_hash": "12eecc9e18c807e0",
+        "status": "draft",
+        "value_hash": "806691800ea63c9e"
+      },
+      "affix.rare_find_chance": {
+        "engine": "offline",
+        "source_hash": "54bc669ada615879",
+        "status": "draft",
+        "value_hash": "2d849451edd39795"
+      },
+      "affix.resource_on_hit": {
+        "engine": "offline",
+        "source_hash": "1c37ec7ffc7ba535",
+        "status": "draft",
+        "value_hash": "e8692ebacbf77976"
+      },
+      "affix.splash": {
+        "engine": "offline",
+        "source_hash": "c3fa854c3d0cb745",
+        "status": "draft",
+        "value_hash": "a4c5c46746d93e91"
+      },
+      "affix.thorns": {
+        "engine": "offline",
+        "source_hash": "d20c5a45f3025088",
+        "status": "draft",
+        "value_hash": "87a51de60163225f"
+      },
+      "affix.yield_chance": {
+        "engine": "offline",
+        "source_hash": "9579858855d59000",
+        "status": "draft",
+        "value_hash": "a601c8c582db772c"
+      },
       "board.abandon": {
         "engine": "offline",
         "source_hash": "d09252c46a7b55e6",
@@ -2675,6 +3527,252 @@
         "status": "draft",
         "value_hash": "b3fbd0f0332194eb"
       },
+      "inventory.action_refused": {
+        "engine": "offline",
+        "source_hash": "7b60aa169d77d4b7",
+        "status": "draft",
+        "value_hash": "b12e17097f0a5286"
+      },
+      "inventory.at_risk": {
+        "engine": "offline",
+        "source_hash": "bd922fca36f5c16a",
+        "status": "draft",
+        "value_hash": "66898181a1363787"
+      },
+      "inventory.bag_full": {
+        "engine": "offline",
+        "source_hash": "fa08212292334dda",
+        "status": "draft",
+        "value_hash": "44ab79e248d76c56"
+      },
+      "inventory.card.affix": {
+        "engine": "offline",
+        "source_hash": "203426f655b2707d",
+        "status": "draft",
+        "value_hash": "b6ac8436b8547061"
+      },
+      "inventory.card.artifact_note": {
+        "engine": "offline",
+        "source_hash": "211848cfc06eef96",
+        "status": "draft",
+        "value_hash": "53b5e685bf1488cf"
+      },
+      "inventory.card.at_risk": {
+        "engine": "offline",
+        "source_hash": "42999c5fc340bbf8",
+        "status": "draft",
+        "value_hash": "934ebea1c276a1a8"
+      },
+      "inventory.card.charges": {
+        "engine": "offline",
+        "source_hash": "c762639f2c2a1f35",
+        "status": "draft",
+        "value_hash": "b6a0a856d10e3a2f"
+      },
+      "inventory.card.count": {
+        "engine": "offline",
+        "source_hash": "5f7024f36fb1cf08",
+        "status": "draft",
+        "value_hash": "11fa4a92ee926e1c"
+      },
+      "inventory.card.coverage": {
+        "engine": "offline",
+        "source_hash": "e84c82e069a27b1f",
+        "status": "draft",
+        "value_hash": "837ff686afac6f86"
+      },
+      "inventory.card.heal": {
+        "engine": "offline",
+        "source_hash": "13c23120089bf631",
+        "status": "draft",
+        "value_hash": "fed6159e99453d7b"
+      },
+      "inventory.card.item_level": {
+        "engine": "offline",
+        "source_hash": "f58f1fdd05ceb6ef",
+        "status": "draft",
+        "value_hash": "da67322a311cba43"
+      },
+      "inventory.card.luck": {
+        "engine": "offline",
+        "source_hash": "174b703cc3a95ae6",
+        "status": "draft",
+        "value_hash": "de9b23aeee0f3b3b"
+      },
+      "inventory.card.quality": {
+        "engine": "offline",
+        "source_hash": "4272ce9674e71ca4",
+        "status": "draft",
+        "value_hash": "6d0c5c67936df87d"
+      },
+      "inventory.card.rarity": {
+        "engine": "offline",
+        "source_hash": "b8ab3a3629dab6e2",
+        "status": "draft",
+        "value_hash": "447f272d4b8ef504"
+      },
+      "inventory.card.set": {
+        "engine": "offline",
+        "source_hash": "39b826ab739dd78b",
+        "status": "draft",
+        "value_hash": "f56d64230c2ed766"
+      },
+      "inventory.charges": {
+        "engine": "offline",
+        "source_hash": "9b86600adaf4269e",
+        "status": "draft",
+        "value_hash": "84e59a9664a632fd"
+      },
+      "inventory.consumables_header": {
+        "engine": "offline",
+        "source_hash": "7cb53ac08582f52d",
+        "status": "draft",
+        "value_hash": "a45f5777fb528630"
+      },
+      "inventory.count": {
+        "engine": "offline",
+        "source_hash": "8f5a16b1b0a76061",
+        "status": "draft",
+        "value_hash": "f74b60db50a3facf"
+      },
+      "inventory.empty": {
+        "engine": "offline",
+        "source_hash": "f41bf2acb73be813",
+        "status": "draft",
+        "value_hash": "e656d3ebc3f0b282"
+      },
+      "inventory.equip": {
+        "engine": "offline",
+        "source_hash": "885fd3041d12884b",
+        "status": "draft",
+        "value_hash": "e163edb99841cba5"
+      },
+      "inventory.equipped_header": {
+        "engine": "offline",
+        "source_hash": "c4dc8a3877a429eb",
+        "status": "draft",
+        "value_hash": "e99ddac45e92fec4"
+      },
+      "inventory.equipped_potion": {
+        "engine": "offline",
+        "source_hash": "a2802beb2fdae3a6",
+        "status": "draft",
+        "value_hash": "7cf65780751c9fa5"
+      },
+      "inventory.gear_header": {
+        "engine": "offline",
+        "source_hash": "d6eaec65e74285ce",
+        "status": "draft",
+        "value_hash": "0e7cc2f8dbd3ba35"
+      },
+      "inventory.kind.artifact": {
+        "engine": "offline",
+        "source_hash": "e06171a1c467f2d4",
+        "status": "draft",
+        "value_hash": "7cb55e670d5229dc"
+      },
+      "inventory.materials_header": {
+        "engine": "offline",
+        "source_hash": "fd10a146e9625bfd",
+        "status": "draft",
+        "value_hash": "e823d40db5e6a971"
+      },
+      "inventory.no_delver": {
+        "engine": "offline",
+        "source_hash": "2b07ca238968d368",
+        "status": "draft",
+        "value_hash": "617eb5f13db7295f"
+      },
+      "inventory.no_potion": {
+        "engine": "offline",
+        "source_hash": "f10c5edbcfeb5aa6",
+        "status": "draft",
+        "value_hash": "0ae42925fe5b0ba8"
+      },
+      "inventory.rarity.blue": {
+        "engine": "offline",
+        "source_hash": "ec7d56a01607001e",
+        "status": "draft",
+        "value_hash": "fc79dfe758d1c4cb"
+      },
+      "inventory.rarity.green": {
+        "engine": "offline",
+        "source_hash": "d486dfbd5fb57834",
+        "status": "draft",
+        "value_hash": "d6f1106967c2c74b"
+      },
+      "inventory.rarity.orange": {
+        "engine": "offline",
+        "source_hash": "78e7771b8b46e11d",
+        "status": "draft",
+        "value_hash": "bdd07db10d60cd54"
+      },
+      "inventory.rarity.purple": {
+        "engine": "offline",
+        "source_hash": "7d465fb9b9314846",
+        "status": "draft",
+        "value_hash": "5db087242fe17810"
+      },
+      "inventory.rarity.red": {
+        "engine": "offline",
+        "source_hash": "ba19e9c3d5f49882",
+        "status": "draft",
+        "value_hash": "29796503e9d194c4"
+      },
+      "inventory.rarity.white": {
+        "engine": "offline",
+        "source_hash": "3495e757855a5c67",
+        "status": "draft",
+        "value_hash": "02d4804abce6dce2"
+      },
+      "inventory.row.gear": {
+        "engine": "offline",
+        "source_hash": "4fae1f2143307977",
+        "status": "draft",
+        "value_hash": "0e1f161a48b581d2"
+      },
+      "inventory.salvage": {
+        "engine": "offline",
+        "source_hash": "75f34b26c92bf9cb",
+        "status": "draft",
+        "value_hash": "acf13ef79374db82"
+      },
+      "inventory.salvage_confirm": {
+        "engine": "offline",
+        "source_hash": "620128644eddb52f",
+        "status": "draft",
+        "value_hash": "f11e15cfe0b0202d"
+      },
+      "inventory.salvage_kept": {
+        "engine": "offline",
+        "source_hash": "f9903aefeb3bd351",
+        "status": "draft",
+        "value_hash": "2be8a5d31c75a6bc"
+      },
+      "inventory.salvaged": {
+        "engine": "offline",
+        "source_hash": "1829c632e8f9438c",
+        "status": "draft",
+        "value_hash": "b44f6e991fa5a97a"
+      },
+      "inventory.use": {
+        "engine": "offline",
+        "source_hash": "c36d819e7bc6d2b7",
+        "status": "draft",
+        "value_hash": "b3fbd0f0332194eb"
+      },
+      "inventory.used_food": {
+        "engine": "offline",
+        "source_hash": "ad45d3d0161927bd",
+        "status": "draft",
+        "value_hash": "d70db6d85726b49b"
+      },
+      "inventory.used_potion": {
+        "engine": "offline",
+        "source_hash": "edb97c1801d58eae",
+        "status": "draft",
+        "value_hash": "b564b4a986e9cdab"
+      },
       "menu.abilities.equipped": {
         "engine": "offline",
         "source_hash": "c4dc8a3877a429eb",
@@ -2761,9 +3859,9 @@
       },
       "menu.inventory.note": {
         "engine": "offline",
-        "source_hash": "815f31b5a221470d",
+        "source_hash": "d4a72e07f00623f3",
         "status": "draft",
-        "value_hash": "302559deb043b210"
+        "value_hash": "4edfd67acf9337cd"
       },
       "menu.new_game": {
         "engine": "offline",
@@ -3607,6 +4705,126 @@
         "status": "draft",
         "value_hash": "de5478bead456af7"
       },
+      "affix.ability_power": {
+        "engine": "offline",
+        "source_hash": "ec30681cec61cacc",
+        "status": "draft",
+        "value_hash": "de8688fca482c591"
+      },
+      "affix.attack_speed": {
+        "engine": "offline",
+        "source_hash": "736e26ef215e2adc",
+        "status": "draft",
+        "value_hash": "64e3c03127969742"
+      },
+      "affix.block": {
+        "engine": "offline",
+        "source_hash": "211d0bb8cf4f5b52",
+        "status": "draft",
+        "value_hash": "e6ed68c051c665ec"
+      },
+      "affix.cooldown_reduction": {
+        "engine": "offline",
+        "source_hash": "c217f67003444a3b",
+        "status": "draft",
+        "value_hash": "a36f4e971987a755"
+      },
+      "affix.damage": {
+        "engine": "offline",
+        "source_hash": "0c874f581a4534f1",
+        "status": "draft",
+        "value_hash": "139897ef68861e52"
+      },
+      "affix.defense": {
+        "engine": "offline",
+        "source_hash": "6d3b491cc4b3b8c9",
+        "status": "draft",
+        "value_hash": "33d2d821f1837184"
+      },
+      "affix.double_yield_chance": {
+        "engine": "offline",
+        "source_hash": "59db2252866bf2af",
+        "status": "draft",
+        "value_hash": "92dd33d6aa212446"
+      },
+      "affix.elemental_damage": {
+        "engine": "offline",
+        "source_hash": "997009dab2e9d33d",
+        "status": "draft",
+        "value_hash": "d5cd5ac963d3c443"
+      },
+      "affix.elemental_resist": {
+        "engine": "offline",
+        "source_hash": "4444b591a0418f4b",
+        "status": "draft",
+        "value_hash": "43ee92552e18f9c1"
+      },
+      "affix.elemental_status": {
+        "engine": "offline",
+        "source_hash": "54bf260fb60057d4",
+        "status": "draft",
+        "value_hash": "4e06425451e683ea"
+      },
+      "affix.gather_power": {
+        "engine": "offline",
+        "source_hash": "2fb5028337f94b3f",
+        "status": "draft",
+        "value_hash": "bff4fd188b13ad26"
+      },
+      "affix.gather_speed": {
+        "engine": "offline",
+        "source_hash": "01ec268f38e3a77a",
+        "status": "draft",
+        "value_hash": "bd3584019cd9a912"
+      },
+      "affix.life_steal": {
+        "engine": "offline",
+        "source_hash": "36bf64543f2a5044",
+        "status": "draft",
+        "value_hash": "ce29f80a3ea0a543"
+      },
+      "affix.node_preservation": {
+        "engine": "offline",
+        "source_hash": "88daf28e7e67306e",
+        "status": "draft",
+        "value_hash": "b3b8f14663f681b1"
+      },
+      "affix.projectile_modifier": {
+        "engine": "offline",
+        "source_hash": "12eecc9e18c807e0",
+        "status": "draft",
+        "value_hash": "806691800ea63c9e"
+      },
+      "affix.rare_find_chance": {
+        "engine": "offline",
+        "source_hash": "54bc669ada615879",
+        "status": "draft",
+        "value_hash": "2d849451edd39795"
+      },
+      "affix.resource_on_hit": {
+        "engine": "offline",
+        "source_hash": "1c37ec7ffc7ba535",
+        "status": "draft",
+        "value_hash": "e8692ebacbf77976"
+      },
+      "affix.splash": {
+        "engine": "offline",
+        "source_hash": "c3fa854c3d0cb745",
+        "status": "draft",
+        "value_hash": "a4c5c46746d93e91"
+      },
+      "affix.thorns": {
+        "engine": "offline",
+        "source_hash": "d20c5a45f3025088",
+        "status": "draft",
+        "value_hash": "87a51de60163225f"
+      },
+      "affix.yield_chance": {
+        "engine": "offline",
+        "source_hash": "9579858855d59000",
+        "status": "draft",
+        "value_hash": "a601c8c582db772c"
+      },
       "board.abandon": {
         "engine": "offline",
         "source_hash": "d09252c46a7b55e6",
@@ -3853,6 +5071,252 @@
         "status": "draft",
         "value_hash": "b3fbd0f0332194eb"
       },
+      "inventory.action_refused": {
+        "engine": "offline",
+        "source_hash": "7b60aa169d77d4b7",
+        "status": "draft",
+        "value_hash": "b12e17097f0a5286"
+      },
+      "inventory.at_risk": {
+        "engine": "offline",
+        "source_hash": "bd922fca36f5c16a",
+        "status": "draft",
+        "value_hash": "66898181a1363787"
+      },
+      "inventory.bag_full": {
+        "engine": "offline",
+        "source_hash": "fa08212292334dda",
+        "status": "draft",
+        "value_hash": "44ab79e248d76c56"
+      },
+      "inventory.card.affix": {
+        "engine": "offline",
+        "source_hash": "203426f655b2707d",
+        "status": "draft",
+        "value_hash": "b6ac8436b8547061"
+      },
+      "inventory.card.artifact_note": {
+        "engine": "offline",
+        "source_hash": "211848cfc06eef96",
+        "status": "draft",
+        "value_hash": "53b5e685bf1488cf"
+      },
+      "inventory.card.at_risk": {
+        "engine": "offline",
+        "source_hash": "42999c5fc340bbf8",
+        "status": "draft",
+        "value_hash": "934ebea1c276a1a8"
+      },
+      "inventory.card.charges": {
+        "engine": "offline",
+        "source_hash": "c762639f2c2a1f35",
+        "status": "draft",
+        "value_hash": "b6a0a856d10e3a2f"
+      },
+      "inventory.card.count": {
+        "engine": "offline",
+        "source_hash": "5f7024f36fb1cf08",
+        "status": "draft",
+        "value_hash": "11fa4a92ee926e1c"
+      },
+      "inventory.card.coverage": {
+        "engine": "offline",
+        "source_hash": "e84c82e069a27b1f",
+        "status": "draft",
+        "value_hash": "837ff686afac6f86"
+      },
+      "inventory.card.heal": {
+        "engine": "offline",
+        "source_hash": "13c23120089bf631",
+        "status": "draft",
+        "value_hash": "fed6159e99453d7b"
+      },
+      "inventory.card.item_level": {
+        "engine": "offline",
+        "source_hash": "f58f1fdd05ceb6ef",
+        "status": "draft",
+        "value_hash": "da67322a311cba43"
+      },
+      "inventory.card.luck": {
+        "engine": "offline",
+        "source_hash": "174b703cc3a95ae6",
+        "status": "draft",
+        "value_hash": "de9b23aeee0f3b3b"
+      },
+      "inventory.card.quality": {
+        "engine": "offline",
+        "source_hash": "4272ce9674e71ca4",
+        "status": "draft",
+        "value_hash": "6d0c5c67936df87d"
+      },
+      "inventory.card.rarity": {
+        "engine": "offline",
+        "source_hash": "b8ab3a3629dab6e2",
+        "status": "draft",
+        "value_hash": "447f272d4b8ef504"
+      },
+      "inventory.card.set": {
+        "engine": "offline",
+        "source_hash": "39b826ab739dd78b",
+        "status": "draft",
+        "value_hash": "f56d64230c2ed766"
+      },
+      "inventory.charges": {
+        "engine": "offline",
+        "source_hash": "9b86600adaf4269e",
+        "status": "draft",
+        "value_hash": "84e59a9664a632fd"
+      },
+      "inventory.consumables_header": {
+        "engine": "offline",
+        "source_hash": "7cb53ac08582f52d",
+        "status": "draft",
+        "value_hash": "a45f5777fb528630"
+      },
+      "inventory.count": {
+        "engine": "offline",
+        "source_hash": "8f5a16b1b0a76061",
+        "status": "draft",
+        "value_hash": "f74b60db50a3facf"
+      },
+      "inventory.empty": {
+        "engine": "offline",
+        "source_hash": "f41bf2acb73be813",
+        "status": "draft",
+        "value_hash": "e656d3ebc3f0b282"
+      },
+      "inventory.equip": {
+        "engine": "offline",
+        "source_hash": "885fd3041d12884b",
+        "status": "draft",
+        "value_hash": "e163edb99841cba5"
+      },
+      "inventory.equipped_header": {
+        "engine": "offline",
+        "source_hash": "c4dc8a3877a429eb",
+        "status": "draft",
+        "value_hash": "e99ddac45e92fec4"
+      },
+      "inventory.equipped_potion": {
+        "engine": "offline",
+        "source_hash": "a2802beb2fdae3a6",
+        "status": "draft",
+        "value_hash": "7cf65780751c9fa5"
+      },
+      "inventory.gear_header": {
+        "engine": "offline",
+        "source_hash": "d6eaec65e74285ce",
+        "status": "draft",
+        "value_hash": "0e7cc2f8dbd3ba35"
+      },
+      "inventory.kind.artifact": {
+        "engine": "offline",
+        "source_hash": "e06171a1c467f2d4",
+        "status": "draft",
+        "value_hash": "7cb55e670d5229dc"
+      },
+      "inventory.materials_header": {
+        "engine": "offline",
+        "source_hash": "fd10a146e9625bfd",
+        "status": "draft",
+        "value_hash": "e823d40db5e6a971"
+      },
+      "inventory.no_delver": {
+        "engine": "offline",
+        "source_hash": "2b07ca238968d368",
+        "status": "draft",
+        "value_hash": "617eb5f13db7295f"
+      },
+      "inventory.no_potion": {
+        "engine": "offline",
+        "source_hash": "f10c5edbcfeb5aa6",
+        "status": "draft",
+        "value_hash": "0ae42925fe5b0ba8"
+      },
+      "inventory.rarity.blue": {
+        "engine": "offline",
+        "source_hash": "ec7d56a01607001e",
+        "status": "draft",
+        "value_hash": "fc79dfe758d1c4cb"
+      },
+      "inventory.rarity.green": {
+        "engine": "offline",
+        "source_hash": "d486dfbd5fb57834",
+        "status": "draft",
+        "value_hash": "d6f1106967c2c74b"
+      },
+      "inventory.rarity.orange": {
+        "engine": "offline",
+        "source_hash": "78e7771b8b46e11d",
+        "status": "draft",
+        "value_hash": "bdd07db10d60cd54"
+      },
+      "inventory.rarity.purple": {
+        "engine": "offline",
+        "source_hash": "7d465fb9b9314846",
+        "status": "draft",
+        "value_hash": "5db087242fe17810"
+      },
+      "inventory.rarity.red": {
+        "engine": "offline",
+        "source_hash": "ba19e9c3d5f49882",
+        "status": "draft",
+        "value_hash": "29796503e9d194c4"
+      },
+      "inventory.rarity.white": {
+        "engine": "offline",
+        "source_hash": "3495e757855a5c67",
+        "status": "draft",
+        "value_hash": "02d4804abce6dce2"
+      },
+      "inventory.row.gear": {
+        "engine": "offline",
+        "source_hash": "4fae1f2143307977",
+        "status": "draft",
+        "value_hash": "0e1f161a48b581d2"
+      },
+      "inventory.salvage": {
+        "engine": "offline",
+        "source_hash": "75f34b26c92bf9cb",
+        "status": "draft",
+        "value_hash": "acf13ef79374db82"
+      },
+      "inventory.salvage_confirm": {
+        "engine": "offline",
+        "source_hash": "620128644eddb52f",
+        "status": "draft",
+        "value_hash": "f11e15cfe0b0202d"
+      },
+      "inventory.salvage_kept": {
+        "engine": "offline",
+        "source_hash": "f9903aefeb3bd351",
+        "status": "draft",
+        "value_hash": "2be8a5d31c75a6bc"
+      },
+      "inventory.salvaged": {
+        "engine": "offline",
+        "source_hash": "1829c632e8f9438c",
+        "status": "draft",
+        "value_hash": "b44f6e991fa5a97a"
+      },
+      "inventory.use": {
+        "engine": "offline",
+        "source_hash": "c36d819e7bc6d2b7",
+        "status": "draft",
+        "value_hash": "b3fbd0f0332194eb"
+      },
+      "inventory.used_food": {
+        "engine": "offline",
+        "source_hash": "ad45d3d0161927bd",
+        "status": "draft",
+        "value_hash": "d70db6d85726b49b"
+      },
+      "inventory.used_potion": {
+        "engine": "offline",
+        "source_hash": "edb97c1801d58eae",
+        "status": "draft",
+        "value_hash": "b564b4a986e9cdab"
+      },
       "menu.abilities.equipped": {
         "engine": "offline",
         "source_hash": "c4dc8a3877a429eb",
@@ -3939,9 +5403,9 @@
       },
       "menu.inventory.note": {
         "engine": "offline",
-        "source_hash": "815f31b5a221470d",
+        "source_hash": "d4a72e07f00623f3",
         "status": "draft",
-        "value_hash": "302559deb043b210"
+        "value_hash": "4edfd67acf9337cd"
       },
       "menu.new_game": {
         "engine": "offline",
@@ -4785,6 +6249,126 @@
         "status": "draft",
         "value_hash": "de5478bead456af7"
       },
+      "affix.ability_power": {
+        "engine": "offline",
+        "source_hash": "ec30681cec61cacc",
+        "status": "draft",
+        "value_hash": "de8688fca482c591"
+      },
+      "affix.attack_speed": {
+        "engine": "offline",
+        "source_hash": "736e26ef215e2adc",
+        "status": "draft",
+        "value_hash": "64e3c03127969742"
+      },
+      "affix.block": {
+        "engine": "offline",
+        "source_hash": "211d0bb8cf4f5b52",
+        "status": "draft",
+        "value_hash": "e6ed68c051c665ec"
+      },
+      "affix.cooldown_reduction": {
+        "engine": "offline",
+        "source_hash": "c217f67003444a3b",
+        "status": "draft",
+        "value_hash": "a36f4e971987a755"
+      },
+      "affix.damage": {
+        "engine": "offline",
+        "source_hash": "0c874f581a4534f1",
+        "status": "draft",
+        "value_hash": "139897ef68861e52"
+      },
+      "affix.defense": {
+        "engine": "offline",
+        "source_hash": "6d3b491cc4b3b8c9",
+        "status": "draft",
+        "value_hash": "33d2d821f1837184"
+      },
+      "affix.double_yield_chance": {
+        "engine": "offline",
+        "source_hash": "59db2252866bf2af",
+        "status": "draft",
+        "value_hash": "92dd33d6aa212446"
+      },
+      "affix.elemental_damage": {
+        "engine": "offline",
+        "source_hash": "997009dab2e9d33d",
+        "status": "draft",
+        "value_hash": "d5cd5ac963d3c443"
+      },
+      "affix.elemental_resist": {
+        "engine": "offline",
+        "source_hash": "4444b591a0418f4b",
+        "status": "draft",
+        "value_hash": "43ee92552e18f9c1"
+      },
+      "affix.elemental_status": {
+        "engine": "offline",
+        "source_hash": "54bf260fb60057d4",
+        "status": "draft",
+        "value_hash": "4e06425451e683ea"
+      },
+      "affix.gather_power": {
+        "engine": "offline",
+        "source_hash": "2fb5028337f94b3f",
+        "status": "draft",
+        "value_hash": "bff4fd188b13ad26"
+      },
+      "affix.gather_speed": {
+        "engine": "offline",
+        "source_hash": "01ec268f38e3a77a",
+        "status": "draft",
+        "value_hash": "bd3584019cd9a912"
+      },
+      "affix.life_steal": {
+        "engine": "offline",
+        "source_hash": "36bf64543f2a5044",
+        "status": "draft",
+        "value_hash": "ce29f80a3ea0a543"
+      },
+      "affix.node_preservation": {
+        "engine": "offline",
+        "source_hash": "88daf28e7e67306e",
+        "status": "draft",
+        "value_hash": "b3b8f14663f681b1"
+      },
+      "affix.projectile_modifier": {
+        "engine": "offline",
+        "source_hash": "12eecc9e18c807e0",
+        "status": "draft",
+        "value_hash": "806691800ea63c9e"
+      },
+      "affix.rare_find_chance": {
+        "engine": "offline",
+        "source_hash": "54bc669ada615879",
+        "status": "draft",
+        "value_hash": "2d849451edd39795"
+      },
+      "affix.resource_on_hit": {
+        "engine": "offline",
+        "source_hash": "1c37ec7ffc7ba535",
+        "status": "draft",
+        "value_hash": "e8692ebacbf77976"
+      },
+      "affix.splash": {
+        "engine": "offline",
+        "source_hash": "c3fa854c3d0cb745",
+        "status": "draft",
+        "value_hash": "a4c5c46746d93e91"
+      },
+      "affix.thorns": {
+        "engine": "offline",
+        "source_hash": "d20c5a45f3025088",
+        "status": "draft",
+        "value_hash": "87a51de60163225f"
+      },
+      "affix.yield_chance": {
+        "engine": "offline",
+        "source_hash": "9579858855d59000",
+        "status": "draft",
+        "value_hash": "a601c8c582db772c"
+      },
       "board.abandon": {
         "engine": "offline",
         "source_hash": "d09252c46a7b55e6",
@@ -5031,6 +6615,252 @@
         "status": "draft",
         "value_hash": "b3fbd0f0332194eb"
       },
+      "inventory.action_refused": {
+        "engine": "offline",
+        "source_hash": "7b60aa169d77d4b7",
+        "status": "draft",
+        "value_hash": "b12e17097f0a5286"
+      },
+      "inventory.at_risk": {
+        "engine": "offline",
+        "source_hash": "bd922fca36f5c16a",
+        "status": "draft",
+        "value_hash": "66898181a1363787"
+      },
+      "inventory.bag_full": {
+        "engine": "offline",
+        "source_hash": "fa08212292334dda",
+        "status": "draft",
+        "value_hash": "44ab79e248d76c56"
+      },
+      "inventory.card.affix": {
+        "engine": "offline",
+        "source_hash": "203426f655b2707d",
+        "status": "draft",
+        "value_hash": "b6ac8436b8547061"
+      },
+      "inventory.card.artifact_note": {
+        "engine": "offline",
+        "source_hash": "211848cfc06eef96",
+        "status": "draft",
+        "value_hash": "53b5e685bf1488cf"
+      },
+      "inventory.card.at_risk": {
+        "engine": "offline",
+        "source_hash": "42999c5fc340bbf8",
+        "status": "draft",
+        "value_hash": "934ebea1c276a1a8"
+      },
+      "inventory.card.charges": {
+        "engine": "offline",
+        "source_hash": "c762639f2c2a1f35",
+        "status": "draft",
+        "value_hash": "b6a0a856d10e3a2f"
+      },
+      "inventory.card.count": {
+        "engine": "offline",
+        "source_hash": "5f7024f36fb1cf08",
+        "status": "draft",
+        "value_hash": "11fa4a92ee926e1c"
+      },
+      "inventory.card.coverage": {
+        "engine": "offline",
+        "source_hash": "e84c82e069a27b1f",
+        "status": "draft",
+        "value_hash": "837ff686afac6f86"
+      },
+      "inventory.card.heal": {
+        "engine": "offline",
+        "source_hash": "13c23120089bf631",
+        "status": "draft",
+        "value_hash": "fed6159e99453d7b"
+      },
+      "inventory.card.item_level": {
+        "engine": "offline",
+        "source_hash": "f58f1fdd05ceb6ef",
+        "status": "draft",
+        "value_hash": "da67322a311cba43"
+      },
+      "inventory.card.luck": {
+        "engine": "offline",
+        "source_hash": "174b703cc3a95ae6",
+        "status": "draft",
+        "value_hash": "de9b23aeee0f3b3b"
+      },
+      "inventory.card.quality": {
+        "engine": "offline",
+        "source_hash": "4272ce9674e71ca4",
+        "status": "draft",
+        "value_hash": "6d0c5c67936df87d"
+      },
+      "inventory.card.rarity": {
+        "engine": "offline",
+        "source_hash": "b8ab3a3629dab6e2",
+        "status": "draft",
+        "value_hash": "447f272d4b8ef504"
+      },
+      "inventory.card.set": {
+        "engine": "offline",
+        "source_hash": "39b826ab739dd78b",
+        "status": "draft",
+        "value_hash": "f56d64230c2ed766"
+      },
+      "inventory.charges": {
+        "engine": "offline",
+        "source_hash": "9b86600adaf4269e",
+        "status": "draft",
+        "value_hash": "84e59a9664a632fd"
+      },
+      "inventory.consumables_header": {
+        "engine": "offline",
+        "source_hash": "7cb53ac08582f52d",
+        "status": "draft",
+        "value_hash": "a45f5777fb528630"
+      },
+      "inventory.count": {
+        "engine": "offline",
+        "source_hash": "8f5a16b1b0a76061",
+        "status": "draft",
+        "value_hash": "f74b60db50a3facf"
+      },
+      "inventory.empty": {
+        "engine": "offline",
+        "source_hash": "f41bf2acb73be813",
+        "status": "draft",
+        "value_hash": "e656d3ebc3f0b282"
+      },
+      "inventory.equip": {
+        "engine": "offline",
+        "source_hash": "885fd3041d12884b",
+        "status": "draft",
+        "value_hash": "e163edb99841cba5"
+      },
+      "inventory.equipped_header": {
+        "engine": "offline",
+        "source_hash": "c4dc8a3877a429eb",
+        "status": "draft",
+        "value_hash": "e99ddac45e92fec4"
+      },
+      "inventory.equipped_potion": {
+        "engine": "offline",
+        "source_hash": "a2802beb2fdae3a6",
+        "status": "draft",
+        "value_hash": "7cf65780751c9fa5"
+      },
+      "inventory.gear_header": {
+        "engine": "offline",
+        "source_hash": "d6eaec65e74285ce",
+        "status": "draft",
+        "value_hash": "0e7cc2f8dbd3ba35"
+      },
+      "inventory.kind.artifact": {
+        "engine": "offline",
+        "source_hash": "e06171a1c467f2d4",
+        "status": "draft",
+        "value_hash": "7cb55e670d5229dc"
+      },
+      "inventory.materials_header": {
+        "engine": "offline",
+        "source_hash": "fd10a146e9625bfd",
+        "status": "draft",
+        "value_hash": "e823d40db5e6a971"
+      },
+      "inventory.no_delver": {
+        "engine": "offline",
+        "source_hash": "2b07ca238968d368",
+        "status": "draft",
+        "value_hash": "617eb5f13db7295f"
+      },
+      "inventory.no_potion": {
+        "engine": "offline",
+        "source_hash": "f10c5edbcfeb5aa6",
+        "status": "draft",
+        "value_hash": "0ae42925fe5b0ba8"
+      },
+      "inventory.rarity.blue": {
+        "engine": "offline",
+        "source_hash": "ec7d56a01607001e",
+        "status": "draft",
+        "value_hash": "fc79dfe758d1c4cb"
+      },
+      "inventory.rarity.green": {
+        "engine": "offline",
+        "source_hash": "d486dfbd5fb57834",
+        "status": "draft",
+        "value_hash": "d6f1106967c2c74b"
+      },
+      "inventory.rarity.orange": {
+        "engine": "offline",
+        "source_hash": "78e7771b8b46e11d",
+        "status": "draft",
+        "value_hash": "bdd07db10d60cd54"
+      },
+      "inventory.rarity.purple": {
+        "engine": "offline",
+        "source_hash": "7d465fb9b9314846",
+        "status": "draft",
+        "value_hash": "5db087242fe17810"
+      },
+      "inventory.rarity.red": {
+        "engine": "offline",
+        "source_hash": "ba19e9c3d5f49882",
+        "status": "draft",
+        "value_hash": "29796503e9d194c4"
+      },
+      "inventory.rarity.white": {
+        "engine": "offline",
+        "source_hash": "3495e757855a5c67",
+        "status": "draft",
+        "value_hash": "02d4804abce6dce2"
+      },
+      "inventory.row.gear": {
+        "engine": "offline",
+        "source_hash": "4fae1f2143307977",
+        "status": "draft",
+        "value_hash": "0e1f161a48b581d2"
+      },
+      "inventory.salvage": {
+        "engine": "offline",
+        "source_hash": "75f34b26c92bf9cb",
+        "status": "draft",
+        "value_hash": "acf13ef79374db82"
+      },
+      "inventory.salvage_confirm": {
+        "engine": "offline",
+        "source_hash": "620128644eddb52f",
+        "status": "draft",
+        "value_hash": "f11e15cfe0b0202d"
+      },
+      "inventory.salvage_kept": {
+        "engine": "offline",
+        "source_hash": "f9903aefeb3bd351",
+        "status": "draft",
+        "value_hash": "2be8a5d31c75a6bc"
+      },
+      "inventory.salvaged": {
+        "engine": "offline",
+        "source_hash": "1829c632e8f9438c",
+        "status": "draft",
+        "value_hash": "b44f6e991fa5a97a"
+      },
+      "inventory.use": {
+        "engine": "offline",
+        "source_hash": "c36d819e7bc6d2b7",
+        "status": "draft",
+        "value_hash": "b3fbd0f0332194eb"
+      },
+      "inventory.used_food": {
+        "engine": "offline",
+        "source_hash": "ad45d3d0161927bd",
+        "status": "draft",
+        "value_hash": "d70db6d85726b49b"
+      },
+      "inventory.used_potion": {
+        "engine": "offline",
+        "source_hash": "edb97c1801d58eae",
+        "status": "draft",
+        "value_hash": "b564b4a986e9cdab"
+      },
       "menu.abilities.equipped": {
         "engine": "offline",
         "source_hash": "c4dc8a3877a429eb",
@@ -5117,9 +6947,9 @@
       },
       "menu.inventory.note": {
         "engine": "offline",
-        "source_hash": "815f31b5a221470d",
+        "source_hash": "d4a72e07f00623f3",
         "status": "draft",
-        "value_hash": "302559deb043b210"
+        "value_hash": "4edfd67acf9337cd"
       },
       "menu.new_game": {
         "engine": "offline",
@@ -5963,6 +7793,126 @@
         "status": "draft",
         "value_hash": "de5478bead456af7"
       },
+      "affix.ability_power": {
+        "engine": "offline",
+        "source_hash": "ec30681cec61cacc",
+        "status": "draft",
+        "value_hash": "de8688fca482c591"
+      },
+      "affix.attack_speed": {
+        "engine": "offline",
+        "source_hash": "736e26ef215e2adc",
+        "status": "draft",
+        "value_hash": "64e3c03127969742"
+      },
+      "affix.block": {
+        "engine": "offline",
+        "source_hash": "211d0bb8cf4f5b52",
+        "status": "draft",
+        "value_hash": "e6ed68c051c665ec"
+      },
+      "affix.cooldown_reduction": {
+        "engine": "offline",
+        "source_hash": "c217f67003444a3b",
+        "status": "draft",
+        "value_hash": "a36f4e971987a755"
+      },
+      "affix.damage": {
+        "engine": "offline",
+        "source_hash": "0c874f581a4534f1",
+        "status": "draft",
+        "value_hash": "139897ef68861e52"
+      },
+      "affix.defense": {
+        "engine": "offline",
+        "source_hash": "6d3b491cc4b3b8c9",
+        "status": "draft",
+        "value_hash": "33d2d821f1837184"
+      },
+      "affix.double_yield_chance": {
+        "engine": "offline",
+        "source_hash": "59db2252866bf2af",
+        "status": "draft",
+        "value_hash": "92dd33d6aa212446"
+      },
+      "affix.elemental_damage": {
+        "engine": "offline",
+        "source_hash": "997009dab2e9d33d",
+        "status": "draft",
+        "value_hash": "d5cd5ac963d3c443"
+      },
+      "affix.elemental_resist": {
+        "engine": "offline",
+        "source_hash": "4444b591a0418f4b",
+        "status": "draft",
+        "value_hash": "43ee92552e18f9c1"
+      },
+      "affix.elemental_status": {
+        "engine": "offline",
+        "source_hash": "54bf260fb60057d4",
+        "status": "draft",
+        "value_hash": "4e06425451e683ea"
+      },
+      "affix.gather_power": {
+        "engine": "offline",
+        "source_hash": "2fb5028337f94b3f",
+        "status": "draft",
+        "value_hash": "bff4fd188b13ad26"
+      },
+      "affix.gather_speed": {
+        "engine": "offline",
+        "source_hash": "01ec268f38e3a77a",
+        "status": "draft",
+        "value_hash": "bd3584019cd9a912"
+      },
+      "affix.life_steal": {
+        "engine": "offline",
+        "source_hash": "36bf64543f2a5044",
+        "status": "draft",
+        "value_hash": "ce29f80a3ea0a543"
+      },
+      "affix.node_preservation": {
+        "engine": "offline",
+        "source_hash": "88daf28e7e67306e",
+        "status": "draft",
+        "value_hash": "b3b8f14663f681b1"
+      },
+      "affix.projectile_modifier": {
+        "engine": "offline",
+        "source_hash": "12eecc9e18c807e0",
+        "status": "draft",
+        "value_hash": "806691800ea63c9e"
+      },
+      "affix.rare_find_chance": {
+        "engine": "offline",
+        "source_hash": "54bc669ada615879",
+        "status": "draft",
+        "value_hash": "2d849451edd39795"
+      },
+      "affix.resource_on_hit": {
+        "engine": "offline",
+        "source_hash": "1c37ec7ffc7ba535",
+        "status": "draft",
+        "value_hash": "e8692ebacbf77976"
+      },
+      "affix.splash": {
+        "engine": "offline",
+        "source_hash": "c3fa854c3d0cb745",
+        "status": "draft",
+        "value_hash": "a4c5c46746d93e91"
+      },
+      "affix.thorns": {
+        "engine": "offline",
+        "source_hash": "d20c5a45f3025088",
+        "status": "draft",
+        "value_hash": "87a51de60163225f"
+      },
+      "affix.yield_chance": {
+        "engine": "offline",
+        "source_hash": "9579858855d59000",
+        "status": "draft",
+        "value_hash": "a601c8c582db772c"
+      },
       "board.abandon": {
         "engine": "offline",
         "source_hash": "d09252c46a7b55e6",
@@ -6209,6 +8159,252 @@
         "status": "draft",
         "value_hash": "b3fbd0f0332194eb"
       },
+      "inventory.action_refused": {
+        "engine": "offline",
+        "source_hash": "7b60aa169d77d4b7",
+        "status": "draft",
+        "value_hash": "b12e17097f0a5286"
+      },
+      "inventory.at_risk": {
+        "engine": "offline",
+        "source_hash": "bd922fca36f5c16a",
+        "status": "draft",
+        "value_hash": "66898181a1363787"
+      },
+      "inventory.bag_full": {
+        "engine": "offline",
+        "source_hash": "fa08212292334dda",
+        "status": "draft",
+        "value_hash": "44ab79e248d76c56"
+      },
+      "inventory.card.affix": {
+        "engine": "offline",
+        "source_hash": "203426f655b2707d",
+        "status": "draft",
+        "value_hash": "b6ac8436b8547061"
+      },
+      "inventory.card.artifact_note": {
+        "engine": "offline",
+        "source_hash": "211848cfc06eef96",
+        "status": "draft",
+        "value_hash": "53b5e685bf1488cf"
+      },
+      "inventory.card.at_risk": {
+        "engine": "offline",
+        "source_hash": "42999c5fc340bbf8",
+        "status": "draft",
+        "value_hash": "934ebea1c276a1a8"
+      },
+      "inventory.card.charges": {
+        "engine": "offline",
+        "source_hash": "c762639f2c2a1f35",
+        "status": "draft",
+        "value_hash": "b6a0a856d10e3a2f"
+      },
+      "inventory.card.count": {
+        "engine": "offline",
+        "source_hash": "5f7024f36fb1cf08",
+        "status": "draft",
+        "value_hash": "11fa4a92ee926e1c"
+      },
+      "inventory.card.coverage": {
+        "engine": "offline",
+        "source_hash": "e84c82e069a27b1f",
+        "status": "draft",
+        "value_hash": "837ff686afac6f86"
+      },
+      "inventory.card.heal": {
+        "engine": "offline",
+        "source_hash": "13c23120089bf631",
+        "status": "draft",
+        "value_hash": "fed6159e99453d7b"
+      },
+      "inventory.card.item_level": {
+        "engine": "offline",
+        "source_hash": "f58f1fdd05ceb6ef",
+        "status": "draft",
+        "value_hash": "da67322a311cba43"
+      },
+      "inventory.card.luck": {
+        "engine": "offline",
+        "source_hash": "174b703cc3a95ae6",
+        "status": "draft",
+        "value_hash": "de9b23aeee0f3b3b"
+      },
+      "inventory.card.quality": {
+        "engine": "offline",
+        "source_hash": "4272ce9674e71ca4",
+        "status": "draft",
+        "value_hash": "6d0c5c67936df87d"
+      },
+      "inventory.card.rarity": {
+        "engine": "offline",
+        "source_hash": "b8ab3a3629dab6e2",
+        "status": "draft",
+        "value_hash": "447f272d4b8ef504"
+      },
+      "inventory.card.set": {
+        "engine": "offline",
+        "source_hash": "39b826ab739dd78b",
+        "status": "draft",
+        "value_hash": "f56d64230c2ed766"
+      },
+      "inventory.charges": {
+        "engine": "offline",
+        "source_hash": "9b86600adaf4269e",
+        "status": "draft",
+        "value_hash": "84e59a9664a632fd"
+      },
+      "inventory.consumables_header": {
+        "engine": "offline",
+        "source_hash": "7cb53ac08582f52d",
+        "status": "draft",
+        "value_hash": "a45f5777fb528630"
+      },
+      "inventory.count": {
+        "engine": "offline",
+        "source_hash": "8f5a16b1b0a76061",
+        "status": "draft",
+        "value_hash": "f74b60db50a3facf"
+      },
+      "inventory.empty": {
+        "engine": "offline",
+        "source_hash": "f41bf2acb73be813",
+        "status": "draft",
+        "value_hash": "e656d3ebc3f0b282"
+      },
+      "inventory.equip": {
+        "engine": "offline",
+        "source_hash": "885fd3041d12884b",
+        "status": "draft",
+        "value_hash": "e163edb99841cba5"
+      },
+      "inventory.equipped_header": {
+        "engine": "offline",
+        "source_hash": "c4dc8a3877a429eb",
+        "status": "draft",
+        "value_hash": "e99ddac45e92fec4"
+      },
+      "inventory.equipped_potion": {
+        "engine": "offline",
+        "source_hash": "a2802beb2fdae3a6",
+        "status": "draft",
+        "value_hash": "7cf65780751c9fa5"
+      },
+      "inventory.gear_header": {
+        "engine": "offline",
+        "source_hash": "d6eaec65e74285ce",
+        "status": "draft",
+        "value_hash": "0e7cc2f8dbd3ba35"
+      },
+      "inventory.kind.artifact": {
+        "engine": "offline",
+        "source_hash": "e06171a1c467f2d4",
+        "status": "draft",
+        "value_hash": "7cb55e670d5229dc"
+      },
+      "inventory.materials_header": {
+        "engine": "offline",
+        "source_hash": "fd10a146e9625bfd",
+        "status": "draft",
+        "value_hash": "e823d40db5e6a971"
+      },
+      "inventory.no_delver": {
+        "engine": "offline",
+        "source_hash": "2b07ca238968d368",
+        "status": "draft",
+        "value_hash": "617eb5f13db7295f"
+      },
+      "inventory.no_potion": {
+        "engine": "offline",
+        "source_hash": "f10c5edbcfeb5aa6",
+        "status": "draft",
+        "value_hash": "0ae42925fe5b0ba8"
+      },
+      "inventory.rarity.blue": {
+        "engine": "offline",
+        "source_hash": "ec7d56a01607001e",
+        "status": "draft",
+        "value_hash": "fc79dfe758d1c4cb"
+      },
+      "inventory.rarity.green": {
+        "engine": "offline",
+        "source_hash": "d486dfbd5fb57834",
+        "status": "draft",
+        "value_hash": "d6f1106967c2c74b"
+      },
+      "inventory.rarity.orange": {
+        "engine": "offline",
+        "source_hash": "78e7771b8b46e11d",
+        "status": "draft",
+        "value_hash": "bdd07db10d60cd54"
+      },
+      "inventory.rarity.purple": {
+        "engine": "offline",
+        "source_hash": "7d465fb9b9314846",
+        "status": "draft",
+        "value_hash": "5db087242fe17810"
+      },
+      "inventory.rarity.red": {
+        "engine": "offline",
+        "source_hash": "ba19e9c3d5f49882",
+        "status": "draft",
+        "value_hash": "29796503e9d194c4"
+      },
+      "inventory.rarity.white": {
+        "engine": "offline",
+        "source_hash": "3495e757855a5c67",
+        "status": "draft",
+        "value_hash": "02d4804abce6dce2"
+      },
+      "inventory.row.gear": {
+        "engine": "offline",
+        "source_hash": "4fae1f2143307977",
+        "status": "draft",
+        "value_hash": "0e1f161a48b581d2"
+      },
+      "inventory.salvage": {
+        "engine": "offline",
+        "source_hash": "75f34b26c92bf9cb",
+        "status": "draft",
+        "value_hash": "acf13ef79374db82"
+      },
+      "inventory.salvage_confirm": {
+        "engine": "offline",
+        "source_hash": "620128644eddb52f",
+        "status": "draft",
+        "value_hash": "f11e15cfe0b0202d"
+      },
+      "inventory.salvage_kept": {
+        "engine": "offline",
+        "source_hash": "f9903aefeb3bd351",
+        "status": "draft",
+        "value_hash": "2be8a5d31c75a6bc"
+      },
+      "inventory.salvaged": {
+        "engine": "offline",
+        "source_hash": "1829c632e8f9438c",
+        "status": "draft",
+        "value_hash": "b44f6e991fa5a97a"
+      },
+      "inventory.use": {
+        "engine": "offline",
+        "source_hash": "c36d819e7bc6d2b7",
+        "status": "draft",
+        "value_hash": "b3fbd0f0332194eb"
+      },
+      "inventory.used_food": {
+        "engine": "offline",
+        "source_hash": "ad45d3d0161927bd",
+        "status": "draft",
+        "value_hash": "d70db6d85726b49b"
+      },
+      "inventory.used_potion": {
+        "engine": "offline",
+        "source_hash": "edb97c1801d58eae",
+        "status": "draft",
+        "value_hash": "b564b4a986e9cdab"
+      },
       "menu.abilities.equipped": {
         "engine": "offline",
         "source_hash": "c4dc8a3877a429eb",
@@ -6295,9 +8491,9 @@
       },
       "menu.inventory.note": {
         "engine": "offline",
-        "source_hash": "815f31b5a221470d",
+        "source_hash": "d4a72e07f00623f3",
         "status": "draft",
-        "value_hash": "302559deb043b210"
+        "value_hash": "4edfd67acf9337cd"
       },
       "menu.new_game": {
         "engine": "offline",
@@ -7141,6 +9337,126 @@
         "status": "draft",
         "value_hash": "de5478bead456af7"
       },
+      "affix.ability_power": {
+        "engine": "offline",
+        "source_hash": "ec30681cec61cacc",
+        "status": "draft",
+        "value_hash": "de8688fca482c591"
+      },
+      "affix.attack_speed": {
+        "engine": "offline",
+        "source_hash": "736e26ef215e2adc",
+        "status": "draft",
+        "value_hash": "64e3c03127969742"
+      },
+      "affix.block": {
+        "engine": "offline",
+        "source_hash": "211d0bb8cf4f5b52",
+        "status": "draft",
+        "value_hash": "e6ed68c051c665ec"
+      },
+      "affix.cooldown_reduction": {
+        "engine": "offline",
+        "source_hash": "c217f67003444a3b",
+        "status": "draft",
+        "value_hash": "a36f4e971987a755"
+      },
+      "affix.damage": {
+        "engine": "offline",
+        "source_hash": "0c874f581a4534f1",
+        "status": "draft",
+        "value_hash": "139897ef68861e52"
+      },
+      "affix.defense": {
+        "engine": "offline",
+        "source_hash": "6d3b491cc4b3b8c9",
+        "status": "draft",
+        "value_hash": "33d2d821f1837184"
+      },
+      "affix.double_yield_chance": {
+        "engine": "offline",
+        "source_hash": "59db2252866bf2af",
+        "status": "draft",
+        "value_hash": "92dd33d6aa212446"
+      },
+      "affix.elemental_damage": {
+        "engine": "offline",
+        "source_hash": "997009dab2e9d33d",
+        "status": "draft",
+        "value_hash": "d5cd5ac963d3c443"
+      },
+      "affix.elemental_resist": {
+        "engine": "offline",
+        "source_hash": "4444b591a0418f4b",
+        "status": "draft",
+        "value_hash": "43ee92552e18f9c1"
+      },
+      "affix.elemental_status": {
+        "engine": "offline",
+        "source_hash": "54bf260fb60057d4",
+        "status": "draft",
+        "value_hash": "4e06425451e683ea"
+      },
+      "affix.gather_power": {
+        "engine": "offline",
+        "source_hash": "2fb5028337f94b3f",
+        "status": "draft",
+        "value_hash": "bff4fd188b13ad26"
+      },
+      "affix.gather_speed": {
+        "engine": "offline",
+        "source_hash": "01ec268f38e3a77a",
+        "status": "draft",
+        "value_hash": "bd3584019cd9a912"
+      },
+      "affix.life_steal": {
+        "engine": "offline",
+        "source_hash": "36bf64543f2a5044",
+        "status": "draft",
+        "value_hash": "ce29f80a3ea0a543"
+      },
+      "affix.node_preservation": {
+        "engine": "offline",
+        "source_hash": "88daf28e7e67306e",
+        "status": "draft",
+        "value_hash": "b3b8f14663f681b1"
+      },
+      "affix.projectile_modifier": {
+        "engine": "offline",
+        "source_hash": "12eecc9e18c807e0",
+        "status": "draft",
+        "value_hash": "806691800ea63c9e"
+      },
+      "affix.rare_find_chance": {
+        "engine": "offline",
+        "source_hash": "54bc669ada615879",
+        "status": "draft",
+        "value_hash": "2d849451edd39795"
+      },
+      "affix.resource_on_hit": {
+        "engine": "offline",
+        "source_hash": "1c37ec7ffc7ba535",
+        "status": "draft",
+        "value_hash": "e8692ebacbf77976"
+      },
+      "affix.splash": {
+        "engine": "offline",
+        "source_hash": "c3fa854c3d0cb745",
+        "status": "draft",
+        "value_hash": "a4c5c46746d93e91"
+      },
+      "affix.thorns": {
+        "engine": "offline",
+        "source_hash": "d20c5a45f3025088",
+        "status": "draft",
+        "value_hash": "87a51de60163225f"
+      },
+      "affix.yield_chance": {
+        "engine": "offline",
+        "source_hash": "9579858855d59000",
+        "status": "draft",
+        "value_hash": "a601c8c582db772c"
+      },
       "board.abandon": {
         "engine": "offline",
         "source_hash": "d09252c46a7b55e6",
@@ -7387,6 +9703,252 @@
         "status": "draft",
         "value_hash": "b3fbd0f0332194eb"
       },
+      "inventory.action_refused": {
+        "engine": "offline",
+        "source_hash": "7b60aa169d77d4b7",
+        "status": "draft",
+        "value_hash": "b12e17097f0a5286"
+      },
+      "inventory.at_risk": {
+        "engine": "offline",
+        "source_hash": "bd922fca36f5c16a",
+        "status": "draft",
+        "value_hash": "66898181a1363787"
+      },
+      "inventory.bag_full": {
+        "engine": "offline",
+        "source_hash": "fa08212292334dda",
+        "status": "draft",
+        "value_hash": "44ab79e248d76c56"
+      },
+      "inventory.card.affix": {
+        "engine": "offline",
+        "source_hash": "203426f655b2707d",
+        "status": "draft",
+        "value_hash": "b6ac8436b8547061"
+      },
+      "inventory.card.artifact_note": {
+        "engine": "offline",
+        "source_hash": "211848cfc06eef96",
+        "status": "draft",
+        "value_hash": "53b5e685bf1488cf"
+      },
+      "inventory.card.at_risk": {
+        "engine": "offline",
+        "source_hash": "42999c5fc340bbf8",
+        "status": "draft",
+        "value_hash": "934ebea1c276a1a8"
+      },
+      "inventory.card.charges": {
+        "engine": "offline",
+        "source_hash": "c762639f2c2a1f35",
+        "status": "draft",
+        "value_hash": "b6a0a856d10e3a2f"
+      },
+      "inventory.card.count": {
+        "engine": "offline",
+        "source_hash": "5f7024f36fb1cf08",
+        "status": "draft",
+        "value_hash": "11fa4a92ee926e1c"
+      },
+      "inventory.card.coverage": {
+        "engine": "offline",
+        "source_hash": "e84c82e069a27b1f",
+        "status": "draft",
+        "value_hash": "837ff686afac6f86"
+      },
+      "inventory.card.heal": {
+        "engine": "offline",
+        "source_hash": "13c23120089bf631",
+        "status": "draft",
+        "value_hash": "fed6159e99453d7b"
+      },
+      "inventory.card.item_level": {
+        "engine": "offline",
+        "source_hash": "f58f1fdd05ceb6ef",
+        "status": "draft",
+        "value_hash": "da67322a311cba43"
+      },
+      "inventory.card.luck": {
+        "engine": "offline",
+        "source_hash": "174b703cc3a95ae6",
+        "status": "draft",
+        "value_hash": "de9b23aeee0f3b3b"
+      },
+      "inventory.card.quality": {
+        "engine": "offline",
+        "source_hash": "4272ce9674e71ca4",
+        "status": "draft",
+        "value_hash": "6d0c5c67936df87d"
+      },
+      "inventory.card.rarity": {
+        "engine": "offline",
+        "source_hash": "b8ab3a3629dab6e2",
+        "status": "draft",
+        "value_hash": "447f272d4b8ef504"
+      },
+      "inventory.card.set": {
+        "engine": "offline",
+        "source_hash": "39b826ab739dd78b",
+        "status": "draft",
+        "value_hash": "f56d64230c2ed766"
+      },
+      "inventory.charges": {
+        "engine": "offline",
+        "source_hash": "9b86600adaf4269e",
+        "status": "draft",
+        "value_hash": "84e59a9664a632fd"
+      },
+      "inventory.consumables_header": {
+        "engine": "offline",
+        "source_hash": "7cb53ac08582f52d",
+        "status": "draft",
+        "value_hash": "a45f5777fb528630"
+      },
+      "inventory.count": {
+        "engine": "offline",
+        "source_hash": "8f5a16b1b0a76061",
+        "status": "draft",
+        "value_hash": "f74b60db50a3facf"
+      },
+      "inventory.empty": {
+        "engine": "offline",
+        "source_hash": "f41bf2acb73be813",
+        "status": "draft",
+        "value_hash": "e656d3ebc3f0b282"
+      },
+      "inventory.equip": {
+        "engine": "offline",
+        "source_hash": "885fd3041d12884b",
+        "status": "draft",
+        "value_hash": "e163edb99841cba5"
+      },
+      "inventory.equipped_header": {
+        "engine": "offline",
+        "source_hash": "c4dc8a3877a429eb",
+        "status": "draft",
+        "value_hash": "e99ddac45e92fec4"
+      },
+      "inventory.equipped_potion": {
+        "engine": "offline",
+        "source_hash": "a2802beb2fdae3a6",
+        "status": "draft",
+        "value_hash": "7cf65780751c9fa5"
+      },
+      "inventory.gear_header": {
+        "engine": "offline",
+        "source_hash": "d6eaec65e74285ce",
+        "status": "draft",
+        "value_hash": "0e7cc2f8dbd3ba35"
+      },
+      "inventory.kind.artifact": {
+        "engine": "offline",
+        "source_hash": "e06171a1c467f2d4",
+        "status": "draft",
+        "value_hash": "7cb55e670d5229dc"
+      },
+      "inventory.materials_header": {
+        "engine": "offline",
+        "source_hash": "fd10a146e9625bfd",
+        "status": "draft",
+        "value_hash": "e823d40db5e6a971"
+      },
+      "inventory.no_delver": {
+        "engine": "offline",
+        "source_hash": "2b07ca238968d368",
+        "status": "draft",
+        "value_hash": "617eb5f13db7295f"
+      },
+      "inventory.no_potion": {
+        "engine": "offline",
+        "source_hash": "f10c5edbcfeb5aa6",
+        "status": "draft",
+        "value_hash": "0ae42925fe5b0ba8"
+      },
+      "inventory.rarity.blue": {
+        "engine": "offline",
+        "source_hash": "ec7d56a01607001e",
+        "status": "draft",
+        "value_hash": "fc79dfe758d1c4cb"
+      },
+      "inventory.rarity.green": {
+        "engine": "offline",
+        "source_hash": "d486dfbd5fb57834",
+        "status": "draft",
+        "value_hash": "d6f1106967c2c74b"
+      },
+      "inventory.rarity.orange": {
+        "engine": "offline",
+        "source_hash": "78e7771b8b46e11d",
+        "status": "draft",
+        "value_hash": "bdd07db10d60cd54"
+      },
+      "inventory.rarity.purple": {
+        "engine": "offline",
+        "source_hash": "7d465fb9b9314846",
+        "status": "draft",
+        "value_hash": "5db087242fe17810"
+      },
+      "inventory.rarity.red": {
+        "engine": "offline",
+        "source_hash": "ba19e9c3d5f49882",
+        "status": "draft",
+        "value_hash": "29796503e9d194c4"
+      },
+      "inventory.rarity.white": {
+        "engine": "offline",
+        "source_hash": "3495e757855a5c67",
+        "status": "draft",
+        "value_hash": "02d4804abce6dce2"
+      },
+      "inventory.row.gear": {
+        "engine": "offline",
+        "source_hash": "4fae1f2143307977",
+        "status": "draft",
+        "value_hash": "0e1f161a48b581d2"
+      },
+      "inventory.salvage": {
+        "engine": "offline",
+        "source_hash": "75f34b26c92bf9cb",
+        "status": "draft",
+        "value_hash": "acf13ef79374db82"
+      },
+      "inventory.salvage_confirm": {
+        "engine": "offline",
+        "source_hash": "620128644eddb52f",
+        "status": "draft",
+        "value_hash": "f11e15cfe0b0202d"
+      },
+      "inventory.salvage_kept": {
+        "engine": "offline",
+        "source_hash": "f9903aefeb3bd351",
+        "status": "draft",
+        "value_hash": "2be8a5d31c75a6bc"
+      },
+      "inventory.salvaged": {
+        "engine": "offline",
+        "source_hash": "1829c632e8f9438c",
+        "status": "draft",
+        "value_hash": "b44f6e991fa5a97a"
+      },
+      "inventory.use": {
+        "engine": "offline",
+        "source_hash": "c36d819e7bc6d2b7",
+        "status": "draft",
+        "value_hash": "b3fbd0f0332194eb"
+      },
+      "inventory.used_food": {
+        "engine": "offline",
+        "source_hash": "ad45d3d0161927bd",
+        "status": "draft",
+        "value_hash": "d70db6d85726b49b"
+      },
+      "inventory.used_potion": {
+        "engine": "offline",
+        "source_hash": "edb97c1801d58eae",
+        "status": "draft",
+        "value_hash": "b564b4a986e9cdab"
+      },
       "menu.abilities.equipped": {
         "engine": "offline",
         "source_hash": "c4dc8a3877a429eb",
@@ -7473,9 +10035,9 @@
       },
       "menu.inventory.note": {
         "engine": "offline",
-        "source_hash": "815f31b5a221470d",
+        "source_hash": "d4a72e07f00623f3",
         "status": "draft",
-        "value_hash": "302559deb043b210"
+        "value_hash": "4edfd67acf9337cd"
       },
       "menu.new_game": {
         "engine": "offline",
@@ -8319,6 +10881,126 @@
         "status": "draft",
         "value_hash": "de5478bead456af7"
       },
+      "affix.ability_power": {
+        "engine": "offline",
+        "source_hash": "ec30681cec61cacc",
+        "status": "draft",
+        "value_hash": "de8688fca482c591"
+      },
+      "affix.attack_speed": {
+        "engine": "offline",
+        "source_hash": "736e26ef215e2adc",
+        "status": "draft",
+        "value_hash": "64e3c03127969742"
+      },
+      "affix.block": {
+        "engine": "offline",
+        "source_hash": "211d0bb8cf4f5b52",
+        "status": "draft",
+        "value_hash": "e6ed68c051c665ec"
+      },
+      "affix.cooldown_reduction": {
+        "engine": "offline",
+        "source_hash": "c217f67003444a3b",
+        "status": "draft",
+        "value_hash": "a36f4e971987a755"
+      },
+      "affix.damage": {
+        "engine": "offline",
+        "source_hash": "0c874f581a4534f1",
+        "status": "draft",
+        "value_hash": "139897ef68861e52"
+      },
+      "affix.defense": {
+        "engine": "offline",
+        "source_hash": "6d3b491cc4b3b8c9",
+        "status": "draft",
+        "value_hash": "33d2d821f1837184"
+      },
+      "affix.double_yield_chance": {
+        "engine": "offline",
+        "source_hash": "59db2252866bf2af",
+        "status": "draft",
+        "value_hash": "92dd33d6aa212446"
+      },
+      "affix.elemental_damage": {
+        "engine": "offline",
+        "source_hash": "997009dab2e9d33d",
+        "status": "draft",
+        "value_hash": "d5cd5ac963d3c443"
+      },
+      "affix.elemental_resist": {
+        "engine": "offline",
+        "source_hash": "4444b591a0418f4b",
+        "status": "draft",
+        "value_hash": "43ee92552e18f9c1"
+      },
+      "affix.elemental_status": {
+        "engine": "offline",
+        "source_hash": "54bf260fb60057d4",
+        "status": "draft",
+        "value_hash": "4e06425451e683ea"
+      },
+      "affix.gather_power": {
+        "engine": "offline",
+        "source_hash": "2fb5028337f94b3f",
+        "status": "draft",
+        "value_hash": "bff4fd188b13ad26"
+      },
+      "affix.gather_speed": {
+        "engine": "offline",
+        "source_hash": "01ec268f38e3a77a",
+        "status": "draft",
+        "value_hash": "bd3584019cd9a912"
+      },
+      "affix.life_steal": {
+        "engine": "offline",
+        "source_hash": "36bf64543f2a5044",
+        "status": "draft",
+        "value_hash": "ce29f80a3ea0a543"
+      },
+      "affix.node_preservation": {
+        "engine": "offline",
+        "source_hash": "88daf28e7e67306e",
+        "status": "draft",
+        "value_hash": "b3b8f14663f681b1"
+      },
+      "affix.projectile_modifier": {
+        "engine": "offline",
+        "source_hash": "12eecc9e18c807e0",
+        "status": "draft",
+        "value_hash": "806691800ea63c9e"
+      },
+      "affix.rare_find_chance": {
+        "engine": "offline",
+        "source_hash": "54bc669ada615879",
+        "status": "draft",
+        "value_hash": "2d849451edd39795"
+      },
+      "affix.resource_on_hit": {
+        "engine": "offline",
+        "source_hash": "1c37ec7ffc7ba535",
+        "status": "draft",
+        "value_hash": "e8692ebacbf77976"
+      },
+      "affix.splash": {
+        "engine": "offline",
+        "source_hash": "c3fa854c3d0cb745",
+        "status": "draft",
+        "value_hash": "a4c5c46746d93e91"
+      },
+      "affix.thorns": {
+        "engine": "offline",
+        "source_hash": "d20c5a45f3025088",
+        "status": "draft",
+        "value_hash": "87a51de60163225f"
+      },
+      "affix.yield_chance": {
+        "engine": "offline",
+        "source_hash": "9579858855d59000",
+        "status": "draft",
+        "value_hash": "a601c8c582db772c"
+      },
       "board.abandon": {
         "engine": "offline",
         "source_hash": "d09252c46a7b55e6",
@@ -8565,6 +11247,252 @@
         "status": "draft",
         "value_hash": "b3fbd0f0332194eb"
       },
+      "inventory.action_refused": {
+        "engine": "offline",
+        "source_hash": "7b60aa169d77d4b7",
+        "status": "draft",
+        "value_hash": "b12e17097f0a5286"
+      },
+      "inventory.at_risk": {
+        "engine": "offline",
+        "source_hash": "bd922fca36f5c16a",
+        "status": "draft",
+        "value_hash": "66898181a1363787"
+      },
+      "inventory.bag_full": {
+        "engine": "offline",
+        "source_hash": "fa08212292334dda",
+        "status": "draft",
+        "value_hash": "44ab79e248d76c56"
+      },
+      "inventory.card.affix": {
+        "engine": "offline",
+        "source_hash": "203426f655b2707d",
+        "status": "draft",
+        "value_hash": "b6ac8436b8547061"
+      },
+      "inventory.card.artifact_note": {
+        "engine": "offline",
+        "source_hash": "211848cfc06eef96",
+        "status": "draft",
+        "value_hash": "53b5e685bf1488cf"
+      },
+      "inventory.card.at_risk": {
+        "engine": "offline",
+        "source_hash": "42999c5fc340bbf8",
+        "status": "draft",
+        "value_hash": "934ebea1c276a1a8"
+      },
+      "inventory.card.charges": {
+        "engine": "offline",
+        "source_hash": "c762639f2c2a1f35",
+        "status": "draft",
+        "value_hash": "b6a0a856d10e3a2f"
+      },
+      "inventory.card.count": {
+        "engine": "offline",
+        "source_hash": "5f7024f36fb1cf08",
+        "status": "draft",
+        "value_hash": "11fa4a92ee926e1c"
+      },
+      "inventory.card.coverage": {
+        "engine": "offline",
+        "source_hash": "e84c82e069a27b1f",
+        "status": "draft",
+        "value_hash": "837ff686afac6f86"
+      },
+      "inventory.card.heal": {
+        "engine": "offline",
+        "source_hash": "13c23120089bf631",
+        "status": "draft",
+        "value_hash": "fed6159e99453d7b"
+      },
+      "inventory.card.item_level": {
+        "engine": "offline",
+        "source_hash": "f58f1fdd05ceb6ef",
+        "status": "draft",
+        "value_hash": "da67322a311cba43"
+      },
+      "inventory.card.luck": {
+        "engine": "offline",
+        "source_hash": "174b703cc3a95ae6",
+        "status": "draft",
+        "value_hash": "de9b23aeee0f3b3b"
+      },
+      "inventory.card.quality": {
+        "engine": "offline",
+        "source_hash": "4272ce9674e71ca4",
+        "status": "draft",
+        "value_hash": "6d0c5c67936df87d"
+      },
+      "inventory.card.rarity": {
+        "engine": "offline",
+        "source_hash": "b8ab3a3629dab6e2",
+        "status": "draft",
+        "value_hash": "447f272d4b8ef504"
+      },
+      "inventory.card.set": {
+        "engine": "offline",
+        "source_hash": "39b826ab739dd78b",
+        "status": "draft",
+        "value_hash": "f56d64230c2ed766"
+      },
+      "inventory.charges": {
+        "engine": "offline",
+        "source_hash": "9b86600adaf4269e",
+        "status": "draft",
+        "value_hash": "84e59a9664a632fd"
+      },
+      "inventory.consumables_header": {
+        "engine": "offline",
+        "source_hash": "7cb53ac08582f52d",
+        "status": "draft",
+        "value_hash": "a45f5777fb528630"
+      },
+      "inventory.count": {
+        "engine": "offline",
+        "source_hash": "8f5a16b1b0a76061",
+        "status": "draft",
+        "value_hash": "f74b60db50a3facf"
+      },
+      "inventory.empty": {
+        "engine": "offline",
+        "source_hash": "f41bf2acb73be813",
+        "status": "draft",
+        "value_hash": "e656d3ebc3f0b282"
+      },
+      "inventory.equip": {
+        "engine": "offline",
+        "source_hash": "885fd3041d12884b",
+        "status": "draft",
+        "value_hash": "e163edb99841cba5"
+      },
+      "inventory.equipped_header": {
+        "engine": "offline",
+        "source_hash": "c4dc8a3877a429eb",
+        "status": "draft",
+        "value_hash": "e99ddac45e92fec4"
+      },
+      "inventory.equipped_potion": {
+        "engine": "offline",
+        "source_hash": "a2802beb2fdae3a6",
+        "status": "draft",
+        "value_hash": "7cf65780751c9fa5"
+      },
+      "inventory.gear_header": {
+        "engine": "offline",
+        "source_hash": "d6eaec65e74285ce",
+        "status": "draft",
+        "value_hash": "0e7cc2f8dbd3ba35"
+      },
+      "inventory.kind.artifact": {
+        "engine": "offline",
+        "source_hash": "e06171a1c467f2d4",
+        "status": "draft",
+        "value_hash": "7cb55e670d5229dc"
+      },
+      "inventory.materials_header": {
+        "engine": "offline",
+        "source_hash": "fd10a146e9625bfd",
+        "status": "draft",
+        "value_hash": "e823d40db5e6a971"
+      },
+      "inventory.no_delver": {
+        "engine": "offline",
+        "source_hash": "2b07ca238968d368",
+        "status": "draft",
+        "value_hash": "617eb5f13db7295f"
+      },
+      "inventory.no_potion": {
+        "engine": "offline",
+        "source_hash": "f10c5edbcfeb5aa6",
+        "status": "draft",
+        "value_hash": "0ae42925fe5b0ba8"
+      },
+      "inventory.rarity.blue": {
+        "engine": "offline",
+        "source_hash": "ec7d56a01607001e",
+        "status": "draft",
+        "value_hash": "fc79dfe758d1c4cb"
+      },
+      "inventory.rarity.green": {
+        "engine": "offline",
+        "source_hash": "d486dfbd5fb57834",
+        "status": "draft",
+        "value_hash": "d6f1106967c2c74b"
+      },
+      "inventory.rarity.orange": {
+        "engine": "offline",
+        "source_hash": "78e7771b8b46e11d",
+        "status": "draft",
+        "value_hash": "bdd07db10d60cd54"
+      },
+      "inventory.rarity.purple": {
+        "engine": "offline",
+        "source_hash": "7d465fb9b9314846",
+        "status": "draft",
+        "value_hash": "5db087242fe17810"
+      },
+      "inventory.rarity.red": {
+        "engine": "offline",
+        "source_hash": "ba19e9c3d5f49882",
+        "status": "draft",
+        "value_hash": "29796503e9d194c4"
+      },
+      "inventory.rarity.white": {
+        "engine": "offline",
+        "source_hash": "3495e757855a5c67",
+        "status": "draft",
+        "value_hash": "02d4804abce6dce2"
+      },
+      "inventory.row.gear": {
+        "engine": "offline",
+        "source_hash": "4fae1f2143307977",
+        "status": "draft",
+        "value_hash": "0e1f161a48b581d2"
+      },
+      "inventory.salvage": {
+        "engine": "offline",
+        "source_hash": "75f34b26c92bf9cb",
+        "status": "draft",
+        "value_hash": "acf13ef79374db82"
+      },
+      "inventory.salvage_confirm": {
+        "engine": "offline",
+        "source_hash": "620128644eddb52f",
+        "status": "draft",
+        "value_hash": "f11e15cfe0b0202d"
+      },
+      "inventory.salvage_kept": {
+        "engine": "offline",
+        "source_hash": "f9903aefeb3bd351",
+        "status": "draft",
+        "value_hash": "2be8a5d31c75a6bc"
+      },
+      "inventory.salvaged": {
+        "engine": "offline",
+        "source_hash": "1829c632e8f9438c",
+        "status": "draft",
+        "value_hash": "b44f6e991fa5a97a"
+      },
+      "inventory.use": {
+        "engine": "offline",
+        "source_hash": "c36d819e7bc6d2b7",
+        "status": "draft",
+        "value_hash": "b3fbd0f0332194eb"
+      },
+      "inventory.used_food": {
+        "engine": "offline",
+        "source_hash": "ad45d3d0161927bd",
+        "status": "draft",
+        "value_hash": "d70db6d85726b49b"
+      },
+      "inventory.used_potion": {
+        "engine": "offline",
+        "source_hash": "edb97c1801d58eae",
+        "status": "draft",
+        "value_hash": "b564b4a986e9cdab"
+      },
       "menu.abilities.equipped": {
         "engine": "offline",
         "source_hash": "c4dc8a3877a429eb",
@@ -8651,9 +11579,9 @@
       },
       "menu.inventory.note": {
         "engine": "offline",
-        "source_hash": "815f31b5a221470d",
+        "source_hash": "d4a72e07f00623f3",
         "status": "draft",
-        "value_hash": "302559deb043b210"
+        "value_hash": "4edfd67acf9337cd"
       },
       "menu.new_game": {
         "engine": "offline",
@@ -9497,6 +12425,126 @@
         "status": "draft",
         "value_hash": "de5478bead456af7"
       },
+      "affix.ability_power": {
+        "engine": "offline",
+        "source_hash": "ec30681cec61cacc",
+        "status": "draft",
+        "value_hash": "de8688fca482c591"
+      },
+      "affix.attack_speed": {
+        "engine": "offline",
+        "source_hash": "736e26ef215e2adc",
+        "status": "draft",
+        "value_hash": "64e3c03127969742"
+      },
+      "affix.block": {
+        "engine": "offline",
+        "source_hash": "211d0bb8cf4f5b52",
+        "status": "draft",
+        "value_hash": "e6ed68c051c665ec"
+      },
+      "affix.cooldown_reduction": {
+        "engine": "offline",
+        "source_hash": "c217f67003444a3b",
+        "status": "draft",
+        "value_hash": "a36f4e971987a755"
+      },
+      "affix.damage": {
+        "engine": "offline",
+        "source_hash": "0c874f581a4534f1",
+        "status": "draft",
+        "value_hash": "139897ef68861e52"
+      },
+      "affix.defense": {
+        "engine": "offline",
+        "source_hash": "6d3b491cc4b3b8c9",
+        "status": "draft",
+        "value_hash": "33d2d821f1837184"
+      },
+      "affix.double_yield_chance": {
+        "engine": "offline",
+        "source_hash": "59db2252866bf2af",
+        "status": "draft",
+        "value_hash": "92dd33d6aa212446"
+      },
+      "affix.elemental_damage": {
+        "engine": "offline",
+        "source_hash": "997009dab2e9d33d",
+        "status": "draft",
+        "value_hash": "d5cd5ac963d3c443"
+      },
+      "affix.elemental_resist": {
+        "engine": "offline",
+        "source_hash": "4444b591a0418f4b",
+        "status": "draft",
+        "value_hash": "43ee92552e18f9c1"
+      },
+      "affix.elemental_status": {
+        "engine": "offline",
+        "source_hash": "54bf260fb60057d4",
+        "status": "draft",
+        "value_hash": "4e06425451e683ea"
+      },
+      "affix.gather_power": {
+        "engine": "offline",
+        "source_hash": "2fb5028337f94b3f",
+        "status": "draft",
+        "value_hash": "bff4fd188b13ad26"
+      },
+      "affix.gather_speed": {
+        "engine": "offline",
+        "source_hash": "01ec268f38e3a77a",
+        "status": "draft",
+        "value_hash": "bd3584019cd9a912"
+      },
+      "affix.life_steal": {
+        "engine": "offline",
+        "source_hash": "36bf64543f2a5044",
+        "status": "draft",
+        "value_hash": "ce29f80a3ea0a543"
+      },
+      "affix.node_preservation": {
+        "engine": "offline",
+        "source_hash": "88daf28e7e67306e",
+        "status": "draft",
+        "value_hash": "b3b8f14663f681b1"
+      },
+      "affix.projectile_modifier": {
+        "engine": "offline",
+        "source_hash": "12eecc9e18c807e0",
+        "status": "draft",
+        "value_hash": "806691800ea63c9e"
+      },
+      "affix.rare_find_chance": {
+        "engine": "offline",
+        "source_hash": "54bc669ada615879",
+        "status": "draft",
+        "value_hash": "2d849451edd39795"
+      },
+      "affix.resource_on_hit": {
+        "engine": "offline",
+        "source_hash": "1c37ec7ffc7ba535",
+        "status": "draft",
+        "value_hash": "e8692ebacbf77976"
+      },
+      "affix.splash": {
+        "engine": "offline",
+        "source_hash": "c3fa854c3d0cb745",
+        "status": "draft",
+        "value_hash": "a4c5c46746d93e91"
+      },
+      "affix.thorns": {
+        "engine": "offline",
+        "source_hash": "d20c5a45f3025088",
+        "status": "draft",
+        "value_hash": "87a51de60163225f"
+      },
+      "affix.yield_chance": {
+        "engine": "offline",
+        "source_hash": "9579858855d59000",
+        "status": "draft",
+        "value_hash": "a601c8c582db772c"
+      },
       "board.abandon": {
         "engine": "offline",
         "source_hash": "d09252c46a7b55e6",
@@ -9743,6 +12791,252 @@
         "status": "draft",
         "value_hash": "b3fbd0f0332194eb"
       },
+      "inventory.action_refused": {
+        "engine": "offline",
+        "source_hash": "7b60aa169d77d4b7",
+        "status": "draft",
+        "value_hash": "b12e17097f0a5286"
+      },
+      "inventory.at_risk": {
+        "engine": "offline",
+        "source_hash": "bd922fca36f5c16a",
+        "status": "draft",
+        "value_hash": "66898181a1363787"
+      },
+      "inventory.bag_full": {
+        "engine": "offline",
+        "source_hash": "fa08212292334dda",
+        "status": "draft",
+        "value_hash": "44ab79e248d76c56"
+      },
+      "inventory.card.affix": {
+        "engine": "offline",
+        "source_hash": "203426f655b2707d",
+        "status": "draft",
+        "value_hash": "b6ac8436b8547061"
+      },
+      "inventory.card.artifact_note": {
+        "engine": "offline",
+        "source_hash": "211848cfc06eef96",
+        "status": "draft",
+        "value_hash": "53b5e685bf1488cf"
+      },
+      "inventory.card.at_risk": {
+        "engine": "offline",
+        "source_hash": "42999c5fc340bbf8",
+        "status": "draft",
+        "value_hash": "934ebea1c276a1a8"
+      },
+      "inventory.card.charges": {
+        "engine": "offline",
+        "source_hash": "c762639f2c2a1f35",
+        "status": "draft",
+        "value_hash": "b6a0a856d10e3a2f"
+      },
+      "inventory.card.count": {
+        "engine": "offline",
+        "source_hash": "5f7024f36fb1cf08",
+        "status": "draft",
+        "value_hash": "11fa4a92ee926e1c"
+      },
+      "inventory.card.coverage": {
+        "engine": "offline",
+        "source_hash": "e84c82e069a27b1f",
+        "status": "draft",
+        "value_hash": "837ff686afac6f86"
+      },
+      "inventory.card.heal": {
+        "engine": "offline",
+        "source_hash": "13c23120089bf631",
+        "status": "draft",
+        "value_hash": "fed6159e99453d7b"
+      },
+      "inventory.card.item_level": {
+        "engine": "offline",
+        "source_hash": "f58f1fdd05ceb6ef",
+        "status": "draft",
+        "value_hash": "da67322a311cba43"
+      },
+      "inventory.card.luck": {
+        "engine": "offline",
+        "source_hash": "174b703cc3a95ae6",
+        "status": "draft",
+        "value_hash": "de9b23aeee0f3b3b"
+      },
+      "inventory.card.quality": {
+        "engine": "offline",
+        "source_hash": "4272ce9674e71ca4",
+        "status": "draft",
+        "value_hash": "6d0c5c67936df87d"
+      },
+      "inventory.card.rarity": {
+        "engine": "offline",
+        "source_hash": "b8ab3a3629dab6e2",
+        "status": "draft",
+        "value_hash": "447f272d4b8ef504"
+      },
+      "inventory.card.set": {
+        "engine": "offline",
+        "source_hash": "39b826ab739dd78b",
+        "status": "draft",
+        "value_hash": "f56d64230c2ed766"
+      },
+      "inventory.charges": {
+        "engine": "offline",
+        "source_hash": "9b86600adaf4269e",
+        "status": "draft",
+        "value_hash": "84e59a9664a632fd"
+      },
+      "inventory.consumables_header": {
+        "engine": "offline",
+        "source_hash": "7cb53ac08582f52d",
+        "status": "draft",
+        "value_hash": "a45f5777fb528630"
+      },
+      "inventory.count": {
+        "engine": "offline",
+        "source_hash": "8f5a16b1b0a76061",
+        "status": "draft",
+        "value_hash": "f74b60db50a3facf"
+      },
+      "inventory.empty": {
+        "engine": "offline",
+        "source_hash": "f41bf2acb73be813",
+        "status": "draft",
+        "value_hash": "e656d3ebc3f0b282"
+      },
+      "inventory.equip": {
+        "engine": "offline",
+        "source_hash": "885fd3041d12884b",
+        "status": "draft",
+        "value_hash": "e163edb99841cba5"
+      },
+      "inventory.equipped_header": {
+        "engine": "offline",
+        "source_hash": "c4dc8a3877a429eb",
+        "status": "draft",
+        "value_hash": "e99ddac45e92fec4"
+      },
+      "inventory.equipped_potion": {
+        "engine": "offline",
+        "source_hash": "a2802beb2fdae3a6",
+        "status": "draft",
+        "value_hash": "7cf65780751c9fa5"
+      },
+      "inventory.gear_header": {
+        "engine": "offline",
+        "source_hash": "d6eaec65e74285ce",
+        "status": "draft",
+        "value_hash": "0e7cc2f8dbd3ba35"
+      },
+      "inventory.kind.artifact": {
+        "engine": "offline",
+        "source_hash": "e06171a1c467f2d4",
+        "status": "draft",
+        "value_hash": "7cb55e670d5229dc"
+      },
+      "inventory.materials_header": {
+        "engine": "offline",
+        "source_hash": "fd10a146e9625bfd",
+        "status": "draft",
+        "value_hash": "e823d40db5e6a971"
+      },
+      "inventory.no_delver": {
+        "engine": "offline",
+        "source_hash": "2b07ca238968d368",
+        "status": "draft",
+        "value_hash": "617eb5f13db7295f"
+      },
+      "inventory.no_potion": {
+        "engine": "offline",
+        "source_hash": "f10c5edbcfeb5aa6",
+        "status": "draft",
+        "value_hash": "0ae42925fe5b0ba8"
+      },
+      "inventory.rarity.blue": {
+        "engine": "offline",
+        "source_hash": "ec7d56a01607001e",
+        "status": "draft",
+        "value_hash": "fc79dfe758d1c4cb"
+      },
+      "inventory.rarity.green": {
+        "engine": "offline",
+        "source_hash": "d486dfbd5fb57834",
+        "status": "draft",
+        "value_hash": "d6f1106967c2c74b"
+      },
+      "inventory.rarity.orange": {
+        "engine": "offline",
+        "source_hash": "78e7771b8b46e11d",
+        "status": "draft",
+        "value_hash": "bdd07db10d60cd54"
+      },
+      "inventory.rarity.purple": {
+        "engine": "offline",
+        "source_hash": "7d465fb9b9314846",
+        "status": "draft",
+        "value_hash": "5db087242fe17810"
+      },
+      "inventory.rarity.red": {
+        "engine": "offline",
+        "source_hash": "ba19e9c3d5f49882",
+        "status": "draft",
+        "value_hash": "29796503e9d194c4"
+      },
+      "inventory.rarity.white": {
+        "engine": "offline",
+        "source_hash": "3495e757855a5c67",
+        "status": "draft",
+        "value_hash": "02d4804abce6dce2"
+      },
+      "inventory.row.gear": {
+        "engine": "offline",
+        "source_hash": "4fae1f2143307977",
+        "status": "draft",
+        "value_hash": "0e1f161a48b581d2"
+      },
+      "inventory.salvage": {
+        "engine": "offline",
+        "source_hash": "75f34b26c92bf9cb",
+        "status": "draft",
+        "value_hash": "acf13ef79374db82"
+      },
+      "inventory.salvage_confirm": {
+        "engine": "offline",
+        "source_hash": "620128644eddb52f",
+        "status": "draft",
+        "value_hash": "f11e15cfe0b0202d"
+      },
+      "inventory.salvage_kept": {
+        "engine": "offline",
+        "source_hash": "f9903aefeb3bd351",
+        "status": "draft",
+        "value_hash": "2be8a5d31c75a6bc"
+      },
+      "inventory.salvaged": {
+        "engine": "offline",
+        "source_hash": "1829c632e8f9438c",
+        "status": "draft",
+        "value_hash": "b44f6e991fa5a97a"
+      },
+      "inventory.use": {
+        "engine": "offline",
+        "source_hash": "c36d819e7bc6d2b7",
+        "status": "draft",
+        "value_hash": "b3fbd0f0332194eb"
+      },
+      "inventory.used_food": {
+        "engine": "offline",
+        "source_hash": "ad45d3d0161927bd",
+        "status": "draft",
+        "value_hash": "d70db6d85726b49b"
+      },
+      "inventory.used_potion": {
+        "engine": "offline",
+        "source_hash": "edb97c1801d58eae",
+        "status": "draft",
+        "value_hash": "b564b4a986e9cdab"
+      },
       "menu.abilities.equipped": {
         "engine": "offline",
         "source_hash": "c4dc8a3877a429eb",
@@ -9829,9 +13123,9 @@
       },
       "menu.inventory.note": {
         "engine": "offline",
-        "source_hash": "815f31b5a221470d",
+        "source_hash": "d4a72e07f00623f3",
         "status": "draft",
-        "value_hash": "302559deb043b210"
+        "value_hash": "4edfd67acf9337cd"
       },
       "menu.new_game": {
         "engine": "offline",

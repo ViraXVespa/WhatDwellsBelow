@@ -13,9 +13,12 @@ extends SceneTree
 ## shell, tab cycling through the settled input actions, the
 ## back-layer rule (a page's layer takes Back before the menu
 ## closes), the real pages rendering landed data (Skills from
-## progression, Quests from the quest store), the Settings page
-## wiring the landed settings through the settings service, and
-## the confirm slip's danger weight.
+## progression, Quests from the quest store, Inventory from the
+## gear machinery — the bag's categories, the stats card, the
+## full-bag-only indicator, and its actions routed through the
+## service's doors), the Settings page wiring the landed
+## settings through the settings service, and the confirm slip's
+## danger weight.
 ##
 ## Run it headlessly after an import:
 ##
@@ -57,6 +60,7 @@ func _run() -> void:
 	await _quests_page()
 	await _back_layers()
 	_settings_wiring()
+	await _inventory_page()
 	await _confirm_slip()
 	await _memory_survives_instances()
 	if _failures.is_empty():
@@ -344,6 +348,310 @@ func _settings_wiring() -> void:
 	_settings.set_setting("language", "en")
 	_loc.load_locale("en")
 	_pause.close()
+
+
+## A full instance record with the given bones (the store
+## validator's whole field list); the fixture store below is
+## written through the save service directly, the way a loaded
+## save would present it.
+func _inv_piece(id: String, class_id: String, slot_id: String, type_id: String,
+		kind: String, rarity: String, il: int, affixes: Array,
+		location: String = "bag") -> Dictionary:
+	return {
+		"id": id, "class_id": class_id, "slot": slot_id, "type": type_id,
+		"kind": kind, "item_level": il, "rarity": rarity, "quality": 1.0,
+		"luck": 1.0, "affixes": affixes, "location": location,
+		"at_risk": false, "set_id": "", "selectable_starter": false,
+		"charges": 0, "charge_cap": 0, "heal_amount": 0.0,
+		"heal_speed": 0.0, "count": 1,
+	}
+
+
+func _inventory_page() -> void:
+	# Seed a fixture bag through the save service: an AT RISK
+	# blue sword (the stats card's subject), a second blue sword
+	# the book already knows whole (the salvageable duplicate),
+	# a green shield, an at-risk ore stack, the equipped potion,
+	# and a food stack. The book knows the sword type at blue —
+	# max item level 12, both the good sword's affixes at peaks
+	# at or above its luck — so both swords read as duplicates,
+	# and the salvage bars decide between them: the good sword's
+	# Quality meets the Finish bar (kept), the spare's meets
+	# neither (salvageable).
+	var sword_a := _inv_piece("piece-sword-a", "ember-sword", "weapon", "sword",
+			"gear", "blue", 12, [{"id": "damage", "value": 24.5},
+			{"id": "life_steal", "value": 3.0}])
+	sword_a["quality"] = 1.05
+	sword_a["luck"] = 0.9
+	sword_a["at_risk"] = true
+	var sword_b := _inv_piece("piece-sword-b", "ember-sword", "weapon", "sword",
+			"gear", "blue", 10, [{"id": "damage", "value": 18.0}])
+	sword_b["quality"] = 0.4
+	sword_b["luck"] = 0.4
+	var shield := _inv_piece("piece-shield", "oak-shield", "shield", "shield",
+			"gear", "green", 6, [{"id": "defense", "value": 9.0},
+			{"id": "block", "value": 4.0}])
+	var ore := _inv_piece("piece-ore", "iron-ore", "tool", "material",
+			"material", "", 1, [])
+	ore["count"] = 7
+	ore["at_risk"] = true
+	var draught := _inv_piece("piece-potion", "ember-draught", "tool", "potion",
+			"potion", "", 1, [])
+	draught["charges"] = 2
+	draught["charge_cap"] = 3
+	draught["heal_amount"] = 40.0
+	draught["heal_speed"] = 8.0
+	var bread := _inv_piece("piece-food", "trail-bread", "tool", "food",
+			"food", "", 1, [])
+	bread["count"] = 4
+	bread["heal_amount"] = 12.0
+	bread["heal_speed"] = 2.0
+	_save.save_store("inventory", {
+			"instances": [sword_a, sword_b, shield, ore, draught, bread],
+			"forge_book": {"weapon:sword:blue": {
+				"max_item_level": 12, "luck_peak": 0.95,
+				"affixes": {"damage": 0.95, "life_steal": 0.9}}},
+			"forge_queue": [], "upgrades": [],
+			"equipped_potion": "piece-potion", "forge_paused": false,
+			"next_seq": 100}, "delver-1")
+	_settings.set_setting("salvage_spare_gear", true)
+	_settings.set_setting("salvage_finish_at_least", 0.5)
+	_settings.set_setting("salvage_fortune_at_least", 0.5)
+	_inventory.bind_settings(_settings)
+	_expect(_inventory.open_character("delver-1"), "inventory page: the service opens")
+
+	_pause.open()
+	_pause.show_page("inventory")
+	await process_frame
+	var page := _pause.get_node(
+			"Root/Center/Panel/Content/ShellBody/PageHost/InventoryPage")
+	var rows := page.get_node("Content/Body/Scroll/Rows") as VBoxContainer
+
+	# Rendering: the capacity note as data, no fullness line
+	# while the bag has room, the settled headers, and the rows'
+	# values built from the service's state.
+	_expect((page.get_node("Content/Body/Note") as Label).text == _loc.text(
+			"menu.inventory.note").format({"count": 6, "capacity": 28}),
+			"inventory page: the note shows the bag's count against its capacity")
+	_expect(not (page.get_node("Content/Body/BagFull") as Label).visible,
+			"inventory page: no fullness indicator while the bag has room")
+	for header in ["inventory.equipped_header", "inventory.gear_header",
+			"inventory.materials_header", "inventory.consumables_header"]:
+		_expect(_find_label(rows, _loc.text(header)) != null,
+				"inventory page: the %s header renders" % header)
+	var sword_row := _find_row_by_value(rows, "ember-sword", _loc.text(
+			"inventory.row.gear").format({"rarity": _loc.text("inventory.rarity.blue"),
+			"level": 12}) + " · " + _loc.text("inventory.at_risk"))
+	_expect(sword_row != null, "inventory page: the AT RISK sword row renders")
+	_expect(sword_row != null and (sword_row.get_node("Body/Name") as Label)
+			.get_theme_color("font_color") == Color(0.45, 0.65, 1.0),
+			"inventory page: the sword's name carries its rarity colour (blue)")
+	var ore_row := _find_row(rows, "iron-ore")
+	_expect(ore_row != null and _row_value(ore_row) == _loc.text(
+			"inventory.count").format({"count": 7}) + " · "
+			+ _loc.text("inventory.at_risk"),
+			"inventory page: the material stack shows its count and AT RISK tag")
+	var draught_rows := 0
+	for child in rows.get_children():
+		if child is ListRow and (child as ListRow).row_name() == "ember-draught":
+			draught_rows += 1
+	_expect(draught_rows == 2,
+			"inventory page: the equipped potion shows in its slot and in the bag")
+
+	# The stats card: the sword's detail layer carries the
+	# doc's facts, built from the service (the coverage line is
+	# the service's own numbers, as the Skills page compares).
+	sword_row.pressed.emit()
+	_expect(bool(page.call("layer_open")), "inventory page: the detail layer opens")
+	var lines := _detail_lines(page)
+	_expect(lines.has(_loc.text("inventory.card.rarity").format(
+			{"rarity": _loc.text("inventory.rarity.blue")})),
+			"inventory page: the card names the rarity tier")
+	_expect(lines.has(_loc.text("inventory.card.item_level").format({"level": 12})),
+			"inventory page: the card shows the item level")
+	_expect(lines.has(_loc.text("inventory.card.quality").format({"quality": "1.05"})),
+			"inventory page: the card shows Quality")
+	_expect(lines.has(_loc.text("inventory.card.affix").format(
+			{"affix": _loc.text("affix.damage"), "value": "24.5"})),
+			"inventory page: the card lists the rolled affix rows")
+	var coverage := _inventory.book_coverage("weapon", "sword", "blue")
+	_expect(lines.has(_loc.text("inventory.card.coverage").format({
+			"analyzed": int(coverage["analyzed"]), "pool": int(coverage["pool"])})),
+			"inventory page: the card surfaces the forge book's coverage")
+	_expect(lines.has(_loc.text("inventory.card.at_risk")),
+			"inventory page: the card carries the AT RISK mark")
+	await _press("ui_cancel")
+	_expect(_pause.is_open() and not bool(page.call("layer_open")),
+			"inventory page: Back closes the detail layer only")
+
+	# Use the equipped potion: the charge spends through the
+	# service's door and the status reports it.
+	_find_row(rows, "ember-draught").pressed.emit()
+	var use_button := _action_button(page, _loc.text("inventory.use"))
+	_expect(use_button != null, "inventory page: the equipped potion offers Use")
+	use_button.pressed.emit()
+	_expect(int(_inventory.equipped_potion().get("charges", 0)) == 1,
+			"inventory page: using the potion spent a charge through the door")
+	await process_frame
+	await process_frame
+	_expect((page.get_node("Content/Body/Status") as Label).text == _loc.text(
+			"inventory.used_potion").format({"name": "ember-draught", "charges": 1}),
+			"inventory page: the use is reported in the status line")
+	_expect(not bool(page.call("layer_open")),
+			"inventory page: the detail layer closes after an action")
+
+	# Eat from the food stack.
+	rows = page.get_node("Content/Body/Scroll/Rows") as VBoxContainer
+	_find_row(rows, "trail-bread").pressed.emit()
+	_action_button(page, _loc.text("inventory.use")).pressed.emit()
+	_expect(_inventory.food_count("trail-bread") == 3,
+			"inventory page: eating drew one from the stack through the door")
+	await process_frame
+	await process_frame
+
+	# Equip a second potion kind: the slot names it afterwards.
+	var tonic := _inventory.receive_consumable(
+			{"class_id": "pale-tonic", "slot": "tool", "type": "potion",
+			"charge_cap": 2, "heal_amount": 25.0, "heal_speed": 5.0},
+			GearRecord.KIND_POTION, 1, GearRecord.LOC_BAG)
+	_expect(not tonic.is_empty(), "inventory page: the second potion lands")
+	page.call("refresh")
+	await process_frame
+	rows = page.get_node("Content/Body/Scroll/Rows") as VBoxContainer
+	_find_row(rows, "pale-tonic").pressed.emit()
+	var equip_button := _action_button(page, _loc.text("inventory.equip"))
+	_expect(equip_button != null, "inventory page: a benched potion offers Equip")
+	equip_button.pressed.emit()
+	_expect(str(_inventory.equipped_potion().get("class_id", "")) == "pale-tonic",
+			"inventory page: equipping moved the slot through the door")
+	await process_frame
+	await process_frame
+
+	# Salvage, kept: the good sword is a duplicate, but its
+	# Quality meets the Finish bar — the slip fronts the act
+	# with its danger weight, and the door keeps the piece.
+	rows = page.get_node("Content/Body/Scroll/Rows") as VBoxContainer
+	_find_row_by_value(rows, "ember-sword", _loc.text("inventory.row.gear").format(
+			{"rarity": _loc.text("inventory.rarity.blue"), "level": 12})
+			+ " · " + _loc.text("inventory.at_risk")).pressed.emit()
+	var salvage_button := _action_button(page, _loc.text("inventory.salvage"))
+	_expect(salvage_button != null,
+			"inventory page: a duplicate offers Salvage while the opt-in is on")
+	salvage_button.pressed.emit()
+	var slip := page.get_node("ConfirmSlip") as ConfirmSlip
+	_expect(slip.is_up(), "inventory page: the confirm slip fronts the salvage")
+	await process_frame
+	await process_frame
+	_expect(root.gui_get_focus_owner() == slip.get_node(
+			"Content/Body/Row/CancelButton"),
+			"inventory page: the salvage slip rests focus on Cancel (danger weight)")
+	(slip.get_node("Content/Body/Row/CancelButton") as Button).pressed.emit()
+	_expect(not _inventory.instance("piece-sword-a").is_empty(),
+			"inventory page: cancelling the slip changes nothing")
+	_find_row_by_value(rows, "ember-sword", _loc.text("inventory.row.gear").format(
+			{"rarity": _loc.text("inventory.rarity.blue"), "level": 12})
+			+ " · " + _loc.text("inventory.at_risk")).pressed.emit()
+	_action_button(page, _loc.text("inventory.salvage")).pressed.emit()
+	(slip.get_node("Content/Body/Row/ConfirmButton") as Button).pressed.emit()
+	_expect(not _inventory.instance("piece-sword-a").is_empty(),
+			"inventory page: the keep-bars keep the good sword at the door")
+	await process_frame
+	_expect((page.get_node("Content/Body/Status") as Label).text
+			== _loc.text("inventory.salvage_kept"),
+			"inventory page: the kept salvage says why in the status line")
+
+	# Salvage, done: the spare sword meets neither bar.
+	await process_frame
+	await process_frame
+	rows = page.get_node("Content/Body/Scroll/Rows") as VBoxContainer
+	_find_row_by_value(rows, "ember-sword", _loc.text("inventory.row.gear").format(
+			{"rarity": _loc.text("inventory.rarity.blue"), "level": 10})).pressed.emit()
+	_action_button(page, _loc.text("inventory.salvage")).pressed.emit()
+	(slip.get_node("Content/Body/Row/ConfirmButton") as Button).pressed.emit()
+	_expect(_inventory.instance("piece-sword-b").is_empty(),
+			"inventory page: the confirmed salvage broke the spare down")
+	await process_frame
+	_expect((page.get_node("Content/Body/Status") as Label).text == _loc.text(
+			"inventory.salvaged").format({"name": "ember-sword"}),
+			"inventory page: the salvage is reported in the status line")
+
+	# The full bag: fill the remaining tiles through the
+	# material door; the fullness line appears only now.
+	var fill := 0
+	while not _inventory.bag_is_full() and fill < 40:
+		fill += 1
+		_inventory.receive_material("fill-ore-%02d" % fill, 1, false,
+				GearRecord.LOC_BAG)
+	_expect(_inventory.bag_is_full(), "inventory page: the fixture bag fills")
+	page.call("refresh")
+	await process_frame
+	_expect((page.get_node("Content/Body/BagFull") as Label).visible,
+			"inventory page: the fullness line appears when the bag is full")
+	_expect((page.get_node("Content/Body/Note") as Label).text == _loc.text(
+			"menu.inventory.note").format({"count": 28, "capacity": 28}),
+			"inventory page: the note shows the full bag against its capacity")
+	_pause.close()
+
+	# The empty state: a character with nothing renders the
+	# settled empty lines and no rows.
+	_save.save_store("inventory", InventoryService.default_state(), "delver-2")
+	_inventory.close_character()
+	_expect(_inventory.open_character("delver-2"), "inventory page: the empty bag opens")
+	page.call("refresh")
+	await process_frame
+	rows = page.get_node("Content/Body/Scroll/Rows") as VBoxContainer
+	_expect(_find_label(rows, _loc.text("inventory.empty")) != null,
+			"inventory page: an empty bag says so")
+	_expect(_find_label(rows, _loc.text("inventory.no_potion")) != null,
+			"inventory page: an empty slot says so")
+	var any_row := false
+	for child in rows.get_children():
+		if child is ListRow and not child.is_queued_for_deletion():
+			any_row = true
+	_expect(not any_row, "inventory page: an empty bag lists no pieces")
+	_inventory.close_character()
+	_inventory.open_character("delver-1")
+
+
+func _find_label(container: Container, text: String) -> Label:
+	for child in container.get_children():
+		if child.is_queued_for_deletion():
+			continue
+		if child is Label and (child as Label).text == text:
+			return child as Label
+	return null
+
+
+func _find_row_by_value(container: Container, row_name: String,
+		value: String) -> ListRow:
+	for child in container.get_children():
+		if child.is_queued_for_deletion():
+			continue
+		if child is ListRow and (child as ListRow).row_name() == row_name \
+				and _row_value(child as ListRow) == value:
+			return child as ListRow
+	return null
+
+
+## The detail layer's current lines and buttons: children the
+## last rebuild retired with queue_free are skipped — a player
+## meets the layer a frame later, when they are gone.
+func _detail_lines(page: Node) -> Array:
+	var lines: Array = []
+	for child in (page.get_node("Detail/Content/Body/Lines") as VBoxContainer) \
+			.get_children():
+		if child is Label and not child.is_queued_for_deletion():
+			lines.append((child as Label).text)
+	return lines
+
+
+func _action_button(page: Node, text: String) -> Button:
+	for child in (page.get_node("Detail/Content/Body/Actions") as HBoxContainer) \
+			.get_children():
+		if child is Button and not child.is_queued_for_deletion() \
+				and (child as Button).text == text:
+			return child as Button
+	return null
 
 
 func _confirm_slip() -> void:
