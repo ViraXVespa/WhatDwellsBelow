@@ -269,9 +269,40 @@ along; until then this section is the record, not a queue entry.
 
 | Item | Owner | Depends on | State | Feedback |
 |---|---|---|---|---|
-| M.1 Demo inventory: everything the demo holds that the full game might reuse — data, reference images/assets — catalogued against the full game's settled content list | game | Phases 5–10 substantially exercised | not started — future phase, recorded ahead of its slot | pending |
+| M.1 Demo inventory: everything the demo holds that the full game might reuse — data, reference images/assets — catalogued against the full game's settled content list | game | Phases 5–10 substantially exercised | DONE ahead of its slot (Vira approved the early run 2026-12-07): the inventory is recorded in the rebuild hub's goal files (`hidden_files/queue-e-prep/m1-demo-inventory.md`). Headline finding: the demo's DD store is EMPTY (scaffolding only, zero subjects) — everything shipped is loose assets + code-embedded data, so M.2/M.3 are re-authoring into DD subjects with the demo as reference, not record conversion. 14 of 16 categories already carried settled rulings; Vira ruled the open ones on delivery (see the M.2 rulings below) | n/a |
 | M.2 Carry-over: the reusable data + reference material transferred out of the demo into the full game's DepthDriver store / repo as the migration's input | game | M.1 | not started | pending |
 | M.3 The generation checklist: the remainder becomes one tracked checklist of things to generate and implement via DepthDriver, worked through to initial-release/testing readiness | game | M.2 | not started | pending |
+
+**M.2 scoping rulings** (Vira, 2026-12-07, on the M.1
+inventory's open items):
+
+- **`_src/` carries over as reference material.** The demo's
+  source tree (source sprites, source clips, "truth" pngs)
+  transfers as references for the DepthDriver implementation
+  in the new repo — reference, not shipped content.
+- **The demo-era branding files copy over unchanged:**
+  `logo_grok.png`, `logo_xai.png`, the "Shamelessly
+  Vibecoded" splash, `vira_profile.jpg`, `load_background.jpg`.
+- **The ink font does NOT carry.** `assets/ui/journal/ink.ttf`
+  is trashed — the new game does not use it; font choice
+  belongs to the UI style doc's work without it.
+- **"Bitter" carries over** — Vira's composition returns as
+  game music (the music-direction question is settled to
+  this extent; its credit/loop rules in the audio doc
+  apply). Note for M.2's execution: the demo repo holds only
+  links + the loop rule, not the audio file — the file is
+  sourced at carry-over time.
+- **VFX is a content category** for the migration and the
+  checklist (the demo's handful of fx pngs are its seed
+  reference; the category stands alongside the other content
+  types rather than folding into them).
+- **The type frame is the CURRENT settled set, not the
+  demo's 15.** DD development has added subject types since
+  the demo's list (story-scene, customization, sub-boss,
+  biome, building, vfx among them); M.2/M.3 reconcile the
+  inventory's categories against the settled type set as it
+  stands when they are built (the store type pass is where
+  the game's set is fixed).
 
 **Named entries the checklist must carry** (recorded as they are
 named, so they cannot be silently missed when M.3 is built).
