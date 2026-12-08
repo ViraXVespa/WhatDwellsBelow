@@ -17,6 +17,7 @@ decisions, not by drift, the same way the root seed did.
 | `dd-integration-roadmap.md` | The tracked roadmap for integrating DepthDriver into the game: sequenced items with owners, dependencies, and states, from the integration spike to the first build and the itch.io pipeline. Kept current by the PRs that land its items. | living — updated by landing PRs |
 | `telemetry-cloudflare-setup.md` | The live Cloudflare telemetry receiving setup (Worker endpoint contract, anonymity rules, D1 schema, read-back route, client guidance) — the contract the Phase 8.3 telemetry implementation is built against. The telemetry decision itself stays deferred to the 8.3 playtester design (`design/systems/state-packets.md`); this doc is infrastructure, filed 2026-12-07 at Vira's direction. | built + verified 2026-12-07 |
 | `shot-protocol.md` | The game-side half of GameRight's shot protocol: the `--gameright-shot-*` flag family, scene routing over the real flow legs, save isolation, the return contract, and the step-op vocabulary (with the ops that refuse plainly until their content exists). The driver itself lives in GameRight. | settled — implemented 2026-12-07 |
+| `pin-move-checklist.md` | The procedure every DepthDriver pin move follows, in order: target, contract review, submodule, store template refresh (with the settled deviations to preserve), testbed re-delivery, fixture regeneration, roadmap 1.1 update, verification. | settled — in force 2026-12-07 |
 
 ## Queued protocol work
 

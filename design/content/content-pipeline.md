@@ -115,10 +115,18 @@ the contract:
   `areas` list names (no more, no fewer), and the lifted keys —
   `frames`, `sheets`, `paperdoll`, `rules`, `dialog`, `audio`,
   `stats` — always present, empty when nothing qualifies.
-  Two more keys are optional: `views` — the subject's linked
-  view set, present only when the subject declares one — and
-  `bypassed`, present only when an export ran past redo flags
-  at the exporter's explicit request; the reader ignores both.
+  Three more keys are optional: `views` — the subject's linked
+  view set, present only when the subject declares one;
+  `panels` — the subject's panel set, present only when a
+  carried section declares a `panels` table (a story scene's
+  panels): a list of rows `{id, picture}`, where `picture` is
+  the file name of the panel's newest approved picture and is
+  present only when such a picture exists — a panel framed as
+  a character slot carries a `slot` object instead,
+  `{name, x, y, scale, behind, front, mask}`, naming the slot
+  and its placement and layers; and `bypassed`, present only
+  when an export ran past redo flags at the exporter's
+  explicit request. The reader ignores all three.
   Section contents and facet shapes are the type's own business,
   carried verbatim; this contract does not enumerate them.
 - **`data.json`** — schema **`dd.data-export/1`**. Every subject
@@ -130,7 +138,11 @@ the contract:
   **`conditions`**, and **`relations`**: the progression flags,
   the named compound conditions, and the relation catalog,
   declared in the store's progression and relations catalogs and
-  carried as declared. They are definitions only — which flags a
+  carried as declared. A condition's tree may include a `picked`
+  leaf — `{picked: {subject, decision, option}}` (DD PR #326) —
+  naming an authored dialogue decision on a subject and one of
+  its options; the leaf holds when the game's records say the
+  player picked that option at that decision. They are definitions only — which flags a
   playthrough has set, and which interactions its log holds, are
   save state and never appear in this document. All three keys
   are always present, as empty lists when the game declares

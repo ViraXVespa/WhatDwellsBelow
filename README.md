@@ -35,7 +35,10 @@ The second delivers the DepthDriver Godot testbed out of the
 pinned submodule into `dd_testbed/` in this tree (roadmap item
 4.1): the copy in the tree is the one that runs, refreshing it is
 re-running the step — never hand-editing the copy — and every
-pin move re-runs it, so the copy always matches the pin.
+pin move re-runs it, so the copy always matches the pin. A pin
+move itself follows `protocol/pin-move-checklist.md` — the
+contract review, store template refresh, and fixture
+regeneration that ride with the gitlink change.
 
 ## Direction (settled)
 

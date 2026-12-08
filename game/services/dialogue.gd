@@ -24,10 +24,11 @@ extends RefCounted
 ##         junction (roadmap 2.3): `subject.<subject-id>.dialog.
 ##         <line-id>` — keys are derived, never authored, and
 ##         the export never carries key strings. (The row's
-##         column is labelled "Text key" in the type; the
-##         junction's derivation is the game's settled reading
-##         of what the column holds — recorded as DepthDriver
-##         feedback with this build.)
+##         column is labelled "Line id" in the type — DD PR #315
+##         renamed it from "Text key", the record field itself
+##         unchanged; the junction's derivation is the game's
+##         settled reading of what the column holds — recorded
+##         as DepthDriver feedback with this build.)
 ##   text  the source-language wording, authored with the
 ##         subject. The runtime NEVER displays it: what is
 ##         displayed is the string table's, in the player's
