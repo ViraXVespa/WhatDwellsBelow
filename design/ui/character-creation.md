@@ -38,6 +38,19 @@ Decided (Vira, 2026-12-07, flow/UI talk-through):
   fit the fidelity level that reference establishes. Their
   designs are the starting point — recognizably the same
   characters at the new fidelity, not new characters.
+- **The female character's established traits are preserved
+  (Vira, 2026-12-07, standing instruction for the
+  checklist/generation phase):** the demo's female character
+  is **the most established character in the game**. Through
+  the fidelity-lock restyle above and all later DepthDriver
+  generation work, her feminine figure, her movement, and
+  her booty are established traits to **preserve** — not
+  details for the restyle or for generation to flatten or
+  lose. This stands as a check on that work: the generation
+  checklist's entries for her must carry it when the
+  checklist is built (M.3 in the content migration +
+  generation-checklist phase,
+  `protocol/dd-integration-roadmap.md`).
 
 ## Settled: few axes, fully realized
 
