@@ -146,10 +146,17 @@ func _ready() -> void:
 			_combat)
 	add_child(_pause)
 	_flow.show_main_menu()
-	if "--wdb-boot-smoke" in OS.get_cmdline_user_args():
+	if CliArgs.has("--wdb-boot-smoke"):
 		_boot_smoke()
-	if "--wdb-data-selftest" in OS.get_cmdline_user_args():
+	if CliArgs.has("--wdb-data-selftest"):
 		_data_selftest()
+	# A GameRight shot run (protocol/shot-protocol.md) enters
+	# through the debug door: in a release build the door opens
+	# onto nothing and boot is untouched.
+	var shot: Object = Dbg.shot_driver(self)
+	if shot != null:
+		add_child(shot as Node)
+		shot.call("begin")
 
 
 ## Headless boot verification: after the first frames, report the

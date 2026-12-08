@@ -1,0 +1,1 @@
+{"about":"The hub (Vylenheim's camp) as the shot driver routes to it over the real legs: the doors, the practice yard, the test dummy.","covers":["space:hub"],"name":"hub","scene":"camp","steps":[{"ms":800,"op":"settle"},{"must_contain":["Test Dummy","Notice Board"],"op":"assert_texts"},{"name":"hub","op":"shot"}]}

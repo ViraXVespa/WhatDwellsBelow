@@ -1,0 +1,1 @@
+{"about":"The main menu as the game boots to it: the game title, the five entries, Play focused. Runs over the shot root, so the menu composes over the shot roster.","covers":["space:main_menu"],"name":"title","scene":"title","steps":[{"ms":800,"op":"settle"},{"must_contain":["What Dwells Below","Play"],"op":"assert_texts"},{"name":"title","op":"shot"}]}
