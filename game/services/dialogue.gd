@@ -65,20 +65,29 @@ extends RefCounted
 ## all is silent (the ghost shopkeep's shipped state): the
 ## Talk answers "silent" and no conversation starts.
 ##
-## WHAT THE LANDED DD MODEL DOES NOT CARRY — recorded as
-## DepthDriver feedback, not papered over: the dialog step's
-## lines table has no choice rows and no branch structure (no
-## next-pointers, no reply options). Branching in the landed
-## model is state-dependent selection — lines gated by
-## condition keys over flags, history and game keys — and
-## that is what this runtime walks. Authored player choices
-## inside a conversation await DepthDriver-side dialogue-tree
-## work; nothing here invents a choice format for content to
-## target. The choice FACTS the vocabulary needs meanwhile
-## live behind the record_choice() door: systems that present
-## choices by other means (a story scene's beats, a scripted
-## moment) record them here, and the chose: game keys read
-## them — the vocabulary PR #71 prototyped, rehomed.
+## AUTHORED DECISIONS — landed on the DepthDriver side, not
+## yet consumed here. When this runtime was built, the dialog
+## step carried lines only, and the gap was recorded as
+## DepthDriver feedback; DepthDriver has since closed it:
+## the dialog step carries decisions/options tables beside
+## the lines (DD PR #320 — a decision is offered after a
+## line, its options are the authored alternatives, each
+## optionally gated and carrying extras), and conditions can
+## test what was picked through the {picked: …} leaf
+## (DD PR #326). This runtime still reads the lines list
+## only and presents no reply options; consuming the
+## decisions — the section reads, DialogueBox presentation,
+## the pick-fact reshape to (subject, decision, option),
+## and the evaluator's picked leaf — is roadmap item 1.7,
+## at the game's pace. Until then, branching here is
+## state-dependent selection — lines gated by condition keys
+## over flags, history and game keys — and the pick FACTS
+## the vocabulary needs live behind the record_choice()
+## door as flat choice ids: systems that present choices by
+## other means (a story scene's beats, a scripted moment)
+## record them here, and the interim chose: game keys read
+## them — the vocabulary PR #71 prototyped, rehomed, kept
+## deliberately until 1.7 reshapes the recorded fact.
 ##
 ## THE STORE (id "dialogue", per-character, schema version 1):
 ##   choices  the recorded choice ids, in the order taken.
