@@ -52,12 +52,14 @@ repos for a solution. They should be a decent pool of resources
 for any issues you run in to." The thank-you repos are the
 projects DepthDriver's acknowledgements name.
 
-**One open count, flagged rather than resolved:** the enemies
-content doc counts **five** unique bosses, while the settled
-placement names four (floors 25/50/75 and the floor-100 big bad).
-Entries are written for the four named placements (§4.28–4.31);
-the fifth is unnamed in the docs and gets its entry when it is
-named.
+**Boss count — resolved (Vira, 2026-12-08): "4 big extra
+special bosses, and unique gate master bosses between
+biomes."** The enemies content doc's earlier "five unique
+bosses" count is reconciled on that basis: the four named
+placements (floors 25/50/75 and the floor-100 big bad, entries
+§4.28–4.31) are the big-extra-special-boss class, Gate Masters
+are a separate unique class between biomes, and no bare "five"
+count survives in the doc.
 
 ## Counts
 
@@ -317,9 +319,10 @@ placeholder reference, not carried content.
 - [ ] **3.04 Hub music subject** — CORE. A standalone music
   subject for the hub slot, via the authored/uploaded-file route.
   The demo's hub wav is placeholder-grade; the shipped track is
-  Vira-supplied or generated under her music direction (call
-  V.2). Done when: the hub plays its track with the settled loop
-  discipline.
+  authored or generated at the author's choice under the settled
+  music direction (call V.2, answered 2026-12-08: "Bitter" is
+  the reference). Done when: the hub plays its track with the
+  settled loop discipline.
 - [ ] **3.05 Biome 1 ambience subject** — CORE. The base
   dungeon's ambience loop as a standalone subject keyed to the
   biome slot. (The dungeon *track* is "Bitter" — entry V.1.)
@@ -573,9 +576,10 @@ done when it exports and renders where placed.
   floors 96–100 generate from the subject and play, and the
   creation is written up as the pipeline's end-to-end proof.
 - [ ] **3.06 Sky Palace music + ambience subjects** — BONUS.
-  Standalone subjects keyed to the Sky Palace slot, under Vira's
-  music direction (call V.2). Done when: Sky Palace floors play
-  them.
+  Standalone subjects keyed to the Sky Palace slot, under the
+  settled music direction (call V.2, answered 2026-12-08:
+  author's choice, "Bitter" as the reference). Done when: Sky
+  Palace floors play them.
 
 ## Step 4 (bonus) — The band build-out, Sky Palace bosses, full quest registry
 
@@ -710,23 +714,38 @@ pass.
 Not tiered: these gate other entries and only Vira can close
 them.
 
-- [ ] **V.1 The "Bitter" audio file** — **Vira.** Her composition
-  carries as the dungeon track by ruling, but no repo holds the
-  file — only external links and the loop rule (offset 15.52 s,
-  with its credit line). Done when: the file is in hand and the
-  dungeon music subject is authored from it. Gates: the biome
-  music slots (§3.05's track layer, 3.06's direction).
-- [ ] **V.2 Music direction for the generated tracks** — **Vira.**
-  The hub and biome tracks beyond "Bitter" generate under her
-  direction; the audio doc holds the question open by design.
-  Gates: 3.04, 3.06.
+- [x] **V.1 The "Bitter" audio file** — **ANSWERED (Vira,
+  2026-12-08).** The file was located in the frozen demo
+  (`assets/audio/music_dungeon.mp3` — the demo's music doc
+  names it as "Bitter"; the 4.2 s wav beside it is a stub, not
+  the piece) and carried into this repo at `assets/audio/`,
+  byte-identical (SHA-256
+  `46a0dddd1477db5bc40e23f30aa7afa96f1c91b12efb507f5410bd142c14ad30`,
+  verified at carry), with its credit line ("Bitter —
+  ViraXVespa", title screen and pause menu) and loop rules
+  (offset 15.52 s; loop point the 1st beat of the 10th measure;
+  first play from the beginning, intro included) recorded
+  beside it. What remains is not Vira's: authoring the
+  DepthDriver dungeon music subject from the carried file is
+  Step 3 work. Gates: the biome music slots (§3.05's track
+  layer, 3.06's direction) — gate lifted.
+- [x] **V.2 Music direction for the generated tracks** —
+  **ANSWERED (Vira, 2026-12-08): "The dungeon's music is
+  Bitter. Use whatever anywhere else and Bitter as a
+  reference."** The dungeon track is "Bitter"; every other
+  track and ambience is the author's choice, with "Bitter" as
+  the reference. Settled in `design/content/audio.md`. Gates:
+  3.04, 3.06 — gate lifted.
 - [ ] **V.3 Armor: paperdoll overlays vs stats-only** — **Vira.**
   The items doc flags this as answerable only before the armor
   types are authored — it changes what art each armor subject
   owes. Gates: 2.16–2.18.
-- [ ] **V.4 Per-content fidelity references** — **Vira.**
-  Roadmap 10.1: the per-content studio references, created by
-  Vira through the live DepthDriver studio — the yardstick the
-  generation entries are measured against. (The game-wide style
-  lock stands approved as the baseline meanwhile.) Gates:
-  generation quality across every step.
+- [x] **V.4 Per-content fidelity references** — **ANSWERED
+  as a gate (Vira, 2026-12-08): "Those locks shouldn't be
+  required to start work. They're open slots you can fill in
+  as you work."** Roadmap 10.1's per-content studio references
+  are open slots, filled in during the work — not a
+  requirement on starting generation. Generation starts on the
+  approved game-wide style lock as the baseline; a filled slot
+  becomes that content's yardstick from when it exists. Gates:
+  nothing — no entry waits on a per-content lock.

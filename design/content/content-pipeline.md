@@ -596,10 +596,12 @@ Open questions — Vira's to decide, or to be specified with the
 DepthDriver side when the integration is built. Nothing here is
 filled in by assumption:
 
-- **Shipped-build behaviour on invalid content.** Development
-  fails loud (settled above). What a shipped build does when its
-  ingested content fails validation is Vira's call, to be made
-  before the first release build.
+- **Shipped-build behaviour on invalid content — ANSWERED
+  (Vira, 2026-12-08): "It should crash and fail loudly."**
+  Development fails loud (settled above), and a shipped build
+  does the same: when its ingested content fails validation,
+  the build crashes and fails loudly. No degraded-mode
+  shipping, no silent content loss.
 - **What the testbed ships.** Its contents are a DepthDriver-side
   design; this doc fixes what the game must provide it (above),
   not what it contains.

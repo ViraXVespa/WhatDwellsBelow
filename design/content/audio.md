@@ -9,9 +9,9 @@ catalogue carries a `sound` action, and the demo never wired it:
 its shipped SFX came from a synth-placeholder path, and no sound
 has ever been generated or exported through DepthDriver. This doc
 settles audio's shape, its place in the integration pass, and its
-review path. Music *direction* — what the music should be — is
-Vira's open call and stays open here (see the last settled
-section and the questions).
+review path. Music *direction* — what the music should be —
+was Vira's open call until she settled it on 2026-12-08 (see
+"Settled: music direction" below).
 
 ## Settled: gap 5.6 closes — audio has rungs, not a phase
 
@@ -81,13 +81,35 @@ Decided (Vira, 2026-12-07, content-production talk-through):
   not carried forward (the demo's hub track was an admitted
   stand-in). What carries from the demo is discipline — the cue
   spec format, the loop and attribution rules below — not files.
-- **Whether "Bitter" returns is Vira's music-direction call.**
+- **"Bitter" returns — settled with the direction (Vira,
+  2026-12-08; see "Settled: music direction" below).**
   "Bitter" is Vira's own composition and the demo's dungeon
-  track; whether the *piece* returns as full-game music is part
-  of the still-open direction decision, not a carry. **If** it
-  returns, its settled rules return with it: the credit line
-  appears on the title screen and in the pause menu, and its
-  loop discipline (below) applies.
+  track; it is the new game's dungeon track, and its file has
+  been carried into the game repo's shipped assets
+  (byte-identical, provenance recorded beside the asset),
+  closing the piece M.2 left open. Its settled rules return
+  with it: the credit line ("Bitter — ViraXVespa") appears on
+  the title screen and in the pause menu, and its loop
+  discipline (below) applies. This is the one deliberate
+  exception to "the demo's audio content does not migrate"
+  above: the piece carries by ruling, as the branding files
+  did — what does not migrate is the demo's placeholder set.
+
+## Settled: music direction
+
+Decided (Vira, 2026-12-08): **"The dungeon's music is Bitter.
+Use whatever anywhere else and Bitter as a reference."**
+
+- **The dungeon track is "Bitter"** — Vira's composition,
+  carried into the game repo (above). It is not one option
+  among several; it is the dungeon's music.
+- **Every other slot is the author's choice** — hub, per-biome
+  exploration and combat, boss, Gate Master, milestone, and
+  final-boss tracks and ambience are authored or generated as
+  the work sees fit, **with "Bitter" as the reference**: the
+  piece is the direction's yardstick, the sound the rest of
+  the game's music is made in conversation with. No further
+  direction approval gates a track's production.
 
 ## Settled: cue discipline
 
@@ -154,11 +176,13 @@ Vira's amendment to the audit's framing):
   audio in the meantime; it retires when the studio option
   lands.
 
-## Settled: slots, buses, loops, attribution — around the open direction
+## Settled: slots, buses, loops, attribution — around the direction
 
 Decided (Vira, 2026-12-07, content-production talk-through).
-Music direction itself stays open (below); what is settled
-*around* it, so production is a fill-in when direction lands:
+These were settled *around* the then-open direction, so
+production would be a fill-in when direction landed; the
+direction has since landed (2026-12-08, above), and they
+stand as written:
 
 - **Track slots:** hub; per-biome exploration; per-biome
   combat; boss; Gate Master; milestone bosses (25/50/75);
@@ -196,12 +220,12 @@ Music direction itself stays open (below); what is settled
 
 ## Questions this doc must still answer
 
-- **Music direction.** What the full game's music is — per
-  biome, hub, and combat states, and whether "Bitter" returns
-  as part of it — is **Vira's call, still open**. Nothing in
-  this doc schedules composition or generation before it lands;
-  the slots, route, and discipline above are settled so that
-  when it lands, production is a fill-in, not a design.
+None open. The one question this doc carried — **music
+direction** (what the full game's music is, per biome, hub,
+and combat states, and whether "Bitter" returns as part of
+it) — was answered by Vira on 2026-12-08 and is recorded as
+settled above: the dungeon's music is "Bitter"; everything
+else is the author's choice with "Bitter" as the reference.
 
 ## Demo reference
 
@@ -215,5 +239,6 @@ attribution rules, VO parity. What is new: audio's rung in the
 integration pass (closing gap 5.6), the attached/standalone
 subject shape, the authored-file route for music, fail-loud cue
 resolution, per-batch approval, and the studio audio-review
-requirement. The demo's files, its era-prefixed names, and its
+requirement. The demo's files — "Bitter" alone excepted, carried
+by ruling as settled above — its era-prefixed names, and its
 synth-placeholder path do not carry.

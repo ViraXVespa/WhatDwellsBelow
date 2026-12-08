@@ -2,8 +2,10 @@
 
 Status: built and proven on the current tree 2026-12-08 (roadmap
 item 11.2). The pipeline — presets, build tool, this doc — is in
-place; creating the itch page and uploading are release-time steps,
-listed at the end so release day is mechanical.
+place; completing/verifying the itch page setup and uploading are
+release-time steps, listed at the end so release day is
+mechanical. (Vira, 2026-12-08: the page's visibility is
+**public**, and part of its setup already exists — see step 3.)
 
 The ship target is a **Windows build on itch.io**. Xbox is the
 primary development focus, but an Xbox package is a separate store
@@ -164,8 +166,13 @@ and tagged:
    Secure Vault (verified 2026-12-07); there is no API key or
    butler install in this pipeline — the browser upload is the
    route, deliberately, so no new tooling holds the account.
-3. First release only: create the game page
-   (itch.io dashboard → "Create new project"):
+3. First release only: complete and verify the game page setup.
+   Vira has part of it set up already (2026-12-08: "Public. I
+   have part of it set up already.") — release day **checks what
+   exists rather than assuming a blank slate**: sign in, open the
+   project from the dashboard, and verify or fill in each item
+   below, creating the page (dashboard → "Create new project")
+   only for what genuinely isn't there:
    - Title: **What Dwells Below**; URL slug: the account's choice
      at creation, recorded here once it exists.
    - Kind of project: **Downloadable**; classification: **Games**.
@@ -176,9 +183,8 @@ and tagged:
      source, the logos) plus fresh captures from the shipped
      build — never from the frozen demo's page.
    - Description copy comes from the repo README's front door.
-   - **Visibility is Vira's call** (draft / restricted / public) —
-     it is not recorded anywhere yet, and the uploader does not
-     guess it: the page stays in draft until she sets it.
+   - **Visibility: PUBLIC** (Vira, 2026-12-08) — set it (or
+     confirm it stands) as part of this step.
 4. Upload `build/WhatDwellsBelow-<version>-windows.zip` to the
    project (Uploads → Upload new file), tick the **Windows**
    platform box on the file, and save.
