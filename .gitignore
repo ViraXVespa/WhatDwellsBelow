@@ -16,3 +16,9 @@ __pycache__/
 # .gdignore keeps Godot from importing the captured frames.
 /_logs/*
 !/_logs/.gdignore
+
+# Build output (tools/build.py; protocol/itch-ship-pipeline.md);
+# the .gdignore keeps Godot from importing the built binaries.
+# Mirrors the _logs/ pattern above.
+/build/*
+!/build/.gdignore

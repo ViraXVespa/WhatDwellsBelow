@@ -3,8 +3,9 @@
 ;
 ; Posture (design/architecture.md §6): Xbox is the primary development
 ; target, gamepad is the first-class input, and there is NO web target
-; (no Pages build, no compatibility layer). Distribution via itch.io is
-; set up when builds start being exported — no export presets yet.
+; (no Pages build, no compatibility layer). Distribution via itch.io
+; runs through the ship pipeline (protocol/itch-ship-pipeline.md):
+; export presets live in export_presets.cfg, builds in tools/build.py.
 
 config_version=5
 
@@ -14,6 +15,19 @@ config/name="What Dwells Below"
 config/description="What Dwells Below — the full game, rebuilt from scratch (Godot, Xbox-first, itch.io)."
 run/main_scene="res://game/main.tscn"
 config/features=PackedStringArray("4.7", "Forward Plus")
+
+[editor]
+
+; Exported builds must load the scenes exactly as the source tree
+; does. The menu screens compose shared chrome by declaring nodes
+; under an instanced scene's interior (e.g. a screen's Body under
+; the panel frame's Content); Godot 4.7.2's text-to-binary scene
+; conversion drops those nodes, so an exported build's menus came
+; up hollow and the boot smoke crashed in the exported Linux proof
+; build (pipeline PR, 2026-12-08). Keeping text resources on export
+; makes the shipped loader the same loader the source tree and CI
+; prove against. Revisit only if the scene composition changes.
+export/convert_text_resources_to_binary=false
 
 [display]
 
