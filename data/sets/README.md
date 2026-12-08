@@ -69,6 +69,22 @@ The starting sets, each grounded in a settled design doc:
   themselves are DepthDriver subjects, and their full lists
   arrive as records of this same shape.
 
+- `hub_growth` — the hub's growth model, from
+  design/world/hub.md (with design/systems/economy.md's sinks
+  and Soulshard currency): the construction table — each
+  buildable entry's unit, whether it upgrades an existing
+  unit or is new construction, its tier, the entry it
+  requires first, the descent milestone that opens it
+  (deepest-floor bands, and biomes out-levelled under
+  progression's determination — the Gate Master beats), its
+  typed-resource costs and gold, and its effects as data (an
+  inventory upgrade applied through the inventory service's
+  door, or an unlock flag the built state grants) — and the
+  guild upgrades track, Soulshard-priced on its own terms.
+  The tier list, costs, and guild upgrade list shipped here
+  are framework fixtures: the docs leave the tables open,
+  and the real tables arrive as records of this same shape.
+
 Validation runs two ways, on the same rules: `tools/validate_data.py`
 is the mechanical prove gate, and the game enforces a mirror of the
 schemas at load, reporting violations through the boot smoke's

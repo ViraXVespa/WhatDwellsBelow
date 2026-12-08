@@ -1,0 +1,16 @@
+{
+	"checksum": "5931c08025a8d0a061f7231d51da701526a8ddc7c64873777395492b8b0c97ef",
+	"data": {
+		"built": [
+			"forge-works-1",
+			"guild-hall-1"
+		],
+		"guild_upgrades": [
+			"guild-delvers-pack"
+		],
+		"soulshards": 35
+	},
+	"format": "wdb.save.store/1",
+	"schema_version": 1,
+	"store": "hub"
+}

@@ -235,6 +235,9 @@ func _load_set_file(path: String, set_name: String) -> void:
 		"recipes":
 			if not _check_recipes_shape(path, record):
 				return
+		"hub_growth":
+			if not _check_hub_growth_shape(path, record):
+				return
 	_sets[set_name] = record
 
 
@@ -976,6 +979,67 @@ func _check_recipes_shape(path: String, record: Dictionary) -> bool:
 				or float(failure.get(field, -1.0)) < 0.0:
 			_problems.append("%s: 'discovery.failure_food.%s' must be a non-negative number"
 					% [path, field])
+			return false
+	return true
+
+
+## The hub growth set's shape, mirrored from
+## data/sets/hub_growth.schema.json (design/world/hub.md):
+## the construction table and the guild upgrades track —
+## each entry validated whole by the hub record's own
+## validators, the one shape the set's fixtures and the
+## tables the design lands later answer to — with unique ids
+## per table and every `requires` naming a real entry in its
+## own table. Whether an effect's inventory upgrade exists
+## is the hub service's bind-time cross-check against the
+## gear rules (the mirror does not read across sets).
+func _check_hub_growth_shape(path: String, record: Dictionary) -> bool:
+	for field in ["construction", "guild_upgrades"]:
+		if typeof(record.get(field)) != TYPE_ARRAY \
+				or (record[field] as Array).is_empty():
+			_problems.append("%s: '%s' must be a non-empty array" % [path, field])
+			return false
+	var construction_ids: Dictionary = {}
+	for entry in record["construction"]:
+		if typeof(entry) != TYPE_DICTIONARY:
+			_problems.append("%s: each construction entry must be an object" % path)
+			return false
+		var row: Dictionary = entry
+		var entry_problems := HubRecord.validate_construction(row)
+		if not entry_problems.is_empty():
+			_problems.append("%s: construction '%s': %s"
+					% [path, str(row.get("id", "?")), entry_problems[0]])
+			return false
+		if construction_ids.has(str(row["id"])):
+			_problems.append("%s: duplicate construction id '%s'" % [path, str(row["id"])])
+			return false
+		construction_ids[str(row["id"])] = true
+	var guild_ids: Dictionary = {}
+	for entry in record["guild_upgrades"]:
+		if typeof(entry) != TYPE_DICTIONARY:
+			_problems.append("%s: each guild upgrade must be an object" % path)
+			return false
+		var row: Dictionary = entry
+		var entry_problems := HubRecord.validate_guild_upgrade(row)
+		if not entry_problems.is_empty():
+			_problems.append("%s: guild upgrade '%s': %s"
+					% [path, str(row.get("id", "?")), entry_problems[0]])
+			return false
+		if guild_ids.has(str(row["id"])):
+			_problems.append("%s: duplicate guild upgrade id '%s'" % [path, str(row["id"])])
+			return false
+		guild_ids[str(row["id"])] = true
+	for entry in record["construction"]:
+		var requires := str((entry as Dictionary).get("requires", ""))
+		if requires != "" and not construction_ids.has(requires):
+			_problems.append("%s: construction '%s' requires unknown '%s'"
+					% [path, str((entry as Dictionary).get("id", "?")), requires])
+			return false
+	for entry in record["guild_upgrades"]:
+		var requires := str((entry as Dictionary).get("requires", ""))
+		if requires != "" and not guild_ids.has(requires):
+			_problems.append("%s: guild upgrade '%s' requires unknown '%s'"
+					% [path, str((entry as Dictionary).get("id", "?")), requires])
 			return false
 	return true
 
