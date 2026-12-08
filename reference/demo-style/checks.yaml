@@ -1,0 +1,234 @@
+# Picture checklists (roles) the review and auto-tune steps use.
+schema: dd.checks/1
+fix_library:
+  one_figure: {add: One full-body character only., negative: 'extra person, cropped body'}
+  no_brows: {add: No eyebrows. Eyebrows are a later piece., negative: eyebrows}
+  no_nose: {add: No nose. The nose is a later piece., negative: nose}
+  no_mouth: {add: No mouth and no lips. The mouth is a later piece., negative: 'mouth, lips'}
+  no_ears: {add: Cut off both ears. Each side of the head is one continuous curve from the crown down to the neck., negative: 'visible ear, ear
+      attached to the jaw, lobed skull'}
+  breasts: {add: A female chest with breasts. The front of the torso is not a flat board., negative: 'flat chest, missing breasts, flat plane
+      on the torso'}
+  head_round: {add: 'The head is a rounded oval, not a square or a box.', negative: 'square head, box head, rectangular head'}
+  no_plane: {add: No flat plane or panel on the front of the torso., negative: 'flat plane, flat panel, flat board on the chest'}
+  smooth: {add: 'Smooth continuous skin, not pixels, voxels, or lumps.', negative: 'pixelated, voxel, lumpy, blocky, stepped'}
+  no_face: {add: No face on this view., negative: 'face, eyes, eyebrows, nose, mouth'}
+  no_hair: {add: Bald. No hair and no circlet., negative: 'hair, braid, circlet'}
+  no_cloth: {add: 'No neckband, no cloth, no armor, no pants, and no boots.', negative: 'neckband, scarf, scarf tail, hanging cloth, armor, pants,
+      boots'}
+  feet: {add: 'Two distinct feet, not blocks or slabs.', negative: 'block feet, slabs, rectangular feet'}
+  arms: {add: Two arms straight out to the sides in a T-pose., negative: 'missing arm, extra arm, fused arm'}
+  tpose_arms: {add: 'T-pose. Both arms are straight out to the sides, horizontal, elbows locked. Not hanging and not bent.', negative: 'bent elbows,
+      hanging arms, A-pose, arms down'}
+  tpose_side_arms: {add: Side T-pose. One arm points straight at the camera and the other points straight away. Do not point an arm the way the
+      face points. No arm in front of the chest., negative: 'arm pointing forward, arm in front of the chest, pointing pose'}
+  tpose_legs: {add: The thighs are apart. There is a clear gap between the legs. The knees are straight., negative: 'thighs together, legs fused,
+      legs touching'}
+  tpose_feet: {add: The feet are apart and flat on the ground. They do not touch., negative: 'feet together, feet touching, planted together'}
+  hourglass: {add: A narrow waist and an hourglass torso. The abdomen is slim. The hips are wider than the waist., negative: 'thick abdomen, barrel
+      torso, wide waist, no waist, rectangular torso'}
+  head_wide: {add: Shrink the head until its width is close to the ribcage., negative: 'oversized head, head wider than the shoulders'}
+  head_narrow: {add: Make the head a little larger so it stays just wider than the ribcage., negative: 'tiny head, pinhead'}
+  thigh_thick: {add: Narrow each thigh so it is much slimmer than the chest., negative: 'bulky thighs, heavy thighs'}
+  thigh_thin: {add: Make each thigh almost half as wide as the chest. Keep the calves slimmer than the thighs., negative: 'stick legs, pencil
+      thighs'}
+  calf_thick: {add: Narrow each calf to a thin column under the knee., negative: 'bulky calves, heavy calves'}
+  proportion_mismatch: {add: Keep this view. Move only the width that drifted from this view's reference., negative: 'mismatched proportions,
+      different body scale'}
+  aspect_wide: {add: Change the silhouette so it is not this wide for its height., negative: over-wide silhouette}
+  aspect_tall: {add: Change the silhouette so it is not this tall for its width., negative: over-tall silhouette}
+  one_thing: {add: Exactly one subject., negative: 'extra subject, crowd, collage'}
+  magenta: {add: A flat magenta background., negative: 'scenery, white background, gradient background'}
+  no_text: {add: 'No letters, numbers, or watermark.', negative: 'text, letters, watermark, logo'}
+  no_border: {add: No frame and no border., negative: 'border, frame, letterbox'}
+  fills: {add: The material reaches all four edges., negative: 'empty margin, centered swatch, magenta background'}
+  no_object: {add: No character and no centered prop., negative: 'person, creature, prop, centered object'}
+  no_magenta: {add: No flat magenta field., negative: magenta background}
+  top_down: {add: A top-down plan of rooms and halls., negative: 'perspective view, side view, portrait'}
+  connected: {add: Halls connect the rooms., negative: 'isolated rooms, floating boxes'}
+  place: {add: A view of the location., negative: 'blank field, portrait, icon'}
+  no_crowd: {add: No crowd in the foreground., negative: 'crowd, group of characters'}
+optional:
+  mannequin-front:
+  - {id: breasts, fail_if: 'The breasts are missing, or the chest is a flat board.'}
+  mannequin-side:
+  - {id: breasts, fail_if: 'The breast is missing in profile, or the chest is a flat board.'}
+  mannequin-mesh:
+  - {id: breasts, fail_if: 'The breasts are missing, or the chest is a flat board.'}
+  - {id: hourglass, fail_if: 'The abdomen is thick, the waist is as wide as the chest, or the hips do not flare. An hourglass figure is required.'}
+  mannequin-smooth:
+  - {id: breasts, fail_if: 'The breasts are missing, or the chest is a flat board.'}
+  - {id: hourglass, fail_if: 'The abdomen is thick, the waist is as wide as the chest, or the hips do not flare. An hourglass figure is required.'}
+  mannequin-tpose-side:
+  - {id: breasts, fail_if: 'The breast is missing in profile, or the chest is a flat board.'}
+  - {id: hourglass, fail_if: 'The abdomen is as deep as the chest, or the waist does not tuck in between the breast and the hip.'}
+  mannequin-tpose-back:
+  - {id: hourglass, fail_if: 'The waist is as wide as the hips, or the abdomen is a thick tube.'}
+roles:
+  mannequin-front:
+    flow: prompt
+    about: Front of the clean base body for a customizable player. Eyes may stay. Eyebrows, the nose, the mouth, and the ears are later pieces.
+    allow: Eyes may be present. A bald head and bare skin are correct. Do not fail those.
+    checks:
+    - {id: one_figure, fail_if: 'There is not exactly one full-body person, standing, facing the camera.'}
+    - {id: no_brows, fail_if: Eyebrows are drawn. Eyebrows are a later customization.}
+    - {id: no_nose, fail_if: A nose is drawn. The nose is a later customization.}
+    - {id: no_mouth, fail_if: A mouth or lips are drawn. The mouth is a later customization.}
+    - {id: no_ears, fail_if: 'Any ear is drawn, even a small ear or a bump on the side of the head. Look at both sides.'}
+    - {id: head_round, fail_if: 'The head is a square, a box, or a rectangle.'}
+    - {id: no_plane, fail_if: A flat plane or panel sits on the front of the torso.}
+    - {id: no_hair, fail_if: 'There is hair, a braid, or a circlet.'}
+    - {id: no_cloth, fail_if: 'There is a neckband, scarf, hanging cloth, armor, coat, pants, or boots.'}
+    - {id: feet, fail_if: 'The feet are large blocks, slabs, or rectangles instead of feet.'}
+    - {id: arms, fail_if: 'An arm is missing, extra, or fused into the torso.'}
+  mannequin-side:
+    flow: prompt
+    about: Strict side of the same clean base body. Not a walk step.
+    allow: One eye in profile may be present. Bare skin and a bald head are correct.
+    checks:
+    - {id: one_figure, fail_if: There is not exactly one full-body person in a strict side view.}
+    - {id: no_brows, fail_if: An eyebrow is drawn. Eyebrows are a later customization.}
+    - {id: no_nose, fail_if: A nose sticks out. The nose is a later customization.}
+    - {id: no_mouth, fail_if: A mouth or lips are drawn. The mouth is a later customization.}
+    - {id: no_ears, fail_if: 'Any ear is drawn, even a small ear or a bump on the side of the head.'}
+    - {id: head_round, fail_if: 'The head is a square, a box, or a rectangle.'}
+    - {id: no_plane, fail_if: A flat plane or panel sits on the side of the torso.}
+    - {id: no_hair, fail_if: 'There is hair, a braid, or a circlet.'}
+    - {id: no_cloth, fail_if: 'There is a neckband, scarf, hanging cloth, armor, coat, pants, or boots.'}
+    - {id: feet, fail_if: 'The feet are a walk step, or a large block, slab, or rectangle instead of a foot.'}
+    - {id: arms, fail_if: 'An arm is missing, extra, or fused into the torso.'}
+  mannequin-back:
+    flow: prompt
+    about: Strict back of the same clean base body. No face and no hanging cloth.
+    allow: A bald back of the head and bare skin are correct.
+    checks:
+    - {id: one_figure, fail_if: There is not exactly one full-body person seen from the back.}
+    - {id: no_face, fail_if: 'A face, eyes, eyebrows, a nose, or a mouth is visible.'}
+    - {id: no_ears, fail_if: 'Any ear sticks out, even a small ear or a bump on the side of the head.'}
+    - {id: head_round, fail_if: 'The head is a square, a box, or a rectangle.'}
+    - {id: no_hair, fail_if: 'There is hair, a braid, or a circlet.'}
+    - {id: no_cloth, fail_if: 'There is a neckband, scarf, hanging cloth, armor, coat, pants, or boots. Cloth hanging down the back fails.'}
+    - {id: feet, fail_if: 'The feet are large blocks, slabs, or rectangles instead of feet.'}
+    - {id: arms, fail_if: 'An arm is missing, extra, or fused into the torso.'}
+  mannequin-mesh:
+    flow: rebuild
+    about: A render of the 3D base body in a T-pose. Eyes may stay. Eyebrows, the nose, the mouth, and the ears must not be modeled. The surface
+      is smooth. Idle is not the bind pose.
+    allow: Eyes may be present. A bald head and bare skin are correct. A fine even surface is correct. A T-pose with a gap between the legs is
+      correct. Voxel steps, a square head, and bent elbows are not.
+    checks:
+    - {id: one_figure, fail_if: 'There is not exactly one full-body person, upright, facing the camera.'}
+    - {id: no_brows, fail_if: Eyebrows are modeled or painted. Eyebrows are a later customization.}
+    - {id: no_nose, fail_if: A nose is modeled or painted. The nose is a later customization.}
+    - {id: no_mouth, fail_if: A mouth or lips are modeled or painted. The mouth is a later customization.}
+    - {id: no_ears, fail_if: 'Any ear is modeled, even a small ear or a bump on the side of the head. Look at both sides.'}
+    - {id: head_round, fail_if: 'The head is a square, a box, or a rectangle.'}
+    - {id: no_plane, fail_if: A flat plane or panel sits on the front of the torso.}
+    - {id: smooth, fail_if: 'The surface is lumpy, stepped, pixelated, or looks like leftover voxels.'}
+    - {id: tpose_arms, fail_if: 'An upper arm is bent, an elbow is bent, or an arm hangs down. Both arms must be straight out to the sides and
+        horizontal.'}
+    - {id: tpose_legs, region: thighs, fail_if: The thighs touch or are fused. There must be a gap between the thighs.}
+    - {id: tpose_feet, region: feet, fail_if: The feet touch or are planted together. The feet must be separated and flat.}
+    - {id: no_hair, fail_if: 'There is hair, a braid, or a circlet.'}
+    - {id: no_cloth, fail_if: 'There is a neckband, scarf, hanging cloth, armor, coat, pants, or boots.'}
+    - {id: feet, fail_if: 'The feet are large blocks, slabs, or rectangles instead of feet.'}
+    - {id: arms, fail_if: 'An arm is missing, extra, or fused into the torso.'}
+  mannequin-smooth:
+    flow: prompt
+    view: front
+    about: Smooth front T-pose still used as the mesh source. Not the pixel ship frame. Eyes may stay. Eyebrows, the nose, the mouth, and the
+      ears are later pieces. Idle is not this pose.
+    allow: Eyes may be present. A bald head and bare skin are correct. Arms straight out and a gap between the feet are correct.
+    checks:
+    - {id: one_figure, fail_if: 'There is not exactly one full-body person, standing, facing the camera.'}
+    - {id: no_brows, fail_if: Eyebrows are drawn. Eyebrows are a later customization.}
+    - {id: no_nose, fail_if: A nose is drawn. The nose is a later customization.}
+    - {id: no_mouth, fail_if: A mouth or lips are drawn. The mouth is a later customization.}
+    - {id: no_ears, fail_if: 'Any ear is drawn, even a small ear or a bump on the side of the head. Look at both sides.'}
+    - {id: head_round, fail_if: 'The head is a square, a box, or a rectangle.'}
+    - {id: no_plane, fail_if: A flat plane or panel sits on the front of the torso.}
+    - {id: smooth, fail_if: 'The surface is pixelated, lumpy, stepped, or voxel-like.'}
+    - {id: tpose_arms, fail_if: 'An upper arm is bent, an elbow is bent, or an arm hangs down. Both arms must be straight out to the sides and
+        horizontal.'}
+    - {id: tpose_legs, region: thighs, fail_if: The thighs touch or are fused. There must be a gap between the thighs.}
+    - {id: tpose_feet, region: feet, fail_if: The feet touch or are planted together. The feet must be separated and flat.}
+    - {id: no_hair, fail_if: 'There is hair, a braid, or a circlet.'}
+    - {id: no_cloth, fail_if: 'There is a neckband, scarf, hanging cloth, armor, coat, pants, or boots.'}
+    - {id: feet, fail_if: 'The feet are large blocks, slabs, or rectangles instead of feet.'}
+    - {id: arms, fail_if: 'An arm is missing, extra, or fused into the torso.'}
+  mannequin-tpose-side:
+    flow: prompt
+    view: side
+    about: Strict side of the base in a T-pose. One arm points at the camera and one points away. Not a walk step. Ears are a later piece.
+    allow: One eye in profile may be present. Bare skin and a bald head are correct. An arm pointing at the camera is the T-pose, not a missing
+      arm.
+    checks:
+    - {id: one_figure, fail_if: There is not exactly one full-body person in a strict side view.}
+    - {id: no_brows, fail_if: An eyebrow is drawn. Eyebrows are a later customization.}
+    - {id: no_nose, fail_if: A nose sticks out. The nose is a later customization.}
+    - {id: no_mouth, fail_if: A mouth or lips are drawn. The mouth is a later customization.}
+    - {id: no_ears, fail_if: 'Any ear is drawn, even a small ear or a bump on the side of the head.'}
+    - {id: head_round, fail_if: 'The head is a square, a box, or a rectangle.'}
+    - {id: no_plane, fail_if: A flat plane or panel sits on the side of the torso.}
+    - {id: smooth, fail_if: 'The surface is pixelated, lumpy, stepped, or voxel-like.'}
+    - {id: tpose_side_arms, fail_if: 'An arm points the same way the face points, an arm lies in front of the chest, an arm hangs down, or an
+        elbow is bent. One arm must point at the camera and the other must point away.'}
+    - {id: no_hair, fail_if: 'There is hair, a braid, or a circlet.'}
+    - {id: no_cloth, fail_if: 'There is a neckband, scarf, hanging cloth, armor, coat, pants, or boots.'}
+    - {id: feet, fail_if: 'A foot is forward in a walk step, or a foot is a large block, slab, or rectangle.'}
+    - {id: arms, fail_if: 'An arm is missing, extra, or fused into the torso. An arm pointing at the camera is correct.'}
+  mannequin-tpose-back:
+    flow: prompt
+    view: back
+    about: Strict back of the base in a T-pose. No face. Arms straight out. A gap between the legs.
+    allow: A bald back of the head and bare skin are correct. Arms straight out to the sides are correct.
+    checks:
+    - {id: one_figure, fail_if: There is not exactly one full-body person seen from the back.}
+    - {id: no_face, fail_if: 'A face, eyes, eyebrows, a nose, or a mouth is visible.'}
+    - {id: no_ears, fail_if: 'Any ear sticks out, even a small ear or a bump on the side of the head.'}
+    - {id: head_round, fail_if: 'The head is a square, a box, or a rectangle.'}
+    - {id: smooth, fail_if: 'The surface is pixelated, lumpy, stepped, or voxel-like.'}
+    - {id: tpose_arms, fail_if: 'An upper arm is bent, an elbow is bent, or an arm hangs down. Both arms must be straight out to the sides and
+        horizontal.'}
+    - {id: tpose_legs, region: thighs, fail_if: The thighs touch or are fused. There must be a gap between the thighs.}
+    - {id: tpose_feet, region: feet, fail_if: The feet touch or are planted together. The feet must be separated and flat.}
+    - {id: no_hair, fail_if: 'There is hair, a braid, or a circlet.'}
+    - {id: no_cloth, fail_if: 'There is a neckband, scarf, hanging cloth, armor, coat, pants, or boots. Cloth hanging down the back fails.'}
+    - {id: feet, fail_if: 'The feet are large blocks, slabs, or rectangles instead of feet.'}
+    - {id: arms, fail_if: 'An arm is missing, extra, or fused into the torso.'}
+  isolated:
+    flow: prompt
+    about: One subject on a flat magenta field. Not a mannequin checklist.
+    allow: The subject may be a creature, a person, an item, a prop, or an effect.
+    checks:
+    - {id: one_thing, fail_if: There is not exactly one subject.}
+    - {id: magenta, fail_if: The background is not a flat magenta field.}
+    - {id: no_text, fail_if: 'Letters, numbers, or a watermark are drawn.'}
+    - {id: no_border, fail_if: A frame or border is drawn around the picture.}
+  fill:
+    flow: prompt
+    about: One material that fills the frame. Not a cut-out on magenta.
+    allow: The material may be ground, wall, path, or roof.
+    checks:
+    - {id: fills, fail_if: The material does not reach all four edges.}
+    - {id: no_object, fail_if: 'A character, prop, or centered object sits on the material.'}
+    - {id: no_text, fail_if: 'Letters, numbers, or a watermark are drawn.'}
+    - {id: no_magenta, fail_if: The background is a flat magenta field.}
+  plan:
+    flow: prompt
+    about: A top-down plan of rooms and halls. Not a perspective painting.
+    allow: Flat colours and simple room shapes are correct.
+    checks:
+    - {id: top_down, fail_if: The picture is not a top-down plan of rooms or halls.}
+    - {id: connected, fail_if: The rooms are not connected by halls.}
+    - {id: no_text, fail_if: 'Letters, numbers, or labels are drawn.'}
+    - {id: no_crowd, fail_if: A crowd of characters fills the plan.}
+  place:
+    flow: prompt
+    about: A view of a location. Not a cut-out icon.
+    allow: A building, a room, or a wide view of a place is correct.
+    checks:
+    - {id: place, fail_if: There is not a view of a location.}
+    - {id: no_text, fail_if: 'Letters, numbers, or labels are drawn.'}
+    - {id: no_crowd, fail_if: A crowd of characters fills the foreground.}
+    - {id: no_border, fail_if: A frame or border is drawn around the picture.}
