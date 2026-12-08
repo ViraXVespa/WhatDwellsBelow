@@ -139,11 +139,13 @@ in spine order:
 - **Biomes 2–19 — open slots.** Each fills in as Vira
   designs it, placed on the ornate/diversity gradient
   between the two anchors.
-- **Biome 20 — the anchor end.** Register settled:
-  unworldly — a sky palace is the named example of the
-  register. (Whether the sky palace is itself the final
-  biome or an earlier end-register biome is part of the
-  list, not settled here.)
+- **Biome 20 — the Sky Palace.** Dictated (Vira,
+  2026-12-07) — the first entry to land under the
+  incremental process settled below. Register: the
+  unworldly end register; the sky palace, until now the
+  register's named example, is the slot's actual biome.
+  Nothing beyond the name and register is specified — see
+  its special role, settled below.
 
 No worker invents names or themes for the open slots; a slot
 becomes a biome when Vira settles it, and this doc records
@@ -169,14 +171,34 @@ Decided (Vira, 2026-12-07, hub chat):
   settled above. As each dictated biome lands, it takes its
   five floors over from the loop.
 
+## Settled: the Sky Palace's special role — agentic creation from vague input
+
+Decided (Vira, 2026-12-07, hub chat):
+
+- **The Sky Palace is the designated test of agentic
+  creation from vague input driven through DepthDriver.**
+  The whole authoring input is essentially "sky palace" —
+  and during the content migration + generation-checklist
+  phase (Queue E), its creation through DepthDriver
+  exercises the pipeline end-to-end from that minimal
+  brief.
+- **Detail beyond the name is deliberately unspecified
+  until that work runs.** No themes, enemies, materials,
+  or specifics are recorded here, and none are to be
+  invented in advance: the vagueness is the test's point.
+  What the pipeline produces from the brief is what the
+  biome becomes, recorded in this doc when it lands.
+
 ## Questions this doc must still answer
 
 - **The biome list's contents.** Names, themes, and exact
-  gradient placement for biomes 2–19 (and the anchors'
+  gradient placement for biomes 2–19 (and biome 1's
   specifics) — Vira's, arriving incrementally by her
   dictation under the settled process above; this doc
   records each as it lands rather than answering the list
-  in one pass.
+  in one pass. (Biome 20's name has landed — the Sky
+  Palace, above; its specifics are deliberately deferred
+  to its Queue E creation, per its special role.)
 - **Per-biome specifics.** Each biome's enemy mix, material
   identity, and per-biome traps are owned by their own docs
   (enemy, skills/economy, and dungeon-generation material)
