@@ -115,13 +115,27 @@ the contract:
   `areas` list names (no more, no fewer), and the lifted keys —
   `frames`, `sheets`, `paperdoll`, `rules`, `dialog`, `audio`,
   `stats` — always present, empty when nothing qualifies.
+  Two more keys are optional: `views` — the subject's linked
+  view set, present only when the subject declares one — and
+  `bypassed`, present only when an export ran past redo flags
+  at the exporter's explicit request; the reader ignores both.
   Section contents and facet shapes are the type's own business,
   carried verbatim; this contract does not enumerate them.
 - **`data.json`** — schema **`dd.data-export/1`**. Every subject
   in the store, exported or not, sorted by id, each with its
   facets and links — the record data the game needs at runtime.
   It carries no timestamps, so an unchanged store regenerates it
-  identically.
+  identically. It also carries the game's authored story-state
+  definitions under three top-level keys — **`flags`**,
+  **`conditions`**, and **`relations`**: the progression flags,
+  the named compound conditions, and the relation catalog,
+  declared in the store's progression and relations catalogs and
+  carried as declared. They are definitions only — which flags a
+  playthrough has set, and which interactions its log holds, are
+  save state and never appear in this document. All three keys
+  are always present, as empty lists when the game declares
+  none; the reader does not consume them today and tolerates
+  them under the compatible-change rules below.
 
 ### Versioning
 

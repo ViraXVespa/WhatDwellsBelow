@@ -44,15 +44,20 @@ extends RefCounted
 ## reason to refuse the export, and never silently swallowed.
 ##
 ## The fixtures under `tests/fixtures/export*` are hand-made to these
-## documented shapes (they are test fixtures, never content). A real
-## export replaces them when the pin moves to a DepthDriver revision
-## carrying the settled contract and the first subjects land (roadmap
-## items 1.5 and the pin move).
+## documented shapes (they are test fixtures, never content) — except
+## `tests/fixtures/export-pinned`, which is a real export produced by
+## the pinned DepthDriver from a scratch store, carrying the data
+## document's `flags`, `conditions` and `relations` keys (DepthDriver
+## PR #297) so the reader's tolerance of them is proven against the
+## producer's own output. A real export of the game's own subjects
+## replaces the hand-made fixtures when the first subjects land
+## (roadmap item 1.5).
 
 const DEFAULT_EXPORT_DIR := "res://depthdriver/export"
 const FIXTURE_EXPORT_DIR := "res://tests/fixtures/export"
 const FIXTURE_INCOMPLETE_DIR := "res://tests/fixtures/export-incomplete"
 const FIXTURE_UNKNOWN_TYPE_DIR := "res://tests/fixtures/export-unknown-type"
+const FIXTURE_PINNED_DIR := "res://tests/fixtures/export-pinned"
 const INDEX_SCHEMA := "dd.export.index/1"
 const SUBJECT_SCHEMA := "dd.export/1"
 const DATA_SCHEMA := "dd.data-export/1"

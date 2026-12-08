@@ -1,0 +1,32 @@
+{
+  "schema": "dd.export/1",
+  "id": "pin-check-token",
+  "type": "item",
+  "name": "Pin Check Token",
+  "canvas": 128,
+  "draw_scale": 1,
+  "areas": [
+    "art",
+    "details",
+    "stats"
+  ],
+  "sections": {
+    "art": {
+      "data": {}
+    },
+    "details": {
+      "data": {}
+    },
+    "stats": {
+      "data": {}
+    }
+  },
+  "frames": {},
+  "sheets": [],
+  "paperdoll": [],
+  "rules": [],
+  "dialog": [],
+  "audio": [],
+  "stats": {},
+  "exported_at": "2026-12-08T03:20:22+00:00"
+}
