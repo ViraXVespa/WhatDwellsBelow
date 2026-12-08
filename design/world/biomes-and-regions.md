@@ -149,12 +149,34 @@ No worker invents names or themes for the open slots; a slot
 becomes a biome when Vira settles it, and this doc records
 it then.
 
+## Settled: the list fills incrementally; until then, the base biome loops
+
+Decided (Vira, 2026-12-07, hub chat):
+
+- **The list is not settled in one pass.** Vira dictates
+  biomes incrementally, as she thinks them up, and each one
+  is incorporated into the game — and recorded in the slots
+  above — as it arrives. There is no pending one-shot list
+  decision to wait on; the slots filling over time *is* the
+  process.
+- **Interim generation state: the base dungeon biome
+  loops.** While only the base biome is authored, generation
+  loops biome 1 — the settled simple, classic-dungeon
+  register — across all floors. This is an interim
+  generation state, not a design change: the 20-biome
+  structure, the ornate/diversity gradient, unique art per
+  biome, and the biome-20 end register all stand exactly as
+  settled above. As each dictated biome lands, it takes its
+  five floors over from the loop.
+
 ## Questions this doc must still answer
 
-- **The biome list itself.** Names, themes, and exact
+- **The biome list's contents.** Names, themes, and exact
   gradient placement for biomes 2–19 (and the anchors'
-  specifics) — Vira's, filled in over time in the slots
-  above.
+  specifics) — Vira's, arriving incrementally by her
+  dictation under the settled process above; this doc
+  records each as it lands rather than answering the list
+  in one pass.
 - **Per-biome specifics.** Each biome's enemy mix, material
   identity, and per-biome traps are owned by their own docs
   (enemy, skills/economy, and dungeon-generation material)
