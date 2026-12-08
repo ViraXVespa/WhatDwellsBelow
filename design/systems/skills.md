@@ -113,7 +113,9 @@ Decided (Vira, 2026-12-07, design inbox and skills talk-through):
   settled: a Fishing player can cook in-dungeon if a Woodcutting
   player is present with gear. The rest of the synergy matrix is
   **later, not adopted** — the instance's design lives in
-  `design/systems/skills/cooking.md`.
+  `design/systems/skills/cooking.md`. The session shape the
+  instance lives in — a locked-party run — is settled in
+  `design/systems/co-op.md`.
 
 ## Subject attachment
 
