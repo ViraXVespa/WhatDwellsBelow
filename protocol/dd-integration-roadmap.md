@@ -250,8 +250,8 @@ starts well after Phase 1 (see its row).
 
 ## Future phase — Content migration + generation checklist (recorded 2026-12-07)
 
-Recorded ahead of its slot at Vira's direction (2026-12-07); not
-work to start now. At some point before initial release/testing,
+Recorded ahead of its slot at Vira's direction (2026-12-07);
+called forward 2026-12-08 (see M.3). At some point before initial release/testing,
 ALL of the relevant data — and the reference images/assets — must
 be transferred out of the WDB demo, and everything set up as one
 huge checklist of things to generate and implement via DepthDriver
@@ -264,15 +264,19 @@ tracked generate/implement checklist driven through DepthDriver.
 No sequencing decision was made beyond "at some point": it
 naturally sits after the integration phases above have exercised
 the DepthDriver machinery (Phases 5–10 territory) and before
-Phase 11's release/testing work consumes its output. Scheduling it
-becomes a real question once those earlier phases are far enough
-along; until then this section is the record, not a queue entry.
+Phase 11's release/testing work consumes its output. **Called
+forward 2026-12-08:** Vira's 48-hour deadline (the game shipped on
+itch.io and Queue E completely migrated by ~2026-12-10 14:50 CST)
+makes this phase a live queue — M.3's checklist is built and
+tracked in `protocol/queue-e-generation-checklist.md`, and the
+work runs in parallel with the closing sequence rather than
+after it.
 
 | Item | Owner | Depends on | State | Feedback |
 |---|---|---|---|---|
 | M.1 Demo inventory: everything the demo holds that the full game might reuse — data, reference images/assets — catalogued against the full game's settled content list | game | Phases 5–10 substantially exercised | DONE ahead of its slot (Vira approved the early run 2026-12-07): the inventory is recorded in the rebuild hub's goal files (`hidden_files/queue-e-prep/m1-demo-inventory.md`). Headline finding: the demo's DD store is EMPTY (scaffolding only, zero subjects) — everything shipped is loose assets + code-embedded data, so M.2/M.3 are re-authoring into DD subjects with the demo as reference, not record conversion. 14 of 16 categories already carried settled rulings; Vira ruled the open ones on delivery (see the M.2 rulings below) | n/a |
 | M.2 Carry-over: the reusable data + reference material transferred out of the demo into the full game's DepthDriver store / repo as the migration's input | game | M.1 | DONE for the transfer (2026-12-07, setup-queue step 3, executed ahead of the phase's natural slot alongside M.1): a new top-level `reference/` tree (`.gdignore`d — reference, never imported or shipped) holds the demo's `_src/` tree verbatim as `reference/demo-src/` (336 files, byte-identical to the frozen demo's), the locked character bibles at `reference/bibles/`, the demo hub's frame art at `reference/hub-frames/` (62 pngs), the vfx seed pngs at `reference/vfx-seed/`, and the demo's style scaffolding at `reference/demo-style/`; `reference/README.md` records what the tree is and what was deliberately not carried. The five branding files copied UNCHANGED into their new game-side home at `assets/branding/` (SHA-256 verified byte-identical against the demo originals). The ink font was NOT carried (trashed by ruling); the demo's design corpus, tooling, and `_out/` stayed with the frozen demo; no shipped game assets carried as content — Phase 5 re-authors, M.3 checklists the remainder | One piece remains open: **"Bitter" carries as game music by ruling, but no audio file exists in the demo repo** — only external links and the loop rule (offset 15.52 s). Sourcing the file is still owed and is recorded here so M.3 does not treat M.2 as fully closed. Size note: `reference/demo-src/` is ~98 MB (incl. the 22 mp4 source clips, ~42 MB) carried in plain git — the repo has no LFS posture; the carry was made as ruled rather than trimmed. **Repo-size decision owed (flagged 2026-12-07, not decided, no action taken):** whether the reference tree — or only its ~42 MB of mp4 source clips — moves to Git LFS; the carry stands in plain git until Vira decides |
-| M.3 The generation checklist: the remainder becomes one tracked checklist of things to generate and implement via DepthDriver, worked through to initial-release/testing readiness | game | M.2 | not started | pending |
+| M.3 The generation checklist: the remainder becomes one tracked checklist of things to generate and implement via DepthDriver, worked through to initial-release/testing readiness | game | M.2 | in progress — the checklist is built: `protocol/queue-e-generation-checklist.md` (179 entries: Tier 1 the Condensed Core, 108 entries, executed first; Tier 2 Bonus Work, 67; plus 4 Vira-owned entries). Scope as ruled by Vira 2026-12-08: MAXIMAL — everything generatable — under the two-biome cut (biome 1 + the Sky Palace only; biomes 2–19 stay undictated and loop biome 1). Working the checklist is the phase's remaining work | Checklist built 2026-12-08 under the 48-hour deadline (game shipped on itch.io + Queue E migrated by ~2026-12-10 14:50 CST). The sizing it was built from is the rebuild hub's `queue-e-sizing-and-ship-path.md`, with Vira's maximal ruling (14:52) superseding its parity reading — parity survives as the Tier 1 core's skeleton — and the two-biome cut (14:55) sizing all biome-carried scope to two. One open count carried into the checklist's head: the enemies content doc counts five unique bosses, the settled placement names four (25/50/75/100) |
 
 **M.2 scoping rulings** (Vira, 2026-12-07, on the M.1
 inventory's open items):
