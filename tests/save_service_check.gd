@@ -9,7 +9,8 @@ extends SceneTree
 ## behaviour: round-trips, atomic writes with rotating backups,
 ## fallback through the chain, golden saves loading clean, the
 ## append-only migration chain walking a v1 save to current with
-## unknown keys preserved, the below-floor refusal, and the
+## unknown keys preserved, the below-floor refusal, the
+## unregistered store answering with its own status, and the
 ## playtest fixtures loading as isolated save roots.
 ##
 ## Run it headlessly after an import:
@@ -33,6 +34,7 @@ func _init() -> void:
 	_version_floor()
 	_playtest_fixtures()
 	_run_state()
+	_unregistered_store()
 	if _failures.is_empty():
 		print("WDB SAVE CHECK OK")
 		quit(0)
@@ -317,6 +319,28 @@ func _run_state() -> void:
 			"the run's floor state round-trips")
 	_expect(service.list_characters() == ["delver-1"],
 			"the character appears in the roster")
+
+
+## A store that was never registered has no defaults to hand
+## out: the load answers with its own status, not a "fresh"
+## dressed up over empty data (the contract load_store's doc
+## states). Every composed caller registers first, so this is
+## the contract's edge, pinned directly.
+func _unregistered_store() -> void:
+	var root := "user://save_check/unregistered"
+	_wipe(root)
+	var service := _service(root)
+	var loaded := service.load_store("no-such-store")
+	_expect(str(loaded.get("status", "")) == "unregistered",
+			"an unregistered store loads with its own status")
+	_expect((loaded["data"] as Dictionary).is_empty(),
+			"an unregistered store hands out no data")
+	_expect(int(loaded.get("version", -1)) == 0,
+			"an unregistered store conforms to no version")
+	_expect(not (loaded["problems"] as Array).is_empty(),
+			"the unregistered load names its problem")
+	_expect(not service.problems().is_empty(),
+			"the unregistered load is recorded on the service")
 
 
 func _accept_all(_data: Dictionary) -> Array[String]:

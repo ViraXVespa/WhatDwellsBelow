@@ -141,8 +141,13 @@ func _ready() -> void:
 	# state open at the same choice (the inventory first among
 	# the stores the others write through, the hub state last —
 	# its open re-asserts its effects into the open inventory)
-	# and close at the same return.
+	# and close at the same return. Gathering holds no store:
+	# flow attaches it to the campaign session at the same
+	# choice (its venue and loadout lock read the run state
+	# from the session) and detaches it, loadout cleared, at
+	# the same return.
 	_flow.bind_progression(_progression)
+	_flow.bind_gathering(_gathering)
 	_flow.bind_quests(_quests)
 	_flow.bind_combat(_combat)
 	_flow.bind_inventory(_inventory)
@@ -212,8 +217,14 @@ func _boot_smoke() -> void:
 	var fixture := ExportReaderService.new(ExportReaderService.FIXTURE_EXPORT_DIR)
 	var problems := _game_data.problems()
 	problems.append_array(_loc.problems())
+	# The loc snapshot the late smokes are measured against:
+	# the dialogue, combat, input, and menus smokes below bind
+	# and render through the real loc layer, so anything they
+	# record lands after this point and is re-read at the end.
+	var loc_snapshot := _loc.problems().size()
 	problems.append_array(flow_problems)
 	problems.append_array(_reader_smoke(fixture))
+	problems.append_array(_real_export_problems())
 	problems.append_array(_save_smoke())
 	problems.append_array(_quest_smoke())
 	problems.append_array(_inventory_smoke())
@@ -226,6 +237,23 @@ func _boot_smoke() -> void:
 	problems.append_array(_combat_smoke())
 	problems.append_array(await _input_smoke())
 	problems.append_array(await _menus_smoke())
+	# The late smokes' loc tail: problems the loc layer
+	# recorded after the snapshot count like any other — a
+	# missing key first rendered during the menus walk must
+	# move this count, not fall behind the snapshot. The one
+	# exclusion is the dialogue smoke's pinned delta (its
+	# fixture subject's name and two lines, not yet ingested —
+	# roadmap 3.3): that smoke asserts the delta exactly, and
+	# its assertion stays the authority for it, so the pinned
+	# strings are subtracted here rather than counted twice
+	# over. An unexpected miss is not among them and counts.
+	var loc_tail: Array[String] = []
+	var loc_now := _loc.problems()
+	for i in range(loc_snapshot, loc_now.size()):
+		loc_tail.append(loc_now[i])
+	for pinned in _dialogue_smoke_pinned_loc():
+		loc_tail.erase(pinned)
+	problems.append_array(loc_tail)
 	print("WDB BOOT OK spaces=%s strings=%d subjects=%d sets=%d exports=%d data_problems=%d" % [
 		",".join(visited), _loc.key_count(),
 		_game_data.subject_ids().size(), _game_data.set_names().size(),
@@ -779,11 +807,8 @@ func _dialogue_smoke() -> Array[String]:
 	for i in range(loc_before, _loc.problems().size()):
 		loc_delta.append(_loc.problems()[i])
 	loc_delta.sort()
-	var loc_expected: Array[String] = [
-		"missing string key 'subject.fixture-keeper.dialog.first-words' (absent from source language 'en')",
-		"missing string key 'subject.fixture-keeper.dialog.pool-one' (absent from source language 'en')",
-		"missing string key 'subject.fixture-keeper.name' (absent from source language 'en')",
-	]
+	var loc_expected := _dialogue_smoke_pinned_loc()
+	loc_expected.sort()
 	if loc_delta != loc_expected:
 		problems.append("dialogue smoke: the talks recorded unexpected string problems: %s"
 				% str(loc_delta))
@@ -1167,6 +1192,40 @@ func _space_node(script_path: String) -> Node:
 	return null
 
 
+## The dialogue smoke's pinned loc delta: the exact missing-key
+## problems its talks record, because the fixture subject's
+## strings are not in the tables (the subject-string ingest is
+## roadmap 3.3, not yet built). The dialogue smoke asserts this
+## delta itself; `_boot_smoke`'s late loc re-read subtracts it
+## (and only it) from the tail it counts, so the pinned state
+## is proven by the smoke's own assertion, not passed over and
+## not double-counted.
+func _dialogue_smoke_pinned_loc() -> Array[String]:
+	return [
+		"missing string key 'subject.fixture-keeper.dialog.first-words' (absent from source language 'en')",
+		"missing string key 'subject.fixture-keeper.dialog.pool-one' (absent from source language 'en')",
+		"missing string key 'subject.fixture-keeper.name' (absent from source language 'en')",
+	]
+
+
+## The composed reader's problems, for the boot count: the
+## reader `_export_reader` loads the real export directory at
+## composition, and this is where its problems surface. Until
+## the first real export lands (roadmap 1.5), that directory
+## does not exist and the reader's one "export index missing"
+## problem is the expected state, not a data problem — so the
+## absence is not counted. Once the directory exists, an
+## export landing has begun, and every problem the reader
+## recorded counts — corruption, incompleteness, a schema
+## mismatch — so a corrupt or partial first export fails this
+## boot loudly instead of leaving the story and dialogue
+## systems running silently on empty catalogs.
+func _real_export_problems() -> Array[String]:
+	if DirAccess.open(ExportReaderService.DEFAULT_EXPORT_DIR) == null:
+		return []
+	return _export_reader.problems()
+
+
 ## Reader verification, part of the boot smoke: the hand-made fixture
 ## export (tests/fixtures/export — shaped to the settled export
 ## contract, roadmap item 1.3) must load ready through the single
@@ -1179,9 +1238,12 @@ func _space_node(script_path: String) -> Node:
 ## integration design forbids. The full behaviour (the unknown-type
 ## skip, the corruption variants) is proven by
 ## tests/export_reader_check.gd; this is the boot-level vital sign.
-## The real export directory is checked the same way by construction:
-## `_export_reader` above loads it, and its problems surface the day a
-## real export lands and anything consumes it.
+## The real export directory's reader is counted separately, by
+## `_real_export_problems` above: the composed `_export_reader`
+## loads it at composition, and `_boot_smoke` counts its problems
+## from the moment the directory exists — the expected absence
+## before the first export lands (roadmap 1.5) is the only state
+## that does not count.
 func _reader_smoke(fixture: ExportReaderService) -> Array[String]:
 	var problems: Array[String] = []
 	problems.append_array(fixture.problems())

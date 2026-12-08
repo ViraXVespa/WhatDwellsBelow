@@ -212,9 +212,13 @@ func list_characters() -> Array[String]:
 # --- Load -----------------------------------------------------------
 
 ## Load a store. The result is a Dictionary:
-##   status: "ok" | "fresh" | "unsupported"
+##   status: "ok" | "fresh" | "unsupported" | "unregistered"
 ##   data: the store's data (defaults on "fresh"; empty on
-##         "unsupported" — a refused save is never half-exposed)
+##         "unsupported" — a refused save is never half-exposed;
+##         empty on "unregistered" — the store is not in the
+##         registry, so there are no defaults to hand out, and
+##         the status says so rather than dressing the refusal
+##         up as a fresh store)
 ##   version: the schema version the data now conforms to
 ##   source: "primary" | "bak1" | "bak2" | "defaults" | ""
 ##   found_version / min_supported: set on "unsupported"
@@ -222,7 +226,7 @@ func list_characters() -> Array[String]:
 func load_store(id: String, character_id: String = "") -> Dictionary:
 	if not _stores.has(id):
 		_add_problem("load of unregistered store: %s" % id)
-		return {"status": "fresh", "data": {}, "version": 0,
+		return {"status": "unregistered", "data": {}, "version": 0,
 			"source": "", "problems": ["unregistered store: %s" % id]}
 	var def: Dictionary = _stores[id]
 	if str(def["scope"]) == SCOPE_CHARACTER and not _valid_character_id(character_id):
