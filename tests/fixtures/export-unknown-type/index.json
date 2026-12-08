@@ -1,1 +1,1 @@
-{"schema":"dd.export.index/1","subjects":[{"exported_at":"2026-12-07T00:00:00+00:00","id":"camp-candle","name":"Camp Candle","type":"decoration"},{"exported_at":"2026-12-07T00:00:00+00:00","id":"first-panel","name":"First Panel","type":"story-scene"}]}
+{"schema":"dd.export.index/1","subjects":[{"exported_at":"2026-12-07T00:00:00+00:00","id":"camp-candle","name":"Camp Candle","type":"decoration"},{"exported_at":"2026-12-07T00:00:00+00:00","id":"first-panel","name":"First Panel","type":"cutscene"}]}

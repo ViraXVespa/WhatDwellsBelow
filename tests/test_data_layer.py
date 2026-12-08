@@ -90,6 +90,43 @@ class TestRealTreeValidates(unittest.TestCase):
         self.assertEqual(by_id["greatstaff"]["hands"], "two_handed")
 
 
+class TestSubjectKindsTied(unittest.TestCase):
+    """The subject-kind vocabulary has one source and two mirrors,
+    tied mechanically (DD-surface audit F1): the store's type set
+    in depthdriver.toml's [types] order is the source;
+    GameDataService.SUBJECT_KINDS (which both the per-subject file
+    validation and the export reader's consumption gate speak)
+    and subject.schema.json's kind enum are the mirrors. They
+    drifted once — the store grew to 17 types while the mirrors
+    stayed at 15, and lore / story-scene subjects were validated
+    by the reader and then silently skipped — so this check, not
+    a person's memory, keeps them equal."""
+
+    def test_the_three_lists_are_one_list(self):
+        import re
+        import tomllib
+        config = tomllib.loads(
+            (ROOT / "depthdriver.toml").read_text(encoding="utf-8"))
+        store_order = config["types"]["order"]
+        game_data = (ROOT / "game" / "services" / "game_data.gd") \
+            .read_text(encoding="utf-8")
+        match = re.search(
+            r"const SUBJECT_KINDS: Array\[String\] = \[(.*?)\]",
+            game_data, re.DOTALL)
+        self.assertIsNotNone(match, "SUBJECT_KINDS not found in game_data.gd")
+        mirror = re.findall(r'"([^"]+)"', match.group(1))
+        schema = json.loads(
+            (ROOT / "data" / "subjects" / "subject.schema.json")
+            .read_text(encoding="utf-8"))
+        enum = schema["properties"]["kind"]["enum"]
+        self.assertEqual(mirror, store_order,
+                         "game_data.gd SUBJECT_KINDS drifted from "
+                         "depthdriver.toml's [types] order")
+        self.assertEqual(enum, store_order,
+                         "subject.schema.json kind enum drifted from "
+                         "depthdriver.toml's [types] order")
+
+
 class TestBrokenFixtures(unittest.TestCase):
     """Each mutation of a copied tree must surface as a problem."""
 

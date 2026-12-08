@@ -41,12 +41,24 @@ const SETS_DIR := "res://data/sets"
 ## The schema version this build reads (the `version` declared by
 ## the schema files; files carry it as their `schema_version`).
 const SCHEMA_VERSION := 1
-## Allowed `kind` values, mirrored from subject.schema.json: the
-## starting content types. The list grows by design decision.
+## The game's subject kinds: DepthDriver's type set for this
+## game, exactly as `depthdriver.toml`'s `[types] order` declares
+## it — the one vocabulary both this service's per-subject file
+## validation and the export reader's consumption gate speak
+## (a subject's game-side file names its DepthDriver type as its
+## `kind`; an exported subject's `type` is the same word). The
+## list has ONE source (the store's type set) and two mirrors —
+## this constant and subject.schema.json's `kind` enum — tied
+## together by a suite check (tests/test_data_layer.py) so the
+## three cannot drift apart again: they did once, when the store
+## type pass (PR #84) grew the set to 17 and this mirror stayed
+## at 15, leaving `lore` and `story-scene` subjects to be
+## validated by the reader and then silently skipped (DD-surface
+## audit F1). The set grows only when the store's does.
 const SUBJECT_KINDS: Array[String] = [
 	"character", "customization", "npc", "enemy", "sub-boss", "boss",
-	"equipment", "item", "projectile", "decoration", "resource", "ui",
-	"biome", "building", "vfx",
+	"equipment", "item", "projectile", "decoration", "resource",
+	"biome", "building", "ui", "vfx", "lore", "story-scene",
 ]
 ## Allowed `hand_role` values, mirrored from subject.schema.json.
 const HAND_ROLES: Array[String] = ["two_handed", "one_hand", "off_hand"]
@@ -168,7 +180,7 @@ func _load_subject_file(path: String, file_name: String) -> void:
 		_problems.append("%s: file name does not match subject id '%s'" % [path, id])
 		return
 	if typeof(record["kind"]) != TYPE_STRING or not SUBJECT_KINDS.has(str(record["kind"])):
-		_problems.append("%s: 'kind' must be one of the starting content types" % path)
+		_problems.append("%s: 'kind' must be one of the game's subject kinds (the DepthDriver type set)" % path)
 		return
 	if not _is_int_value(record["schema_version"]) or int(record["schema_version"]) != SCHEMA_VERSION:
 		_problems.append("%s: 'schema_version' must be %d" % [path, SCHEMA_VERSION])

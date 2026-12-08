@@ -122,11 +122,11 @@ func _unknown_type_fixture() -> void:
 	_expect(skipped.size() == 1,
 		"unknown-type fixture: expected 1 skipped subject, got %d: %s" % [skipped.size(), skipped])
 	if skipped.size() == 1:
-		_expect(skipped[0].contains("first-panel") and skipped[0].contains("story-scene"),
+		_expect(skipped[0].contains("first-panel") and skipped[0].contains("cutscene"),
 			"unknown-type fixture: the skip report does not name the subject and its type: %s" % skipped[0])
 	_expect(reader.subject_ids() == ["camp-candle"],
 		"unknown-type fixture: consumed ids are %s" % [reader.subject_ids()])
-	_expect(reader.get_subject("story-scene", "first-panel").is_empty(),
+	_expect(reader.get_subject("cutscene", "first-panel").is_empty(),
 		"unknown-type fixture: the unknown subject was consumed")
 	_expect(reader.get_record("first-panel").is_empty(),
 		"unknown-type fixture: the unknown subject's record was consumed")
@@ -150,12 +150,14 @@ func _pinned_fixture() -> void:
 	_expect(reader.is_ready(), "pinned fixture: export is not ready: %s" % [reader.problems()])
 	_expect(reader.problems().is_empty(), "pinned fixture: problems reported")
 	_expect(reader.skipped_subjects().is_empty(), "pinned fixture: subjects skipped")
-	_expect(reader.subject_ids() == ["pin-check-lantern", "pin-check-token"],
+	_expect(reader.subject_ids() == ["pin-check-keeper", "pin-check-lantern", "pin-check-token"],
 		"pinned fixture: subject ids are %s" % [reader.subject_ids()])
 	_expect(reader.has_subject("decoration", "pin-check-lantern"),
 		"pinned fixture: lantern not exposed")
 	_expect(reader.has_subject("item", "pin-check-token"),
 		"pinned fixture: token not exposed")
+	_expect(reader.has_subject("npc", "pin-check-keeper"),
+		"pinned fixture: keeper not exposed")
 	var record := reader.get_record("pin-check-lantern")
 	_expect(not record.is_empty(), "pinned fixture: lantern record not exposed")
 	var links: Variant = record.get("links", [])

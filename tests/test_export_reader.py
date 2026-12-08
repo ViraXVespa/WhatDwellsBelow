@@ -165,10 +165,10 @@ class TestUnknownTypeFixture(unittest.TestCase):
         data_ids = sorted(s["id"] for s in data["subjects"])
         self.assertEqual(index_ids, data_ids)
         types = {e["id"]: e["type"] for e in index["subjects"]}
-        self.assertEqual(types["first-panel"], "story-scene")
+        self.assertEqual(types["first-panel"], "cutscene")
         schema = load_json(ROOT / "data" / "subjects" / "subject.schema.json")
         known = set(schema["properties"]["kind"]["enum"])
-        self.assertNotIn("story-scene", known)
+        self.assertNotIn("cutscene", known)
         self.assertIn(types["camp-candle"], known)
 
 
@@ -197,7 +197,8 @@ class TestPinnedFixture(unittest.TestCase):
         index_ids = sorted(e["id"] for e in index["subjects"])
         data_ids = sorted(s["id"] for s in data["subjects"])
         self.assertEqual(index_ids, data_ids)
-        self.assertEqual(index_ids, ["pin-check-lantern", "pin-check-token"])
+        self.assertEqual(index_ids, ["pin-check-keeper", "pin-check-lantern",
+                                     "pin-check-token"])
         self.assertEqual([e["id"] for e in index["subjects"]], index_ids)
         self.assertEqual([s["id"] for s in data["subjects"]], data_ids)
 
@@ -208,7 +209,9 @@ class TestPinnedFixture(unittest.TestCase):
         self.assertEqual(flags["pin-check-quest"]["stages"],
                          ["started", "advanced", "done"])
         conditions = data["conditions"]
-        self.assertEqual([c["id"] for c in conditions], ["pin-check-gate"])
+        self.assertEqual([c["id"] for c in conditions],
+                         ["pin-check-gate", "pin-check-warded",
+                          "pin-check-picked"])
         leaves = conditions[0]["all"]
         self.assertIn({"flag": "pin-check-quest", "stage": "advanced"}, leaves)
         history = [leaf["history"] for leaf in leaves if "history" in leaf]

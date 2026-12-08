@@ -66,47 +66,75 @@ extends RefCounted
 ## all is silent (the ghost shopkeep's shipped state): the
 ## Talk answers "silent" and no conversation starts.
 ##
-## AUTHORED DECISIONS — landed on the DepthDriver side, not
-## yet consumed here. When this runtime was built, the dialog
-## step carried lines only, and the gap was recorded as
-## DepthDriver feedback; DepthDriver has since closed it:
-## the dialog step carries decisions/options tables beside
-## the lines (DD PR #320 — a decision is offered after a
-## line, its options are the authored alternatives, each
-## optionally gated and carrying extras), and conditions can
-## test what was picked through the {picked: …} leaf
-## (DD PR #326). This runtime still reads the lines list
-## only and presents no reply options; consuming the
-## decisions — the section reads, DialogueBox presentation,
-## the pick-fact reshape to (subject, decision, option),
-## and the evaluator's picked leaf — is roadmap item 1.7,
-## at the game's pace. Until then, branching here is
-## state-dependent selection — lines gated by condition keys
-## over flags, history and game keys — and the pick FACTS
-## the vocabulary needs live behind the record_choice()
-## door as flat choice ids: systems that present choices by
-## other means (a story scene's beats, a scripted moment)
-## record them here, and the interim chose: game keys read
-## them — the vocabulary PR #71 prototyped, rehomed, kept
-## deliberately until 1.7 reshapes the recorded fact.
+## AUTHORED DECISIONS — consumed here (roadmap item 1.7).
+## The dialog step carries decisions/options tables beside
+## the lines (DD PR #320; the dialogue decisions design, DD
+## PR #315): a decision is offered after the line its `after`
+## names, its options are the authored alternatives in row
+## order, each optionally gated by its own `when` and
+## carrying the settled extras (a `check` skill-check marker,
+## a `consequence` tag, an `icon` subject reference — data
+## this runtime carries through the presentation untouched;
+## what a check names and what a tag maps to are the game's
+## vocabulary, and no skill-check resolution is invented
+## here). The tables ride the subject document's dialog
+## SECTION; the lifted `dialog` key stays the lines list, so
+## lines and decisions are read from different keys of the
+## same document, by design. When the selected line carries
+## a decision whose own `when` holds, the conversation
+## presents it (current() gains a `decision` entry): the
+## DialogueBox renders the offered options, pick() records
+## the pick and ends the conversation. A decision whose
+## eligible options narrow to none is not presented — the
+## conversation is the plain line (the design leaves the
+## narrowed-to-none moment to the game; silence is the
+## honest shape of it here). Decisions with no `after` are
+## carried by decisions_for() but not auto-presented: the
+## design leaves their moment to the game, and no game
+## surface offers one yet. What was picked is testable as
+## authored content through the {picked: …} condition leaf
+## (DD PR #326): the story service's evaluator answers it
+## from this store's pick facts, through the door bind_story
+## registers.
 ##
-## THE STORE (id "dialogue", per-character, schema version 1):
-##   choices  the recorded choice ids, in the order taken.
+## THE INTERIM KEYS, kept. Systems that present choices by
+## means outside the dialog tables (a story scene's beats, a
+## scripted moment) still record them through record_choice()
+## and the chose: game keys still read them — unchanged,
+## per the design's settlement: the migration from the
+## interim keys to picked leaves is per-condition, at the
+## game's pace. The reshape below keeps the two fact shapes
+## apart inside one list: an interim record names only its
+## option (subject and decision empty), an authored pick
+## names all three — so chose: answers only from interim
+## records, and a {picked:} leaf only from authored picks,
+## and neither can counterfeit the other.
+##
+## THE STORE (id "dialogue", per-character, schema version 2):
+##   picks    the recorded pick facts, in the order taken:
+##            {subject, decision, option} records (see the
+##            interim note above for the two shapes).
 ##   visits   {subject id: count} — conversations held with
 ##            each subject (the visits: game keys read it).
 ##   pools    {subject id: {seen, once_played, last}} — the
 ##            talk pools' rotation state (the story doc: pool
 ##            state persists in the save).
+## Version 1's flat `choices` list of bare ids became the
+## `picks` records at version 2, through the migration step
+## registered beside the store (save.md's discipline: a pure
+## step, append-only; a v1 id's subject and decision stand
+## empty, the parts the flat list never knew).
 ## The state is per-character campaign fact, like the story
 ## store's: "Ikael remembers how you greeted her" is about
 ## THIS delver's campaign.
 
 const STORE_ID := "dialogue"
-const STORE_VERSION := 1
+const STORE_VERSION := 2
 
 ## The events the service emits on its outbox (drain_events).
 const EVENT_CONVERSATION_STARTED := "conversation_started"
 const EVENT_LINE_PRESENTED := "line_presented"
+const EVENT_DECISION_PRESENTED := "decision_presented"
 const EVENT_CONVERSATION_ENDED := "conversation_ended"
 const EVENT_CHOICE_MADE := "dialogue_choice_made"
 
@@ -135,32 +163,65 @@ func bind(save: SaveService, loc: LocService) -> void:
 
 
 ## Register the dialogue domain store with the save service's
-## registry. Called by the composer, like the core roster.
+## registry, and its one migration step (v1 -> v2, append-only
+## like every step). Called by the composer, like the core
+## roster.
 func register_store() -> bool:
 	if _save == null:
 		_add_problem("dialogue service used before bind()")
 		return false
-	return _save.register_store(STORE_ID, SaveService.SCOPE_CHARACTER,
-			STORE_VERSION, default_state(), Callable(self, "_validate_dialogue"))
+	if not _save.register_store(STORE_ID, SaveService.SCOPE_CHARACTER,
+			STORE_VERSION, default_state(), Callable(self, "_validate_dialogue")):
+		return false
+	return _save.register_migration(STORE_ID, 1,
+			Callable(self, "_migrate_v1_to_v2"))
 
 
 static func default_state() -> Dictionary:
-	return {"choices": [], "visits": {}, "pools": {}}
+	return {"picks": [], "visits": {}, "pools": {}}
 
 
-## The store's structural mirror: choices a list of ids,
-## visits a dictionary of counts, pools a dictionary of
-## rotation records. Unknown keys are preserved data
-## (save.md), not errors.
+## The v1 -> v2 migration step (pure, per save.md): the flat
+## `choices` list of bare choice ids becomes the `picks`
+## records. A v1 id carried no subject and no decision — the
+## parts it never knew stand empty in its record, which is
+## what keeps a migrated fact readable by the interim chose:
+## keys and forever short of a {picked:} leaf. Unknown keys
+## ride through untouched, as everywhere in the scheme.
+func _migrate_v1_to_v2(data: Dictionary) -> Dictionary:
+	var out := data.duplicate(true)
+	var picks: Array = []
+	for entry in (out.get("choices", []) as Array):
+		picks.append({"subject": "", "decision": "",
+			"option": str(entry)})
+	out["picks"] = picks
+	out.erase("choices")
+	return out
+
+
+## The store's structural mirror: picks a list of pick
+## records (each naming its subject, decision and option as
+## text — the first two empty on interim records), visits a
+## dictionary of counts, pools a dictionary of rotation
+## records. Unknown keys are preserved data (save.md), not
+## errors.
 func _validate_dialogue(data: Dictionary) -> Array[String]:
 	var problems: Array[String] = []
-	if data.has("choices"):
-		if typeof(data["choices"]) != TYPE_ARRAY:
-			problems.append("key choices: expected an array")
+	if data.has("picks"):
+		if typeof(data["picks"]) != TYPE_ARRAY:
+			problems.append("key picks: expected an array")
 		else:
-			for entry in (data["choices"] as Array):
-				if typeof(entry) != TYPE_STRING:
-					problems.append("key choices: entries must be choice ids")
+			for entry in (data["picks"] as Array):
+				if typeof(entry) != TYPE_DICTIONARY:
+					problems.append("key picks: entries must be pick records")
+					continue
+				var pick: Dictionary = entry
+				for field in ["subject", "decision", "option"]:
+					if typeof(pick.get(field)) != TYPE_STRING:
+						problems.append("key picks: a pick's '%s' is not text" % field)
+				if typeof(pick.get("option")) == TYPE_STRING \
+						and str(pick["option"]).is_empty():
+					problems.append("key picks: a pick's 'option' is empty")
 	if data.has("visits"):
 		if typeof(data["visits"]) != TYPE_DICTIONARY:
 			problems.append("key visits: expected a dictionary")
@@ -198,11 +259,14 @@ func _validate_dialogue(data: Dictionary) -> Array[String]:
 ## keys evaluate through it, and this service registers its
 ## chose: and visits: game-key families on it — the facts
 ## this store holds, exposed to conditions the same way
-## every system's facts are.
+## every system's facts are. It also registers the
+## picked-facts door: the evaluator's {picked:} leaves are
+## answered from this store's authored picks.
 func bind_story(story: StoryService) -> void:
 	_story = story
 	_story.register_game_key_family("chose:", Callable(self, "_key_chose"))
 	_story.register_game_key_family("visits:", Callable(self, "_key_visits"))
+	_story.register_picked_facts(Callable(self, "_picked_fact"))
 
 
 ## The composer hands the service the export reader: dialog
@@ -331,6 +395,132 @@ func speaker_name(subject_id: String) -> String:
 	return _loc.text("subject.%s.name" % subject_id)
 
 
+## The subject document's dialog section data — the step's
+## own tables (lines, decisions, options), as authored. The
+## decisions/options tables ride here, NOT in the lifted
+## `dialog` key, which stays the lines list (the export
+## contract's settlement, DD PR #320): the two reads are
+## different keys of the same document, on purpose.
+func _dialog_data(doc: Dictionary) -> Dictionary:
+	var sections: Dictionary = doc.get("sections", {})
+	var dialog: Dictionary = sections.get("dialog", {})
+	var data: Variant = dialog.get("data", {})
+	return data if typeof(data) == TYPE_DICTIONARY else {}
+
+
+## The subject's authored decisions, normalized from the
+## dialog section's decisions/options tables: one record per
+## decision ({id, after, when, options}), its options in
+## authored (row) order, each option {id, when, check,
+## consequence, icon} with the extras carried as authored
+## (an absent extra reads as its empty shape). A row without
+## the identity it needs — a decision with no id, an option
+## naming no decision or carrying no id — is broken content:
+## recorded, and skipped, the lines' discipline. Eligibility
+## is NOT judged here: `when`s are evaluated at presentation,
+## against the moment's facts.
+func decisions_for(subject_id: String) -> Array:
+	var decisions: Array = []
+	if _reader == null:
+		_add_problem("dialogue content refused: no export reader is bound")
+		return decisions
+	var doc := _reader.get_subject("npc", subject_id)
+	if doc.is_empty():
+		return decisions
+	var data := _dialog_data(doc)
+	var options_by_decision: Dictionary = {}
+	for entry in (data.get("options", []) as Array):
+		if typeof(entry) != TYPE_DICTIONARY:
+			_add_problem("dialogue content: an option of subject '%s' is not a row — skipped"
+					% subject_id)
+			continue
+		var orow: Dictionary = entry
+		var odecision := str(orow.get("decision", ""))
+		var oid := str(orow.get("id", ""))
+		if odecision == "" or oid == "":
+			_add_problem("dialogue content: an option of subject '%s' names no decision or carries no id — skipped"
+					% subject_id)
+			continue
+		var check: Variant = orow.get("check", {})
+		if not options_by_decision.has(odecision):
+			options_by_decision[odecision] = []
+		(options_by_decision[odecision] as Array).append({
+			"id": oid,
+			"when": str(orow.get("when", "")),
+			"check": (check as Dictionary).duplicate(true)
+				if typeof(check) == TYPE_DICTIONARY else {},
+			"consequence": str(orow.get("consequence", "")),
+			"icon": str(orow.get("icon", "")),
+		})
+	for entry in (data.get("decisions", []) as Array):
+		if typeof(entry) != TYPE_DICTIONARY:
+			_add_problem("dialogue content: a decision of subject '%s' is not a row — skipped"
+					% subject_id)
+			continue
+		var drow: Dictionary = entry
+		var did := str(drow.get("id", ""))
+		if did == "":
+			_add_problem("dialogue content: a decision of subject '%s' carries no id — skipped"
+					% subject_id)
+			continue
+		decisions.append({
+			"id": did,
+			"after": str(drow.get("after", "")),
+			"when": str(drow.get("when", "")),
+			"options": options_by_decision.get(did, []),
+		})
+	return decisions
+
+
+## An option's string key, derived through the junction the
+## same way a line's is: the field path is the decision and
+## the option within the subject's dialog —
+## `subject.<subject-id>.dialog.<decision-id>.<option-id>`.
+## Derived, never authored (the decisions design's rule: an
+## option carries no text and no key of its own).
+func option_text_key_for(subject_id: String, decision_id: String,
+		option_id: String) -> String:
+	return "subject.%s.dialog.%s.%s" % [subject_id, decision_id, option_id]
+
+
+## The decision a presented line offers, if any: the first
+## decision (authored order) anchored to the line whose own
+## `when` holds, with its options narrowed to the eligible
+## ones — each option's text resolved through the string
+## door, its extras carried through untouched. The result is
+## the presentation shape current() carries: {id, options}.
+## An anchored decision whose `when` fails, or whose options
+## all narrow away, presents nothing (see the header).
+func _presented_decision(subject_id: String, line_id: String) -> Dictionary:
+	for entry in decisions_for(subject_id):
+		var decision: Dictionary = entry
+		if str(decision["after"]) != line_id:
+			continue
+		var when := str(decision["when"])
+		if when != "" and not _story.evaluate_key(when):
+			continue
+		var offered: Array = []
+		for option in (decision["options"] as Array):
+			var orow: Dictionary = option
+			var owhen := str(orow["when"])
+			if owhen != "" and not _story.evaluate_key(owhen):
+				continue
+			var text_key := option_text_key_for(subject_id,
+					str(decision["id"]), str(orow["id"]))
+			offered.append({
+				"id": str(orow["id"]),
+				"text_key": text_key,
+				"text": _loc.text(text_key) if _loc != null else text_key,
+				"check": (orow["check"] as Dictionary).duplicate(true),
+				"consequence": str(orow["consequence"]),
+				"icon": str(orow["icon"]),
+			})
+		if offered.is_empty():
+			return {}
+		return {"id": str(decision["id"]), "options": offered}
+	return {}
+
+
 # --- The conversation -----------------------------------------------------
 
 ## Talk to a subject: select its line for this moment and
@@ -338,7 +528,9 @@ func speaker_name(subject_id: String) -> String:
 ##   status: "ok" | "silent" | "refused"
 ##   on "ok": subject, line_id, text_key, text, speaker_name
 ##     (the same shape current() yields while the
-##     conversation stands)
+##     conversation stands), plus a `decision` entry when
+##     the line is followed by an authored decision that
+##     stands offered (see _presented_decision)
 ##   on "silent": the subject has nothing to say — no lines,
 ##     or nothing its state offers right now
 ##   on "refused": a conversation is already active (the
@@ -380,9 +572,15 @@ func talk(subject_id: String) -> Dictionary:
 		"text_key": text_key,
 		"text": _loc.text(text_key) if _loc != null else text_key,
 	}
+	var decision := _presented_decision(subject_id, str(chosen["id"]))
+	if not decision.is_empty():
+		_current["decision"] = decision
 	_events.append({"event": EVENT_CONVERSATION_STARTED, "subject": subject_id})
 	_events.append({"event": EVENT_LINE_PRESENTED, "subject": subject_id,
 		"line_id": str(chosen["id"]), "text_key": text_key})
+	if not decision.is_empty():
+		_events.append({"event": EVENT_DECISION_PRESENTED,
+			"subject": subject_id, "decision": str(decision["id"])})
 	var result := _current.duplicate(true)
 	result["status"] = "ok"
 	return result
@@ -462,10 +660,42 @@ func active_subject() -> String:
 	return _active_subject
 
 
+## Take an option of the decision the active conversation
+## presents: the pick is recorded as the (subject, decision,
+## option) triple and the conversation ends — what follows
+## the pick is reached the way everything after a line is:
+## ordinary lines whose `when` tests what was picked, on the
+## next Talk. Refused (false, problem recorded) when no
+## conversation is active, when no decision stands on its
+## line, or when the named option is not among the offered
+## (eligible) ones — an option narrowed away by its `when`
+## cannot be taken through the back door.
+func pick(option_id: String) -> bool:
+	if _active_subject == "":
+		_add_problem("pick refused: no conversation is active")
+		return false
+	var decision: Dictionary = _current.get("decision", {})
+	if decision.is_empty():
+		_add_problem("pick refused: the conversation presents no decision")
+		return false
+	var offered := false
+	for option in (decision["options"] as Array):
+		if str((option as Dictionary).get("id", "")) == option_id:
+			offered = true
+	if not offered:
+		_add_problem("pick refused: option '%s' is not offered at decision '%s'"
+				% [option_id, str(decision["id"])])
+		return false
+	_record_pick(_active_subject, str(decision["id"]), option_id)
+	_end_conversation()
+	return true
+
+
 ## Advance past the presented line: in the landed dialog
 ## model a conversation is the one selected line, so
-## advancing ends the conversation. Returns false when no
-## conversation is active.
+## advancing ends the conversation. A decision standing on
+## the line is left unpicked — taking it is pick()'s door.
+## Returns false when no conversation is active.
 func advance() -> bool:
 	if _active_subject == "":
 		return false
@@ -489,12 +719,70 @@ func _end_conversation() -> void:
 	_current = {}
 
 
-# --- Choices and visits (the game-key facts) ------------------------------
+# --- Picks, choices and visits (the recorded facts) -----------------------
 
-## Record a choice the character has made — the door for
-## systems that present choices by means outside the dialog
-## lines (see the header). A choice records once: recording
-## it again answers false. The chose: game keys read these.
+## Record a pick fact: the (subject, decision, option)
+## triple, appended unless the identical triple already
+## stands (a fact records once). Persists at once, like
+## every fact here, and lands in the outbox when new.
+func _record_pick(subject_id: String, decision_id: String,
+		option_id: String) -> bool:
+	var picks: Array = _state["picks"]
+	for entry in picks:
+		var row: Dictionary = entry
+		if str(row.get("subject", "")) == subject_id \
+				and str(row.get("decision", "")) == decision_id \
+				and str(row.get("option", "")) == option_id:
+			return false
+	picks.append({"subject": subject_id, "decision": decision_id,
+		"option": option_id})
+	_persist()
+	_events.append({"event": EVENT_CHOICE_MADE, "subject": subject_id,
+		"decision": decision_id, "option": option_id})
+	return true
+
+
+## Whether the character picked this option at this decision
+## of this subject's dialog — the fact a {picked:} condition
+## leaf tests, read directly.
+func has_picked(subject_id: String, decision_id: String,
+		option_id: String) -> bool:
+	for entry in (_state.get("picks", []) as Array):
+		var row: Dictionary = entry
+		if str(row.get("subject", "")) == subject_id \
+				and str(row.get("decision", "")) == decision_id \
+				and str(row.get("option", "")) == option_id:
+			return true
+	return false
+
+
+## The recorded pick facts, in the order taken (copies —
+## the store's records are not handed out to be edited).
+func recorded_picks() -> Array:
+	return (_state.get("picks", []) as Array).duplicate(true)
+
+
+## The picked-facts door the story service's evaluator
+## registered (bind_story): a leaf names its subject as a
+## type/id reference; dialogue facts live on npc subjects —
+## the type whose dialog step declares the tables — so a
+## reference to any other type answers false.
+func _picked_fact(subject_ref: String, decision_id: String,
+		option_id: String) -> Variant:
+	var parts := subject_ref.split("/")
+	if parts.size() != 2 or parts[0] != "npc":
+		return false
+	return has_picked(parts[1], decision_id, option_id)
+
+
+## Record a choice the character has made — the INTERIM
+## door, for systems that present choices by means outside
+## the dialog tables (see the header). The record names only
+## the choice id (its subject and decision stand empty),
+## which is what keeps it interim: the chose: game keys read
+## these records, and no {picked:} leaf can be answered from
+## one. A choice records once: recording it again answers
+## false.
 func record_choice(choice_id: String) -> bool:
 	if _character_id == "":
 		_add_problem("choice refused: dialogue state is not open on a character")
@@ -502,25 +790,25 @@ func record_choice(choice_id: String) -> bool:
 	if choice_id == "":
 		_add_problem("choice refused: the choice id is empty")
 		return false
-	var choices: Array = _state["choices"]
-	if choices.has(choice_id):
-		return false
-	choices.append(choice_id)
-	_persist()
-	_events.append({"event": EVENT_CHOICE_MADE, "choice": choice_id})
-	return true
+	return _record_pick("", "", choice_id)
 
 
-## Whether a choice stands recorded for this character.
+## Whether an interim choice stands recorded for this
+## character (an authored pick of the same option id does
+## NOT answer this — the two fact shapes stay apart, per
+## the header).
 func chose(choice_id: String) -> bool:
-	return (_state.get("choices", []) as Array).has(choice_id)
+	return has_picked("", "", choice_id)
 
 
-## The recorded choice ids, in the order taken.
+## The recorded interim choice ids, in the order taken.
 func recorded_choices() -> Array[String]:
 	var out: Array[String] = []
-	for entry in (_state.get("choices", []) as Array):
-		out.append(str(entry))
+	for entry in (_state.get("picks", []) as Array):
+		var row: Dictionary = entry
+		if str(row.get("subject", "")) == "" \
+				and str(row.get("decision", "")) == "":
+			out.append(str(row.get("option", "")))
 	return out
 
 

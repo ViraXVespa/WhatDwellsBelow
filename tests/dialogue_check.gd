@@ -43,6 +43,23 @@ extends SceneTree
 ## (confirm, close) end the conversation and unwind the
 ## stack.
 ##
+## D. AUTHORED DECISIONS over the PINNED fixture (roadmap
+## item 1.7): the keeper's dialog section carries a decision
+## with three options (one carrying the extras, one gated by
+## a `when`); the runtime presents it after its line with
+## only the eligible options; picking records the
+## (subject, decision, option) triple; the catalog's
+## `pin-check-picked` condition — a bare {picked:} leaf —
+## answers false before the pick and true after; an
+## undeclared decision/option is a plain-words problem at
+## load and at evaluation; the interim chose: keys stay
+## blind to authored picks; and the box renders the options
+## and takes a pick through its own door. The golden
+## dialogue save's part of this story — the v1 envelope
+## migrating to v2 on load, its flat choice becoming an
+## interim pick record — is proven in section B, where the
+## golden lives.
+##
 ## The fixture subjects' strings are not in the tables (the
 ## subject-string ingest is roadmap 3.3, not yet built), so
 ## the talks resolve through the loc layer's terminal
@@ -53,6 +70,7 @@ extends SceneTree
 const ROOT_A := "user://wdb_dialogue_check_story"
 const ROOT_B := "user://wdb_dialogue_check_talk"
 const ROOT_C := "user://wdb_dialogue_check_box"
+const ROOT_D := "user://wdb_dialogue_check_decisions"
 const CHAR_ID := "dialogue-delver"
 const CHAR2_ID := "dialogue-delver-2"
 const GOLDEN_ID := "dialogue-golden-delver"
@@ -72,6 +90,7 @@ func _init() -> void:
 	_story_section()
 	_talk_section()
 	_box_section()
+	_decisions_section()
 	_loc_misses()
 	_finish()
 
@@ -102,7 +121,8 @@ func _story_section() -> void:
 	story.bind_reader(pinned)
 	_expect(story.flag_ids() == ["pin-check-plain", "pin-check-quest"],
 			"story: the pinned flag catalog loads")
-	_expect(story.condition_ids() == ["pin-check-gate"],
+	_expect(story.condition_ids() == ["pin-check-gate", "pin-check-warded",
+			"pin-check-picked"],
 			"story: the pinned condition catalog loads")
 	_expect(story.relation_ids() == ["wards"],
 			"story: the pinned relation catalog loads")
@@ -231,7 +251,8 @@ func _story_section() -> void:
 	_expect(story.problems().size() > before,
 			"loud: a condition naming an unknown flag is refused at load")
 	story.bind_reader(pinned)
-	_expect(story.condition_ids() == ["pin-check-gate"],
+	_expect(story.condition_ids() == ["pin-check-gate", "pin-check-warded",
+			"pin-check-picked"],
 			"story: rebinding the reader restores the pinned catalogs")
 
 	# Round-trip: stage done, plain clear, tally 3 survive.
@@ -319,20 +340,44 @@ func _talk_section() -> void:
 			"talk: the silent subject carries none")
 
 	# The golden dialogue save first, while every gate stands
-	# closed: its pool state (once played, pool-one seen)
-	# continues exactly — the next line is pool-two.
+	# closed: the committed v1 envelope, written to disk
+	# exactly as it stands and loaded through the save
+	# discipline — so its migration to v2 is proven on the
+	# real chain, not assumed. Its pool state (once played,
+	# pool-one seen) then continues exactly: the next line
+	# is pool-two.
 	var text := FileAccess.get_file_as_string(
 			"res://tests/fixtures/saves/golden/dialogue/v1.json")
 	var envelope: Dictionary = JSON.parse_string(text)
 	_expect(str(envelope.get("store", "")) == "dialogue",
 			"golden: the envelope names the dialogue store")
-	_expect(save.save_store("dialogue", envelope["data"], GOLDEN_ID),
-			"golden: the data saves as a store")
+	_expect(int(envelope.get("schema_version", 0)) == 1,
+			"golden: the golden envelope is version 1")
+	var golden_path := ROOT_B.path_join("characters") \
+			.path_join(GOLDEN_ID).path_join("dialogue.json")
+	DirAccess.make_dir_recursive_absolute(golden_path.get_base_dir())
+	var golden_out := FileAccess.open(golden_path, FileAccess.WRITE)
+	golden_out.store_string(text)
+	golden_out = null  # close the file before the load reads it
 	_expect(dialogue.close_character(), "golden: the first character closes")
 	_expect(dialogue.open_character(GOLDEN_ID), "golden: the character opens")
 	_expect(dialogue.chose("fixture-choice")
 			and dialogue.visit_count("fixture-keeper") == 3,
 			"golden: the golden choices and visits read back")
+	_expect(dialogue.recorded_picks() == [
+			{"subject": "", "decision": "", "option": "fixture-choice"}],
+			"golden: the v1 choice migrated to an interim pick record")
+	_expect(not dialogue.has_picked("fixture-keeper", "any-decision",
+			"fixture-choice"),
+			"golden: a migrated fact answers no authored pick")
+	var committed: Dictionary = JSON.parse_string(
+			FileAccess.get_file_as_string(golden_path))
+	_expect(int(committed.get("schema_version", 0)) == 2,
+			"golden: the migrated envelope was committed back at v2")
+	var golden_v2: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(
+			"res://tests/fixtures/saves/golden/dialogue/v2.json"))
+	_expect((committed.get("data", {}) as Dictionary) == golden_v2["data"],
+			"golden: the migrated data is the committed v2 golden's data")
 	var golden_talk := dialogue.talk("fixture-keeper")
 	_expect(str(golden_talk.get("line_id", "")) == "pool-two",
 			"golden: the golden pool continues at pool-two")
@@ -537,15 +582,179 @@ func _box_section() -> void:
 			"box: close ends the conversation and unwinds the stack")
 
 
+# --- D. Authored decisions over the pinned fixture ----------------------
+
+func _decisions_section() -> void:
+	_wipe(ROOT_D)
+	var save := SaveService.new(ROOT_D)
+	save.bind_loc(_loc)
+	save.register_core_stores()
+	_seed(save, [CHAR_ID, CHAR2_ID])
+	var pinned := ExportReaderService.new(
+			ExportReaderService.FIXTURE_PINNED_DIR)
+	_expect(pinned.is_ready(), "decisions: the pinned fixture export is ready")
+	var story := StoryService.new()
+	story.bind(save)
+	_expect(story.register_store(), "decisions: the story store registers")
+	story.bind_reader(pinned)
+	_expect(story.open_character(CHAR_ID), "decisions: the story state opens")
+	var dialogue := DialogueService.new()
+	dialogue.bind(save, _loc)
+	_expect(dialogue.register_store(), "decisions: the dialogue store registers")
+	dialogue.bind_story(story)
+	dialogue.bind_reader(pinned)
+	_expect(dialogue.open_character(CHAR_ID), "decisions: the dialogue state opens")
+
+	# The authored tables, read whole from the dialog section.
+	var decisions := dialogue.decisions_for("pin-check-keeper")
+	_expect(decisions.size() == 1
+			and str((decisions[0] as Dictionary).get("id", "")) == "tend-the-lantern"
+			and str((decisions[0] as Dictionary).get("after", "")) == "pitch",
+			"decisions: the keeper's decision reads from the dialog section")
+	_expect(((decisions[0] as Dictionary)["options"] as Array).size() == 3,
+			"decisions: the decision carries its three authored options")
+
+	# Before any pick, the picked condition is false.
+	_expect(not story.evaluate_key("pin-check-picked"),
+			"decisions: the picked condition is false before the pick")
+
+	# The talk presents the line and its decision; only the
+	# eligible options are offered (douse-it's `when` — the
+	# warded condition — does not hold yet).
+	var talk := dialogue.talk("pin-check-keeper")
+	_expect(str(talk.get("status", "")) == "ok"
+			and str(talk.get("line_id", "")) == "pitch",
+			"decisions: the keeper speaks its line")
+	var presented: Dictionary = talk.get("decision", {})
+	_expect(str(presented.get("id", "")) == "tend-the-lantern",
+			"decisions: the decision is presented after its line")
+	var offered: Array = presented.get("options", [])
+	var offered_ids: Array = []
+	for option in offered:
+		offered_ids.append(str((option as Dictionary).get("id", "")))
+	_expect(offered_ids == ["light-it", "leave-it"],
+			"decisions: only the eligible options are offered: %s" % str(offered_ids))
+	var light_it: Dictionary = offered[0]
+	_expect(str(light_it.get("text_key", ""))
+			== "subject.pin-check-keeper.dialog.tend-the-lantern.light-it",
+			"decisions: the option's text key derives through the junction")
+	_expect(str((light_it.get("check", {}) as Dictionary).get("what", "")) == "mining"
+			and int((light_it.get("check", {}) as Dictionary).get("threshold", 0)) == 2
+			and str(light_it.get("consequence", "")) == "oath",
+			"decisions: the extras ride the presentation data")
+	_expect((offered[1] as Dictionary).get("check", {}) == {}
+			and str((offered[1] as Dictionary).get("consequence", "")) == "",
+			"decisions: the plain option carries empty extras")
+
+	# A gated-off option cannot be taken; the conversation stands.
+	_expect(not dialogue.pick("douse-it"),
+			"decisions: an ineligible option cannot be picked")
+	_expect(dialogue.is_active(),
+			"decisions: the refused pick leaves the conversation standing")
+	_expect(not story.evaluate_key("pin-check-picked"),
+			"decisions: the picked condition is still false")
+
+	# The pick: recorded as the triple, the conversation
+	# ends, and the picked condition turns.
+	_expect(dialogue.pick("light-it"), "decisions: the pick is taken")
+	_expect(not dialogue.is_active(),
+			"decisions: the pick ends the conversation")
+	_expect(dialogue.has_picked("pin-check-keeper", "tend-the-lantern",
+			"light-it"),
+			"decisions: the pick stands as the triple")
+	_expect(story.evaluate_key("pin-check-picked"),
+			"decisions: the picked condition is true after the pick")
+	# The interim keys stay blind to authored picks, and
+	# interim facts stay short of authored ones.
+	_expect(not dialogue.chose("light-it")
+			and not story.evaluate_key("chose:light-it"),
+			"decisions: chose: does not read authored picks")
+	_expect(dialogue.record_choice("keeper-greeting"),
+			"decisions: an interim choice still records")
+	_expect(story.evaluate_key("chose:keeper-greeting")
+			and not dialogue.has_picked("pin-check-keeper",
+					"tend-the-lantern", "keeper-greeting"),
+			"decisions: interim facts and authored picks stay apart")
+
+	# The gated option joins once its `when` holds (the
+	# warded history fact lands), and can then be taken.
+	_expect(story.record_interaction("wards", "watched",
+			LANTERN, TOKEN) == 1,
+			"decisions: the watched interaction records")
+	var talk2 := dialogue.talk("pin-check-keeper")
+	var offered2: Array = []
+	for option in ((talk2.get("decision", {}) as Dictionary)
+			.get("options", []) as Array):
+		offered2.append(str((option as Dictionary).get("id", "")))
+	_expect(offered2 == ["light-it", "leave-it", "douse-it"],
+			"decisions: the gated option is offered once its when holds: %s"
+			% str(offered2))
+	_expect(dialogue.pick("douse-it"), "decisions: the gated pick is taken")
+	_expect(dialogue.has_picked("pin-check-keeper", "tend-the-lantern",
+			"douse-it"),
+			"decisions: the gated pick stands as its own triple")
+
+	# Undeclared names are plain-words problems, at
+	# evaluation and at catalog load alike.
+	var before := story.problems().size()
+	_expect(not story.evaluate_tree({"picked": {"subject": "npc/pin-check-keeper",
+			"decision": "ghost-decision", "option": "light-it"}}),
+			"decisions: a picked leaf naming an undeclared decision answers false")
+	_expect(not story.evaluate_tree({"picked": {"subject": "npc/pin-check-keeper",
+			"decision": "tend-the-lantern", "option": "ghost-option"}}),
+			"decisions: a picked leaf naming an undeclared option answers false")
+	_expect(story.problems().size() >= before + 2,
+			"decisions: the undeclared names recorded problems")
+	before = story.problems().size()
+	story.load_catalogs(pinned.flags(), [
+		{"id": "broken-picked", "picked": {"subject": "npc/pin-check-keeper",
+			"decision": "tend-the-lantern", "option": "ghost-option"}}],
+		pinned.relations())
+	_expect(story.problems().size() > before,
+			"decisions: an undeclared option is refused at catalog load")
+	story.bind_reader(pinned)
+
+	# The box over the pinned fixture, on a fresh character:
+	# it renders the decision's options and takes a pick
+	# through its own door.
+	_expect(dialogue.close_character() and story.close_character(),
+			"decisions: the first character closes")
+	_expect(story.open_character(CHAR2_ID)
+			and dialogue.open_character(CHAR2_ID),
+			"decisions: the second character opens")
+	var host := Node.new()
+	root.add_child(host)
+	var flow := FlowService.new()
+	root.add_child(flow)
+	flow.bind(host, _loc)
+	flow.bind_story(story)
+	flow.bind_dialogue(dialogue)
+	var box := DialogueBox.new()
+	root.add_child(box)
+	box.setup(flow, _loc, dialogue)
+	_expect(box.present("pin-check-keeper"),
+			"decisions: the box presents the keeper")
+	_expect(dialogue.current().has("decision"),
+			"decisions: the box's conversation carries the decision")
+	box.choose("leave-it")
+	_expect(not box.is_open() and not dialogue.is_active()
+			and dialogue.has_picked("pin-check-keeper",
+					"tend-the-lantern", "leave-it"),
+			"decisions: the box's pick records and dismisses")
+	_expect(dialogue.close_character() and story.close_character(),
+			"decisions: the section closes")
+
+
 # --- The loc layer's counted misses -------------------------------------
 
 ## The fixture subjects' strings are not in the tables
-## (roadmap 3.3's ingest is not built), so every spoken line
-## and the speaker name resolve through the loc layer's
-## terminal behaviour. The misses it counted across the whole
-## check are exactly the fixture's seven keys (the speaker
-## name and every line the sequence spoke) — proven here,
-## so the state is pinned rather than passed over.
+## (roadmap 3.3's ingest is not built), so every spoken line,
+## speaker name and presented option resolves through the
+## loc layer's terminal behaviour. The misses it counted
+## across the whole check are exactly the fixtures' keys
+## (both speakers' names, every line the sequences spoke,
+## and every option the decision sequence offered) — proven
+## here, so the state is pinned rather than passed over.
 func _loc_misses() -> void:
 	var got := _loc.problems().duplicate()
 	got.sort()
@@ -557,6 +766,11 @@ func _loc_misses() -> void:
 		"missing string key 'subject.fixture-keeper.dialog.pool-one' (absent from source language 'en')",
 		"missing string key 'subject.fixture-keeper.dialog.pool-two' (absent from source language 'en')",
 		"missing string key 'subject.fixture-keeper.name' (absent from source language 'en')",
+		"missing string key 'subject.pin-check-keeper.dialog.pitch' (absent from source language 'en')",
+		"missing string key 'subject.pin-check-keeper.dialog.tend-the-lantern.douse-it' (absent from source language 'en')",
+		"missing string key 'subject.pin-check-keeper.dialog.tend-the-lantern.leave-it' (absent from source language 'en')",
+		"missing string key 'subject.pin-check-keeper.dialog.tend-the-lantern.light-it' (absent from source language 'en')",
+		"missing string key 'subject.pin-check-keeper.name' (absent from source language 'en')",
 	]
 	_expect(got == expected,
 			"loc: the talks counted exactly the fixture's missing keys: %s" % str(got))

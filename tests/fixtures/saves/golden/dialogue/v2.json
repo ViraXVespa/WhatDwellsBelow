@@ -1,0 +1,27 @@
+{
+	"checksum": "bea8279f72393e80908ae832777766a1414d173c3d1eff55e3bfd61587708c5a",
+	"data": {
+		"picks": [
+			{
+				"decision": "",
+				"option": "fixture-choice",
+				"subject": ""
+			}
+		],
+		"pools": {
+			"fixture-keeper": {
+				"last": "pool-one",
+				"once_played": true,
+				"seen": [
+					"pool-one"
+				]
+			}
+		},
+		"visits": {
+			"fixture-keeper": 3
+		}
+	},
+	"format": "wdb.save.store/1",
+	"schema_version": 2,
+	"store": "dialogue"
+}

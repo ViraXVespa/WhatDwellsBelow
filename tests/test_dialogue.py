@@ -22,7 +22,14 @@ tests/dialogue_check.gd: the evaluator's truth table over
 the pinned condition, the doors' loud refusals, the golden
 loads, the selection sequence end-to-end, the game keys
 against the live services, and the dialogue box on flow's
-modal stack — plus the boot smoke's dialogue section.
+modal stack — plus the boot smoke's dialogue section. Roadmap item 1.7
+adds the authored-decisions adoption: the pinned fixture
+gains an npc whose dialog section carries decisions/options
+tables and a catalog condition built on the {picked:} leaf;
+the checks prove the presentation, the pick recording (the
+dialogue store's v2 shape, migrated from the v1 golden),
+the picked condition turning on the pick, and the interim
+chose: keys staying blind to authored picks.
 """
 
 import json
@@ -53,6 +60,8 @@ class TestDialogueShape(unittest.TestCase):
                     "tests/dialogue_check.gd",
                     "tests/fixtures/saves/golden/story/v1.json",
                     "tests/fixtures/saves/golden/dialogue/v1.json",
+                    "tests/fixtures/saves/golden/dialogue/v2.json",
+                    "tests/fixtures/export-pinned/npc/pin-check-keeper.json",
                     "tests/fixtures/export-dialogue/index.json",
                     "tests/fixtures/export-dialogue/data.json",
                     "tests/fixtures/export-dialogue/npc/fixture-keeper.json",
@@ -83,6 +92,7 @@ class TestDialogueShape(unittest.TestCase):
     def test_dialogue_service_is_the_runtime(self):
         dialogue = _read("game/services/dialogue.gd")
         self.assertIn('const STORE_ID := "dialogue"', dialogue)
+        self.assertIn("const STORE_VERSION := 2", dialogue)
         self.assertIn("func register_store(", dialogue)
         for seam in ("func talk(", "func advance(", "func current(",
                      "func record_choice(", "func chose(",
@@ -95,6 +105,19 @@ class TestDialogueShape(unittest.TestCase):
         # The junction: a line's text key is derived, and the
         # authored source text is never the displayed text.
         self.assertIn('"subject.%s.dialog.%s"', dialogue)
+        # Roadmap 1.7: the authored-decisions doors — the
+        # tables read from the dialog section, the pick, the
+        # recorded facts, and the v1 -> v2 migration that
+        # reshaped the store's flat choices into pick records.
+        for seam in ("func decisions_for(", "func pick(",
+                     "func has_picked(", "func recorded_picks(",
+                     "func option_text_key_for(",
+                     "func _picked_fact(", "func _migrate_v1_to_v2(",
+                     "func _record_pick("):
+            self.assertIn(seam, dialogue)
+        self.assertIn('return {"picks": [], "visits": {}, "pools": {}}',
+                      dialogue)
+        self.assertIn('"subject.%s.dialog.%s.%s"', dialogue)
 
     def test_reader_exposes_the_catalogs(self):
         reader = _read("game/services/export_reader.gd")
@@ -128,6 +151,43 @@ class TestDialogueShape(unittest.TestCase):
                       any_leaf[0]["any"])
         relations = {r["id"]: r for r in data["relations"]}
         self.assertIn("lit", relations["wards"]["interactions"])
+        # Roadmap 1.7: the pinned fixture also carries the
+        # warded condition (the history leaf the gated option
+        # tests) and the picked condition — a bare {picked:}
+        # leaf naming the keeper's decision and option.
+        self.assertEqual(conditions["pin-check-warded"],
+                         {"id": "pin-check-warded",
+                          "history": {"rel": "wards",
+                                      "interaction": "watched",
+                                      "from": "decoration/pin-check-lantern",
+                                      "to": "item/pin-check-token"}})
+        self.assertEqual(conditions["pin-check-picked"],
+                         {"id": "pin-check-picked",
+                          "picked": {"subject": "npc/pin-check-keeper",
+                                     "decision": "tend-the-lantern",
+                                     "option": "light-it"}})
+
+    def test_pinned_fixture_carries_the_keeper_decision(self):
+        # The keeper subject (roadmap 1.7): its dialog section
+        # carries the lines list plus the decisions/options
+        # tables the runtime consumes; the lifted `dialog`
+        # key stays the lines list.
+        keeper = _json(PINNED / "npc" / "pin-check-keeper.json")
+        self.assertEqual([row["key"] for row in keeper["dialog"]],
+                         ["pitch"])
+        dialog = keeper["sections"]["dialog"]["data"]
+        self.assertEqual(dialog["decisions"],
+                         [{"id": "tend-the-lantern", "after": "pitch"}])
+        options = dialog["options"]
+        self.assertEqual([row["id"] for row in options],
+                         ["light-it", "leave-it", "douse-it"])
+        self.assertTrue(all(row["decision"] == "tend-the-lantern"
+                            for row in options))
+        light_it = options[0]
+        self.assertEqual(light_it["check"],
+                         {"what": "mining", "threshold": 2})
+        self.assertEqual(light_it["consequence"], "oath")
+        self.assertEqual(options[2]["when"], "pin-check-warded")
 
     def test_dialogue_fixture_carries_the_selection_matrix(self):
         keeper = _json(FIXTURE / "npc" / "fixture-keeper.json")
@@ -164,6 +224,9 @@ class TestDialogueShape(unittest.TestCase):
         box = _read("game/menus/dialogue_box.gd")
         self.assertIn('const MODAL_ID := "dialogue"', box)
         self.assertIn("push_modal(MODAL_ID, self)", box)
+        # Roadmap 1.7: the box takes a presented decision's
+        # pick through its own door.
+        self.assertIn("func choose(", box)
         self.assertIn("dialogue.chrome.continue",
                       _read("data/strings/en.json"))
 
