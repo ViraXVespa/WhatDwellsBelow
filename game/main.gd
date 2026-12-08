@@ -17,6 +17,7 @@ var _progression: ProgressionService
 var _inventory: InventoryService
 var _gathering: GatheringService
 var _making: MakingService
+var _hub: HubService
 var _combat: CombatService
 var _input: InputService
 var _settings: SettingsService
@@ -90,6 +91,17 @@ func _ready() -> void:
 	_making.register_store()
 	_making.bind_progression(_progression)
 	_making.bind_inventory(_inventory)
+	# Hub construction and the guild upgrades track
+	# (design/world/hub.md): the growth tables arrive through
+	# the game-data service, milestone gates read the
+	# progression service's descent record, and construction
+	# costs and inventory-upgrade effects move through the
+	# inventory service's doors.
+	_hub = HubService.new()
+	_hub.bind(_save, _game_data)
+	_hub.register_store()
+	_hub.bind_progression(_progression)
+	_hub.bind_inventory(_inventory)
 	_audio = AudioService.new()
 	add_child(_audio)
 	_flow = FlowService.new()
@@ -161,6 +173,7 @@ func _boot_smoke() -> void:
 	problems.append_array(_progression_smoke())
 	problems.append_array(_gathering_smoke())
 	problems.append_array(_making_smoke())
+	problems.append_array(_hub_smoke())
 	problems.append_array(_combat_smoke())
 	problems.append_array(await _input_smoke())
 	problems.append_array(await _menus_smoke())
@@ -537,6 +550,78 @@ func _making_smoke() -> Array[String]:
 	if problems.is_empty():
 		print("WDB MAKING SMOKE OK recipes=%d known=%d" % [
 			making.recipe_ids().size(), making.known_recipes().size()])
+	return problems
+
+
+## Hub verification, part of the boot smoke: hub construction
+## and the guild track over smoke-rooted services (player
+## saves are never touched) — the hub store registers and
+## opens, the camp tier's guild hall upgrade builds from
+## gathered oak through the inventory's material door and
+## its bag step lands (capacity 28 → 48), Soulshards are
+## awarded and spent on the delvers-pack upgrade (capacity
+## 48 → 60) with nothing else built — the guild track stands
+## on its own — and the built state round-trips through the
+## store. The full discipline (milestone gates, the tier's
+## ordering rule, all-or-nothing costs, the Soulshard
+## refusals, per-character isolation) is proven by
+## tests/hub_construction_check.gd; this is the boot-level
+## vital sign.
+func _hub_smoke() -> Array[String]:
+	var problems: Array[String] = []
+	_wipe_dir("user://wdb_hub_smoke")
+	var smoke := SaveService.new("user://wdb_hub_smoke")
+	smoke.bind_loc(_loc)
+	smoke.register_core_stores()
+	if not smoke.save_store("character", {"id": "smoke-delver",
+			"name": "Smoke Delver", "starting_configuration": "",
+			"customization": {}, "created_with_version": ""}, "smoke-delver"):
+		problems.append("hub smoke: seeding the smoke character failed")
+	var prog := ProgressionService.new()
+	prog.bind(smoke, _game_data)
+	if not prog.open_character("smoke-delver"):
+		problems.append("hub smoke: opening progression failed")
+	var gear := InventoryService.new()
+	gear.bind(smoke, _game_data)
+	gear.register_store()
+	if not gear.open_character("smoke-delver"):
+		problems.append("hub smoke: opening the bag failed")
+	var hub := HubService.new()
+	hub.bind(smoke, _game_data)
+	if not hub.register_store():
+		problems.append("hub smoke: hub store registration failed")
+	hub.bind_progression(prog)
+	hub.bind_inventory(gear)
+	if not hub.open_character("smoke-delver"):
+		problems.append("hub smoke: opening the hub state failed")
+	gear.receive_material("oak-wood", 8)
+	var built := hub.build("guild-hall-1")
+	if str(built.get("status", "")) != "built":
+		problems.append("hub smoke: the guild hall upgrade did not build: %s" % str(built))
+	if gear.bag_capacity() != 48:
+		problems.append("hub smoke: the guild chest harness did not land (capacity %d)"
+				% gear.bag_capacity())
+	var awarded := hub.award_soulshards(30, "smoke")
+	if str(awarded.get("status", "")) != "awarded" or hub.soulshard_balance() != 30:
+		problems.append("hub smoke: the Soulshard award did not land: %s" % str(awarded))
+	var bought := hub.purchase_guild_upgrade("guild-delvers-pack")
+	if str(bought.get("status", "")) != "purchased" \
+			or hub.soulshard_balance() != 0 or gear.bag_capacity() != 60:
+		problems.append("hub smoke: the guild purchase did not land: %s" % str(bought))
+	if not hub.close_character():
+		problems.append("hub smoke: closing the hub state failed")
+	if not hub.open_character("smoke-delver"):
+		problems.append("hub smoke: reopening the hub state failed")
+	if not hub.is_built("guild-hall-1") or not hub.has_guild_upgrade("guild-delvers-pack") \
+			or hub.unit_stage("guild-hall") != 1:
+		problems.append("hub smoke: the growth did not round-trip exactly")
+	problems.append_array(hub.problems())
+	problems.append_array(gear.problems())
+	problems.append_array(smoke.problems())
+	if problems.is_empty():
+		print("WDB HUB SMOKE OK built=%d guild=%d capacity=%d" % [
+			hub.built().size(), hub.owned_guild_upgrades().size(),
+			gear.bag_capacity()])
 	return problems
 
 
