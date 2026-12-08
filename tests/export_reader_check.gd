@@ -16,6 +16,11 @@ extends SceneTree
 ## - the unknown-type fixture stays ready: the unknown subject is
 ##   validated, skipped, and named in the skipped report, and the
 ##   known subject is consumable;
+## - the pinned fixture — a real export produced by the pinned
+##   DepthDriver from a scratch store — loads ready and is consumed,
+##   its data document carrying the `flags`, `conditions` and
+##   `relations` keys (DepthDriver PR #297) that the reader does not
+##   consume and must tolerate;
 ## - corrupted copies (malformed JSON, a wrong schema string, a
 ##   missing guaranteed key, sections that are not exactly the
 ##   `areas` list, a missing subject document, a duplicate index
@@ -38,6 +43,7 @@ func _init() -> void:
 	_good_fixture()
 	_incomplete_fixture()
 	_unknown_type_fixture()
+	_pinned_fixture()
 	_missing_export()
 	_corrupt_variants()
 	if _failures.is_empty():
@@ -126,6 +132,40 @@ func _unknown_type_fixture() -> void:
 		"unknown-type fixture: the unknown subject's record was consumed")
 	_expect(not reader.get_record("camp-candle").is_empty(),
 		"unknown-type fixture: the known subject's record was not consumed")
+
+
+func _pinned_fixture() -> void:
+	# The tolerance is only proven if the new keys were really in
+	# front of the reader: read the raw data document first and
+	# confirm the produced tree carries them, non-empty.
+	var raw: Variant = JSON.parse_string(FileAccess.get_file_as_string(
+		ExportReaderService.FIXTURE_PINNED_DIR.path_join("data.json")))
+	_expect(raw is Dictionary, "pinned fixture: data document does not parse")
+	if raw is Dictionary:
+		for key in ["flags", "conditions", "relations"]:
+			var value: Variant = (raw as Dictionary).get(key)
+			_expect(value is Array and not (value as Array).is_empty(),
+				"pinned fixture: data document's '%s' is missing or empty" % key)
+	var reader := ExportReaderService.new(ExportReaderService.FIXTURE_PINNED_DIR)
+	_expect(reader.is_ready(), "pinned fixture: export is not ready: %s" % [reader.problems()])
+	_expect(reader.problems().is_empty(), "pinned fixture: problems reported")
+	_expect(reader.skipped_subjects().is_empty(), "pinned fixture: subjects skipped")
+	_expect(reader.subject_ids() == ["pin-check-lantern", "pin-check-token"],
+		"pinned fixture: subject ids are %s" % [reader.subject_ids()])
+	_expect(reader.has_subject("decoration", "pin-check-lantern"),
+		"pinned fixture: lantern not exposed")
+	_expect(reader.has_subject("item", "pin-check-token"),
+		"pinned fixture: token not exposed")
+	var record := reader.get_record("pin-check-lantern")
+	_expect(not record.is_empty(), "pinned fixture: lantern record not exposed")
+	var links: Variant = record.get("links", [])
+	_expect(links is Array and (links as Array).size() == 1,
+		"pinned fixture: lantern record does not carry its one link")
+	if links is Array and (links as Array).size() == 1:
+		var link: Dictionary = (links as Array)[0]
+		_expect(str(link.get("rel", "")) == "wards"
+			and str(link.get("id", "")) == "pin-check-token",
+			"pinned fixture: the link is not the wards link to the token: %s" % [link])
 
 
 func _missing_export() -> void:

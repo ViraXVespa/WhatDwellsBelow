@@ -21,7 +21,15 @@ fixed by DepthDriver's docs/EXPORT.md and its schemas. Guarded here:
 - the reader's runtime behaviour over those fixtures is proven by
   tests/export_reader_check.gd (the completeness gate distinct from
   corruption, the unknown-type skip, nothing consumed from a bad
-  export), driven below when a Godot binary is available.
+  export), driven below when a Godot binary is available;
+- alongside the hand-made fixtures sits a produced one:
+  tests/fixtures/export-pinned is a real export written by the
+  pinned DepthDriver from a scratch store, its data document
+  carrying the `flags`, `conditions` and `relations` keys
+  (DepthDriver PR #297) — guarded here for provenance (the README
+  names the producing pin, and the pin is the submodule's current
+  gitlink) and shape, and in the Godot check for the reader's
+  tolerance of the new keys.
 """
 
 import json
@@ -35,6 +43,7 @@ ROOT = Path(__file__).resolve().parent.parent
 FIXTURE = ROOT / "tests" / "fixtures" / "export"
 FIXTURE_INCOMPLETE = ROOT / "tests" / "fixtures" / "export-incomplete"
 FIXTURE_UNKNOWN_TYPE = ROOT / "tests" / "fixtures" / "export-unknown-type"
+FIXTURE_PINNED = ROOT / "tests" / "fixtures" / "export-pinned"
 PRE_BACKEND_PIN = "6befe7275a4548436b4e2ca0c1e1456fd99af5a1"
 
 # The subject document's guaranteed keys, per the settled contract
@@ -161,6 +170,59 @@ class TestUnknownTypeFixture(unittest.TestCase):
         known = set(schema["properties"]["kind"]["enum"])
         self.assertNotIn("story-scene", known)
         self.assertIn(types["camp-candle"], known)
+
+
+class TestPinnedFixture(unittest.TestCase):
+    """The produced fixture: a real export of a scratch store,
+    written by the pinned DepthDriver (see the fixture's README).
+    It proves the reader against the producer's own output —
+    including the data document's `flags`, `conditions` and
+    `relations` keys, which the reader tolerates by ignoring —
+    rather than against another hand-made tree."""
+
+    def test_provenance_names_the_current_pin(self):
+        import re
+        readme = (FIXTURE_PINNED / "README.md").read_text(encoding="utf-8")
+        self.assertIn("produced", readme.lower())
+        match = re.search(r"\b[0-9a-f]{40}\b", readme)
+        self.assertIsNotNone(match, "the fixture README names no producing pin")
+        out = subprocess.run(
+            ["git", "-C", str(ROOT), "ls-files", "-s", "tools/depthdriver"],
+            capture_output=True, text=True, check=True).stdout.split()
+        self.assertEqual(match.group(0), out[1],
+                         "the fixture was not produced by the pinned DepthDriver")
+
+    def test_tree_is_complete_and_consistent(self):
+        index, data = check_fixture_tree(self, FIXTURE_PINNED)
+        index_ids = sorted(e["id"] for e in index["subjects"])
+        data_ids = sorted(s["id"] for s in data["subjects"])
+        self.assertEqual(index_ids, data_ids)
+        self.assertEqual(index_ids, ["pin-check-lantern", "pin-check-token"])
+        self.assertEqual([e["id"] for e in index["subjects"]], index_ids)
+        self.assertEqual([s["id"] for s in data["subjects"]], data_ids)
+
+    def test_data_document_carries_the_new_keys(self):
+        data = load_json(FIXTURE_PINNED / "data.json")
+        flags = {f["id"]: f for f in data["flags"]}
+        self.assertEqual(set(flags), {"pin-check-plain", "pin-check-quest"})
+        self.assertEqual(flags["pin-check-quest"]["stages"],
+                         ["started", "advanced", "done"])
+        conditions = data["conditions"]
+        self.assertEqual([c["id"] for c in conditions], ["pin-check-gate"])
+        leaves = conditions[0]["all"]
+        self.assertIn({"flag": "pin-check-quest", "stage": "advanced"}, leaves)
+        history = [leaf["history"] for leaf in leaves if "history" in leaf]
+        self.assertEqual(len(history), 1)
+        self.assertEqual(history[0]["rel"], "wards")
+        self.assertEqual(history[0]["interaction"], "lit")
+        relations = data["relations"]
+        self.assertEqual([r["id"] for r in relations], ["wards"])
+        self.assertEqual(relations[0]["interactions"], ["lit", "watched"])
+        self.assertEqual(relations[0]["props"], {"strength": "number"})
+        records = {s["id"]: s for s in data["subjects"]}
+        self.assertEqual(records["pin-check-lantern"]["links"],
+                         [{"rel": "wards", "id": "pin-check-token",
+                           "strength": 3}])
 
 
 def _godot_binary():
