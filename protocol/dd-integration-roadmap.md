@@ -316,6 +316,14 @@ decided when M.3 is built, not by its position here:
   the game — generated through DepthDriver with the rest of
   the game's animation content (alongside enemy walk+attack
   animations), as a named, tracked checklist entry.
+- **The Sky Palace biome (biome 20)** (Vira, 2026-12-07):
+  the designated test of agentic creation from vague input
+  driven through DepthDriver — the whole authoring input is
+  essentially "sky palace," and its creation through
+  DepthDriver during this phase exercises the pipeline
+  end-to-end. Detail beyond the name is deliberately
+  unspecified until that work runs (recorded in
+  `design/world/biomes-and-regions.md`).
 
 ## Phase 11 — First build → itch pipeline
 
