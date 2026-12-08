@@ -52,6 +52,19 @@ repos for a solution. They should be a decent pool of resources
 for any issues you run in to." The thank-you repos are the
 projects DepthDriver's acknowledgements name.
 
+**Working rule — pieces generate as variant spreads** (Vira,
+2026-12-08): "For the pieces, it may be better to generate a
+spread of variants in one go and pick the best results from
+what it produces. That way multiple options can be set up in
+one go, too." Piece-type content — customization pieces, gear
+and armor overlay pieces, and other piece-shaped generation —
+is generated as a spread of variants in one pass, not as a
+single result: the best results are picked from the spread,
+and the spread doubles as an option set (a customization
+piece's variants, for example, become the options a character
+record can choose among). The piece steps carry pointers to
+this rule (§1 UI batches, §2.16–2.18, §5.23).
+
 **Boss count — resolved (Vira, 2026-12-08): "4 big extra
 special bosses, and unique gate master bosses between
 biomes."** The enemies content doc's earlier "five unique
@@ -172,6 +185,10 @@ or biome dressing places it.
 The demo's 210 UI pngs are the census and the style reference,
 never content to copy. Each batch: `ui` subjects generated in one
 batch, exported, and verified on the screens that draw them.
+The individual pieces in a batch (icons, frame parts) are piece
+content under the variant-spread working rule (see How an entry
+is worked): variants of each piece generate in the batch pass
+and the best are picked.
 
 - [ ] **1.34 Hub frame sets (62 files)** — CORE. The authored
   multi-part frames: anvil, controls, crystal, dumpster, extract,
@@ -242,6 +259,10 @@ game.
 - [ ] **2.14 Shortbow + quiver** — CORE.
 
 ### Tools, armor, pools, consumables
+
+The armor overlay pieces (§2.16–2.18) are piece content under
+the variant-spread working rule (see How an entry is worked):
+a spread of variants per piece in one pass, the best picked.
 
 - [ ] **2.15 Gathering tools + kits** — CORE. Subjects: the
   hatchet, pickaxe, and fishing rod as equipment subjects, and
@@ -661,6 +682,11 @@ pass.
 - [ ] **4.45 Pool: recipe_rewards** — BONUS.
 
 ## Step 5 (bonus) — Customization beyond the locked bodies
+
+Customization pieces are the variant-spread working rule's
+home case (see How an entry is worked): each piece generates
+as a spread of variants in one pass, and the picked variants
+are the option set a character record chooses among.
 
 - [ ] **5.23 Customization piece subjects** — BONUS. Subjects:
   the `customization` pieces for the settled creation axes (few
