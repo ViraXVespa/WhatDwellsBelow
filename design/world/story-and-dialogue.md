@@ -91,8 +91,10 @@ Decided (Vira, 2026-12-07, story talk-through):
     the thing the big bad guards, embodies, or is
     imprisoned by — and what reaching it means.
   - **Death and return.** Delvers die each run and come
-    back; consciousness transfer is in-fiction fact. Why
-    it works, and what it costs, is unanswered.
+    back; consciousness transfer is in-fiction fact — what
+    the delver pilots below is a **Vestige**, settled in
+    its own section below. Why it works, and what it
+    costs, is unanswered.
   - **The guild/lord arrangement and the gates.** The
     land's lord owns the dungeon and leaves it to the
     Adventurer's Guild; nobody knows how the Extraction
@@ -107,6 +109,48 @@ Decided (Vira, 2026-12-07, story talk-through):
   branching is for — but the recorded answer is canon, and
   a beat that contradicts canon is a defect, not an
   interpretation.
+
+## Settled: the Vestige — what a delver pilots
+
+Decided (Vira, 2026-12-09):
+
+- **A delver enters the dungeon in a Vestige.** Delvers do
+  not descend in their own bodies: a delver pilots a
+  **Vestige** — a recreation of their own body — into the
+  dungeon, while their real body remains in Vylenheim.
+  This is the consciousness transfer the mysteries above
+  record as in-fiction fact, given its object. What a
+  Vestige *is* is settled here; **why the transfer works,
+  and what it costs, stays unanswered** — that part of the
+  death-and-return mystery stands exactly as recorded
+  above, and no beat may invent its answer.
+- **A Vestige leaves nothing behind.** When a Vestige dies
+  or is Dispelled, it leaves **no corpse and no remains**
+  in the dungeon — nothing of it stays below. There is no
+  body to recover, bury, or stumble on. (What a run's end
+  does to the delver's records — the XP fragment, the
+  at-risk goods — is the mechanics docs' subject; this
+  settles the fiction those outcomes happen to.)
+- **The name is the delvers' own, and its logic runs
+  inward.** In Vira's words: "From the perspective of the
+  in universe delvers, they are piloting what becomes a
+  Vestige to them in hindsight through their accumulated
+  XP. Part of them live on in the delver after the run is
+  done." The remnant direction is **inward, not
+  downward**: nothing of the Vestige remains in the
+  dungeon; what remains is in the delver — the run's
+  accumulated XP, the part of that piloted body which
+  lives on in them once the run is done. That is why the
+  name fits the settled progression shape
+  (`design/systems/progression.md`): XP resolves at run
+  end, and death or Dispel keep the 20% fragment — **even
+  a failed run leaves its vestige in the delver**.
+- **Terminology.** The recreation is a **Vestige** (plural
+  **Vestiges**), in design and copy alike; no other name
+  stands for it. Public copy written before this naming
+  still carries an older term — bringing that copy in
+  line rides the ship's page-framing pass, not this
+  record.
 
 ## Settled: the 0.1.0 planting set — minimal, asked in the opening hour
 
