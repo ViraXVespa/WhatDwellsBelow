@@ -1,5 +1,10 @@
 # DepthDriver integration roadmap
 
+**At a glance:** the 48-hour deadline program, through the 0.1.0
+ship, is tracked in the repo-root `ROADMAP.md`, generated from
+`design/roadmap.yaml` — that is the deadline's review surface. This
+doc keeps its own role: the DD-integration detail sequenced below.
+
 Status: **living — decided shape, Vira, 2026-12-07.** This is the
 tracked roadmap for integrating DepthDriver into this game: the
 sequenced items, who owns each, what each waits on, and each item's
