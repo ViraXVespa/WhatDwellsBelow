@@ -207,7 +207,7 @@ truth; the block below is generated from it by
 ![roadmap](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ViraXVespa/WhatDwellsBelow/main/roadmap-badge.json)
 
 <!-- roadmap:begin -->
-**13 of 45 pieces done (29%).**
+**13 of 45 pieces done (29%), and 4 stretch items beyond the plan.**
 
 ███░░░░░░░ 29%
 
@@ -219,6 +219,7 @@ truth; the block below is generated from it by
 - M6 — Game minimums: real floors, playable creation, run-end loss: 0 of 3 done (Audited)
 - M7 — The ship: 0.1.0 on itch.io by 2026-12-10 14:50 CST: 0 of 6 done (Audited)
 - M8 — After the deadline: incorporation, polish, media refresh: 0 of 3 done (In Progress)
+- M9 — Post-sprint: the public face (Marketing items): 0 of 0 done (Stretch)
 
 Full roadmap: [ROADMAP.md](ROADMAP.md)
 <!-- roadmap:end -->
