@@ -339,7 +339,7 @@ func _domain_lifecycles() -> void:
 	var pause := (load("res://game/menus/pause_menu.tscn") as PackedScene) \
 			.instantiate() as PauseMenu
 	pause.setup(flow, _loc, input, settings, progression, quests, inventory,
-			combat)
+			combat, BugReportService.new("user://flow_check/bug_report"))
 	root.add_child(pause)
 	await process_frame
 	pause.open_inventory()

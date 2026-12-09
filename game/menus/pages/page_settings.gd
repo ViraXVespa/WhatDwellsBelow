@@ -18,9 +18,13 @@ extends PanelFrame
 ## - Audio: the audio service owns buses and the cue door; no
 ##   volume state exists anywhere yet, so there is nothing true
 ##   to wire a slider to.
-## - Report Bug: kept as a feature, its destination/mechanism a
-##   named open design point in the doc — the page says so and
-##   builds no form, no relay, no destination.
+## - Report Bug: the real form, over the report service
+##   (menus-and-hud.md, the Report Bug section): summary, the
+##   relay's category set as Door/Job pickers, the "what
+##   happened" quick pick, details, email with its opt-in,
+##   the screenshot and crashed-log attaches, and Send — the
+##   service owns everything past the form (payload, state
+##   report, the send that outlives the menu).
 ## Controls lists the landed bind table read-only (labels and
 ## current binds through the input service's doors); the rebind
 ## interaction is the capture machine's own future page work.
@@ -36,14 +40,32 @@ const SPRITE_FILTERS: Array[String] = ["nearest", "linear"]
 var _loc: LocService
 var _settings: SettingsService
 var _input: InputService
+var _bug: BugReportService
 var _rows: VBoxContainer
 var _layer := ""
 
+## The Report Bug form's state lives on the page (the demo
+## kept its form the same way): a rebuild — a picker cycle, a
+## send completing — never loses what the player typed.
+var _form_summary := ""
+var _form_door := ""
+var _form_job := ""
+var _form_kind := 0
+var _form_details := ""
+var _form_email := ""
+var _form_opt_in := false
+var _form_shot := true
+var _form_crash := true
+var _report_status := ""
+var _report_busy := false
 
-func setup(loc: LocService, settings: SettingsService, input: InputService) -> void:
+
+func setup(loc: LocService, settings: SettingsService, input: InputService,
+		bug_report: BugReportService) -> void:
 	_loc = loc
 	_settings = settings
 	_input = input
+	_bug = bug_report
 
 
 func _ready() -> void:
@@ -80,7 +102,7 @@ func refresh() -> void:
 		"controls":
 			_controls_rows()
 		"report_bug":
-			_rows.add_child(_note(_loc.text("settings.report_bug.note")))
+			_report_rows()
 
 
 func layer_open() -> bool:
@@ -167,6 +189,171 @@ func _apply_display_mode(mode: String) -> void:
 			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
 		_:
 			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+
+
+# --- Report Bug ---------------------------------------------------------
+
+## The form (menus-and-hud.md, the Report Bug section): an
+## optional one-line summary (the report's title), Door and
+## Job pickers over the relay's accepted category set, the
+## "what happened" quick pick (so a report can go without
+## typing), optional details and email, the opt-in, the
+## attaches, and Send. Everything past the form — payload,
+## state report, the send itself — is the report service's.
+func _report_rows() -> void:
+	if _bug == null:
+		_rows.add_child(_note(_loc.text("bug_report.unavailable")))
+		return
+	var summary := LineEdit.new()
+	summary.placeholder_text = _loc.text("bug_report.summary_hint")
+	summary.text = _form_summary
+	summary.max_length = 80
+	summary.text_changed.connect(
+			func(t: String) -> void: _form_summary = t)
+	_rows.add_child(summary)
+	_rows.add_child(_door_row())
+	_rows.add_child(_job_row())
+	var kind_row := _row()
+	kind_row.setup(_loc.text("bug_report.kind")
+			% _loc.text(BugReportService.KINDS[_form_kind]))
+	kind_row.pressed.connect(func() -> void:
+		_form_kind = wrapi(_form_kind + 1, 0,
+				BugReportService.KINDS.size())
+		refresh())
+	_rows.add_child(kind_row)
+	var details := TextEdit.new()
+	details.placeholder_text = _loc.text("bug_report.details_hint")
+	details.text = _form_details
+	details.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
+	details.custom_minimum_size = Vector2(0, 110)
+	details.set("tab_input_mode", false)
+	details.text_changed.connect(
+			func() -> void: _form_details = details.text)
+	_rows.add_child(details)
+	var email := LineEdit.new()
+	email.placeholder_text = _loc.text("bug_report.email_hint")
+	email.text = _form_email
+	email.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_EMAIL_ADDRESS
+	email.text_changed.connect(
+			func(t: String) -> void: _form_email = t)
+	_rows.add_child(email)
+	var opt_row := _value_row(_loc.text("bug_report.opt_in"),
+			_on_off(_form_opt_in and _form_email != ""))
+	opt_row.adjust.connect(func(_direction: int) -> void:
+		if _form_email == "":
+			return
+		_form_opt_in = not _form_opt_in
+		refresh())
+	_rows.add_child(opt_row)
+	var shot_row := _value_row(_loc.text("bug_report.shot"),
+			_on_off(_form_shot))
+	shot_row.adjust.connect(func(_direction: int) -> void:
+		_form_shot = not _form_shot
+		refresh())
+	_rows.add_child(shot_row)
+	if _bug.has_crash_log():
+		var crash_row := _value_row(_loc.text("bug_report.crash"),
+				_on_off(_form_crash))
+		crash_row.adjust.connect(func(_direction: int) -> void:
+			_form_crash = not _form_crash
+			refresh())
+		_rows.add_child(crash_row)
+	var send_row := _row()
+	send_row.setup(_loc.text("bug_report.send"))
+	send_row.pressed.connect(func() -> void: _send_report())
+	_rows.add_child(send_row)
+	_rows.add_child(_note(_loc.text("bug_report.privacy")))
+	if _report_status != "":
+		_rows.add_child(_note(_report_status))
+
+
+## Door: "" (triage) or one of the relay's doors, cycled.
+## Picking a door resets the job — a job belongs to its door.
+func _door_row() -> ListRow:
+	var doors: Array[String] = [""]
+	doors.append_array(BugReportService.door_ids())
+	var row := _value_row(_loc.text("bug_report.door"),
+			_loc.text("bug_report.door_none") if _form_door == ""
+			else _loc.text("bug_report.door." + _form_door))
+	row.adjust.connect(func(direction: int) -> void:
+		var index := wrapi(doors.find(_form_door) + direction,
+				0, doors.size())
+		_form_door = doors[index]
+		_form_job = ""
+		refresh())
+	return row
+
+
+## Job: the picked door's jobs. With no door there is no job
+## to pick — the row says so and takes no input.
+func _job_row() -> ListRow:
+	if _form_door == "":
+		var idle := _row()
+		idle.setup(_loc.text("bug_report.job"),
+				_loc.text("bug_report.job_pick_door"))
+		idle.set_display_only()
+		return idle
+	var jobs: Array[String] = [""]
+	jobs.append_array(BugReportService.job_ids(_form_door))
+	var row := _value_row(_loc.text("bug_report.job"),
+			_loc.text("bug_report.job_none") if _form_job == ""
+			else _loc.text("bug_report.job." + _form_door + "." + _form_job))
+	row.adjust.connect(func(direction: int) -> void:
+		var index := wrapi(jobs.find(_form_job) + direction,
+				0, jobs.size())
+		_form_job = jobs[index]
+		refresh())
+	return row
+
+
+func _on_off(on: bool) -> String:
+	return _loc.text("bug_report.on" if on else "bug_report.off")
+
+
+## Send: validate the email in plain words first, capture the
+## view if the attach is on (the menu layer hides for it),
+## then hand the payload to the service — its send outlives
+## this menu, and the outcome lands here as a status line
+## whenever it arrives.
+func _send_report() -> void:
+	if _report_busy or _bug == null:
+		return
+	if not BugReportService.email_ok(_form_email):
+		_report_status = _loc.text("bug_report.bad_email")
+		refresh()
+		return
+	_report_busy = true
+	_report_status = _loc.text("bug_report.sending")
+	refresh()
+	var shot := ""
+	if _form_shot:
+		var layer := _menu_layer()
+		if layer != null:
+			shot = await _bug.capture(layer)
+	var form := {"summary": _form_summary, "door": _form_door,
+		"job": _form_job, "kind": _form_kind,
+		"details": _form_details, "email": _form_email,
+		"opt_in": _form_opt_in, "crash": _form_crash}
+	_bug.post(_bug.payload(form, shot, false),
+			func(code: int, data: Dictionary) -> void:
+		_report_busy = false
+		if code == 201:
+			_form_summary = ""
+			_form_details = ""
+		_report_status = _bug.status_text(code, data)
+		refresh())
+
+
+## The menu layer this page sits in (the pause shell, or the
+## title's Settings layer): the capture hides it so the shot
+## shows the game, not the form.
+func _menu_layer() -> CanvasLayer:
+	var node: Node = self
+	while node != null:
+		if node is CanvasLayer:
+			return node as CanvasLayer
+		node = node.get_parent()
+	return null
 
 
 # --- Row plumbing -------------------------------------------------------

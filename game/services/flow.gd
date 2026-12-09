@@ -76,6 +76,7 @@ var _hub: HubService
 var _roster: RosterService
 var _settings: SettingsService
 var _input: InputService
+var _bug_report: BugReportService
 var _last_recap_summary: Dictionary = {}
 var _current: Node = null
 var _current_id: String = ""
@@ -224,6 +225,13 @@ func bind_input(input: InputService) -> void:
 	_input = input
 
 
+## The report client rides the same handover: the title's
+## Settings layer composes its Report Bug form over it, as the
+## pause shell does through the composer's own wiring.
+func bind_bug_report(bug_report: BugReportService) -> void:
+	_bug_report = bug_report
+
+
 func roster() -> RosterService:
 	return _roster
 
@@ -262,6 +270,10 @@ func settings_service() -> SettingsService:
 
 func input_service() -> InputService:
 	return _input
+
+
+func bug_report_service() -> BugReportService:
+	return _bug_report
 
 
 func current_space() -> String:

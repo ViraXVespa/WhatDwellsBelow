@@ -75,7 +75,8 @@ func _ready() -> void:
 		_roster_screen.closed.connect(_refresh_title)
 	if _settings != null:
 		_updates_screen.setup(_flow, _loc, _input, _settings)
-		_settings_page.setup(_loc, _settings, _input)
+		_settings_page.setup(_loc, _settings, _input,
+				_flow.bug_report_service())
 	_play_button.pressed.connect(_on_play)
 	_characters_button.pressed.connect(func() -> void: _roster_screen.open())
 	_updates_button.pressed.connect(func() -> void: _updates_screen.open())

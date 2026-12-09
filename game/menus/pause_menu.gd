@@ -67,7 +67,7 @@ var _collected := false
 func setup(flow: FlowService, loc: LocService, input: InputService,
 		settings: SettingsService, progression: ProgressionService,
 		quests: QuestService, inventory: InventoryService,
-		combat: CombatService) -> void:
+		combat: CombatService, bug_report: BugReportService) -> void:
 	_collect()
 	_flow = flow
 	_loc = loc
@@ -78,7 +78,7 @@ func setup(flow: FlowService, loc: LocService, input: InputService,
 	_pages["abilities"].setup(loc, combat)
 	_pages["skills"].setup(loc, progression)
 	_pages["quests"].setup(loc, quests)
-	_pages["settings"].setup(loc, settings, input)
+	_pages["settings"].setup(loc, settings, input, bug_report)
 	_refresh_chrome()
 
 

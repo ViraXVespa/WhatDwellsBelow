@@ -229,6 +229,672 @@
         "status": "draft",
         "value_hash": "97e8f105bb5d3fb0"
       },
+      "bug_report.bad_email": {
+        "engine": "offline",
+        "source_hash": "a383c29ffb685398",
+        "status": "draft",
+        "value_hash": "89ca6ee59943d06c"
+      },
+      "bug_report.crash": {
+        "engine": "offline",
+        "source_hash": "0566ed32f9de33ae",
+        "status": "draft",
+        "value_hash": "ca7c5592cef6537a"
+      },
+      "bug_report.details_hint": {
+        "engine": "offline",
+        "source_hash": "4bd861eadfd62712",
+        "status": "draft",
+        "value_hash": "10604e4995aa9bb7"
+      },
+      "bug_report.door": {
+        "engine": "offline",
+        "source_hash": "fbf247e43d3745e5",
+        "status": "draft",
+        "value_hash": "dd854dd8306d8470"
+      },
+      "bug_report.door.archives": {
+        "engine": "offline",
+        "source_hash": "e404aa80d8df4adb",
+        "status": "draft",
+        "value_hash": "2e2d07641c136a16"
+      },
+      "bug_report.door.art_pipeline": {
+        "engine": "offline",
+        "source_hash": "f3813331049fb5bf",
+        "status": "draft",
+        "value_hash": "f73e55b079d50ff5"
+      },
+      "bug_report.door.audio_visual": {
+        "engine": "offline",
+        "source_hash": "237dca12d000d688",
+        "status": "draft",
+        "value_hash": "a8cfa9e7833a9076"
+      },
+      "bug_report.door.camera": {
+        "engine": "offline",
+        "source_hash": "03494b0d1f803522",
+        "status": "draft",
+        "value_hash": "e2739c003676c14f"
+      },
+      "bug_report.door.combat": {
+        "engine": "offline",
+        "source_hash": "49fcf2c78b506b3e",
+        "status": "draft",
+        "value_hash": "2abddcb9466020a7"
+      },
+      "bug_report.door.coverage": {
+        "engine": "offline",
+        "source_hash": "523487a5de21adb5",
+        "status": "draft",
+        "value_hash": "150ec3a72a72e680"
+      },
+      "bug_report.door.debug": {
+        "engine": "offline",
+        "source_hash": "2b10f8ed08588247",
+        "status": "draft",
+        "value_hash": "9a3b230026d9c384"
+      },
+      "bug_report.door.dungeon": {
+        "engine": "offline",
+        "source_hash": "73054bd649a0cbbd",
+        "status": "draft",
+        "value_hash": "fde4ac9fffbeac1d"
+      },
+      "bug_report.door.edge_cases": {
+        "engine": "offline",
+        "source_hash": "d38813eff4f7f46e",
+        "status": "draft",
+        "value_hash": "ffa4f59b6cf4e509"
+      },
+      "bug_report.door.enemies": {
+        "engine": "offline",
+        "source_hash": "5ad26002ad2a7a70",
+        "status": "draft",
+        "value_hash": "ed172349b56cd68c"
+      },
+      "bug_report.door.feel": {
+        "engine": "offline",
+        "source_hash": "9957c458cde628e8",
+        "status": "draft",
+        "value_hash": "e8dc9142b0667006"
+      },
+      "bug_report.door.gear_ui": {
+        "engine": "offline",
+        "source_hash": "2465d46a98ac003b",
+        "status": "draft",
+        "value_hash": "9b30d127e452fb6f"
+      },
+      "bug_report.door.graphics": {
+        "engine": "offline",
+        "source_hash": "a874fca87cdd5e4e",
+        "status": "draft",
+        "value_hash": "d7cb18d29810ba14"
+      },
+      "bug_report.door.hub": {
+        "engine": "offline",
+        "source_hash": "ab350f8277bd7300",
+        "status": "draft",
+        "value_hash": "909d36e961186046"
+      },
+      "bug_report.door.input": {
+        "engine": "offline",
+        "source_hash": "36ecb4f8669133ce",
+        "status": "draft",
+        "value_hash": "a5a630f216d219d1"
+      },
+      "bug_report.door.interactables": {
+        "engine": "offline",
+        "source_hash": "f2cac9bba72682b1",
+        "status": "draft",
+        "value_hash": "92e247ba7beec07f"
+      },
+      "bug_report.door.inventory": {
+        "engine": "offline",
+        "source_hash": "6fd74d3040ea26e5",
+        "status": "draft",
+        "value_hash": "7d2dab48340c1411"
+      },
+      "bug_report.door.localization": {
+        "engine": "offline",
+        "source_hash": "031c2d79d71a06af",
+        "status": "draft",
+        "value_hash": "1c529e244cf962fa"
+      },
+      "bug_report.door.overview": {
+        "engine": "offline",
+        "source_hash": "d4b1ea5708dd5329",
+        "status": "draft",
+        "value_hash": "fe9f4ce030447148"
+      },
+      "bug_report.door.player": {
+        "engine": "offline",
+        "source_hash": "62341a9135e9cab8",
+        "status": "draft",
+        "value_hash": "9044c49e714ae2a0"
+      },
+      "bug_report.door.save_tech": {
+        "engine": "offline",
+        "source_hash": "40ff0f5b30fd7552",
+        "status": "draft",
+        "value_hash": "7d9202b839a5a3d4"
+      },
+      "bug_report.door.skills": {
+        "engine": "offline",
+        "source_hash": "66d0f523a379b2de",
+        "status": "draft",
+        "value_hash": "c9cddec592e0f898"
+      },
+      "bug_report.door.ui": {
+        "engine": "offline",
+        "source_hash": "ee6cfcb7ff966ea8",
+        "status": "draft",
+        "value_hash": "96f501608f3906ba"
+      },
+      "bug_report.door_none": {
+        "engine": "offline",
+        "source_hash": "dca5fa430c12f9e1",
+        "status": "draft",
+        "value_hash": "bf39c1947125322a"
+      },
+      "bug_report.dupe": {
+        "engine": "offline",
+        "source_hash": "a756624dd698834b",
+        "status": "draft",
+        "value_hash": "8d5e1ef35604ebc4"
+      },
+      "bug_report.email_hint": {
+        "engine": "offline",
+        "source_hash": "fcd5efd6819d1c0e",
+        "status": "draft",
+        "value_hash": "cf5aeb624154c00d"
+      },
+      "bug_report.failed": {
+        "engine": "offline",
+        "source_hash": "8f235fc53c3d248d",
+        "status": "draft",
+        "value_hash": "d8dff8875edd7d3d"
+      },
+      "bug_report.job": {
+        "engine": "offline",
+        "source_hash": "ad617a0fdd57e3f4",
+        "status": "draft",
+        "value_hash": "2eb7de0d307ed8ad"
+      },
+      "bug_report.job.archives.catalog": {
+        "engine": "offline",
+        "source_hash": "62901d9f6f40d94f",
+        "status": "draft",
+        "value_hash": "a37b5ac89c28bb2b"
+      },
+      "bug_report.job.archives.play": {
+        "engine": "offline",
+        "source_hash": "d5b54c8a8b9f72fc",
+        "status": "draft",
+        "value_hash": "92e54dde2508b53a"
+      },
+      "bug_report.job.archives.ui": {
+        "engine": "offline",
+        "source_hash": "e6b533c3d930d6af",
+        "status": "draft",
+        "value_hash": "6ebf4dcca5a6a8e7"
+      },
+      "bug_report.job.art_pipeline.content": {
+        "engine": "offline",
+        "source_hash": "ada97e6bd47363ed",
+        "status": "draft",
+        "value_hash": "6a30c47f3a0907ab"
+      },
+      "bug_report.job.art_pipeline.mesh": {
+        "engine": "offline",
+        "source_hash": "15a8b4a5b99a68fa",
+        "status": "draft",
+        "value_hash": "81677080df892909"
+      },
+      "bug_report.job.debug.anim_browser": {
+        "engine": "offline",
+        "source_hash": "953c8ece29e8bef5",
+        "status": "draft",
+        "value_hash": "4145c2720f012549"
+      },
+      "bug_report.job.debug.bench": {
+        "engine": "offline",
+        "source_hash": "9f2e7732a6956e5b",
+        "status": "draft",
+        "value_hash": "2908f5fe9d0806bd"
+      },
+      "bug_report.job.debug.menu": {
+        "engine": "offline",
+        "source_hash": "aac470ea5a5f6190",
+        "status": "draft",
+        "value_hash": "5523c5abb18b642a"
+      },
+      "bug_report.job.debug.playtest": {
+        "engine": "offline",
+        "source_hash": "08fc5880dc7e4073",
+        "status": "draft",
+        "value_hash": "689030bb2a7c078d"
+      },
+      "bug_report.job.debug.smokes": {
+        "engine": "offline",
+        "source_hash": "1d2e2736aadb80ea",
+        "status": "draft",
+        "value_hash": "6571ea2f19dbac8a"
+      },
+      "bug_report.job.dungeon.crystals": {
+        "engine": "offline",
+        "source_hash": "c541584a0b0269d4",
+        "status": "draft",
+        "value_hash": "00e913a03646481c"
+      },
+      "bug_report.job.dungeon.gates": {
+        "engine": "offline",
+        "source_hash": "c905b156747aaf61",
+        "status": "draft",
+        "value_hash": "37796d5e4a151b23"
+      },
+      "bug_report.job.dungeon.gen": {
+        "engine": "offline",
+        "source_hash": "497c456c72b0f0a9",
+        "status": "draft",
+        "value_hash": "757eeb27e3045af3"
+      },
+      "bug_report.job.dungeon.stream": {
+        "engine": "offline",
+        "source_hash": "a951c5945635e2d3",
+        "status": "draft",
+        "value_hash": "87a0b47c479fb741"
+      },
+      "bug_report.job.gear_ui.board": {
+        "engine": "offline",
+        "source_hash": "aaea7b7ed3a4c8ca",
+        "status": "draft",
+        "value_hash": "bfea9ace040095e6"
+      },
+      "bug_report.job.gear_ui.chrome": {
+        "engine": "offline",
+        "source_hash": "e540f3849f0d50c7",
+        "status": "draft",
+        "value_hash": "5a977a555a600579"
+      },
+      "bug_report.job.gear_ui.reequip": {
+        "engine": "offline",
+        "source_hash": "dbe4307ad0051e92",
+        "status": "draft",
+        "value_hash": "9cbe2d07582a6632"
+      },
+      "bug_report.job.gear_ui.stats": {
+        "engine": "offline",
+        "source_hash": "67fa33975f835715",
+        "status": "draft",
+        "value_hash": "5ee818e5cfd5d2d9"
+      },
+      "bug_report.job.graphics.actor": {
+        "engine": "offline",
+        "source_hash": "fb06918ff788337e",
+        "status": "draft",
+        "value_hash": "4ae30f9348166bc7"
+      },
+      "bug_report.job.graphics.buffer": {
+        "engine": "offline",
+        "source_hash": "e44193fd2d21722a",
+        "status": "draft",
+        "value_hash": "bc194150c79a2936"
+      },
+      "bug_report.job.graphics.env": {
+        "engine": "offline",
+        "source_hash": "9e471951a1b4106e",
+        "status": "draft",
+        "value_hash": "7f050af409e753d0"
+      },
+      "bug_report.job.graphics.ground": {
+        "engine": "offline",
+        "source_hash": "151bf493947164c7",
+        "status": "draft",
+        "value_hash": "500a9abfef288efc"
+      },
+      "bug_report.job.graphics.volume": {
+        "engine": "offline",
+        "source_hash": "b10fb966d72063f5",
+        "status": "draft",
+        "value_hash": "e141bfa854c94f19"
+      },
+      "bug_report.job.hub.bake": {
+        "engine": "offline",
+        "source_hash": "112fd4b90db00a90",
+        "status": "draft",
+        "value_hash": "31cf6c93fbbcf8b8"
+      },
+      "bug_report.job.hub.benches": {
+        "engine": "offline",
+        "source_hash": "b324ad0d4998736c",
+        "status": "draft",
+        "value_hash": "81dc5d9942ef2438"
+      },
+      "bug_report.job.hub.crystal": {
+        "engine": "offline",
+        "source_hash": "cee071721a78f008",
+        "status": "draft",
+        "value_hash": "174685997ffa9681"
+      },
+      "bug_report.job.hub.guild": {
+        "engine": "offline",
+        "source_hash": "87130a13f6558cea",
+        "status": "draft",
+        "value_hash": "f6770e1d63af3d0b"
+      },
+      "bug_report.job.hub.yard": {
+        "engine": "offline",
+        "source_hash": "63afcd034ec2f8fb",
+        "status": "draft",
+        "value_hash": "85804127f2e8b37b"
+      },
+      "bug_report.job.input.input_live": {
+        "engine": "offline",
+        "source_hash": "44f89bd82460e31b",
+        "status": "draft",
+        "value_hash": "2c0b088e3bf7b5f8"
+      },
+      "bug_report.job.input.kb_mouse": {
+        "engine": "offline",
+        "source_hash": "b76517b04cb4c536",
+        "status": "draft",
+        "value_hash": "3936fd34a55deb00"
+      },
+      "bug_report.job.input.platforms_gamepad": {
+        "engine": "offline",
+        "source_hash": "9c90e8b4df706fec",
+        "status": "draft",
+        "value_hash": "965b8ec46442558e"
+      },
+      "bug_report.job.input.rebind_prompts": {
+        "engine": "offline",
+        "source_hash": "42f03d920c986fa4",
+        "status": "draft",
+        "value_hash": "52f9cc4c135e813e"
+      },
+      "bug_report.job.input.web_touch": {
+        "engine": "offline",
+        "source_hash": "25a35084fbc3b3ce",
+        "status": "draft",
+        "value_hash": "36fa3953e789c3d6"
+      },
+      "bug_report.job.inventory.bag": {
+        "engine": "offline",
+        "source_hash": "b053c961f2acb0b9",
+        "status": "draft",
+        "value_hash": "76f222c3b72f61fc"
+      },
+      "bug_report.job.inventory.gear": {
+        "engine": "offline",
+        "source_hash": "025e996d6f6263f9",
+        "status": "draft",
+        "value_hash": "1c95cc30434eed45"
+      },
+      "bug_report.job.inventory.inventory_live": {
+        "engine": "offline",
+        "source_hash": "5c3e96d754ef5dbd",
+        "status": "draft",
+        "value_hash": "854de186a737ab15"
+      },
+      "bug_report.job.inventory.meta": {
+        "engine": "offline",
+        "source_hash": "10aaa1c17bd6dc2e",
+        "status": "draft",
+        "value_hash": "526c4b273424946a"
+      },
+      "bug_report.job.save_tech.benchmarks": {
+        "engine": "offline",
+        "source_hash": "9f2e7732a6956e5b",
+        "status": "draft",
+        "value_hash": "2908f5fe9d0806bd"
+      },
+      "bug_report.job.save_tech.persist": {
+        "engine": "offline",
+        "source_hash": "4e6370eae5c8146e",
+        "status": "draft",
+        "value_hash": "3db626105bba2984"
+      },
+      "bug_report.job.save_tech.runtime": {
+        "engine": "offline",
+        "source_hash": "364ec430e23fb5ad",
+        "status": "draft",
+        "value_hash": "0f3d9b4ef7fcdd77"
+      },
+      "bug_report.job.save_tech.web": {
+        "engine": "offline",
+        "source_hash": "becadca53ba1fbf6",
+        "status": "draft",
+        "value_hash": "0c94def00efb96dc"
+      },
+      "bug_report.job.ui.anvil": {
+        "engine": "offline",
+        "source_hash": "297fa03ced0b0de4",
+        "status": "draft",
+        "value_hash": "425f5ecbb0711e88"
+      },
+      "bug_report.job.ui.controls": {
+        "engine": "offline",
+        "source_hash": "28e0a4e8b0a5b844",
+        "status": "draft",
+        "value_hash": "9d30af26274af40e"
+      },
+      "bug_report.job.ui.extract": {
+        "engine": "offline",
+        "source_hash": "3ded2af71d1e6250",
+        "status": "draft",
+        "value_hash": "fb0db2b909e8a7b6"
+      },
+      "bug_report.job.ui.gear_entry": {
+        "engine": "offline",
+        "source_hash": "df29db63b77037cb",
+        "status": "draft",
+        "value_hash": "47249d5430acfdd5"
+      },
+      "bug_report.job.ui.ghost_shop": {
+        "engine": "offline",
+        "source_hash": "c9bcf17fcf7d55dc",
+        "status": "draft",
+        "value_hash": "7cae51c49ea2e362"
+      },
+      "bug_report.job.ui.hud": {
+        "engine": "offline",
+        "source_hash": "c40c747ee79e90e1",
+        "status": "draft",
+        "value_hash": "752790dd4ab75971"
+      },
+      "bug_report.job.ui.loadout": {
+        "engine": "offline",
+        "source_hash": "7455d4640a6d1d6d",
+        "status": "draft",
+        "value_hash": "dcaf9bdf734d6331"
+      },
+      "bug_report.job.ui.pause": {
+        "engine": "offline",
+        "source_hash": "c97090f9e1c5623d",
+        "status": "draft",
+        "value_hash": "924d0eaa204694ec"
+      },
+      "bug_report.job.ui.quest_board": {
+        "engine": "offline",
+        "source_hash": "a3f08d0592a85631",
+        "status": "draft",
+        "value_hash": "f42cf0ec1d0ff21f"
+      },
+      "bug_report.job.ui.recap": {
+        "engine": "offline",
+        "source_hash": "31056c37942fe322",
+        "status": "draft",
+        "value_hash": "93eabc5a68b65247"
+      },
+      "bug_report.job.ui.receptionist": {
+        "engine": "offline",
+        "source_hash": "ab63c0d065704040",
+        "status": "draft",
+        "value_hash": "c74fe1cd70ce7574"
+      },
+      "bug_report.job.ui.run_flow": {
+        "engine": "offline",
+        "source_hash": "da0c2a6f6bd835d7",
+        "status": "draft",
+        "value_hash": "7d4dbef13d47d181"
+      },
+      "bug_report.job.ui.style": {
+        "engine": "offline",
+        "source_hash": "7e744141b40ea550",
+        "status": "draft",
+        "value_hash": "8201c62b02c42d8a"
+      },
+      "bug_report.job.ui.theme": {
+        "engine": "offline",
+        "source_hash": "efb52e7172b77731",
+        "status": "draft",
+        "value_hash": "92d4c517463112e8"
+      },
+      "bug_report.job.ui.title_web": {
+        "engine": "offline",
+        "source_hash": "a95d267f257257b5",
+        "status": "draft",
+        "value_hash": "966e61fbf662e868"
+      },
+      "bug_report.job.ui.transitions": {
+        "engine": "offline",
+        "source_hash": "05ac25962292e8dd",
+        "status": "draft",
+        "value_hash": "de79ad7cb2bbdd6a"
+      },
+      "bug_report.job_none": {
+        "engine": "offline",
+        "source_hash": "018d43af1332fbfd",
+        "status": "draft",
+        "value_hash": "15c5c06156a62a17"
+      },
+      "bug_report.job_pick_door": {
+        "engine": "offline",
+        "source_hash": "addeb45ceb17bd4e",
+        "status": "draft",
+        "value_hash": "8811e85762544de7"
+      },
+      "bug_report.kind": {
+        "engine": "offline",
+        "source_hash": "9063ade78c90ef2c",
+        "status": "draft",
+        "value_hash": "9358e551f7b574bc"
+      },
+      "bug_report.kind_controls": {
+        "engine": "offline",
+        "source_hash": "fa09fd77c5634039",
+        "status": "draft",
+        "value_hash": "2db2db540c110dd6"
+      },
+      "bug_report.kind_crash": {
+        "engine": "offline",
+        "source_hash": "adfeae4ab44834b7",
+        "status": "draft",
+        "value_hash": "a25ef18fcda58992"
+      },
+      "bug_report.kind_looks_wrong": {
+        "engine": "offline",
+        "source_hash": "badeb43244f6c195",
+        "status": "draft",
+        "value_hash": "9c7ab0b798435a7b"
+      },
+      "bug_report.kind_other": {
+        "engine": "offline",
+        "source_hash": "cc72843144841a6f",
+        "status": "draft",
+        "value_hash": "b35251d7640e6a17"
+      },
+      "bug_report.kind_stuck": {
+        "engine": "offline",
+        "source_hash": "29d9f8be56b7d4e5",
+        "status": "draft",
+        "value_hash": "b64557375d43301c"
+      },
+      "bug_report.no_details": {
+        "engine": "offline",
+        "source_hash": "b27816379490fdcb",
+        "status": "draft",
+        "value_hash": "a0f8c082fb657cd6"
+      },
+      "bug_report.off": {
+        "engine": "offline",
+        "source_hash": "ca7981b46ecf2c17",
+        "status": "draft",
+        "value_hash": "8ebbcfe732f91d81"
+      },
+      "bug_report.offline": {
+        "engine": "offline",
+        "source_hash": "2528797b74085d5b",
+        "status": "draft",
+        "value_hash": "4e1867f4d5d31304"
+      },
+      "bug_report.on": {
+        "engine": "offline",
+        "source_hash": "130011756125313c",
+        "status": "draft",
+        "value_hash": "c40d733b7f39199d"
+      },
+      "bug_report.opt_in": {
+        "engine": "offline",
+        "source_hash": "4a9e888f1a02eead",
+        "status": "draft",
+        "value_hash": "4652b17c45b690c6"
+      },
+      "bug_report.privacy": {
+        "engine": "offline",
+        "source_hash": "9c3a7a044afc3a52",
+        "status": "draft",
+        "value_hash": "dcc2bba3ebc968f6"
+      },
+      "bug_report.rate": {
+        "engine": "offline",
+        "source_hash": "6f314585ae3e5e83",
+        "status": "draft",
+        "value_hash": "105d98aad8aa6ac7"
+      },
+      "bug_report.send": {
+        "engine": "offline",
+        "source_hash": "91f496adfd7cd4b8",
+        "status": "draft",
+        "value_hash": "8cfd66c59a25fadf"
+      },
+      "bug_report.sending": {
+        "engine": "offline",
+        "source_hash": "286a3af7348e8312",
+        "status": "draft",
+        "value_hash": "d983aab289a34106"
+      },
+      "bug_report.sent": {
+        "engine": "offline",
+        "source_hash": "d7c06b1d682baf20",
+        "status": "draft",
+        "value_hash": "9edf518f8649c463"
+      },
+      "bug_report.sent_dry": {
+        "engine": "offline",
+        "source_hash": "7209ddcce3598d85",
+        "status": "draft",
+        "value_hash": "96383e342209760e"
+      },
+      "bug_report.shot": {
+        "engine": "offline",
+        "source_hash": "17cf10d6a4c6f583",
+        "status": "draft",
+        "value_hash": "19861c02e9297d5f"
+      },
+      "bug_report.summary_hint": {
+        "engine": "offline",
+        "source_hash": "f537beca678fe113",
+        "status": "draft",
+        "value_hash": "2725c3ffe7ed5792"
+      },
+      "bug_report.unavailable": {
+        "engine": "offline",
+        "source_hash": "56d3b3733beb1b5a",
+        "status": "draft",
+        "value_hash": "0a46e4dfad9428c8"
+      },
       "character.placeholder_note": {
         "engine": "offline",
         "source_hash": "c95136172e200ae3",
@@ -1326,12 +1992,6 @@
         "source_hash": "a4fe65264ef7dbb3",
         "status": "draft",
         "value_hash": "04b3403393a63b09"
-      },
-      "settings.report_bug.note": {
-        "engine": "offline",
-        "source_hash": "553e7e52f3dcd66f",
-        "status": "draft",
-        "value_hash": "9310f8857c13fc35"
       },
       "settings.sprite_filter": {
         "engine": "offline",
@@ -1803,6 +2463,672 @@
         "status": "draft",
         "value_hash": "97e8f105bb5d3fb0"
       },
+      "bug_report.bad_email": {
+        "engine": "offline",
+        "source_hash": "a383c29ffb685398",
+        "status": "draft",
+        "value_hash": "89ca6ee59943d06c"
+      },
+      "bug_report.crash": {
+        "engine": "offline",
+        "source_hash": "0566ed32f9de33ae",
+        "status": "draft",
+        "value_hash": "ca7c5592cef6537a"
+      },
+      "bug_report.details_hint": {
+        "engine": "offline",
+        "source_hash": "4bd861eadfd62712",
+        "status": "draft",
+        "value_hash": "10604e4995aa9bb7"
+      },
+      "bug_report.door": {
+        "engine": "offline",
+        "source_hash": "fbf247e43d3745e5",
+        "status": "draft",
+        "value_hash": "dd854dd8306d8470"
+      },
+      "bug_report.door.archives": {
+        "engine": "offline",
+        "source_hash": "e404aa80d8df4adb",
+        "status": "draft",
+        "value_hash": "2e2d07641c136a16"
+      },
+      "bug_report.door.art_pipeline": {
+        "engine": "offline",
+        "source_hash": "f3813331049fb5bf",
+        "status": "draft",
+        "value_hash": "f73e55b079d50ff5"
+      },
+      "bug_report.door.audio_visual": {
+        "engine": "offline",
+        "source_hash": "237dca12d000d688",
+        "status": "draft",
+        "value_hash": "a8cfa9e7833a9076"
+      },
+      "bug_report.door.camera": {
+        "engine": "offline",
+        "source_hash": "03494b0d1f803522",
+        "status": "draft",
+        "value_hash": "e2739c003676c14f"
+      },
+      "bug_report.door.combat": {
+        "engine": "offline",
+        "source_hash": "49fcf2c78b506b3e",
+        "status": "draft",
+        "value_hash": "2abddcb9466020a7"
+      },
+      "bug_report.door.coverage": {
+        "engine": "offline",
+        "source_hash": "523487a5de21adb5",
+        "status": "draft",
+        "value_hash": "150ec3a72a72e680"
+      },
+      "bug_report.door.debug": {
+        "engine": "offline",
+        "source_hash": "2b10f8ed08588247",
+        "status": "draft",
+        "value_hash": "9a3b230026d9c384"
+      },
+      "bug_report.door.dungeon": {
+        "engine": "offline",
+        "source_hash": "73054bd649a0cbbd",
+        "status": "draft",
+        "value_hash": "fde4ac9fffbeac1d"
+      },
+      "bug_report.door.edge_cases": {
+        "engine": "offline",
+        "source_hash": "d38813eff4f7f46e",
+        "status": "draft",
+        "value_hash": "ffa4f59b6cf4e509"
+      },
+      "bug_report.door.enemies": {
+        "engine": "offline",
+        "source_hash": "5ad26002ad2a7a70",
+        "status": "draft",
+        "value_hash": "ed172349b56cd68c"
+      },
+      "bug_report.door.feel": {
+        "engine": "offline",
+        "source_hash": "9957c458cde628e8",
+        "status": "draft",
+        "value_hash": "e8dc9142b0667006"
+      },
+      "bug_report.door.gear_ui": {
+        "engine": "offline",
+        "source_hash": "2465d46a98ac003b",
+        "status": "draft",
+        "value_hash": "9b30d127e452fb6f"
+      },
+      "bug_report.door.graphics": {
+        "engine": "offline",
+        "source_hash": "a874fca87cdd5e4e",
+        "status": "draft",
+        "value_hash": "d7cb18d29810ba14"
+      },
+      "bug_report.door.hub": {
+        "engine": "offline",
+        "source_hash": "ab350f8277bd7300",
+        "status": "draft",
+        "value_hash": "909d36e961186046"
+      },
+      "bug_report.door.input": {
+        "engine": "offline",
+        "source_hash": "36ecb4f8669133ce",
+        "status": "draft",
+        "value_hash": "a5a630f216d219d1"
+      },
+      "bug_report.door.interactables": {
+        "engine": "offline",
+        "source_hash": "f2cac9bba72682b1",
+        "status": "draft",
+        "value_hash": "92e247ba7beec07f"
+      },
+      "bug_report.door.inventory": {
+        "engine": "offline",
+        "source_hash": "6fd74d3040ea26e5",
+        "status": "draft",
+        "value_hash": "7d2dab48340c1411"
+      },
+      "bug_report.door.localization": {
+        "engine": "offline",
+        "source_hash": "031c2d79d71a06af",
+        "status": "draft",
+        "value_hash": "1c529e244cf962fa"
+      },
+      "bug_report.door.overview": {
+        "engine": "offline",
+        "source_hash": "d4b1ea5708dd5329",
+        "status": "draft",
+        "value_hash": "fe9f4ce030447148"
+      },
+      "bug_report.door.player": {
+        "engine": "offline",
+        "source_hash": "62341a9135e9cab8",
+        "status": "draft",
+        "value_hash": "9044c49e714ae2a0"
+      },
+      "bug_report.door.save_tech": {
+        "engine": "offline",
+        "source_hash": "40ff0f5b30fd7552",
+        "status": "draft",
+        "value_hash": "7d9202b839a5a3d4"
+      },
+      "bug_report.door.skills": {
+        "engine": "offline",
+        "source_hash": "66d0f523a379b2de",
+        "status": "draft",
+        "value_hash": "c9cddec592e0f898"
+      },
+      "bug_report.door.ui": {
+        "engine": "offline",
+        "source_hash": "ee6cfcb7ff966ea8",
+        "status": "draft",
+        "value_hash": "96f501608f3906ba"
+      },
+      "bug_report.door_none": {
+        "engine": "offline",
+        "source_hash": "dca5fa430c12f9e1",
+        "status": "draft",
+        "value_hash": "bf39c1947125322a"
+      },
+      "bug_report.dupe": {
+        "engine": "offline",
+        "source_hash": "a756624dd698834b",
+        "status": "draft",
+        "value_hash": "8d5e1ef35604ebc4"
+      },
+      "bug_report.email_hint": {
+        "engine": "offline",
+        "source_hash": "fcd5efd6819d1c0e",
+        "status": "draft",
+        "value_hash": "cf5aeb624154c00d"
+      },
+      "bug_report.failed": {
+        "engine": "offline",
+        "source_hash": "8f235fc53c3d248d",
+        "status": "draft",
+        "value_hash": "d8dff8875edd7d3d"
+      },
+      "bug_report.job": {
+        "engine": "offline",
+        "source_hash": "ad617a0fdd57e3f4",
+        "status": "draft",
+        "value_hash": "2eb7de0d307ed8ad"
+      },
+      "bug_report.job.archives.catalog": {
+        "engine": "offline",
+        "source_hash": "62901d9f6f40d94f",
+        "status": "draft",
+        "value_hash": "a37b5ac89c28bb2b"
+      },
+      "bug_report.job.archives.play": {
+        "engine": "offline",
+        "source_hash": "d5b54c8a8b9f72fc",
+        "status": "draft",
+        "value_hash": "92e54dde2508b53a"
+      },
+      "bug_report.job.archives.ui": {
+        "engine": "offline",
+        "source_hash": "e6b533c3d930d6af",
+        "status": "draft",
+        "value_hash": "6ebf4dcca5a6a8e7"
+      },
+      "bug_report.job.art_pipeline.content": {
+        "engine": "offline",
+        "source_hash": "ada97e6bd47363ed",
+        "status": "draft",
+        "value_hash": "6a30c47f3a0907ab"
+      },
+      "bug_report.job.art_pipeline.mesh": {
+        "engine": "offline",
+        "source_hash": "15a8b4a5b99a68fa",
+        "status": "draft",
+        "value_hash": "81677080df892909"
+      },
+      "bug_report.job.debug.anim_browser": {
+        "engine": "offline",
+        "source_hash": "953c8ece29e8bef5",
+        "status": "draft",
+        "value_hash": "4145c2720f012549"
+      },
+      "bug_report.job.debug.bench": {
+        "engine": "offline",
+        "source_hash": "9f2e7732a6956e5b",
+        "status": "draft",
+        "value_hash": "2908f5fe9d0806bd"
+      },
+      "bug_report.job.debug.menu": {
+        "engine": "offline",
+        "source_hash": "aac470ea5a5f6190",
+        "status": "draft",
+        "value_hash": "5523c5abb18b642a"
+      },
+      "bug_report.job.debug.playtest": {
+        "engine": "offline",
+        "source_hash": "08fc5880dc7e4073",
+        "status": "draft",
+        "value_hash": "689030bb2a7c078d"
+      },
+      "bug_report.job.debug.smokes": {
+        "engine": "offline",
+        "source_hash": "1d2e2736aadb80ea",
+        "status": "draft",
+        "value_hash": "6571ea2f19dbac8a"
+      },
+      "bug_report.job.dungeon.crystals": {
+        "engine": "offline",
+        "source_hash": "c541584a0b0269d4",
+        "status": "draft",
+        "value_hash": "00e913a03646481c"
+      },
+      "bug_report.job.dungeon.gates": {
+        "engine": "offline",
+        "source_hash": "c905b156747aaf61",
+        "status": "draft",
+        "value_hash": "37796d5e4a151b23"
+      },
+      "bug_report.job.dungeon.gen": {
+        "engine": "offline",
+        "source_hash": "497c456c72b0f0a9",
+        "status": "draft",
+        "value_hash": "757eeb27e3045af3"
+      },
+      "bug_report.job.dungeon.stream": {
+        "engine": "offline",
+        "source_hash": "a951c5945635e2d3",
+        "status": "draft",
+        "value_hash": "87a0b47c479fb741"
+      },
+      "bug_report.job.gear_ui.board": {
+        "engine": "offline",
+        "source_hash": "aaea7b7ed3a4c8ca",
+        "status": "draft",
+        "value_hash": "bfea9ace040095e6"
+      },
+      "bug_report.job.gear_ui.chrome": {
+        "engine": "offline",
+        "source_hash": "e540f3849f0d50c7",
+        "status": "draft",
+        "value_hash": "5a977a555a600579"
+      },
+      "bug_report.job.gear_ui.reequip": {
+        "engine": "offline",
+        "source_hash": "dbe4307ad0051e92",
+        "status": "draft",
+        "value_hash": "9cbe2d07582a6632"
+      },
+      "bug_report.job.gear_ui.stats": {
+        "engine": "offline",
+        "source_hash": "67fa33975f835715",
+        "status": "draft",
+        "value_hash": "5ee818e5cfd5d2d9"
+      },
+      "bug_report.job.graphics.actor": {
+        "engine": "offline",
+        "source_hash": "fb06918ff788337e",
+        "status": "draft",
+        "value_hash": "4ae30f9348166bc7"
+      },
+      "bug_report.job.graphics.buffer": {
+        "engine": "offline",
+        "source_hash": "e44193fd2d21722a",
+        "status": "draft",
+        "value_hash": "bc194150c79a2936"
+      },
+      "bug_report.job.graphics.env": {
+        "engine": "offline",
+        "source_hash": "9e471951a1b4106e",
+        "status": "draft",
+        "value_hash": "7f050af409e753d0"
+      },
+      "bug_report.job.graphics.ground": {
+        "engine": "offline",
+        "source_hash": "151bf493947164c7",
+        "status": "draft",
+        "value_hash": "500a9abfef288efc"
+      },
+      "bug_report.job.graphics.volume": {
+        "engine": "offline",
+        "source_hash": "b10fb966d72063f5",
+        "status": "draft",
+        "value_hash": "e141bfa854c94f19"
+      },
+      "bug_report.job.hub.bake": {
+        "engine": "offline",
+        "source_hash": "112fd4b90db00a90",
+        "status": "draft",
+        "value_hash": "31cf6c93fbbcf8b8"
+      },
+      "bug_report.job.hub.benches": {
+        "engine": "offline",
+        "source_hash": "b324ad0d4998736c",
+        "status": "draft",
+        "value_hash": "81dc5d9942ef2438"
+      },
+      "bug_report.job.hub.crystal": {
+        "engine": "offline",
+        "source_hash": "cee071721a78f008",
+        "status": "draft",
+        "value_hash": "174685997ffa9681"
+      },
+      "bug_report.job.hub.guild": {
+        "engine": "offline",
+        "source_hash": "87130a13f6558cea",
+        "status": "draft",
+        "value_hash": "f6770e1d63af3d0b"
+      },
+      "bug_report.job.hub.yard": {
+        "engine": "offline",
+        "source_hash": "63afcd034ec2f8fb",
+        "status": "draft",
+        "value_hash": "85804127f2e8b37b"
+      },
+      "bug_report.job.input.input_live": {
+        "engine": "offline",
+        "source_hash": "44f89bd82460e31b",
+        "status": "draft",
+        "value_hash": "2c0b088e3bf7b5f8"
+      },
+      "bug_report.job.input.kb_mouse": {
+        "engine": "offline",
+        "source_hash": "b76517b04cb4c536",
+        "status": "draft",
+        "value_hash": "3936fd34a55deb00"
+      },
+      "bug_report.job.input.platforms_gamepad": {
+        "engine": "offline",
+        "source_hash": "9c90e8b4df706fec",
+        "status": "draft",
+        "value_hash": "965b8ec46442558e"
+      },
+      "bug_report.job.input.rebind_prompts": {
+        "engine": "offline",
+        "source_hash": "42f03d920c986fa4",
+        "status": "draft",
+        "value_hash": "52f9cc4c135e813e"
+      },
+      "bug_report.job.input.web_touch": {
+        "engine": "offline",
+        "source_hash": "25a35084fbc3b3ce",
+        "status": "draft",
+        "value_hash": "36fa3953e789c3d6"
+      },
+      "bug_report.job.inventory.bag": {
+        "engine": "offline",
+        "source_hash": "b053c961f2acb0b9",
+        "status": "draft",
+        "value_hash": "76f222c3b72f61fc"
+      },
+      "bug_report.job.inventory.gear": {
+        "engine": "offline",
+        "source_hash": "025e996d6f6263f9",
+        "status": "draft",
+        "value_hash": "1c95cc30434eed45"
+      },
+      "bug_report.job.inventory.inventory_live": {
+        "engine": "offline",
+        "source_hash": "5c3e96d754ef5dbd",
+        "status": "draft",
+        "value_hash": "854de186a737ab15"
+      },
+      "bug_report.job.inventory.meta": {
+        "engine": "offline",
+        "source_hash": "10aaa1c17bd6dc2e",
+        "status": "draft",
+        "value_hash": "526c4b273424946a"
+      },
+      "bug_report.job.save_tech.benchmarks": {
+        "engine": "offline",
+        "source_hash": "9f2e7732a6956e5b",
+        "status": "draft",
+        "value_hash": "2908f5fe9d0806bd"
+      },
+      "bug_report.job.save_tech.persist": {
+        "engine": "offline",
+        "source_hash": "4e6370eae5c8146e",
+        "status": "draft",
+        "value_hash": "3db626105bba2984"
+      },
+      "bug_report.job.save_tech.runtime": {
+        "engine": "offline",
+        "source_hash": "364ec430e23fb5ad",
+        "status": "draft",
+        "value_hash": "0f3d9b4ef7fcdd77"
+      },
+      "bug_report.job.save_tech.web": {
+        "engine": "offline",
+        "source_hash": "becadca53ba1fbf6",
+        "status": "draft",
+        "value_hash": "0c94def00efb96dc"
+      },
+      "bug_report.job.ui.anvil": {
+        "engine": "offline",
+        "source_hash": "297fa03ced0b0de4",
+        "status": "draft",
+        "value_hash": "425f5ecbb0711e88"
+      },
+      "bug_report.job.ui.controls": {
+        "engine": "offline",
+        "source_hash": "28e0a4e8b0a5b844",
+        "status": "draft",
+        "value_hash": "9d30af26274af40e"
+      },
+      "bug_report.job.ui.extract": {
+        "engine": "offline",
+        "source_hash": "3ded2af71d1e6250",
+        "status": "draft",
+        "value_hash": "fb0db2b909e8a7b6"
+      },
+      "bug_report.job.ui.gear_entry": {
+        "engine": "offline",
+        "source_hash": "df29db63b77037cb",
+        "status": "draft",
+        "value_hash": "47249d5430acfdd5"
+      },
+      "bug_report.job.ui.ghost_shop": {
+        "engine": "offline",
+        "source_hash": "c9bcf17fcf7d55dc",
+        "status": "draft",
+        "value_hash": "7cae51c49ea2e362"
+      },
+      "bug_report.job.ui.hud": {
+        "engine": "offline",
+        "source_hash": "c40c747ee79e90e1",
+        "status": "draft",
+        "value_hash": "752790dd4ab75971"
+      },
+      "bug_report.job.ui.loadout": {
+        "engine": "offline",
+        "source_hash": "7455d4640a6d1d6d",
+        "status": "draft",
+        "value_hash": "dcaf9bdf734d6331"
+      },
+      "bug_report.job.ui.pause": {
+        "engine": "offline",
+        "source_hash": "c97090f9e1c5623d",
+        "status": "draft",
+        "value_hash": "924d0eaa204694ec"
+      },
+      "bug_report.job.ui.quest_board": {
+        "engine": "offline",
+        "source_hash": "a3f08d0592a85631",
+        "status": "draft",
+        "value_hash": "f42cf0ec1d0ff21f"
+      },
+      "bug_report.job.ui.recap": {
+        "engine": "offline",
+        "source_hash": "31056c37942fe322",
+        "status": "draft",
+        "value_hash": "93eabc5a68b65247"
+      },
+      "bug_report.job.ui.receptionist": {
+        "engine": "offline",
+        "source_hash": "ab63c0d065704040",
+        "status": "draft",
+        "value_hash": "c74fe1cd70ce7574"
+      },
+      "bug_report.job.ui.run_flow": {
+        "engine": "offline",
+        "source_hash": "da0c2a6f6bd835d7",
+        "status": "draft",
+        "value_hash": "7d4dbef13d47d181"
+      },
+      "bug_report.job.ui.style": {
+        "engine": "offline",
+        "source_hash": "7e744141b40ea550",
+        "status": "draft",
+        "value_hash": "8201c62b02c42d8a"
+      },
+      "bug_report.job.ui.theme": {
+        "engine": "offline",
+        "source_hash": "efb52e7172b77731",
+        "status": "draft",
+        "value_hash": "92d4c517463112e8"
+      },
+      "bug_report.job.ui.title_web": {
+        "engine": "offline",
+        "source_hash": "a95d267f257257b5",
+        "status": "draft",
+        "value_hash": "966e61fbf662e868"
+      },
+      "bug_report.job.ui.transitions": {
+        "engine": "offline",
+        "source_hash": "05ac25962292e8dd",
+        "status": "draft",
+        "value_hash": "de79ad7cb2bbdd6a"
+      },
+      "bug_report.job_none": {
+        "engine": "offline",
+        "source_hash": "018d43af1332fbfd",
+        "status": "draft",
+        "value_hash": "15c5c06156a62a17"
+      },
+      "bug_report.job_pick_door": {
+        "engine": "offline",
+        "source_hash": "addeb45ceb17bd4e",
+        "status": "draft",
+        "value_hash": "8811e85762544de7"
+      },
+      "bug_report.kind": {
+        "engine": "offline",
+        "source_hash": "9063ade78c90ef2c",
+        "status": "draft",
+        "value_hash": "9358e551f7b574bc"
+      },
+      "bug_report.kind_controls": {
+        "engine": "offline",
+        "source_hash": "fa09fd77c5634039",
+        "status": "draft",
+        "value_hash": "2db2db540c110dd6"
+      },
+      "bug_report.kind_crash": {
+        "engine": "offline",
+        "source_hash": "adfeae4ab44834b7",
+        "status": "draft",
+        "value_hash": "a25ef18fcda58992"
+      },
+      "bug_report.kind_looks_wrong": {
+        "engine": "offline",
+        "source_hash": "badeb43244f6c195",
+        "status": "draft",
+        "value_hash": "9c7ab0b798435a7b"
+      },
+      "bug_report.kind_other": {
+        "engine": "offline",
+        "source_hash": "cc72843144841a6f",
+        "status": "draft",
+        "value_hash": "b35251d7640e6a17"
+      },
+      "bug_report.kind_stuck": {
+        "engine": "offline",
+        "source_hash": "29d9f8be56b7d4e5",
+        "status": "draft",
+        "value_hash": "b64557375d43301c"
+      },
+      "bug_report.no_details": {
+        "engine": "offline",
+        "source_hash": "b27816379490fdcb",
+        "status": "draft",
+        "value_hash": "a0f8c082fb657cd6"
+      },
+      "bug_report.off": {
+        "engine": "offline",
+        "source_hash": "ca7981b46ecf2c17",
+        "status": "draft",
+        "value_hash": "8ebbcfe732f91d81"
+      },
+      "bug_report.offline": {
+        "engine": "offline",
+        "source_hash": "2528797b74085d5b",
+        "status": "draft",
+        "value_hash": "4e1867f4d5d31304"
+      },
+      "bug_report.on": {
+        "engine": "offline",
+        "source_hash": "130011756125313c",
+        "status": "draft",
+        "value_hash": "c40d733b7f39199d"
+      },
+      "bug_report.opt_in": {
+        "engine": "offline",
+        "source_hash": "4a9e888f1a02eead",
+        "status": "draft",
+        "value_hash": "4652b17c45b690c6"
+      },
+      "bug_report.privacy": {
+        "engine": "offline",
+        "source_hash": "9c3a7a044afc3a52",
+        "status": "draft",
+        "value_hash": "dcc2bba3ebc968f6"
+      },
+      "bug_report.rate": {
+        "engine": "offline",
+        "source_hash": "6f314585ae3e5e83",
+        "status": "draft",
+        "value_hash": "105d98aad8aa6ac7"
+      },
+      "bug_report.send": {
+        "engine": "offline",
+        "source_hash": "91f496adfd7cd4b8",
+        "status": "draft",
+        "value_hash": "8cfd66c59a25fadf"
+      },
+      "bug_report.sending": {
+        "engine": "offline",
+        "source_hash": "286a3af7348e8312",
+        "status": "draft",
+        "value_hash": "d983aab289a34106"
+      },
+      "bug_report.sent": {
+        "engine": "offline",
+        "source_hash": "d7c06b1d682baf20",
+        "status": "draft",
+        "value_hash": "9edf518f8649c463"
+      },
+      "bug_report.sent_dry": {
+        "engine": "offline",
+        "source_hash": "7209ddcce3598d85",
+        "status": "draft",
+        "value_hash": "96383e342209760e"
+      },
+      "bug_report.shot": {
+        "engine": "offline",
+        "source_hash": "17cf10d6a4c6f583",
+        "status": "draft",
+        "value_hash": "19861c02e9297d5f"
+      },
+      "bug_report.summary_hint": {
+        "engine": "offline",
+        "source_hash": "f537beca678fe113",
+        "status": "draft",
+        "value_hash": "2725c3ffe7ed5792"
+      },
+      "bug_report.unavailable": {
+        "engine": "offline",
+        "source_hash": "56d3b3733beb1b5a",
+        "status": "draft",
+        "value_hash": "0a46e4dfad9428c8"
+      },
       "character.placeholder_note": {
         "engine": "offline",
         "source_hash": "c95136172e200ae3",
@@ -2900,12 +4226,6 @@
         "source_hash": "a4fe65264ef7dbb3",
         "status": "draft",
         "value_hash": "04b3403393a63b09"
-      },
-      "settings.report_bug.note": {
-        "engine": "offline",
-        "source_hash": "553e7e52f3dcd66f",
-        "status": "draft",
-        "value_hash": "9310f8857c13fc35"
       },
       "settings.sprite_filter": {
         "engine": "offline",
@@ -3377,6 +4697,672 @@
         "status": "draft",
         "value_hash": "97e8f105bb5d3fb0"
       },
+      "bug_report.bad_email": {
+        "engine": "offline",
+        "source_hash": "a383c29ffb685398",
+        "status": "draft",
+        "value_hash": "89ca6ee59943d06c"
+      },
+      "bug_report.crash": {
+        "engine": "offline",
+        "source_hash": "0566ed32f9de33ae",
+        "status": "draft",
+        "value_hash": "ca7c5592cef6537a"
+      },
+      "bug_report.details_hint": {
+        "engine": "offline",
+        "source_hash": "4bd861eadfd62712",
+        "status": "draft",
+        "value_hash": "10604e4995aa9bb7"
+      },
+      "bug_report.door": {
+        "engine": "offline",
+        "source_hash": "fbf247e43d3745e5",
+        "status": "draft",
+        "value_hash": "dd854dd8306d8470"
+      },
+      "bug_report.door.archives": {
+        "engine": "offline",
+        "source_hash": "e404aa80d8df4adb",
+        "status": "draft",
+        "value_hash": "2e2d07641c136a16"
+      },
+      "bug_report.door.art_pipeline": {
+        "engine": "offline",
+        "source_hash": "f3813331049fb5bf",
+        "status": "draft",
+        "value_hash": "f73e55b079d50ff5"
+      },
+      "bug_report.door.audio_visual": {
+        "engine": "offline",
+        "source_hash": "237dca12d000d688",
+        "status": "draft",
+        "value_hash": "a8cfa9e7833a9076"
+      },
+      "bug_report.door.camera": {
+        "engine": "offline",
+        "source_hash": "03494b0d1f803522",
+        "status": "draft",
+        "value_hash": "e2739c003676c14f"
+      },
+      "bug_report.door.combat": {
+        "engine": "offline",
+        "source_hash": "49fcf2c78b506b3e",
+        "status": "draft",
+        "value_hash": "2abddcb9466020a7"
+      },
+      "bug_report.door.coverage": {
+        "engine": "offline",
+        "source_hash": "523487a5de21adb5",
+        "status": "draft",
+        "value_hash": "150ec3a72a72e680"
+      },
+      "bug_report.door.debug": {
+        "engine": "offline",
+        "source_hash": "2b10f8ed08588247",
+        "status": "draft",
+        "value_hash": "9a3b230026d9c384"
+      },
+      "bug_report.door.dungeon": {
+        "engine": "offline",
+        "source_hash": "73054bd649a0cbbd",
+        "status": "draft",
+        "value_hash": "fde4ac9fffbeac1d"
+      },
+      "bug_report.door.edge_cases": {
+        "engine": "offline",
+        "source_hash": "d38813eff4f7f46e",
+        "status": "draft",
+        "value_hash": "ffa4f59b6cf4e509"
+      },
+      "bug_report.door.enemies": {
+        "engine": "offline",
+        "source_hash": "5ad26002ad2a7a70",
+        "status": "draft",
+        "value_hash": "ed172349b56cd68c"
+      },
+      "bug_report.door.feel": {
+        "engine": "offline",
+        "source_hash": "9957c458cde628e8",
+        "status": "draft",
+        "value_hash": "e8dc9142b0667006"
+      },
+      "bug_report.door.gear_ui": {
+        "engine": "offline",
+        "source_hash": "2465d46a98ac003b",
+        "status": "draft",
+        "value_hash": "9b30d127e452fb6f"
+      },
+      "bug_report.door.graphics": {
+        "engine": "offline",
+        "source_hash": "a874fca87cdd5e4e",
+        "status": "draft",
+        "value_hash": "d7cb18d29810ba14"
+      },
+      "bug_report.door.hub": {
+        "engine": "offline",
+        "source_hash": "ab350f8277bd7300",
+        "status": "draft",
+        "value_hash": "909d36e961186046"
+      },
+      "bug_report.door.input": {
+        "engine": "offline",
+        "source_hash": "36ecb4f8669133ce",
+        "status": "draft",
+        "value_hash": "a5a630f216d219d1"
+      },
+      "bug_report.door.interactables": {
+        "engine": "offline",
+        "source_hash": "f2cac9bba72682b1",
+        "status": "draft",
+        "value_hash": "92e247ba7beec07f"
+      },
+      "bug_report.door.inventory": {
+        "engine": "offline",
+        "source_hash": "6fd74d3040ea26e5",
+        "status": "draft",
+        "value_hash": "7d2dab48340c1411"
+      },
+      "bug_report.door.localization": {
+        "engine": "offline",
+        "source_hash": "031c2d79d71a06af",
+        "status": "draft",
+        "value_hash": "1c529e244cf962fa"
+      },
+      "bug_report.door.overview": {
+        "engine": "offline",
+        "source_hash": "d4b1ea5708dd5329",
+        "status": "draft",
+        "value_hash": "fe9f4ce030447148"
+      },
+      "bug_report.door.player": {
+        "engine": "offline",
+        "source_hash": "62341a9135e9cab8",
+        "status": "draft",
+        "value_hash": "9044c49e714ae2a0"
+      },
+      "bug_report.door.save_tech": {
+        "engine": "offline",
+        "source_hash": "40ff0f5b30fd7552",
+        "status": "draft",
+        "value_hash": "7d9202b839a5a3d4"
+      },
+      "bug_report.door.skills": {
+        "engine": "offline",
+        "source_hash": "66d0f523a379b2de",
+        "status": "draft",
+        "value_hash": "c9cddec592e0f898"
+      },
+      "bug_report.door.ui": {
+        "engine": "offline",
+        "source_hash": "ee6cfcb7ff966ea8",
+        "status": "draft",
+        "value_hash": "96f501608f3906ba"
+      },
+      "bug_report.door_none": {
+        "engine": "offline",
+        "source_hash": "dca5fa430c12f9e1",
+        "status": "draft",
+        "value_hash": "bf39c1947125322a"
+      },
+      "bug_report.dupe": {
+        "engine": "offline",
+        "source_hash": "a756624dd698834b",
+        "status": "draft",
+        "value_hash": "8d5e1ef35604ebc4"
+      },
+      "bug_report.email_hint": {
+        "engine": "offline",
+        "source_hash": "fcd5efd6819d1c0e",
+        "status": "draft",
+        "value_hash": "cf5aeb624154c00d"
+      },
+      "bug_report.failed": {
+        "engine": "offline",
+        "source_hash": "8f235fc53c3d248d",
+        "status": "draft",
+        "value_hash": "d8dff8875edd7d3d"
+      },
+      "bug_report.job": {
+        "engine": "offline",
+        "source_hash": "ad617a0fdd57e3f4",
+        "status": "draft",
+        "value_hash": "2eb7de0d307ed8ad"
+      },
+      "bug_report.job.archives.catalog": {
+        "engine": "offline",
+        "source_hash": "62901d9f6f40d94f",
+        "status": "draft",
+        "value_hash": "a37b5ac89c28bb2b"
+      },
+      "bug_report.job.archives.play": {
+        "engine": "offline",
+        "source_hash": "d5b54c8a8b9f72fc",
+        "status": "draft",
+        "value_hash": "92e54dde2508b53a"
+      },
+      "bug_report.job.archives.ui": {
+        "engine": "offline",
+        "source_hash": "e6b533c3d930d6af",
+        "status": "draft",
+        "value_hash": "6ebf4dcca5a6a8e7"
+      },
+      "bug_report.job.art_pipeline.content": {
+        "engine": "offline",
+        "source_hash": "ada97e6bd47363ed",
+        "status": "draft",
+        "value_hash": "6a30c47f3a0907ab"
+      },
+      "bug_report.job.art_pipeline.mesh": {
+        "engine": "offline",
+        "source_hash": "15a8b4a5b99a68fa",
+        "status": "draft",
+        "value_hash": "81677080df892909"
+      },
+      "bug_report.job.debug.anim_browser": {
+        "engine": "offline",
+        "source_hash": "953c8ece29e8bef5",
+        "status": "draft",
+        "value_hash": "4145c2720f012549"
+      },
+      "bug_report.job.debug.bench": {
+        "engine": "offline",
+        "source_hash": "9f2e7732a6956e5b",
+        "status": "draft",
+        "value_hash": "2908f5fe9d0806bd"
+      },
+      "bug_report.job.debug.menu": {
+        "engine": "offline",
+        "source_hash": "aac470ea5a5f6190",
+        "status": "draft",
+        "value_hash": "5523c5abb18b642a"
+      },
+      "bug_report.job.debug.playtest": {
+        "engine": "offline",
+        "source_hash": "08fc5880dc7e4073",
+        "status": "draft",
+        "value_hash": "689030bb2a7c078d"
+      },
+      "bug_report.job.debug.smokes": {
+        "engine": "offline",
+        "source_hash": "1d2e2736aadb80ea",
+        "status": "draft",
+        "value_hash": "6571ea2f19dbac8a"
+      },
+      "bug_report.job.dungeon.crystals": {
+        "engine": "offline",
+        "source_hash": "c541584a0b0269d4",
+        "status": "draft",
+        "value_hash": "00e913a03646481c"
+      },
+      "bug_report.job.dungeon.gates": {
+        "engine": "offline",
+        "source_hash": "c905b156747aaf61",
+        "status": "draft",
+        "value_hash": "37796d5e4a151b23"
+      },
+      "bug_report.job.dungeon.gen": {
+        "engine": "offline",
+        "source_hash": "497c456c72b0f0a9",
+        "status": "draft",
+        "value_hash": "757eeb27e3045af3"
+      },
+      "bug_report.job.dungeon.stream": {
+        "engine": "offline",
+        "source_hash": "a951c5945635e2d3",
+        "status": "draft",
+        "value_hash": "87a0b47c479fb741"
+      },
+      "bug_report.job.gear_ui.board": {
+        "engine": "offline",
+        "source_hash": "aaea7b7ed3a4c8ca",
+        "status": "draft",
+        "value_hash": "bfea9ace040095e6"
+      },
+      "bug_report.job.gear_ui.chrome": {
+        "engine": "offline",
+        "source_hash": "e540f3849f0d50c7",
+        "status": "draft",
+        "value_hash": "5a977a555a600579"
+      },
+      "bug_report.job.gear_ui.reequip": {
+        "engine": "offline",
+        "source_hash": "dbe4307ad0051e92",
+        "status": "draft",
+        "value_hash": "9cbe2d07582a6632"
+      },
+      "bug_report.job.gear_ui.stats": {
+        "engine": "offline",
+        "source_hash": "67fa33975f835715",
+        "status": "draft",
+        "value_hash": "5ee818e5cfd5d2d9"
+      },
+      "bug_report.job.graphics.actor": {
+        "engine": "offline",
+        "source_hash": "fb06918ff788337e",
+        "status": "draft",
+        "value_hash": "4ae30f9348166bc7"
+      },
+      "bug_report.job.graphics.buffer": {
+        "engine": "offline",
+        "source_hash": "e44193fd2d21722a",
+        "status": "draft",
+        "value_hash": "bc194150c79a2936"
+      },
+      "bug_report.job.graphics.env": {
+        "engine": "offline",
+        "source_hash": "9e471951a1b4106e",
+        "status": "draft",
+        "value_hash": "7f050af409e753d0"
+      },
+      "bug_report.job.graphics.ground": {
+        "engine": "offline",
+        "source_hash": "151bf493947164c7",
+        "status": "draft",
+        "value_hash": "500a9abfef288efc"
+      },
+      "bug_report.job.graphics.volume": {
+        "engine": "offline",
+        "source_hash": "b10fb966d72063f5",
+        "status": "draft",
+        "value_hash": "e141bfa854c94f19"
+      },
+      "bug_report.job.hub.bake": {
+        "engine": "offline",
+        "source_hash": "112fd4b90db00a90",
+        "status": "draft",
+        "value_hash": "31cf6c93fbbcf8b8"
+      },
+      "bug_report.job.hub.benches": {
+        "engine": "offline",
+        "source_hash": "b324ad0d4998736c",
+        "status": "draft",
+        "value_hash": "81dc5d9942ef2438"
+      },
+      "bug_report.job.hub.crystal": {
+        "engine": "offline",
+        "source_hash": "cee071721a78f008",
+        "status": "draft",
+        "value_hash": "174685997ffa9681"
+      },
+      "bug_report.job.hub.guild": {
+        "engine": "offline",
+        "source_hash": "87130a13f6558cea",
+        "status": "draft",
+        "value_hash": "f6770e1d63af3d0b"
+      },
+      "bug_report.job.hub.yard": {
+        "engine": "offline",
+        "source_hash": "63afcd034ec2f8fb",
+        "status": "draft",
+        "value_hash": "85804127f2e8b37b"
+      },
+      "bug_report.job.input.input_live": {
+        "engine": "offline",
+        "source_hash": "44f89bd82460e31b",
+        "status": "draft",
+        "value_hash": "2c0b088e3bf7b5f8"
+      },
+      "bug_report.job.input.kb_mouse": {
+        "engine": "offline",
+        "source_hash": "b76517b04cb4c536",
+        "status": "draft",
+        "value_hash": "3936fd34a55deb00"
+      },
+      "bug_report.job.input.platforms_gamepad": {
+        "engine": "offline",
+        "source_hash": "9c90e8b4df706fec",
+        "status": "draft",
+        "value_hash": "965b8ec46442558e"
+      },
+      "bug_report.job.input.rebind_prompts": {
+        "engine": "offline",
+        "source_hash": "42f03d920c986fa4",
+        "status": "draft",
+        "value_hash": "52f9cc4c135e813e"
+      },
+      "bug_report.job.input.web_touch": {
+        "engine": "offline",
+        "source_hash": "25a35084fbc3b3ce",
+        "status": "draft",
+        "value_hash": "36fa3953e789c3d6"
+      },
+      "bug_report.job.inventory.bag": {
+        "engine": "offline",
+        "source_hash": "b053c961f2acb0b9",
+        "status": "draft",
+        "value_hash": "76f222c3b72f61fc"
+      },
+      "bug_report.job.inventory.gear": {
+        "engine": "offline",
+        "source_hash": "025e996d6f6263f9",
+        "status": "draft",
+        "value_hash": "1c95cc30434eed45"
+      },
+      "bug_report.job.inventory.inventory_live": {
+        "engine": "offline",
+        "source_hash": "5c3e96d754ef5dbd",
+        "status": "draft",
+        "value_hash": "854de186a737ab15"
+      },
+      "bug_report.job.inventory.meta": {
+        "engine": "offline",
+        "source_hash": "10aaa1c17bd6dc2e",
+        "status": "draft",
+        "value_hash": "526c4b273424946a"
+      },
+      "bug_report.job.save_tech.benchmarks": {
+        "engine": "offline",
+        "source_hash": "9f2e7732a6956e5b",
+        "status": "draft",
+        "value_hash": "2908f5fe9d0806bd"
+      },
+      "bug_report.job.save_tech.persist": {
+        "engine": "offline",
+        "source_hash": "4e6370eae5c8146e",
+        "status": "draft",
+        "value_hash": "3db626105bba2984"
+      },
+      "bug_report.job.save_tech.runtime": {
+        "engine": "offline",
+        "source_hash": "364ec430e23fb5ad",
+        "status": "draft",
+        "value_hash": "0f3d9b4ef7fcdd77"
+      },
+      "bug_report.job.save_tech.web": {
+        "engine": "offline",
+        "source_hash": "becadca53ba1fbf6",
+        "status": "draft",
+        "value_hash": "0c94def00efb96dc"
+      },
+      "bug_report.job.ui.anvil": {
+        "engine": "offline",
+        "source_hash": "297fa03ced0b0de4",
+        "status": "draft",
+        "value_hash": "425f5ecbb0711e88"
+      },
+      "bug_report.job.ui.controls": {
+        "engine": "offline",
+        "source_hash": "28e0a4e8b0a5b844",
+        "status": "draft",
+        "value_hash": "9d30af26274af40e"
+      },
+      "bug_report.job.ui.extract": {
+        "engine": "offline",
+        "source_hash": "3ded2af71d1e6250",
+        "status": "draft",
+        "value_hash": "fb0db2b909e8a7b6"
+      },
+      "bug_report.job.ui.gear_entry": {
+        "engine": "offline",
+        "source_hash": "df29db63b77037cb",
+        "status": "draft",
+        "value_hash": "47249d5430acfdd5"
+      },
+      "bug_report.job.ui.ghost_shop": {
+        "engine": "offline",
+        "source_hash": "c9bcf17fcf7d55dc",
+        "status": "draft",
+        "value_hash": "7cae51c49ea2e362"
+      },
+      "bug_report.job.ui.hud": {
+        "engine": "offline",
+        "source_hash": "c40c747ee79e90e1",
+        "status": "draft",
+        "value_hash": "752790dd4ab75971"
+      },
+      "bug_report.job.ui.loadout": {
+        "engine": "offline",
+        "source_hash": "7455d4640a6d1d6d",
+        "status": "draft",
+        "value_hash": "dcaf9bdf734d6331"
+      },
+      "bug_report.job.ui.pause": {
+        "engine": "offline",
+        "source_hash": "c97090f9e1c5623d",
+        "status": "draft",
+        "value_hash": "924d0eaa204694ec"
+      },
+      "bug_report.job.ui.quest_board": {
+        "engine": "offline",
+        "source_hash": "a3f08d0592a85631",
+        "status": "draft",
+        "value_hash": "f42cf0ec1d0ff21f"
+      },
+      "bug_report.job.ui.recap": {
+        "engine": "offline",
+        "source_hash": "31056c37942fe322",
+        "status": "draft",
+        "value_hash": "93eabc5a68b65247"
+      },
+      "bug_report.job.ui.receptionist": {
+        "engine": "offline",
+        "source_hash": "ab63c0d065704040",
+        "status": "draft",
+        "value_hash": "c74fe1cd70ce7574"
+      },
+      "bug_report.job.ui.run_flow": {
+        "engine": "offline",
+        "source_hash": "da0c2a6f6bd835d7",
+        "status": "draft",
+        "value_hash": "7d4dbef13d47d181"
+      },
+      "bug_report.job.ui.style": {
+        "engine": "offline",
+        "source_hash": "7e744141b40ea550",
+        "status": "draft",
+        "value_hash": "8201c62b02c42d8a"
+      },
+      "bug_report.job.ui.theme": {
+        "engine": "offline",
+        "source_hash": "efb52e7172b77731",
+        "status": "draft",
+        "value_hash": "92d4c517463112e8"
+      },
+      "bug_report.job.ui.title_web": {
+        "engine": "offline",
+        "source_hash": "a95d267f257257b5",
+        "status": "draft",
+        "value_hash": "966e61fbf662e868"
+      },
+      "bug_report.job.ui.transitions": {
+        "engine": "offline",
+        "source_hash": "05ac25962292e8dd",
+        "status": "draft",
+        "value_hash": "de79ad7cb2bbdd6a"
+      },
+      "bug_report.job_none": {
+        "engine": "offline",
+        "source_hash": "018d43af1332fbfd",
+        "status": "draft",
+        "value_hash": "15c5c06156a62a17"
+      },
+      "bug_report.job_pick_door": {
+        "engine": "offline",
+        "source_hash": "addeb45ceb17bd4e",
+        "status": "draft",
+        "value_hash": "8811e85762544de7"
+      },
+      "bug_report.kind": {
+        "engine": "offline",
+        "source_hash": "9063ade78c90ef2c",
+        "status": "draft",
+        "value_hash": "9358e551f7b574bc"
+      },
+      "bug_report.kind_controls": {
+        "engine": "offline",
+        "source_hash": "fa09fd77c5634039",
+        "status": "draft",
+        "value_hash": "2db2db540c110dd6"
+      },
+      "bug_report.kind_crash": {
+        "engine": "offline",
+        "source_hash": "adfeae4ab44834b7",
+        "status": "draft",
+        "value_hash": "a25ef18fcda58992"
+      },
+      "bug_report.kind_looks_wrong": {
+        "engine": "offline",
+        "source_hash": "badeb43244f6c195",
+        "status": "draft",
+        "value_hash": "9c7ab0b798435a7b"
+      },
+      "bug_report.kind_other": {
+        "engine": "offline",
+        "source_hash": "cc72843144841a6f",
+        "status": "draft",
+        "value_hash": "b35251d7640e6a17"
+      },
+      "bug_report.kind_stuck": {
+        "engine": "offline",
+        "source_hash": "29d9f8be56b7d4e5",
+        "status": "draft",
+        "value_hash": "b64557375d43301c"
+      },
+      "bug_report.no_details": {
+        "engine": "offline",
+        "source_hash": "b27816379490fdcb",
+        "status": "draft",
+        "value_hash": "a0f8c082fb657cd6"
+      },
+      "bug_report.off": {
+        "engine": "offline",
+        "source_hash": "ca7981b46ecf2c17",
+        "status": "draft",
+        "value_hash": "8ebbcfe732f91d81"
+      },
+      "bug_report.offline": {
+        "engine": "offline",
+        "source_hash": "2528797b74085d5b",
+        "status": "draft",
+        "value_hash": "4e1867f4d5d31304"
+      },
+      "bug_report.on": {
+        "engine": "offline",
+        "source_hash": "130011756125313c",
+        "status": "draft",
+        "value_hash": "c40d733b7f39199d"
+      },
+      "bug_report.opt_in": {
+        "engine": "offline",
+        "source_hash": "4a9e888f1a02eead",
+        "status": "draft",
+        "value_hash": "4652b17c45b690c6"
+      },
+      "bug_report.privacy": {
+        "engine": "offline",
+        "source_hash": "9c3a7a044afc3a52",
+        "status": "draft",
+        "value_hash": "dcc2bba3ebc968f6"
+      },
+      "bug_report.rate": {
+        "engine": "offline",
+        "source_hash": "6f314585ae3e5e83",
+        "status": "draft",
+        "value_hash": "105d98aad8aa6ac7"
+      },
+      "bug_report.send": {
+        "engine": "offline",
+        "source_hash": "91f496adfd7cd4b8",
+        "status": "draft",
+        "value_hash": "8cfd66c59a25fadf"
+      },
+      "bug_report.sending": {
+        "engine": "offline",
+        "source_hash": "286a3af7348e8312",
+        "status": "draft",
+        "value_hash": "d983aab289a34106"
+      },
+      "bug_report.sent": {
+        "engine": "offline",
+        "source_hash": "d7c06b1d682baf20",
+        "status": "draft",
+        "value_hash": "9edf518f8649c463"
+      },
+      "bug_report.sent_dry": {
+        "engine": "offline",
+        "source_hash": "7209ddcce3598d85",
+        "status": "draft",
+        "value_hash": "96383e342209760e"
+      },
+      "bug_report.shot": {
+        "engine": "offline",
+        "source_hash": "17cf10d6a4c6f583",
+        "status": "draft",
+        "value_hash": "19861c02e9297d5f"
+      },
+      "bug_report.summary_hint": {
+        "engine": "offline",
+        "source_hash": "f537beca678fe113",
+        "status": "draft",
+        "value_hash": "2725c3ffe7ed5792"
+      },
+      "bug_report.unavailable": {
+        "engine": "offline",
+        "source_hash": "56d3b3733beb1b5a",
+        "status": "draft",
+        "value_hash": "0a46e4dfad9428c8"
+      },
       "character.placeholder_note": {
         "engine": "offline",
         "source_hash": "c95136172e200ae3",
@@ -4474,12 +6460,6 @@
         "source_hash": "a4fe65264ef7dbb3",
         "status": "draft",
         "value_hash": "04b3403393a63b09"
-      },
-      "settings.report_bug.note": {
-        "engine": "offline",
-        "source_hash": "553e7e52f3dcd66f",
-        "status": "draft",
-        "value_hash": "9310f8857c13fc35"
       },
       "settings.sprite_filter": {
         "engine": "offline",
@@ -4951,6 +6931,672 @@
         "status": "draft",
         "value_hash": "97e8f105bb5d3fb0"
       },
+      "bug_report.bad_email": {
+        "engine": "offline",
+        "source_hash": "a383c29ffb685398",
+        "status": "draft",
+        "value_hash": "89ca6ee59943d06c"
+      },
+      "bug_report.crash": {
+        "engine": "offline",
+        "source_hash": "0566ed32f9de33ae",
+        "status": "draft",
+        "value_hash": "ca7c5592cef6537a"
+      },
+      "bug_report.details_hint": {
+        "engine": "offline",
+        "source_hash": "4bd861eadfd62712",
+        "status": "draft",
+        "value_hash": "10604e4995aa9bb7"
+      },
+      "bug_report.door": {
+        "engine": "offline",
+        "source_hash": "fbf247e43d3745e5",
+        "status": "draft",
+        "value_hash": "dd854dd8306d8470"
+      },
+      "bug_report.door.archives": {
+        "engine": "offline",
+        "source_hash": "e404aa80d8df4adb",
+        "status": "draft",
+        "value_hash": "2e2d07641c136a16"
+      },
+      "bug_report.door.art_pipeline": {
+        "engine": "offline",
+        "source_hash": "f3813331049fb5bf",
+        "status": "draft",
+        "value_hash": "f73e55b079d50ff5"
+      },
+      "bug_report.door.audio_visual": {
+        "engine": "offline",
+        "source_hash": "237dca12d000d688",
+        "status": "draft",
+        "value_hash": "a8cfa9e7833a9076"
+      },
+      "bug_report.door.camera": {
+        "engine": "offline",
+        "source_hash": "03494b0d1f803522",
+        "status": "draft",
+        "value_hash": "e2739c003676c14f"
+      },
+      "bug_report.door.combat": {
+        "engine": "offline",
+        "source_hash": "49fcf2c78b506b3e",
+        "status": "draft",
+        "value_hash": "2abddcb9466020a7"
+      },
+      "bug_report.door.coverage": {
+        "engine": "offline",
+        "source_hash": "523487a5de21adb5",
+        "status": "draft",
+        "value_hash": "150ec3a72a72e680"
+      },
+      "bug_report.door.debug": {
+        "engine": "offline",
+        "source_hash": "2b10f8ed08588247",
+        "status": "draft",
+        "value_hash": "9a3b230026d9c384"
+      },
+      "bug_report.door.dungeon": {
+        "engine": "offline",
+        "source_hash": "73054bd649a0cbbd",
+        "status": "draft",
+        "value_hash": "fde4ac9fffbeac1d"
+      },
+      "bug_report.door.edge_cases": {
+        "engine": "offline",
+        "source_hash": "d38813eff4f7f46e",
+        "status": "draft",
+        "value_hash": "ffa4f59b6cf4e509"
+      },
+      "bug_report.door.enemies": {
+        "engine": "offline",
+        "source_hash": "5ad26002ad2a7a70",
+        "status": "draft",
+        "value_hash": "ed172349b56cd68c"
+      },
+      "bug_report.door.feel": {
+        "engine": "offline",
+        "source_hash": "9957c458cde628e8",
+        "status": "draft",
+        "value_hash": "e8dc9142b0667006"
+      },
+      "bug_report.door.gear_ui": {
+        "engine": "offline",
+        "source_hash": "2465d46a98ac003b",
+        "status": "draft",
+        "value_hash": "9b30d127e452fb6f"
+      },
+      "bug_report.door.graphics": {
+        "engine": "offline",
+        "source_hash": "a874fca87cdd5e4e",
+        "status": "draft",
+        "value_hash": "d7cb18d29810ba14"
+      },
+      "bug_report.door.hub": {
+        "engine": "offline",
+        "source_hash": "ab350f8277bd7300",
+        "status": "draft",
+        "value_hash": "909d36e961186046"
+      },
+      "bug_report.door.input": {
+        "engine": "offline",
+        "source_hash": "36ecb4f8669133ce",
+        "status": "draft",
+        "value_hash": "a5a630f216d219d1"
+      },
+      "bug_report.door.interactables": {
+        "engine": "offline",
+        "source_hash": "f2cac9bba72682b1",
+        "status": "draft",
+        "value_hash": "92e247ba7beec07f"
+      },
+      "bug_report.door.inventory": {
+        "engine": "offline",
+        "source_hash": "6fd74d3040ea26e5",
+        "status": "draft",
+        "value_hash": "7d2dab48340c1411"
+      },
+      "bug_report.door.localization": {
+        "engine": "offline",
+        "source_hash": "031c2d79d71a06af",
+        "status": "draft",
+        "value_hash": "1c529e244cf962fa"
+      },
+      "bug_report.door.overview": {
+        "engine": "offline",
+        "source_hash": "d4b1ea5708dd5329",
+        "status": "draft",
+        "value_hash": "fe9f4ce030447148"
+      },
+      "bug_report.door.player": {
+        "engine": "offline",
+        "source_hash": "62341a9135e9cab8",
+        "status": "draft",
+        "value_hash": "9044c49e714ae2a0"
+      },
+      "bug_report.door.save_tech": {
+        "engine": "offline",
+        "source_hash": "40ff0f5b30fd7552",
+        "status": "draft",
+        "value_hash": "7d9202b839a5a3d4"
+      },
+      "bug_report.door.skills": {
+        "engine": "offline",
+        "source_hash": "66d0f523a379b2de",
+        "status": "draft",
+        "value_hash": "c9cddec592e0f898"
+      },
+      "bug_report.door.ui": {
+        "engine": "offline",
+        "source_hash": "ee6cfcb7ff966ea8",
+        "status": "draft",
+        "value_hash": "96f501608f3906ba"
+      },
+      "bug_report.door_none": {
+        "engine": "offline",
+        "source_hash": "dca5fa430c12f9e1",
+        "status": "draft",
+        "value_hash": "bf39c1947125322a"
+      },
+      "bug_report.dupe": {
+        "engine": "offline",
+        "source_hash": "a756624dd698834b",
+        "status": "draft",
+        "value_hash": "8d5e1ef35604ebc4"
+      },
+      "bug_report.email_hint": {
+        "engine": "offline",
+        "source_hash": "fcd5efd6819d1c0e",
+        "status": "draft",
+        "value_hash": "cf5aeb624154c00d"
+      },
+      "bug_report.failed": {
+        "engine": "offline",
+        "source_hash": "8f235fc53c3d248d",
+        "status": "draft",
+        "value_hash": "d8dff8875edd7d3d"
+      },
+      "bug_report.job": {
+        "engine": "offline",
+        "source_hash": "ad617a0fdd57e3f4",
+        "status": "draft",
+        "value_hash": "2eb7de0d307ed8ad"
+      },
+      "bug_report.job.archives.catalog": {
+        "engine": "offline",
+        "source_hash": "62901d9f6f40d94f",
+        "status": "draft",
+        "value_hash": "a37b5ac89c28bb2b"
+      },
+      "bug_report.job.archives.play": {
+        "engine": "offline",
+        "source_hash": "d5b54c8a8b9f72fc",
+        "status": "draft",
+        "value_hash": "92e54dde2508b53a"
+      },
+      "bug_report.job.archives.ui": {
+        "engine": "offline",
+        "source_hash": "e6b533c3d930d6af",
+        "status": "draft",
+        "value_hash": "6ebf4dcca5a6a8e7"
+      },
+      "bug_report.job.art_pipeline.content": {
+        "engine": "offline",
+        "source_hash": "ada97e6bd47363ed",
+        "status": "draft",
+        "value_hash": "6a30c47f3a0907ab"
+      },
+      "bug_report.job.art_pipeline.mesh": {
+        "engine": "offline",
+        "source_hash": "15a8b4a5b99a68fa",
+        "status": "draft",
+        "value_hash": "81677080df892909"
+      },
+      "bug_report.job.debug.anim_browser": {
+        "engine": "offline",
+        "source_hash": "953c8ece29e8bef5",
+        "status": "draft",
+        "value_hash": "4145c2720f012549"
+      },
+      "bug_report.job.debug.bench": {
+        "engine": "offline",
+        "source_hash": "9f2e7732a6956e5b",
+        "status": "draft",
+        "value_hash": "2908f5fe9d0806bd"
+      },
+      "bug_report.job.debug.menu": {
+        "engine": "offline",
+        "source_hash": "aac470ea5a5f6190",
+        "status": "draft",
+        "value_hash": "5523c5abb18b642a"
+      },
+      "bug_report.job.debug.playtest": {
+        "engine": "offline",
+        "source_hash": "08fc5880dc7e4073",
+        "status": "draft",
+        "value_hash": "689030bb2a7c078d"
+      },
+      "bug_report.job.debug.smokes": {
+        "engine": "offline",
+        "source_hash": "1d2e2736aadb80ea",
+        "status": "draft",
+        "value_hash": "6571ea2f19dbac8a"
+      },
+      "bug_report.job.dungeon.crystals": {
+        "engine": "offline",
+        "source_hash": "c541584a0b0269d4",
+        "status": "draft",
+        "value_hash": "00e913a03646481c"
+      },
+      "bug_report.job.dungeon.gates": {
+        "engine": "offline",
+        "source_hash": "c905b156747aaf61",
+        "status": "draft",
+        "value_hash": "37796d5e4a151b23"
+      },
+      "bug_report.job.dungeon.gen": {
+        "engine": "offline",
+        "source_hash": "497c456c72b0f0a9",
+        "status": "draft",
+        "value_hash": "757eeb27e3045af3"
+      },
+      "bug_report.job.dungeon.stream": {
+        "engine": "offline",
+        "source_hash": "a951c5945635e2d3",
+        "status": "draft",
+        "value_hash": "87a0b47c479fb741"
+      },
+      "bug_report.job.gear_ui.board": {
+        "engine": "offline",
+        "source_hash": "aaea7b7ed3a4c8ca",
+        "status": "draft",
+        "value_hash": "bfea9ace040095e6"
+      },
+      "bug_report.job.gear_ui.chrome": {
+        "engine": "offline",
+        "source_hash": "e540f3849f0d50c7",
+        "status": "draft",
+        "value_hash": "5a977a555a600579"
+      },
+      "bug_report.job.gear_ui.reequip": {
+        "engine": "offline",
+        "source_hash": "dbe4307ad0051e92",
+        "status": "draft",
+        "value_hash": "9cbe2d07582a6632"
+      },
+      "bug_report.job.gear_ui.stats": {
+        "engine": "offline",
+        "source_hash": "67fa33975f835715",
+        "status": "draft",
+        "value_hash": "5ee818e5cfd5d2d9"
+      },
+      "bug_report.job.graphics.actor": {
+        "engine": "offline",
+        "source_hash": "fb06918ff788337e",
+        "status": "draft",
+        "value_hash": "4ae30f9348166bc7"
+      },
+      "bug_report.job.graphics.buffer": {
+        "engine": "offline",
+        "source_hash": "e44193fd2d21722a",
+        "status": "draft",
+        "value_hash": "bc194150c79a2936"
+      },
+      "bug_report.job.graphics.env": {
+        "engine": "offline",
+        "source_hash": "9e471951a1b4106e",
+        "status": "draft",
+        "value_hash": "7f050af409e753d0"
+      },
+      "bug_report.job.graphics.ground": {
+        "engine": "offline",
+        "source_hash": "151bf493947164c7",
+        "status": "draft",
+        "value_hash": "500a9abfef288efc"
+      },
+      "bug_report.job.graphics.volume": {
+        "engine": "offline",
+        "source_hash": "b10fb966d72063f5",
+        "status": "draft",
+        "value_hash": "e141bfa854c94f19"
+      },
+      "bug_report.job.hub.bake": {
+        "engine": "offline",
+        "source_hash": "112fd4b90db00a90",
+        "status": "draft",
+        "value_hash": "31cf6c93fbbcf8b8"
+      },
+      "bug_report.job.hub.benches": {
+        "engine": "offline",
+        "source_hash": "b324ad0d4998736c",
+        "status": "draft",
+        "value_hash": "81dc5d9942ef2438"
+      },
+      "bug_report.job.hub.crystal": {
+        "engine": "offline",
+        "source_hash": "cee071721a78f008",
+        "status": "draft",
+        "value_hash": "174685997ffa9681"
+      },
+      "bug_report.job.hub.guild": {
+        "engine": "offline",
+        "source_hash": "87130a13f6558cea",
+        "status": "draft",
+        "value_hash": "f6770e1d63af3d0b"
+      },
+      "bug_report.job.hub.yard": {
+        "engine": "offline",
+        "source_hash": "63afcd034ec2f8fb",
+        "status": "draft",
+        "value_hash": "85804127f2e8b37b"
+      },
+      "bug_report.job.input.input_live": {
+        "engine": "offline",
+        "source_hash": "44f89bd82460e31b",
+        "status": "draft",
+        "value_hash": "2c0b088e3bf7b5f8"
+      },
+      "bug_report.job.input.kb_mouse": {
+        "engine": "offline",
+        "source_hash": "b76517b04cb4c536",
+        "status": "draft",
+        "value_hash": "3936fd34a55deb00"
+      },
+      "bug_report.job.input.platforms_gamepad": {
+        "engine": "offline",
+        "source_hash": "9c90e8b4df706fec",
+        "status": "draft",
+        "value_hash": "965b8ec46442558e"
+      },
+      "bug_report.job.input.rebind_prompts": {
+        "engine": "offline",
+        "source_hash": "42f03d920c986fa4",
+        "status": "draft",
+        "value_hash": "52f9cc4c135e813e"
+      },
+      "bug_report.job.input.web_touch": {
+        "engine": "offline",
+        "source_hash": "25a35084fbc3b3ce",
+        "status": "draft",
+        "value_hash": "36fa3953e789c3d6"
+      },
+      "bug_report.job.inventory.bag": {
+        "engine": "offline",
+        "source_hash": "b053c961f2acb0b9",
+        "status": "draft",
+        "value_hash": "76f222c3b72f61fc"
+      },
+      "bug_report.job.inventory.gear": {
+        "engine": "offline",
+        "source_hash": "025e996d6f6263f9",
+        "status": "draft",
+        "value_hash": "1c95cc30434eed45"
+      },
+      "bug_report.job.inventory.inventory_live": {
+        "engine": "offline",
+        "source_hash": "5c3e96d754ef5dbd",
+        "status": "draft",
+        "value_hash": "854de186a737ab15"
+      },
+      "bug_report.job.inventory.meta": {
+        "engine": "offline",
+        "source_hash": "10aaa1c17bd6dc2e",
+        "status": "draft",
+        "value_hash": "526c4b273424946a"
+      },
+      "bug_report.job.save_tech.benchmarks": {
+        "engine": "offline",
+        "source_hash": "9f2e7732a6956e5b",
+        "status": "draft",
+        "value_hash": "2908f5fe9d0806bd"
+      },
+      "bug_report.job.save_tech.persist": {
+        "engine": "offline",
+        "source_hash": "4e6370eae5c8146e",
+        "status": "draft",
+        "value_hash": "3db626105bba2984"
+      },
+      "bug_report.job.save_tech.runtime": {
+        "engine": "offline",
+        "source_hash": "364ec430e23fb5ad",
+        "status": "draft",
+        "value_hash": "0f3d9b4ef7fcdd77"
+      },
+      "bug_report.job.save_tech.web": {
+        "engine": "offline",
+        "source_hash": "becadca53ba1fbf6",
+        "status": "draft",
+        "value_hash": "0c94def00efb96dc"
+      },
+      "bug_report.job.ui.anvil": {
+        "engine": "offline",
+        "source_hash": "297fa03ced0b0de4",
+        "status": "draft",
+        "value_hash": "425f5ecbb0711e88"
+      },
+      "bug_report.job.ui.controls": {
+        "engine": "offline",
+        "source_hash": "28e0a4e8b0a5b844",
+        "status": "draft",
+        "value_hash": "9d30af26274af40e"
+      },
+      "bug_report.job.ui.extract": {
+        "engine": "offline",
+        "source_hash": "3ded2af71d1e6250",
+        "status": "draft",
+        "value_hash": "fb0db2b909e8a7b6"
+      },
+      "bug_report.job.ui.gear_entry": {
+        "engine": "offline",
+        "source_hash": "df29db63b77037cb",
+        "status": "draft",
+        "value_hash": "47249d5430acfdd5"
+      },
+      "bug_report.job.ui.ghost_shop": {
+        "engine": "offline",
+        "source_hash": "c9bcf17fcf7d55dc",
+        "status": "draft",
+        "value_hash": "7cae51c49ea2e362"
+      },
+      "bug_report.job.ui.hud": {
+        "engine": "offline",
+        "source_hash": "c40c747ee79e90e1",
+        "status": "draft",
+        "value_hash": "752790dd4ab75971"
+      },
+      "bug_report.job.ui.loadout": {
+        "engine": "offline",
+        "source_hash": "7455d4640a6d1d6d",
+        "status": "draft",
+        "value_hash": "dcaf9bdf734d6331"
+      },
+      "bug_report.job.ui.pause": {
+        "engine": "offline",
+        "source_hash": "c97090f9e1c5623d",
+        "status": "draft",
+        "value_hash": "924d0eaa204694ec"
+      },
+      "bug_report.job.ui.quest_board": {
+        "engine": "offline",
+        "source_hash": "a3f08d0592a85631",
+        "status": "draft",
+        "value_hash": "f42cf0ec1d0ff21f"
+      },
+      "bug_report.job.ui.recap": {
+        "engine": "offline",
+        "source_hash": "31056c37942fe322",
+        "status": "draft",
+        "value_hash": "93eabc5a68b65247"
+      },
+      "bug_report.job.ui.receptionist": {
+        "engine": "offline",
+        "source_hash": "ab63c0d065704040",
+        "status": "draft",
+        "value_hash": "c74fe1cd70ce7574"
+      },
+      "bug_report.job.ui.run_flow": {
+        "engine": "offline",
+        "source_hash": "da0c2a6f6bd835d7",
+        "status": "draft",
+        "value_hash": "7d4dbef13d47d181"
+      },
+      "bug_report.job.ui.style": {
+        "engine": "offline",
+        "source_hash": "7e744141b40ea550",
+        "status": "draft",
+        "value_hash": "8201c62b02c42d8a"
+      },
+      "bug_report.job.ui.theme": {
+        "engine": "offline",
+        "source_hash": "efb52e7172b77731",
+        "status": "draft",
+        "value_hash": "92d4c517463112e8"
+      },
+      "bug_report.job.ui.title_web": {
+        "engine": "offline",
+        "source_hash": "a95d267f257257b5",
+        "status": "draft",
+        "value_hash": "966e61fbf662e868"
+      },
+      "bug_report.job.ui.transitions": {
+        "engine": "offline",
+        "source_hash": "05ac25962292e8dd",
+        "status": "draft",
+        "value_hash": "de79ad7cb2bbdd6a"
+      },
+      "bug_report.job_none": {
+        "engine": "offline",
+        "source_hash": "018d43af1332fbfd",
+        "status": "draft",
+        "value_hash": "15c5c06156a62a17"
+      },
+      "bug_report.job_pick_door": {
+        "engine": "offline",
+        "source_hash": "addeb45ceb17bd4e",
+        "status": "draft",
+        "value_hash": "8811e85762544de7"
+      },
+      "bug_report.kind": {
+        "engine": "offline",
+        "source_hash": "9063ade78c90ef2c",
+        "status": "draft",
+        "value_hash": "9358e551f7b574bc"
+      },
+      "bug_report.kind_controls": {
+        "engine": "offline",
+        "source_hash": "fa09fd77c5634039",
+        "status": "draft",
+        "value_hash": "2db2db540c110dd6"
+      },
+      "bug_report.kind_crash": {
+        "engine": "offline",
+        "source_hash": "adfeae4ab44834b7",
+        "status": "draft",
+        "value_hash": "a25ef18fcda58992"
+      },
+      "bug_report.kind_looks_wrong": {
+        "engine": "offline",
+        "source_hash": "badeb43244f6c195",
+        "status": "draft",
+        "value_hash": "9c7ab0b798435a7b"
+      },
+      "bug_report.kind_other": {
+        "engine": "offline",
+        "source_hash": "cc72843144841a6f",
+        "status": "draft",
+        "value_hash": "b35251d7640e6a17"
+      },
+      "bug_report.kind_stuck": {
+        "engine": "offline",
+        "source_hash": "29d9f8be56b7d4e5",
+        "status": "draft",
+        "value_hash": "b64557375d43301c"
+      },
+      "bug_report.no_details": {
+        "engine": "offline",
+        "source_hash": "b27816379490fdcb",
+        "status": "draft",
+        "value_hash": "a0f8c082fb657cd6"
+      },
+      "bug_report.off": {
+        "engine": "offline",
+        "source_hash": "ca7981b46ecf2c17",
+        "status": "draft",
+        "value_hash": "8ebbcfe732f91d81"
+      },
+      "bug_report.offline": {
+        "engine": "offline",
+        "source_hash": "2528797b74085d5b",
+        "status": "draft",
+        "value_hash": "4e1867f4d5d31304"
+      },
+      "bug_report.on": {
+        "engine": "offline",
+        "source_hash": "130011756125313c",
+        "status": "draft",
+        "value_hash": "c40d733b7f39199d"
+      },
+      "bug_report.opt_in": {
+        "engine": "offline",
+        "source_hash": "4a9e888f1a02eead",
+        "status": "draft",
+        "value_hash": "4652b17c45b690c6"
+      },
+      "bug_report.privacy": {
+        "engine": "offline",
+        "source_hash": "9c3a7a044afc3a52",
+        "status": "draft",
+        "value_hash": "dcc2bba3ebc968f6"
+      },
+      "bug_report.rate": {
+        "engine": "offline",
+        "source_hash": "6f314585ae3e5e83",
+        "status": "draft",
+        "value_hash": "105d98aad8aa6ac7"
+      },
+      "bug_report.send": {
+        "engine": "offline",
+        "source_hash": "91f496adfd7cd4b8",
+        "status": "draft",
+        "value_hash": "8cfd66c59a25fadf"
+      },
+      "bug_report.sending": {
+        "engine": "offline",
+        "source_hash": "286a3af7348e8312",
+        "status": "draft",
+        "value_hash": "d983aab289a34106"
+      },
+      "bug_report.sent": {
+        "engine": "offline",
+        "source_hash": "d7c06b1d682baf20",
+        "status": "draft",
+        "value_hash": "9edf518f8649c463"
+      },
+      "bug_report.sent_dry": {
+        "engine": "offline",
+        "source_hash": "7209ddcce3598d85",
+        "status": "draft",
+        "value_hash": "96383e342209760e"
+      },
+      "bug_report.shot": {
+        "engine": "offline",
+        "source_hash": "17cf10d6a4c6f583",
+        "status": "draft",
+        "value_hash": "19861c02e9297d5f"
+      },
+      "bug_report.summary_hint": {
+        "engine": "offline",
+        "source_hash": "f537beca678fe113",
+        "status": "draft",
+        "value_hash": "2725c3ffe7ed5792"
+      },
+      "bug_report.unavailable": {
+        "engine": "offline",
+        "source_hash": "56d3b3733beb1b5a",
+        "status": "draft",
+        "value_hash": "0a46e4dfad9428c8"
+      },
       "character.placeholder_note": {
         "engine": "offline",
         "source_hash": "c95136172e200ae3",
@@ -6048,12 +8694,6 @@
         "source_hash": "a4fe65264ef7dbb3",
         "status": "draft",
         "value_hash": "04b3403393a63b09"
-      },
-      "settings.report_bug.note": {
-        "engine": "offline",
-        "source_hash": "553e7e52f3dcd66f",
-        "status": "draft",
-        "value_hash": "9310f8857c13fc35"
       },
       "settings.sprite_filter": {
         "engine": "offline",
@@ -6525,6 +9165,672 @@
         "status": "draft",
         "value_hash": "97e8f105bb5d3fb0"
       },
+      "bug_report.bad_email": {
+        "engine": "offline",
+        "source_hash": "a383c29ffb685398",
+        "status": "draft",
+        "value_hash": "89ca6ee59943d06c"
+      },
+      "bug_report.crash": {
+        "engine": "offline",
+        "source_hash": "0566ed32f9de33ae",
+        "status": "draft",
+        "value_hash": "ca7c5592cef6537a"
+      },
+      "bug_report.details_hint": {
+        "engine": "offline",
+        "source_hash": "4bd861eadfd62712",
+        "status": "draft",
+        "value_hash": "10604e4995aa9bb7"
+      },
+      "bug_report.door": {
+        "engine": "offline",
+        "source_hash": "fbf247e43d3745e5",
+        "status": "draft",
+        "value_hash": "dd854dd8306d8470"
+      },
+      "bug_report.door.archives": {
+        "engine": "offline",
+        "source_hash": "e404aa80d8df4adb",
+        "status": "draft",
+        "value_hash": "2e2d07641c136a16"
+      },
+      "bug_report.door.art_pipeline": {
+        "engine": "offline",
+        "source_hash": "f3813331049fb5bf",
+        "status": "draft",
+        "value_hash": "f73e55b079d50ff5"
+      },
+      "bug_report.door.audio_visual": {
+        "engine": "offline",
+        "source_hash": "237dca12d000d688",
+        "status": "draft",
+        "value_hash": "a8cfa9e7833a9076"
+      },
+      "bug_report.door.camera": {
+        "engine": "offline",
+        "source_hash": "03494b0d1f803522",
+        "status": "draft",
+        "value_hash": "e2739c003676c14f"
+      },
+      "bug_report.door.combat": {
+        "engine": "offline",
+        "source_hash": "49fcf2c78b506b3e",
+        "status": "draft",
+        "value_hash": "2abddcb9466020a7"
+      },
+      "bug_report.door.coverage": {
+        "engine": "offline",
+        "source_hash": "523487a5de21adb5",
+        "status": "draft",
+        "value_hash": "150ec3a72a72e680"
+      },
+      "bug_report.door.debug": {
+        "engine": "offline",
+        "source_hash": "2b10f8ed08588247",
+        "status": "draft",
+        "value_hash": "9a3b230026d9c384"
+      },
+      "bug_report.door.dungeon": {
+        "engine": "offline",
+        "source_hash": "73054bd649a0cbbd",
+        "status": "draft",
+        "value_hash": "fde4ac9fffbeac1d"
+      },
+      "bug_report.door.edge_cases": {
+        "engine": "offline",
+        "source_hash": "d38813eff4f7f46e",
+        "status": "draft",
+        "value_hash": "ffa4f59b6cf4e509"
+      },
+      "bug_report.door.enemies": {
+        "engine": "offline",
+        "source_hash": "5ad26002ad2a7a70",
+        "status": "draft",
+        "value_hash": "ed172349b56cd68c"
+      },
+      "bug_report.door.feel": {
+        "engine": "offline",
+        "source_hash": "9957c458cde628e8",
+        "status": "draft",
+        "value_hash": "e8dc9142b0667006"
+      },
+      "bug_report.door.gear_ui": {
+        "engine": "offline",
+        "source_hash": "2465d46a98ac003b",
+        "status": "draft",
+        "value_hash": "9b30d127e452fb6f"
+      },
+      "bug_report.door.graphics": {
+        "engine": "offline",
+        "source_hash": "a874fca87cdd5e4e",
+        "status": "draft",
+        "value_hash": "d7cb18d29810ba14"
+      },
+      "bug_report.door.hub": {
+        "engine": "offline",
+        "source_hash": "ab350f8277bd7300",
+        "status": "draft",
+        "value_hash": "909d36e961186046"
+      },
+      "bug_report.door.input": {
+        "engine": "offline",
+        "source_hash": "36ecb4f8669133ce",
+        "status": "draft",
+        "value_hash": "a5a630f216d219d1"
+      },
+      "bug_report.door.interactables": {
+        "engine": "offline",
+        "source_hash": "f2cac9bba72682b1",
+        "status": "draft",
+        "value_hash": "92e247ba7beec07f"
+      },
+      "bug_report.door.inventory": {
+        "engine": "offline",
+        "source_hash": "6fd74d3040ea26e5",
+        "status": "draft",
+        "value_hash": "7d2dab48340c1411"
+      },
+      "bug_report.door.localization": {
+        "engine": "offline",
+        "source_hash": "031c2d79d71a06af",
+        "status": "draft",
+        "value_hash": "1c529e244cf962fa"
+      },
+      "bug_report.door.overview": {
+        "engine": "offline",
+        "source_hash": "d4b1ea5708dd5329",
+        "status": "draft",
+        "value_hash": "fe9f4ce030447148"
+      },
+      "bug_report.door.player": {
+        "engine": "offline",
+        "source_hash": "62341a9135e9cab8",
+        "status": "draft",
+        "value_hash": "9044c49e714ae2a0"
+      },
+      "bug_report.door.save_tech": {
+        "engine": "offline",
+        "source_hash": "40ff0f5b30fd7552",
+        "status": "draft",
+        "value_hash": "7d9202b839a5a3d4"
+      },
+      "bug_report.door.skills": {
+        "engine": "offline",
+        "source_hash": "66d0f523a379b2de",
+        "status": "draft",
+        "value_hash": "c9cddec592e0f898"
+      },
+      "bug_report.door.ui": {
+        "engine": "offline",
+        "source_hash": "ee6cfcb7ff966ea8",
+        "status": "draft",
+        "value_hash": "96f501608f3906ba"
+      },
+      "bug_report.door_none": {
+        "engine": "offline",
+        "source_hash": "dca5fa430c12f9e1",
+        "status": "draft",
+        "value_hash": "bf39c1947125322a"
+      },
+      "bug_report.dupe": {
+        "engine": "offline",
+        "source_hash": "a756624dd698834b",
+        "status": "draft",
+        "value_hash": "8d5e1ef35604ebc4"
+      },
+      "bug_report.email_hint": {
+        "engine": "offline",
+        "source_hash": "fcd5efd6819d1c0e",
+        "status": "draft",
+        "value_hash": "cf5aeb624154c00d"
+      },
+      "bug_report.failed": {
+        "engine": "offline",
+        "source_hash": "8f235fc53c3d248d",
+        "status": "draft",
+        "value_hash": "d8dff8875edd7d3d"
+      },
+      "bug_report.job": {
+        "engine": "offline",
+        "source_hash": "ad617a0fdd57e3f4",
+        "status": "draft",
+        "value_hash": "2eb7de0d307ed8ad"
+      },
+      "bug_report.job.archives.catalog": {
+        "engine": "offline",
+        "source_hash": "62901d9f6f40d94f",
+        "status": "draft",
+        "value_hash": "a37b5ac89c28bb2b"
+      },
+      "bug_report.job.archives.play": {
+        "engine": "offline",
+        "source_hash": "d5b54c8a8b9f72fc",
+        "status": "draft",
+        "value_hash": "92e54dde2508b53a"
+      },
+      "bug_report.job.archives.ui": {
+        "engine": "offline",
+        "source_hash": "e6b533c3d930d6af",
+        "status": "draft",
+        "value_hash": "6ebf4dcca5a6a8e7"
+      },
+      "bug_report.job.art_pipeline.content": {
+        "engine": "offline",
+        "source_hash": "ada97e6bd47363ed",
+        "status": "draft",
+        "value_hash": "6a30c47f3a0907ab"
+      },
+      "bug_report.job.art_pipeline.mesh": {
+        "engine": "offline",
+        "source_hash": "15a8b4a5b99a68fa",
+        "status": "draft",
+        "value_hash": "81677080df892909"
+      },
+      "bug_report.job.debug.anim_browser": {
+        "engine": "offline",
+        "source_hash": "953c8ece29e8bef5",
+        "status": "draft",
+        "value_hash": "4145c2720f012549"
+      },
+      "bug_report.job.debug.bench": {
+        "engine": "offline",
+        "source_hash": "9f2e7732a6956e5b",
+        "status": "draft",
+        "value_hash": "2908f5fe9d0806bd"
+      },
+      "bug_report.job.debug.menu": {
+        "engine": "offline",
+        "source_hash": "aac470ea5a5f6190",
+        "status": "draft",
+        "value_hash": "5523c5abb18b642a"
+      },
+      "bug_report.job.debug.playtest": {
+        "engine": "offline",
+        "source_hash": "08fc5880dc7e4073",
+        "status": "draft",
+        "value_hash": "689030bb2a7c078d"
+      },
+      "bug_report.job.debug.smokes": {
+        "engine": "offline",
+        "source_hash": "1d2e2736aadb80ea",
+        "status": "draft",
+        "value_hash": "6571ea2f19dbac8a"
+      },
+      "bug_report.job.dungeon.crystals": {
+        "engine": "offline",
+        "source_hash": "c541584a0b0269d4",
+        "status": "draft",
+        "value_hash": "00e913a03646481c"
+      },
+      "bug_report.job.dungeon.gates": {
+        "engine": "offline",
+        "source_hash": "c905b156747aaf61",
+        "status": "draft",
+        "value_hash": "37796d5e4a151b23"
+      },
+      "bug_report.job.dungeon.gen": {
+        "engine": "offline",
+        "source_hash": "497c456c72b0f0a9",
+        "status": "draft",
+        "value_hash": "757eeb27e3045af3"
+      },
+      "bug_report.job.dungeon.stream": {
+        "engine": "offline",
+        "source_hash": "a951c5945635e2d3",
+        "status": "draft",
+        "value_hash": "87a0b47c479fb741"
+      },
+      "bug_report.job.gear_ui.board": {
+        "engine": "offline",
+        "source_hash": "aaea7b7ed3a4c8ca",
+        "status": "draft",
+        "value_hash": "bfea9ace040095e6"
+      },
+      "bug_report.job.gear_ui.chrome": {
+        "engine": "offline",
+        "source_hash": "e540f3849f0d50c7",
+        "status": "draft",
+        "value_hash": "5a977a555a600579"
+      },
+      "bug_report.job.gear_ui.reequip": {
+        "engine": "offline",
+        "source_hash": "dbe4307ad0051e92",
+        "status": "draft",
+        "value_hash": "9cbe2d07582a6632"
+      },
+      "bug_report.job.gear_ui.stats": {
+        "engine": "offline",
+        "source_hash": "67fa33975f835715",
+        "status": "draft",
+        "value_hash": "5ee818e5cfd5d2d9"
+      },
+      "bug_report.job.graphics.actor": {
+        "engine": "offline",
+        "source_hash": "fb06918ff788337e",
+        "status": "draft",
+        "value_hash": "4ae30f9348166bc7"
+      },
+      "bug_report.job.graphics.buffer": {
+        "engine": "offline",
+        "source_hash": "e44193fd2d21722a",
+        "status": "draft",
+        "value_hash": "bc194150c79a2936"
+      },
+      "bug_report.job.graphics.env": {
+        "engine": "offline",
+        "source_hash": "9e471951a1b4106e",
+        "status": "draft",
+        "value_hash": "7f050af409e753d0"
+      },
+      "bug_report.job.graphics.ground": {
+        "engine": "offline",
+        "source_hash": "151bf493947164c7",
+        "status": "draft",
+        "value_hash": "500a9abfef288efc"
+      },
+      "bug_report.job.graphics.volume": {
+        "engine": "offline",
+        "source_hash": "b10fb966d72063f5",
+        "status": "draft",
+        "value_hash": "e141bfa854c94f19"
+      },
+      "bug_report.job.hub.bake": {
+        "engine": "offline",
+        "source_hash": "112fd4b90db00a90",
+        "status": "draft",
+        "value_hash": "31cf6c93fbbcf8b8"
+      },
+      "bug_report.job.hub.benches": {
+        "engine": "offline",
+        "source_hash": "b324ad0d4998736c",
+        "status": "draft",
+        "value_hash": "81dc5d9942ef2438"
+      },
+      "bug_report.job.hub.crystal": {
+        "engine": "offline",
+        "source_hash": "cee071721a78f008",
+        "status": "draft",
+        "value_hash": "174685997ffa9681"
+      },
+      "bug_report.job.hub.guild": {
+        "engine": "offline",
+        "source_hash": "87130a13f6558cea",
+        "status": "draft",
+        "value_hash": "f6770e1d63af3d0b"
+      },
+      "bug_report.job.hub.yard": {
+        "engine": "offline",
+        "source_hash": "63afcd034ec2f8fb",
+        "status": "draft",
+        "value_hash": "85804127f2e8b37b"
+      },
+      "bug_report.job.input.input_live": {
+        "engine": "offline",
+        "source_hash": "44f89bd82460e31b",
+        "status": "draft",
+        "value_hash": "2c0b088e3bf7b5f8"
+      },
+      "bug_report.job.input.kb_mouse": {
+        "engine": "offline",
+        "source_hash": "b76517b04cb4c536",
+        "status": "draft",
+        "value_hash": "3936fd34a55deb00"
+      },
+      "bug_report.job.input.platforms_gamepad": {
+        "engine": "offline",
+        "source_hash": "9c90e8b4df706fec",
+        "status": "draft",
+        "value_hash": "965b8ec46442558e"
+      },
+      "bug_report.job.input.rebind_prompts": {
+        "engine": "offline",
+        "source_hash": "42f03d920c986fa4",
+        "status": "draft",
+        "value_hash": "52f9cc4c135e813e"
+      },
+      "bug_report.job.input.web_touch": {
+        "engine": "offline",
+        "source_hash": "25a35084fbc3b3ce",
+        "status": "draft",
+        "value_hash": "36fa3953e789c3d6"
+      },
+      "bug_report.job.inventory.bag": {
+        "engine": "offline",
+        "source_hash": "b053c961f2acb0b9",
+        "status": "draft",
+        "value_hash": "76f222c3b72f61fc"
+      },
+      "bug_report.job.inventory.gear": {
+        "engine": "offline",
+        "source_hash": "025e996d6f6263f9",
+        "status": "draft",
+        "value_hash": "1c95cc30434eed45"
+      },
+      "bug_report.job.inventory.inventory_live": {
+        "engine": "offline",
+        "source_hash": "5c3e96d754ef5dbd",
+        "status": "draft",
+        "value_hash": "854de186a737ab15"
+      },
+      "bug_report.job.inventory.meta": {
+        "engine": "offline",
+        "source_hash": "10aaa1c17bd6dc2e",
+        "status": "draft",
+        "value_hash": "526c4b273424946a"
+      },
+      "bug_report.job.save_tech.benchmarks": {
+        "engine": "offline",
+        "source_hash": "9f2e7732a6956e5b",
+        "status": "draft",
+        "value_hash": "2908f5fe9d0806bd"
+      },
+      "bug_report.job.save_tech.persist": {
+        "engine": "offline",
+        "source_hash": "4e6370eae5c8146e",
+        "status": "draft",
+        "value_hash": "3db626105bba2984"
+      },
+      "bug_report.job.save_tech.runtime": {
+        "engine": "offline",
+        "source_hash": "364ec430e23fb5ad",
+        "status": "draft",
+        "value_hash": "0f3d9b4ef7fcdd77"
+      },
+      "bug_report.job.save_tech.web": {
+        "engine": "offline",
+        "source_hash": "becadca53ba1fbf6",
+        "status": "draft",
+        "value_hash": "0c94def00efb96dc"
+      },
+      "bug_report.job.ui.anvil": {
+        "engine": "offline",
+        "source_hash": "297fa03ced0b0de4",
+        "status": "draft",
+        "value_hash": "425f5ecbb0711e88"
+      },
+      "bug_report.job.ui.controls": {
+        "engine": "offline",
+        "source_hash": "28e0a4e8b0a5b844",
+        "status": "draft",
+        "value_hash": "9d30af26274af40e"
+      },
+      "bug_report.job.ui.extract": {
+        "engine": "offline",
+        "source_hash": "3ded2af71d1e6250",
+        "status": "draft",
+        "value_hash": "fb0db2b909e8a7b6"
+      },
+      "bug_report.job.ui.gear_entry": {
+        "engine": "offline",
+        "source_hash": "df29db63b77037cb",
+        "status": "draft",
+        "value_hash": "47249d5430acfdd5"
+      },
+      "bug_report.job.ui.ghost_shop": {
+        "engine": "offline",
+        "source_hash": "c9bcf17fcf7d55dc",
+        "status": "draft",
+        "value_hash": "7cae51c49ea2e362"
+      },
+      "bug_report.job.ui.hud": {
+        "engine": "offline",
+        "source_hash": "c40c747ee79e90e1",
+        "status": "draft",
+        "value_hash": "752790dd4ab75971"
+      },
+      "bug_report.job.ui.loadout": {
+        "engine": "offline",
+        "source_hash": "7455d4640a6d1d6d",
+        "status": "draft",
+        "value_hash": "dcaf9bdf734d6331"
+      },
+      "bug_report.job.ui.pause": {
+        "engine": "offline",
+        "source_hash": "c97090f9e1c5623d",
+        "status": "draft",
+        "value_hash": "924d0eaa204694ec"
+      },
+      "bug_report.job.ui.quest_board": {
+        "engine": "offline",
+        "source_hash": "a3f08d0592a85631",
+        "status": "draft",
+        "value_hash": "f42cf0ec1d0ff21f"
+      },
+      "bug_report.job.ui.recap": {
+        "engine": "offline",
+        "source_hash": "31056c37942fe322",
+        "status": "draft",
+        "value_hash": "93eabc5a68b65247"
+      },
+      "bug_report.job.ui.receptionist": {
+        "engine": "offline",
+        "source_hash": "ab63c0d065704040",
+        "status": "draft",
+        "value_hash": "c74fe1cd70ce7574"
+      },
+      "bug_report.job.ui.run_flow": {
+        "engine": "offline",
+        "source_hash": "da0c2a6f6bd835d7",
+        "status": "draft",
+        "value_hash": "7d4dbef13d47d181"
+      },
+      "bug_report.job.ui.style": {
+        "engine": "offline",
+        "source_hash": "7e744141b40ea550",
+        "status": "draft",
+        "value_hash": "8201c62b02c42d8a"
+      },
+      "bug_report.job.ui.theme": {
+        "engine": "offline",
+        "source_hash": "efb52e7172b77731",
+        "status": "draft",
+        "value_hash": "92d4c517463112e8"
+      },
+      "bug_report.job.ui.title_web": {
+        "engine": "offline",
+        "source_hash": "a95d267f257257b5",
+        "status": "draft",
+        "value_hash": "966e61fbf662e868"
+      },
+      "bug_report.job.ui.transitions": {
+        "engine": "offline",
+        "source_hash": "05ac25962292e8dd",
+        "status": "draft",
+        "value_hash": "de79ad7cb2bbdd6a"
+      },
+      "bug_report.job_none": {
+        "engine": "offline",
+        "source_hash": "018d43af1332fbfd",
+        "status": "draft",
+        "value_hash": "15c5c06156a62a17"
+      },
+      "bug_report.job_pick_door": {
+        "engine": "offline",
+        "source_hash": "addeb45ceb17bd4e",
+        "status": "draft",
+        "value_hash": "8811e85762544de7"
+      },
+      "bug_report.kind": {
+        "engine": "offline",
+        "source_hash": "9063ade78c90ef2c",
+        "status": "draft",
+        "value_hash": "9358e551f7b574bc"
+      },
+      "bug_report.kind_controls": {
+        "engine": "offline",
+        "source_hash": "fa09fd77c5634039",
+        "status": "draft",
+        "value_hash": "2db2db540c110dd6"
+      },
+      "bug_report.kind_crash": {
+        "engine": "offline",
+        "source_hash": "adfeae4ab44834b7",
+        "status": "draft",
+        "value_hash": "a25ef18fcda58992"
+      },
+      "bug_report.kind_looks_wrong": {
+        "engine": "offline",
+        "source_hash": "badeb43244f6c195",
+        "status": "draft",
+        "value_hash": "9c7ab0b798435a7b"
+      },
+      "bug_report.kind_other": {
+        "engine": "offline",
+        "source_hash": "cc72843144841a6f",
+        "status": "draft",
+        "value_hash": "b35251d7640e6a17"
+      },
+      "bug_report.kind_stuck": {
+        "engine": "offline",
+        "source_hash": "29d9f8be56b7d4e5",
+        "status": "draft",
+        "value_hash": "b64557375d43301c"
+      },
+      "bug_report.no_details": {
+        "engine": "offline",
+        "source_hash": "b27816379490fdcb",
+        "status": "draft",
+        "value_hash": "a0f8c082fb657cd6"
+      },
+      "bug_report.off": {
+        "engine": "offline",
+        "source_hash": "ca7981b46ecf2c17",
+        "status": "draft",
+        "value_hash": "8ebbcfe732f91d81"
+      },
+      "bug_report.offline": {
+        "engine": "offline",
+        "source_hash": "2528797b74085d5b",
+        "status": "draft",
+        "value_hash": "4e1867f4d5d31304"
+      },
+      "bug_report.on": {
+        "engine": "offline",
+        "source_hash": "130011756125313c",
+        "status": "draft",
+        "value_hash": "c40d733b7f39199d"
+      },
+      "bug_report.opt_in": {
+        "engine": "offline",
+        "source_hash": "4a9e888f1a02eead",
+        "status": "draft",
+        "value_hash": "4652b17c45b690c6"
+      },
+      "bug_report.privacy": {
+        "engine": "offline",
+        "source_hash": "9c3a7a044afc3a52",
+        "status": "draft",
+        "value_hash": "dcc2bba3ebc968f6"
+      },
+      "bug_report.rate": {
+        "engine": "offline",
+        "source_hash": "6f314585ae3e5e83",
+        "status": "draft",
+        "value_hash": "105d98aad8aa6ac7"
+      },
+      "bug_report.send": {
+        "engine": "offline",
+        "source_hash": "91f496adfd7cd4b8",
+        "status": "draft",
+        "value_hash": "8cfd66c59a25fadf"
+      },
+      "bug_report.sending": {
+        "engine": "offline",
+        "source_hash": "286a3af7348e8312",
+        "status": "draft",
+        "value_hash": "d983aab289a34106"
+      },
+      "bug_report.sent": {
+        "engine": "offline",
+        "source_hash": "d7c06b1d682baf20",
+        "status": "draft",
+        "value_hash": "9edf518f8649c463"
+      },
+      "bug_report.sent_dry": {
+        "engine": "offline",
+        "source_hash": "7209ddcce3598d85",
+        "status": "draft",
+        "value_hash": "96383e342209760e"
+      },
+      "bug_report.shot": {
+        "engine": "offline",
+        "source_hash": "17cf10d6a4c6f583",
+        "status": "draft",
+        "value_hash": "19861c02e9297d5f"
+      },
+      "bug_report.summary_hint": {
+        "engine": "offline",
+        "source_hash": "f537beca678fe113",
+        "status": "draft",
+        "value_hash": "2725c3ffe7ed5792"
+      },
+      "bug_report.unavailable": {
+        "engine": "offline",
+        "source_hash": "56d3b3733beb1b5a",
+        "status": "draft",
+        "value_hash": "0a46e4dfad9428c8"
+      },
       "character.placeholder_note": {
         "engine": "offline",
         "source_hash": "c95136172e200ae3",
@@ -7622,12 +10928,6 @@
         "source_hash": "a4fe65264ef7dbb3",
         "status": "draft",
         "value_hash": "04b3403393a63b09"
-      },
-      "settings.report_bug.note": {
-        "engine": "offline",
-        "source_hash": "553e7e52f3dcd66f",
-        "status": "draft",
-        "value_hash": "9310f8857c13fc35"
       },
       "settings.sprite_filter": {
         "engine": "offline",
@@ -8099,6 +11399,672 @@
         "status": "draft",
         "value_hash": "97e8f105bb5d3fb0"
       },
+      "bug_report.bad_email": {
+        "engine": "offline",
+        "source_hash": "a383c29ffb685398",
+        "status": "draft",
+        "value_hash": "89ca6ee59943d06c"
+      },
+      "bug_report.crash": {
+        "engine": "offline",
+        "source_hash": "0566ed32f9de33ae",
+        "status": "draft",
+        "value_hash": "ca7c5592cef6537a"
+      },
+      "bug_report.details_hint": {
+        "engine": "offline",
+        "source_hash": "4bd861eadfd62712",
+        "status": "draft",
+        "value_hash": "10604e4995aa9bb7"
+      },
+      "bug_report.door": {
+        "engine": "offline",
+        "source_hash": "fbf247e43d3745e5",
+        "status": "draft",
+        "value_hash": "dd854dd8306d8470"
+      },
+      "bug_report.door.archives": {
+        "engine": "offline",
+        "source_hash": "e404aa80d8df4adb",
+        "status": "draft",
+        "value_hash": "2e2d07641c136a16"
+      },
+      "bug_report.door.art_pipeline": {
+        "engine": "offline",
+        "source_hash": "f3813331049fb5bf",
+        "status": "draft",
+        "value_hash": "f73e55b079d50ff5"
+      },
+      "bug_report.door.audio_visual": {
+        "engine": "offline",
+        "source_hash": "237dca12d000d688",
+        "status": "draft",
+        "value_hash": "a8cfa9e7833a9076"
+      },
+      "bug_report.door.camera": {
+        "engine": "offline",
+        "source_hash": "03494b0d1f803522",
+        "status": "draft",
+        "value_hash": "e2739c003676c14f"
+      },
+      "bug_report.door.combat": {
+        "engine": "offline",
+        "source_hash": "49fcf2c78b506b3e",
+        "status": "draft",
+        "value_hash": "2abddcb9466020a7"
+      },
+      "bug_report.door.coverage": {
+        "engine": "offline",
+        "source_hash": "523487a5de21adb5",
+        "status": "draft",
+        "value_hash": "150ec3a72a72e680"
+      },
+      "bug_report.door.debug": {
+        "engine": "offline",
+        "source_hash": "2b10f8ed08588247",
+        "status": "draft",
+        "value_hash": "9a3b230026d9c384"
+      },
+      "bug_report.door.dungeon": {
+        "engine": "offline",
+        "source_hash": "73054bd649a0cbbd",
+        "status": "draft",
+        "value_hash": "fde4ac9fffbeac1d"
+      },
+      "bug_report.door.edge_cases": {
+        "engine": "offline",
+        "source_hash": "d38813eff4f7f46e",
+        "status": "draft",
+        "value_hash": "ffa4f59b6cf4e509"
+      },
+      "bug_report.door.enemies": {
+        "engine": "offline",
+        "source_hash": "5ad26002ad2a7a70",
+        "status": "draft",
+        "value_hash": "ed172349b56cd68c"
+      },
+      "bug_report.door.feel": {
+        "engine": "offline",
+        "source_hash": "9957c458cde628e8",
+        "status": "draft",
+        "value_hash": "e8dc9142b0667006"
+      },
+      "bug_report.door.gear_ui": {
+        "engine": "offline",
+        "source_hash": "2465d46a98ac003b",
+        "status": "draft",
+        "value_hash": "9b30d127e452fb6f"
+      },
+      "bug_report.door.graphics": {
+        "engine": "offline",
+        "source_hash": "a874fca87cdd5e4e",
+        "status": "draft",
+        "value_hash": "d7cb18d29810ba14"
+      },
+      "bug_report.door.hub": {
+        "engine": "offline",
+        "source_hash": "ab350f8277bd7300",
+        "status": "draft",
+        "value_hash": "909d36e961186046"
+      },
+      "bug_report.door.input": {
+        "engine": "offline",
+        "source_hash": "36ecb4f8669133ce",
+        "status": "draft",
+        "value_hash": "a5a630f216d219d1"
+      },
+      "bug_report.door.interactables": {
+        "engine": "offline",
+        "source_hash": "f2cac9bba72682b1",
+        "status": "draft",
+        "value_hash": "92e247ba7beec07f"
+      },
+      "bug_report.door.inventory": {
+        "engine": "offline",
+        "source_hash": "6fd74d3040ea26e5",
+        "status": "draft",
+        "value_hash": "7d2dab48340c1411"
+      },
+      "bug_report.door.localization": {
+        "engine": "offline",
+        "source_hash": "031c2d79d71a06af",
+        "status": "draft",
+        "value_hash": "1c529e244cf962fa"
+      },
+      "bug_report.door.overview": {
+        "engine": "offline",
+        "source_hash": "d4b1ea5708dd5329",
+        "status": "draft",
+        "value_hash": "fe9f4ce030447148"
+      },
+      "bug_report.door.player": {
+        "engine": "offline",
+        "source_hash": "62341a9135e9cab8",
+        "status": "draft",
+        "value_hash": "9044c49e714ae2a0"
+      },
+      "bug_report.door.save_tech": {
+        "engine": "offline",
+        "source_hash": "40ff0f5b30fd7552",
+        "status": "draft",
+        "value_hash": "7d9202b839a5a3d4"
+      },
+      "bug_report.door.skills": {
+        "engine": "offline",
+        "source_hash": "66d0f523a379b2de",
+        "status": "draft",
+        "value_hash": "c9cddec592e0f898"
+      },
+      "bug_report.door.ui": {
+        "engine": "offline",
+        "source_hash": "ee6cfcb7ff966ea8",
+        "status": "draft",
+        "value_hash": "96f501608f3906ba"
+      },
+      "bug_report.door_none": {
+        "engine": "offline",
+        "source_hash": "dca5fa430c12f9e1",
+        "status": "draft",
+        "value_hash": "bf39c1947125322a"
+      },
+      "bug_report.dupe": {
+        "engine": "offline",
+        "source_hash": "a756624dd698834b",
+        "status": "draft",
+        "value_hash": "8d5e1ef35604ebc4"
+      },
+      "bug_report.email_hint": {
+        "engine": "offline",
+        "source_hash": "fcd5efd6819d1c0e",
+        "status": "draft",
+        "value_hash": "cf5aeb624154c00d"
+      },
+      "bug_report.failed": {
+        "engine": "offline",
+        "source_hash": "8f235fc53c3d248d",
+        "status": "draft",
+        "value_hash": "d8dff8875edd7d3d"
+      },
+      "bug_report.job": {
+        "engine": "offline",
+        "source_hash": "ad617a0fdd57e3f4",
+        "status": "draft",
+        "value_hash": "2eb7de0d307ed8ad"
+      },
+      "bug_report.job.archives.catalog": {
+        "engine": "offline",
+        "source_hash": "62901d9f6f40d94f",
+        "status": "draft",
+        "value_hash": "a37b5ac89c28bb2b"
+      },
+      "bug_report.job.archives.play": {
+        "engine": "offline",
+        "source_hash": "d5b54c8a8b9f72fc",
+        "status": "draft",
+        "value_hash": "92e54dde2508b53a"
+      },
+      "bug_report.job.archives.ui": {
+        "engine": "offline",
+        "source_hash": "e6b533c3d930d6af",
+        "status": "draft",
+        "value_hash": "6ebf4dcca5a6a8e7"
+      },
+      "bug_report.job.art_pipeline.content": {
+        "engine": "offline",
+        "source_hash": "ada97e6bd47363ed",
+        "status": "draft",
+        "value_hash": "6a30c47f3a0907ab"
+      },
+      "bug_report.job.art_pipeline.mesh": {
+        "engine": "offline",
+        "source_hash": "15a8b4a5b99a68fa",
+        "status": "draft",
+        "value_hash": "81677080df892909"
+      },
+      "bug_report.job.debug.anim_browser": {
+        "engine": "offline",
+        "source_hash": "953c8ece29e8bef5",
+        "status": "draft",
+        "value_hash": "4145c2720f012549"
+      },
+      "bug_report.job.debug.bench": {
+        "engine": "offline",
+        "source_hash": "9f2e7732a6956e5b",
+        "status": "draft",
+        "value_hash": "2908f5fe9d0806bd"
+      },
+      "bug_report.job.debug.menu": {
+        "engine": "offline",
+        "source_hash": "aac470ea5a5f6190",
+        "status": "draft",
+        "value_hash": "5523c5abb18b642a"
+      },
+      "bug_report.job.debug.playtest": {
+        "engine": "offline",
+        "source_hash": "08fc5880dc7e4073",
+        "status": "draft",
+        "value_hash": "689030bb2a7c078d"
+      },
+      "bug_report.job.debug.smokes": {
+        "engine": "offline",
+        "source_hash": "1d2e2736aadb80ea",
+        "status": "draft",
+        "value_hash": "6571ea2f19dbac8a"
+      },
+      "bug_report.job.dungeon.crystals": {
+        "engine": "offline",
+        "source_hash": "c541584a0b0269d4",
+        "status": "draft",
+        "value_hash": "00e913a03646481c"
+      },
+      "bug_report.job.dungeon.gates": {
+        "engine": "offline",
+        "source_hash": "c905b156747aaf61",
+        "status": "draft",
+        "value_hash": "37796d5e4a151b23"
+      },
+      "bug_report.job.dungeon.gen": {
+        "engine": "offline",
+        "source_hash": "497c456c72b0f0a9",
+        "status": "draft",
+        "value_hash": "757eeb27e3045af3"
+      },
+      "bug_report.job.dungeon.stream": {
+        "engine": "offline",
+        "source_hash": "a951c5945635e2d3",
+        "status": "draft",
+        "value_hash": "87a0b47c479fb741"
+      },
+      "bug_report.job.gear_ui.board": {
+        "engine": "offline",
+        "source_hash": "aaea7b7ed3a4c8ca",
+        "status": "draft",
+        "value_hash": "bfea9ace040095e6"
+      },
+      "bug_report.job.gear_ui.chrome": {
+        "engine": "offline",
+        "source_hash": "e540f3849f0d50c7",
+        "status": "draft",
+        "value_hash": "5a977a555a600579"
+      },
+      "bug_report.job.gear_ui.reequip": {
+        "engine": "offline",
+        "source_hash": "dbe4307ad0051e92",
+        "status": "draft",
+        "value_hash": "9cbe2d07582a6632"
+      },
+      "bug_report.job.gear_ui.stats": {
+        "engine": "offline",
+        "source_hash": "67fa33975f835715",
+        "status": "draft",
+        "value_hash": "5ee818e5cfd5d2d9"
+      },
+      "bug_report.job.graphics.actor": {
+        "engine": "offline",
+        "source_hash": "fb06918ff788337e",
+        "status": "draft",
+        "value_hash": "4ae30f9348166bc7"
+      },
+      "bug_report.job.graphics.buffer": {
+        "engine": "offline",
+        "source_hash": "e44193fd2d21722a",
+        "status": "draft",
+        "value_hash": "bc194150c79a2936"
+      },
+      "bug_report.job.graphics.env": {
+        "engine": "offline",
+        "source_hash": "9e471951a1b4106e",
+        "status": "draft",
+        "value_hash": "7f050af409e753d0"
+      },
+      "bug_report.job.graphics.ground": {
+        "engine": "offline",
+        "source_hash": "151bf493947164c7",
+        "status": "draft",
+        "value_hash": "500a9abfef288efc"
+      },
+      "bug_report.job.graphics.volume": {
+        "engine": "offline",
+        "source_hash": "b10fb966d72063f5",
+        "status": "draft",
+        "value_hash": "e141bfa854c94f19"
+      },
+      "bug_report.job.hub.bake": {
+        "engine": "offline",
+        "source_hash": "112fd4b90db00a90",
+        "status": "draft",
+        "value_hash": "31cf6c93fbbcf8b8"
+      },
+      "bug_report.job.hub.benches": {
+        "engine": "offline",
+        "source_hash": "b324ad0d4998736c",
+        "status": "draft",
+        "value_hash": "81dc5d9942ef2438"
+      },
+      "bug_report.job.hub.crystal": {
+        "engine": "offline",
+        "source_hash": "cee071721a78f008",
+        "status": "draft",
+        "value_hash": "174685997ffa9681"
+      },
+      "bug_report.job.hub.guild": {
+        "engine": "offline",
+        "source_hash": "87130a13f6558cea",
+        "status": "draft",
+        "value_hash": "f6770e1d63af3d0b"
+      },
+      "bug_report.job.hub.yard": {
+        "engine": "offline",
+        "source_hash": "63afcd034ec2f8fb",
+        "status": "draft",
+        "value_hash": "85804127f2e8b37b"
+      },
+      "bug_report.job.input.input_live": {
+        "engine": "offline",
+        "source_hash": "44f89bd82460e31b",
+        "status": "draft",
+        "value_hash": "2c0b088e3bf7b5f8"
+      },
+      "bug_report.job.input.kb_mouse": {
+        "engine": "offline",
+        "source_hash": "b76517b04cb4c536",
+        "status": "draft",
+        "value_hash": "3936fd34a55deb00"
+      },
+      "bug_report.job.input.platforms_gamepad": {
+        "engine": "offline",
+        "source_hash": "9c90e8b4df706fec",
+        "status": "draft",
+        "value_hash": "965b8ec46442558e"
+      },
+      "bug_report.job.input.rebind_prompts": {
+        "engine": "offline",
+        "source_hash": "42f03d920c986fa4",
+        "status": "draft",
+        "value_hash": "52f9cc4c135e813e"
+      },
+      "bug_report.job.input.web_touch": {
+        "engine": "offline",
+        "source_hash": "25a35084fbc3b3ce",
+        "status": "draft",
+        "value_hash": "36fa3953e789c3d6"
+      },
+      "bug_report.job.inventory.bag": {
+        "engine": "offline",
+        "source_hash": "b053c961f2acb0b9",
+        "status": "draft",
+        "value_hash": "76f222c3b72f61fc"
+      },
+      "bug_report.job.inventory.gear": {
+        "engine": "offline",
+        "source_hash": "025e996d6f6263f9",
+        "status": "draft",
+        "value_hash": "1c95cc30434eed45"
+      },
+      "bug_report.job.inventory.inventory_live": {
+        "engine": "offline",
+        "source_hash": "5c3e96d754ef5dbd",
+        "status": "draft",
+        "value_hash": "854de186a737ab15"
+      },
+      "bug_report.job.inventory.meta": {
+        "engine": "offline",
+        "source_hash": "10aaa1c17bd6dc2e",
+        "status": "draft",
+        "value_hash": "526c4b273424946a"
+      },
+      "bug_report.job.save_tech.benchmarks": {
+        "engine": "offline",
+        "source_hash": "9f2e7732a6956e5b",
+        "status": "draft",
+        "value_hash": "2908f5fe9d0806bd"
+      },
+      "bug_report.job.save_tech.persist": {
+        "engine": "offline",
+        "source_hash": "4e6370eae5c8146e",
+        "status": "draft",
+        "value_hash": "3db626105bba2984"
+      },
+      "bug_report.job.save_tech.runtime": {
+        "engine": "offline",
+        "source_hash": "364ec430e23fb5ad",
+        "status": "draft",
+        "value_hash": "0f3d9b4ef7fcdd77"
+      },
+      "bug_report.job.save_tech.web": {
+        "engine": "offline",
+        "source_hash": "becadca53ba1fbf6",
+        "status": "draft",
+        "value_hash": "0c94def00efb96dc"
+      },
+      "bug_report.job.ui.anvil": {
+        "engine": "offline",
+        "source_hash": "297fa03ced0b0de4",
+        "status": "draft",
+        "value_hash": "425f5ecbb0711e88"
+      },
+      "bug_report.job.ui.controls": {
+        "engine": "offline",
+        "source_hash": "28e0a4e8b0a5b844",
+        "status": "draft",
+        "value_hash": "9d30af26274af40e"
+      },
+      "bug_report.job.ui.extract": {
+        "engine": "offline",
+        "source_hash": "3ded2af71d1e6250",
+        "status": "draft",
+        "value_hash": "fb0db2b909e8a7b6"
+      },
+      "bug_report.job.ui.gear_entry": {
+        "engine": "offline",
+        "source_hash": "df29db63b77037cb",
+        "status": "draft",
+        "value_hash": "47249d5430acfdd5"
+      },
+      "bug_report.job.ui.ghost_shop": {
+        "engine": "offline",
+        "source_hash": "c9bcf17fcf7d55dc",
+        "status": "draft",
+        "value_hash": "7cae51c49ea2e362"
+      },
+      "bug_report.job.ui.hud": {
+        "engine": "offline",
+        "source_hash": "c40c747ee79e90e1",
+        "status": "draft",
+        "value_hash": "752790dd4ab75971"
+      },
+      "bug_report.job.ui.loadout": {
+        "engine": "offline",
+        "source_hash": "7455d4640a6d1d6d",
+        "status": "draft",
+        "value_hash": "dcaf9bdf734d6331"
+      },
+      "bug_report.job.ui.pause": {
+        "engine": "offline",
+        "source_hash": "c97090f9e1c5623d",
+        "status": "draft",
+        "value_hash": "924d0eaa204694ec"
+      },
+      "bug_report.job.ui.quest_board": {
+        "engine": "offline",
+        "source_hash": "a3f08d0592a85631",
+        "status": "draft",
+        "value_hash": "f42cf0ec1d0ff21f"
+      },
+      "bug_report.job.ui.recap": {
+        "engine": "offline",
+        "source_hash": "31056c37942fe322",
+        "status": "draft",
+        "value_hash": "93eabc5a68b65247"
+      },
+      "bug_report.job.ui.receptionist": {
+        "engine": "offline",
+        "source_hash": "ab63c0d065704040",
+        "status": "draft",
+        "value_hash": "c74fe1cd70ce7574"
+      },
+      "bug_report.job.ui.run_flow": {
+        "engine": "offline",
+        "source_hash": "da0c2a6f6bd835d7",
+        "status": "draft",
+        "value_hash": "7d4dbef13d47d181"
+      },
+      "bug_report.job.ui.style": {
+        "engine": "offline",
+        "source_hash": "7e744141b40ea550",
+        "status": "draft",
+        "value_hash": "8201c62b02c42d8a"
+      },
+      "bug_report.job.ui.theme": {
+        "engine": "offline",
+        "source_hash": "efb52e7172b77731",
+        "status": "draft",
+        "value_hash": "92d4c517463112e8"
+      },
+      "bug_report.job.ui.title_web": {
+        "engine": "offline",
+        "source_hash": "a95d267f257257b5",
+        "status": "draft",
+        "value_hash": "966e61fbf662e868"
+      },
+      "bug_report.job.ui.transitions": {
+        "engine": "offline",
+        "source_hash": "05ac25962292e8dd",
+        "status": "draft",
+        "value_hash": "de79ad7cb2bbdd6a"
+      },
+      "bug_report.job_none": {
+        "engine": "offline",
+        "source_hash": "018d43af1332fbfd",
+        "status": "draft",
+        "value_hash": "15c5c06156a62a17"
+      },
+      "bug_report.job_pick_door": {
+        "engine": "offline",
+        "source_hash": "addeb45ceb17bd4e",
+        "status": "draft",
+        "value_hash": "8811e85762544de7"
+      },
+      "bug_report.kind": {
+        "engine": "offline",
+        "source_hash": "9063ade78c90ef2c",
+        "status": "draft",
+        "value_hash": "9358e551f7b574bc"
+      },
+      "bug_report.kind_controls": {
+        "engine": "offline",
+        "source_hash": "fa09fd77c5634039",
+        "status": "draft",
+        "value_hash": "2db2db540c110dd6"
+      },
+      "bug_report.kind_crash": {
+        "engine": "offline",
+        "source_hash": "adfeae4ab44834b7",
+        "status": "draft",
+        "value_hash": "a25ef18fcda58992"
+      },
+      "bug_report.kind_looks_wrong": {
+        "engine": "offline",
+        "source_hash": "badeb43244f6c195",
+        "status": "draft",
+        "value_hash": "9c7ab0b798435a7b"
+      },
+      "bug_report.kind_other": {
+        "engine": "offline",
+        "source_hash": "cc72843144841a6f",
+        "status": "draft",
+        "value_hash": "b35251d7640e6a17"
+      },
+      "bug_report.kind_stuck": {
+        "engine": "offline",
+        "source_hash": "29d9f8be56b7d4e5",
+        "status": "draft",
+        "value_hash": "b64557375d43301c"
+      },
+      "bug_report.no_details": {
+        "engine": "offline",
+        "source_hash": "b27816379490fdcb",
+        "status": "draft",
+        "value_hash": "a0f8c082fb657cd6"
+      },
+      "bug_report.off": {
+        "engine": "offline",
+        "source_hash": "ca7981b46ecf2c17",
+        "status": "draft",
+        "value_hash": "8ebbcfe732f91d81"
+      },
+      "bug_report.offline": {
+        "engine": "offline",
+        "source_hash": "2528797b74085d5b",
+        "status": "draft",
+        "value_hash": "4e1867f4d5d31304"
+      },
+      "bug_report.on": {
+        "engine": "offline",
+        "source_hash": "130011756125313c",
+        "status": "draft",
+        "value_hash": "c40d733b7f39199d"
+      },
+      "bug_report.opt_in": {
+        "engine": "offline",
+        "source_hash": "4a9e888f1a02eead",
+        "status": "draft",
+        "value_hash": "4652b17c45b690c6"
+      },
+      "bug_report.privacy": {
+        "engine": "offline",
+        "source_hash": "9c3a7a044afc3a52",
+        "status": "draft",
+        "value_hash": "dcc2bba3ebc968f6"
+      },
+      "bug_report.rate": {
+        "engine": "offline",
+        "source_hash": "6f314585ae3e5e83",
+        "status": "draft",
+        "value_hash": "105d98aad8aa6ac7"
+      },
+      "bug_report.send": {
+        "engine": "offline",
+        "source_hash": "91f496adfd7cd4b8",
+        "status": "draft",
+        "value_hash": "8cfd66c59a25fadf"
+      },
+      "bug_report.sending": {
+        "engine": "offline",
+        "source_hash": "286a3af7348e8312",
+        "status": "draft",
+        "value_hash": "d983aab289a34106"
+      },
+      "bug_report.sent": {
+        "engine": "offline",
+        "source_hash": "d7c06b1d682baf20",
+        "status": "draft",
+        "value_hash": "9edf518f8649c463"
+      },
+      "bug_report.sent_dry": {
+        "engine": "offline",
+        "source_hash": "7209ddcce3598d85",
+        "status": "draft",
+        "value_hash": "96383e342209760e"
+      },
+      "bug_report.shot": {
+        "engine": "offline",
+        "source_hash": "17cf10d6a4c6f583",
+        "status": "draft",
+        "value_hash": "19861c02e9297d5f"
+      },
+      "bug_report.summary_hint": {
+        "engine": "offline",
+        "source_hash": "f537beca678fe113",
+        "status": "draft",
+        "value_hash": "2725c3ffe7ed5792"
+      },
+      "bug_report.unavailable": {
+        "engine": "offline",
+        "source_hash": "56d3b3733beb1b5a",
+        "status": "draft",
+        "value_hash": "0a46e4dfad9428c8"
+      },
       "character.placeholder_note": {
         "engine": "offline",
         "source_hash": "c95136172e200ae3",
@@ -9196,12 +13162,6 @@
         "source_hash": "a4fe65264ef7dbb3",
         "status": "draft",
         "value_hash": "04b3403393a63b09"
-      },
-      "settings.report_bug.note": {
-        "engine": "offline",
-        "source_hash": "553e7e52f3dcd66f",
-        "status": "draft",
-        "value_hash": "9310f8857c13fc35"
       },
       "settings.sprite_filter": {
         "engine": "offline",
@@ -9673,6 +13633,672 @@
         "status": "draft",
         "value_hash": "97e8f105bb5d3fb0"
       },
+      "bug_report.bad_email": {
+        "engine": "offline",
+        "source_hash": "a383c29ffb685398",
+        "status": "draft",
+        "value_hash": "89ca6ee59943d06c"
+      },
+      "bug_report.crash": {
+        "engine": "offline",
+        "source_hash": "0566ed32f9de33ae",
+        "status": "draft",
+        "value_hash": "ca7c5592cef6537a"
+      },
+      "bug_report.details_hint": {
+        "engine": "offline",
+        "source_hash": "4bd861eadfd62712",
+        "status": "draft",
+        "value_hash": "10604e4995aa9bb7"
+      },
+      "bug_report.door": {
+        "engine": "offline",
+        "source_hash": "fbf247e43d3745e5",
+        "status": "draft",
+        "value_hash": "dd854dd8306d8470"
+      },
+      "bug_report.door.archives": {
+        "engine": "offline",
+        "source_hash": "e404aa80d8df4adb",
+        "status": "draft",
+        "value_hash": "2e2d07641c136a16"
+      },
+      "bug_report.door.art_pipeline": {
+        "engine": "offline",
+        "source_hash": "f3813331049fb5bf",
+        "status": "draft",
+        "value_hash": "f73e55b079d50ff5"
+      },
+      "bug_report.door.audio_visual": {
+        "engine": "offline",
+        "source_hash": "237dca12d000d688",
+        "status": "draft",
+        "value_hash": "a8cfa9e7833a9076"
+      },
+      "bug_report.door.camera": {
+        "engine": "offline",
+        "source_hash": "03494b0d1f803522",
+        "status": "draft",
+        "value_hash": "e2739c003676c14f"
+      },
+      "bug_report.door.combat": {
+        "engine": "offline",
+        "source_hash": "49fcf2c78b506b3e",
+        "status": "draft",
+        "value_hash": "2abddcb9466020a7"
+      },
+      "bug_report.door.coverage": {
+        "engine": "offline",
+        "source_hash": "523487a5de21adb5",
+        "status": "draft",
+        "value_hash": "150ec3a72a72e680"
+      },
+      "bug_report.door.debug": {
+        "engine": "offline",
+        "source_hash": "2b10f8ed08588247",
+        "status": "draft",
+        "value_hash": "9a3b230026d9c384"
+      },
+      "bug_report.door.dungeon": {
+        "engine": "offline",
+        "source_hash": "73054bd649a0cbbd",
+        "status": "draft",
+        "value_hash": "fde4ac9fffbeac1d"
+      },
+      "bug_report.door.edge_cases": {
+        "engine": "offline",
+        "source_hash": "d38813eff4f7f46e",
+        "status": "draft",
+        "value_hash": "ffa4f59b6cf4e509"
+      },
+      "bug_report.door.enemies": {
+        "engine": "offline",
+        "source_hash": "5ad26002ad2a7a70",
+        "status": "draft",
+        "value_hash": "ed172349b56cd68c"
+      },
+      "bug_report.door.feel": {
+        "engine": "offline",
+        "source_hash": "9957c458cde628e8",
+        "status": "draft",
+        "value_hash": "e8dc9142b0667006"
+      },
+      "bug_report.door.gear_ui": {
+        "engine": "offline",
+        "source_hash": "2465d46a98ac003b",
+        "status": "draft",
+        "value_hash": "9b30d127e452fb6f"
+      },
+      "bug_report.door.graphics": {
+        "engine": "offline",
+        "source_hash": "a874fca87cdd5e4e",
+        "status": "draft",
+        "value_hash": "d7cb18d29810ba14"
+      },
+      "bug_report.door.hub": {
+        "engine": "offline",
+        "source_hash": "ab350f8277bd7300",
+        "status": "draft",
+        "value_hash": "909d36e961186046"
+      },
+      "bug_report.door.input": {
+        "engine": "offline",
+        "source_hash": "36ecb4f8669133ce",
+        "status": "draft",
+        "value_hash": "a5a630f216d219d1"
+      },
+      "bug_report.door.interactables": {
+        "engine": "offline",
+        "source_hash": "f2cac9bba72682b1",
+        "status": "draft",
+        "value_hash": "92e247ba7beec07f"
+      },
+      "bug_report.door.inventory": {
+        "engine": "offline",
+        "source_hash": "6fd74d3040ea26e5",
+        "status": "draft",
+        "value_hash": "7d2dab48340c1411"
+      },
+      "bug_report.door.localization": {
+        "engine": "offline",
+        "source_hash": "031c2d79d71a06af",
+        "status": "draft",
+        "value_hash": "1c529e244cf962fa"
+      },
+      "bug_report.door.overview": {
+        "engine": "offline",
+        "source_hash": "d4b1ea5708dd5329",
+        "status": "draft",
+        "value_hash": "fe9f4ce030447148"
+      },
+      "bug_report.door.player": {
+        "engine": "offline",
+        "source_hash": "62341a9135e9cab8",
+        "status": "draft",
+        "value_hash": "9044c49e714ae2a0"
+      },
+      "bug_report.door.save_tech": {
+        "engine": "offline",
+        "source_hash": "40ff0f5b30fd7552",
+        "status": "draft",
+        "value_hash": "7d9202b839a5a3d4"
+      },
+      "bug_report.door.skills": {
+        "engine": "offline",
+        "source_hash": "66d0f523a379b2de",
+        "status": "draft",
+        "value_hash": "c9cddec592e0f898"
+      },
+      "bug_report.door.ui": {
+        "engine": "offline",
+        "source_hash": "ee6cfcb7ff966ea8",
+        "status": "draft",
+        "value_hash": "96f501608f3906ba"
+      },
+      "bug_report.door_none": {
+        "engine": "offline",
+        "source_hash": "dca5fa430c12f9e1",
+        "status": "draft",
+        "value_hash": "bf39c1947125322a"
+      },
+      "bug_report.dupe": {
+        "engine": "offline",
+        "source_hash": "a756624dd698834b",
+        "status": "draft",
+        "value_hash": "8d5e1ef35604ebc4"
+      },
+      "bug_report.email_hint": {
+        "engine": "offline",
+        "source_hash": "fcd5efd6819d1c0e",
+        "status": "draft",
+        "value_hash": "cf5aeb624154c00d"
+      },
+      "bug_report.failed": {
+        "engine": "offline",
+        "source_hash": "8f235fc53c3d248d",
+        "status": "draft",
+        "value_hash": "d8dff8875edd7d3d"
+      },
+      "bug_report.job": {
+        "engine": "offline",
+        "source_hash": "ad617a0fdd57e3f4",
+        "status": "draft",
+        "value_hash": "2eb7de0d307ed8ad"
+      },
+      "bug_report.job.archives.catalog": {
+        "engine": "offline",
+        "source_hash": "62901d9f6f40d94f",
+        "status": "draft",
+        "value_hash": "a37b5ac89c28bb2b"
+      },
+      "bug_report.job.archives.play": {
+        "engine": "offline",
+        "source_hash": "d5b54c8a8b9f72fc",
+        "status": "draft",
+        "value_hash": "92e54dde2508b53a"
+      },
+      "bug_report.job.archives.ui": {
+        "engine": "offline",
+        "source_hash": "e6b533c3d930d6af",
+        "status": "draft",
+        "value_hash": "6ebf4dcca5a6a8e7"
+      },
+      "bug_report.job.art_pipeline.content": {
+        "engine": "offline",
+        "source_hash": "ada97e6bd47363ed",
+        "status": "draft",
+        "value_hash": "6a30c47f3a0907ab"
+      },
+      "bug_report.job.art_pipeline.mesh": {
+        "engine": "offline",
+        "source_hash": "15a8b4a5b99a68fa",
+        "status": "draft",
+        "value_hash": "81677080df892909"
+      },
+      "bug_report.job.debug.anim_browser": {
+        "engine": "offline",
+        "source_hash": "953c8ece29e8bef5",
+        "status": "draft",
+        "value_hash": "4145c2720f012549"
+      },
+      "bug_report.job.debug.bench": {
+        "engine": "offline",
+        "source_hash": "9f2e7732a6956e5b",
+        "status": "draft",
+        "value_hash": "2908f5fe9d0806bd"
+      },
+      "bug_report.job.debug.menu": {
+        "engine": "offline",
+        "source_hash": "aac470ea5a5f6190",
+        "status": "draft",
+        "value_hash": "5523c5abb18b642a"
+      },
+      "bug_report.job.debug.playtest": {
+        "engine": "offline",
+        "source_hash": "08fc5880dc7e4073",
+        "status": "draft",
+        "value_hash": "689030bb2a7c078d"
+      },
+      "bug_report.job.debug.smokes": {
+        "engine": "offline",
+        "source_hash": "1d2e2736aadb80ea",
+        "status": "draft",
+        "value_hash": "6571ea2f19dbac8a"
+      },
+      "bug_report.job.dungeon.crystals": {
+        "engine": "offline",
+        "source_hash": "c541584a0b0269d4",
+        "status": "draft",
+        "value_hash": "00e913a03646481c"
+      },
+      "bug_report.job.dungeon.gates": {
+        "engine": "offline",
+        "source_hash": "c905b156747aaf61",
+        "status": "draft",
+        "value_hash": "37796d5e4a151b23"
+      },
+      "bug_report.job.dungeon.gen": {
+        "engine": "offline",
+        "source_hash": "497c456c72b0f0a9",
+        "status": "draft",
+        "value_hash": "757eeb27e3045af3"
+      },
+      "bug_report.job.dungeon.stream": {
+        "engine": "offline",
+        "source_hash": "a951c5945635e2d3",
+        "status": "draft",
+        "value_hash": "87a0b47c479fb741"
+      },
+      "bug_report.job.gear_ui.board": {
+        "engine": "offline",
+        "source_hash": "aaea7b7ed3a4c8ca",
+        "status": "draft",
+        "value_hash": "bfea9ace040095e6"
+      },
+      "bug_report.job.gear_ui.chrome": {
+        "engine": "offline",
+        "source_hash": "e540f3849f0d50c7",
+        "status": "draft",
+        "value_hash": "5a977a555a600579"
+      },
+      "bug_report.job.gear_ui.reequip": {
+        "engine": "offline",
+        "source_hash": "dbe4307ad0051e92",
+        "status": "draft",
+        "value_hash": "9cbe2d07582a6632"
+      },
+      "bug_report.job.gear_ui.stats": {
+        "engine": "offline",
+        "source_hash": "67fa33975f835715",
+        "status": "draft",
+        "value_hash": "5ee818e5cfd5d2d9"
+      },
+      "bug_report.job.graphics.actor": {
+        "engine": "offline",
+        "source_hash": "fb06918ff788337e",
+        "status": "draft",
+        "value_hash": "4ae30f9348166bc7"
+      },
+      "bug_report.job.graphics.buffer": {
+        "engine": "offline",
+        "source_hash": "e44193fd2d21722a",
+        "status": "draft",
+        "value_hash": "bc194150c79a2936"
+      },
+      "bug_report.job.graphics.env": {
+        "engine": "offline",
+        "source_hash": "9e471951a1b4106e",
+        "status": "draft",
+        "value_hash": "7f050af409e753d0"
+      },
+      "bug_report.job.graphics.ground": {
+        "engine": "offline",
+        "source_hash": "151bf493947164c7",
+        "status": "draft",
+        "value_hash": "500a9abfef288efc"
+      },
+      "bug_report.job.graphics.volume": {
+        "engine": "offline",
+        "source_hash": "b10fb966d72063f5",
+        "status": "draft",
+        "value_hash": "e141bfa854c94f19"
+      },
+      "bug_report.job.hub.bake": {
+        "engine": "offline",
+        "source_hash": "112fd4b90db00a90",
+        "status": "draft",
+        "value_hash": "31cf6c93fbbcf8b8"
+      },
+      "bug_report.job.hub.benches": {
+        "engine": "offline",
+        "source_hash": "b324ad0d4998736c",
+        "status": "draft",
+        "value_hash": "81dc5d9942ef2438"
+      },
+      "bug_report.job.hub.crystal": {
+        "engine": "offline",
+        "source_hash": "cee071721a78f008",
+        "status": "draft",
+        "value_hash": "174685997ffa9681"
+      },
+      "bug_report.job.hub.guild": {
+        "engine": "offline",
+        "source_hash": "87130a13f6558cea",
+        "status": "draft",
+        "value_hash": "f6770e1d63af3d0b"
+      },
+      "bug_report.job.hub.yard": {
+        "engine": "offline",
+        "source_hash": "63afcd034ec2f8fb",
+        "status": "draft",
+        "value_hash": "85804127f2e8b37b"
+      },
+      "bug_report.job.input.input_live": {
+        "engine": "offline",
+        "source_hash": "44f89bd82460e31b",
+        "status": "draft",
+        "value_hash": "2c0b088e3bf7b5f8"
+      },
+      "bug_report.job.input.kb_mouse": {
+        "engine": "offline",
+        "source_hash": "b76517b04cb4c536",
+        "status": "draft",
+        "value_hash": "3936fd34a55deb00"
+      },
+      "bug_report.job.input.platforms_gamepad": {
+        "engine": "offline",
+        "source_hash": "9c90e8b4df706fec",
+        "status": "draft",
+        "value_hash": "965b8ec46442558e"
+      },
+      "bug_report.job.input.rebind_prompts": {
+        "engine": "offline",
+        "source_hash": "42f03d920c986fa4",
+        "status": "draft",
+        "value_hash": "52f9cc4c135e813e"
+      },
+      "bug_report.job.input.web_touch": {
+        "engine": "offline",
+        "source_hash": "25a35084fbc3b3ce",
+        "status": "draft",
+        "value_hash": "36fa3953e789c3d6"
+      },
+      "bug_report.job.inventory.bag": {
+        "engine": "offline",
+        "source_hash": "b053c961f2acb0b9",
+        "status": "draft",
+        "value_hash": "76f222c3b72f61fc"
+      },
+      "bug_report.job.inventory.gear": {
+        "engine": "offline",
+        "source_hash": "025e996d6f6263f9",
+        "status": "draft",
+        "value_hash": "1c95cc30434eed45"
+      },
+      "bug_report.job.inventory.inventory_live": {
+        "engine": "offline",
+        "source_hash": "5c3e96d754ef5dbd",
+        "status": "draft",
+        "value_hash": "854de186a737ab15"
+      },
+      "bug_report.job.inventory.meta": {
+        "engine": "offline",
+        "source_hash": "10aaa1c17bd6dc2e",
+        "status": "draft",
+        "value_hash": "526c4b273424946a"
+      },
+      "bug_report.job.save_tech.benchmarks": {
+        "engine": "offline",
+        "source_hash": "9f2e7732a6956e5b",
+        "status": "draft",
+        "value_hash": "2908f5fe9d0806bd"
+      },
+      "bug_report.job.save_tech.persist": {
+        "engine": "offline",
+        "source_hash": "4e6370eae5c8146e",
+        "status": "draft",
+        "value_hash": "3db626105bba2984"
+      },
+      "bug_report.job.save_tech.runtime": {
+        "engine": "offline",
+        "source_hash": "364ec430e23fb5ad",
+        "status": "draft",
+        "value_hash": "0f3d9b4ef7fcdd77"
+      },
+      "bug_report.job.save_tech.web": {
+        "engine": "offline",
+        "source_hash": "becadca53ba1fbf6",
+        "status": "draft",
+        "value_hash": "0c94def00efb96dc"
+      },
+      "bug_report.job.ui.anvil": {
+        "engine": "offline",
+        "source_hash": "297fa03ced0b0de4",
+        "status": "draft",
+        "value_hash": "425f5ecbb0711e88"
+      },
+      "bug_report.job.ui.controls": {
+        "engine": "offline",
+        "source_hash": "28e0a4e8b0a5b844",
+        "status": "draft",
+        "value_hash": "9d30af26274af40e"
+      },
+      "bug_report.job.ui.extract": {
+        "engine": "offline",
+        "source_hash": "3ded2af71d1e6250",
+        "status": "draft",
+        "value_hash": "fb0db2b909e8a7b6"
+      },
+      "bug_report.job.ui.gear_entry": {
+        "engine": "offline",
+        "source_hash": "df29db63b77037cb",
+        "status": "draft",
+        "value_hash": "47249d5430acfdd5"
+      },
+      "bug_report.job.ui.ghost_shop": {
+        "engine": "offline",
+        "source_hash": "c9bcf17fcf7d55dc",
+        "status": "draft",
+        "value_hash": "7cae51c49ea2e362"
+      },
+      "bug_report.job.ui.hud": {
+        "engine": "offline",
+        "source_hash": "c40c747ee79e90e1",
+        "status": "draft",
+        "value_hash": "752790dd4ab75971"
+      },
+      "bug_report.job.ui.loadout": {
+        "engine": "offline",
+        "source_hash": "7455d4640a6d1d6d",
+        "status": "draft",
+        "value_hash": "dcaf9bdf734d6331"
+      },
+      "bug_report.job.ui.pause": {
+        "engine": "offline",
+        "source_hash": "c97090f9e1c5623d",
+        "status": "draft",
+        "value_hash": "924d0eaa204694ec"
+      },
+      "bug_report.job.ui.quest_board": {
+        "engine": "offline",
+        "source_hash": "a3f08d0592a85631",
+        "status": "draft",
+        "value_hash": "f42cf0ec1d0ff21f"
+      },
+      "bug_report.job.ui.recap": {
+        "engine": "offline",
+        "source_hash": "31056c37942fe322",
+        "status": "draft",
+        "value_hash": "93eabc5a68b65247"
+      },
+      "bug_report.job.ui.receptionist": {
+        "engine": "offline",
+        "source_hash": "ab63c0d065704040",
+        "status": "draft",
+        "value_hash": "c74fe1cd70ce7574"
+      },
+      "bug_report.job.ui.run_flow": {
+        "engine": "offline",
+        "source_hash": "da0c2a6f6bd835d7",
+        "status": "draft",
+        "value_hash": "7d4dbef13d47d181"
+      },
+      "bug_report.job.ui.style": {
+        "engine": "offline",
+        "source_hash": "7e744141b40ea550",
+        "status": "draft",
+        "value_hash": "8201c62b02c42d8a"
+      },
+      "bug_report.job.ui.theme": {
+        "engine": "offline",
+        "source_hash": "efb52e7172b77731",
+        "status": "draft",
+        "value_hash": "92d4c517463112e8"
+      },
+      "bug_report.job.ui.title_web": {
+        "engine": "offline",
+        "source_hash": "a95d267f257257b5",
+        "status": "draft",
+        "value_hash": "966e61fbf662e868"
+      },
+      "bug_report.job.ui.transitions": {
+        "engine": "offline",
+        "source_hash": "05ac25962292e8dd",
+        "status": "draft",
+        "value_hash": "de79ad7cb2bbdd6a"
+      },
+      "bug_report.job_none": {
+        "engine": "offline",
+        "source_hash": "018d43af1332fbfd",
+        "status": "draft",
+        "value_hash": "15c5c06156a62a17"
+      },
+      "bug_report.job_pick_door": {
+        "engine": "offline",
+        "source_hash": "addeb45ceb17bd4e",
+        "status": "draft",
+        "value_hash": "8811e85762544de7"
+      },
+      "bug_report.kind": {
+        "engine": "offline",
+        "source_hash": "9063ade78c90ef2c",
+        "status": "draft",
+        "value_hash": "9358e551f7b574bc"
+      },
+      "bug_report.kind_controls": {
+        "engine": "offline",
+        "source_hash": "fa09fd77c5634039",
+        "status": "draft",
+        "value_hash": "2db2db540c110dd6"
+      },
+      "bug_report.kind_crash": {
+        "engine": "offline",
+        "source_hash": "adfeae4ab44834b7",
+        "status": "draft",
+        "value_hash": "a25ef18fcda58992"
+      },
+      "bug_report.kind_looks_wrong": {
+        "engine": "offline",
+        "source_hash": "badeb43244f6c195",
+        "status": "draft",
+        "value_hash": "9c7ab0b798435a7b"
+      },
+      "bug_report.kind_other": {
+        "engine": "offline",
+        "source_hash": "cc72843144841a6f",
+        "status": "draft",
+        "value_hash": "b35251d7640e6a17"
+      },
+      "bug_report.kind_stuck": {
+        "engine": "offline",
+        "source_hash": "29d9f8be56b7d4e5",
+        "status": "draft",
+        "value_hash": "b64557375d43301c"
+      },
+      "bug_report.no_details": {
+        "engine": "offline",
+        "source_hash": "b27816379490fdcb",
+        "status": "draft",
+        "value_hash": "a0f8c082fb657cd6"
+      },
+      "bug_report.off": {
+        "engine": "offline",
+        "source_hash": "ca7981b46ecf2c17",
+        "status": "draft",
+        "value_hash": "8ebbcfe732f91d81"
+      },
+      "bug_report.offline": {
+        "engine": "offline",
+        "source_hash": "2528797b74085d5b",
+        "status": "draft",
+        "value_hash": "4e1867f4d5d31304"
+      },
+      "bug_report.on": {
+        "engine": "offline",
+        "source_hash": "130011756125313c",
+        "status": "draft",
+        "value_hash": "c40d733b7f39199d"
+      },
+      "bug_report.opt_in": {
+        "engine": "offline",
+        "source_hash": "4a9e888f1a02eead",
+        "status": "draft",
+        "value_hash": "4652b17c45b690c6"
+      },
+      "bug_report.privacy": {
+        "engine": "offline",
+        "source_hash": "9c3a7a044afc3a52",
+        "status": "draft",
+        "value_hash": "dcc2bba3ebc968f6"
+      },
+      "bug_report.rate": {
+        "engine": "offline",
+        "source_hash": "6f314585ae3e5e83",
+        "status": "draft",
+        "value_hash": "105d98aad8aa6ac7"
+      },
+      "bug_report.send": {
+        "engine": "offline",
+        "source_hash": "91f496adfd7cd4b8",
+        "status": "draft",
+        "value_hash": "8cfd66c59a25fadf"
+      },
+      "bug_report.sending": {
+        "engine": "offline",
+        "source_hash": "286a3af7348e8312",
+        "status": "draft",
+        "value_hash": "d983aab289a34106"
+      },
+      "bug_report.sent": {
+        "engine": "offline",
+        "source_hash": "d7c06b1d682baf20",
+        "status": "draft",
+        "value_hash": "9edf518f8649c463"
+      },
+      "bug_report.sent_dry": {
+        "engine": "offline",
+        "source_hash": "7209ddcce3598d85",
+        "status": "draft",
+        "value_hash": "96383e342209760e"
+      },
+      "bug_report.shot": {
+        "engine": "offline",
+        "source_hash": "17cf10d6a4c6f583",
+        "status": "draft",
+        "value_hash": "19861c02e9297d5f"
+      },
+      "bug_report.summary_hint": {
+        "engine": "offline",
+        "source_hash": "f537beca678fe113",
+        "status": "draft",
+        "value_hash": "2725c3ffe7ed5792"
+      },
+      "bug_report.unavailable": {
+        "engine": "offline",
+        "source_hash": "56d3b3733beb1b5a",
+        "status": "draft",
+        "value_hash": "0a46e4dfad9428c8"
+      },
       "character.placeholder_note": {
         "engine": "offline",
         "source_hash": "c95136172e200ae3",
@@ -10770,12 +15396,6 @@
         "source_hash": "a4fe65264ef7dbb3",
         "status": "draft",
         "value_hash": "04b3403393a63b09"
-      },
-      "settings.report_bug.note": {
-        "engine": "offline",
-        "source_hash": "553e7e52f3dcd66f",
-        "status": "draft",
-        "value_hash": "9310f8857c13fc35"
       },
       "settings.sprite_filter": {
         "engine": "offline",
@@ -11247,6 +15867,672 @@
         "status": "draft",
         "value_hash": "97e8f105bb5d3fb0"
       },
+      "bug_report.bad_email": {
+        "engine": "offline",
+        "source_hash": "a383c29ffb685398",
+        "status": "draft",
+        "value_hash": "89ca6ee59943d06c"
+      },
+      "bug_report.crash": {
+        "engine": "offline",
+        "source_hash": "0566ed32f9de33ae",
+        "status": "draft",
+        "value_hash": "ca7c5592cef6537a"
+      },
+      "bug_report.details_hint": {
+        "engine": "offline",
+        "source_hash": "4bd861eadfd62712",
+        "status": "draft",
+        "value_hash": "10604e4995aa9bb7"
+      },
+      "bug_report.door": {
+        "engine": "offline",
+        "source_hash": "fbf247e43d3745e5",
+        "status": "draft",
+        "value_hash": "dd854dd8306d8470"
+      },
+      "bug_report.door.archives": {
+        "engine": "offline",
+        "source_hash": "e404aa80d8df4adb",
+        "status": "draft",
+        "value_hash": "2e2d07641c136a16"
+      },
+      "bug_report.door.art_pipeline": {
+        "engine": "offline",
+        "source_hash": "f3813331049fb5bf",
+        "status": "draft",
+        "value_hash": "f73e55b079d50ff5"
+      },
+      "bug_report.door.audio_visual": {
+        "engine": "offline",
+        "source_hash": "237dca12d000d688",
+        "status": "draft",
+        "value_hash": "a8cfa9e7833a9076"
+      },
+      "bug_report.door.camera": {
+        "engine": "offline",
+        "source_hash": "03494b0d1f803522",
+        "status": "draft",
+        "value_hash": "e2739c003676c14f"
+      },
+      "bug_report.door.combat": {
+        "engine": "offline",
+        "source_hash": "49fcf2c78b506b3e",
+        "status": "draft",
+        "value_hash": "2abddcb9466020a7"
+      },
+      "bug_report.door.coverage": {
+        "engine": "offline",
+        "source_hash": "523487a5de21adb5",
+        "status": "draft",
+        "value_hash": "150ec3a72a72e680"
+      },
+      "bug_report.door.debug": {
+        "engine": "offline",
+        "source_hash": "2b10f8ed08588247",
+        "status": "draft",
+        "value_hash": "9a3b230026d9c384"
+      },
+      "bug_report.door.dungeon": {
+        "engine": "offline",
+        "source_hash": "73054bd649a0cbbd",
+        "status": "draft",
+        "value_hash": "fde4ac9fffbeac1d"
+      },
+      "bug_report.door.edge_cases": {
+        "engine": "offline",
+        "source_hash": "d38813eff4f7f46e",
+        "status": "draft",
+        "value_hash": "ffa4f59b6cf4e509"
+      },
+      "bug_report.door.enemies": {
+        "engine": "offline",
+        "source_hash": "5ad26002ad2a7a70",
+        "status": "draft",
+        "value_hash": "ed172349b56cd68c"
+      },
+      "bug_report.door.feel": {
+        "engine": "offline",
+        "source_hash": "9957c458cde628e8",
+        "status": "draft",
+        "value_hash": "e8dc9142b0667006"
+      },
+      "bug_report.door.gear_ui": {
+        "engine": "offline",
+        "source_hash": "2465d46a98ac003b",
+        "status": "draft",
+        "value_hash": "9b30d127e452fb6f"
+      },
+      "bug_report.door.graphics": {
+        "engine": "offline",
+        "source_hash": "a874fca87cdd5e4e",
+        "status": "draft",
+        "value_hash": "d7cb18d29810ba14"
+      },
+      "bug_report.door.hub": {
+        "engine": "offline",
+        "source_hash": "ab350f8277bd7300",
+        "status": "draft",
+        "value_hash": "909d36e961186046"
+      },
+      "bug_report.door.input": {
+        "engine": "offline",
+        "source_hash": "36ecb4f8669133ce",
+        "status": "draft",
+        "value_hash": "a5a630f216d219d1"
+      },
+      "bug_report.door.interactables": {
+        "engine": "offline",
+        "source_hash": "f2cac9bba72682b1",
+        "status": "draft",
+        "value_hash": "92e247ba7beec07f"
+      },
+      "bug_report.door.inventory": {
+        "engine": "offline",
+        "source_hash": "6fd74d3040ea26e5",
+        "status": "draft",
+        "value_hash": "7d2dab48340c1411"
+      },
+      "bug_report.door.localization": {
+        "engine": "offline",
+        "source_hash": "031c2d79d71a06af",
+        "status": "draft",
+        "value_hash": "1c529e244cf962fa"
+      },
+      "bug_report.door.overview": {
+        "engine": "offline",
+        "source_hash": "d4b1ea5708dd5329",
+        "status": "draft",
+        "value_hash": "fe9f4ce030447148"
+      },
+      "bug_report.door.player": {
+        "engine": "offline",
+        "source_hash": "62341a9135e9cab8",
+        "status": "draft",
+        "value_hash": "9044c49e714ae2a0"
+      },
+      "bug_report.door.save_tech": {
+        "engine": "offline",
+        "source_hash": "40ff0f5b30fd7552",
+        "status": "draft",
+        "value_hash": "7d9202b839a5a3d4"
+      },
+      "bug_report.door.skills": {
+        "engine": "offline",
+        "source_hash": "66d0f523a379b2de",
+        "status": "draft",
+        "value_hash": "c9cddec592e0f898"
+      },
+      "bug_report.door.ui": {
+        "engine": "offline",
+        "source_hash": "ee6cfcb7ff966ea8",
+        "status": "draft",
+        "value_hash": "96f501608f3906ba"
+      },
+      "bug_report.door_none": {
+        "engine": "offline",
+        "source_hash": "dca5fa430c12f9e1",
+        "status": "draft",
+        "value_hash": "bf39c1947125322a"
+      },
+      "bug_report.dupe": {
+        "engine": "offline",
+        "source_hash": "a756624dd698834b",
+        "status": "draft",
+        "value_hash": "8d5e1ef35604ebc4"
+      },
+      "bug_report.email_hint": {
+        "engine": "offline",
+        "source_hash": "fcd5efd6819d1c0e",
+        "status": "draft",
+        "value_hash": "cf5aeb624154c00d"
+      },
+      "bug_report.failed": {
+        "engine": "offline",
+        "source_hash": "8f235fc53c3d248d",
+        "status": "draft",
+        "value_hash": "d8dff8875edd7d3d"
+      },
+      "bug_report.job": {
+        "engine": "offline",
+        "source_hash": "ad617a0fdd57e3f4",
+        "status": "draft",
+        "value_hash": "2eb7de0d307ed8ad"
+      },
+      "bug_report.job.archives.catalog": {
+        "engine": "offline",
+        "source_hash": "62901d9f6f40d94f",
+        "status": "draft",
+        "value_hash": "a37b5ac89c28bb2b"
+      },
+      "bug_report.job.archives.play": {
+        "engine": "offline",
+        "source_hash": "d5b54c8a8b9f72fc",
+        "status": "draft",
+        "value_hash": "92e54dde2508b53a"
+      },
+      "bug_report.job.archives.ui": {
+        "engine": "offline",
+        "source_hash": "e6b533c3d930d6af",
+        "status": "draft",
+        "value_hash": "6ebf4dcca5a6a8e7"
+      },
+      "bug_report.job.art_pipeline.content": {
+        "engine": "offline",
+        "source_hash": "ada97e6bd47363ed",
+        "status": "draft",
+        "value_hash": "6a30c47f3a0907ab"
+      },
+      "bug_report.job.art_pipeline.mesh": {
+        "engine": "offline",
+        "source_hash": "15a8b4a5b99a68fa",
+        "status": "draft",
+        "value_hash": "81677080df892909"
+      },
+      "bug_report.job.debug.anim_browser": {
+        "engine": "offline",
+        "source_hash": "953c8ece29e8bef5",
+        "status": "draft",
+        "value_hash": "4145c2720f012549"
+      },
+      "bug_report.job.debug.bench": {
+        "engine": "offline",
+        "source_hash": "9f2e7732a6956e5b",
+        "status": "draft",
+        "value_hash": "2908f5fe9d0806bd"
+      },
+      "bug_report.job.debug.menu": {
+        "engine": "offline",
+        "source_hash": "aac470ea5a5f6190",
+        "status": "draft",
+        "value_hash": "5523c5abb18b642a"
+      },
+      "bug_report.job.debug.playtest": {
+        "engine": "offline",
+        "source_hash": "08fc5880dc7e4073",
+        "status": "draft",
+        "value_hash": "689030bb2a7c078d"
+      },
+      "bug_report.job.debug.smokes": {
+        "engine": "offline",
+        "source_hash": "1d2e2736aadb80ea",
+        "status": "draft",
+        "value_hash": "6571ea2f19dbac8a"
+      },
+      "bug_report.job.dungeon.crystals": {
+        "engine": "offline",
+        "source_hash": "c541584a0b0269d4",
+        "status": "draft",
+        "value_hash": "00e913a03646481c"
+      },
+      "bug_report.job.dungeon.gates": {
+        "engine": "offline",
+        "source_hash": "c905b156747aaf61",
+        "status": "draft",
+        "value_hash": "37796d5e4a151b23"
+      },
+      "bug_report.job.dungeon.gen": {
+        "engine": "offline",
+        "source_hash": "497c456c72b0f0a9",
+        "status": "draft",
+        "value_hash": "757eeb27e3045af3"
+      },
+      "bug_report.job.dungeon.stream": {
+        "engine": "offline",
+        "source_hash": "a951c5945635e2d3",
+        "status": "draft",
+        "value_hash": "87a0b47c479fb741"
+      },
+      "bug_report.job.gear_ui.board": {
+        "engine": "offline",
+        "source_hash": "aaea7b7ed3a4c8ca",
+        "status": "draft",
+        "value_hash": "bfea9ace040095e6"
+      },
+      "bug_report.job.gear_ui.chrome": {
+        "engine": "offline",
+        "source_hash": "e540f3849f0d50c7",
+        "status": "draft",
+        "value_hash": "5a977a555a600579"
+      },
+      "bug_report.job.gear_ui.reequip": {
+        "engine": "offline",
+        "source_hash": "dbe4307ad0051e92",
+        "status": "draft",
+        "value_hash": "9cbe2d07582a6632"
+      },
+      "bug_report.job.gear_ui.stats": {
+        "engine": "offline",
+        "source_hash": "67fa33975f835715",
+        "status": "draft",
+        "value_hash": "5ee818e5cfd5d2d9"
+      },
+      "bug_report.job.graphics.actor": {
+        "engine": "offline",
+        "source_hash": "fb06918ff788337e",
+        "status": "draft",
+        "value_hash": "4ae30f9348166bc7"
+      },
+      "bug_report.job.graphics.buffer": {
+        "engine": "offline",
+        "source_hash": "e44193fd2d21722a",
+        "status": "draft",
+        "value_hash": "bc194150c79a2936"
+      },
+      "bug_report.job.graphics.env": {
+        "engine": "offline",
+        "source_hash": "9e471951a1b4106e",
+        "status": "draft",
+        "value_hash": "7f050af409e753d0"
+      },
+      "bug_report.job.graphics.ground": {
+        "engine": "offline",
+        "source_hash": "151bf493947164c7",
+        "status": "draft",
+        "value_hash": "500a9abfef288efc"
+      },
+      "bug_report.job.graphics.volume": {
+        "engine": "offline",
+        "source_hash": "b10fb966d72063f5",
+        "status": "draft",
+        "value_hash": "e141bfa854c94f19"
+      },
+      "bug_report.job.hub.bake": {
+        "engine": "offline",
+        "source_hash": "112fd4b90db00a90",
+        "status": "draft",
+        "value_hash": "31cf6c93fbbcf8b8"
+      },
+      "bug_report.job.hub.benches": {
+        "engine": "offline",
+        "source_hash": "b324ad0d4998736c",
+        "status": "draft",
+        "value_hash": "81dc5d9942ef2438"
+      },
+      "bug_report.job.hub.crystal": {
+        "engine": "offline",
+        "source_hash": "cee071721a78f008",
+        "status": "draft",
+        "value_hash": "174685997ffa9681"
+      },
+      "bug_report.job.hub.guild": {
+        "engine": "offline",
+        "source_hash": "87130a13f6558cea",
+        "status": "draft",
+        "value_hash": "f6770e1d63af3d0b"
+      },
+      "bug_report.job.hub.yard": {
+        "engine": "offline",
+        "source_hash": "63afcd034ec2f8fb",
+        "status": "draft",
+        "value_hash": "85804127f2e8b37b"
+      },
+      "bug_report.job.input.input_live": {
+        "engine": "offline",
+        "source_hash": "44f89bd82460e31b",
+        "status": "draft",
+        "value_hash": "2c0b088e3bf7b5f8"
+      },
+      "bug_report.job.input.kb_mouse": {
+        "engine": "offline",
+        "source_hash": "b76517b04cb4c536",
+        "status": "draft",
+        "value_hash": "3936fd34a55deb00"
+      },
+      "bug_report.job.input.platforms_gamepad": {
+        "engine": "offline",
+        "source_hash": "9c90e8b4df706fec",
+        "status": "draft",
+        "value_hash": "965b8ec46442558e"
+      },
+      "bug_report.job.input.rebind_prompts": {
+        "engine": "offline",
+        "source_hash": "42f03d920c986fa4",
+        "status": "draft",
+        "value_hash": "52f9cc4c135e813e"
+      },
+      "bug_report.job.input.web_touch": {
+        "engine": "offline",
+        "source_hash": "25a35084fbc3b3ce",
+        "status": "draft",
+        "value_hash": "36fa3953e789c3d6"
+      },
+      "bug_report.job.inventory.bag": {
+        "engine": "offline",
+        "source_hash": "b053c961f2acb0b9",
+        "status": "draft",
+        "value_hash": "76f222c3b72f61fc"
+      },
+      "bug_report.job.inventory.gear": {
+        "engine": "offline",
+        "source_hash": "025e996d6f6263f9",
+        "status": "draft",
+        "value_hash": "1c95cc30434eed45"
+      },
+      "bug_report.job.inventory.inventory_live": {
+        "engine": "offline",
+        "source_hash": "5c3e96d754ef5dbd",
+        "status": "draft",
+        "value_hash": "854de186a737ab15"
+      },
+      "bug_report.job.inventory.meta": {
+        "engine": "offline",
+        "source_hash": "10aaa1c17bd6dc2e",
+        "status": "draft",
+        "value_hash": "526c4b273424946a"
+      },
+      "bug_report.job.save_tech.benchmarks": {
+        "engine": "offline",
+        "source_hash": "9f2e7732a6956e5b",
+        "status": "draft",
+        "value_hash": "2908f5fe9d0806bd"
+      },
+      "bug_report.job.save_tech.persist": {
+        "engine": "offline",
+        "source_hash": "4e6370eae5c8146e",
+        "status": "draft",
+        "value_hash": "3db626105bba2984"
+      },
+      "bug_report.job.save_tech.runtime": {
+        "engine": "offline",
+        "source_hash": "364ec430e23fb5ad",
+        "status": "draft",
+        "value_hash": "0f3d9b4ef7fcdd77"
+      },
+      "bug_report.job.save_tech.web": {
+        "engine": "offline",
+        "source_hash": "becadca53ba1fbf6",
+        "status": "draft",
+        "value_hash": "0c94def00efb96dc"
+      },
+      "bug_report.job.ui.anvil": {
+        "engine": "offline",
+        "source_hash": "297fa03ced0b0de4",
+        "status": "draft",
+        "value_hash": "425f5ecbb0711e88"
+      },
+      "bug_report.job.ui.controls": {
+        "engine": "offline",
+        "source_hash": "28e0a4e8b0a5b844",
+        "status": "draft",
+        "value_hash": "9d30af26274af40e"
+      },
+      "bug_report.job.ui.extract": {
+        "engine": "offline",
+        "source_hash": "3ded2af71d1e6250",
+        "status": "draft",
+        "value_hash": "fb0db2b909e8a7b6"
+      },
+      "bug_report.job.ui.gear_entry": {
+        "engine": "offline",
+        "source_hash": "df29db63b77037cb",
+        "status": "draft",
+        "value_hash": "47249d5430acfdd5"
+      },
+      "bug_report.job.ui.ghost_shop": {
+        "engine": "offline",
+        "source_hash": "c9bcf17fcf7d55dc",
+        "status": "draft",
+        "value_hash": "7cae51c49ea2e362"
+      },
+      "bug_report.job.ui.hud": {
+        "engine": "offline",
+        "source_hash": "c40c747ee79e90e1",
+        "status": "draft",
+        "value_hash": "752790dd4ab75971"
+      },
+      "bug_report.job.ui.loadout": {
+        "engine": "offline",
+        "source_hash": "7455d4640a6d1d6d",
+        "status": "draft",
+        "value_hash": "dcaf9bdf734d6331"
+      },
+      "bug_report.job.ui.pause": {
+        "engine": "offline",
+        "source_hash": "c97090f9e1c5623d",
+        "status": "draft",
+        "value_hash": "924d0eaa204694ec"
+      },
+      "bug_report.job.ui.quest_board": {
+        "engine": "offline",
+        "source_hash": "a3f08d0592a85631",
+        "status": "draft",
+        "value_hash": "f42cf0ec1d0ff21f"
+      },
+      "bug_report.job.ui.recap": {
+        "engine": "offline",
+        "source_hash": "31056c37942fe322",
+        "status": "draft",
+        "value_hash": "93eabc5a68b65247"
+      },
+      "bug_report.job.ui.receptionist": {
+        "engine": "offline",
+        "source_hash": "ab63c0d065704040",
+        "status": "draft",
+        "value_hash": "c74fe1cd70ce7574"
+      },
+      "bug_report.job.ui.run_flow": {
+        "engine": "offline",
+        "source_hash": "da0c2a6f6bd835d7",
+        "status": "draft",
+        "value_hash": "7d4dbef13d47d181"
+      },
+      "bug_report.job.ui.style": {
+        "engine": "offline",
+        "source_hash": "7e744141b40ea550",
+        "status": "draft",
+        "value_hash": "8201c62b02c42d8a"
+      },
+      "bug_report.job.ui.theme": {
+        "engine": "offline",
+        "source_hash": "efb52e7172b77731",
+        "status": "draft",
+        "value_hash": "92d4c517463112e8"
+      },
+      "bug_report.job.ui.title_web": {
+        "engine": "offline",
+        "source_hash": "a95d267f257257b5",
+        "status": "draft",
+        "value_hash": "966e61fbf662e868"
+      },
+      "bug_report.job.ui.transitions": {
+        "engine": "offline",
+        "source_hash": "05ac25962292e8dd",
+        "status": "draft",
+        "value_hash": "de79ad7cb2bbdd6a"
+      },
+      "bug_report.job_none": {
+        "engine": "offline",
+        "source_hash": "018d43af1332fbfd",
+        "status": "draft",
+        "value_hash": "15c5c06156a62a17"
+      },
+      "bug_report.job_pick_door": {
+        "engine": "offline",
+        "source_hash": "addeb45ceb17bd4e",
+        "status": "draft",
+        "value_hash": "8811e85762544de7"
+      },
+      "bug_report.kind": {
+        "engine": "offline",
+        "source_hash": "9063ade78c90ef2c",
+        "status": "draft",
+        "value_hash": "9358e551f7b574bc"
+      },
+      "bug_report.kind_controls": {
+        "engine": "offline",
+        "source_hash": "fa09fd77c5634039",
+        "status": "draft",
+        "value_hash": "2db2db540c110dd6"
+      },
+      "bug_report.kind_crash": {
+        "engine": "offline",
+        "source_hash": "adfeae4ab44834b7",
+        "status": "draft",
+        "value_hash": "a25ef18fcda58992"
+      },
+      "bug_report.kind_looks_wrong": {
+        "engine": "offline",
+        "source_hash": "badeb43244f6c195",
+        "status": "draft",
+        "value_hash": "9c7ab0b798435a7b"
+      },
+      "bug_report.kind_other": {
+        "engine": "offline",
+        "source_hash": "cc72843144841a6f",
+        "status": "draft",
+        "value_hash": "b35251d7640e6a17"
+      },
+      "bug_report.kind_stuck": {
+        "engine": "offline",
+        "source_hash": "29d9f8be56b7d4e5",
+        "status": "draft",
+        "value_hash": "b64557375d43301c"
+      },
+      "bug_report.no_details": {
+        "engine": "offline",
+        "source_hash": "b27816379490fdcb",
+        "status": "draft",
+        "value_hash": "a0f8c082fb657cd6"
+      },
+      "bug_report.off": {
+        "engine": "offline",
+        "source_hash": "ca7981b46ecf2c17",
+        "status": "draft",
+        "value_hash": "8ebbcfe732f91d81"
+      },
+      "bug_report.offline": {
+        "engine": "offline",
+        "source_hash": "2528797b74085d5b",
+        "status": "draft",
+        "value_hash": "4e1867f4d5d31304"
+      },
+      "bug_report.on": {
+        "engine": "offline",
+        "source_hash": "130011756125313c",
+        "status": "draft",
+        "value_hash": "c40d733b7f39199d"
+      },
+      "bug_report.opt_in": {
+        "engine": "offline",
+        "source_hash": "4a9e888f1a02eead",
+        "status": "draft",
+        "value_hash": "4652b17c45b690c6"
+      },
+      "bug_report.privacy": {
+        "engine": "offline",
+        "source_hash": "9c3a7a044afc3a52",
+        "status": "draft",
+        "value_hash": "dcc2bba3ebc968f6"
+      },
+      "bug_report.rate": {
+        "engine": "offline",
+        "source_hash": "6f314585ae3e5e83",
+        "status": "draft",
+        "value_hash": "105d98aad8aa6ac7"
+      },
+      "bug_report.send": {
+        "engine": "offline",
+        "source_hash": "91f496adfd7cd4b8",
+        "status": "draft",
+        "value_hash": "8cfd66c59a25fadf"
+      },
+      "bug_report.sending": {
+        "engine": "offline",
+        "source_hash": "286a3af7348e8312",
+        "status": "draft",
+        "value_hash": "d983aab289a34106"
+      },
+      "bug_report.sent": {
+        "engine": "offline",
+        "source_hash": "d7c06b1d682baf20",
+        "status": "draft",
+        "value_hash": "9edf518f8649c463"
+      },
+      "bug_report.sent_dry": {
+        "engine": "offline",
+        "source_hash": "7209ddcce3598d85",
+        "status": "draft",
+        "value_hash": "96383e342209760e"
+      },
+      "bug_report.shot": {
+        "engine": "offline",
+        "source_hash": "17cf10d6a4c6f583",
+        "status": "draft",
+        "value_hash": "19861c02e9297d5f"
+      },
+      "bug_report.summary_hint": {
+        "engine": "offline",
+        "source_hash": "f537beca678fe113",
+        "status": "draft",
+        "value_hash": "2725c3ffe7ed5792"
+      },
+      "bug_report.unavailable": {
+        "engine": "offline",
+        "source_hash": "56d3b3733beb1b5a",
+        "status": "draft",
+        "value_hash": "0a46e4dfad9428c8"
+      },
       "character.placeholder_note": {
         "engine": "offline",
         "source_hash": "c95136172e200ae3",
@@ -12344,12 +17630,6 @@
         "source_hash": "a4fe65264ef7dbb3",
         "status": "draft",
         "value_hash": "04b3403393a63b09"
-      },
-      "settings.report_bug.note": {
-        "engine": "offline",
-        "source_hash": "553e7e52f3dcd66f",
-        "status": "draft",
-        "value_hash": "9310f8857c13fc35"
       },
       "settings.sprite_filter": {
         "engine": "offline",
@@ -12821,6 +18101,672 @@
         "status": "draft",
         "value_hash": "97e8f105bb5d3fb0"
       },
+      "bug_report.bad_email": {
+        "engine": "offline",
+        "source_hash": "a383c29ffb685398",
+        "status": "draft",
+        "value_hash": "89ca6ee59943d06c"
+      },
+      "bug_report.crash": {
+        "engine": "offline",
+        "source_hash": "0566ed32f9de33ae",
+        "status": "draft",
+        "value_hash": "ca7c5592cef6537a"
+      },
+      "bug_report.details_hint": {
+        "engine": "offline",
+        "source_hash": "4bd861eadfd62712",
+        "status": "draft",
+        "value_hash": "10604e4995aa9bb7"
+      },
+      "bug_report.door": {
+        "engine": "offline",
+        "source_hash": "fbf247e43d3745e5",
+        "status": "draft",
+        "value_hash": "dd854dd8306d8470"
+      },
+      "bug_report.door.archives": {
+        "engine": "offline",
+        "source_hash": "e404aa80d8df4adb",
+        "status": "draft",
+        "value_hash": "2e2d07641c136a16"
+      },
+      "bug_report.door.art_pipeline": {
+        "engine": "offline",
+        "source_hash": "f3813331049fb5bf",
+        "status": "draft",
+        "value_hash": "f73e55b079d50ff5"
+      },
+      "bug_report.door.audio_visual": {
+        "engine": "offline",
+        "source_hash": "237dca12d000d688",
+        "status": "draft",
+        "value_hash": "a8cfa9e7833a9076"
+      },
+      "bug_report.door.camera": {
+        "engine": "offline",
+        "source_hash": "03494b0d1f803522",
+        "status": "draft",
+        "value_hash": "e2739c003676c14f"
+      },
+      "bug_report.door.combat": {
+        "engine": "offline",
+        "source_hash": "49fcf2c78b506b3e",
+        "status": "draft",
+        "value_hash": "2abddcb9466020a7"
+      },
+      "bug_report.door.coverage": {
+        "engine": "offline",
+        "source_hash": "523487a5de21adb5",
+        "status": "draft",
+        "value_hash": "150ec3a72a72e680"
+      },
+      "bug_report.door.debug": {
+        "engine": "offline",
+        "source_hash": "2b10f8ed08588247",
+        "status": "draft",
+        "value_hash": "9a3b230026d9c384"
+      },
+      "bug_report.door.dungeon": {
+        "engine": "offline",
+        "source_hash": "73054bd649a0cbbd",
+        "status": "draft",
+        "value_hash": "fde4ac9fffbeac1d"
+      },
+      "bug_report.door.edge_cases": {
+        "engine": "offline",
+        "source_hash": "d38813eff4f7f46e",
+        "status": "draft",
+        "value_hash": "ffa4f59b6cf4e509"
+      },
+      "bug_report.door.enemies": {
+        "engine": "offline",
+        "source_hash": "5ad26002ad2a7a70",
+        "status": "draft",
+        "value_hash": "ed172349b56cd68c"
+      },
+      "bug_report.door.feel": {
+        "engine": "offline",
+        "source_hash": "9957c458cde628e8",
+        "status": "draft",
+        "value_hash": "e8dc9142b0667006"
+      },
+      "bug_report.door.gear_ui": {
+        "engine": "offline",
+        "source_hash": "2465d46a98ac003b",
+        "status": "draft",
+        "value_hash": "9b30d127e452fb6f"
+      },
+      "bug_report.door.graphics": {
+        "engine": "offline",
+        "source_hash": "a874fca87cdd5e4e",
+        "status": "draft",
+        "value_hash": "d7cb18d29810ba14"
+      },
+      "bug_report.door.hub": {
+        "engine": "offline",
+        "source_hash": "ab350f8277bd7300",
+        "status": "draft",
+        "value_hash": "909d36e961186046"
+      },
+      "bug_report.door.input": {
+        "engine": "offline",
+        "source_hash": "36ecb4f8669133ce",
+        "status": "draft",
+        "value_hash": "a5a630f216d219d1"
+      },
+      "bug_report.door.interactables": {
+        "engine": "offline",
+        "source_hash": "f2cac9bba72682b1",
+        "status": "draft",
+        "value_hash": "92e247ba7beec07f"
+      },
+      "bug_report.door.inventory": {
+        "engine": "offline",
+        "source_hash": "6fd74d3040ea26e5",
+        "status": "draft",
+        "value_hash": "7d2dab48340c1411"
+      },
+      "bug_report.door.localization": {
+        "engine": "offline",
+        "source_hash": "031c2d79d71a06af",
+        "status": "draft",
+        "value_hash": "1c529e244cf962fa"
+      },
+      "bug_report.door.overview": {
+        "engine": "offline",
+        "source_hash": "d4b1ea5708dd5329",
+        "status": "draft",
+        "value_hash": "fe9f4ce030447148"
+      },
+      "bug_report.door.player": {
+        "engine": "offline",
+        "source_hash": "62341a9135e9cab8",
+        "status": "draft",
+        "value_hash": "9044c49e714ae2a0"
+      },
+      "bug_report.door.save_tech": {
+        "engine": "offline",
+        "source_hash": "40ff0f5b30fd7552",
+        "status": "draft",
+        "value_hash": "7d9202b839a5a3d4"
+      },
+      "bug_report.door.skills": {
+        "engine": "offline",
+        "source_hash": "66d0f523a379b2de",
+        "status": "draft",
+        "value_hash": "c9cddec592e0f898"
+      },
+      "bug_report.door.ui": {
+        "engine": "offline",
+        "source_hash": "ee6cfcb7ff966ea8",
+        "status": "draft",
+        "value_hash": "96f501608f3906ba"
+      },
+      "bug_report.door_none": {
+        "engine": "offline",
+        "source_hash": "dca5fa430c12f9e1",
+        "status": "draft",
+        "value_hash": "bf39c1947125322a"
+      },
+      "bug_report.dupe": {
+        "engine": "offline",
+        "source_hash": "a756624dd698834b",
+        "status": "draft",
+        "value_hash": "8d5e1ef35604ebc4"
+      },
+      "bug_report.email_hint": {
+        "engine": "offline",
+        "source_hash": "fcd5efd6819d1c0e",
+        "status": "draft",
+        "value_hash": "cf5aeb624154c00d"
+      },
+      "bug_report.failed": {
+        "engine": "offline",
+        "source_hash": "8f235fc53c3d248d",
+        "status": "draft",
+        "value_hash": "d8dff8875edd7d3d"
+      },
+      "bug_report.job": {
+        "engine": "offline",
+        "source_hash": "ad617a0fdd57e3f4",
+        "status": "draft",
+        "value_hash": "2eb7de0d307ed8ad"
+      },
+      "bug_report.job.archives.catalog": {
+        "engine": "offline",
+        "source_hash": "62901d9f6f40d94f",
+        "status": "draft",
+        "value_hash": "a37b5ac89c28bb2b"
+      },
+      "bug_report.job.archives.play": {
+        "engine": "offline",
+        "source_hash": "d5b54c8a8b9f72fc",
+        "status": "draft",
+        "value_hash": "92e54dde2508b53a"
+      },
+      "bug_report.job.archives.ui": {
+        "engine": "offline",
+        "source_hash": "e6b533c3d930d6af",
+        "status": "draft",
+        "value_hash": "6ebf4dcca5a6a8e7"
+      },
+      "bug_report.job.art_pipeline.content": {
+        "engine": "offline",
+        "source_hash": "ada97e6bd47363ed",
+        "status": "draft",
+        "value_hash": "6a30c47f3a0907ab"
+      },
+      "bug_report.job.art_pipeline.mesh": {
+        "engine": "offline",
+        "source_hash": "15a8b4a5b99a68fa",
+        "status": "draft",
+        "value_hash": "81677080df892909"
+      },
+      "bug_report.job.debug.anim_browser": {
+        "engine": "offline",
+        "source_hash": "953c8ece29e8bef5",
+        "status": "draft",
+        "value_hash": "4145c2720f012549"
+      },
+      "bug_report.job.debug.bench": {
+        "engine": "offline",
+        "source_hash": "9f2e7732a6956e5b",
+        "status": "draft",
+        "value_hash": "2908f5fe9d0806bd"
+      },
+      "bug_report.job.debug.menu": {
+        "engine": "offline",
+        "source_hash": "aac470ea5a5f6190",
+        "status": "draft",
+        "value_hash": "5523c5abb18b642a"
+      },
+      "bug_report.job.debug.playtest": {
+        "engine": "offline",
+        "source_hash": "08fc5880dc7e4073",
+        "status": "draft",
+        "value_hash": "689030bb2a7c078d"
+      },
+      "bug_report.job.debug.smokes": {
+        "engine": "offline",
+        "source_hash": "1d2e2736aadb80ea",
+        "status": "draft",
+        "value_hash": "6571ea2f19dbac8a"
+      },
+      "bug_report.job.dungeon.crystals": {
+        "engine": "offline",
+        "source_hash": "c541584a0b0269d4",
+        "status": "draft",
+        "value_hash": "00e913a03646481c"
+      },
+      "bug_report.job.dungeon.gates": {
+        "engine": "offline",
+        "source_hash": "c905b156747aaf61",
+        "status": "draft",
+        "value_hash": "37796d5e4a151b23"
+      },
+      "bug_report.job.dungeon.gen": {
+        "engine": "offline",
+        "source_hash": "497c456c72b0f0a9",
+        "status": "draft",
+        "value_hash": "757eeb27e3045af3"
+      },
+      "bug_report.job.dungeon.stream": {
+        "engine": "offline",
+        "source_hash": "a951c5945635e2d3",
+        "status": "draft",
+        "value_hash": "87a0b47c479fb741"
+      },
+      "bug_report.job.gear_ui.board": {
+        "engine": "offline",
+        "source_hash": "aaea7b7ed3a4c8ca",
+        "status": "draft",
+        "value_hash": "bfea9ace040095e6"
+      },
+      "bug_report.job.gear_ui.chrome": {
+        "engine": "offline",
+        "source_hash": "e540f3849f0d50c7",
+        "status": "draft",
+        "value_hash": "5a977a555a600579"
+      },
+      "bug_report.job.gear_ui.reequip": {
+        "engine": "offline",
+        "source_hash": "dbe4307ad0051e92",
+        "status": "draft",
+        "value_hash": "9cbe2d07582a6632"
+      },
+      "bug_report.job.gear_ui.stats": {
+        "engine": "offline",
+        "source_hash": "67fa33975f835715",
+        "status": "draft",
+        "value_hash": "5ee818e5cfd5d2d9"
+      },
+      "bug_report.job.graphics.actor": {
+        "engine": "offline",
+        "source_hash": "fb06918ff788337e",
+        "status": "draft",
+        "value_hash": "4ae30f9348166bc7"
+      },
+      "bug_report.job.graphics.buffer": {
+        "engine": "offline",
+        "source_hash": "e44193fd2d21722a",
+        "status": "draft",
+        "value_hash": "bc194150c79a2936"
+      },
+      "bug_report.job.graphics.env": {
+        "engine": "offline",
+        "source_hash": "9e471951a1b4106e",
+        "status": "draft",
+        "value_hash": "7f050af409e753d0"
+      },
+      "bug_report.job.graphics.ground": {
+        "engine": "offline",
+        "source_hash": "151bf493947164c7",
+        "status": "draft",
+        "value_hash": "500a9abfef288efc"
+      },
+      "bug_report.job.graphics.volume": {
+        "engine": "offline",
+        "source_hash": "b10fb966d72063f5",
+        "status": "draft",
+        "value_hash": "e141bfa854c94f19"
+      },
+      "bug_report.job.hub.bake": {
+        "engine": "offline",
+        "source_hash": "112fd4b90db00a90",
+        "status": "draft",
+        "value_hash": "31cf6c93fbbcf8b8"
+      },
+      "bug_report.job.hub.benches": {
+        "engine": "offline",
+        "source_hash": "b324ad0d4998736c",
+        "status": "draft",
+        "value_hash": "81dc5d9942ef2438"
+      },
+      "bug_report.job.hub.crystal": {
+        "engine": "offline",
+        "source_hash": "cee071721a78f008",
+        "status": "draft",
+        "value_hash": "174685997ffa9681"
+      },
+      "bug_report.job.hub.guild": {
+        "engine": "offline",
+        "source_hash": "87130a13f6558cea",
+        "status": "draft",
+        "value_hash": "f6770e1d63af3d0b"
+      },
+      "bug_report.job.hub.yard": {
+        "engine": "offline",
+        "source_hash": "63afcd034ec2f8fb",
+        "status": "draft",
+        "value_hash": "85804127f2e8b37b"
+      },
+      "bug_report.job.input.input_live": {
+        "engine": "offline",
+        "source_hash": "44f89bd82460e31b",
+        "status": "draft",
+        "value_hash": "2c0b088e3bf7b5f8"
+      },
+      "bug_report.job.input.kb_mouse": {
+        "engine": "offline",
+        "source_hash": "b76517b04cb4c536",
+        "status": "draft",
+        "value_hash": "3936fd34a55deb00"
+      },
+      "bug_report.job.input.platforms_gamepad": {
+        "engine": "offline",
+        "source_hash": "9c90e8b4df706fec",
+        "status": "draft",
+        "value_hash": "965b8ec46442558e"
+      },
+      "bug_report.job.input.rebind_prompts": {
+        "engine": "offline",
+        "source_hash": "42f03d920c986fa4",
+        "status": "draft",
+        "value_hash": "52f9cc4c135e813e"
+      },
+      "bug_report.job.input.web_touch": {
+        "engine": "offline",
+        "source_hash": "25a35084fbc3b3ce",
+        "status": "draft",
+        "value_hash": "36fa3953e789c3d6"
+      },
+      "bug_report.job.inventory.bag": {
+        "engine": "offline",
+        "source_hash": "b053c961f2acb0b9",
+        "status": "draft",
+        "value_hash": "76f222c3b72f61fc"
+      },
+      "bug_report.job.inventory.gear": {
+        "engine": "offline",
+        "source_hash": "025e996d6f6263f9",
+        "status": "draft",
+        "value_hash": "1c95cc30434eed45"
+      },
+      "bug_report.job.inventory.inventory_live": {
+        "engine": "offline",
+        "source_hash": "5c3e96d754ef5dbd",
+        "status": "draft",
+        "value_hash": "854de186a737ab15"
+      },
+      "bug_report.job.inventory.meta": {
+        "engine": "offline",
+        "source_hash": "10aaa1c17bd6dc2e",
+        "status": "draft",
+        "value_hash": "526c4b273424946a"
+      },
+      "bug_report.job.save_tech.benchmarks": {
+        "engine": "offline",
+        "source_hash": "9f2e7732a6956e5b",
+        "status": "draft",
+        "value_hash": "2908f5fe9d0806bd"
+      },
+      "bug_report.job.save_tech.persist": {
+        "engine": "offline",
+        "source_hash": "4e6370eae5c8146e",
+        "status": "draft",
+        "value_hash": "3db626105bba2984"
+      },
+      "bug_report.job.save_tech.runtime": {
+        "engine": "offline",
+        "source_hash": "364ec430e23fb5ad",
+        "status": "draft",
+        "value_hash": "0f3d9b4ef7fcdd77"
+      },
+      "bug_report.job.save_tech.web": {
+        "engine": "offline",
+        "source_hash": "becadca53ba1fbf6",
+        "status": "draft",
+        "value_hash": "0c94def00efb96dc"
+      },
+      "bug_report.job.ui.anvil": {
+        "engine": "offline",
+        "source_hash": "297fa03ced0b0de4",
+        "status": "draft",
+        "value_hash": "425f5ecbb0711e88"
+      },
+      "bug_report.job.ui.controls": {
+        "engine": "offline",
+        "source_hash": "28e0a4e8b0a5b844",
+        "status": "draft",
+        "value_hash": "9d30af26274af40e"
+      },
+      "bug_report.job.ui.extract": {
+        "engine": "offline",
+        "source_hash": "3ded2af71d1e6250",
+        "status": "draft",
+        "value_hash": "fb0db2b909e8a7b6"
+      },
+      "bug_report.job.ui.gear_entry": {
+        "engine": "offline",
+        "source_hash": "df29db63b77037cb",
+        "status": "draft",
+        "value_hash": "47249d5430acfdd5"
+      },
+      "bug_report.job.ui.ghost_shop": {
+        "engine": "offline",
+        "source_hash": "c9bcf17fcf7d55dc",
+        "status": "draft",
+        "value_hash": "7cae51c49ea2e362"
+      },
+      "bug_report.job.ui.hud": {
+        "engine": "offline",
+        "source_hash": "c40c747ee79e90e1",
+        "status": "draft",
+        "value_hash": "752790dd4ab75971"
+      },
+      "bug_report.job.ui.loadout": {
+        "engine": "offline",
+        "source_hash": "7455d4640a6d1d6d",
+        "status": "draft",
+        "value_hash": "dcaf9bdf734d6331"
+      },
+      "bug_report.job.ui.pause": {
+        "engine": "offline",
+        "source_hash": "c97090f9e1c5623d",
+        "status": "draft",
+        "value_hash": "924d0eaa204694ec"
+      },
+      "bug_report.job.ui.quest_board": {
+        "engine": "offline",
+        "source_hash": "a3f08d0592a85631",
+        "status": "draft",
+        "value_hash": "f42cf0ec1d0ff21f"
+      },
+      "bug_report.job.ui.recap": {
+        "engine": "offline",
+        "source_hash": "31056c37942fe322",
+        "status": "draft",
+        "value_hash": "93eabc5a68b65247"
+      },
+      "bug_report.job.ui.receptionist": {
+        "engine": "offline",
+        "source_hash": "ab63c0d065704040",
+        "status": "draft",
+        "value_hash": "c74fe1cd70ce7574"
+      },
+      "bug_report.job.ui.run_flow": {
+        "engine": "offline",
+        "source_hash": "da0c2a6f6bd835d7",
+        "status": "draft",
+        "value_hash": "7d4dbef13d47d181"
+      },
+      "bug_report.job.ui.style": {
+        "engine": "offline",
+        "source_hash": "7e744141b40ea550",
+        "status": "draft",
+        "value_hash": "8201c62b02c42d8a"
+      },
+      "bug_report.job.ui.theme": {
+        "engine": "offline",
+        "source_hash": "efb52e7172b77731",
+        "status": "draft",
+        "value_hash": "92d4c517463112e8"
+      },
+      "bug_report.job.ui.title_web": {
+        "engine": "offline",
+        "source_hash": "a95d267f257257b5",
+        "status": "draft",
+        "value_hash": "966e61fbf662e868"
+      },
+      "bug_report.job.ui.transitions": {
+        "engine": "offline",
+        "source_hash": "05ac25962292e8dd",
+        "status": "draft",
+        "value_hash": "de79ad7cb2bbdd6a"
+      },
+      "bug_report.job_none": {
+        "engine": "offline",
+        "source_hash": "018d43af1332fbfd",
+        "status": "draft",
+        "value_hash": "15c5c06156a62a17"
+      },
+      "bug_report.job_pick_door": {
+        "engine": "offline",
+        "source_hash": "addeb45ceb17bd4e",
+        "status": "draft",
+        "value_hash": "8811e85762544de7"
+      },
+      "bug_report.kind": {
+        "engine": "offline",
+        "source_hash": "9063ade78c90ef2c",
+        "status": "draft",
+        "value_hash": "9358e551f7b574bc"
+      },
+      "bug_report.kind_controls": {
+        "engine": "offline",
+        "source_hash": "fa09fd77c5634039",
+        "status": "draft",
+        "value_hash": "2db2db540c110dd6"
+      },
+      "bug_report.kind_crash": {
+        "engine": "offline",
+        "source_hash": "adfeae4ab44834b7",
+        "status": "draft",
+        "value_hash": "a25ef18fcda58992"
+      },
+      "bug_report.kind_looks_wrong": {
+        "engine": "offline",
+        "source_hash": "badeb43244f6c195",
+        "status": "draft",
+        "value_hash": "9c7ab0b798435a7b"
+      },
+      "bug_report.kind_other": {
+        "engine": "offline",
+        "source_hash": "cc72843144841a6f",
+        "status": "draft",
+        "value_hash": "b35251d7640e6a17"
+      },
+      "bug_report.kind_stuck": {
+        "engine": "offline",
+        "source_hash": "29d9f8be56b7d4e5",
+        "status": "draft",
+        "value_hash": "b64557375d43301c"
+      },
+      "bug_report.no_details": {
+        "engine": "offline",
+        "source_hash": "b27816379490fdcb",
+        "status": "draft",
+        "value_hash": "a0f8c082fb657cd6"
+      },
+      "bug_report.off": {
+        "engine": "offline",
+        "source_hash": "ca7981b46ecf2c17",
+        "status": "draft",
+        "value_hash": "8ebbcfe732f91d81"
+      },
+      "bug_report.offline": {
+        "engine": "offline",
+        "source_hash": "2528797b74085d5b",
+        "status": "draft",
+        "value_hash": "4e1867f4d5d31304"
+      },
+      "bug_report.on": {
+        "engine": "offline",
+        "source_hash": "130011756125313c",
+        "status": "draft",
+        "value_hash": "c40d733b7f39199d"
+      },
+      "bug_report.opt_in": {
+        "engine": "offline",
+        "source_hash": "4a9e888f1a02eead",
+        "status": "draft",
+        "value_hash": "4652b17c45b690c6"
+      },
+      "bug_report.privacy": {
+        "engine": "offline",
+        "source_hash": "9c3a7a044afc3a52",
+        "status": "draft",
+        "value_hash": "dcc2bba3ebc968f6"
+      },
+      "bug_report.rate": {
+        "engine": "offline",
+        "source_hash": "6f314585ae3e5e83",
+        "status": "draft",
+        "value_hash": "105d98aad8aa6ac7"
+      },
+      "bug_report.send": {
+        "engine": "offline",
+        "source_hash": "91f496adfd7cd4b8",
+        "status": "draft",
+        "value_hash": "8cfd66c59a25fadf"
+      },
+      "bug_report.sending": {
+        "engine": "offline",
+        "source_hash": "286a3af7348e8312",
+        "status": "draft",
+        "value_hash": "d983aab289a34106"
+      },
+      "bug_report.sent": {
+        "engine": "offline",
+        "source_hash": "d7c06b1d682baf20",
+        "status": "draft",
+        "value_hash": "9edf518f8649c463"
+      },
+      "bug_report.sent_dry": {
+        "engine": "offline",
+        "source_hash": "7209ddcce3598d85",
+        "status": "draft",
+        "value_hash": "96383e342209760e"
+      },
+      "bug_report.shot": {
+        "engine": "offline",
+        "source_hash": "17cf10d6a4c6f583",
+        "status": "draft",
+        "value_hash": "19861c02e9297d5f"
+      },
+      "bug_report.summary_hint": {
+        "engine": "offline",
+        "source_hash": "f537beca678fe113",
+        "status": "draft",
+        "value_hash": "2725c3ffe7ed5792"
+      },
+      "bug_report.unavailable": {
+        "engine": "offline",
+        "source_hash": "56d3b3733beb1b5a",
+        "status": "draft",
+        "value_hash": "0a46e4dfad9428c8"
+      },
       "character.placeholder_note": {
         "engine": "offline",
         "source_hash": "c95136172e200ae3",
@@ -13918,12 +19864,6 @@
         "source_hash": "a4fe65264ef7dbb3",
         "status": "draft",
         "value_hash": "04b3403393a63b09"
-      },
-      "settings.report_bug.note": {
-        "engine": "offline",
-        "source_hash": "553e7e52f3dcd66f",
-        "status": "draft",
-        "value_hash": "9310f8857c13fc35"
       },
       "settings.sprite_filter": {
         "engine": "offline",
