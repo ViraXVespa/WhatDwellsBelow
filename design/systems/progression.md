@@ -47,6 +47,12 @@ Decided (Vira, 2026-12-07, progression talk-through):
   it. Death or Dispel keep a **20% fragment** of it as permanent
   XP — the two endings are treated as equals, exactly as the
   demo treated them.
+- **The fragment is the vestige the run leaves in the
+  delver.** What dies or is Dispelled below is the delver's
+  Vestige, which leaves nothing behind in the dungeon; what
+  the run leaves behind is here, in the delver — this
+  fragment (the name's logic is recorded in
+  `design/world/story-and-dialogue.md`).
 - The demo's **recap sequence carries**: at run end the player
   sees the run XP values drain down to the permanent fragment
   amounts, after which the new permanent totals and resulting
