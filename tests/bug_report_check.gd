@@ -14,8 +14,11 @@ extends SceneTree
 ## offers the scrubbed log tail, never attached unasked), the
 ## plain-words send outcomes (including a real send attempted
 ## against a dead address failing as "offline", never a
-## crash), and the Settings page's Report Bug form wired over
-## the service.
+## crash), the Settings page's Report Bug form wired over
+## the service, and the localization route (issue #126): the
+## translation quick pick filing under the relay's
+## localization door, and the machine-draft note at the
+## language picker.
 ##
 ## Run it headlessly after an import:
 ##
@@ -61,6 +64,7 @@ func _run() -> void:
 	_crash_lifecycle()
 	await _send_outcomes()
 	await _page_form()
+	await _draft_note()
 	if _failures.is_empty():
 		print("WDB BUG REPORT CHECK OK")
 		quit(0)
@@ -195,6 +199,35 @@ func _categories() -> void:
 			_loc.text("bug_report.job." + door + "." + job)
 	_expect(_loc.problems().size() == before,
 			"every door and job in the accepted set has a string")
+	# The localization route (issue #126, ruling R2): the
+	# translation quick pick routes to the localization door;
+	# every other pick routes nowhere in particular. The
+	# routed payload carries the category the live relay's
+	# dry-run accepted on 2026-12-08.
+	var translation := BugReportService.KINDS.find(
+			"bug_report.kind_translation")
+	_expect(translation >= 0, "the quick picks carry the translation pick")
+	_expect(BugReportService.LOCALIZATION_DOOR == "localization"
+			and BugReportService.valid_category(
+					BugReportService.LOCALIZATION_DOOR),
+			"the localization door is an accepted category")
+	_expect(BugReportService.kind_door(translation)
+			== BugReportService.LOCALIZATION_DOOR,
+			"the translation pick routes to the localization door")
+	for i in BugReportService.KINDS.size():
+		if i != translation:
+			_expect(BugReportService.kind_door(i) == "",
+					"only the translation pick routes: " + str(i))
+	var routed := _bug.payload({"kind": translation,
+			"door": BugReportService.kind_door(translation),
+			"details": "the word on the sign is wrong"}, "", true)
+	_expect(str(routed.get("category", "")) == "localization",
+			"a translation report's payload files under localization")
+	_expect(str(routed.get("description", "")).begins_with(
+			_loc.text("bug_report.kind_translation")),
+			"the translation report opens with its kind")
+	_expect(bool(routed.get("dry_run", false)),
+			"the routed payload can ride a dry run")
 
 
 # --- Crash marker -----------------------------------------------------------
@@ -312,7 +345,64 @@ func _page_form() -> void:
 			and BugReportService.valid_category(str(page._form_door)),
 			"the Door picker cycles onto an accepted door")
 	_expect(str(page._form_job) == "", "picking a door resets the job")
+	# Cycling the quick pick onto the translation pick routes
+	# the form to the localization door, visibly: the Door
+	# row's state is the routed door, job cleared.
+	var guard := 0
+	while BugReportService.kind_door(int(page._form_kind)) == "" \
+			and guard <= BugReportService.KINDS.size():
+		var kind_row: ListRow = null
+		for child in rows.get_children():
+			if child is ListRow and (child as ListRow).row_name() \
+					== _loc.text("bug_report.kind") % _loc.text(
+							BugReportService.KINDS[int(page._form_kind)]):
+				kind_row = child as ListRow
+		_expect(kind_row != null, "the form carries the quick-pick row")
+		if kind_row == null:
+			break
+		kind_row.pressed.emit()
+		await process_frame
+		guard += 1
+	_expect(BugReportService.kind_door(int(page._form_kind))
+			== BugReportService.LOCALIZATION_DOOR,
+			"cycling the quick pick reaches the translation pick")
+	_expect(str(page._form_door) == "localization"
+			and str(page._form_job) == "",
+			"the translation pick routes the form to the localization door")
 	page.queue_free()
+
+
+# --- The draft-translation note ------------------------------------------------
+
+## Honest copy at the language picker (ruling R2): the note
+## appears under a shipped non-English language and only
+## there — English is the source table, not a draft.
+func _draft_note() -> void:
+	var page := (load(PAGE_SCENE) as PackedScene).instantiate()
+	page.setup(_loc, _settings, null, _bug)
+	root.add_child(page)
+	await process_frame
+	page._layer = "gameplay"
+	page.refresh()
+	await process_frame
+	_expect(not _has_draft_note(page),
+			"the source language carries no draft note")
+	_loc.load_locale("es")
+	page.refresh()
+	await process_frame
+	_expect(_has_draft_note(page),
+			"a shipped non-English language is labelled a machine draft")
+	_loc.load_locale("en")
+	page.queue_free()
+
+
+func _has_draft_note(page: Control) -> bool:
+	var rows := page.get_node("Content/Body/Scroll/Rows") as VBoxContainer
+	for child in rows.get_children():
+		if child is Label and (child as Label).text \
+				== _loc.text("settings.translation_draft"):
+			return true
+	return false
 
 
 # --- Helpers ----------------------------------------------------------------------

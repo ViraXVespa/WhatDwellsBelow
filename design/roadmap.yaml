@@ -1,0 +1,383 @@
+# Roadmap — the single source of truth for this project's plan.
+#
+# Edit through `gameright doc roadmap` (milestone / add / set), or by
+# hand in this exact block style; refresh the README progress block
+# and ROADMAP.md with `gameright doc roadmap render`, and let
+# `gameright doc roadmap check` catch a stale render.
+#
+# pillars: (optional) the top layer above milestones — a milestone
+# joins a pillar by taking the nested shape (title: + pillar:)
+# instead of the plain "M1: title" line. This roadmap is a single
+# sequence — each milestone waits on the one before — so it carries
+# no pillar layer: the milestone chain is the grouping.
+# milestones: maps each milestone id to what the milestone brings.
+# items: the pieces of work — id (lowercase kebab), title, milestone,
+# status, and an optional needs, group and want. An item with no
+# milestone sits in the holding pen until it is assigned. Statuses:
+# planned, in-progress, done, pending-verification (an absent status
+# means planned).
+#
+# A milestone's state is DERIVED from its items, never written here:
+# planned = no items yet, audited = items exist and none has
+# started, in-progress = some pieces done or started but not all
+# done, done = every piece done. pending-verification does not
+# count as done.
+
+milestones:
+  M1: "Landed prep: design, build queues, DD setup, ship tooling"
+  M2: "The gate: DepthDriver readiness declaration (owned by the DepthDriver repo)"
+  M3: "Pin move at the readiness signal (issue #111)"
+  M4: "Generation, core tier: Queue E checklist Steps 0-7 (core)"
+  M5: "Generation, bonus tier: simplest-first after core"
+  M6: "Game minimums: real floors, playable creation, run-end loss"
+  M7: "The ship: 0.1.0 on itch.io by 2026-12-10 14:50 CST"
+  M8: "After the deadline: incorporation, polish, media refresh"
+
+items:
+  - id: design-pass
+    title: Design pass complete
+    milestone: M1
+    status: done
+    want: >-
+      Every system settled in the design tree: combat, dungeon generation,
+      skills, progression, economy, hub, biomes, story, enemies, items,
+      quests, flow/UI, co-op.
+  - id: build-queues
+    title: "Build queues A-D: foundation and core systems"
+    milestone: M1
+    status: done
+    want: >-
+      Input, flow legs, progression, roster, quests, inventory/gear, hub
+      screens, enemy behaviour, combat, gathering, making, hub construction,
+      dialogue runtime - all suite-covered.
+  - id: dd-store-testbed
+    title: DD store stood up; testbed delivered
+    milestone: M1
+    status: done
+    want: >-
+      SQLite store at repo-root depthdriver/ (17 types, 30 recipes); testbed
+      delivered as a committed copy (integration roadmap 4.1).
+  - id: style-lock
+    title: Style lock approved as the generation baseline
+    milestone: M1
+    status: done
+    want: >-
+      Game-wide style prompt plus per-type locks, approved by Vira 2026-12-08
+      (PRs #91/#95). Per-content fidelity references are open slots, filled
+      during generation.
+  - id: queue-e-checklist
+    title: Queue E generation checklist (179 entries, tiered)
+    milestone: M1
+    status: done
+    want: >-
+      PR #117: 108 core / 67 bonus / 4 Vira-owned (all four since answered).
+      Every entry names its DD subjects, generation step, and done-condition.
+  - id: ship-pipeline
+    title: Ship pipeline built and proof-built
+    milestone: M1
+    status: done
+    want: >-
+      PR #118: export presets plus tools/build.py. The exported Linux build
+      boots through the game's own seam with data_problems=0.
+  - id: string-ingest
+    title: String ingest from DD exports
+    milestone: M1
+    status: done
+    want: >-
+      PR #97: tools/ingest_strings.py rewrites the subject.* string family
+      from an export exactly; --check is the junction's dangling/orphan
+      validation.
+  - id: release-rulings
+    title: The seven release rulings recorded
+    milestone: M1
+    status: done
+    want: >-
+      PR #119: Bitter is the dungeon music (file carried byte-identical),
+      crash-and-fail-loudly on validation failure, itch page public, first tag
+      0.1.0, four milestone bosses with Gate Masters as a separate class.
+  - id: armor-overlays
+    title: Armor settled as visual overlays
+    milestone: M1
+    status: done
+    want: >-
+      PR #120: armor pieces are paperdoll overlay content (DD subjects worn on
+      the character), not stats-only.
+  - id: variant-spread-rule
+    title: Variant-spread generation rule
+    milestone: M1
+    status: done
+    want: >-
+      PR #121: piece content generates as a spread of variants in one pass;
+      the best is picked and the spread doubles as the option set.
+  - id: report-bug
+    title: Report Bug restored (demo relay behaviour)
+    milestone: M1
+    status: done
+    want: >-
+      PR #125 (issue #123): in-game reports ride the live relay - no GitHub
+      account needed, opt-in email updates, crash marker offers a scrubbed log
+      tail.
+  - id: loc-report-route
+    title: Localization report route
+    milestone: M1
+    status: done
+    want: >-
+      PR #129 (issue #126): translation issues reportable in-game through the
+      relay (door:localization); Settings labels the draft translations
+      honestly.
+  - id: mystery-planting-game-side
+    title: Mystery planting, game-side half
+    milestone: M1
+    status: done
+    want: >-
+      PR #130 (issue #127): the title tagline is live. Ikael's planting lines
+      ride generation as checklist entry 7.05 (milestone M4).
+  - id: dd-readiness
+    title: DepthDriver readiness declaration
+    milestone: M2
+    status: in-progress
+    needs: DepthDriver closing sequence, step 3 (second full smoke clear), in the DepthDriver repo
+    want: >-
+      DD declares readiness itself when the bar is genuinely met: roadmap
+      closed, smoke flags fixed, non-hardware issues closed, fresh gap audit,
+      smokes cleared again - in full, no compression. Everything from M3 on
+      waits on this signal.
+  - id: pin-move
+    title: Pin move to the readiness-signal DepthDriver
+    milestone: M3
+    status: planned
+    needs: M2 - the readiness declaration
+    want: >-
+      Issue #111, run by protocol/pin-move-checklist.md (8 steps). The current
+      pin predates the completed DD roadmap and the option-wording change.
+  - id: contract-review
+    title: Export contract review at the new pin
+    milestone: M3
+    status: planned
+    needs: M2 - the readiness declaration
+    want: >-
+      The export contract (integration roadmap 1.3/1.4) reviewed against the
+      new pin's EXPORT.md and schemas.
+  - id: fixture-regeneration
+    title: Fixture regeneration and testbed re-delivery
+    milestone: M3
+    status: planned
+    needs: M2 - the readiness declaration
+    want: >-
+      The pinned fixture export is regenerated from the new pin, the testbed
+      re-delivered, and the store template refreshed.
+  - id: option-text-ingest
+    title: Option-text ingest pickup
+    milestone: M3
+    status: planned
+    needs: M2 - the readiness declaration
+    want: >-
+      ingest_strings.py learns option text (the DD PR #441 shape); the fixture
+      keeper's three option keys resolve; translate.py re-run.
+  - id: gen-wiring
+    title: "Step 0: wiring - first real export into the game"
+    milestone: M4
+    status: planned
+    needs: M3 - pin move landed
+    want: >-
+      Checklist Step 0 (4 core entries): a DD export exercised on the game's
+      real store at the first flow.
+  - id: gen-statics
+    title: "Step 1: statics (core)"
+    milestone: M4
+    status: planned
+    needs: M3 - pin move landed
+    want: >-
+      Issue #99; checklist Step 1 core entries (icons in subject batches, per
+      the variant-spread rule).
+  - id: gen-gear-sfx
+    title: "Step 2: gear and SFX (core)"
+    milestone: M4
+    status: planned
+    needs: M3 - pin move landed
+    want: >-
+      Issue #100; armor overlay pieces per checklist entries 2.16-2.18.
+  - id: gen-dungeon-biome
+    title: "Step 3: Dungeon biome and the Bitter music rung (core)"
+    milestone: M4
+    status: planned
+    needs: M3 - pin move landed
+    want: >-
+      Issue #101; biome 1 sheets and props, plus the Bitter DD music subject
+      (the file itself is already carried).
+  - id: gen-enemies-npcs-bosses
+    title: "Step 4: enemies, NPCs, bosses - the ship spine (core)"
+    milestone: M4
+    status: planned
+    needs: M3 - pin move landed
+    want: >-
+      Issue #102; includes Ikael's npc subject, carrying her personality notes
+      into her record.
+  - id: gen-characters-dispel
+    title: "Step 5: locked characters and Dispel (core)"
+    milestone: M4
+    status: planned
+    needs: M3 - pin move landed
+    want: >-
+      Issue #103; the two locked bodies restyled to the fidelity lock, the
+      female character's established traits preserved. Dispel's seppuku set is
+      a must-have for this version.
+  - id: gen-vfx-core
+    title: "Step 6: vfx and projectiles (core)"
+    milestone: M4
+    status: planned
+    needs: M3 - pin move landed
+    want: >-
+      Checklist Step 6 core entries; the full category is bonus tier (M5).
+  - id: gen-story-core
+    title: "Step 7: story, text, scenes (core)"
+    milestone: M4
+    status: planned
+    needs: M3 - pin move landed
+    want: >-
+      Checklist Step 7 core entry.
+  - id: mystery-lines
+    title: "Mystery planting: Ikael's lines (checklist 7.05)"
+    milestone: M4
+    status: planned
+    needs: gen-enemies-npcs-bosses - her subject carries the lines
+    want: >-
+      The DD-content half of PR #130's minimal planting set: her once-line and
+      crystal line, and her living-dungeon line - demo-sourced, questions
+      only, no invented answers.
+  - id: sky-palace
+    title: Sky Palace biome
+    milestone: M5
+    status: planned
+    needs: M4 - core tier (bonus runs simplest-first as core completes)
+    want: >-
+      Issue #104; biome 20, the designated test of agentic creation from vague
+      input through DD.
+  - id: enemy-bands
+    title: Enemy band build-out and named variants
+    milestone: M5
+    status: planned
+    needs: M4 - core tier
+    want: >-
+      Issue #105.
+  - id: milestone-bosses
+    title: Milestone bosses 25/50/75/100
+    milestone: M5
+    status: planned
+    needs: M4 - core tier
+    want: >-
+      Issue #106; fully authored multi-phase bosses, a separate class from
+      Gate Masters.
+  - id: full-gear
+    title: Full gear scope
+    milestone: M5
+    status: planned
+    needs: M4 - core tier
+    want: >-
+      Issue #107.
+  - id: full-ui-census
+    title: Full UI census
+    milestone: M5
+    status: planned
+    needs: M4 - core tier
+    want: >-
+      Issue #108.
+  - id: full-vfx
+    title: Full vfx and projectiles category
+    milestone: M5
+    status: planned
+    needs: M4 - core tier
+    want: >-
+      Issue #109.
+  - id: phase-6-minimum
+    title: "Phase 6 minimum: real floors"
+    milestone: M6
+    status: planned
+    needs: M4 - generated biome content to floor with
+    want: >-
+      Issue #112: the labelled-placeholder dungeon floor becomes real
+      generated floors.
+  - id: phase-9-minimum
+    title: "Phase 9 minimum: playable creation path"
+    milestone: M6
+    status: planned
+    needs: gen-characters-dispel - the locked bodies and pieces
+    want: >-
+      Issue #113: character creation playable end to end at minimum scope.
+  - id: run-end-loss
+    title: Run-end loss wiring
+    milestone: M6
+    status: planned
+    want: >-
+      Issue #114: apply_run_loss wired into the run-end leg - death and Dispel
+      keep the 20 percent fragment, extraction keeps all.
+  - id: content-freeze
+    title: Content freeze
+    milestone: M7
+    status: planned
+    needs: M4 and M6 - core content and game minimums in
+    want: >-
+      Generation stops; the tree is the ship candidate.
+  - id: export-build
+    title: Export and build via tools/build.py
+    milestone: M7
+    status: planned
+    needs: content-freeze
+    want: >-
+      Produces WhatDwellsBelow-0.1.0-windows.zip, with the tool's artifact
+      verification.
+  - id: windows-run-check
+    title: Windows run-check on Vira's laptop
+    milestone: M7
+    status: planned
+    needs: export-build
+    want: >-
+      The Windows exe was built but never run during the pipeline proof; its
+      first run happens here, icon embedding verified with it.
+  - id: itch-upload
+    title: itch upload to the public page
+    milestone: M7
+    status: planned
+    needs: windows-run-check
+    want: >-
+      https://viraxvespa.itch.io/wdb - pay-what-you-want, $5 default (ruling
+      R1). Release steps in protocol/itch-ship-pipeline.md.
+  - id: page-verified
+    title: itch page verified live
+    milestone: M7
+    status: planned
+    needs: itch-upload
+    want: >-
+      Page public, build downloadable, and the page's scope framing matches
+      the shipped build.
+  - id: tag-010
+    title: Tag 0.1.0
+    milestone: M7
+    status: planned
+    needs: page-verified
+    want: >-
+      The first ship carries tag 0.1.0 (Vira's ruling).
+  - id: gameright-incorporation
+    title: Full GameRight doc-system incorporation
+    milestone: M8
+    status: planned
+    needs: GameRight 0.1.4 published on PyPI
+    want: >-
+      Issue #135: GameRight's roadmap, protocol, code map and design
+      documentation system fully incorporated into this repo; this roadmap
+      becomes part of that incorporation.
+  - id: polish-pass
+    title: Polish and bug-fix pass
+    milestone: M8
+    status: planned
+    needs: The ship (M7)
+    want: >-
+      Post-ship fixes from play and from the first real Report Bug filings.
+  - id: media-refresh
+    title: Repo media refresh
+    milestone: M8
+    status: planned
+    needs: The ship (M7)
+    want: >-
+      Repo media replaced with captures from the actual generated game
+      content.

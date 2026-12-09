@@ -518,6 +518,25 @@ end to end, and the run resolves under the stakes rules.
   the demo's tables are not migrated** (the new game's tables are
   live and machine-drafted). Done when: every carried line in the
   shipped tables matches its settled wording.
+- [ ] **7.05 Mystery planting — Ikael's lines** — CORE. The
+  0.1.0 planting set's dialogue beats (issue #127; the set is
+  recorded in design/world/story-and-dialogue.md). Rides entry
+  4.32's `npc` subject: Ikael's talk pool, authored in
+  DepthDriver and carried into the string tables by the ingest,
+  must include — beyond her carried pool at large — the
+  once-line and two planting lines, wording sourced from the
+  demo receptionist's pool on entry 7.01's terms (reference
+  only): the once-line (the first Talk ever) from the demo's
+  `talk.receptionist.01`; the crystal's origin planted by the
+  line from `talk.receptionist.03` ("The crystal just randomly
+  appeared one day"); the living dungeon planted by the line
+  from `talk.receptionist.09` (the dungeon changes every time
+  someone enters; "almost makes it feel like it's alive"). The
+  lines ask and hint only — no answers are authored (the canon
+  rule). Done when: Ikael's exported subject carries the three
+  lines, the ingest has carried their wording into the string
+  tables, and a first hub Talk presents the once-line with the
+  two planting lines in her rotation.
 
 ---
 

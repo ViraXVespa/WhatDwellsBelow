@@ -195,6 +195,34 @@ in order. All three projects are being built with AI agents, in
 the open — if the game interests you, the tools that made it
 might too.
 
+## Roadmap
+
+The 48-hour deadline program — the game shipped on itch.io and
+Queue E migrated by **2026-12-10 14:50 CST** — lives in
+[`design/roadmap.yaml`](design/roadmap.yaml), the single source of
+truth; the block below is generated from it by
+`gameright doc roadmap render`, and the full roadmap is
+[ROADMAP.md](ROADMAP.md).
+
+![roadmap](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ViraXVespa/WhatDwellsBelow/main/roadmap-badge.json)
+
+<!-- roadmap:begin -->
+**13 of 45 pieces done (29%).**
+
+███░░░░░░░ 29%
+
+- M1 — Landed prep: design, build queues, DD setup, ship tooling: 13 of 13 done (Done)
+- M2 — The gate: DepthDriver readiness declaration (owned by the DepthDriver repo): 0 of 1 done (In Progress)
+- M3 — Pin move at the readiness signal (issue #111): 0 of 4 done (Audited)
+- M4 — Generation, core tier: Queue E checklist Steps 0-7 (core): 0 of 9 done (Audited)
+- M5 — Generation, bonus tier: simplest-first after core: 0 of 6 done (Audited)
+- M6 — Game minimums: real floors, playable creation, run-end loss: 0 of 3 done (Audited)
+- M7 — The ship: 0.1.0 on itch.io by 2026-12-10 14:50 CST: 0 of 6 done (Audited)
+- M8 — After the deadline: incorporation, polish, media refresh: 0 of 3 done (Audited)
+
+Full roadmap: [ROADMAP.md](ROADMAP.md)
+<!-- roadmap:end -->
+
 ## Documentation
 
 - **Design docs** live in `design/` — start at the

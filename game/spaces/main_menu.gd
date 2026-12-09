@@ -32,6 +32,12 @@ extends Control
 ##
 ## The hub and the dungeon are reached by flow's legs once a
 ## character is chosen (boot-and-flow.md's closed leg set).
+##
+## The tagline under the title is the 0.1.0 mystery-planting
+## set's headline beat (design/world/story-and-dialogue.md):
+## the game's name is the headline question, and the line
+## under it states the not-knowing — it asks, it never
+## answers.
 
 var _flow: FlowService
 var _loc: LocService
@@ -44,6 +50,7 @@ var _settings_open := false
 var _fade := MenuFade.new()
 
 @onready var _title: Label = $VBox/Title
+@onready var _tagline: Label = $VBox/Tagline
 @onready var _play_button: Button = $VBox/PlayButton
 @onready var _characters_button: Button = $VBox/CharactersButton
 @onready var _updates_button: Button = $VBox/UpdatesButton
@@ -70,6 +77,7 @@ func _ready() -> void:
 	_settings = _flow.settings_service()
 	_input = _flow.input_service()
 	_title.text = _loc.text("game.title")
+	_tagline.text = _loc.text("game.tagline")
 	if _roster != null:
 		_roster_screen.setup(_flow, _loc, _input, _roster)
 		_roster_screen.closed.connect(_refresh_title)
