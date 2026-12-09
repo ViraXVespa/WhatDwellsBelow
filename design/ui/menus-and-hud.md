@@ -89,23 +89,67 @@ Decided (Vira, 2026-12-07, flow/UI talk-through):
   delete and profile reset belong to `design/systems/save.md`;
   this doc owns only the confirm chrome that fronts them.
 
-## Report Bug: kept — mechanism an open design point
+## Settled: Report Bug — the demo's relay behaviour, restored
 
-Decided (Vira, 2026-12-07, flow/UI talk-through):
+Decided (Vira, 2026-12-07, flow/UI talk-through): **Report Bug is
+kept as a feature.** It stays in the Settings inventory above.
+*(The flow/UI audit recommended cutting the page; Vira's amendment
+keeps it — recorded here so the recommendation is not mistaken
+for the decision.)*
 
-- **Report Bug is kept as a feature.** It stays in the Settings
-  inventory above. *(The flow/UI audit recommended cutting the page;
-  Vira's amendment keeps it — recorded here so the recommendation is
-  not mistaken for the decision.)*
-- **Its demo plumbing does not carry.** The demo's page posted to a
-  relay with a door/job picker generated from the doc library —
-  clever, and coupled to demo tooling. None of that is inherited.
-- **The full-game destination and mechanism are a named open design
-  point.** Where a report goes and how it gets there must be
-  designed against platform constraints (on Xbox there is no
-  system-browser text-entry flow like the web one had). Until that
-  design lands, the feature is in the inventory and the mechanism is
-  explicitly undecided — no implementation may quietly invent one.
+Decided (Vira, 2026-12-08): **bugs go through the in-game Report
+Bug system, configured as the demo's was — players need no
+GitHub account and can opt in to email updates on their report;
+everything else goes through itch** (comments for
+feedback/discussion, devlogs for announcements). This closes
+the open design point this section previously carried; the
+mechanism is the demo's, restored (CM-ui-report-bug):
+
+- **The form lives in Settings** (title and pause): an optional
+  one-line summary (the report's title), Door and Job pickers,
+  a "what happened" quick pick (so a report can go without
+  typing), optional details, an optional email with an explicit
+  email-updates opt-in, a screenshot attach, and — when the
+  previous session crashed — the offered crash-log attach.
+- **Submission POSTs to the same relay the demo shipped
+  against** (health-checked live on 2026-12-08: answering, with
+  email sending on). The game holds no token, only the relay's
+  URL. The relay files the report as an issue carrying a
+  reporter code, never the email; the email stays private with
+  the relay, and the opt-in is what lets it mail updates.
+- **Categories are the relay's accepted set**: no door (the
+  relay files it as triage), a door, or a door.job from the set
+  the relay validates against. The pickers offer exactly that
+  set and the client validates before sending, so a category
+  the relay would refuse cannot be sent. The category *keys*
+  carry from the demo because they are the relay's contract;
+  the demo's picker *names* were generated from its doc library
+  and do not carry — the pickers speak this game's own strings.
+- **The state report carries only the relay's state keys**
+  (version, platform, build kind, where the player is, and the
+  rest of the relay's list) — no logs, no names, no machine
+  paths. The email rides only in the payload's email field,
+  and the opt-in rides only with an email.
+- **A stable install id** (generated once, kept in the user
+  folder) identifies the install to the relay's rate limits
+  and duplicate check. It names no player.
+- **Crash marker**: a session marker is written at boot and
+  removed on a clean exit. A surviving marker means the last
+  session crashed; the tail of its rotated log, scrubbed of
+  machine paths, is **offered** as an opt-in attachment at the
+  next report — never attached unasked. Session tracking is
+  skipped on web and in smokes, as the demo skipped it.
+- **The send lives above the menus**: the report client is a
+  leaf service composed with the other services, not machinery
+  inside a page, so closing the pause menu never kills a send
+  in flight (the demo hung its request on its App hub for the
+  same reason). No roster service owns outbound player
+  reports; the client is named here and in the codemap rather
+  than added by accretion.
+- **Failure is plain words to the player** — sent (with the
+  reporter code), already sent, too many for now, a bad email,
+  or could-not-reach-the-server. Nothing fails silently and
+  nothing crashes.
 
 ## Settled: shared chrome, back layers, transitions
 
@@ -239,5 +283,4 @@ later screen quietly opts out.
   × zoom modes × look mode). The modes are **re-verified at build
   time** against playtest use rather than shipped all by default;
   if players use one path, this doc is amended to cut the others.
-- **Report Bug's destination/mechanism** — see the named open
-  design point above.
+

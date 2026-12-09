@@ -23,6 +23,7 @@ var _dialogue: DialogueService
 var _combat: CombatService
 var _input: InputService
 var _settings: SettingsService
+var _bug_report: BugReportService
 var _audio: AudioService
 var _flow: FlowService
 var _pause: PauseMenu
@@ -73,6 +74,14 @@ func _ready() -> void:
 	_settings.bind(_save, _loc)
 	_settings.load_profile()
 	_settings.apply_boot_settings()
+	# The Report Bug client (menus-and-hud.md, the Report Bug
+	# section): a child of the boot scene like input/audio/flow,
+	# so a send in flight outlives any menu — the demo hung its
+	# request on the App hub for the same reason. Its context
+	# binding lands below, once flow exists.
+	_bug_report = BugReportService.new()
+	add_child(_bug_report)
+	_bug_report.bind(_loc, _settings)
 	_inventory.bind_progression(_progression)
 	_inventory.bind_settings(_settings)
 	# The gathering mechanics (the four gathering skill docs):
@@ -162,6 +171,11 @@ func _ready() -> void:
 	_flow.bind_roster(_roster)
 	_flow.bind_settings(_settings)
 	_flow.bind_input(_input)
+	# The report client's state-report context and its ride on
+	# flow's handover (the title's Settings layer composes its
+	# Report Bug form over it, like the pause shell below).
+	_bug_report.bind_context(_flow, _progression, _combat)
+	_flow.bind_bug_report(_bug_report)
 	# The modal seam (boot-and-flow.md): flow owns the modal stack;
 	# input reads it through this report — the stack's depth drives
 	# input's modal state, so the two never keep separate flags.
@@ -174,7 +188,7 @@ func _ready() -> void:
 	_pause = (load("res://game/menus/pause_menu.tscn") as PackedScene) \
 			.instantiate() as PauseMenu
 	_pause.setup(_flow, _loc, _input, _settings, _progression, _quests, _inventory,
-			_combat)
+			_combat, _bug_report)
 	add_child(_pause)
 	# The conversation box (story-and-dialogue.md): a modal
 	# surface over the dialogue runtime, composed here and
@@ -195,6 +209,12 @@ func _ready() -> void:
 	if shot != null:
 		add_child(shot as Node)
 		shot.call("begin")
+	# Session tracking for the crash marker begins once boot
+	# settles: the service skips the game's own harness
+	# launches itself, a shot run is named here (the composer
+	# is the one who asked the door), and this scene's clean
+	# exit ends the session.
+	_bug_report.begin_session(self, shot != null)
 
 
 ## Headless boot verification: after the first frames, report the
@@ -237,6 +257,7 @@ func _boot_smoke() -> void:
 	problems.append_array(_combat_smoke())
 	problems.append_array(await _input_smoke())
 	problems.append_array(await _menus_smoke())
+	problems.append_array(_bug_report_smoke())
 	# The late smokes' loc tail: problems the loc layer
 	# recorded after the snapshot count like any other — a
 	# missing key first rendered during the menus walk must
@@ -1048,6 +1069,36 @@ func _flow_smoke(visited: Array[String]) -> Array[String]:
 	_flow.bind_roster(_roster)
 	if problems.is_empty():
 		print("WDB FLOW SMOKE OK legs=5 modal=1")
+	return problems
+
+
+## Report Bug verification, part of the boot smoke: the
+## composed report client's vital signs — the state report
+## speaks only the relay's keys, and the category discipline
+## accepts the relay's set and refuses what it would refuse.
+## The full discipline (install id, payload shape, the
+## crash-marker lifecycle, the plain failure wording, the
+## form itself) is proven by tests/bug_report_check.gd over
+## smoke roots; this is the boot-level vital sign, read-only
+## against the player's own user folder (no payload is built
+## here — building one would mint the player's install id).
+func _bug_report_smoke() -> Array[String]:
+	var problems: Array[String] = []
+	var state := _bug_report.build_state()
+	for key in state:
+		if not BugReportService.STATE_KEYS.has(key):
+			problems.append("bug report smoke: state carries a non-relay key: %s"
+					% key)
+	if state.size() != BugReportService.STATE_KEYS.size():
+		problems.append("bug report smoke: state does not carry the whole key set")
+	if not BugReportService.valid_category("ui.pause") \
+			or not BugReportService.valid_category("") \
+			or BugReportService.valid_category("ui.no_such_job") \
+			or BugReportService.valid_category("no_such_door"):
+		problems.append("bug report smoke: category discipline misjudged a case")
+	if problems.is_empty():
+		print("WDB BUG REPORT SMOKE OK state_keys=%d doors=%d" % [
+			state.size(), BugReportService.door_ids().size()])
 	return problems
 
 

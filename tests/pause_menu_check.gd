@@ -146,7 +146,7 @@ func _build_world() -> void:
 	_combat.bind(game_data)
 	_pause = (load(PAUSE_SCENE) as PackedScene).instantiate() as PauseMenu
 	_pause.setup(_flow, _loc, _input, _settings, _progression, _quests, _inventory,
-			_combat)
+			_combat, BugReportService.new("user://menus_check/bug_report"))
 	root.add_child(_pause)
 	await process_frame
 
@@ -697,7 +697,7 @@ func _memory_survives_instances() -> void:
 	settings.load_profile()
 	var shell := (load(PAUSE_SCENE) as PackedScene).instantiate() as PauseMenu
 	shell.setup(_flow, _loc, _input, settings, _progression, _quests, _inventory,
-			_combat)
+			_combat, BugReportService.new("user://menus_check/bug_report"))
 	root.add_child(shell)
 	await process_frame
 	shell.open()
