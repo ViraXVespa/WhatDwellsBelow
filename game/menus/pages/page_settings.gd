@@ -130,6 +130,12 @@ func _gameplay_rows() -> void:
 		_loc.load_locale(locales[index])
 		refresh())
 	_rows.add_child(row)
+	# Honest copy (ruling R2): a shipped non-English language
+	# is a machine draft, and the picker says so in plain
+	# words, with the reporting route named. English is the
+	# source table, not a draft, and carries no note.
+	if _loc.locale() != _loc.source_locale():
+		_rows.add_child(_note(_loc.text("settings.translation_draft")))
 
 
 func _graphics_rows() -> void:
@@ -198,8 +204,13 @@ func _apply_display_mode(mode: String) -> void:
 ## Job pickers over the relay's accepted category set, the
 ## "what happened" quick pick (so a report can go without
 ## typing), optional details and email, the opt-in, the
-## attaches, and Send. Everything past the form — payload,
-## state report, the send itself — is the report service's.
+## attaches, and Send. The translation quick pick routes the
+## report to the relay's localization door (the service's
+## kind_door): picking it sets the Door row to Localization,
+## visibly — where the report will file is on the form, not
+## hidden behind the pick. Everything past the form —
+## payload, state report, the send itself — is the report
+## service's.
 func _report_rows() -> void:
 	if _bug == null:
 		_rows.add_child(_note(_loc.text("bug_report.unavailable")))
@@ -219,6 +230,10 @@ func _report_rows() -> void:
 	kind_row.pressed.connect(func() -> void:
 		_form_kind = wrapi(_form_kind + 1, 0,
 				BugReportService.KINDS.size())
+		var routed := BugReportService.kind_door(_form_kind)
+		if routed != "":
+			_form_door = routed
+			_form_job = ""
 		refresh())
 	_rows.add_child(kind_row)
 	var details := TextEdit.new()

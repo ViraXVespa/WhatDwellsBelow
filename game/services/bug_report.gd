@@ -42,10 +42,22 @@ const STATE_KEYS: Array[String] = ["version", "platform", "build", "scene",
 
 ## Quick "what happened" picks, so a gamepad-only player can
 ## send without typing (the demo's set, through the string
-## layer).
+## layer) plus the translation pick — the localization
+## reporting route (issue #126, ruling R2 of the identity
+## audit: a player can report a bad translation in-game, with
+## no GitHub account).
 const KINDS: Array[String] = ["bug_report.kind_looks_wrong",
 	"bug_report.kind_stuck", "bug_report.kind_controls",
-	"bug_report.kind_crash", "bug_report.kind_other"]
+	"bug_report.kind_crash", "bug_report.kind_translation",
+	"bug_report.kind_other"]
+
+## The relay's localization door: it sits in the accepted set
+## with no jobs under it, and the live relay accepts it —
+## verified against the relay's dry-run on 2026-12-08, where
+## the category rendered as a would-be issue labelled for the
+## localization door (and an unknown door or job is refused
+## 422 bad_category).
+const LOCALIZATION_DOOR := "localization"
 
 ## The relay's accepted category set: door -> its jobs. A
 ## category is "" (no door — the relay files it as triage), a
@@ -198,6 +210,18 @@ static func category(door: String, job: String) -> String:
 	if door == "":
 		return ""
 	return door + ("." + job if job != "" else "")
+
+
+## The door a quick pick routes its report to, or "" when the
+## pick routes nowhere in particular. The translation pick
+## files under the localization door, so a bad-translation
+## report lands where translation reports are tracked
+## without the player having to know the category set exists.
+## The form shows the routed door on its Door row, so the
+## routing is never hidden from the player.
+static func kind_door(index: int) -> String:
+	var key: String = KINDS[clampi(index, 0, KINDS.size() - 1)]
+	return LOCALIZATION_DOOR if key == "bug_report.kind_translation" else ""
 
 
 static func email_ok(e: String) -> bool:
