@@ -5,16 +5,23 @@
 # and ROADMAP.md with `gameright doc roadmap render`, and let
 # `gameright doc roadmap check` catch a stale render.
 #
+# pillars: (optional) the top layer above milestones — a milestone
+# joins a pillar by taking the nested shape (title: + pillar:)
+# instead of the plain "M1: title" line. This roadmap is a single
+# sequence — each milestone waits on the one before — so it carries
+# no pillar layer: the milestone chain is the grouping.
 # milestones: maps each milestone id to what the milestone brings.
 # items: the pieces of work — id (lowercase kebab), title, milestone,
-# status, and an optional needs and want. Statuses: planned,
-# in-progress, done, pending-verification (an absent status means
-# planned).
+# status, and an optional needs, group and want. An item with no
+# milestone sits in the holding pen until it is assigned. Statuses:
+# planned, in-progress, done, pending-verification (an absent status
+# means planned).
 #
 # A milestone's state is DERIVED from its items, never written here:
-# planned = nothing done or started, in-progress = some pieces done
-# or started but not all done, done = every piece done.
-# pending-verification does not count as done.
+# planned = no items yet, audited = items exist and none has
+# started, in-progress = some pieces done or started but not all
+# done, done = every piece done. pending-verification does not
+# count as done.
 
 milestones:
   M1: "Landed prep: design, build queues, DD setup, ship tooling"
