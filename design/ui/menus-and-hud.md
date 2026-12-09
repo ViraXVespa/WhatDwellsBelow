@@ -151,6 +151,41 @@ mechanism is the demo's, restored (CM-ui-report-bug):
   or could-not-reach-the-server. Nothing fails silently and
   nothing crashes.
 
+### Localization reports
+
+Decided (Vira, 2026-12-08, identity-audit ruling R2): **0.1.0
+ships all nine languages with honest copy, and localization
+issues have a reporting route of their own.** The shipped
+non-English tables are machine drafts (the translation
+pipeline marks them [MT-DRAFT]); the copy says so rather
+than dressing them up as finished translations.
+
+- **The route is Report Bug.** The "what happened" quick
+  pick carries "A translation is wrong"; picking it routes
+  the report to the relay's localization door, and the Door
+  row shows Localization — where the report files is visible
+  on the form, not hidden behind the pick. No GitHub account
+  is needed, the email opt-in works as it does for any
+  report, and the state report already carries the player's
+  locale in its settings block, so the report names the
+  language in play without the player having to type it.
+- **The relay constraint:** the localization door is in the
+  relay's accepted set today, with no jobs under it —
+  verified against the live relay's dry-run on 2026-12-08:
+  the category renders as a would-be issue labelled for the
+  localization door, and an unknown door or job is refused
+  (422, bad_category). The route needs no relay change. If
+  the door ever leaves the accepted set, the fallback is
+  itch comments — the channel everything that is not a bug
+  already uses — until the door is restored; the client's
+  mirrored category set is updated in the same act, so the
+  pick degrades to triage rather than a refused send.
+- **Honest copy at the picker:** beside the language picker
+  in Settings, any non-English language is labelled in
+  plain words as a machine draft still being improved,
+  with the Report Bug route named. English, the source
+  table, is not a draft and carries no such note.
+
 ## Settled: shared chrome, back layers, transitions
 
 Decided (Vira, 2026-12-07, flow/UI talk-through):

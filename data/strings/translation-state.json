@@ -811,6 +811,12 @@
         "status": "draft",
         "value_hash": "b64557375d43301c"
       },
+      "bug_report.kind_translation": {
+        "engine": "offline",
+        "source_hash": "17aa8e0932bf8bd5",
+        "status": "draft",
+        "value_hash": "ea78533d00e3d5f6"
+      },
       "bug_report.no_details": {
         "engine": "offline",
         "source_hash": "b27816379490fdcb",
@@ -1998,6 +2004,12 @@
         "source_hash": "216f8b16f81c435b",
         "status": "draft",
         "value_hash": "7457c51e93f0489c"
+      },
+      "settings.translation_draft": {
+        "engine": "offline",
+        "source_hash": "3f373b90ba38c3fc",
+        "status": "draft",
+        "value_hash": "e3ce788b027aad16"
       },
       "skill.alchemy": {
         "engine": "offline",
@@ -3045,6 +3057,12 @@
         "status": "draft",
         "value_hash": "b64557375d43301c"
       },
+      "bug_report.kind_translation": {
+        "engine": "offline",
+        "source_hash": "17aa8e0932bf8bd5",
+        "status": "draft",
+        "value_hash": "ea78533d00e3d5f6"
+      },
       "bug_report.no_details": {
         "engine": "offline",
         "source_hash": "b27816379490fdcb",
@@ -4232,6 +4250,12 @@
         "source_hash": "216f8b16f81c435b",
         "status": "draft",
         "value_hash": "7457c51e93f0489c"
+      },
+      "settings.translation_draft": {
+        "engine": "offline",
+        "source_hash": "3f373b90ba38c3fc",
+        "status": "draft",
+        "value_hash": "e3ce788b027aad16"
       },
       "skill.alchemy": {
         "engine": "offline",
@@ -5279,6 +5303,12 @@
         "status": "draft",
         "value_hash": "b64557375d43301c"
       },
+      "bug_report.kind_translation": {
+        "engine": "offline",
+        "source_hash": "17aa8e0932bf8bd5",
+        "status": "draft",
+        "value_hash": "ea78533d00e3d5f6"
+      },
       "bug_report.no_details": {
         "engine": "offline",
         "source_hash": "b27816379490fdcb",
@@ -6466,6 +6496,12 @@
         "source_hash": "216f8b16f81c435b",
         "status": "draft",
         "value_hash": "7457c51e93f0489c"
+      },
+      "settings.translation_draft": {
+        "engine": "offline",
+        "source_hash": "3f373b90ba38c3fc",
+        "status": "draft",
+        "value_hash": "e3ce788b027aad16"
       },
       "skill.alchemy": {
         "engine": "offline",
@@ -7513,6 +7549,12 @@
         "status": "draft",
         "value_hash": "b64557375d43301c"
       },
+      "bug_report.kind_translation": {
+        "engine": "offline",
+        "source_hash": "17aa8e0932bf8bd5",
+        "status": "draft",
+        "value_hash": "ea78533d00e3d5f6"
+      },
       "bug_report.no_details": {
         "engine": "offline",
         "source_hash": "b27816379490fdcb",
@@ -8700,6 +8742,12 @@
         "source_hash": "216f8b16f81c435b",
         "status": "draft",
         "value_hash": "7457c51e93f0489c"
+      },
+      "settings.translation_draft": {
+        "engine": "offline",
+        "source_hash": "3f373b90ba38c3fc",
+        "status": "draft",
+        "value_hash": "e3ce788b027aad16"
       },
       "skill.alchemy": {
         "engine": "offline",
@@ -9747,6 +9795,12 @@
         "status": "draft",
         "value_hash": "b64557375d43301c"
       },
+      "bug_report.kind_translation": {
+        "engine": "offline",
+        "source_hash": "17aa8e0932bf8bd5",
+        "status": "draft",
+        "value_hash": "ea78533d00e3d5f6"
+      },
       "bug_report.no_details": {
         "engine": "offline",
         "source_hash": "b27816379490fdcb",
@@ -10934,6 +10988,12 @@
         "source_hash": "216f8b16f81c435b",
         "status": "draft",
         "value_hash": "7457c51e93f0489c"
+      },
+      "settings.translation_draft": {
+        "engine": "offline",
+        "source_hash": "3f373b90ba38c3fc",
+        "status": "draft",
+        "value_hash": "e3ce788b027aad16"
       },
       "skill.alchemy": {
         "engine": "offline",
@@ -11981,6 +12041,12 @@
         "status": "draft",
         "value_hash": "b64557375d43301c"
       },
+      "bug_report.kind_translation": {
+        "engine": "offline",
+        "source_hash": "17aa8e0932bf8bd5",
+        "status": "draft",
+        "value_hash": "ea78533d00e3d5f6"
+      },
       "bug_report.no_details": {
         "engine": "offline",
         "source_hash": "b27816379490fdcb",
@@ -13168,6 +13234,12 @@
         "source_hash": "216f8b16f81c435b",
         "status": "draft",
         "value_hash": "7457c51e93f0489c"
+      },
+      "settings.translation_draft": {
+        "engine": "offline",
+        "source_hash": "3f373b90ba38c3fc",
+        "status": "draft",
+        "value_hash": "e3ce788b027aad16"
       },
       "skill.alchemy": {
         "engine": "offline",
@@ -14215,6 +14287,12 @@
         "status": "draft",
         "value_hash": "b64557375d43301c"
       },
+      "bug_report.kind_translation": {
+        "engine": "offline",
+        "source_hash": "17aa8e0932bf8bd5",
+        "status": "draft",
+        "value_hash": "ea78533d00e3d5f6"
+      },
       "bug_report.no_details": {
         "engine": "offline",
         "source_hash": "b27816379490fdcb",
@@ -15402,6 +15480,12 @@
         "source_hash": "216f8b16f81c435b",
         "status": "draft",
         "value_hash": "7457c51e93f0489c"
+      },
+      "settings.translation_draft": {
+        "engine": "offline",
+        "source_hash": "3f373b90ba38c3fc",
+        "status": "draft",
+        "value_hash": "e3ce788b027aad16"
       },
       "skill.alchemy": {
         "engine": "offline",
@@ -16449,6 +16533,12 @@
         "status": "draft",
         "value_hash": "b64557375d43301c"
       },
+      "bug_report.kind_translation": {
+        "engine": "offline",
+        "source_hash": "17aa8e0932bf8bd5",
+        "status": "draft",
+        "value_hash": "ea78533d00e3d5f6"
+      },
       "bug_report.no_details": {
         "engine": "offline",
         "source_hash": "b27816379490fdcb",
@@ -17636,6 +17726,12 @@
         "source_hash": "216f8b16f81c435b",
         "status": "draft",
         "value_hash": "7457c51e93f0489c"
+      },
+      "settings.translation_draft": {
+        "engine": "offline",
+        "source_hash": "3f373b90ba38c3fc",
+        "status": "draft",
+        "value_hash": "e3ce788b027aad16"
       },
       "skill.alchemy": {
         "engine": "offline",
@@ -18683,6 +18779,12 @@
         "status": "draft",
         "value_hash": "b64557375d43301c"
       },
+      "bug_report.kind_translation": {
+        "engine": "offline",
+        "source_hash": "17aa8e0932bf8bd5",
+        "status": "draft",
+        "value_hash": "ea78533d00e3d5f6"
+      },
       "bug_report.no_details": {
         "engine": "offline",
         "source_hash": "b27816379490fdcb",
@@ -19870,6 +19972,12 @@
         "source_hash": "216f8b16f81c435b",
         "status": "draft",
         "value_hash": "7457c51e93f0489c"
+      },
+      "settings.translation_draft": {
+        "engine": "offline",
+        "source_hash": "3f373b90ba38c3fc",
+        "status": "draft",
+        "value_hash": "e3ce788b027aad16"
       },
       "skill.alchemy": {
         "engine": "offline",
