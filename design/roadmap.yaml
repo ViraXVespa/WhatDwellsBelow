@@ -6,12 +6,15 @@
 # `gameright doc roadmap check` catch a stale render.
 #
 # The deadline this roadmap runs against: the game ships on
-# itch.io by 2026-12-10 14:50 CST (the 48-hour window opened
-# 2026-12-08). The start: / deadline: fields below carry the
-# dates natively (roadmap model v3, adopted with the GameRight
-# 0.1.5 pin move) and feed the pace read; the fields are
-# day-granular, so the 14:50 CST precision lives here and in
-# the M7 milestone title.
+# itch.io timed to the Dec 19 livestream (2026-12-19), when
+# Vira's first isekai contest entry gets reviewed (retargeted
+# 2026-12-09: the isekai contest is the immediate goal, and the
+# isekai project is DepthDriver's initial test area — the
+# Stankyverse test set, milestone MT). The 48-hour window that
+# opened 2026-12-08 is retired as the pacing driver. The
+# start: / deadline: fields below carry the dates natively
+# (roadmap model v3, adopted with the GameRight 0.1.5 pin move)
+# and feed the pace read; the fields are day-granular.
 #
 # pillars: (optional) the top layer above milestones — a milestone
 # joins a pillar by taking the nested shape (title: + pillar:)
@@ -32,16 +35,17 @@
 # count as done.
 
 start: 2026-12-08
-deadline: 2026-12-10
+deadline: 2026-12-19
 
 milestones:
   M1: "Landed prep: design, build queues, DD setup, ship tooling"
   M2: "The gate: DepthDriver readiness declaration (owned by the DepthDriver repo)"
   M3: "Pin move at the readiness signal (issue #111)"
+  MT: "The isekai test set: Stankyverse characters in WDB style, in-engine"
   M4: "Generation, core tier: Queue E checklist Steps 0-7 (core)"
   M5: "Generation, bonus tier: simplest-first after core"
   M6: "Game minimums: real floors, playable creation, run-end loss"
-  M7: "The ship: 0.1.0 on itch.io by 2026-12-10 14:50 CST"
+  M7: "The ship: 0.1.0 goes live during the Dec 19 livestream"
   M8: "After the deadline: incorporation, polish, media refresh"
   M9:
     title: "Post-sprint: the public face (Marketing items)"
@@ -195,6 +199,36 @@ items:
     want: >-
       ingest_strings.py learns option text (the DD PR #441 shape); the fixture
       keeper's three option keys resolve; translate.py re-run.
+  - id: testset-dd-generation
+    title: "Stankyverse characters generated in WDB style (DepthDriver, owned by DD HQ)"
+    milestone: MT
+    status: planned
+    needs: M3 - pin move landed, then dd-serving-layer - the studio on its new serving layer
+    want: >-
+      The DD-side half of the test set: the Stankyverse characters
+      generated through DepthDriver as WDB-artstyle-consistent versions
+      and locked in. Character selection and art-direction calls are
+      Vira's and DD HQ's; this item only tracks the delivery.
+  - id: testset-engine-implementation
+    title: Test set implemented in the game engine
+    milestone: MT
+    issue: 149
+    status: planned
+    needs: testset-dd-generation - the generated set delivered through the new pin's export
+    want: >-
+      Issue #149: the generated Stankyverse characters implemented
+      in-engine - imported through the DD export seam and present in the
+      game - as the narrow, focused proof set ahead of the full Queue E
+      generation program.
+  - id: testset-proof-read
+    title: "Proof read: the test set running in-engine"
+    milestone: MT
+    status: planned
+    needs: testset-engine-implementation - the set implemented in the engine
+    want: >-
+      The set running in the game engine end to end is the proof the DD
+      system works; the read happens before the full WDB generation
+      program (M4/M5) proceeds.
   - id: gen-wiring
     title: "Step 0: wiring - first real export into the game"
     milestone: M4
@@ -370,28 +404,45 @@ items:
       The Windows exe was built but never run during the pipeline proof; its
       first run happens here, icon embedding verified with it.
   - id: itch-upload
-    title: itch upload to the public page
+    title: itch upload, pre-stream (build in place, unpublished)
     milestone: M7
     status: planned
     needs: windows-run-check
     want: >-
-      https://viraxvespa.itch.io/wdb - pay-what-you-want, $5 default (ruling
-      R1). Release steps in protocol/itch-ship-pipeline.md.
+      Done BEFORE the stream: the build is uploaded to
+      https://viraxvespa.itch.io/wdb and sits complete but unpublished -
+      pay-what-you-want, $5 default (ruling R1). Release steps in
+      protocol/itch-ship-pipeline.md. The publish flip is not this item;
+      it is go-live, the live moment.
   - id: page-verified
-    title: itch page verified live
+    title: itch page complete and verified (pre-stream)
     milestone: M7
     status: planned
     needs: itch-upload
     want: >-
-      Page public, build downloadable, and the page's scope framing matches
-      the shipped build.
+      Before the stream: the page's copy and scope framing match the
+      shipped build, and the uploaded build checks out in its pre-publish
+      state, so nothing about the page is left to fix live. The page goes
+      public only at go-live.
   - id: tag-010
     title: Tag 0.1.0
     milestone: M7
     status: planned
     needs: page-verified
     want: >-
-      The first ship carries tag 0.1.0 (Vira's ruling).
+      The first ship carries tag 0.1.0 (Vira's ruling), tagged before the
+      stream so the publish flip is the only act left for the live moment.
+  - id: go-live
+    title: "Go live: the publish flip, live during the Dec 19 stream"
+    milestone: M7
+    status: planned
+    needs: tag-010 - everything else in the ship pipeline already done
+    want: >-
+      The only act left for the live moment: the itch page's publish /
+      visibility flip, thrown live during the Dec 19 livestream as Vira's
+      first contest entry is reviewed. Freeze, build, run-check, upload,
+      page, and tag all finish before the stream; nothing else about the
+      release is in flight while the stream runs.
   - id: gameright-incorporation
     title: Full GameRight doc-system incorporation
     milestone: M8
@@ -428,9 +479,8 @@ items:
       itself, tracked in DepthDriver issue #710 and owned by the DepthDriver
       repo. It lands after the pin move and before any Queue E generation, so
       the checklist stress-tests the NEW serving layer, not the hand-rolled
-      one (Vira's correction, 2026-12-09). The Dec-10 ship rides the current
-      server and is unaffected. This item only tracks the predecessor; the
-      work itself is DD-side.
+      one (Vira's correction, 2026-12-09). This item only tracks the
+      predecessor; the work itself is DD-side.
   - id: key-art
     title: "Key art: one designated public image for the itch page and every share link"
     milestone: M9
