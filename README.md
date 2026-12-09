@@ -218,7 +218,7 @@ truth; the block below is generated from it by
 - M5 — Generation, bonus tier: simplest-first after core: 0 of 6 done (Audited)
 - M6 — Game minimums: real floors, playable creation, run-end loss: 0 of 3 done (Audited)
 - M7 — The ship: 0.1.0 on itch.io by 2026-12-10 14:50 CST: 0 of 6 done (Audited)
-- M8 — After the deadline: incorporation, polish, media refresh: 0 of 3 done (Audited)
+- M8 — After the deadline: incorporation, polish, media refresh: 0 of 3 done (In Progress)
 
 Full roadmap: [ROADMAP.md](ROADMAP.md)
 <!-- roadmap:end -->
