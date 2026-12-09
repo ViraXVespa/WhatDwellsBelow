@@ -5,6 +5,13 @@
 # and ROADMAP.md with `gameright doc roadmap render`, and let
 # `gameright doc roadmap check` catch a stale render.
 #
+# The deadline this roadmap runs against: the game ships on
+# itch.io by 2026-12-10 14:50 CST (the 48-hour window opened
+# 2026-12-08). The dates live in this header until the GameRight
+# 0.1.5 pin move: roadmap model v3 carries native start: /
+# deadline: fields and the pace read they feed. The M7 milestone
+# title carries the deadline in the renders meanwhile.
+#
 # pillars: (optional) the top layer above milestones — a milestone
 # joins a pillar by taking the nested shape (title: + pillar:)
 # instead of the plain "M1: title" line. This roadmap is a single
@@ -360,7 +367,7 @@ items:
   - id: gameright-incorporation
     title: Full GameRight doc-system incorporation
     milestone: M8
-    status: planned
+    status: in-progress
     needs: GameRight 0.1.4 published on PyPI
     want: >-
       Issue #135: GameRight's roadmap, protocol, code map and design
