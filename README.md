@@ -10,7 +10,7 @@ grows with your character: a forge, a vendor, a farm, a notice
 board, and a very long way down still to go.
 
 **Play it:** [viraxvespa.itch.io/wdb](https://viraxvespa.itch.io/wdb)
-— **0.1.0 lands December 10.** Pay what you want (default $5).
+— **0.1.0 lands December 19.** Pay what you want (default $5).
 Gamepad recommended; keyboard and mouse work too.
 
 **Found a bug?** Use the in-game Report Bug (Settings) — no GitHub
