@@ -207,13 +207,13 @@ truth; the block below is generated from it by
 ![roadmap](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ViraXVespa/WhatDwellsBelow/main/roadmap-badge.json)
 
 <!-- roadmap:begin -->
-**13 of 45 pieces done (29%).**
+**13 of 46 pieces done (28%).**
 
-███░░░░░░░ 29%
+███░░░░░░░ 28%
 
 - M1 — Landed prep: design, build queues, DD setup, ship tooling: 13 of 13 done (Done)
 - M2 — The gate: DepthDriver readiness declaration (owned by the DepthDriver repo): 0 of 1 done (In Progress)
-- M3 — Pin move at the readiness signal (issue #111): 0 of 4 done (Audited)
+- M3 — Pin move at the readiness signal (issue #111): 0 of 5 done (Audited)
 - M4 — Generation, core tier: Queue E checklist Steps 0-7 (core): 0 of 9 done (Audited)
 - M5 — Generation, bonus tier: simplest-first after core: 0 of 6 done (Audited)
 - M6 — Game minimums: real floors, playable creation, run-end loss: 0 of 3 done (Audited)
