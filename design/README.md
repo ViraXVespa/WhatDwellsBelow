@@ -17,6 +17,26 @@ Rules that apply to every doc here (from Vira's design-doc notes):
 - A design choice that is Vira's and unmade stays an open question in the
   doc. It is never filled in by assumption.
 
+## What does not live here
+
+- **Agent protocol** — how agents work in this repo lives in
+  `protocol/`, indexed by `protocol/README.md`. The two folders never
+  mix (see the rules above).
+- **The repo-root `docs/` folder** — a GitHub Pages redirect shim that
+  sends readers to the demo's site. It is not documentation and holds
+  no design.
+- **`reference/`** — the frozen demo's carried-over reference material
+  (its source tree, bibles, and hub frames). Reference only: nothing
+  there is this game's design record, and it is never edited into one.
+- **`depthdriver/` and `dd_testbed/`** — the game's DepthDriver store
+  and the delivered testbed copy: content data and tooling surfaces,
+  maintained through DepthDriver's own machinery, not design
+  documents.
+- **Agent workspaces** — plans, audits, and working notes kept outside
+  this repo are working detail, not the record. When a note earns a
+  permanent home it is promoted into this index; until then, this
+  index is where the game's design lives.
+
 ## Foundation documents (in place)
 
 | Doc | What it is |

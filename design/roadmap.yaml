@@ -43,6 +43,9 @@ milestones:
   M6: "Game minimums: real floors, playable creation, run-end loss"
   M7: "The ship: 0.1.0 on itch.io by 2026-12-10 14:50 CST"
   M8: "After the deadline: incorporation, polish, media refresh"
+  M9:
+    title: "Post-sprint: the public face (Marketing items)"
+    stretch: true
 
 items:
   - id: design-pass
@@ -393,7 +396,7 @@ items:
     title: Full GameRight doc-system incorporation
     milestone: M8
     issue: 135
-    status: in-progress
+    status: done
     needs: GameRight 0.1.5 pin move (the roadmap tagging adoption)
     want: >-
       Issue #135: GameRight's roadmap, protocol, code map and design
@@ -428,3 +431,23 @@ items:
       one (Vira's correction, 2026-12-09). The Dec-10 ship rides the current
       server and is unaffected. This item only tracks the predecessor; the
       work itself is DD-side.
+  - id: key-art
+    title: "Key art: one designated public image for the itch page and every share link"
+    milestone: M9
+    issue: 131
+    status: planned
+  - id: teaser
+    title: "Teaser: a 30-60 second video for the itch page"
+    milestone: M9
+    issue: 132
+    status: planned
+  - id: launch-devlog
+    title: "Launch devlog: the 0.1.0 announcement post for itch"
+    milestone: M9
+    issue: 133
+    status: planned
+  - id: social-preview
+    title: Repo social preview image (from the key art)
+    milestone: M9
+    issue: 134
+    status: planned
