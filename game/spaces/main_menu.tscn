@@ -33,6 +33,11 @@ layout_mode = 2
 text = "What Dwells Below"
 horizontal_alignment = 1
 
+[node name="Tagline" type="Label" parent="VBox"]
+layout_mode = 2
+text = "Nobody knows what dwells below."
+horizontal_alignment = 1
+
 [node name="PlayButton" type="Button" parent="VBox"]
 layout_mode = 2
 text = "New Game"
