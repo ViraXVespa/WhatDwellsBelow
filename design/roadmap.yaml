@@ -199,7 +199,7 @@ items:
     title: "Step 0: wiring - first real export into the game"
     milestone: M4
     status: planned
-    needs: M3 - pin move landed
+    needs: M3 - pin move landed, then dd-serving-layer - the studio on its new serving layer
     want: >-
       Checklist Step 0 (4 core entries): a DD export exercised on the game's
       real store at the first flow.
@@ -208,7 +208,7 @@ items:
     milestone: M4
     issue: 99
     status: planned
-    needs: M3 - pin move landed
+    needs: M3 - pin move landed, then dd-serving-layer - the studio on its new serving layer
     want: >-
       Issue #99; checklist Step 1 core entries (icons in subject batches, per
       the variant-spread rule).
@@ -217,7 +217,7 @@ items:
     milestone: M4
     issue: 100
     status: planned
-    needs: M3 - pin move landed
+    needs: M3 - pin move landed, then dd-serving-layer - the studio on its new serving layer
     want: >-
       Issue #100; armor overlay pieces per checklist entries 2.16-2.18.
   - id: gen-dungeon-biome
@@ -225,7 +225,7 @@ items:
     milestone: M4
     issue: 101
     status: planned
-    needs: M3 - pin move landed
+    needs: M3 - pin move landed, then dd-serving-layer - the studio on its new serving layer
     want: >-
       Issue #101; biome 1 sheets and props, plus the Bitter DD music subject
       (the file itself is already carried).
@@ -234,7 +234,7 @@ items:
     milestone: M4
     issue: 102
     status: planned
-    needs: M3 - pin move landed
+    needs: M3 - pin move landed, then dd-serving-layer - the studio on its new serving layer
     want: >-
       Issue #102; includes Ikael's npc subject, carrying her personality notes
       into her record.
@@ -243,7 +243,7 @@ items:
     milestone: M4
     issue: 103
     status: planned
-    needs: M3 - pin move landed
+    needs: M3 - pin move landed, then dd-serving-layer - the studio on its new serving layer
     want: >-
       Issue #103; the two locked bodies restyled to the fidelity lock, the
       female character's established traits preserved. Dispel's seppuku set is
@@ -252,14 +252,14 @@ items:
     title: "Step 6: vfx and projectiles (core)"
     milestone: M4
     status: planned
-    needs: M3 - pin move landed
+    needs: M3 - pin move landed, then dd-serving-layer - the studio on its new serving layer
     want: >-
       Checklist Step 6 core entries; the full category is bonus tier (M5).
   - id: gen-story-core
     title: "Step 7: story, text, scenes (core)"
     milestone: M4
     status: planned
-    needs: M3 - pin move landed
+    needs: M3 - pin move landed, then dd-serving-layer - the studio on its new serving layer
     want: >-
       Checklist Step 7 core entry.
   - id: mystery-lines
@@ -396,7 +396,7 @@ items:
     title: Full GameRight doc-system incorporation
     milestone: M8
     issue: 135
-    status: in-progress
+    status: done
     needs: GameRight 0.1.5 pin move (the roadmap tagging adoption)
     want: >-
       Issue #135: GameRight's roadmap, protocol, code map and design
@@ -417,6 +417,20 @@ items:
     want: >-
       Repo media replaced with captures from the actual generated game
       content.
+  - id: dd-serving-layer
+    title: "DD studio serving-layer migration (DepthDriver #710, owned by the DepthDriver repo)"
+    milestone: M3
+    status: planned
+    needs: pin-move - the readiness-signal pin landed
+    want: >-
+      DepthDriver's studio moves off its hand-rolled server onto an
+      established web framework: the framework evaluation and the migration
+      itself, tracked in DepthDriver issue #710 and owned by the DepthDriver
+      repo. It lands after the pin move and before any Queue E generation, so
+      the checklist stress-tests the NEW serving layer, not the hand-rolled
+      one (Vira's correction, 2026-12-09). The Dec-10 ship rides the current
+      server and is unaffected. This item only tracks the predecessor; the
+      work itself is DD-side.
   - id: key-art
     title: "Key art: one designated public image for the itch page and every share link"
     milestone: M9
