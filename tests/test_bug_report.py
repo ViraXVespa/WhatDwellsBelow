@@ -7,9 +7,11 @@ report client is a leaf service composed with the services
 set is exactly the relay's accepted set (pinned here against
 the relay's own list, so an edit to either side is a
 conscious act), every category the picker can offer has a
-string, the Settings page builds the real form over the
-service's doors, and the design doc + codemap record the
-settled mechanism. The behavioural half runs
+string, the translation pick routes to the localization
+door (issue #126) and the language picker carries the
+machine-draft note, the Settings page builds the real form
+over the service's doors, and the design doc + codemap
+record the settled mechanism. The behavioural half runs
 tests/bug_report_check.gd under Godot (when a binary is
 available).
 """
@@ -111,6 +113,20 @@ class TestReportServiceShape(unittest.TestCase):
                     continue  # a built prefix (door./job.), covered above
                 self.assertIn(key, en, "%s in %s" % (key, rel))
 
+    def test_translation_pick_routes_to_the_localization_door(self):
+        # Issue #126 (ruling R2): the quick picks carry a
+        # translation pick, and the service routes it to the
+        # relay's localization door — a door in the accepted
+        # set with no jobs, verified against the live relay's
+        # dry-run on 2026-12-08.
+        text = _read(SERVICE)
+        self.assertIn('"bug_report.kind_translation"', text)
+        self.assertIn('LOCALIZATION_DOOR := "localization"', text)
+        self.assertIn("kind_door", text)
+        self.assertEqual(EXPECTED_DOORS["localization"], [])
+        en = json.loads(_read("data/strings/en.json"))
+        self.assertIn("bug_report.kind_translation", en)
+
     def test_no_hand_built_second_table(self):
         # The retired open-point note is gone from the source
         # table and from the page.
@@ -152,6 +168,20 @@ class TestWiring(unittest.TestCase):
         self.assertNotIn("HTTPRequest", page)
         self.assertNotIn("workers.dev", page)
 
+    def test_page_routes_the_translation_pick(self):
+        page = _read("game/menus/pages/page_settings.gd")
+        self.assertIn("BugReportService.kind_door(_form_kind)", page)
+
+    def test_draft_note_at_the_language_picker(self):
+        # Ruling R2's honest copy: a non-source language is
+        # labelled a machine draft beside the picker, through
+        # the string layer.
+        en = json.loads(_read("data/strings/en.json"))
+        self.assertIn("settings.translation_draft", en)
+        page = _read("game/menus/pages/page_settings.gd")
+        self.assertIn('"settings.translation_draft"', page)
+        self.assertIn("source_locale()", page)
+
 
 class TestDesignRecord(unittest.TestCase):
     def test_doc_settles_the_mechanism(self):
@@ -159,6 +189,12 @@ class TestDesignRecord(unittest.TestCase):
         self.assertIn("## Settled: Report Bug", doc)
         self.assertNotIn("mechanism an open design point", doc)
         self.assertNotIn("Report Bug's destination/mechanism", doc)
+
+    def test_doc_specs_the_localization_route(self):
+        doc = _read("design/ui/menus-and-hud.md")
+        self.assertIn("### Localization reports", doc)
+        self.assertIn("A translation is wrong", doc)
+        self.assertIn("itch comments", doc)
 
     def test_codemap_row_is_active(self):
         codemap = _read("design/codemap.md")
