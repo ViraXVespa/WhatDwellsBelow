@@ -949,6 +949,12 @@
         "status": "draft",
         "value_hash": "cd4268eba3e0589d"
       },
+      "game.tagline": {
+        "engine": "offline",
+        "source_hash": "bfb541c26aab845d",
+        "status": "draft",
+        "value_hash": "f8f2278fb2ddab41"
+      },
       "game.title": {
         "engine": "offline",
         "source_hash": "8e2c1f5958ad7097",
@@ -3182,6 +3188,12 @@
         "source_hash": "66b576fce310dbf1",
         "status": "draft",
         "value_hash": "cd4268eba3e0589d"
+      },
+      "game.tagline": {
+        "engine": "offline",
+        "source_hash": "bfb541c26aab845d",
+        "status": "draft",
+        "value_hash": "f8f2278fb2ddab41"
       },
       "game.title": {
         "engine": "offline",
@@ -5417,6 +5429,12 @@
         "status": "draft",
         "value_hash": "cd4268eba3e0589d"
       },
+      "game.tagline": {
+        "engine": "offline",
+        "source_hash": "bfb541c26aab845d",
+        "status": "draft",
+        "value_hash": "f8f2278fb2ddab41"
+      },
       "game.title": {
         "engine": "offline",
         "source_hash": "8e2c1f5958ad7097",
@@ -7650,6 +7668,12 @@
         "source_hash": "66b576fce310dbf1",
         "status": "draft",
         "value_hash": "cd4268eba3e0589d"
+      },
+      "game.tagline": {
+        "engine": "offline",
+        "source_hash": "bfb541c26aab845d",
+        "status": "draft",
+        "value_hash": "f8f2278fb2ddab41"
       },
       "game.title": {
         "engine": "offline",
@@ -9885,6 +9909,12 @@
         "status": "draft",
         "value_hash": "cd4268eba3e0589d"
       },
+      "game.tagline": {
+        "engine": "offline",
+        "source_hash": "bfb541c26aab845d",
+        "status": "draft",
+        "value_hash": "f8f2278fb2ddab41"
+      },
       "game.title": {
         "engine": "offline",
         "source_hash": "8e2c1f5958ad7097",
@@ -12118,6 +12148,12 @@
         "source_hash": "66b576fce310dbf1",
         "status": "draft",
         "value_hash": "cd4268eba3e0589d"
+      },
+      "game.tagline": {
+        "engine": "offline",
+        "source_hash": "bfb541c26aab845d",
+        "status": "draft",
+        "value_hash": "f8f2278fb2ddab41"
       },
       "game.title": {
         "engine": "offline",
@@ -14353,6 +14389,12 @@
         "status": "draft",
         "value_hash": "cd4268eba3e0589d"
       },
+      "game.tagline": {
+        "engine": "offline",
+        "source_hash": "bfb541c26aab845d",
+        "status": "draft",
+        "value_hash": "f8f2278fb2ddab41"
+      },
       "game.title": {
         "engine": "offline",
         "source_hash": "8e2c1f5958ad7097",
@@ -16587,6 +16629,12 @@
         "status": "draft",
         "value_hash": "cd4268eba3e0589d"
       },
+      "game.tagline": {
+        "engine": "offline",
+        "source_hash": "bfb541c26aab845d",
+        "status": "draft",
+        "value_hash": "f8f2278fb2ddab41"
+      },
       "game.title": {
         "engine": "offline",
         "source_hash": "8e2c1f5958ad7097",
@@ -18820,6 +18868,12 @@
         "source_hash": "66b576fce310dbf1",
         "status": "draft",
         "value_hash": "cd4268eba3e0589d"
+      },
+      "game.tagline": {
+        "engine": "offline",
+        "source_hash": "bfb541c26aab845d",
+        "status": "draft",
+        "value_hash": "f8f2278fb2ddab41"
       },
       "game.title": {
         "engine": "offline",

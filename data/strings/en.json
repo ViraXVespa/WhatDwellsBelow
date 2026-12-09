@@ -157,6 +157,7 @@
 	"combat_skill.strength": "Strength",
 	"dialogue.chrome.continue": "Continue",
 	"dungeon.placeholder_note": "Placeholder floor — built in code. The real generator arrives with the dungeon-generation system.",
+	"game.tagline": "Nobody knows what dwells below.",
 	"game.title": "What Dwells Below",
 	"hub.dummy": "Test Dummy",
 	"hub.notice_board": "Notice Board",

@@ -108,6 +108,49 @@ Decided (Vira, 2026-12-07, story talk-through):
   a beat that contradicts canon is a defect, not an
   interpretation.
 
+## Settled: the 0.1.0 planting set — minimal, asked in the opening hour
+
+Decided (Vira, 2026-12-08, identity-audit ruling R4;
+issue #127):
+
+- **The mystery hook is not copy-only at ship.** A minimal
+  set of planting beats ships in 0.1.0's core, so the
+  opening hour — title, hub, first delve — asks at least
+  the headline question. The set is filled from demo
+  material where it fits and grows organically from
+  there; it is a floor, not the lore pass.
+- **Planting asks and hints; it never explains.** No beat
+  in the set records or implies an answer — the questions
+  above stay questions, per the process rule.
+- **The set, per question:**
+  - **Floor 100's identity — the headline question, what
+    dwells below.** Planted on the **title screen**: the
+    tagline under the title (`game.tagline`: "Nobody
+    knows what dwells below."). The game's name is the
+    question; the line states the not-knowing. The title
+    screen's text is game-side, so this beat is built
+    game-side, landed with issue #127.
+  - **The crystal's origin.** Planted in the **hub** by
+    Ikael's talk pool: the line sourced from the demo
+    receptionist's pool — "We don't know much about the
+    dungeon. The crystal just randomly appeared one
+    day." DepthDriver-authored npc content: specced as
+    checklist entry 7.05, riding her subject (entry
+    4.32).
+  - **The living dungeon.** Planted in the **hub** by
+    the same pool: the line sourced from the demo — "The
+    dungeon changes every time someone enters… It almost
+    makes it feel like it's alive." Same spec, entry
+    7.05.
+- **Not in the minimal set, deliberately:** death and
+  return (the recap's carried flavour — the locked
+  floor-1 line, the fragment subs — already gives the
+  first death its texture; a spoken beat waits for the
+  organic growth), the guild/lord arrangement, and the
+  Extraction Gates. They stay recorded as questions
+  above, unplanted in 0.1.0 beyond what the carried
+  flavour already does.
+
 ## Settled: the talk-pool system carries as the ambient layer
 
 Decided (Vira, 2026-12-07, story talk-through):
