@@ -246,7 +246,14 @@ func _crash_lifecycle() -> void:
 	f.close()
 	DirAccess.make_dir_recursive_absolute(
 			ProjectSettings.globalize_path("user://logs"))
-	var log_path := "user://logs/godot.log.1"
+	# The planted name wears the engine's real rotated shape:
+	# Godot 4.7 renames the previous session's godot.log to
+	# godot<timestamp>.log at startup, and last_log() only
+	# considers *.log names. (The old godot.log.1 plant was
+	# filtered out, so on a fresh machine — CI — the offer came
+	# up empty; on dev machines the check passed by reading
+	# whatever real rotated log happened to be lying around.)
+	var log_path := "user://logs/godot2026-01-01T00.00.00.log"
 	var lf := FileAccess.open(log_path, FileAccess.WRITE)
 	lf.store_string("boot at " + OS.get_user_data_dir() + "/saves and home "
 			+ OS.get_environment("HOME") + " done")
