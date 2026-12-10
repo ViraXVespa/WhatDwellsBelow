@@ -85,10 +85,10 @@ count survives in the doc.
 | 4 — Enemies, bosses, NPCs, quests (5.4) | 45 | 18 | 27 |
 | 5 — Characters + customization (5.5) | 23 | 22 | 1 |
 | 6 — VFX + projectiles (full category) | 11 | 4 | 7 |
-| 7 — Story, text, scenes | 4 | 1 | 3 |
-| **Total (tiered)** | **175** | **108** | **67** |
+| 7 — Story, text, scenes | 5 | 2 | 3 |
+| **Total (tiered)** | **176** | **109** | **67** |
 | Vira-owned (§V) | 4 | — | — |
-| **Grand total** | **179** | | |
+| **Grand total** | **180** | | |
 
 ---
 
