@@ -1,0 +1,89 @@
+name: Godot — export smoke
+
+# Periodic (weekly + on demand), never per-PR: proves the export
+# presets still produce builds that boot. Until this workflow
+# existed, the presets were proved only by hand — the ship dress
+# rehearsal (issue #158) — so a preset could rot between manual
+# proofs, and the Dec-19 ship rides these presets.
+#
+# The job installs the export templates (checksum-verified, like
+# the editor), takes the source tree's boot-smoke line as the
+# control, exports both presets through tools/build.py, boots the
+# exported Linux build through the same seam, and passes only when
+# the exported boot line matches the control exactly.
+
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  export-smoke:
+    name: Export smoke (both presets, exported boot matches source)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      GODOT_VERSION: 4.7.2-stable
+      GODOT_ZIP: Godot_v4.7.2-stable_linux.x86_64.zip
+      GODOT_BIN_NAME: Godot_v4.7.2-stable_linux.x86_64
+      TEMPLATES_TPZ: Godot_v4.7.2-stable_export_templates.tpz
+      TEMPLATES_DIR: 4.7.2.stable
+    steps:
+      # Dependent chain, in order (issue #154): the checkout
+      # precedes the downloads (actions/checkout cleans the
+      # workspace), the templates install consumes the verified
+      # download, and each later step consumes the earlier ones.
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Download and verify Godot ${{ env.GODOT_VERSION }}
+        run: |
+          set -euo pipefail
+          base="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}"
+          curl -fsSL -o "$GODOT_ZIP" "$base/$GODOT_ZIP"
+          curl -fsSL -o SHA512-SUMS.txt "$base/SHA512-SUMS.txt"
+          grep "$GODOT_ZIP" SHA512-SUMS.txt | sha512sum -c -
+          unzip -q "$GODOT_ZIP"
+          chmod +x "$GODOT_BIN_NAME"
+          echo "GODOT_BIN=$PWD/$GODOT_BIN_NAME" >> "$GITHUB_ENV"
+          "./$GODOT_BIN_NAME" --version
+      - name: Download, verify and install the export templates
+        run: |
+          set -euo pipefail
+          base="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}"
+          curl -fsSL -o "$TEMPLATES_TPZ" "$base/$TEMPLATES_TPZ"
+          grep "$TEMPLATES_TPZ" SHA512-SUMS.txt | sha512sum -c -
+          dest="$HOME/.local/share/godot/export_templates/$TEMPLATES_DIR"
+          mkdir -p "$dest"
+          unzip -q "$TEMPLATES_TPZ" -d templates_extract
+          cp -r templates_extract/templates/. "$dest/"
+          test -f "$dest/version.txt"
+      - name: Source control — boot line from the tree
+        run: |
+          set -euo pipefail
+          "$GODOT_BIN" --headless --import
+          out=$("$GODOT_BIN" --headless -- --wdb-boot-smoke 2>&1)
+          echo "$out"
+          echo "$out" | grep -E "^WDB BOOT OK " > control.txt
+          cat control.txt
+      - name: Export the Linux (proof) preset
+        run: python3 tools/build.py --preset "Linux (proof)" --zip
+      - name: Exported Linux build boots with the control line
+        run: |
+          set -euo pipefail
+          exe=$(ls build/*/what-dwells-below.x86_64)
+          out=$("$exe" --headless -- --wdb-boot-smoke 2>&1)
+          echo "$out"
+          echo "$out" | grep -E "^WDB BOOT OK " > exported.txt
+          diff control.txt exported.txt
+      - name: Export the Windows Desktop preset
+        run: python3 tools/build.py --preset "Windows Desktop" --zip
+      - name: Keep the built zips
+        uses: actions/upload-artifact@v4
+        with:
+          name: export-smoke-builds
+          path: build/*.zip
+          retention-days: 7

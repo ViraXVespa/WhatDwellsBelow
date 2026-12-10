@@ -1,0 +1,49 @@
+name: Godot — checks suite
+
+# Every PR runs the repo's test suite through its own door (README,
+# "Tests"): the Python suite in tests/, which drives the GDScript
+# behaviour checks (tests/*_check.gd) itself whenever GODOT_BIN
+# points at a Godot 4.7.2 binary. Until this workflow existed, no
+# workflow referenced the check suite at all (issue #158) — CI
+# proved the game starts (boot smoke), never that it works.
+# The Godot download mirrors boot-smoke.yml: the pinned release,
+# verified against the release's SHA512 checksums.
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Checks suite (Python + GDScript behaviour checks)
+    runs-on: ubuntu-latest
+    env:
+      GODOT_VERSION: 4.7.2-stable
+      GODOT_ZIP: Godot_v4.7.2-stable_linux.x86_64.zip
+      GODOT_BIN_NAME: Godot_v4.7.2-stable_linux.x86_64
+    steps:
+      # Step order follows issue #154's discipline (independent
+      # steps shortest-first): the steps are a dependent chain —
+      # the checkout must precede the download (actions/checkout
+      # cleans the workspace; see boot-smoke.yml's note, proved on
+      # PR #155), and the suite consumes both the tree and the
+      # verified binary. Keep this order.
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Download and verify Godot ${{ env.GODOT_VERSION }}
+        run: |
+          set -euo pipefail
+          base="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}"
+          curl -fsSL -o "$GODOT_ZIP" "$base/$GODOT_ZIP"
+          curl -fsSL -o SHA512-SUMS.txt "$base/SHA512-SUMS.txt"
+          grep "$GODOT_ZIP" SHA512-SUMS.txt | sha512sum -c -
+          unzip -q "$GODOT_ZIP"
+          chmod +x "$GODOT_BIN_NAME"
+          echo "GODOT_BIN=$PWD/$GODOT_BIN_NAME" >> "$GITHUB_ENV"
+          "./$GODOT_BIN_NAME" --version
+      - name: Run the test suite
+        run: python3 -m unittest discover -s tests
