@@ -1,0 +1,31 @@
+name: Caps ratchet
+
+# The caps layer (issue #157, step 2): GameRight's file-cap and
+# script-cap instruments, judged against the tree's measured
+# baseline in design/caps-baseline.txt by tools/caps_ratchet.py.
+# A file over the 10,000-byte floor (declared in
+# design/routes.yaml) that is not in the baseline fails, a
+# baselined file that grew past its recorded size fails, and so
+# do new duplicate basenames and scripts outside the declared
+# code roots. The baseline is the sweep list: it only shrinks.
+# See protocol/caps-ratchet.md.
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  caps:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install gameright (pinned)
+        run: python3 -m pip install "gameright==0.2.0"
+      - name: Run the caps ratchet against the baseline
+        run: python3 tools/caps_ratchet.py --root .

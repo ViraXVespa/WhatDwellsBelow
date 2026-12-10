@@ -1,0 +1,48 @@
+# The caps layer's declaration (issue #157, step 2): where this
+# tree's code lives, and the file types GameRight's cap instruments
+# (`gameright prove file-cap` / `prove script-cap`) check there.
+#
+# This file exists for the caps layer only. The doors half of the
+# routes system — one door per design doc, checked by
+# `prove load-graph` — stays declined on the record of issue #135
+# (no settled door taxonomy here; its revisit triggers stand), so
+# no doors are declared and load-graph is not wired into CI: a
+# fresh `gameright setup ci` generation adds contracts, load-graph
+# and file-cap jobs for any tree carrying this file, and the
+# generated workflow here hand-removes the load-graph job (and
+# the raw file-cap job — see below) on that record. The coupling
+# is filed upstream as GameRight #339.
+#
+# code_roots names the directories that hold this repo's own code.
+# Undeclared, the instruments would look in scripts/ and
+# tools/data/, which hold none of it — file-cap examined zero
+# files on this tree until this declaration existed (the #157
+# baseline measurement).
+code_roots: [game, tests, tools, dd_testbed]
+
+# file_types names the types file-cap caps under the code roots,
+# each with its own byte limit. Both of this tree's code types are
+# declared at the 10,000-byte floor — the cap the #157 decision
+# sets, with the measured baseline (design/caps-baseline.txt) as
+# the sweep list: the ratchet in tools/caps_ratchet.py, wired by
+# .github/workflows/caps.yml, fails on a file over the floor that
+# is not in the baseline and on a baselined file that has grown
+# past its recorded size. The sweep direction is down: as files
+# are split, baseline entries drop off, and nothing new joins the
+# list. (file-cap itself has no baseline mode in gameright 0.2.0;
+# that gap is filed upstream as GameRight #338, and the generated
+# CI's raw file-cap job is removed in favour of the ratchet job
+# for the same reason.)
+#
+# gdscript's one known duplicate basename is allowed by name:
+# hub.gd (game/services/hub.gd | game/spaces/hub.gd), recorded in
+# the #157 baseline measurement. Any other duplicate basename,
+# in either type, fails the ratchet.
+file_types:
+  python:
+    extensions: [.py]
+    limit: 10000
+  gdscript:
+    extensions: [.gd]
+    limit: 10000
+    dupe_allow: [hub.gd]

@@ -1,0 +1,71 @@
+# Caps baseline — issue #157 step 2. One line per file over the
+# 10,000-byte floor declared in design/routes.yaml:
+# <bytes> TAB <path>, sorted by path.
+#
+# Measured 2026-12-10 with gameright 0.2.0 over tree cd83ba3fa228e831528ce32494d932001bf8f2d3.
+# The ratchet (tools/caps_ratchet.py) fails on a file over the
+# floor that is not listed here, and on a listed file that has
+# grown past its recorded size; shrinking or dropping off the
+# list is sweep progress. The sweep direction is down: entries
+# leave this file as files are split, and nothing new joins it —
+# a new over-floor file belongs in a split, not in this list.
+# Re-mint after a sweep lands:
+#   python3 tools/caps_ratchet.py --write-baseline
+23963	game/combat/player_combat.gd
+12922	game/debug/step_ops.gd
+15669	game/enemies/enemy_brain.gd
+15534	game/enemies/spawn_ecology.gd
+10470	game/gathering/gather_node.gd
+10474	game/hub/hub_record.gd
+11163	game/inventory/gear_record.gd
+11467	game/inventory/roll_engine.gd
+63570	game/main.gd
+10480	game/making/recipe_record.gd
+17049	game/menus/pages/page_inventory.gd
+13600	game/menus/pages/page_settings.gd
+19162	game/quests/quest_generator.gd
+11715	game/quests/quest_record.gd
+18767	game/services/bug_report.gd
+32966	game/services/dialogue.gd
+22433	game/services/export_reader.gd
+32162	game/services/flow.gd
+52158	game/services/game_data.gd
+23295	game/services/gathering.gd
+29650	game/services/hub.gd
+63330	game/services/inventory.gd
+30983	game/services/making.gd
+25427	game/services/progression.gd
+21751	game/services/quests.gd
+16608	game/services/roster.gd
+20550	game/services/save.gd
+42960	game/services/story.gd
+14728	game/ui/recap.gd
+16909	tests/bug_report_check.gd
+15644	tests/combat_check.gd
+36737	tests/dialogue_check.gd
+27622	tests/enemy_ai_check.gd
+11811	tests/export_reader_check.gd
+25526	tests/flow_service_check.gd
+18686	tests/gathering_check.gd
+16067	tests/hub_construction_check.gd
+21397	tests/hub_screens_check.gd
+18630	tests/input_service_check.gd
+38036	tests/inventory_service_check.gd
+24060	tests/making_check.gd
+30794	tests/pause_menu_check.gd
+18225	tests/progression_service_check.gd
+29292	tests/quest_service_check.gd
+17140	tests/recap_check.gd
+19632	tests/roster_service_check.gd
+14368	tests/save_service_check.gd
+10270	tests/shot_protocol_check.gd
+12150	tests/test_data_layer.py
+13566	tests/test_dialogue.py
+12997	tests/test_export_reader.py
+11308	tests/test_inventory_system.py
+10137	tests/test_quest_system.py
+12213	tests/test_translation_pipeline.py
+19291	tools/changelog.py
+14017	tools/ingest_strings.py
+19837	tools/translate.py
+16670	tools/validate_packets.py

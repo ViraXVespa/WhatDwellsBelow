@@ -20,6 +20,7 @@ decisions, not by drift, the same way the root seed did.
 | `pin-move-checklist.md` | The procedure every DepthDriver pin move follows, in order: target, contract review, submodule, store template refresh (with the settled deviations to preserve), testbed re-delivery, fixture regeneration, roadmap 1.1 update, verification. | settled — in force 2026-12-07 |
 | `itch-ship-pipeline.md` | The itch.io ship pipeline: export templates (per-machine install), the two export presets, `tools/build.py`, how a build is proven, and the release-time itch steps (page, upload, verification) that stay manual by design. | built + proven 2026-12-08 |
 | `queue-e-generation-checklist.md` | The M.3 work list: everything the content migration generates or implements through DepthDriver, as individually checkable entries in two tiers — Tier 1, the Condensed Core, executed first; Tier 2, Bonus Work, in the settled simplest-first order. Scope: maximal under the two-biome ruling (Vira, 2026-12-08). | living — updated by landing PRs |
+| `caps-ratchet.md` | The caps layer (issue #157): the 10,000-byte floor declared in `design/routes.yaml`, the measured baseline in `design/caps-baseline.txt` as the sweep list, the ratchet gate in `tools/caps_ratchet.py` wired by the caps workflow, and the two recorded deviations from the generated GameRight CI (no load-graph or raw file-cap job) with the drift check that guards the rest. | built — in force 2026-12-10 |
 
 ## Queued protocol work
 
