@@ -24,6 +24,14 @@ jobs:
       GODOT_ZIP: Godot_v4.7.2-stable_linux.x86_64.zip
       GODOT_BIN_NAME: Godot_v4.7.2-stable_linux.x86_64
     steps:
+      # Step order audited for issue #154 (independent steps
+      # shortest-first): the download (~2s median) may NOT move
+      # before the checkout (~6s median) — actions/checkout cleans
+      # the workspace as it checks out, which deletes the
+      # downloaded binary (proved by a failed run of the swapped
+      # order on PR #155). The four steps are a dependent chain:
+      # the import consumes both the tree and $GODOT_BIN, and the
+      # smoke consumes the import. Keep this order.
       - uses: actions/checkout@v4
         with:
           submodules: recursive
