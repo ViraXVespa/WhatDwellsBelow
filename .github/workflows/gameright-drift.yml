@@ -1,0 +1,32 @@
+name: GameRight drift check
+
+# Hand-owned companion to the generated GameRight workflows
+# (gameright.yml, gameright-autorender.yml). Those files are the
+# tool's own generation; this workflow runs the generator's drift
+# read against them on every PR, so a pin that has aged behind the
+# GameRight release, or a check surface the tree gained or lost
+# without a regeneration, fails loudly here instead of silently
+# ageing (issue #159). When this goes red, regenerate with
+# `gameright setup ci --force --auto-render` on the current
+# release and commit the result — or record the hand edit that
+# owns the difference.
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  drift:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install gameright (pinned)
+        run: python3 -m pip install "gameright==0.2.0"
+      - name: Check the generated workflows have not drifted
+        run: gameright setup ci --check --auto-render --root .
