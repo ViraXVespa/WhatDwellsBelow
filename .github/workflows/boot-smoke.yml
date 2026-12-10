@@ -24,9 +24,14 @@ jobs:
       GODOT_ZIP: Godot_v4.7.2-stable_linux.x86_64.zip
       GODOT_BIN_NAME: Godot_v4.7.2-stable_linux.x86_64
     steps:
-      - uses: actions/checkout@v4
-        with:
-          submodules: recursive
+      # Step order follows issue #154: independent steps run
+      # shortest-first so cheap failures surface first. The Godot
+      # download (median ~2s over recent runs) and the checkout
+      # (median ~6s) are independent — the download reads nothing
+      # from the tree and the checkout reads nothing from the
+      # download — so the download goes first. Everything after
+      # them is a dependent chain: the import consumes both the
+      # tree and $GODOT_BIN, and the smoke consumes the import.
       - name: Download and verify Godot ${{ env.GODOT_VERSION }}
         run: |
           set -euo pipefail
@@ -38,6 +43,9 @@ jobs:
           chmod +x "$GODOT_BIN_NAME"
           echo "GODOT_BIN=$PWD/$GODOT_BIN_NAME" >> "$GITHUB_ENV"
           "./$GODOT_BIN_NAME" --version
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
       - name: Import the project
         run: '"$GODOT_BIN" --headless --import'
       - name: Run the boot smoke
