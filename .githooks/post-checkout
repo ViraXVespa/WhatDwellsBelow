@@ -1,0 +1,29 @@
+#!/bin/sh
+# Keep tools/depthdriver on DepthDriver main, automatically.
+#
+# Vira's ruling (2026-12-11): the DepthDriver pin is abolished. The
+# submodule tracks DepthDriver's main branch (.gitmodules carries
+# branch = main) and stays current on its own — no pin moves, no
+# manual submodule step. See protocol/depthdriver-auto-update.md.
+#
+# Companion to .githooks/post-merge (which covers pulls). This one
+# covers branch checkouts. It must NEVER fail a checkout: every step
+# is guarded and the script always exits 0.
+
+# $3 is the branch-checkout flag: 1 for a branch checkout, 0 for a
+# file checkout. File checkouts leave the submodule alone.
+if [ "$3" != "1" ]; then
+  exit 0
+fi
+
+if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+  if [ -e tools/depthdriver ] && git config -f .gitmodules --get submodule.depthdriver.path >/dev/null 2>&1; then
+    if git submodule update --remote --merge tools/depthdriver; then
+      echo "depthdriver: tools/depthdriver is on DepthDriver main ($(git -C tools/depthdriver rev-parse --short HEAD 2>/dev/null))."
+    else
+      echo "depthdriver: auto-update did not complete (offline?); run 'git submodule update --remote tools/depthdriver' when you can."
+    fi
+  fi
+fi
+
+exit 0
