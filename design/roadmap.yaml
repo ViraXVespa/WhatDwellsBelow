@@ -6,12 +6,15 @@
 # `gameright doc roadmap check` catch a stale render.
 #
 # The deadline this roadmap runs against: the game ships on
-# itch.io timed to the Dec 19 livestream (2026-12-19), when
-# Vira's first isekai contest entry gets reviewed (retargeted
-# 2026-12-09: the isekai contest is the immediate goal, and the
-# isekai project is DepthDriver's initial test area — the
-# Stankyverse test set, milestone MT). The 48-hour window that
-# opened 2026-12-08 is retired as the pacing driver. The
+# itch.io on January 1, 2027 (2027-01-01). The Dec 19 livestream
+# is when Vira's first isekai contest entry gets reviewed
+# (retargeted 2026-12-09: the isekai contest is the immediate
+# goal, and the isekai project is DepthDriver's initial test
+# area — the Stankyverse test set, milestone MT; retargeted
+# again 2026-12-11: the release moves from Dec 19 to Jan 1 —
+# the livestream reviews the entries, but the game no longer
+# ships during it). The 48-hour window that opened 2026-12-08
+# is retired as the pacing driver. The
 # start: / deadline: fields below carry the dates natively
 # (roadmap model v3, adopted with the GameRight 0.1.5 pin move)
 # and feed the pace read; the fields are day-granular.
@@ -35,7 +38,7 @@
 # count as done.
 
 start: 2026-12-08
-deadline: 2026-12-19
+deadline: 2027-01-01
 
 milestones:
   M1: "Landed prep: design, build queues, DD setup, ship tooling"
@@ -45,7 +48,7 @@ milestones:
   M4: "Generation, core tier: Queue E checklist Steps 0-7 (core)"
   M5: "Generation, bonus tier: simplest-first after core"
   M6: "Game minimums: real floors, playable creation, run-end loss"
-  M7: "The ship: 0.1.0 goes live during the Dec 19 livestream"
+  M7: "The ship: 0.1.0 goes live January 1, 2027"
   M8: "After the deadline: incorporation, polish, media refresh"
   M9:
     title: "Post-sprint: the public face (Marketing items)"
@@ -404,25 +407,26 @@ items:
       The Windows exe was built but never run during the pipeline proof; its
       first run happens here, icon embedding verified with it.
   - id: itch-upload
-    title: itch upload, pre-stream (build in place, unpublished)
+    title: itch upload, pre-release (build in place, unpublished)
     milestone: M7
     status: planned
     needs: windows-run-check
     want: >-
-      Done BEFORE the stream: the build is uploaded to
+      Done BEFORE release day: the build is uploaded to
       https://viraxvespa.itch.io/wdb and sits complete but unpublished -
       pay-what-you-want, $5 default (ruling R1). Release steps in
       protocol/itch-ship-pipeline.md. The publish flip is not this item;
-      it is go-live, the live moment.
+      it is go-live, the release moment.
   - id: page-verified
-    title: itch page complete and verified (pre-stream)
+    title: itch page complete and verified (pre-release)
     milestone: M7
     status: planned
     needs: itch-upload
     want: >-
-      Before the stream: the page's copy and scope framing match the
+      Before release day: the page's copy and scope framing match the
       shipped build, and the uploaded build checks out in its pre-publish
-      state, so nothing about the page is left to fix live. The page goes
+      state, so nothing about the page is left to fix at the last minute.
+      The page goes
       public only at go-live.
   - id: tag-010
     title: Tag 0.1.0
@@ -430,19 +434,19 @@ items:
     status: planned
     needs: page-verified
     want: >-
-      The first ship carries tag 0.1.0 (Vira's ruling), tagged before the
-      stream so the publish flip is the only act left for the live moment.
+      The first ship carries tag 0.1.0 (Vira's ruling), tagged before
+      release day so the publish flip is the only act left for the
+      release moment.
   - id: go-live
-    title: "Go live: the publish flip, live during the Dec 19 stream"
+    title: "Go live: the publish flip on release day"
     milestone: M7
     status: planned
     needs: tag-010 - everything else in the ship pipeline already done
     want: >-
-      The only act left for the live moment: the itch page's publish /
-      visibility flip, thrown live during the Dec 19 livestream as Vira's
-      first contest entry is reviewed. Freeze, build, run-check, upload,
-      page, and tag all finish before the stream; nothing else about the
-      release is in flight while the stream runs.
+      The only act left for the release moment: the itch page's publish /
+      visibility flip, thrown on release day, January 1, 2027. Freeze,
+      build, run-check, upload, page, and tag all finish before release
+      day; nothing else about the release is in flight when it lands.
   - id: gameright-incorporation
     title: Full GameRight doc-system incorporation
     milestone: M8
