@@ -6,8 +6,13 @@
       "id": "pin-check-keeper",
       "type": "npc",
       "name": "Pin Check Keeper",
-      "facets": {},
-      "links": []
+      "facets": {
+        "lore": {},
+        "dialog": {},
+        "tags": []
+      },
+      "links": [],
+      "pair_records": []
     },
     {
       "id": "pin-check-lantern",
@@ -20,14 +25,16 @@
           "id": "pin-check-token",
           "strength": 3
         }
-      ]
+      ],
+      "pair_records": []
     },
     {
       "id": "pin-check-token",
       "type": "item",
       "name": "Pin Check Token",
       "facets": {},
-      "links": []
+      "links": [],
+      "pair_records": []
     }
   ],
   "flags": [
