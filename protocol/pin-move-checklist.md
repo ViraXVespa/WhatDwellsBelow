@@ -1,5 +1,10 @@
 # Pin-move checklist
 
+**Superseded 2026-12-11** — Vira abolished the DepthDriver pin;
+the submodule tracks DepthDriver main and updates automatically
+on pull. See `depthdriver-auto-update.md`. This checklist is kept
+as the record of the old procedure.
+
 How a DepthDriver pin move is done in this repo. The pin belongs
 to this repo (`design/content/content-pipeline.md`, "Settled: the
 submodule arrangement"): moving it is a deliberate, reviewed

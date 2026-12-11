@@ -3,9 +3,9 @@
 This folder is a **test fixture** for the export reader
 (`game/services/export_reader.gd`, CM-content). Unlike its hand-made
 siblings, this tree is a **real DepthDriver export**: it was produced
-by the pinned DepthDriver itself — pin
-`5914ec982ae4d12e0e6c658a5b656c79ca444d72` (DepthDriver main's merge
-of PR #332; DepthDriver 0.2.0) — from a scratch
+by the DepthDriver this repo carries itself — the submodule at
+`da29bc762d77ddd5d0a97bf768b88602a23fedb7` (DepthDriver main;
+DepthDriver 0.2.0) — from a scratch
 store built for this purpose. It is **not** game content: the three
 subjects (`pin-check-lantern`, `pin-check-token`,
 `pin-check-keeper`) exist only to exercise the producer's
@@ -44,9 +44,10 @@ guaranteed shapes:
   (DepthDriver PR #326) naming the keeper's decision and its
   `light-it` option.
 
-To regenerate (after a pin move, in a scratch directory — never
+To regenerate (when the submodule's DepthDriver moves, in a scratch
+directory — never
 against the game's store): `dd init` a throwaway game with the
-pinned DepthDriver, write the two catalog files above into its
+carried DepthDriver, write the two catalog files above into its
 `depthdriver/` folder, create the three subjects, the keeper's
 dialog tables and the link through DepthDriver's data layer,
 export each subject, run `dd data export`, and copy the export

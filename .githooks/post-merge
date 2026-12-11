@@ -1,0 +1,37 @@
+#!/bin/sh
+# Keep tools/depthdriver on DepthDriver main, automatically.
+#
+# Vira's ruling (2026-12-11): the DepthDriver pin is abolished. The
+# submodule tracks DepthDriver's main branch (.gitmodules carries
+# branch = main) and every pull brings it up to date — no pin moves,
+# no manual submodule step. See protocol/depthdriver-auto-update.md.
+#
+# This hook must NEVER fail a pull: every step is guarded and the
+# script always exits 0. If a step cannot run (offline, submodule
+# absent), it says so and the pull stands.
+
+if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+  if [ -e tools/depthdriver ] && git config -f .gitmodules --get submodule.depthdriver.path >/dev/null 2>&1; then
+    if git submodule update --remote --merge tools/depthdriver; then
+      echo "depthdriver: tools/depthdriver is on DepthDriver main ($(git -C tools/depthdriver rev-parse --short HEAD 2>/dev/null))."
+    else
+      echo "depthdriver: auto-update did not complete (offline?); run 'git submodule update --remote tools/depthdriver' when you can."
+    fi
+  fi
+fi
+
+# GameRight harness: same ruling — no pins. Where the hub harness
+# venv is present, upgrade its GameRight packages unpinned.
+GR_PIP="$HOME/.venvs/gr-hub-status/bin/pip"
+if [ -x "$GR_PIP" ]; then
+  if "$GR_PIP" install --quiet --upgrade \
+      gameright gameright-core gameright-doc gameright-godot \
+      gameright-godot-shot gameright-img gameright-look \
+      gameright-media gameright-prove; then
+    echo "gameright: harness packages upgraded (unpinned) in ~/.venvs/gr-hub-status."
+  else
+    echo "gameright: harness upgrade did not complete (offline?); the pull stands."
+  fi
+fi
+
+exit 0
