@@ -5,20 +5,18 @@ extends SceneTree
 ##
 ## The Python suite (tests/test_bug_report.py) guards the code
 ## shape structurally; this script proves the behaviour against
-## the real services over smoke roots: the install id's
-## stability, the payload's shape and opt-in semantics, the
-## state report's key discipline (only the relay's keys, and
-## nothing in it leaks a machine path or the player's
-## identity), the category discipline, the crash marker's
-## lifecycle (a clean exit removes it; a surviving marker
-## offers the scrubbed log tail, never attached unasked), the
-## plain-words send outcomes (including a real send attempted
-## against a dead address failing as "offline", never a
-## crash), the Settings page's Report Bug form wired over
-## the service, and the localization route (issue #126): the
-## translation quick pick filing under the relay's
-## localization door, and the machine-draft note at the
-## language picker.
+## the real services over smoke roots: install-id stability,
+## payload shape and opt-in semantics, the state report's key
+## discipline (only the relay's keys; nothing leaks a machine
+## path or the player's identity), category discipline, the
+## crash marker's lifecycle (a clean exit removes it; a
+## surviving marker offers the scrubbed log tail, never
+## attached unasked), plain-words send outcomes (a real send
+## against a dead address fails as "offline", never a crash),
+## the Settings page's Report Bug form wired over the service,
+## and the localization route (issue #126): the translation
+## quick pick filing under the relay's localization door, and
+## the machine-draft note at the language picker.
 ##
 ## Run it headlessly after an import:
 ##
@@ -79,7 +77,7 @@ func _expect(condition: bool, label: String) -> void:
 		_failures.append(label)
 
 
-# --- Install id ---------------------------------------------------------
+# --- Install id ---
 
 func _install_id() -> void:
 	var first := _bug.install_id()
@@ -101,7 +99,7 @@ func _install_id() -> void:
 	other.free()
 
 
-# --- Payload --------------------------------------------------------------
+# --- Payload ---
 
 func _payload_shape() -> void:
 	var form := {"summary": "  Smoke summary  ", "door": "ui",
@@ -146,7 +144,7 @@ func _payload_shape() -> void:
 			"no crashed log on file, no crash block even when asked")
 
 
-# --- State report -----------------------------------------------------------
+# --- State report ---
 
 func _state_discipline() -> void:
 	var state := _bug.build_state()
@@ -171,7 +169,7 @@ func _state_discipline() -> void:
 			"the build kind is one of the relay's values")
 
 
-# --- Categories -------------------------------------------------------------
+# --- Categories ---
 
 func _categories() -> void:
 	_expect(BugReportService.valid_category(""), "triage is a valid category")
@@ -230,7 +228,7 @@ func _categories() -> void:
 			"the routed payload can ride a dry run")
 
 
-# --- Crash marker -----------------------------------------------------------
+# --- Crash marker ---
 
 func _crash_lifecycle() -> void:
 	var mark := ROOT.path_join("session_open.txt")
@@ -246,13 +244,9 @@ func _crash_lifecycle() -> void:
 	f.close()
 	DirAccess.make_dir_recursive_absolute(
 			ProjectSettings.globalize_path("user://logs"))
-	# The planted name wears the engine's real rotated shape:
-	# Godot 4.7 renames the previous session's godot.log to
-	# godot<timestamp>.log at startup, and last_log() only
-	# considers *.log names. (The old godot.log.1 plant was
-	# filtered out, so on a fresh machine — CI — the offer came
-	# up empty; on dev machines the check passed by reading
-	# whatever real rotated log happened to be lying around.)
+	# The plant wears the engine's real rotated shape
+	# (godot<timestamp>.log): last_log() takes only *.log names,
+	# so the old godot.log.1 plant was filtered out — empty on CI.
 	var log_path := "user://logs/godot2026-01-01T00.00.00.log"
 	var lf := FileAccess.open(log_path, FileAccess.WRITE)
 	lf.store_string("boot at " + OS.get_user_data_dir() + "/saves and home "
@@ -282,7 +276,7 @@ func _crash_lifecycle() -> void:
 			"scrub leaves plain text alone")
 
 
-# --- Send outcomes ------------------------------------------------------------
+# --- Send outcomes ---
 
 func _send_outcomes() -> void:
 	_expect(_bug.status_text(201, {"reporter": "R-1234"})
@@ -319,7 +313,7 @@ func _send_outcomes() -> void:
 	_bug.relay_url = BugReportService.RELAY_URL
 
 
-# --- The page form --------------------------------------------------------------
+# --- The page form ---
 
 func _page_form() -> void:
 	var page := (load(PAGE_SCENE) as PackedScene).instantiate()
@@ -412,7 +406,7 @@ func _has_draft_note(page: Control) -> bool:
 	return false
 
 
-# --- Helpers ----------------------------------------------------------------------
+# --- Helpers ---
 
 func _wipe(path: String) -> void:
 	var dir := DirAccess.open(path)
