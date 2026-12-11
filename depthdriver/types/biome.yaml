@@ -142,3 +142,12 @@ steps:
   - sound
   needs:
   - pictures
+facets:
+- id: lore
+  label: About
+  fields:
+  - {key: description, label: Description, kind: long}
+  - {key: lore, label: Lore, kind: long}
+- id: tags
+  label: Tags
+  kind: list

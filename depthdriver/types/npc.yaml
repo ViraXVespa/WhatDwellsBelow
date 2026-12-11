@@ -15,6 +15,10 @@ steps:
     - quest giver
     - townsperson
     - guard
+    - dispatcher
+    - officer
+    - roommate
+    - receptionist
     required: true
   - key: stationary
     label: Stays in place
@@ -168,3 +172,31 @@ steps:
   - review
   needs:
   - clips
+facets:
+- id: lore
+  label: About
+  fields:
+  - {key: description, label: Description, kind: long}
+  - {key: appearance, label: Appearance, kind: long}
+  - {key: personality, label: Personality and voice, kind: long}
+  - {key: lore, label: Lore, kind: long}
+  - {key: canon, label: Canon facts and sources, kind: long}
+- id: dialog
+  label: Lines
+  fields:
+  - key: lines
+    label: Lines
+    kind: table
+    columns:
+    - {key: key, label: Key, kind: text}
+    - {key: text, label: Text, kind: long}
+    - {key: source, label: Source, kind: text}
+- id: refs
+  label: References
+  fields:
+  - {key: primary, label: Primary reference, kind: long}
+  - {key: pool, label: Reference pool, kind: long}
+- id: tags
+  label: Tags
+  kind: list
+flag_linked: true

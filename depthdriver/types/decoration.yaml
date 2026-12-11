@@ -58,3 +58,17 @@ steps:
   - sound
   needs:
   - pictures
+facets:
+- id: lore
+  label: About
+  fields:
+  - {key: description, label: Description, kind: long}
+  - {key: lore, label: Lore, kind: long}
+- id: refs
+  label: References
+  fields:
+  - {key: primary, label: Primary reference, kind: long}
+  - {key: pool, label: Reference pool, kind: long}
+- id: tags
+  label: Tags
+  kind: list
