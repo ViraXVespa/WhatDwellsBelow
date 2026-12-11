@@ -40,7 +40,7 @@
 20550	game/services/save.gd
 42960	game/services/story.gd
 14728	game/ui/recap.gd
-16909	tests/bug_report_check.gd
+17336	tests/bug_report_check.gd
 15644	tests/combat_check.gd
 36737	tests/dialogue_check.gd
 27622	tests/enemy_ai_check.gd
