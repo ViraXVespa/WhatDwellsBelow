@@ -18,6 +18,21 @@ source this half was written against.
 
 ## The flag family
 
+**Where the spellings live (amended 2026-12-13, GameRight #284 /
+#477):** the flag spellings have a single source of truth —
+GameRight's `protocol.py`. This tree does not spell them out in
+code: `game/debug/shot_args.gd` reads them from the emitted
+artifact at `game/debug/shot_protocol.json`, written by
+`gameright shot protocol-emit game/debug/shot_protocol.json`.
+A protocol rename lands here by re-emitting the artifact, never
+by editing the driver; the game's checks
+(`tests/shot_protocol_check.gd`, `tests/test_shot_protocol.py`)
+fail in plain words when the artifact is missing, unstamped,
+hand-edited, or missing a source the driver reads, and no `.gd`
+file under `game/` may carry a spelling literal. The table below
+records what each flag *means here* — the game's semantics,
+which stay the game's; the spelling strings are the artifact's.
+
 A run is a shot run when `--gameright-shot` is present in the user
 arguments. The full family the driver emits:
 
