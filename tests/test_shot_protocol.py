@@ -11,6 +11,7 @@ resolution, the texts collection, the capture pipeline, the save
 guard, and whole flow runs through the step runner.
 """
 
+import hashlib
 import json
 import os
 import shutil
@@ -28,7 +29,8 @@ def _read(rel):
 class TestShotProtocolShape(unittest.TestCase):
     def test_handler_files_exist(self):
         for rel in ("game/cli_args.gd", "game/dbg.gd",
-                    "game/debug/shot_args.gd", "game/debug/shot_driver.gd",
+                    "game/debug/shot_args.gd", "game/debug/shot_protocol.json",
+                    "game/debug/shot_driver.gd",
                     "game/debug/shot_capture.gd", "game/debug/shot_pose.gd",
                     "game/debug/step_ref.gd", "game/debug/step_texts.gd",
                     "game/debug/step_input.gd", "game/debug/step_ops.gd",
@@ -38,8 +40,11 @@ class TestShotProtocolShape(unittest.TestCase):
 
     def test_live_code_names_only_the_doors(self):
         # The Dbg principle: the composer asks the doors; only
-        # dbg.gd may name the debug area, and only cli_args.gd /
-        # dbg.gd carry the flag names in live code.
+        # dbg.gd may name the debug area. And since the artifact
+        # consumption, NO live code carries the flag spellings at
+        # all — they live in game/debug/shot_protocol.json, the
+        # emitted artifact; a spelling typed into a .gd file is a
+        # hand-mirror growing back.
         main = _read("game/main.gd")
         self.assertIn("CliArgs.has(", main)
         self.assertIn("Dbg.shot_driver(", main)
@@ -52,11 +57,60 @@ class TestShotProtocolShape(unittest.TestCase):
             text = path.read_text(encoding="utf-8")
             if rel != "game/dbg.gd":
                 self.assertNotIn("game/debug/", text, rel)
-            if rel not in ("game/dbg.gd", "game/debug/shot_args.gd"):
-                self.assertNotIn("--gameright-shot", text, rel)
+        for path in (ROOT / "game").rglob("*.gd"):
+            rel = path.relative_to(ROOT).as_posix()
+            text = path.read_text(encoding="utf-8")
+            # A spelling in code is a quoted string literal; a
+            # comment naming the family in prose is not a mirror.
+            self.assertNotIn('"--gameright-shot', text, rel)
+            self.assertNotIn("'--gameright-shot", text, rel)
 
     def test_no_autoload_state_hub(self):
         self.assertNotIn("[autoload]", _read("project.godot"))
+
+    def test_protocol_artifact_is_the_spellings_source(self):
+        # The emitted artifact (GameRight's generated registry
+        # surface) is present, stamped, and internally consistent:
+        # the producer stamp's hash is recomputed over the body
+        # exactly as the generator computes it, so a hand-edited
+        # artifact fails here in plain words. Every source the
+        # driver reads (shot_args.gd's SOURCE_BY_KEY) is present,
+        # and exactly one flag is the bare activation flag.
+        path = ROOT / "game" / "debug" / "shot_protocol.json"
+        self.assertTrue(path.is_file(),
+                        "the shot protocol artifact is missing — "
+                        "re-emit it with: gameright shot protocol-emit "
+                        "game/debug/shot_protocol.json")
+        doc = json.loads(path.read_text(encoding="utf-8"))
+        producer = doc.get("producer", {})
+        self.assertEqual(producer.get("surface"), "shot-protocol",
+                         "the artifact carries no shot-protocol stamp")
+        body = {k: v for k, v in doc.items() if k != "producer"}
+        canonical = json.dumps(body, sort_keys=True,
+                               separators=(",", ":"), ensure_ascii=True)
+        digest = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+        self.assertEqual(producer.get("body_sha256"), digest,
+                         "the artifact's body does not match its "
+                         "producer stamp — it was hand-edited; "
+                         "re-emit it with: gameright shot "
+                         "protocol-emit game/debug/shot_protocol.json")
+        by_source = {}
+        bare = []
+        for entry in doc.get("flags", []):
+            if entry.get("source"):
+                by_source[entry["source"]] = entry["flag"]
+            else:
+                bare.append(entry["flag"])
+        self.assertEqual(len(bare), 1,
+                         "the artifact must name exactly one bare "
+                         "activation flag")
+        for source in ("seed", "show", "floor", "out", "scale",
+                       "settle_ms", "scene", "zoom", "hud", "width",
+                       "height", "px", "pz", "steps", "frames_dir",
+                       "no_pixels", "texts", "aim_line", "dpr"):
+            self.assertIn(source, by_source,
+                          f"the artifact has no flag for the "
+                          f"'{source}' source the driver reads")
 
     def test_harness_data_parses(self):
         flows = ROOT / "tools" / "data" / "shot-flows"
@@ -97,17 +151,25 @@ GODOT = _godot_binary()
 
 @unittest.skipIf(GODOT is None, "no Godot binary available")
 class TestShotProtocolBehaviour(unittest.TestCase):
-    def test_shot_protocol_check_script(self):
+    def _run_check(self, script, marker):
         subprocess.run(
             [GODOT, "--headless", "--path", str(ROOT), "--import"],
             capture_output=True, text=True, timeout=300)
         result = subprocess.run(
             [GODOT, "--headless", "--path", str(ROOT),
-             "--script", "tests/shot_protocol_check.gd"],
+             "--script", script],
             capture_output=True, text=True, timeout=120)
         self.assertEqual(result.returncode, 0,
                          result.stdout + result.stderr)
-        self.assertIn("WDB SHOT PROTOCOL CHECK OK", result.stdout)
+        self.assertIn(marker, result.stdout)
+
+    def test_shot_protocol_check_script(self):
+        self._run_check("tests/shot_protocol_check.gd",
+                        "WDB SHOT PROTOCOL CHECK OK")
+
+    def test_shot_artifact_check_script(self):
+        self._run_check("tests/shot_artifact_check.gd",
+                        "WDB SHOT ARTIFACT CHECK OK")
 
 
 if __name__ == "__main__":
