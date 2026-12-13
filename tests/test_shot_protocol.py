@@ -151,17 +151,25 @@ GODOT = _godot_binary()
 
 @unittest.skipIf(GODOT is None, "no Godot binary available")
 class TestShotProtocolBehaviour(unittest.TestCase):
-    def test_shot_protocol_check_script(self):
+    def _run_check(self, script, marker):
         subprocess.run(
             [GODOT, "--headless", "--path", str(ROOT), "--import"],
             capture_output=True, text=True, timeout=300)
         result = subprocess.run(
             [GODOT, "--headless", "--path", str(ROOT),
-             "--script", "tests/shot_protocol_check.gd"],
+             "--script", script],
             capture_output=True, text=True, timeout=120)
         self.assertEqual(result.returncode, 0,
                          result.stdout + result.stderr)
-        self.assertIn("WDB SHOT PROTOCOL CHECK OK", result.stdout)
+        self.assertIn(marker, result.stdout)
+
+    def test_shot_protocol_check_script(self):
+        self._run_check("tests/shot_protocol_check.gd",
+                        "WDB SHOT PROTOCOL CHECK OK")
+
+    def test_shot_artifact_check_script(self):
+        self._run_check("tests/shot_artifact_check.gd",
+                        "WDB SHOT ARTIFACT CHECK OK")
 
 
 if __name__ == "__main__":

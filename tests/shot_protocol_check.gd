@@ -64,28 +64,6 @@ func _run() -> void:
 
 
 func _check_args() -> void:
-	# The artifact is the spellings' source: any problem it names
-	# (missing, unstamped, a source gone) fails here in its own
-	# plain words, and the parse cases below then read nothing.
-	_expect(ShotArgs.problem() == "", "artifact: " + ShotArgs.problem())
-
-	# Consumption proof: a renamed spelling table steers the
-	# parse — the renamed flags read, the artifact's own spellings
-	# stop reading. The driver follows the table, not this file's
-	# memory of the protocol.
-	var renamed := ShotArgs.spellings()
-	renamed["<active>"] = "--renamed"
-	renamed["seed"] = "--renamed-seed"
-	var via_table := ShotArgs.parse(
-			PackedStringArray(["--renamed", "--renamed-seed=42"]), renamed)
-	_expect(bool(via_table["active"]) and int(via_table["seed"]) == 42,
-			"artifact: a renamed table steers the parse")
-	var via_artifact := ShotArgs.parse(
-			PackedStringArray(["--gameright-shot", "--gameright-shot-seed=42"]),
-			renamed)
-	_expect(not bool(via_artifact["active"]) and int(via_artifact["seed"]) == 1,
-			"artifact: the renamed table retires the old spellings")
-
 	var bare := ShotArgs.parse(PackedStringArray(["--gameright-shot"]))
 	_expect(bool(bare["active"]), "args: the bare flag activates the run")
 	_expect(str(bare["scene"]) == "title", "args: no scene flag reads as title")
