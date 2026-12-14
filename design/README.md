@@ -65,7 +65,11 @@ are recorded in this section only:
   benchmarks; the demo's measured numbers are reference only.
 - **Scrap** (dies with the demo; nothing ports): Archives; Content
   pipeline & media; Web target; Build, tools & process; Localization
-  residue; Economy & tunables (the new game tunes from zero).
+  residue.
+- **Tunables** (her ruling as corrected, 2026-12-14): not a blanket
+  scrap — a lot of the demo's tunables will live in DepthDriver, and
+  demo values may be ported over as reference where they would be
+  handy as a baseline; not a full retune from zero.
 - **Stays with the demo:** the demo-scoped record (constraints,
   freeze, coverage, overview, versioning, changelog, README, code
   map).

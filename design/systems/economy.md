@@ -163,4 +163,4 @@ the demo deliberately had none.
 
 ## Consolidation disposition (2026-12-14)
 
-Ruled in the design-consolidation programme (Vira, 2026-12-14): the demo's economy tunables are scrapped — the tuned values die with the demo, and the new game tunes from zero. The economy design settled here stands.
+Ruled in the design-consolidation programme (Vira, 2026-12-14; the tunables ruling as she corrected it the same morning): the economy design settled here stands. The demo's tunables are not a blanket scrap — a lot of them will live in DepthDriver, and demo values may be ported over as reference where they would be handy as a baseline; she did not mean a full retune from zero.
