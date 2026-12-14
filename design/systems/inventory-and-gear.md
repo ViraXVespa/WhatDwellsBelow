@@ -496,3 +496,7 @@ Analyze readout; and Dispel reconciled with run persistence.
 The demo's item taxonomy was the floor, not the ceiling — and
 its quit-equals-loss rule and flat-key compatibility were
 demo-only scaffolding, not design.
+
+## Consolidation disposition (2026-12-14)
+
+Ruled in the design-consolidation programme (Vira, 2026-12-14): the inventory and gear decisions settled here stand. The demo's bag/forge/artifacts models and the gear-UI board family do not port now; they are parked for a dedicated inventory/gear workshop at implementation time.

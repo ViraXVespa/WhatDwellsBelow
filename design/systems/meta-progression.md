@@ -107,3 +107,7 @@ doc's settled shape):
 
 None — the demo's overview lists meta progression among its
 non-goals.
+
+## Consolidation disposition (2026-12-14)
+
+Ruled in the design-consolidation programme (Vira, 2026-12-14): the demo's tunables are scrapped — the tuned values die with the demo, and the new game tunes from zero. The meta-progression design settled here stands.

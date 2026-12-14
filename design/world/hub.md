@@ -184,3 +184,7 @@ wake-block distinction between run-end return and title entry.
 Hub upgrades and growth were an explicit demo non-goal — the
 demo supplies the place and its disciplines; the growth that
 is this doc's subject is new.
+
+## Consolidation disposition (2026-12-14)
+
+Ruled in the design-consolidation programme (Vira, 2026-12-14): Vylenheim and the hub design settled here stand. The demo's bake/bench/guild/yard specifics and its camera and presentation design do not port now; they are parked for a dedicated hub workshop at implementation time.

@@ -209,3 +209,7 @@ authored content at the ladder's top. In the demo the content
 never flowed through the pipeline at this breadth — the types
 were declared and the pool stayed small and code-tabled; the
 rebuild makes the subjects the pool.
+
+## Consolidation disposition (2026-12-14)
+
+Ruled in the design-consolidation programme (Vira, 2026-12-14): the item and equipment design settled here stands. The demo's bag/forge/artifacts models and the gear-UI board family do not port now; they are parked for a dedicated inventory/gear workshop at implementation time.

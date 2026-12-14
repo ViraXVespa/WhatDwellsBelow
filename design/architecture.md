@@ -148,3 +148,7 @@ Decided (Vira, 2026-12-07). The demo built nearly everything in code
   carries over in spirit, but its CI needs rework and Vira will outline
   the current issues when that work starts; until then no changelog
   format is fixed here.
+
+## Consolidation disposition (2026-12-14)
+
+Ruled in the design-consolidation programme (Vira, 2026-12-14): the demo's build, tools, and process design documents are scrapped; they die with the demo. GameRight owns the harness and process role for the new game.

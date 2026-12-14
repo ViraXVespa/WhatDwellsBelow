@@ -271,3 +271,7 @@ implementation reaches them:
 The demo's dungeon design family — its generation, gates,
 crystals, and streaming docs — and the generator itself: the
 porting source, to be re-checked piece by piece as it is ported.
+
+## Consolidation disposition (2026-12-14)
+
+Ruled in the design-consolidation programme (Vira, 2026-12-14), a split ruling: some of the demo's dungeon specifics — the floor-crystal, gates/stairs/fog, and streaming design — are carried by the DepthDriver implementation; the rest is parked for a dedicated workshop at implementation time. The boundary between the two is not itemized; it is drawn when the work happens.

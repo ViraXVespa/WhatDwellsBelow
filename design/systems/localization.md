@@ -203,3 +203,7 @@ shipped language) — the pattern source, not the content model.
 The demo proved the routing shape — strings behind one lookup,
 keyed — at one language; the full game keeps the shape and makes
 the data multi-language from the start.
+
+## Consolidation disposition (2026-12-14)
+
+Ruled in the design-consolidation programme (Vira, 2026-12-14): the demo's localization residue — its older tr()/key and .po machinery design — is scrapped; it dies with the demo. The localization design settled here stands on its own.

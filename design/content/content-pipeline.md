@@ -612,3 +612,7 @@ The demo's DepthDriver configuration (15 declared types, authored
 recipes, no subjects, no export), its unused bridge reader, and
 its legacy media pipeline — the contract starting point, and the
 cautionary tale this design exists to not repeat.
+
+## Consolidation disposition (2026-12-14)
+
+Ruled in the design-consolidation programme (Vira, 2026-12-14): the demo's content-pipeline and media design documents are scrapped — superseded by DepthDriver, they die with the demo, and nothing in them ports. The pipeline design settled here stands.

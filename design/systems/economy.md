@@ -160,3 +160,7 @@ anvil/forge, and the ghost shop as its only sinks — as
 documented across the demo's design docs. A starting point,
 not a design: the full game's economy above is built where
 the demo deliberately had none.
+
+## Consolidation disposition (2026-12-14)
+
+Ruled in the design-consolidation programme (Vira, 2026-12-14): the demo's economy tunables are scrapped — the tuned values die with the demo, and the new game tunes from zero. The economy design settled here stands.

@@ -169,3 +169,7 @@ name:
   by amending this doc — when co-op implementation reaches
   them; the answers they must land are the co-op doc's, not
   assumed here.
+
+## Consolidation disposition (2026-12-14)
+
+Ruled in the design-consolidation programme (Vira, 2026-12-14): the demo's app-flow legs, load graph, and edge-case catalogue are reference material for this system's implementation — used for reference, with improvement planned across the board at implementation time. This is not a port: nothing in the demo's flow design binds this doc.

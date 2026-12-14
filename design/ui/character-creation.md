@@ -193,3 +193,7 @@ pass.
   dependency — the axes this doc may offer are bounded by what
   audio can hold parity on, and that bound is settled there, not
   assumed here.
+
+## Consolidation disposition (2026-12-14)
+
+Ruled in the design-consolidation programme (Vira, 2026-12-14), a split ruling for the UI and menus area: a lot of the demo's per-unit UI residue will be driven by DepthDriver; the remainder is parked for a dedicated workshop at implementation time. The boundary is not itemized; it is drawn when the work happens.

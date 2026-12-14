@@ -227,3 +227,7 @@ now one biome — plus combat-level banding as the banding
 mechanism's reference, the transport rule (any reached floor
 as a start point), and grouped transport navigation. The
 variety itself is new.
+
+## Consolidation disposition (2026-12-14)
+
+Ruled in the design-consolidation programme (Vira, 2026-12-14), a split ruling: some of the demo's dungeon specifics — the floor-crystal, gates/stairs/fog, and streaming design — are carried by the DepthDriver implementation; the rest is parked for a dedicated workshop at implementation time. The boundary between the two is not itemized; it is drawn when the work happens.

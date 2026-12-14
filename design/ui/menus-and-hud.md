@@ -319,3 +319,6 @@ later screen quietly opts out.
   time** against playtest use rather than shipped all by default;
   if players use one path, this doc is amended to cut the others.
 
+## Consolidation disposition (2026-12-14)
+
+Ruled in the design-consolidation programme (Vira, 2026-12-14), a split ruling: a lot of the demo's per-unit UI residue will be driven by DepthDriver; the remainder is parked for a dedicated workshop at implementation time. The boundary is not itemized; it is drawn when the work happens.
