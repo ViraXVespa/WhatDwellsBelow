@@ -7,8 +7,9 @@ essentially whole** — it is finished, playtested design, and this doc's
 work is re-emphasis, reconciliation, and deletion, not redesign. The
 full game's differences: the gamepad layout is the **canonical
 reference** (not one of three), prompt glyphs are **DepthDriver
-content**, and the design-inbox amendments (Abilities on RB/LB/Y, Use
-on X, Jump on A) are recorded on top of the demo map. Codemap row:
+content**, and the design-inbox amendments (Use on X, Jump on A; and,
+as of 2026-12-14, the shoulder cluster for attacks/abilities with
+dash on B) are recorded on top of the demo map. Codemap row:
 CM-systems-input.
 
 ## Settled: the architecture carries
@@ -80,10 +81,11 @@ Decided (Vira, 2026-12-07, flow/UI talk-through):
 - **The Controls page keeps both pools.** On Xbox the keyboard pool
   is simply inert; the page design does not change.
 - The demo's map is the base: LS move, RS aim; B back-only (the
-  world never consumes B); LB/RB tab cycling in menus; LT/RT bow
-  aim/fire; D-pad Down target-lock, Right potion, Left food, Up
-  map; R3 look mode; View opens pause on Inventory; Menu pauses —
-  **as amended below**.
+  world never consumes B — **superseded 2026-12-14: B is dash**,
+  below); LB/RB tab cycling in menus; LT/RT bow aim/fire
+  (**displaced 2026-12-14**, below); D-pad Down target-lock, Right
+  potion, Left food, Up map; R3 look mode; View opens pause on
+  Inventory; Menu pauses — **as amended below**.
 
 ## Settled amendments on the demo map (design inbox)
 
@@ -92,14 +94,34 @@ doc owns the map). These supersede the demo's face-button map where
 they conflict; the raw demo map is **not** current and must not be
 presented as such:
 
-- **Player Abilities are bindable to RB / LB / Y.** Unlocked Player
-  Abilities (the skills system's threshold unlocks) are bound by the
-  player to RB, LB, or Y. They join the bind table as actions when
-  the abilities system lands; collisions — RB also carries dash —
-  are governed by the table's existing swap/refuse rules, not by
-  special cases. Menu tab cycling on LB/RB is menu-context and
-  unaffected: menu-opening presses never bleed into world actions
-  (see *Menu universals*).
+- **Player Abilities on RB / LB / Y — superseded (2026-12-14).**
+  The 2026-12-07 amendment bound unlocked Player Abilities (the
+  skills system's threshold unlocks) to RB, LB, or Y, with the RB
+  dash collision governed by the bind table's swap/refuse rules.
+  The ruling below replaces it whole: abilities live in the
+  shoulder cluster and dash moves to B, so the collision it
+  governed no longer exists.
+- **LB/RB/LT/RT are the attacks/abilities cluster; B is dash.**
+  (Vira, 2026-12-14, design inbox.) The four shoulder buttons are
+  one cluster holding the primary attack, the special, and the
+  player's bound abilities; dash is on B. This supersedes: dash on
+  RB (the demo); Abilities bindable to RB/LB/Y, with attack on Y
+  and the special on RT as separate homes; and the demo's rule
+  that the world never consumes B — the world now consumes B as
+  dash. B in menus is unchanged (menu-context back, *Menu
+  universals* below): the standing rule that a menu-closing press
+  never becomes a dash now binds B itself, the button that is
+  dash. The bind table's swap/refuse collision rules stand for
+  rebinding generally; they no longer govern any dash/ability
+  pairing, because there is none. Menu tab cycling on LB/RB is
+  likewise menu-context and unaffected: menu-opening presses never
+  bleed into world actions (see *Menu universals*).
+  **Open — asked of Vira in the design inbox (2026-12-14), not
+  settled here:** the exact assignment inside the cluster (which
+  shoulder is the primary, which the special, and how many ability
+  bindings the cluster holds); the longbow's aim/fire home (the
+  demo's LT/RT pattern is displaced by this ruling — see *Notes
+  and exceptions*); and the keyboard-pool home for dash.
 - **Use is on X.** (The demo's X hold-to-attack and Y interact do
   not carry as mapped.)
 - **Jump is on A.** (The demo's A special/menu-confirm mapping does
@@ -153,8 +175,10 @@ path, and none may be added.
 
 ## Notes and exceptions
 
-- **Per-weapon aim exceptions** (the longbow's LT/RT pattern and
-  anything the new weapon types need) are owned by
+- **Per-weapon aim exceptions** (the longbow's LT/RT pattern —
+  displaced by the 2026-12-14 shoulder-cluster ruling; the
+  longbow's aim/fire home is open, asked of Vira in the design
+  inbox — and anything the new weapon types need) are owned by
   `design/systems/combat.md` and recorded **as exceptions in the
   table** — not as per-weapon input modes invented here. The default
   (RS-aim, the map above) holds unless combat records an exception.
