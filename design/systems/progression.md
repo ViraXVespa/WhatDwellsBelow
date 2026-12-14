@@ -187,3 +187,7 @@ eleven mandatory skills, paired XP grants, the fragment and the
 recap), the combat-level doc (the per-style averages), and the
 skills-effects doc (the feel target) — and the domain-split
 progress stores, the pattern source.
+
+## Consolidation disposition (2026-12-14)
+
+Ruled in the design-consolidation programme (Vira, 2026-12-14): the progression design settled here (and in `systems/skills.md`) stands. The demo's numbers-level design underneath it — the XP gain model, the combat-level formula, the power-gain curves — does not port now; it is parked for a dedicated progression workshop at implementation time.

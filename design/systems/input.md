@@ -250,3 +250,7 @@ Decided (Vira, 2026-12-07, flow/UI talk-through):
   demo debug tooling; the DepthDriver studio's animation system
   replaces it on the DD side. If an in-game debug viewer ever
   returns, it defines its chords in its own doc.
+
+## Consolidation disposition (2026-12-14)
+
+Ruled in the design-consolidation programme (Vira, 2026-12-14): the input system as settled here — the 2026-12-07 talk-through and the 2026-12-14 control-map rulings — stands. The demo-only residue (the full bind tables, the keyboard/mouse detail, and the rebind/prompt mechanics at spec level) does not port now; it is parked for a dedicated input workshop at implementation time.

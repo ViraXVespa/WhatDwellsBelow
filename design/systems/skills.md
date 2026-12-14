@@ -145,3 +145,7 @@ landscape is a different shape — four gathering skills, four
 making skills, one production skill, all standalone — so the
 demo's skill set is reference for the skills it shares with this
 landscape, not a template for the landscape itself.
+
+## Consolidation disposition (2026-12-14)
+
+Ruled in the design-consolidation programme (Vira, 2026-12-14): the skills system as settled here stands. The demo's numbers-level design underneath it — the XP gain model, the combat-level formula, the power-gain curves — does not port now; it is parked for a dedicated progression workshop at implementation time.

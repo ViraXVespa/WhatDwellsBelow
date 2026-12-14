@@ -242,3 +242,7 @@ resolution, per-batch approval, and the studio audio-review
 requirement. The demo's files — "Bitter" alone excepted, carried
 by ruling as settled above — its era-prefixed names, and its
 synth-placeholder path do not carry.
+
+## Consolidation disposition (2026-12-14)
+
+Ruled in the design-consolidation programme (Vira, 2026-12-14): the audio design settled here stands, and the demo's SFX catalogue detail does not port as documents — it is carried by the DepthDriver implementation. One exception, by her ruling: the demo's intro splash (the credit splash and title sequence) is copied over verbatim, and stands in this repo as `content/audio-visual-splash.md` — the programme's only verbatim port.

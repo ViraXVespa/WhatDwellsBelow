@@ -154,3 +154,7 @@ volume, buffer, and actor siblings — and the art rules' contrast law:
 proven at demo scale under web constraints, recorded above as the
 baseline. The demo's lighting stack itself is the porting source if
 the evaluation lands there.
+
+## Consolidation disposition (2026-12-14)
+
+Ruled in the design-consolidation programme (Vira, 2026-12-14), a split ruling: the demo's asset- and style-side graphics substance is carried by DepthDriver; the in-game rendering end is parked for a dedicated workshop, sequenced after the assets land and DepthDriver usage is more fleshed out.

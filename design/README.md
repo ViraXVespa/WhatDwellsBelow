@@ -6,8 +6,10 @@ system's doc is written (and its open questions answered by Vira) before
 its system is built.
 
 Status key: **foundation** = written as part of the repo foundation;
-**not started** = queued. Every queued doc exists as a stub naming the
-questions it must answer — the stub is the queue entry, not a design.
+**not started** = queued; **ported** = carried over from the demo's
+design docs by Vira's ruling. Every queued doc exists as a stub naming
+the questions it must answer — the stub is the queue entry, not a
+design.
 
 Rules that apply to every doc here (from Vira's design-doc notes):
 
@@ -36,6 +38,44 @@ Rules that apply to every doc here (from Vira's design-doc notes):
   this repo are working detail, not the record. When a note earns a
   permanent home it is promoted into this index; until then, this
   index is where the game's design lives.
+
+## Consolidation (2026-12-14)
+
+The design-consolidation programme (Vira, design inbox, 2026-12-14)
+ruled every area of the demo's design docs that was not already
+covered by the 2026-12-07 talk-throughs, so the design lives in one
+place. Each area's disposition is recorded in the doc it touches
+(look for "Consolidation disposition"); the areas with no doc here
+are recorded in this section only:
+
+- **Workshop** (parked for a dedicated session at implementation
+  time; nothing ports now): Input, Combat & player, Skills &
+  progression, and Hub & world residues; Inventory, gear & items
+  residue; Debug & playtest tooling.
+- **Carried by the DepthDriver implementation** (embodied in the
+  new game's DD-fed data and implementation, not ported as docs):
+  Interactables & gathering; Enemies and Audio residues.
+- **Split** (part DepthDriver, part workshop; the boundary is drawn
+  when the work happens): Dungeon residue; UI & menus residue;
+  Graphics & display (asset/style to DepthDriver, the in-game end
+  workshopped after the assets land).
+- **Reference + improve at implementation:** App flow, boot & save
+  residue.
+- **Rework:** Benchmarks & perf — the new game gets its own
+  benchmarks; the demo's measured numbers are reference only.
+- **Scrap** (dies with the demo; nothing ports): Archives; Content
+  pipeline & media; Web target; Build, tools & process; Localization
+  residue.
+- **Tunables** (her ruling as corrected, 2026-12-14): not a blanket
+  scrap — a lot of the demo's tunables will live in DepthDriver, and
+  demo values may be ported over as reference where they would be
+  handy as a baseline; not a full retune from zero.
+- **Stays with the demo:** the demo-scoped record (constraints,
+  freeze, coverage, overview, versioning, changelog, README, code
+  map).
+- **The one verbatim port:** the demo's intro splash, copied over
+  as-is as an exception carved out of the Audio ruling —
+  `content/audio-visual-splash.md`.
 
 ## Foundation documents (in place)
 
@@ -99,6 +139,7 @@ Rules that apply to every doc here (from Vira's design-doc notes):
 | `content/tilesets.md` | Tileset production through DepthDriver. Settled 2026-12-07: the demo's one-sheet-per-surface discipline stated as a per-biome budget (one floor sheet, one wall sheet on the same discipline, one prop/facade accent set; variation is shader/palette-side, never a second sheet; re-tint/re-parameter the norm, bespoke sets only for milestone biomes — 1, the 25/50/75 boss biomes, 100), all carried on the biome's one DepthDriver subject together with its palette and generation parameters; between-material transitions settled as a shader/mask blend over the generator's per-cell material mask, with DepthDriver exporting loose sheets and the `.tres` Wang path unused (Wang considered and not adopted); seams are a measured export gate (DepthDriver measures, this doc owns the pass bar, a failing sheet is a DepthDriver-side fix) whose DepthDriver precondition is satisfied — the seamless pass confirmed end-to-end by DepthDriver PR #151, closing issue #128 (confirmed on Vira's PC, 2026-12-07); canvas 128 / source 256 and 128 px per metre confirmed, with the demo's import discipline and native-resolution keying rule; water is an explicit budget line where a biome's generation uses it. | not started |
 | `content/ui-art.md` | UI art as DepthDriver content. Settled 2026-12-07: generated UI art is TEXT-FREE as a hard rule (all text rendered from the string tables; baked text is a localization bug, ditched as a category); a three-bucket split — DepthDriver-generated subjects (icons, item/gear art, decorative), engine-drawn (frames, panels, bars, nine-slices), hand/platform sets (logos, legal/credit marks, the one bounded exception to export-as-only-source); icons produced in subject batches (subject and icon in the same DepthDriver flow, no separate icon pass) under the `ui` type's style lock authored from a written UI style doc, with the demo's shipped UI as interim baseline until fidelity references land; icons at the standard canvas (128 / source 256), front-on, mipmaps off for UI textures; mockups are design references, not shipped content; button glyph sets (Xbox and PlayStation, first-party approved) are DepthDriver content per the flow/UI ruling, superseding the hand-maintained-set alternative. | not started |
 | `content/audio.md` | Music and sound; closes DD-integration gap 5.6. Settled 2026-12-07: audio enters the integration pass as rungs, not a phase — the SFX flow rides Phase 5.2, the music/ambience flow rides Phase 5.3 (roadmap item 5.6 rewritten from a named gap to those cross-references); event SFX attach to the subjects they belong to, music and ambience loops are standalone subjects, and no 16th content type is created; music's route is the authored/uploaded file (DepthDriver as conduit and record, not generator), with the demo's audio files not migrating except "Bitter" itself, which is the dungeon track by Vira's music-direction ruling of 2026-12-08 (its file carried into the game repo; every other track is the author's choice with "Bitter" as the reference; its credit and loop rules carry); cue discipline carries (one cue table as game-side data, one play door, cue-id-derived naming with the era prefixes abolished, specified-but-silent approved per batch via the cue spec, the demo's 19-cue set plus 6 silent events as the first cue spec, ALTS/LAYERS vocabulary, male/female VO parity) with unresolvable cue ids failing loud as boot data problems; the DepthDriver studio gets an audio review option (audition + approve/mark, loudness/duration shown) as a settled DepthDriver requirement, with approval on files outside the studio as the stated interim path; track slots (hub / per-biome exploration / per-biome combat / boss / Gate Master / milestone / final), a minimal music/sfx/voice bus layout, loop-point discipline (score wins disagreements), and attribution settled around the open direction; the hard DepthDriver dependency is the catalogued-but-unwired `sound` action (port M8). | not started |
+| `content/audio-visual-splash.md` | The credit splash and title sequence, ported **verbatim** from the demo's design docs (Vira's ruling, 2026-12-14 — the design-consolidation programme's only verbatim port, an exception carved out of the Audio area's carried-by-DepthDriver ruling). The demo doc stands as-is: the boot handover into the splash and the title, the splash timing baseline, and the credit line as ruled there — “Proudly” crossed out and “Shamelessly” written above it in graffiti, the final readable phrase “Shamelessly Vibecoded with Grok.” | ported |
 
 ## UI (`ui/`)
 

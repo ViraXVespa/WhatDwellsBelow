@@ -209,3 +209,7 @@ the export at 20-biome scale, transitions are a settled
 shader/mask blend, and seams are a measured export gate whose
 named DepthDriver dependency (issue #128) is satisfied
 (DepthDriver PR #151).
+
+## Consolidation disposition (2026-12-14)
+
+Ruled in the design-consolidation programme (Vira, 2026-12-14), a split ruling for the graphics and display area: the demo's asset- and style-side substance is carried by DepthDriver; the in-game rendering end is parked for a dedicated workshop, sequenced after the assets land and DepthDriver usage is more fleshed out.

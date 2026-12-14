@@ -107,3 +107,7 @@ doc's settled shape):
 
 None — the demo's overview lists meta progression among its
 non-goals.
+
+## Consolidation disposition (2026-12-14)
+
+Ruled in the design-consolidation programme (Vira, 2026-12-14; the tunables ruling as she corrected it the same morning): the meta-progression design settled here stands. The demo's tunables are not a blanket scrap — a lot of them will live in DepthDriver, and demo values may be ported over as reference where they would be handy as a baseline; she did not mean a full retune from zero.

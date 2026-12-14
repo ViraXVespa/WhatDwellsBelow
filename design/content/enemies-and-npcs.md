@@ -281,3 +281,7 @@ Everything else about enemy content — subjects as the single
 content set, authored named enemies, per-biome Gate Masters,
 authored death animations — is the rebuild doing what the
 demo's configuration only promised.
+
+## Consolidation disposition (2026-12-14)
+
+Ruled in the design-consolidation programme (Vira, 2026-12-14): the enemy and NPC design settled here stands. The demo's concrete roster, durability/death/drops, and spawn specifics do not port as documents; they are carried by the DepthDriver implementation — embodied in the new game's DepthDriver-fed data and implementation.

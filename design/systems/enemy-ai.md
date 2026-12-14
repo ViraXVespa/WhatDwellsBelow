@@ -466,3 +466,7 @@ hazards, and the charge-based half of the drop table. The
 demo had no trap system at all, and its potions were
 count-based consumables — neither survives as an assumption
 here.
+
+## Consolidation disposition (2026-12-14)
+
+Ruled in the design-consolidation programme (Vira, 2026-12-14): the system-level enemy design settled here stands. The demo's concrete roster, durability/death/drops, and spawn specifics do not port as documents; they are carried by the DepthDriver implementation — embodied in the new game's DepthDriver-fed data and implementation.

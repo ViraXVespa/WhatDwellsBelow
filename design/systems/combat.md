@@ -146,3 +146,7 @@ built out when implementation reaches them:
 
 The demo's combat design family and combat code — the porting source,
 to be re-checked piece by piece as it is ported.
+
+## Consolidation disposition (2026-12-14)
+
+Ruled in the design-consolidation programme (Vira, 2026-12-14): the combat pillars settled here stand. The demo's tuned detail underneath them — hit/crit mechanics, the threat model, per-weapon specifics, feel targets, and the player animation/avatar design — does not port now; it is parked for a dedicated combat workshop at implementation time.

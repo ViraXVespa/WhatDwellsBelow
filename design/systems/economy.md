@@ -160,3 +160,7 @@ anvil/forge, and the ghost shop as its only sinks — as
 documented across the demo's design docs. A starting point,
 not a design: the full game's economy above is built where
 the demo deliberately had none.
+
+## Consolidation disposition (2026-12-14)
+
+Ruled in the design-consolidation programme (Vira, 2026-12-14; the tunables ruling as she corrected it the same morning): the economy design settled here stands. The demo's tunables are not a blanket scrap — a lot of them will live in DepthDriver, and demo values may be ported over as reference where they would be handy as a baseline; she did not mean a full retune from zero.

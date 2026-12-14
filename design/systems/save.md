@@ -217,3 +217,7 @@ game version, and the isolated fresh / progressed / campaign
 playtest saves) and the save store itself: the pattern source
 this doc grows from, to be re-checked piece by piece as it is
 ported.
+
+## Consolidation disposition (2026-12-14)
+
+Ruled in the design-consolidation programme (Vira, 2026-12-14): the demo's save persistence and runtime specifics are reference material for this system's implementation — used for reference, with improvement planned across the board at implementation time. This is not a port: nothing in the demo's save design binds this doc.
