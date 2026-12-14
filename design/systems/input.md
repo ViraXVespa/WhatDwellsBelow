@@ -7,10 +7,10 @@ essentially whole** — it is finished, playtested design, and this doc's
 work is re-emphasis, reconciliation, and deletion, not redesign. The
 full game's differences: the gamepad layout is the **canonical
 reference** (not one of three), prompt glyphs are **DepthDriver
-content**, and the design-inbox amendments (Use on X, Jump on A; and,
-as of 2026-12-14, the shoulder cluster for attacks/abilities with
-dash on B) are recorded on top of the demo map. Codemap row:
-CM-systems-input.
+content**, and the design-inbox amendments (Use on X, Jump on A;
+the shoulder cluster for attacks/abilities with dash on B; and, as
+of 2026-12-14, the full gameplay map) are recorded on top of the
+demo map. Codemap row: CM-systems-input.
 
 ## Settled: the architecture carries
 
@@ -80,12 +80,13 @@ Decided (Vira, 2026-12-07, flow/UI talk-through):
   hardware the names are View and Menu.
 - **The Controls page keeps both pools.** On Xbox the keyboard pool
   is simply inert; the page design does not change.
-- The demo's map is the base: LS move, RS aim; B back-only (the
-  world never consumes B — **superseded 2026-12-14: B is dash**,
-  below); LB/RB tab cycling in menus; LT/RT bow aim/fire
-  (**displaced 2026-12-14**, below); D-pad Down target-lock, Right
-  potion, Left food, Up map; R3 look mode; View opens pause on
-  Inventory; Menu pauses — **as amended below**.
+- The demo's map is the base — LS move, RS aim, LB/RB tab cycling
+  in menus — **as amended below**. The 2026-12-14 full gameplay
+  map (below) supersedes the demo's face-button, shoulder, D-pad,
+  stick-click, and View/Menu assignments in nearly every
+  particular (B back-only, LT/RT bow aim/fire, the D-pad homes,
+  R3 look mode, View opening pause on Inventory); the demo map is
+  **not** current and must not be presented as such.
 
 ## Settled amendments on the demo map (design inbox)
 
@@ -115,27 +116,67 @@ presented as such:
   rebinding generally; they no longer govern any dash/ability
   pairing, because there is none. Menu tab cycling on LB/RB is
   likewise menu-context and unaffected: menu-opening presses never
-  bleed into world actions (see *Menu universals*).
-  **Open — asked of Vira in the design inbox (2026-12-14), not
-  settled here:** the exact assignment inside the cluster (which
-  shoulder is the primary, which the special, and how many ability
-  bindings the cluster holds); the longbow's aim/fire home (the
-  demo's LT/RT pattern is displaced by this ruling — see *Notes
-  and exceptions*); and the keyboard-pool home for dash.
+  bleed into world actions (see *Menu universals*). The ruling's
+  open joints are carried by the full gameplay map entry below,
+  which settles the in-cluster assignment.
 - **Use is on X.** (The demo's X hold-to-attack and Y interact do
-  not carry as mapped.)
+  not carry as mapped.) Restated in the full gameplay map below.
 - **Jump is on A.** (The demo's A special/menu-confirm mapping does
   not carry; menu confirm keeps its fixed `ui_*` home.) Jump exists
   because traversal uses it — jump-enabled traversal and per-biome
   pitfalls are dungeon-generation's and combat's design; this doc
-  owns only the binding.
+  owns only the binding. Restated in the full gameplay map below.
+- **The full gameplay map.** (Vira, 2026-12-14, design inbox —
+  her settled text, recorded verbatim in the inbox.) Gameplay
+  controls (menus and other areas vary):
+  - **LT** = Primary Weapon Skill · **RT** = Secondary
+    Weapon/Off-Hand Skill · **LB** = Character Ability A ·
+    **RB** = Character Ability B.
+  - **A** = Jump · **B** = Dash · **X** = Use · **Y** = Swap
+    Ability Sets — contextually overridden by alternate Use/Talk
+    when near an interactable NPC or a second, overlapping use
+    target.
+  - **Menu** = Pause · **View** = Map.
+  - **D-Up** = Potion · **D-Down** = Food · **D-Left** =
+    Inventory (or another customizable bound menu) · **D-Right**
+    = View Control Mode, toggling the left stick's behaviour to
+    camera zoom until toggled again (or a D-pad control swap, if
+    more controls are needed).
+  - **L3** = Minimap Zoom · **R3** = Target Mode: tap toggles
+    target lock; double-tap swaps to alternate control methods
+    (such as a bow mode from the demo).
+  This settles the shoulder cluster's internal assignment (weapon
+  skills split by hand on the triggers, character abilities on
+  the bumpers) and the ability-count question: **two sets of
+  Character Abilities A/B**, swapped on Y. It supersedes: the
+  demo's D-pad consumable homes (Right potion, Left food — now
+  Up potion, Down food); the demo's split map homes (D-Up map and
+  View opening pause on Inventory — now View is Map, Menu is
+  Pause); D-Down target lock (now R3 tap); and R3 look mode as
+  bound (now R3 Target Mode — see *Look mode* below).
+  **Open — asked of Vira in the design inbox (2026-12-14), not
+  settled here:** the set swap's scope (character abilities only,
+  or weapon skills too) and cooldown discipline; whether View
+  Control Mode is look mode's successor or a separate camera
+  system alongside it; whether LT/RT return to aim/fire inside
+  bow mode (the longbow's home, in its new form — see *Notes and
+  exceptions*); and the keyboard-pool home for dash.
 
-## Settled: look mode carries
+## Look mode — its R3 home superseded; its successor open
 
 Decided (Vira, 2026-12-07, flow/UI talk-through): look mode (R3,
 session-only) carries — the right stick is repurposed while it is
 held, and aim returns zero while look mode eats the stick. It is
 **suppressed whenever any menu is up**, and opening a menu clears it.
+
+The 2026-12-14 full gameplay map supersedes look mode's **binding**:
+R3 is Target Mode now, and camera control moves to D-Right's View
+Control Mode (left stick toggled to camera zoom). Whether View
+Control Mode **is** look mode's successor or a separate camera
+system alongside it is open (asked of Vira in the design inbox,
+2026-12-14). The suppression contract stands for whichever camera
+mode lands: suppressed whenever any menu is up, and opening a menu
+clears it.
 
 ## Settled: menu universals
 
@@ -176,12 +217,15 @@ path, and none may be added.
 ## Notes and exceptions
 
 - **Per-weapon aim exceptions** (the longbow's LT/RT pattern —
-  displaced by the 2026-12-14 shoulder-cluster ruling; the
-  longbow's aim/fire home is open, asked of Vira in the design
-  inbox — and anything the new weapon types need) are owned by
-  `design/systems/combat.md` and recorded **as exceptions in the
-  table** — not as per-weapon input modes invented here. The default
-  (RS-aim, the map above) holds unless combat records an exception.
+  displaced by the 2026-12-14 shoulder-cluster ruling; under the
+  full gameplay map the longbow's home takes a new form: R3
+  double-tap enters alternate control methods such as a bow mode,
+  and whether LT/RT return to aim/fire inside bow mode is open,
+  asked of Vira in the design inbox — and anything the new weapon
+  types need) are owned by `design/systems/combat.md` and recorded
+  **as exceptions in the table** — not as per-weapon input modes
+  invented here. The default (RS-aim, the map above) holds unless
+  combat records an exception.
 
 ## Ditched, by name
 
