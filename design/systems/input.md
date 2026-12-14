@@ -154,29 +154,36 @@ presented as such:
   View opening pause on Inventory — now View is Map, Menu is
   Pause); D-Down target lock (now R3 tap); and R3 look mode as
   bound (now R3 Target Mode — see *Look mode* below).
+  Two of its questions were answered the same morning (Vira,
+  2026-12-14, design inbox): **View Control Mode is Look Mode** —
+  "It's Look Mode, but I used different words" (see *Look mode*
+  below); and **inside bow mode, LT/RT return to aim/fire as in
+  the demo, and the displaced secondary/off-hand skill becomes a
+  double tap of RT** — "The displaced special becomes a double
+  tap of RT" — which closes the longbow's displaced-bindings item
+  in shape (see *Notes and exceptions*).
   **Open — asked of Vira in the design inbox (2026-12-14), not
   settled here:** the set swap's scope (character abilities only,
-  or weapon skills too) and cooldown discipline; whether View
-  Control Mode is look mode's successor or a separate camera
-  system alongside it; whether LT/RT return to aim/fire inside
-  bow mode (the longbow's home, in its new form — see *Notes and
-  exceptions*); and the keyboard-pool home for dash.
+  or weapon skills too) and cooldown discipline — she has not
+  decided yet; and the keyboard-pool home for dash.
 
-## Look mode — its R3 home superseded; its successor open
+## Settled: look mode carries — as View Control Mode
 
 Decided (Vira, 2026-12-07, flow/UI talk-through): look mode (R3,
 session-only) carries — the right stick is repurposed while it is
 held, and aim returns zero while look mode eats the stick. It is
 **suppressed whenever any menu is up**, and opening a menu clears it.
 
-The 2026-12-14 full gameplay map supersedes look mode's **binding**:
-R3 is Target Mode now, and camera control moves to D-Right's View
-Control Mode (left stick toggled to camera zoom). Whether View
-Control Mode **is** look mode's successor or a separate camera
-system alongside it is open (asked of Vira in the design inbox,
-2026-12-14). The suppression contract stands for whichever camera
-mode lands: suppressed whenever any menu is up, and opening a menu
-clears it.
+The 2026-12-14 full gameplay map moves look mode's **binding** —
+R3 is Target Mode now — and names the D-Right camera control
+"View Control Mode". Vira settled the identification the same
+morning (2026-12-14, design inbox): **View Control Mode is Look
+Mode** — "It's Look Mode, but I used different words." One system,
+not two: it carries under the map's name and the map's form
+(D-Right toggles it; the left stick is given to camera zoom until
+toggled again), superseding the 2026-12-07 form's particulars
+(R3, held, right stick). The suppression contract stands:
+suppressed whenever any menu is up, and opening a menu clears it.
 
 ## Settled: menu universals
 
@@ -217,15 +224,14 @@ path, and none may be added.
 ## Notes and exceptions
 
 - **Per-weapon aim exceptions** (the longbow's LT/RT pattern —
-  displaced by the 2026-12-14 shoulder-cluster ruling; under the
-  full gameplay map the longbow's home takes a new form: R3
-  double-tap enters alternate control methods such as a bow mode,
-  and whether LT/RT return to aim/fire inside bow mode is open,
-  asked of Vira in the design inbox — and anything the new weapon
-  types need) are owned by `design/systems/combat.md` and recorded
-  **as exceptions in the table** — not as per-weapon input modes
-  invented here. The default (RS-aim, the map above) holds unless
-  combat records an exception.
+  displaced by the 2026-12-14 shoulder-cluster ruling, and closed
+  in shape by her ruling the same morning: R3 double-tap enters
+  bow mode; inside it LT/RT are aim/fire as in the demo, and the
+  displaced secondary/off-hand skill becomes a double tap of RT —
+  and anything the new weapon types need) are owned by
+  `design/systems/combat.md` and recorded **as exceptions in the
+  table** — not as per-weapon input modes invented here. The default
+  (RS-aim, the map above) holds unless combat records an exception.
 
 ## Ditched, by name
 
