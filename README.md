@@ -203,7 +203,7 @@ might too.
 
 ## Roadmap
 
-The program from here to the release — the isekai contest is
+The program from here to the release — the contest is
 the immediate goal, the **Dec 19 livestream** is when Vira's first
 entry gets reviewed, and the game ships on itch.io on
 **January 1, 2027** —
@@ -222,7 +222,7 @@ source of truth; the block below is generated from it by
 - M1 — Landed prep: design, build queues, DD setup, ship tooling: 13 of 13 done (Done)
 - M2 — The gate: DepthDriver readiness declaration (owned by the DepthDriver repo): 0 of 1 done (In Progress)
 - M3 — Pin move at the readiness signal (issue #111): 0 of 5 done (Audited)
-- MT — The isekai test set: Stankyverse characters in WDB style, in-engine: 0 of 3 done (Audited)
+- MT — The contest test set: contest characters in WDB style, in-engine: 0 of 3 done (Audited)
 - M4 — Generation, core tier: Queue E checklist Steps 0-7 (core): 0 of 9 done (Audited)
 - M5 — Generation, bonus tier: simplest-first after core: 0 of 6 done (Audited)
 - M6 — Game minimums: real floors, playable creation, run-end loss: 0 of 3 done (Audited)

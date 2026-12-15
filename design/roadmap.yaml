@@ -7,10 +7,10 @@
 #
 # The deadline this roadmap runs against: the game ships on
 # itch.io on January 1, 2027 (2027-01-01). The Dec 19 livestream
-# is when Vira's first isekai contest entry gets reviewed
-# (retargeted 2026-12-09: the isekai contest is the immediate
-# goal, and the isekai project is DepthDriver's initial test
-# area — the Stankyverse test set, milestone MT; retargeted
+# is when Vira's first contest entry gets reviewed
+# (retargeted 2026-12-09: the contest is the immediate
+# goal, and the contest project is DepthDriver's initial test
+# area — the contest test set, milestone MT; retargeted
 # again 2026-12-11: the release moves from Dec 19 to Jan 1 —
 # the livestream reviews the entries, but the game no longer
 # ships during it). The 48-hour window that opened 2026-12-08
@@ -44,7 +44,7 @@ milestones:
   M1: "Landed prep: design, build queues, DD setup, ship tooling"
   M2: "The gate: DepthDriver readiness declaration (owned by the DepthDriver repo)"
   M3: "Pin move at the readiness signal (issue #111)"
-  MT: "The isekai test set: Stankyverse characters in WDB style, in-engine"
+  MT: "The contest test set: contest characters in WDB style, in-engine"
   M4: "Generation, core tier: Queue E checklist Steps 0-7 (core)"
   M5: "Generation, bonus tier: simplest-first after core"
   M6: "Game minimums: real floors, playable creation, run-end loss"
@@ -203,12 +203,12 @@ items:
       ingest_strings.py learns option text (the DD PR #441 shape); the fixture
       keeper's three option keys resolve; translate.py re-run.
   - id: testset-dd-generation
-    title: "Stankyverse characters generated in WDB style (DepthDriver, owned by DD HQ)"
+    title: "Contest characters generated in WDB style (DepthDriver, owned by DD HQ)"
     milestone: MT
     status: planned
     needs: M3 - pin move landed, then dd-serving-layer - the studio on its new serving layer
     want: >-
-      The DD-side half of the test set: the Stankyverse characters
+      The DD-side half of the test set: the contest characters
       generated through DepthDriver as WDB-artstyle-consistent versions
       and locked in. Character selection and art-direction calls are
       Vira's and DD HQ's; this item only tracks the delivery.
@@ -219,7 +219,7 @@ items:
     status: planned
     needs: testset-dd-generation - the generated set delivered through the new pin's export
     want: >-
-      Issue #149: the generated Stankyverse characters implemented
+      Issue #149: the generated contest characters implemented
       in-engine - imported through the DD export seam and present in the
       game - as the narrow, focused proof set ahead of the full Queue E
       generation program.
