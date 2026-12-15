@@ -126,6 +126,17 @@ special is bound by the current special's cooldown:
   menu is closed** — swapping specials never hands the player a
   ready special.
 
+Ruled (Vira, 2026-12-14, the set-swap ruling; the map itself is
+input.md's): the equipped special is **per ability set** — each
+of the two sets has its own equipped special, chosen under the
+rule above within that set. The set swap (Y) is a different
+operation from the re-equip this section governs: it carries no
+cooldown, is never blocked by one, and changes the set's
+ability pair and its equipped special together. Each set's
+cooldowns are its own — they tick while the set is inactive
+and stand as they were on swap-back, with no reset and no
+sharing across sets.
+
 ## Deferred to implementation
 
 Decided (Vira, 2026-12-07, combat talk-through): these are **not**

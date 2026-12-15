@@ -115,7 +115,7 @@ func _input(event: InputEvent) -> void:
 
 
 func _process(delta: float) -> void:
-	_pad.tick()
+	_pad.tick(delta)
 	_prompts.tick(delta)
 
 

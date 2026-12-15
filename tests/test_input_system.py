@@ -11,6 +11,9 @@ binary is available) pin the runtime behaviour through
 tests/input_service_check.gd: registration, the swap / refuse
 collision law, collect/apply, layout migration, letter-fit,
 prompts, capture, look mode, and profile-store persistence.
+The set-swap ruling's tap/hold behaviour is proved separately
+by tests/swap_input_check.gd (split out: the service check
+sits at its caps baseline).
 """
 
 import json
@@ -33,7 +36,7 @@ EXPECTED_ACTIONS = {
     "attack", "special", "jump", "use", "dash", "aim", "fire",
     "target_lock", "map_view", "inventory", "potion", "food",
     "look_mode", "pause", "tab_left", "tab_right",
-    "gear_tip", "gear_drop", "crystal_zoom",
+    "gear_tip", "gear_drop", "crystal_zoom", "swap_sets",
 }
 
 DITCHED_ACTIONS = {
@@ -75,7 +78,7 @@ class TestBindTableShape(unittest.TestCase):
         labels = set(re.findall(r'"label": "(input\.[a-z_]+)"', _table_text()))
         table = json.loads((ROOT / "data" / "strings" / "en.json")
                            .read_text(encoding="utf-8"))
-        self.assertEqual(len(labels), 23, "every listed row names a label key")
+        self.assertEqual(len(labels), 24, "every listed row names a label key")
         for key in labels:
             self.assertIn(key, table, key)
 
@@ -134,6 +137,18 @@ class TestInputServiceBehaviour(unittest.TestCase):
              "--script", "tests/input_service_check.gd"],
             capture_output=True, text=True, timeout=120)
         self.assertIn("WDB INPUT CHECK OK", result.stdout,
+                      result.stdout + result.stderr)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_swap_input_check_script(self):
+        subprocess.run(
+            [GODOT, "--headless", "--path", str(ROOT), "--import"],
+            capture_output=True, text=True, timeout=300)
+        result = subprocess.run(
+            [GODOT, "--headless", "--path", str(ROOT),
+             "--script", "tests/swap_input_check.gd"],
+            capture_output=True, text=True, timeout=120)
+        self.assertIn("WDB SWAP INPUT CHECK OK", result.stdout,
                       result.stdout + result.stderr)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 

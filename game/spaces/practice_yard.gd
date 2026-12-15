@@ -183,6 +183,8 @@ func _process(dt: float) -> void:
 		"attack_held": pad.held("attack"),
 		"special_just": pad.just("special"),
 		"dash_just": pad.just("dash"),
+		# The yard stands in no Use/Talk context, so a tap swaps.
+		"swap_just": pad.swap_just(false),
 	})
 	var world := core.world_dt(dt)
 	_dummy.tick(world)

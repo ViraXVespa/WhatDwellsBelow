@@ -23,8 +23,9 @@ extends RefCounted
 ## The gamepad map is the canonical reference (input.md): the
 ## demo's map is the base, with the settled design-inbox amendments
 ## on top — Use on X, Jump on A, Player Abilities bindable to
-## RB / LB / Y when the abilities system lands (no ability rows
-## exist yet). Two displacements the amendments caused are recorded
+## RB / LB / Y when the abilities system lands (the set-swap row
+## below is the first ability row, on Y). Two displacements the
+## amendments caused are recorded
 ## here rather than silently resolved:
 ##   - Attack's pad home: the demo's X hold-to-attack does not
 ##     carry as mapped; Use "swaps to X" (Vira's wording), so
@@ -56,6 +57,7 @@ const ROWS: Array = [
 	{"id": "special", "label": "input.special", "rebind": "both", "mouse": [MOUSE_BUTTON_RIGHT], "axis": [[JOY_AXIS_TRIGGER_RIGHT, 1.0]]},
 	{"id": "jump", "label": "input.jump", "rebind": "both", "kb": [KEY_SPACE], "pad": [JOY_BUTTON_A]},
 	{"id": "use", "label": "input.use", "rebind": "both", "kb": [KEY_E], "pad": [JOY_BUTTON_X]},
+	{"id": "swap_sets", "label": "input.swap_sets", "rebind": "both", "kb": [KEY_Y], "pad": [JOY_BUTTON_Y]},
 	{"id": "dash", "label": "input.dash", "rebind": "both", "kb": [KEY_SHIFT], "pad": [JOY_BUTTON_RIGHT_SHOULDER]},
 	{"id": "aim", "label": "input.aim", "rebind": "both", "axis": [[JOY_AXIS_TRIGGER_LEFT, 1.0]]},
 	{"id": "fire", "label": "input.fire", "rebind": "pad", "axis": [[JOY_AXIS_TRIGGER_RIGHT, 1.0]]},

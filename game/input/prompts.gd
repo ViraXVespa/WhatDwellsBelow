@@ -172,6 +172,17 @@ func chip(action: String) -> String:
 	return id.to_upper()
 
 
+## The action Y's prompt speaks for (the set-swap ruling):
+## the button is constant — its glyph and chip are swap_sets'
+## in both cases — but the verb follows the context: in a
+## Use/Talk context Y's tap performs Use/Talk, so the prompt
+## names `use`; out of one, it names the swap. A prompt host
+## pairs glyph_id("swap_sets") with the label of the action
+## this answers.
+func y_action(use_context: bool) -> String:
+	return "use" if use_context else "swap_sets"
+
+
 ## Readable name of one event ("Esc", "Menu", "RT", "D-pad Up",
 ## "LMB"). Pure text, derived from the bind. View and Menu are
 ## called by their platform names (input.md).
