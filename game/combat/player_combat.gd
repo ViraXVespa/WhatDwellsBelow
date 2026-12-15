@@ -4,62 +4,55 @@ extends RefCounted
 ## The player combat core (design/systems/combat.md,
 ## CM-systems-combat): one delver's body and fighting state —
 ## movement and the dash, the primary/special attack machine,
-## mana and cooldowns, the one equipped special and its swap
-## rule, Adrenaline Rush, and damage intake from enemy strikes.
+## mana and cooldowns, the equipped special and its swap rule,
+## the two ability sets and their swap (input.md's ruling),
+## Adrenaline Rush, and damage intake from strikes.
 ##
 ## The core is a state machine ticked by whoever hosts it (the
 ## hub practice yard today; a dungeon floor when combat reaches
-## one), exactly as the enemy library's brains are ticked by
-## their host. It owns no scene and reads no input devices: the
-## host translates the Pad facade into the tick's input
-## dictionary, so the playtester seam (synthetic events through
-## the input service) drives combat identically.
+## one), as the enemy brains are ticked by theirs. It owns no
+## scene and reads no input devices: the host translates the
+## Pad facade into the tick's input dictionary, so the
+## playtester seam drives combat identically.
 ##
 ## The settled pillars live here as mechanics:
 ## - **Telegraphs**: player specials wind up before they act
-##   (the demo's special windup); enemy telegraphs are the
-##   enemy library's law, consumed through `take_strike`.
+##   (the demo's windup); enemy telegraphs are the enemy
+##   library's law, consumed through `take_strike`.
 ## - **Hit-stop**: a landed hit freezes the WORLD for the
 ##   tuning's hit-stop seconds — hosts tick everything else
-##   with `world_dt`, which answers 0 while the freeze lasts.
+##   with `world_dt`, 0 while the freeze lasts.
 ## - **Knockback**: hits move what they land on, player
 ##   included (a decaying impulse channel, as on enemy bodies).
 ## - **Adrenaline Rush**, as the demo has it: kills inside the
-##   window build to the rush; the rush speeds the delver and
-##   stacks a kill-XP multiplier per kill, and times out when
-##   the kills stop.
+##   window build to the rush; it speeds the delver, stacks a
+##   kill-XP multiplier per kill, and times out when kills stop.
 ## - **The opaque-texel hit model**: a strike samples points
-##   across a target's sprite and asks the target's texel test
-##   which are opaque. No opaque sample is a whiff; at least
-##   half is a PLANTED hit (full damage and knockback); fewer
-##   is GLANCING (half) — planted vs glancing follows from the
-##   texels, as the doc settles.
-## - **Dash i-frames**: the dash is fully invulnerable for its
-##   duration; a strike that lands during it deals nothing.
+##   across a target's sprite and asks its texel test which
+##   are opaque. None opaque is a whiff; at least half is a
+##   PLANTED hit (full damage and knockback); fewer is
+##   GLANCING (half) — as the doc settles.
+## - **Dash i-frames**: fully invulnerable for the dash's
+##   duration; a strike landing during it deals nothing.
 ##
 ## XP: fighting pays through the progression service's grant
-## API — weapon use grants the paired tracks, kills grant the
-## kill split (progression.md owns the pairings; this core only
-## calls). The venue is the host's: the hub yard is hub venue
-## (grants land permanently at once); a dungeon floor will
-## construct its core at dungeon venue, where grants sit at
-## risk until the run resolves. One flagged reading: an
-## OFF-HAND special's use is granted through the main-hand
-## type's special pairing — the progression pairing table has
-## no off-hand rows, and the off-hand special is the combo's
-## special for XP purposes until the table says otherwise.
+## API — weapon use grants the paired tracks, kills the kill
+## split (progression.md owns the pairings; this core only
+## calls). Hub venue grants land permanently at once; dungeon
+## venue grants sit at risk until the run resolves. One
+## flagged reading: an OFF-HAND special's use is granted
+## through the main-hand type's special pairing — the pairing
+## table has no off-hand rows.
 ##
-## Death: at 0 HP the core dies and says so once (`died`). At
-## hub venue — a practice yard, outside any run — the delver
-## then respawns at the yard's spawn point with health and
-## mana restored: the practice terms. At dungeon venue the
-## core stays dead; the run-end leg's death ending is the
-## consumer of `died` there, and wiring it belongs to the
-## dungeon combat build, not this one.
+## Death: at 0 HP the core dies and says so once (`died`).
+## Hub venue respawns at the yard's spawn point, health and
+## mana restored (the practice terms); dungeon venue stays
+## dead for the run-end leg to consume.
 
 signal hit_landed(target_kind: String, damage: float, planted: bool)
 signal special_fired(special_id: String)
 signal special_refused(reason: String)
+signal ability_set_swapped(set_index: int)
 signal special_equipped(special_id: String)
 signal equip_refused(special_id: String, reason: String)
 signal hurt(damage: float)
@@ -94,9 +87,7 @@ var _hitstop: float = 0.0
 var _busy: Dictionary = {}
 var _projectiles: Array[Dictionary] = []
 var _targets: Array[Dictionary] = []
-var _cooldowns: Dictionary = {}
-var _equipped: String = ""
-var _pending: String = ""
+var _sets := AbilitySets.new()
 var _dead: bool = false
 var _respawn_t: float = 0.0
 var _clock: float = 0.0
@@ -115,9 +106,7 @@ func setup(loadout: Dictionary, tuning: Dictionary, venue: String,
 	spawn_position = start
 	hp = max_hp()
 	mana = mana_max()
-	var specials: Array = loadout.get("specials", [])
-	if not specials.is_empty():
-		_equipped = str(specials[0]["id"])
+	_sets.setup(loadout, loadout.get("specials", []))
 
 
 func bind_progression(progression: ProgressionService) -> void:
@@ -150,7 +139,7 @@ func hitstop_remaining() -> float:
 	return _hitstop
 
 
-## The delta a host should tick the rest of the world with:
+## The delta a host ticks the rest of the world with:
 ## hit-stop freezes the world, never the delver's own timers.
 func world_dt(dt: float) -> float:
 	return 0.0 if _hitstop > 0.0 else dt
@@ -176,9 +165,9 @@ func adrenaline_multiplier() -> float:
 
 ## Registers an enemy body as a strike target. `hit_test` is
 ## the body's opaque-texel test (its sprite's, supplied by the
-## host) and `target_radius` its sprite's half-extent — the
-## bounding circle only decides which strikes are worth
-## sampling; the texels decide the hit.
+## host), `target_radius` its sprite's half-extent — the
+## circle decides which strikes are worth sampling; the
+## texels decide the hit.
 func add_enemy(body: EnemyBody, hit_test: Callable, target_radius: float) -> void:
 	_targets.append({"kind": "enemy", "body": body, "hit_test": hit_test,
 			"radius": target_radius, "credited": false, "key": body,
@@ -186,10 +175,8 @@ func add_enemy(body: EnemyBody, hit_test: Callable, target_radius: float) -> voi
 
 
 ## Registers the training dummy as the strike target. The
-## dummy's own `hit_test` is the sampling test — combat
-## supplies the real texel test through that seam, as the
-## dummy's contract settles — and it is read live off the
-## dummy, so the test the host installs is the test that runs.
+## dummy's own `hit_test` is the sampling test, read live off
+## the dummy — the test the host installs is the test that runs.
 func set_dummy(dummy: TrainingDummy, target_radius: float) -> void:
 	_targets.append({"kind": "dummy", "dummy": dummy,
 			"hit_test": Callable(), "radius": target_radius, "credited": false,
@@ -197,7 +184,7 @@ func set_dummy(dummy: TrainingDummy, target_radius: float) -> void:
 
 
 ## The texel test a target is sampled with: the dummy's own
-## seam for the dummy, the host-supplied sprite test for a body.
+## seam, or the host-supplied sprite test for a body.
 func _entry_test(entry: Dictionary) -> Callable:
 	if str(entry["kind"]) == "dummy":
 		return (entry["dummy"] as TrainingDummy).hit_test
@@ -209,23 +196,43 @@ func clear_targets() -> void:
 	_projectiles.clear()
 
 
-# --- The one equipped special -------------------------------------------
+# --- The ability sets and the one equipped special ------------------------
+
+## The set model the swap acts on: two sets as data, each
+## with its own equipped special.
+func ability_sets() -> AbilitySets:
+	return _sets
+
+
+func active_ability_set() -> int:
+	return _sets.active()
+
+
+## The set swap (Y, under Pad's tap/hold rule): changes the
+## ability pair and the equipped special together. No cooldown
+## and no gate — it lands even while the equipped special is
+## on cooldown; that rule governs re-equipping within a set.
+func swap_ability_set() -> void:
+	_sets.swap()
+	ability_set_swapped.emit(_sets.active())
+
 
 func equipped_special() -> String:
-	return _equipped
+	return _sets.active_special()
 
 
 func pending_special() -> String:
-	return _pending
+	return _sets.active_pending()
 
 
+## The ACTIVE set's standing for a special (cooldowns are per
+## set; an inactive set's tick exactly as the active's do).
 func cooldown_remaining(special_id: String) -> float:
-	return float(_cooldowns.get(special_id, 0.0))
+	return _sets.cooldown_remaining(special_id)
 
 
 ## The special options this loadout offers, with the state the
-## Abilities page renders: source type, mana cost, cooldown
-## standing, and which one is equipped or pending.
+## Abilities page renders (the ACTIVE set's standings).
 func special_options() -> Array[Dictionary]:
 	var options: Array[Dictionary] = []
 	for entry in _loadout.get("specials", []):
@@ -237,8 +244,8 @@ func special_options() -> Array[Dictionary]:
 			"mana_cost": float(option["mana_cost"]),
 			"cooldown_seconds": float(option["cooldown_seconds"]),
 			"cooldown_remaining": cooldown_remaining(str(option["id"])),
-			"equipped": str(option["id"]) == _equipped,
-			"pending": str(option["id"]) == _pending,
+			"equipped": str(option["id"]) == equipped_special(),
+			"pending": str(option["id"]) == pending_special(),
 		})
 	return options
 
@@ -251,45 +258,45 @@ func _option(special_id: String) -> Dictionary:
 
 
 ## The Abilities page's door (combat.md's settled swap rule):
-## exactly one special is equipped; while the EQUIPPED special
-## is on cooldown it cannot be swapped out; a different choice
-## is only PENDING until the pause menu closes — the swap, and
-## its fresh cooldown, land in `note_pause_closed`. Answers a
-## status dictionary: equipped / pending / on_cooldown /
-## unknown.
+## exactly one special is equipped per set; while the EQUIPPED
+## special is on cooldown it cannot be swapped out; a different
+## choice is only PENDING until the pause menu closes — the
+## swap, and its fresh cooldown, land in `note_pause_closed`.
+## Answers: equipped / pending / on_cooldown / unknown.
 func request_equip(special_id: String) -> Dictionary:
 	if _option(special_id).is_empty():
 		return {"status": "unknown"}
-	if special_id == _pending:
+	if special_id == pending_special():
 		return {"status": "pending"}
-	if special_id == _equipped:
-		_pending = ""
+	if special_id == equipped_special():
+		_sets.set_pending(_sets.active(), "")
 		return {"status": "equipped"}
-	if cooldown_remaining(_equipped) > 0.0:
+	if cooldown_remaining(equipped_special()) > 0.0:
 		equip_refused.emit(special_id, "on_cooldown")
 		return {"status": "on_cooldown"}
-	_pending = special_id
+	_sets.set_pending(_sets.active(), special_id)
 	return {"status": "pending"}
 
 
-## Pause has closed: a pending swap lands now, and the newly
-## equipped special starts a FRESH cooldown — swapping never
-## hands the player a ready special (combat.md).
+## Pause has closed: each set's pending swap lands in its own
+## set, and the newly equipped special starts a FRESH cooldown
+## — swapping never hands the player a ready special.
 func note_pause_closed() -> void:
-	if _pending == "":
-		return
-	_equipped = _pending
-	_pending = ""
-	var option := _option(_equipped)
-	if not option.is_empty():
-		_cooldowns[_equipped] = float(option["cooldown_seconds"])
-	special_equipped.emit(_equipped)
+	for set_index in AbilitySets.SET_COUNT:
+		var landed := _sets.land_pending(set_index)
+		if landed == "":
+			continue
+		var option := _option(landed)
+		if not option.is_empty():
+			_sets.start_cooldown(set_index, landed,
+					float(option["cooldown_seconds"]))
+		special_equipped.emit(landed)
 
 
 # --- The tick -----------------------------------------------------------
 
 ## One tick. `input` is the host's translation of the Pad
-## facade: {move, aim, attack_held, special_just, dash_just}.
+## facade: {move, aim, attack_held, special_just, dash_just, swap_just}.
 func tick(dt: float, input: Dictionary) -> void:
 	if _dead:
 		if _venue == "hub":
@@ -301,8 +308,7 @@ func tick(dt: float, input: Dictionary) -> void:
 	_hitstop = maxf(_hitstop - dt, 0.0)
 	_dash_cd = maxf(_dash_cd - dt, 0.0)
 	_hurt_iframe = maxf(_hurt_iframe - dt, 0.0)
-	for id in _cooldowns.keys():
-		_cooldowns[id] = maxf(float(_cooldowns[id]) - dt, 0.0)
+	_sets.tick_cooldowns(dt)
 	mana = minf(mana + float(_tuning.get("mana_regen", 0.0)) * dt, mana_max())
 	_rush_timeout_check()
 	var move: Vector2 = input.get("move", Vector2.ZERO)
@@ -313,6 +319,8 @@ func tick(dt: float, input: Dictionary) -> void:
 		facing = move.normalized()
 	if bool(input.get("dash_just", false)):
 		_try_dash(move)
+	if bool(input.get("swap_just", false)):
+		swap_ability_set()
 	if _busy.is_empty() and not _dashing:
 		if bool(input.get("special_just", false)):
 			_try_special()
@@ -360,18 +368,19 @@ func _begin_primary() -> void:
 
 
 func _try_special() -> void:
-	var option := _option(_equipped)
+	var option := _option(equipped_special())
 	if option.is_empty():
 		special_refused.emit("none_equipped")
 		return
-	if cooldown_remaining(_equipped) > 0.0:
+	if cooldown_remaining(equipped_special()) > 0.0:
 		special_refused.emit("cooldown")
 		return
 	if mana < float(option["mana_cost"]):
 		special_refused.emit("mana")
 		return
 	_busy = {"def": option, "special": true, "phase": "windup",
-			"t": 0.0, "hit_done": false, "aim": facing}
+			"t": 0.0, "hit_done": false, "aim": facing,
+			"set": _sets.active()}
 
 
 func _advance_busy(dt: float) -> void:
@@ -406,11 +415,12 @@ func _advance_busy(dt: float) -> void:
 
 
 ## The special's acting moment: mana is spent here (the demo
-## spends at the act, after the windup), the cooldown starts,
-## and the strike resolves by the definition's kind.
+## spends at the act, after the windup), the cooldown starts
+## in the set that fired it, and the strike resolves by kind.
 func _release_special(def: Dictionary) -> void:
 	mana = maxf(mana - float(def["mana_cost"]), 0.0)
-	_cooldowns[str(def["id"])] = float(def["cooldown_seconds"])
+	_sets.start_cooldown(int(_busy.get("set", _sets.active())),
+			str(def["id"]), float(def["cooldown_seconds"]))
 	special_fired.emit(str(def["id"]))
 	_grant_use(true)
 	if str(def["kind"]) == "lunge":
@@ -440,9 +450,8 @@ func _strike(def: Dictionary) -> void:
 			_spawn_projectiles(def, (_busy["aim"] as Vector2))
 
 
-## The texel model, shared by arcs and areas: sample points
-## across the target's sprite; the opaque count decides whiff,
-## glancing, or planted.
+## The texel model, shared by arcs and areas: the opaque
+## sample count decides whiff, glancing, or planted.
 func _sample_hit(entry: Dictionary, centre: Vector2) -> Dictionary:
 	var target_position: Vector2 = entry["position"].call()
 	var radius := float(entry["radius"])
@@ -565,8 +574,7 @@ func _tick_projectiles(dt: float) -> void:
 
 ## One hit landing on one target: the dummy counts it through
 ## its own texel seam; an enemy body takes it through the
-## damage path (the one-shot guard hook inside). Either way a
-## landed hit buys hit-stop, and an enemy death is credited.
+## damage path. A landed hit buys hit-stop; a death is credited.
 func _land_hit(entry: Dictionary, damage: float, planted: bool, point: Vector2,
 		knockback: Vector2, poise_damage: float) -> void:
 	if str(entry["kind"]) == "dummy":
@@ -599,12 +607,11 @@ func _attacker_level() -> int:
 # --- Damage intake ----------------------------------------------------------
 
 ## Resolves one enemy strike against the delver (the enemy
-## library's `strike_released` contract: the attack's locks were
-## taken at its wind-up, and this resolution uses them as they
-## stand). `reach` is the attacker's range for its kind and
-## `area_radius` the cast family's blast radius — the block's
-## numbers, handed in by the host that owns the block.
-## Answers hit / miss / immune / dead.
+## library's `strike_released` contract: the attack's locks
+## were taken at its wind-up and are used as they stand).
+## `reach` is the attacker's range for its kind, `area_radius`
+## the cast family's blast radius — the block's numbers,
+## handed in by the host. Answers hit / miss / immune / dead.
 func take_strike(attacker_position: Vector2, attack: Dictionary,
 		reach: float, area_radius: float = 0.0) -> String:
 	if _dead:
@@ -684,8 +691,8 @@ func _on_kill() -> void:
 
 ## The demo's kill-fed rush, as a clock: kills are timestamped
 ## and pruned past the window; the kill that fills the window
-## starts the rush, and kills inside the rush stack its XP
-## multiplier. Answers the multiplier this kill's XP is paid at.
+## starts the rush, and kills inside it stack its XP
+## multiplier. Answers this kill's XP multiplier.
 func _note_kill() -> float:
 	_kill_times.append(_clock)
 	_last_kill_clock = _clock

@@ -162,10 +162,23 @@ presented as such:
   double tap of RT** — "The displaced special becomes a double
   tap of RT" — which closes the longbow's displaced-bindings item
   in shape (see *Notes and exceptions*).
-  **Open — asked of Vira in the design inbox (2026-12-14), not
-  settled here:** the set swap's scope (character abilities only,
-  or weapon skills too) and cooldown discipline — she has not
-  decided yet; and the keyboard-pool home for dash.
+  **The set swap, ruled (Vira, 2026-12-14, main chat — the
+  set-swap ruling).** What the swap changes: the LB/RB
+  character-ability
+  pair and the equipped special — each set has its own
+  special. The LT/RT weapon skills stay fixed, and
+  movement-state attack variants are untouched by the set.
+  Cooldowns: the swap itself carries no cooldown; each set's
+  ability and special cooldowns are its own, tick
+  independently while the set is inactive, and stand exactly
+  as they were on swap-back — no reset, no sharing. Combat's
+  standing rule (a special on cooldown cannot be swapped out)
+  governs re-equipping a special within a set; it never blocks
+  the set swap. Context: a tap of Y is Use/Talk in a Use/Talk
+  context and the swap out of one; a hold of Y swaps in any
+  context — the swap is always a hold away. (The remaining
+  open item from this entry is the keyboard-pool home for
+  dash, parked to the input workshop.)
 
 ## Settled: look mode carries — as View Control Mode
 

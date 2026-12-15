@@ -23,15 +23,20 @@ extends RefCounted
 const TRACKED: PackedStringArray = [
 	"use", "dash", "target_lock", "pause", "map_view", "potion", "food",
 	"look_mode", "tab_left", "tab_right", "attack", "special", "aim",
-	"fire", "jump",
+	"fire", "jump", "swap_sets",
 ]
 
 ## World actions a menu blocks and a menu-closing press must not
 ## bleed into.
 const WORLD: PackedStringArray = [
 	"dash", "attack", "special", "aim", "fire", "use", "potion",
-	"food", "target_lock", "jump",
+	"food", "target_lock", "jump", "swap_sets",
 ]
+
+## How long Y must be held before the press reads as a hold
+## (the set-swap ruling, input.md): a release before this is a
+## tap; crossing it while still down is the hold.
+const SWAP_HOLD_SECONDS := 0.35
 
 ## Called when the device mode flips (pad <-> kb). The input
 ## service wires the prompt repaint here, so input reaches no
@@ -48,6 +53,9 @@ var _edge: Dictionary = {}
 var _eat_pause := false
 var _eat_held: Dictionary = {}
 var _tab_delta := 0
+var _swap_held_t := 0.0
+var _swap_tap := false
+var _swap_hold := false
 
 # First-pad / pad-down answers are cached per frame (pad state
 # cannot change inside one).
@@ -110,11 +118,34 @@ func _set_mode(pad_on: bool) -> void:
 
 # --- Per-frame ------------------------------------------------------------
 
-func tick() -> void:
+func tick(delta: float) -> void:
 	_tick_stick_mode()
 	_look.tick(_menu_open, pad_down("look_mode"))
 	_tick_edges()
+	_tick_swap(delta)
 	_tick_eat_pause()
+
+
+## Y's tap/hold discrimination (the set-swap ruling): a tap
+## completes on release under the hold threshold; the hold
+## edge fires once, on the frame the threshold is crossed
+## while still down. A menu up (or the pause-eating window)
+## voids the press entirely — no tap, no hold, no residue.
+func _tick_swap(delta: float) -> void:
+	_swap_tap = false
+	_swap_hold = false
+	if blocked("swap_sets") or _eat_pause:
+		_swap_held_t = 0.0
+		return
+	if held("swap_sets"):
+		var was := _swap_held_t
+		_swap_held_t += delta
+		if was < SWAP_HOLD_SECONDS and _swap_held_t >= SWAP_HOLD_SECONDS:
+			_swap_hold = true
+	else:
+		if _swap_held_t > 0.0 and _swap_held_t < SWAP_HOLD_SECONDS:
+			_swap_tap = true
+		_swap_held_t = 0.0
 
 
 func _tick_stick_mode() -> void:
@@ -240,6 +271,26 @@ func _pad_down(action: String) -> bool:
 			if signf(value) == signf(m.axis_value) and absf(value) > 0.45:
 				return true
 	return false
+
+
+## This frame's tap edge for Y (a press released under the
+## hold threshold).
+func swap_tap_just() -> bool:
+	return _swap_tap
+
+
+## This frame's hold edge for Y (the hold threshold crossed
+## while still down; fires once per press).
+func swap_hold_just() -> bool:
+	return _swap_hold
+
+
+## The set-swap ruling's resolution, in one place: a hold
+## swaps in any context; a tap swaps only out of a Use/Talk
+## context (in one, the tap is Use/Talk and never reaches the
+## swap). The caller owns knowing whether a context stands.
+func swap_just(use_context: bool) -> bool:
+	return _swap_hold or (_swap_tap and not use_context)
 
 
 ## The press edge for an action, with the menu discipline
