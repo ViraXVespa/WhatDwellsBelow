@@ -46,7 +46,14 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from caps_files import read_baseline, read_size_allow  # noqa: E402
+from caps_files import (  # noqa: E402
+    is_coupled_path,
+    parse_over,
+    parse_rows,
+    read_baseline,
+    read_size_allow,
+    row_path,
+)
 
 BASELINE_REL = "design/caps-baseline.txt"
 
@@ -77,20 +84,6 @@ def _instruments():
     return file_cap, script_cap
 
 
-def _parse_over(lines):
-    """path -> size for file-cap's OVER rows."""
-    over = {}
-    for line in lines:
-        if line.startswith("OVER\t"):
-            parts = line.split("\t")
-            over[parts[2].split(" (")[0]] = int(parts[1])
-    return over
-
-
-def _parse_rows(lines, tag):
-    return [line for line in lines if line.startswith(tag + "\t")]
-
-
 def measure(root):
     """(over, dupe_rows, stray_rows, fields) from the instruments,
     or None if gameright is not importable. Raises RuntimeError if
@@ -110,9 +103,12 @@ def measure(root):
         raise RuntimeError(
             "script-cap errored: " + " ".join(scripts.lines[:2])
         )
-    over = _parse_over(cap.lines)
-    dupes = _parse_rows(cap.lines, "DUPE")
-    strays = _parse_rows(scripts.lines, "STRAY")
+    over = {p: s for p, s in parse_over(cap.lines).items()
+            if not is_coupled_path(p)}
+    dupes = [r for r in parse_rows(cap.lines, "DUPE")
+             if not is_coupled_path(row_path(r))]
+    strays = [r for r in parse_rows(scripts.lines, "STRAY")
+              if not is_coupled_path(row_path(r))]
     fields = {
         "checked": cap.fields.get("checked", 0),
         "gd_checked": scripts.fields.get("checked", 0),

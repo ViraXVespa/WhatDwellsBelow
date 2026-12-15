@@ -51,3 +51,34 @@ def read_size_allow(root):
         if line and not line.startswith("#"):
             allowed.add(line)
     return allowed
+
+
+def parse_over(lines):
+    """path -> size for file-cap's OVER rows."""
+    over = {}
+    for line in lines:
+        if line.startswith("OVER\t"):
+            parts = line.split("\t")
+            over[parts[2].split(" (")[0]] = int(parts[1])
+    return over
+
+
+def parse_rows(lines, tag):
+    return [line for line in lines if line.startswith(tag + "\t")]
+
+
+def is_coupled_path(path):
+    """Whether a measured path stands under .coupling/ — the
+    coupling's transient CI trees (protocol/coupling.md): the
+    partners' files, checked out beside this repo's own for a CI
+    run. They are not this tree's files and the ratchet does not
+    judge them; a local coupled workstation has no such rows,
+    because there the partners stand beside the clone, not in it."""
+    return path.startswith(".coupling/")
+
+
+def row_path(line):
+    """The path a DUPE/STRAY row names (its second field's first
+    token; the field carries prose after the path)."""
+    parts = line.split("\t")
+    return parts[1].split(" ")[0] if len(parts) > 1 else ""
