@@ -5,8 +5,9 @@ name: Godot — boot smoke
 # (no unverified binaries), imports the project headlessly, and runs
 # the boot smoke through the seam in game/main.gd: the job passes only
 # when the smoke prints its WDB BOOT OK line with data_problems=0.
-# The checkout includes the DepthDriver submodule (tools/depthdriver);
-# its tree is .gdignore'd, so the import leaves the checkout clean.
+# The tree carries no submodule (DepthDriver is a coupled sibling
+# checkout — protocol/coupling.md); tools/ is .gdignore'd, so the
+# import leaves the checkout clean.
 
 on:
   pull_request:
@@ -33,8 +34,6 @@ jobs:
       # the import consumes both the tree and $GODOT_BIN, and the
       # smoke consumes the import. Keep this order.
       - uses: actions/checkout@v4
-        with:
-          submodules: recursive
       - name: Download and verify Godot ${{ env.GODOT_VERSION }}
         run: |
           set -euo pipefail

@@ -49,6 +49,7 @@ grows the way the demo's protocol did — by decisions, not by drift.
 - Demo code is reference, not a source tree. Port with rework where the
   plan says port; rewrite where it says rewrite; check everything either
   way.
-- DepthDriver is a submodule (added when the build starts). It is
-  editable in place for real-use fixes; those fixes land in DepthDriver
+- DepthDriver is a coupled sibling checkout (protocol/coupling.md),
+  not a submodule. It is editable in place for real-use fixes — in
+  its own checkout, beside this one; those fixes land in DepthDriver
   through DepthDriver's own PR process.

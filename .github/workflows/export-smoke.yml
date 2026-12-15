@@ -37,8 +37,6 @@ jobs:
       # workspace), the templates install consumes the verified
       # download, and each later step consumes the earlier ones.
       - uses: actions/checkout@v4
-        with:
-          submodules: recursive
       - name: Download and verify Godot ${{ env.GODOT_VERSION }}
         run: |
           set -euo pipefail

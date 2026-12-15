@@ -46,3 +46,8 @@ file_types:
     extensions: [.gd]
     limit: 10000
     dupe_allow: [hub.gd]
+# One file stands over the floor by allowance, not by baseline:
+# tools/coupling.py, named in design/caps-allowances.txt (the
+# ratchet's own input — the allowance cannot live here, because
+# the instruments' routes reader rejects keys it does not know;
+# protocol/caps-ratchet.md records it).

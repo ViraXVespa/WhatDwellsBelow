@@ -70,24 +70,32 @@ class TestDataScaffolds(unittest.TestCase):
         self.assertIn("kind", template)
 
 
-class TestDepthDriverSubmodule(unittest.TestCase):
-    def test_gitmodules_pins_depthdriver(self):
-        text = (ROOT / ".gitmodules").read_text(encoding="utf-8")
+class TestDepthDriverCoupling(unittest.TestCase):
+    def test_coupling_declares_depthdriver(self):
+        text = (ROOT / "coupling.toml").read_text(encoding="utf-8")
         self.assertIn("https://github.com/ViraXVespa/DepthDriver", text)
-        self.assertIn("path = tools/depthdriver", text)
+        self.assertIn('name = "depthdriver"', text)
 
-    def test_submodule_lives_under_tools_behind_gdignore(self):
-        # The submodule sits under tools/, and the parent repo owns
-        # tools/.gdignore, so Godot skips the whole tree: importing
-        # the project must never scan the tool repo or drop generated
-        # .import files inside it (which would dirty the submodule).
-        # The file inside the submodule's path cannot carry this fix —
-        # the parent only holds the gitlink — so the guard lives here.
+    def test_no_submodule_stands_in_the_tree(self):
+        # The submodule is retired (protocol/coupling.md): a gitlink
+        # is a pin in effect, and the pin is abolished. DepthDriver
+        # lives beside this repo as a coupled checkout; nothing of
+        # it stands inside the tree.
+        self.assertFalse((ROOT / ".gitmodules").exists())
+        self.assertFalse((ROOT / "tools" / "depthdriver").exists())
+        self.assertTrue((ROOT / "tools" / "coupling.py").is_file())
+
+    def test_tool_tree_stays_behind_gdignore(self):
+        # The parent repo owns tools/.gdignore, so Godot skips the
+        # whole tree: importing the project must never scan the
+        # repo's own tooling or drop generated .import files
+        # inside it.
         self.assertTrue((ROOT / "tools" / ".gdignore").is_file())
-        # The root depthdriver/ folder is NOT the submodule: it is the
-        # game's DepthDriver content folder (roadmap item 1.2), named
-        # by the depthdriver.toml beside it, and it carries no .git of
-        # its own — the tool repo itself lives only under tools/.
+        # The root depthdriver/ folder is NOT the tool repo: it is
+        # the game's DepthDriver content folder (roadmap item 1.2),
+        # named by the depthdriver.toml beside it, and it carries
+        # no .git of its own — the tool repo itself lives only in
+        # its own coupled checkout.
         self.assertTrue((ROOT / "depthdriver.toml").is_file())
         self.assertFalse((ROOT / "depthdriver" / ".git").exists())
 

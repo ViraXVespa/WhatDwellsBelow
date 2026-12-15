@@ -32,8 +32,27 @@ its revisit trigger (the start of the Queue E generation phase).
   progress**, never failure: a baselined file that shrank, dropped
   under the floor, or was removed.
 - **`.github/workflows/caps.yml`** — the ratchet wired into CI
-  on every PR, with the same gameright pin (0.2.0) as the
-  generated workflows.
+  on every PR, running the gameright tooling from the coupled
+  GameRight tree (the coupling's CI form, `protocol/coupling.md`)
+  as the generated workflows now do.
+
+One file stands outside the size judgement by name:
+`tools/coupling.py`, allowed in `design/caps-allowances.txt`,
+the ratchet's own input file. It is the house coupling
+pattern's one moving part, carried byte-identically by every
+coupled repo — its size is the pattern's, and trimming it to
+fit the floor would fork the coupling. The allowance is not a
+baseline entry (nothing new joins the baseline; the sweep
+doctrine stands untouched) and it is not sweepable: it leaves
+only when the pattern's own file shrinks under the floor or
+the coupling retires. The ratchet reports it as ALLOWED. The
+allowance lives in its own file rather than in
+`design/routes.yaml` for a mechanical reason: the
+instruments' routes reader rejects keys it does not know, so
+a `size_allow` key beside `dupe_allow` would break file-cap
+itself — the gap is the instruments' (a first-class size
+allowance is theirs to grow), and the separate file is this
+tree's answer until then.
 
 ## Why a ratchet tool at all
 
@@ -81,3 +100,28 @@ blocks, and the whole auto-render file must match exactly. A
 bare `gameright setup ci --check` cannot express the two
 recorded exceptions, which is why the check lives in a tool of
 this repo's own; the coupling that forces it is #339 upstream.
+
+**The generated pair's coupling conversion is owed, not landed
+here (2026-12-15).** The pair (gameright.yml,
+gameright-autorender.yml) and the drift workflow still install
+the published gameright 0.2.0 — the one published-copy route
+the coupling PR leaves standing, deliberately. Converting
+their provisioning to the coupling's CI form changes the
+generator the pair is checked against, and the coupled tool's
+generation has moved since 0.2.0 in ways that are a
+reconciliation of their own, not a step of this build: the
+job set is now roadmap/file-cap/script-cap (the contracts job
+is no longer generated for a tree that declares no doors,
+though `gameright prove contracts` itself passes against this
+tree under the coupled tool and is wanted); the raw script-cap
+job fails this tree outright (48 files over the floor, judged
+absolutely — the same ground on which the file-cap job stands
+removed in favour of the ratchet); and the roadmap check
+under the coupled tool carries a stored-status discipline
+this tree's roadmap has not yet adopted (30 problems on first
+contact). The three workflows therefore move together, with
+the roadmap adoption, as their own piece of work — filed on
+this repo's board as the generated-CI reconciliation, with
+this paragraph as its record here. Every other CI surface
+this repo owns outright (caps, checks, boot smoke, export
+smoke) carries the coupling's CI form from this build.
