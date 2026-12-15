@@ -3,10 +3,17 @@
 This folder is a **test fixture** for the export reader
 (`game/services/export_reader.gd`, CM-content). Unlike its hand-made
 siblings, this tree is a **real DepthDriver export**: it was produced
-by the DepthDriver this repo carries itself — the submodule at
-`da29bc762d77ddd5d0a97bf768b88602a23fedb7` (DepthDriver main;
+by the DepthDriver this repo carries itself — the carried
+DepthDriver at
+`ad880872f702f4e46b9b5f57bb8d8e13fc9501ee` (DepthDriver main;
 DepthDriver 0.2.0) — from a scratch
-store built for this purpose. It is **not** game content: the three
+store built for this purpose. That sha is the producing commit's
+rewritten counterpart under the 2026-12-15 G-3 history scrub:
+the export was produced at
+da29bc762d77ddd5d0a97bf768b88602a23fedb7, which the scrub
+rewrote as the sha above (the mapping stands in the scrub's
+commit-map, preserved in its mirror records); the provenance
+check reads the current-history sha. It is **not** game content: the three
 subjects (`pin-check-lantern`, `pin-check-token`,
 `pin-check-keeper`) exist only to exercise the producer's
 machinery, nothing in the running game loads this tree except the
