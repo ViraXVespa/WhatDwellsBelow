@@ -44,7 +44,6 @@ FIXTURE = ROOT / "tests" / "fixtures" / "export"
 FIXTURE_INCOMPLETE = ROOT / "tests" / "fixtures" / "export-incomplete"
 FIXTURE_UNKNOWN_TYPE = ROOT / "tests" / "fixtures" / "export-unknown-type"
 FIXTURE_PINNED = ROOT / "tests" / "fixtures" / "export-pinned"
-PRE_BACKEND_PIN = "6befe7275a4548436b4e2ca0c1e1456fd99af5a1"
 
 # The subject document's guaranteed keys, per the settled contract
 # (DepthDriver's schemas/export.schema.json). `draw_scale` and
@@ -88,12 +87,17 @@ def check_fixture_tree(test, base):
 
 
 class TestPinAndStoreSetup(unittest.TestCase):
-    def test_submodule_pin_moved_off_the_pre_backend_revision(self):
+    def test_no_pin_stands_at_tools_depthdriver(self):
+        # The pin is abolished and the submodule retired
+        # (protocol/coupling.md): no gitlink stands where the
+        # submodule lived, and the coupling declaration names the
+        # partner this repo's tooling runs from.
         out = subprocess.run(
             ["git", "-C", str(ROOT), "ls-files", "-s", "tools/depthdriver"],
             capture_output=True, text=True, check=True).stdout.split()
-        self.assertEqual(out[3], "tools/depthdriver")
-        self.assertNotEqual(out[1], PRE_BACKEND_PIN)
+        self.assertEqual(out, [])
+        text = (ROOT / "coupling.toml").read_text(encoding="utf-8")
+        self.assertIn("https://github.com/ViraXVespa/DepthDriver", text)
 
     def test_game_config_selects_the_sqlite_backend(self):
         text = (ROOT / "depthdriver.toml").read_text(encoding="utf-8")
@@ -174,23 +178,12 @@ class TestUnknownTypeFixture(unittest.TestCase):
 
 class TestPinnedFixture(unittest.TestCase):
     """The produced fixture: a real export of a scratch store,
-    written by the pinned DepthDriver (see the fixture's README).
+    written by a real DepthDriver (see the fixture's README).
     It proves the reader against the producer's own output —
     including the data document's `flags`, `conditions` and
     `relations` keys, which the reader tolerates by ignoring —
-    rather than against another hand-made tree."""
-
-    def test_provenance_names_the_current_pin(self):
-        import re
-        readme = (FIXTURE_PINNED / "README.md").read_text(encoding="utf-8")
-        self.assertIn("produced", readme.lower())
-        match = re.search(r"\b[0-9a-f]{40}\b", readme)
-        self.assertIsNotNone(match, "the fixture README names no producing pin")
-        out = subprocess.run(
-            ["git", "-C", str(ROOT), "ls-files", "-s", "tools/depthdriver"],
-            capture_output=True, text=True, check=True).stdout.split()
-        self.assertEqual(match.group(0), out[1],
-                         "the fixture was not produced by the pinned DepthDriver")
+    rather than against another hand-made tree. Its provenance
+    check lives in tests/test_export_provenance.py."""
 
     def test_tree_is_complete_and_consistent(self):
         index, data = check_fixture_tree(self, FIXTURE_PINNED)

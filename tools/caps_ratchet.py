@@ -19,8 +19,16 @@ design/caps-baseline.txt, the measured over-cap list from the
   stray rule) fails — a stray is a new violation by construction;
 - a baselined file that shrank, dropped under the floor, or was
   removed is reported as sweep progress, never a failure.
+- a file named in design/caps-allowances.txt stands outside
+  the size judgement: not baselined, its growth not a failure,
+  re-minting never writes it in. The allowance is for files
+  whose size this tree does not own — tools/coupling.py, the
+  coupling pattern's one moving part, carried byte-identically
+  by every coupled repo (protocol/coupling.md); trimming it
+  would fork the pattern. The readers for both declaration
+  files live in tools/caps_files.py.
 
-Run it with the pinned gameright installed, the way
+Run it with the coupled gameright installed, the way
 .github/workflows/caps.yml does:
 
     python3 tools/caps_ratchet.py [--root .]
@@ -36,6 +44,16 @@ unreadable) — a check that examined nothing never reports PASS.
 import argparse
 import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from caps_files import (  # noqa: E402
+    is_coupled_path,
+    parse_over,
+    parse_rows,
+    read_baseline,
+    read_size_allow,
+    row_path,
+)
 
 BASELINE_REL = "design/caps-baseline.txt"
 
@@ -66,37 +84,6 @@ def _instruments():
     return file_cap, script_cap
 
 
-def _parse_over(lines):
-    """path -> size for file-cap's OVER rows."""
-    over = {}
-    for line in lines:
-        if line.startswith("OVER\t"):
-            parts = line.split("\t")
-            over[parts[2].split(" (")[0]] = int(parts[1])
-    return over
-
-
-def _parse_rows(lines, tag):
-    return [line for line in lines if line.startswith(tag + "\t")]
-
-
-def read_baseline(path):
-    """path -> recorded size, from a baseline file. Raises ValueError
-    with a plain-words message on a malformed line."""
-    baseline = {}
-    for lineno, raw in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
-        line = raw.strip()
-        if not line or line.startswith("#"):
-            continue
-        parts = line.split("\t")
-        if len(parts) != 2 or not parts[0].isdigit():
-            raise ValueError(
-                f"{path}:{lineno}: expected '<bytes>\\t<path>', got {raw!r}"
-            )
-        baseline[parts[1]] = int(parts[0])
-    return baseline
-
-
 def measure(root):
     """(over, dupe_rows, stray_rows, fields) from the instruments,
     or None if gameright is not importable. Raises RuntimeError if
@@ -116,9 +103,12 @@ def measure(root):
         raise RuntimeError(
             "script-cap errored: " + " ".join(scripts.lines[:2])
         )
-    over = _parse_over(cap.lines)
-    dupes = _parse_rows(cap.lines, "DUPE")
-    strays = _parse_rows(scripts.lines, "STRAY")
+    over = {p: s for p, s in parse_over(cap.lines).items()
+            if not is_coupled_path(p)}
+    dupes = [r for r in parse_rows(cap.lines, "DUPE")
+             if not is_coupled_path(row_path(r))]
+    strays = [r for r in parse_rows(scripts.lines, "STRAY")
+              if not is_coupled_path(row_path(r))]
     fields = {
         "checked": cap.fields.get("checked", 0),
         "gd_checked": scripts.fields.get("checked", 0),
@@ -126,11 +116,17 @@ def measure(root):
     return over, dupes, strays, fields
 
 
-def diff_baseline(root, baseline, over, dupes, strays):
+def diff_baseline(root, baseline, over, dupes, strays, allowed=()):
     """(failures, progress) — plain-words lines for each."""
     failures = []
     progress = []
     for path in sorted(over):
+        if path in allowed:
+            progress.append(
+                f"ALLOWED\t{over[path]}\t{path} — over the floor, "
+                "allowed by name in design/caps-allowances.txt"
+            )
+            continue
         if path not in baseline:
             failures.append(
                 f"NEW OVER-CAP\t{over[path]}\t{path} — over the floor "
@@ -181,12 +177,18 @@ def main(argv=None):
     if measured is None:
         print(
             "caps ratchet could not run: the gameright package is not "
-            "importable — run with the pinned gameright installed, as "
+            "importable — run with the coupled gameright installed, as "
             ".github/workflows/caps.yml does."
         )
         print("RESULT FAIL error=gameright-missing")
         return 2
     over, dupes, strays, fields = measured
+    try:
+        allowed = read_size_allow(root)
+    except (OSError, ValueError) as exc:
+        print(f"caps ratchet could not run: {exc}")
+        print("RESULT FAIL error=size-allow-unreadable")
+        return 2
 
     if args.write_baseline:
         import datetime
@@ -202,7 +204,9 @@ def main(argv=None):
         except (OSError, subprocess.CalledProcessError):
             tree = "working tree (no git HEAD)"
         baseline_path = root / BASELINE_REL
-        body = "".join(f"{over[p]}\t{p}\n" for p in sorted(over))
+        body = "".join(
+            f"{over[p]}\t{p}\n" for p in sorted(over) if p not in allowed
+        )
         baseline_path.write_text(
             BASELINE_HEADER.format(
                 when=datetime.date.today().isoformat(),
@@ -212,11 +216,12 @@ def main(argv=None):
             + body,
             encoding="utf-8",
         )
+        minted = len([p for p in over if p not in allowed])
         print(
-            f"wrote {BASELINE_REL}: {len(over)} over-cap file(s), "
+            f"wrote {BASELINE_REL}: {minted} over-cap file(s), "
             f"{len(dupes)} dupe row(s), {len(strays)} stray(s)"
         )
-        print(f"RESULT PASS action=write-baseline over={len(over)}")
+        print(f"RESULT PASS action=write-baseline over={minted}")
         return 0
 
     baseline_path = root / BASELINE_REL
@@ -235,7 +240,8 @@ def main(argv=None):
         print("RESULT FAIL error=baseline-unreadable")
         return 2
 
-    failures, progress = diff_baseline(root, baseline, over, dupes, strays)
+    failures, progress = diff_baseline(root, baseline, over, dupes, strays,
+                                       allowed)
     for line in failures:
         print("FAIL\t" + line)
     for line in progress:

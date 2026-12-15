@@ -1,6 +1,10 @@
 __pycache__/
 *.pyc
 
+# The coupling's transient CI trees (protocol/coupling.md): the
+# partners checked out at their mains for a CI run, never content.
+/.coupling/
+
 # Godot (editor state and import cache are per-machine)
 .godot/
 *.tmp

@@ -6,6 +6,17 @@ WDB main is pulled. This pin bullshit is stupid as fuck. I hate it.
 Get rid of it everywhere. Everything stays updated everywhere
 automatically."
 
+**Supersession (2026-12-15):** the ruling stands verbatim; the
+mechanism this document describes — the `tools/depthdriver`
+submodule tracking main, updated by the committed hooks — is
+replaced by the house coupling pattern (`protocol/coupling.md`).
+A gitlink is a pin in effect: the submodule's recorded snapshot
+was the thing the ruling abolished, still standing in the tree.
+DepthDriver now sits beside this repo as a live checkout that
+the hooks advance, and GameRight is coupled the same way. What
+follows is the arrangement's record as it stood from 2026-12-11
+to the coupling; the coupling document is the live one.
+
 ## What stands now
 
 - **There is no DepthDriver pin.** The `tools/depthdriver`

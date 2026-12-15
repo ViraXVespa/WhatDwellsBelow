@@ -9,6 +9,11 @@ name: Caps ratchet
 # do new duplicate basenames and scripts outside the declared
 # code roots. The baseline is the sweep list: it only shrinks.
 # See protocol/caps-ratchet.md.
+#
+# The gameright tooling runs from the coupled GameRight tree
+# (protocol/coupling.md, the CI form): the partner is checked
+# out at its main and installed editable into the job's Python —
+# no published copy is installed anywhere in this workflow.
 
 on:
   pull_request:
@@ -22,10 +27,23 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: ViraXVespa/DepthDriver
+          ref: main
+          path: .coupling/DepthDriver
+      - uses: actions/checkout@v4
+        with:
+          repository: ViraXVespa/GameRight
+          ref: main
+          path: .coupling/GameRight
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Install gameright (pinned)
-        run: python3 -m pip install "gameright==0.2.0"
+      - name: Couple the partners
+        run: |
+          git config coupling.depthdriver.path "$GITHUB_WORKSPACE/.coupling/DepthDriver"
+          git config coupling.gameright.path "$GITHUB_WORKSPACE/.coupling/GameRight"
+          python3 tools/coupling.py setup --no-config --current
       - name: Run the caps ratchet against the baseline
         run: python3 tools/caps_ratchet.py --root .

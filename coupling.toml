@@ -1,0 +1,58 @@
+# WhatDwellsBelow's coupled partners — the house coupling pattern
+# (protocol/coupling.md; the pattern's home is DepthDriver's
+# protocol/coupling.md, DepthDriver #2112). A partner is a live
+# checkout beside this one, never an installed copy and never a
+# submodule: this repo's hooks advance it on every pull, its edits
+# are made in its own tree and pushed to its own repo, and the
+# tooling this repo consumes from it runs from that tree.
+#
+# Per-clone state (where the checkout lives on this machine, the
+# hooks path) is git config, set by `tools/coupling.py setup` —
+# never committed. This file declares only what is true everywhere:
+# who the partners are, where a fresh clone puts them by default,
+# and what this repo consumes from each.
+
+[[partner]]
+name = "depthdriver"
+url = "https://github.com/ViraXVespa/DepthDriver.git"
+# Default sibling directory (beside this checkout). A clone whose
+# partner lives elsewhere records the path in git config
+# (coupling.depthdriver.path) via tools/coupling.py setup.
+dir = "DepthDriver"
+branch = "main"
+# What this repo consumes from the partner: the dd tooling itself
+# (the content pipeline's data/export commands and the Godot
+# testbed delivery), installed editable into the prescribed venv
+# by tools/coupling.py setup, so the venv is a view on this tree
+# and advancing the tree advances the tooling. No version is named
+# anywhere: the tree is the version, and the gates name its HEAD.
+# This declaration supersedes the tools/depthdriver submodule
+# (PR #170's arrangement): a gitlink is a pin in effect, and the
+# pin is abolished.
+packages = ["."]
+venv = "~/.venvs/depthdriver"
+
+[[partner]]
+name = "gameright"
+url = "https://github.com/ViraXVespa/GameRight.git"
+dir = "GameRight"
+branch = "main"
+# What this repo consumes from the partner: the harness tooling
+# (prove, doc, the shot driver, the status packet), installed
+# editable into the hub harness venv this repo's protocol already
+# names, so the venv is a view on this tree. The nine dists are
+# the meta package at the partner's root and its eight package
+# trees — the same set the retired post-merge hook used to upgrade
+# as published copies, now coupled instead of installed.
+packages = [
+  ".",
+  "packages/gameright-core",
+  "packages/gameright-doc",
+  "packages/gameright-godot",
+  "packages/gameright-godot-shot",
+  "packages/gameright-img",
+  "packages/gameright-look",
+  "packages/gameright-media",
+  "packages/gameright-prove",
+]
+venv = "~/.venvs/gr-hub-status"

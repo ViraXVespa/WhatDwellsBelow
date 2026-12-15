@@ -253,7 +253,7 @@ DepthDriver renders it as deterministic markdown in
   rendered files alongside the database:
 
   ```
-  python3 tools/depthdriver/dd.py data changelog --game .
+  ~/.venvs/depthdriver/bin/dd data changelog --game .
   ```
 
 - **Roll-up is occasional maintenance, not per-change:**
