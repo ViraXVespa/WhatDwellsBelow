@@ -1,42 +1,37 @@
 #!/usr/bin/env python3
-"""The generated-CI drift check (issues #159, #157 step 2).
+"""The generated-CI drift check (issues #159, #157 step 2, #186).
 
 `gameright setup ci --check` compares the generated workflows
-byte-for-byte against a fresh generation. This tree hand-owns two
-recorded deviations from that generation (issue #157): the
-generated load-graph job is removed (the doors/routes surface is
-declined on the record of #135; design/routes.yaml exists here
-for the caps layer only) and the generated file-cap job is
-removed (superseded by the baseline ratchet in
-.github/workflows/caps.yml — gameright 0.2.0's file-cap has no
-baseline mode, GameRight #338). A bare `--check` therefore
-reports drift forever and means nothing.
+byte-for-byte against a fresh generation. This tree hand-owns
+three recorded deviations from it (issues #157, #186): the
+load-graph job is removed (the doors/routes surface is declined
+on the record of #135; design/routes.yaml exists here for the
+caps layer only), the file-cap job is removed (superseded by
+the baseline ratchet in .github/workflows/caps.yml — gameright
+0.2.0's file-cap had no baseline mode, GameRight #338), and the
+script-cap job is removed on the same ground (the ratchet's
+baseline discipline already governs script sizes; run raw, the
+generated job judges absolutely and fails this tree on files
+the baseline carries).
 
-This check keeps the drift read exact about everything else:
-
-- it regenerates both workflows from the current tree with the
-  installed (pinned) gameright, in a scratch copy;
-- the auto-render workflow must match the fresh generation
-  byte-for-byte — it is never hand-edited;
-- gameright.yml must match the fresh generation byte-for-byte
-  in its preamble (everything above `jobs:`) and in every job
-  block, except the two exempted jobs above, which must be
-  ABSENT. An extra job, a missing non-exempt job, or one changed
-  line in a kept job is drift and fails.
-
-So the pin ageing behind a release, a check surface gained or
-lost, or an unrecorded hand edit all still fail loudly — the
-#159 requirement — while the two recorded deviations are the
-only tolerated difference, named here and in
+This check keeps the drift read exact about the check surface
+and silent about provisioning. It regenerates both workflows
+with the coupled gameright (protocol/coupling.md's CI form)
+in a scratch copy, and normalizes provisioning steps away in
+both texts before comparing: a step is provisioning
+when it checks a partner out under .coupling/, installs via
+tools/coupling.py or pip, or reports the installed version. What is judged exactly is the
+check surface — gameright.yml's preamble and every kept job's
+steps, the auto-render file's render step, and the generator's
+trailing notes, compared as file-level text. The three
+exempted jobs must be ABSENT; an extra job, a missing kept
+job, or one changed check-surface line is drift and fails —
+the #159 requirement. The deviations are recorded here and in
 protocol/caps-ratchet.md.
 
-Run with the pinned gameright installed, as
-.github/workflows/gameright-drift.yml does:
-
-    python3 tools/ci_drift_check.py [--root .]
-
-Exit codes: 0 no drift, 1 drift, 2 the check itself could not
-run.
+Run as .github/workflows/gameright-drift.yml does:
+`python3 tools/ci_drift_check.py [--root .]`
+Exit codes: 0 no drift, 1 drift, 2 the check could not run.
 """
 
 import argparse
@@ -49,43 +44,100 @@ from pathlib import Path
 
 WORKFLOW_REL = ".github/workflows/gameright.yml"
 AUTORENDER_REL = ".github/workflows/gameright-autorender.yml"
-EXEMPT_JOBS = {"load-graph", "file-cap"}
+EXEMPT_JOBS = {"load-graph", "file-cap", "script-cap"}
 JOB_START = re.compile(r"^  ([A-Za-z0-9_-]+):\s*$")
+STEP_START = re.compile(r"^      - ")
+PROVISIONING_MARKERS = (
+    "coupling.py setup",
+    "pip install",
+    "pip show",
+    "path: .coupling/",
+)
+
+
+def is_provisioning(step_lines):
+    text = "\n".join(step_lines)
+    return any(marker in text for marker in PROVISIONING_MARKERS)
+
+
+def strip_provisioning(lines):
+    """The lines with every provisioning step removed. A step
+    block runs from its `      - ` line to the next step or to a
+    line dedented above the step level."""
+    out = []
+    i = 0
+    while i < len(lines):
+        if STEP_START.match(lines[i]):
+            step = [lines[i]]
+            i += 1
+            while i < len(lines) and not STEP_START.match(lines[i]) \
+                    and (lines[i].startswith("        ")
+                         or lines[i].strip() == ""):
+                step.append(lines[i])
+                i += 1
+            if not is_provisioning(step):
+                out.extend(step)
+        else:
+            out.append(lines[i])
+            i += 1
+    return out
+
+
+def detach_tail(block_lines):
+    """(block, tail): trailing blank/comment lines are the
+    generator's file-level notes, not the job's."""
+    block = list(block_lines)
+    tail = []
+    while block and (block[-1].strip() == ""
+                     or block[-1].lstrip().startswith("#")):
+        tail.insert(0, block.pop())
+    return block, tail
 
 
 def split_workflow(text):
-    """(preamble, {job: block}) for a generated workflow's text.
-
-    The preamble is everything through the `jobs:` line; a job
-    block runs from its two-space `  name:` line to the next job
-    or end of file, trailing blank lines stripped.
-    """
+    """(preamble, {job: block}, tail) for a generated workflow:
+    the preamble is everything through `jobs:`; provisioning
+    steps are stripped from every job block, and the blocks'
+    comment tails are joined into one file-level tail."""
     lines = text.split("\n")
     try:
         jobs_at = lines.index("jobs:")
     except ValueError:
-        return None, {}
+        return None, {}, ""
     preamble = "\n".join(lines[: jobs_at + 1])
     jobs = {}
+    tails = []
     name = None
     block = []
     for line in lines[jobs_at + 1 :]:
         match = JOB_START.match(line)
         if match:
             if name is not None:
-                jobs[name] = "\n".join(block).rstrip("\n")
+                kept, tail = detach_tail(block)
+                jobs[name] = "\n".join(strip_provisioning(kept)).rstrip("\n")
+                stripped = "\n".join(tail).strip()
+                if stripped:
+                    tails.append(stripped)
             name = match.group(1)
             block = [line]
         elif name is not None:
             block.append(line)
     if name is not None:
-        jobs[name] = "\n".join(block).rstrip("\n")
-    return preamble, jobs
+        kept, tail = detach_tail(block)
+        jobs[name] = "\n".join(strip_provisioning(kept)).rstrip("\n")
+        stripped = "\n".join(tail).strip()
+        if stripped:
+            tails.append(stripped)
+    return preamble, jobs, "\n".join(tails)
+
+
+def normalize_whole(text):
+    """The auto-render file under the same normalization."""
+    return "\n".join(strip_provisioning(text.split("\n"))).rstrip("\n")
 
 
 def regenerate(root):
-    """Fresh (gameright.yml, autorender) texts for the tree, or
-    None if the generation could not run."""
+    """Fresh (gameright.yml, autorender) texts, or None."""
     scratch = Path(tempfile.mkdtemp(prefix="wdb-drift-"))
     try:
         tree = scratch / "tree"
@@ -93,7 +145,7 @@ def regenerate(root):
             root,
             tree,
             ignore=shutil.ignore_patterns(
-                ".git", "_logs", "__pycache__", ".godot"
+                ".git", "_logs", "__pycache__", ".godot", ".coupling"
             ),
         )
         proc = subprocess.run(
@@ -127,7 +179,7 @@ def main(argv=None):
     except ImportError:
         print(
             "drift check could not run: the gameright package is not "
-            "importable — run with the pinned gameright installed, as "
+            "importable — run with the coupled gameright installed, as "
             ".github/workflows/gameright-drift.yml does."
         )
         print("RESULT FAIL error=gameright-missing")
@@ -142,16 +194,17 @@ def main(argv=None):
 
     failures = []
     installed_autorender = (root / AUTORENDER_REL).read_text(encoding="utf-8")
-    if installed_autorender != fresh_autorender:
+    if normalize_whole(installed_autorender) != normalize_whole(fresh_autorender):
         failures.append(
-            f"{AUTORENDER_REL} differs from a fresh generation — it is "
-            "never hand-edited, so this is pin or version drift: "
-            "regenerate with `gameright setup ci --force --auto-render`"
+            f"{AUTORENDER_REL} differs from a fresh generation on "
+            "its check surface — regenerate with `gameright setup "
+            "ci --force --auto-render`"
         )
 
     installed_workflow = (root / WORKFLOW_REL).read_text(encoding="utf-8")
-    fresh_preamble, fresh_jobs = split_workflow(fresh_workflow)
-    installed_preamble, installed_jobs = split_workflow(installed_workflow)
+    fresh_preamble, fresh_jobs, fresh_tail = split_workflow(fresh_workflow)
+    installed_preamble, installed_jobs, installed_tail = \
+        split_workflow(installed_workflow)
     if fresh_preamble is None or installed_preamble is None:
         failures.append(f"{WORKFLOW_REL} has no jobs: section to compare")
     else:
@@ -160,6 +213,12 @@ def main(argv=None):
                 f"{WORKFLOW_REL}'s preamble (header, triggers, "
                 "permissions) differs from a fresh generation — "
                 "regenerate, or record the hand edit that owns it"
+            )
+        if installed_tail != fresh_tail:
+            failures.append(
+                f"{WORKFLOW_REL}'s trailing generation notes differ "
+                "from a fresh generation — regenerate, or record the "
+                "hand edit that owns them"
             )
         expected = {k: v for k, v in fresh_jobs.items() if k not in EXEMPT_JOBS}
         for name in sorted(expected):
@@ -172,16 +231,17 @@ def main(argv=None):
             elif installed_jobs[name] != expected[name]:
                 failures.append(
                     f"{WORKFLOW_REL}'s {name!r} job differs from a fresh "
-                    "generation — regenerate, or record the hand edit "
-                    "that owns it"
+                    "generation on its check surface — regenerate, or "
+                    "record the hand edit that owns it"
                 )
         for name in sorted(installed_jobs):
             if name not in expected:
                 if name in EXEMPT_JOBS:
                     failures.append(
                         f"{WORKFLOW_REL} carries the {name!r} job, which "
-                        "this tree has recorded as removed (issue #157) — "
-                        "remove it, or re-open that record deliberately"
+                        "this tree has recorded as removed (issues #157, "
+                        "#186) — remove it, or re-open that record "
+                        "deliberately"
                     )
                 else:
                     failures.append(

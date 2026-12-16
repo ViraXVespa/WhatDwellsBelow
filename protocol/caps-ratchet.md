@@ -34,7 +34,11 @@ its revisit trigger (the start of the Queue E generation phase).
 - **`.github/workflows/caps.yml`** — the ratchet wired into CI
   on every PR, running the gameright tooling from the coupled
   GameRight tree (the coupling's CI form, `protocol/coupling.md`)
-  as the generated workflows now do.
+  as the generated workflows now do. The same workflow carries
+  the hand-owned **contracts job** (issue #186, below): the
+  generated pair no longer emits a contracts job for a tree
+  that declares no doors, and the check is wanted, so it lives
+  here, on the same provisioning.
 
 One file stands outside the size judgement by name:
 `tools/coupling.py`, allowed in `design/caps-allowances.txt`,
@@ -77,11 +81,11 @@ baseline; a new over-floor file belongs in a split.
 ## The generated-CI deviations (recorded, deliberate)
 
 Declaring `design/routes.yaml` makes `gameright setup ci`
-detect four surfaces for this tree — roadmap, contracts,
-load-graph, file-cap — because the generator couples the
-routing surfaces to the file's mere presence (filed upstream as
-**GameRight #339**). `.github/workflows/gameright.yml` therefore
-carries two hand-owned deviations from a fresh generation:
+detect the routing surfaces for this tree because the
+generator couples them to the file's mere presence (filed
+upstream as **GameRight #339**). `.github/workflows/gameright.yml`
+therefore carries three hand-owned deviations from a fresh
+generation:
 
 - the **load-graph job is removed**: the doors/routes surface is
   declined on the record of issue #135, and this tree declares
@@ -90,38 +94,63 @@ carries two hand-owned deviations from a fresh generation:
   regeneration, and this record is updated in the same PR.
 - the **file-cap job is removed**: superseded by the caps
   ratchet above, for the baseline reason given there.
+- the **script-cap job is removed**: the same ground as
+  file-cap — run raw it judges absolutely (48 files over the
+  floor) while the ratchet's baseline discipline already
+  governs script sizes.
+- the **version-report step names the coupled dist**: the
+  generator emits `pip show .`, which reads the package rooted
+  at this tree — and this tree's root is a game, not the
+  partner's dist — so every generated job failed at the report
+  step on the reconciliation's first CI round. Both generated
+  workflows read `pip show gameright` instead, which is what
+  the step's own header promises (the partner's core dist's
+  version). Filed upstream as GameRight #849; when the
+  generator emits the dist's name itself, the edit retires by
+  regeneration. The drift check does not flag it: the step is
+  provisioning, normalized away on both sides.
 
-Everything else in the generated pair is byte-for-byte the
-tool's generation, and `.github/workflows/gameright-drift.yml`
-keeps it that way: `tools/ci_drift_check.py` regenerates both
-workflows in a scratch copy on every PR and fails on any
-difference beyond the two removals above — preamble, kept job
-blocks, and the whole auto-render file must match exactly. A
-bare `gameright setup ci --check` cannot express the two
-recorded exceptions, which is why the check lives in a tool of
-this repo's own; the coupling that forces it is #339 upstream.
+`.github/workflows/gameright-drift.yml` keeps the rest honest:
+`tools/ci_drift_check.py` regenerates both workflows in a
+scratch copy on every PR with the coupled gameright and fails
+on any check-surface difference beyond the three removals —
+the preamble, every kept job's steps, the auto-render file's
+render step, and the generator's trailing notes must match a
+fresh generation exactly. Provisioning steps (partner
+checkouts, the coupling install, the version report) are
+normalized away in both texts before comparison: provisioning
+shape is the coupling's business, not the drift check's. A
+bare `gameright setup ci --check` cannot express the recorded
+exceptions, which is why the check lives in a tool of this
+repo's own; the coupling that forces it is #339 upstream.
 
-**The generated pair's coupling conversion is owed, not landed
-here (2026-12-15).** The pair (gameright.yml,
-gameright-autorender.yml) and the drift workflow still install
-the published gameright 0.2.0 — the one published-copy route
-the coupling PR leaves standing, deliberately. Converting
-their provisioning to the coupling's CI form changes the
-generator the pair is checked against, and the coupled tool's
-generation has moved since 0.2.0 in ways that are a
-reconciliation of their own, not a step of this build: the
-job set is now roadmap/file-cap/script-cap (the contracts job
-is no longer generated for a tree that declares no doors,
-though `gameright prove contracts` itself passes against this
-tree under the coupled tool and is wanted); the raw script-cap
-job fails this tree outright (48 files over the floor, judged
-absolutely — the same ground on which the file-cap job stands
-removed in favour of the ratchet); and the roadmap check
-under the coupled tool carries a stored-status discipline
-this tree's roadmap has not yet adopted (30 problems on first
-contact). The three workflows therefore move together, with
-the roadmap adoption, as their own piece of work — filed on
-this repo's board as the generated-CI reconciliation, with
-this paragraph as its record here. Every other CI surface
-this repo owns outright (caps, checks, boot smoke, export
-smoke) carries the coupling's CI form from this build.
+**The generated-CI reconciliation landed (issue #186,
+2026-12-16).** The pair (gameright.yml,
+gameright-autorender.yml) was regenerated by the coupled tool
+(gameright 0.3.2), whose generator emits the coupling's CI form
+itself for a tree carrying coupling.toml — partner checkout,
+editable install, version report, no published copy anywhere.
+The drift workflow moved to the same form. The roadmap adopted
+the coupled judge's stored-status discipline in the same
+landing: every roadmap item now names its source of truth — an
+`issue:` citation (four tracking issues filed for the Queue E
+steps and the mystery-lines item that had none: #189–#192) or
+a `manual:` reason where the state is genuinely kept by hand
+(the Author's ship acts, other repos' boards, settled
+rulings) — stored statuses were synced from the board, and
+`gameright doc roadmap check` under the coupled tool passes
+clean (10 milestones, 50 items, 0 problems).
+
+**The contracts check's home (issue #186's desk call,
+2026-12-16).** The coupled generation no longer emits a
+contracts job for a tree that declares no doors, yet
+`gameright prove contracts` passes against this tree (150
+commands, 0 problems) and the check is wanted. The decision:
+it lives as a **hand-owned job in `.github/workflows/caps.yml`**,
+beside the ratchet, on the same coupling provisioning. The
+alternatives were weighed and set aside: declaring doors this
+tree does not have, so a generator would emit the job, bends
+the declaration to the tool; and a separate new workflow would
+duplicate the coupling provisioning a third time for one job.
+If doors are ever adopted (#135's revisit), the generated job
+returns by regeneration and this job retires in the same PR.
