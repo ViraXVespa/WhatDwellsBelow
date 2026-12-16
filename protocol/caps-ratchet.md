@@ -98,6 +98,17 @@ generation:
   file-cap — run raw it judges absolutely (48 files over the
   floor) while the ratchet's baseline discipline already
   governs script sizes.
+- the **version-report step names the coupled dist**: the
+  generator emits `pip show .`, which reads the package rooted
+  at this tree — and this tree's root is a game, not the
+  partner's dist — so every generated job failed at the report
+  step on the reconciliation's first CI round. Both generated
+  workflows read `pip show gameright` instead, which is what
+  the step's own header promises (the partner's core dist's
+  version). Filed upstream as GameRight #849; when the
+  generator emits the dist's name itself, the edit retires by
+  regeneration. The drift check does not flag it: the step is
+  provisioning, normalized away on both sides.
 
 `.github/workflows/gameright-drift.yml` keeps the rest honest:
 `tools/ci_drift_check.py` regenerates both workflows in a

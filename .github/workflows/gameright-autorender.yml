@@ -58,7 +58,7 @@ jobs:
           python3 tools/coupling.py setup --partner-path .coupling/GameRight --current --no-config
       - name: Report the installed gameright version
         run: |
-          version=$(python3 -m pip show . | sed -n 's/^Version: //p')
+          version=$(python3 -m pip show gameright | sed -n 's/^Version: //p')
           if [ -z "$version" ]; then
             echo "The installed gameright version could not be named; a check that cannot name the version it judges with must not pass."
             exit 1
