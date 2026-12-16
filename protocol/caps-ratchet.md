@@ -74,7 +74,7 @@ The sweep direction is **down**. Cap values are the floor the
 decision set, not the demo's numbers copied blind and not a
 ratchet parked above the largest file: when a baselined file is
 split, re-mint the baseline (`python3 tools/caps_ratchet.py
---write-baseline`, with the pinned gameright installed) in the
+--write-baseline`, with the coupled gameright installed) in the
 same PR, and the entry leaves the list. Nothing new joins the
 baseline; a new over-floor file belongs in a split.
 
