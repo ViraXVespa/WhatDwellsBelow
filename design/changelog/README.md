@@ -10,7 +10,11 @@ per change. The mechanics are settled in
   been released. One file per change.
 - `<M.m.p>.md` — one file per release, assembled from the entries it
   shipped (e.g. `0.1.0.md`). Written by the release step, never by
-  hand.
+  hand. The assembled file follows Keep a Changelog: a
+  `## [<version>] - <date>` heading (linked to the release or the
+  compare view) and the entries grouped as bullets under
+  `### Added` / `### Changed` / `### Deprecated` / `### Removed` /
+  `### Fixed` / `### Security`, empty groups omitted.
 - The repo's `version.json` (at the root) carries the last released
   version. Between releases it keeps showing that version; nothing
   stamps an in-between version into the tree.
@@ -53,6 +57,12 @@ instead of cutting off at the edge of their radius.
   does not (docs, protocol, tooling). A release rebuilds the game
   and uploads it to itch.io only when at least one of its entries
   says `ship: yes`.
+- `kind:` (optional, after `ship:`) is the entry's Keep a Changelog
+  category — one of `added`, `changed`, `deprecated`, `removed`,
+  `fixed`, `security`. The assembled release file groups entries
+  under these headings. An entry with no `kind:` stands as `added`;
+  name the category when the change is one (a fix, a removal, a
+  behaviour change).
 - The summary is plain words a player or a teammate could read: what
   changed, and why if it is not obvious. One or two sentences is
   normal.

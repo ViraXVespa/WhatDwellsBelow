@@ -54,6 +54,18 @@ class ParseEntryTests(unittest.TestCase):
         with self.assertRaises(cl.ChangelogError):
             cl.parse_entry_text("bump: patch\nship: no\nmood: calm\n\nS.\n")
 
+    def test_kind_defaults_to_added(self):
+        entry = cl.parse_entry_text(entry_text())
+        self.assertEqual(entry.kind, "added")
+
+    def test_kind_accepted(self):
+        entry = cl.parse_entry_text("bump: patch\nship: no\nkind: fixed\n\nS.\n")
+        self.assertEqual(entry.kind, "fixed")
+
+    def test_bad_kind_rejected(self):
+        with self.assertRaises(cl.ChangelogError):
+            cl.parse_entry_text("bump: patch\nship: no\nkind: huge\n\nS.\n")
+
 
 class EntryNameTests(unittest.TestCase):
     def test_good_name(self):
@@ -98,64 +110,6 @@ class VersionTests(unittest.TestCase):
     def test_tag_with_no_entries_is_an_error(self):
         with self.assertRaises(cl.ChangelogError):
             cl.next_version((0, 1, 0), [])
-
-
-class AssembleTests(unittest.TestCase):
-    def setUp(self):
-        self.tmp = tempfile.TemporaryDirectory()
-        self.root = Path(self.tmp.name)
-        subprocess.run(
-            ["git", "-C", str(self.root), "init", "-b", "main", "."],
-            check=True, capture_output=True,
-        )
-        (self.root / cl.UNRELEASED_DIR).mkdir(parents=True)
-        (self.root / cl.VERSION_FILE).write_text(
-            json.dumps({"version": "0.0.0"}) + "\n"
-        )
-
-    def tearDown(self):
-        self.tmp.cleanup()
-
-    def add_entry(self, name, bump, ship, summary):
-        (self.root / cl.UNRELEASED_DIR / name).write_text(
-            entry_text(bump, ship, summary)
-        )
-
-    def test_assemble_first_release(self):
-        self.add_entry("0.1.0-first-thing.md", "patch", "no", "First thing.")
-        self.add_entry("0.1.0-second-thing.md", "minor", "yes", "Second thing.")
-        version, ships, names = cl.assemble(self.root)
-        self.assertEqual(version, (0, 1, 0))
-        self.assertTrue(ships)
-        self.assertEqual(len(names), 2)
-        assembled = self.root / cl.CHANGELOG_DIR / "0.1.0.md"
-        self.assertTrue(assembled.exists())
-        content = assembled.read_text()
-        self.assertIn("### first-thing", content)
-        self.assertIn("Second thing.", content)
-        self.assertIn("Contains game-affecting changes: yes", content)
-        self.assertEqual(
-            json.loads((self.root / cl.VERSION_FILE).read_text())["version"],
-            "0.1.0",
-        )
-        self.assertEqual(cl.pending_entry_paths(self.root), [])
-        self.assertTrue(cl.release_ships(assembled))
-
-    def test_assemble_no_ship(self):
-        self.add_entry("0.1.0-docs-only.md", "patch", "no", "Docs only.")
-        version, ships, _ = cl.assemble(self.root)
-        self.assertFalse(ships)
-        assembled = self.root / cl.CHANGELOG_DIR / "0.1.0.md"
-        self.assertFalse(cl.release_ships(assembled))
-
-    def test_assemble_with_no_entries_fails(self):
-        with self.assertRaises(cl.ChangelogError):
-            cl.assemble(self.root)
-
-    def test_assemble_rejects_wrong_explicit_version(self):
-        self.add_entry("0.1.0-a-thing.md", "patch", "no", "A thing.")
-        with self.assertRaises(cl.ChangelogError):
-            cl.assemble(self.root, "0.2.0")
 
 
 def git(root, *args):

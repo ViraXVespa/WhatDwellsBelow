@@ -48,6 +48,18 @@ The entry says, in plain words, what changed, and declares two things:
   (`ship: yes`) or not (`ship: no`, for docs- and protocol-only
   changes).
 
+An entry may also declare a third thing: its **kind**, the Keep a
+Changelog category the assembled release file groups it under —
+`added`, `changed`, `deprecated`, `removed`, `fixed`, or
+`security` (`kind:` header line). No `kind:` stands as `added`.
+The assembled file itself is Keep a Changelog form — a bracketed,
+dated, linked version heading and the entries as bullets under
+the six category headings — as rendered by
+`tools/changelog_render.py`. The fragment mechanics above are
+towncrier's pattern and stand as they are; the assembled format
+is the part that follows the public convention (adopted
+2026-12-16, from the house's homebrew-conventions audit).
+
 The entry file is named for the version it will release as, in the
 same `M.m.p` shape used everywhere else, plus a short slug so several
 entries aiming at the same version stay distinct files:
