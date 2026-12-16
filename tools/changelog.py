@@ -5,14 +5,17 @@ Implements the settled scheme in protocol/changelog-mechanics.md:
 
 - Every change carries one plain-words entry file in
   design/changelog/unreleased/, named M.m.p-<slug>.md, declaring a
-  bump (major/minor/patch) and whether it ships (ship: yes/no).
+  bump (major/minor/patch), whether it ships (ship: yes/no), and an
+  optional Keep a Changelog category (kind: added/changed/deprecated/
+  removed/fixed/security; no kind: stands as added).
 - The next version is derived from the latest v* tag plus the largest
   bump among the pending entries. No tag yet means the first release,
   0.1.0. Nothing ever stamps a version into the tree outside a
   release.
 - A release assembles the pending entries into
-  design/changelog/<version>.md, writes the version into
-  version.json, and deletes the entry files.
+  design/changelog/<version>.md in Keep a Changelog form (the
+  rendering lives in tools/changelog_render.py), writes the
+  version into version.json, and deletes the entry files.
 
 Subcommands:
   validate <file>...            Check entry files are well-formed.
@@ -28,11 +31,20 @@ Stdlib only. Exit codes: 0 = fine, 1 = validation failure, 2 = usage error.
 """
 
 import argparse
+import datetime
 import json
 import re
 import subprocess
 import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from changelog_render import (  # noqa: E402,F401
+    KINDS,
+    build_release_content,
+    fold_first_paragraph,
+    release_ships,
+)
 
 CHANGELOG_DIR = Path("design/changelog")
 UNRELEASED_DIR = CHANGELOG_DIR / "unreleased"
@@ -54,10 +66,11 @@ class ChangelogError(Exception):
 # ---------------------------------------------------------------- entries
 
 class Entry:
-    def __init__(self, bump, ship, summary):
+    def __init__(self, bump, ship, summary, kind="added"):
         self.bump = bump
         self.ship = ship
         self.summary = summary
+        self.kind = kind
 
 
 def parse_entry_text(text, where="entry"):
@@ -76,7 +89,7 @@ def parse_entry_text(text, where="entry"):
                 f"{where}: expected 'bump:'/'ship:' header lines, got: {line!r}"
             )
         key, value = m.group(1).lower(), m.group(2).lower()
-        if key not in ("bump", "ship"):
+        if key not in ("bump", "ship", "kind"):
             raise ChangelogError(f"{where}: unknown header field {key!r}")
         if key in fields:
             raise ChangelogError(f"{where}: header field {key!r} appears twice")
@@ -90,6 +103,11 @@ def parse_entry_text(text, where="entry"):
             f"{where}: bump must be one of major/minor/patch, "
             f"got {fields['bump']!r}"
         )
+    if "kind" in fields and fields["kind"] not in KINDS:
+        raise ChangelogError(
+            f"{where}: kind must be one of {'/'.join(KINDS)}, "
+            f"got {fields['kind']!r}"
+        )
     if "ship" not in fields:
         raise ChangelogError(f"{where}: missing ship declaration")
     if fields["ship"] not in ("yes", "no"):
@@ -98,7 +116,10 @@ def parse_entry_text(text, where="entry"):
         )
     if not summary:
         raise ChangelogError(f"{where}: summary is empty")
-    return Entry(fields["bump"], fields["ship"] == "yes", summary)
+    return Entry(
+        fields["bump"], fields["ship"] == "yes", summary,
+        kind=fields.get("kind", "added"),
+    )
 
 
 def split_entry_name(filename):
@@ -299,13 +320,17 @@ def check_release_shape(root, base_ref, changes, head_ref="HEAD"):
             )
     except ChangelogError as exc:
         problems.append(str(exc))
-    # The assembled file must account for every entry it consumed.
+    # The assembled file must account for every entry it consumed:
+    # the entry's summary opens a bullet in the assembled file
+    # (the Keep a Changelog form carries no per-entry headings).
     try:
         content = show_file(root, head_ref, assembled[0])
         for path in deleted_entries:
             name = path.rsplit("/", 1)[-1]
-            parts = split_entry_name(name)
-            if parts and f"### {parts[1]}" not in content:
+            if not split_entry_name(name):
+                continue
+            entry = parse_entry_text(show_file(root, base_ref, path), where=name)
+            if fold_first_paragraph(entry.summary) not in content:
                 problems.append(
                     f"assembled changelog does not account for consumed "
                     f"entry {name}"
@@ -383,32 +408,6 @@ def check_changeset(root, range_spec, base_ref, exact_one=False):
 
 # ---------------------------------------------------------------- release
 
-def build_release_content(version, previous_tag, entries):
-    """entries: list of (filename, slug, Entry), in filename order."""
-    lines = [f"# {format_version(version)}", ""]
-    if previous_tag is None:
-        lines.append("First release: changes merged since the start of the repo.")
-    else:
-        lines.append(
-            f"Changes merged since v{format_version(previous_tag)}."
-        )
-    ships = any(entry.ship for _, _, entry in entries)
-    lines.append("")
-    lines.append(
-        "Contains game-affecting changes: " + ("yes" if ships else "no")
-    )
-    lines += ["", "## Entries", ""]
-    for _name, slug, entry in entries:
-        lines.append(f"### {slug}")
-        lines.append("")
-        lines.append(f"- Bump: {entry.bump}")
-        lines.append(f"- Ship: {'yes' if entry.ship else 'no'}")
-        lines.append("")
-        lines.append(entry.summary)
-        lines.append("")
-    return "\n".join(lines).rstrip() + "\n", ships
-
-
 def assemble(root, version_text=None):
     entries = read_pending_entries(root)
     if not entries:
@@ -429,7 +428,12 @@ def assemble(root, version_text=None):
     target = root / CHANGELOG_DIR / f"{format_version(version)}.md"
     if target.exists():
         raise ChangelogError(f"{target} already exists")
-    content, ships = build_release_content(version, tag, entries)
+    content, ships = build_release_content(
+        format_version(version),
+        format_version(tag) if tag is not None else None,
+        entries,
+        datetime.date.today().isoformat(),
+    )
     target.write_text(content, encoding="utf-8")
     (root / VERSION_FILE).write_text(
         json.dumps({"version": format_version(version)}, indent=2) + "\n",
@@ -438,12 +442,6 @@ def assemble(root, version_text=None):
     for name, _, _ in entries:
         (root / UNRELEASED_DIR / name).unlink()
     return version, ships, [name for name, _, _ in entries]
-
-
-def release_ships(path):
-    """True if an assembled changelog file contains a ship: yes entry."""
-    text = Path(path).read_text(encoding="utf-8")
-    return re.search(r"^-\s*Ship:\s*yes\s*$", text, re.M | re.I) is not None
 
 
 # ---------------------------------------------------------------- commands
