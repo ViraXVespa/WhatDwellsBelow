@@ -116,15 +116,42 @@ class DriftSplitTests(unittest.TestCase):
     )
 
     def test_splits_preamble_and_jobs(self):
-        preamble, jobs = drift.split_workflow(self.TEXT)
+        preamble, jobs, tail = drift.split_workflow(self.TEXT)
         self.assertTrue(preamble.endswith("jobs:"))
         self.assertEqual(sorted(jobs), ["contracts", "roadmap"])
         self.assertIn("runs-on", jobs["roadmap"])
+        self.assertEqual(tail, "")
 
     def test_no_jobs_section_is_none(self):
-        preamble, jobs = drift.split_workflow("name: only\n")
+        preamble, jobs, tail = drift.split_workflow("name: only\n")
         self.assertIsNone(preamble)
         self.assertEqual(jobs, {})
+        self.assertEqual(tail, "")
+
+    def test_provisioning_steps_are_stripped(self):
+        text = (
+            "name: x\n\njobs:\n"
+            "  roadmap:\n    runs-on: ubuntu-latest\n    steps:\n"
+            "      - uses: actions/checkout@v4\n"
+            "        with:\n"
+            "          repository: ViraXVespa/GameRight\n"
+            "          path: .coupling/GameRight\n"
+            "      - name: Check the roadmap\n"
+            "        run: gameright doc roadmap check --root .\n"
+        )
+        _, jobs, _ = drift.split_workflow(text)
+        self.assertNotIn(".coupling/GameRight", jobs["roadmap"])
+        self.assertIn("Check the roadmap", jobs["roadmap"])
+
+    def test_trailing_notes_become_the_file_tail(self):
+        text = (
+            "name: x\n\njobs:\n"
+            "  roadmap:\n    runs-on: ubuntu-latest\n\n"
+            "  # The generator's note, parked after the last job.\n"
+        )
+        _, jobs, tail = drift.split_workflow(text)
+        self.assertNotIn("generator's note", jobs["roadmap"])
+        self.assertIn("generator's note", tail)
 
 
 if __name__ == "__main__":

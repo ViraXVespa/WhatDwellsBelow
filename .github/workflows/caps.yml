@@ -47,3 +47,35 @@ jobs:
           python3 tools/coupling.py setup --no-config --current
       - name: Run the caps ratchet against the baseline
         run: python3 tools/caps_ratchet.py --root .
+
+  contracts:
+    # The CLI contracts check (issue #186): the generated pair no
+    # longer emits a contracts job for a tree that declares no
+    # doors, but `gameright prove contracts` passes against this
+    # tree (144 commands) and the check is wanted — so it lives
+    # here, hand-owned, beside the ratchet, on the same coupling
+    # provisioning. The decision is recorded in
+    # protocol/caps-ratchet.md.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: ViraXVespa/DepthDriver
+          ref: main
+          path: .coupling/DepthDriver
+      - uses: actions/checkout@v4
+        with:
+          repository: ViraXVespa/GameRight
+          ref: main
+          path: .coupling/GameRight
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Couple the partners
+        run: |
+          git config coupling.depthdriver.path "$GITHUB_WORKSPACE/.coupling/DepthDriver"
+          git config coupling.gameright.path "$GITHUB_WORKSPACE/.coupling/GameRight"
+          python3 tools/coupling.py setup --no-config --current
+      - name: Check the CLI contracts
+        run: python3 -m gameright prove contracts
