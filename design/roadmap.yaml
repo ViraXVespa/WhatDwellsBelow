@@ -91,13 +91,17 @@ items:
       (PRs #91/#95). Per-content fidelity references are open slots, filled
       during generation.
   - id: queue-e-checklist
-    title: Queue E generation checklist (179 entries, tiered)
+    title: Content generation checklist (tiered)
     milestone: M1
     issue: 98
     status: done
     want: >-
-      PR #117: 108 core / 67 bonus / 4 Vira-owned (all four since answered).
-      Every entry names its DD subjects, generation step, and done-condition.
+      PR #117. The checklist document
+      (protocol/queue-e-generation-checklist.md) is the source of
+      record for the entries and their counts — the roadmap cites
+      it and does not restate them. Every entry names its DD
+      subjects, generation step, and done-condition. The entries
+      stand as issues under the parent #193.
   - id: ship-pipeline
     title: Ship pipeline built and proof-built
     milestone: M1
