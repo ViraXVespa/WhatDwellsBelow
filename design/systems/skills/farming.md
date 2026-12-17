@@ -32,7 +32,7 @@ settlement the same day; see the not-adopted list below):
 - **Crops advance with actual time spent in live play.**
   Farming's clock is **played time**: growth accrues while
   the character is in play, in the hub and in the dungeon
-  alike. Growth is denominated in played time (a crop needs
+  alike. Growth is measured in played time (a crop needs
   so much time in play to mature), never in run counts or
   timestamps.
 - **Growth requires live play.** Nothing grows while the
