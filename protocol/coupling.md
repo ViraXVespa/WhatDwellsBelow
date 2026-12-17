@@ -12,7 +12,7 @@ fast-forward the partners on every pull and branch checkout — a
 partner that cannot advance is a printed note, never a failed
 pull.
 
-This repo's face, denominated in the pattern's four terms:
+This repo's face, stated in the pattern's four terms:
 
 - **Residence** — the DepthDriver and GameRight checkouts sit
   beside this one (sibling clones of their own repos, declared in
@@ -80,7 +80,7 @@ lever — `git -c core.hooksPath=.githooks pull` — and partner
 resolution rides the declared sibling defaults, which the hub
 layout satisfies (`~/workspace/DepthDriver` and
 `~/workspace/GameRight` stand beside the hub clone). The
-pattern's home denominates this in full; on an ordinary clone
+pattern's home states this in full; on an ordinary clone
 the one-time config suffices as written. Worktrees of the hub
 clone resolve partners by the same defaults from the hub clone's
 directory level — run `setup` and `status` from the hub clone
