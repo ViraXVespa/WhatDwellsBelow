@@ -40,10 +40,13 @@ branch = "main"
 # What this repo consumes from the partner: the harness tooling
 # (prove, doc, the shot driver, the status packet), installed
 # editable into the hub harness venv this repo's protocol already
-# names, so the venv is a view on this tree. The nine dists are
-# the meta package at the partner's root and its eight package
+# names, so the venv is a view on this tree. The ten dists are
+# the meta package at the partner's root and its nine package
 # trees — the same set the retired post-merge hook used to upgrade
-# as published copies, now coupled instead of installed.
+# as published copies, now coupled instead of installed. The
+# gameright-signal tree joined the set 2026-12-17: the core dist
+# depends on it by name at the shared version, it is not on PyPI,
+# and a coupled install that cannot see it fails whole.
 packages = [
   ".",
   "packages/gameright-core",
@@ -54,5 +57,6 @@ packages = [
   "packages/gameright-look",
   "packages/gameright-media",
   "packages/gameright-prove",
+  "packages/gameright-signal",
 ]
 venv = "~/.venvs/gr-hub-status"
