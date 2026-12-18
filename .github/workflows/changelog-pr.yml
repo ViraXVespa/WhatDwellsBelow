@@ -24,18 +24,22 @@ jobs:
       # merge-base — and lists the base ref's unreleased entries
       # from its tree. Full history supplied both at ~109 MB a
       # run. Instead: both lines fetched 200 deep, which carries
-      # the merge-base for any PR this repo's flow produces; if
-      # the merge-base still does not resolve, the same refs are
-      # fetched in full, so the check's ground is never weaker
-      # than the full-history form it replaces.
+      # the branch point for any PR this repo's flow produces;
+      # the probe is the tool's own diff (a bare merge-base
+      # probe answers differently across the shallow boundary —
+      # the first version of this step learned that on its own
+      # PR), and if the diff cannot resolve, the clone is
+      # unshallowed, so the check's ground is never weaker than
+      # the full-history form it replaces.
       - name: Fetch the base and PR lines
         run: |
           set -euo pipefail
           base_ref="+refs/heads/${{ github.base_ref }}:refs/remotes/origin/${{ github.base_ref }}"
           head_ref="+refs/pull/${{ github.event.pull_request.number }}/head:refs/remotes/origin/pr-head"
           git fetch --no-tags --depth=200 origin "$base_ref" "$head_ref"
-          if ! git merge-base "origin/${{ github.base_ref }}" HEAD > /dev/null 2>&1; then
-            git fetch --no-tags origin "$base_ref" "$head_ref"
+          if ! git diff --name-status "origin/${{ github.base_ref }}...HEAD" > /dev/null 2>&1; then
+            git fetch --no-tags --unshallow origin "$base_ref" "$head_ref" || \
+              git fetch --no-tags origin "$base_ref" "$head_ref"
           fi
       - name: Check the PR carries its changelog entry
         run: >-
