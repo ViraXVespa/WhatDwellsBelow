@@ -30,7 +30,7 @@ written or its code lands, whichever comes first.
 | ID | Area | Design doc | Code | Status |
 |---|---|---|---|---|
 | CM-systems | systems | design/systems/ (per-system docs) | — | planned |
-| CM-content | content | design/content/ (per-topic docs) | game/services/export_reader.gd (the single export reader); ingested export lands in depthdriver/export/ | active |
+| CM-content | content | design/content/ (per-topic docs) | game/services/export_reader.gd (the single export reader; its catalog load lives in game/services/export_catalogs.gd); ingested export lands in depthdriver/export/ | active |
 | CM-world | world | design/world/ (per-topic docs) | — | planned |
 | CM-ui | ui | design/ui/ (per-topic docs) | — | planned |
 | CM-graphics | graphics | design/graphics/lighting.md | — | planned |

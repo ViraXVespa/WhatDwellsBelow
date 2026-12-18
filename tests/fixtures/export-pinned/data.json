@@ -8,17 +8,25 @@
       "name": "Pin Check Keeper",
       "facets": {
         "lore": {},
-        "dialog": {},
         "tags": []
       },
       "links": [],
-      "pair_records": []
+      "pair_records": [],
+      "dialog": [
+        {
+          "key": "pitch",
+          "text": "The lantern minds itself, mostly. Ask, and it is lit."
+        }
+      ]
     },
     {
       "id": "pin-check-lantern",
       "type": "decoration",
       "name": "Pin Check Lantern",
-      "facets": {},
+      "facets": {
+        "lore": {},
+        "tags": []
+      },
       "links": [
         {
           "rel": "wards",
@@ -32,11 +40,23 @@
       "id": "pin-check-token",
       "type": "item",
       "name": "Pin Check Token",
-      "facets": {},
+      "facets": {
+        "lore": {},
+        "tags": []
+      },
       "links": [],
       "pair_records": []
     }
   ],
+  "decisions": {
+    "npc/pin-check-keeper": {
+      "tend-the-lantern": [
+        "light-it",
+        "leave-it",
+        "douse-it"
+      ]
+    }
+  },
   "flags": [
     {
       "id": "pin-check-plain"
