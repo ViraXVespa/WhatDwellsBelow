@@ -1,0 +1,78 @@
+"""Tests for tools/run_checks.py (issue #374).
+
+The runner's reporting core: suite discovery names the
+modules discover would load, the result line names every
+failing suite, and the job-summary table puts the failures
+on the run's face. The subprocess runs themselves are the
+workflow's proof, not these tests'.
+"""
+
+import importlib.util
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def _load(name, rel):
+    spec = importlib.util.spec_from_file_location(name, ROOT / rel)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+runner = _load("run_checks", "tools/run_checks.py")
+
+
+class SuiteDiscoveryTests(unittest.TestCase):
+    def test_names_test_modules_sorted(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tests = Path(tmp)
+            (tests / "test_zeta.py").write_text("", encoding="utf-8")
+            (tests / "test_alpha.py").write_text("", encoding="utf-8")
+            (tests / "helper.py").write_text("", encoding="utf-8")
+            (tests / "test_notes.txt").write_text("", encoding="utf-8")
+            self.assertEqual(
+                runner.suite_modules(tests),
+                ["tests.test_alpha", "tests.test_zeta"],
+            )
+
+
+class SummarizeTests(unittest.TestCase):
+    def test_all_pass_reports_no_failures(self):
+        failures, line = runner.summarize(
+            [("tests.test_a", True, ""), ("tests.test_b", True, "")]
+        )
+        self.assertEqual(failures, [])
+        self.assertEqual(line, "RESULT PASS suites=2 failures=0")
+
+    def test_failures_are_named_on_the_result_line(self):
+        failures, line = runner.summarize(
+            [
+                ("tests.test_a", True, ""),
+                ("tests.test_b", False, "boom"),
+                ("tests.test_c", False, "bang"),
+            ]
+        )
+        self.assertEqual(failures, ["tests.test_b", "tests.test_c"])
+        self.assertIn("RESULT FAIL suites=3 failures=2", line)
+        self.assertIn("failing=tests.test_b,tests.test_c", line)
+
+
+class SummaryMarkdownTests(unittest.TestCase):
+    def test_failing_suites_lead_the_summary(self):
+        md = runner.summary_markdown(
+            [("tests.test_a", True, ""), ("tests.test_b", False, "boom")]
+        )
+        self.assertIn("Failing: `tests.test_b`", md)
+        self.assertIn("| `tests.test_a` | PASS |", md)
+        self.assertIn("| `tests.test_b` | **FAIL** |", md)
+
+    def test_clean_summary_names_no_failures(self):
+        md = runner.summary_markdown([("tests.test_a", True, "")])
+        self.assertNotIn("Failing:", md)
+
+
+if __name__ == "__main__":
+    unittest.main()
