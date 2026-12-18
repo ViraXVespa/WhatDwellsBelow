@@ -316,6 +316,13 @@ def main(argv: list[str] | None = None) -> int:
                                    "origin main (the hooks' verb; "
                                    "always exits 0)")
     sp = sub.add_parser("setup", help="the one-time per-clone setup")
+    sp.add_argument("--partner", default=None,
+                    help="set up only the named partner (the generated "
+                         "CI's form: one partner, one checkout). Without "
+                         "it, --partner-path applies to every partner — "
+                         "and an unrecognised --partner would otherwise "
+                         "be read by argparse as an abbreviation of "
+                         "--partner-path and silently replace the path")
     sp.add_argument("--partner-path", default=None,
                     help="where the (first) partner checkout lives "
                          "(default: git config, else the declared sibling)")
@@ -339,6 +346,13 @@ def main(argv: list[str] | None = None) -> int:
     if args.verb == "advance":
         return cmd_advance(root, partners)
     if args.verb == "setup":
+        if args.partner is not None:
+            named = [p for p in partners if p.get("name") == args.partner]
+            if not named:
+                print(f"coupling: no partner named {args.partner!r} is "
+                      f"declared in coupling.toml")
+                return 2
+            partners = named
         return cmd_setup(root, partners, args)
     return cmd_status(root, partners)
 

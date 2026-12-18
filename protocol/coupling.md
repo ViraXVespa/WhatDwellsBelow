@@ -52,6 +52,18 @@ coupling's state. The pattern's guards, the CI form, and the
 instantiation roster live in the pattern's home and are not
 restated here.
 
+Setup also takes `--partner <name>`: set up only the named
+partner, with `--partner-path` naming its checkout. That is
+the generated CI's form (one partner, one checkout — the
+generated workflows install GameRight alone). The flag is
+load-bearing, not decorative: without a real `--partner`
+option, argparse reads the word as an abbreviation of
+`--partner-path` and silently replaces the path with the
+partner's name — the 2026-12-18 regeneration's first board
+run cloned DepthDriver into a directory named `gameright`
+that way, and the GameRight install then failed against the
+wrong tree. An undeclared partner name is refused.
+
 ## What this supersedes
 
 The `tools/depthdriver` submodule (PR #170) is retired: a
