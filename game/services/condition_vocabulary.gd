@@ -10,9 +10,10 @@ extends RefCounted
 ## A condition tree node is exactly one shape; the shapes are
 ## DepthDriver's authored vocabulary, exported in the data
 ## document's `conditions` catalog. Two game systems speak it:
-## the export reader (game/services/export_reader.gd), which
-## shape-checks each exported condition definition at load, and
-## the story service (game/services/story.gd), whose evaluator
+## the export reader's catalog set
+## (game/services/export_catalogs.gd), which shape-checks each
+## exported condition definition at load, and the story service
+## (game/services/story.gd), whose evaluator
 ## validates and walks the trees. The list used to be
 ## hand-mirrored in both, and the mirrors had already drifted
 ## from DepthDriver's vocabulary: neither carried the `picked`

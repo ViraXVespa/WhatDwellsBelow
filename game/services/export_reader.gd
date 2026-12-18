@@ -51,6 +51,16 @@ extends RefCounted
 ## the evaluation; DepthDriver authors the definitions). A fixture
 ## or an older export without the keys reads as empty catalogs.
 ##
+## The data document also carries the decision-name index
+## (`decisions`, DepthDriver issue #1911): every subject that
+## authors decisions, named as a `picked` leaf names it (type/id),
+## with each decision's option ids in authored order — names only;
+## the tables themselves stay in the subject documents. It is the
+## declaration half of the story service's `picked` checks: a
+## leaf's target is confirmed against this index, in the one
+## document every reader already loads, never by opening the
+## named subject's file.
+##
 ## The fixtures under `tests/fixtures/export*` are hand-made to these
 ## documented shapes (they are test fixtures, never content) — except
 ## `tests/fixtures/export-pinned`, which is a real export produced by
@@ -73,9 +83,7 @@ const DATA_SCHEMA := "dd.data-export/1"
 var _export_dir: String
 var _subjects: Dictionary = {}
 var _records: Dictionary = {}
-var _flags: Array = []
-var _conditions: Array = []
-var _relations: Array = []
+var _catalogs: ExportCatalogs = ExportCatalogs.new()
 var _problems: Array[String] = []
 var _incomplete: Array[String] = []
 var _skipped: Array[String] = []
@@ -91,9 +99,7 @@ func _init(export_dir: String = DEFAULT_EXPORT_DIR) -> void:
 func reload() -> void:
 	_subjects.clear()
 	_records.clear()
-	_flags.clear()
-	_conditions.clear()
-	_relations.clear()
+	_catalogs = ExportCatalogs.new()
 	_problems.clear()
 	_incomplete.clear()
 	_skipped.clear()
@@ -179,111 +185,14 @@ func _load_records(data: Dictionary) -> void:
 		_records[id] = record
 
 
-## The data document's catalogs (DepthDriver PR #297): the flag
-## catalog (`flags`: plain flags, and stage flags with their stages
-## in order), the named conditions (`conditions`: one definition
-## tree each), and the relation catalog (`relations`, including
-## each relation's recordable `interactions`). Definitions only —
-## DepthDriver holds no playthrough state; the story service keeps
-## the facts and walks the trees. The keys are a compatible
-## addition: an export without them reads as empty catalogs, and a
-## key of the wrong kind, an entry without its id, or a duplicate
-## id is corruption, in plain words, like every shape break here.
-## What a condition tree MEANS is the evaluator's business; this
-## reader checks only that each definition is an object with an id
-## and exactly one tree shape at its top. The shape vocabulary is
-## the condition vocabulary's one list (ConditionVocabulary —
-## shared with the story service's evaluator, so the two cannot
-## drift apart; it carries the `picked` leaf of DD PR #326 beside
-## the original shapes).
+## The data document's catalogs load through the catalog set
+## (game/services/export_catalogs.gd), which shape-checks them
+## there; the problems it finds are this export's corruption,
+## judged like every shape break here.
 func _load_catalogs(data: Dictionary) -> void:
-	if data.has("flags"):
-		var flags: Variant = data["flags"]
-		if typeof(flags) != TYPE_ARRAY:
-			_problems.append("export data document %s: 'flags' is not a list" % _export_dir.path_join("data.json"))
-		else:
-			var seen: Dictionary = {}
-			for entry in flags:
-				if typeof(entry) != TYPE_DICTIONARY \
-						or typeof(entry.get("id")) != TYPE_STRING \
-						or str(entry.get("id", "")).is_empty():
-					_problems.append("export data document: a flag entry is not an object with an id")
-					continue
-				var flag_id := str(entry["id"])
-				if entry.has("stages"):
-					var stages: Variant = entry["stages"]
-					var stages_ok := typeof(stages) == TYPE_ARRAY
-					if stages_ok:
-						for stage in stages:
-							if typeof(stage) != TYPE_STRING:
-								stages_ok = false
-					if not stages_ok:
-						_problems.append(
-							"export data document: flag '%s' carries 'stages' that is not a list of stage names" % flag_id)
-						continue
-				if seen.has(flag_id):
-					_problems.append("export data document: duplicate flag id '%s'" % flag_id)
-					continue
-				seen[flag_id] = true
-				_flags.append(entry)
-	if data.has("conditions"):
-		var conditions: Variant = data["conditions"]
-		if typeof(conditions) != TYPE_ARRAY:
-			_problems.append("export data document %s: 'conditions' is not a list" % _export_dir.path_join("data.json"))
-		else:
-			var seen: Dictionary = {}
-			for entry in conditions:
-				if typeof(entry) != TYPE_DICTIONARY \
-						or typeof(entry.get("id")) != TYPE_STRING \
-						or str(entry.get("id", "")).is_empty():
-					_problems.append("export data document: a condition entry is not an object with an id")
-					continue
-				var condition_id := str(entry["id"])
-				var shapes := 0
-				for shape in ConditionVocabulary.SHAPE_KEYS:
-					if entry.has(shape):
-						shapes += 1
-				if shapes != 1:
-					_problems.append(
-						"export data document: condition '%s' does not carry exactly one condition tree" % condition_id)
-					continue
-				if seen.has(condition_id):
-					_problems.append("export data document: duplicate condition id '%s'" % condition_id)
-					continue
-				seen[condition_id] = true
-				_conditions.append(entry)
-	if data.has("relations"):
-		var relations: Variant = data["relations"]
-		if typeof(relations) != TYPE_ARRAY:
-			_problems.append("export data document %s: 'relations' is not a list" % _export_dir.path_join("data.json"))
-		else:
-			var seen: Dictionary = {}
-			for entry in relations:
-				if typeof(entry) != TYPE_DICTIONARY \
-						or typeof(entry.get("id")) != TYPE_STRING \
-						or str(entry.get("id", "")).is_empty():
-					_problems.append("export data document: a relation entry is not an object with an id")
-					continue
-				var relation_id := str(entry["id"])
-				var shape_ok := true
-				for key in ["from", "to", "interactions"]:
-					if entry.has(key):
-						if typeof(entry[key]) != TYPE_ARRAY:
-							shape_ok = false
-						else:
-							for member in entry[key]:
-								if typeof(member) != TYPE_STRING:
-									shape_ok = false
-				if not shape_ok:
-					_problems.append(
-						"export data document: relation '%s' carries a 'from', 'to' or 'interactions' that is not a list of names"
-						% relation_id)
-					continue
-				if seen.has(relation_id):
-					_problems.append("export data document: duplicate relation id '%s'" % relation_id)
-					continue
-				seen[relation_id] = true
-				_relations.append(entry)
+	_problems.append_array(_catalogs.load_from(
+			data, _export_dir.path_join("data.json")))
+
 
 
 func _load_subject(entry: Dictionary) -> void:
@@ -521,19 +430,31 @@ func has_subject(type: String, id: String) -> bool:
 func flags() -> Array:
 	if not is_ready():
 		return []
-	return _flags.duplicate(true)
+	return _catalogs.flags()
 
 
 func conditions() -> Array:
 	if not is_ready():
 		return []
-	return _conditions.duplicate(true)
+	return _catalogs.conditions()
 
 
 func relations() -> Array:
 	if not is_ready():
 		return []
-	return _relations.duplicate(true)
+	return _catalogs.relations()
+
+
+## The data document's decision-name index (see _load_catalogs):
+## {subject type/id: {decision id: [option ids, in authored
+## order]}} — names only; the decisions' tables themselves ride
+## the subject documents. Empty until the export `is_ready()`,
+## like every lookup here, and empty for an export that predates
+## the index.
+func decisions() -> Dictionary:
+	if not is_ready():
+		return {}
+	return _catalogs.decisions()
 
 
 ## Subject ids this build consumes from the export, sorted; pass a

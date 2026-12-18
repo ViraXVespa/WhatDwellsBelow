@@ -228,8 +228,10 @@ func drain_events() -> Array:
 ## export is not ready yields empty catalogs — every door then
 ## refuses the names it cannot find, in plain words. The reader
 ## itself is kept: a `picked` leaf names a decision and an
-## option declared in a subject's dialog, and those declarations
-## are export content this service checks through the same door.
+## option a subject declares, and those declarations are export
+## content this service checks through the same door — against
+## the data document's decision-name index, the one document
+## every reader already loads.
 func bind_reader(reader: ExportReaderService) -> void:
 	_reader = reader
 	load_catalogs(reader.flags(), reader.conditions(), reader.relations())
@@ -859,13 +861,13 @@ func _eval_history(leaf: Variant, where: String) -> bool:
 ## A `picked` leaf (the dialogue decisions design, DD PRs
 ## #315/#326): {picked: {subject, decision, option}} holds
 ## when the open character picked that option at that decision
-## of that subject's dialog. The leaf's references are checked
-## against the authored dialog (through the bound reader, the
-## one door — the same references `dd check` validates at
-## authoring time); the FACT is the dialogue service's, asked
-## through the door it registered. An undeclared decision or
-## option is a catalog problem in plain words, answered false
-## — never a silent miss.
+## of that subject. The leaf's references are checked against
+## the data document's decision-name index (through the bound
+## reader, the one door — the same index `dd check` resolves
+## the leaf against at authoring time); the FACT is the dialogue
+## service's, asked through the door it registered. An
+## undeclared decision or option is a catalog problem in plain
+## words, answered false — never a silent miss.
 func _eval_picked(leaf: Variant, where: String) -> bool:
 	if typeof(leaf) != TYPE_DICTIONARY:
 		_add_problem("condition evaluation: a 'picked' leaf in %s is not a record" % where)
@@ -889,14 +891,19 @@ func _eval_picked(leaf: Variant, where: String) -> bool:
 
 ## The declaration half of a picked leaf's checks, shared by
 ## the load-time walk and evaluation: the leaf's subject must
-## be a type/id reference the export carries, its dialog must
+## be a type/id reference the export carries, the subject must
 ## declare the named decision, and the decision must offer the
-## named option. With no reader bound there is nothing to
-## check against and this half passes unchecked — the catalogs
-## then came from somewhere other than the one door, and
-## DepthDriver's `dd check` remains the authoring-side half of
-## the bargain. `prefix` phrases the problems for the caller
-## (the load walk and evaluation word theirs alike but apart).
+## named option — all judged against the data document's
+## decision-name index (DepthDriver issue #1911), which is
+## built from the decisions wherever a subject declares them
+## (a dialog's tables or a story scene's script alike), so the
+## leaf's one dialect is answered by the one document. With no
+## reader bound there is nothing to check against and this
+## half passes unchecked — the catalogs then came from
+## somewhere other than the one door, and DepthDriver's
+## `dd check` remains the authoring-side half of the bargain.
+## `prefix` phrases the problems for the caller (the load walk
+## and evaluation word theirs alike but apart).
 func _picked_declaration_problems(row: Dictionary, where: String,
 		prefix: String) -> Array[String]:
 	var problems: Array[String] = []
@@ -908,15 +915,14 @@ func _picked_declaration_problems(row: Dictionary, where: String,
 		problems.append("%sa 'picked' leaf in %s names subject '%s', which is not a type/id reference"
 				% [prefix, where, subject_ref])
 		return problems
-	var doc := _reader.get_subject(parts[0], parts[1])
-	if doc.is_empty():
+	if not _reader.has_subject(parts[0], parts[1]):
 		problems.append("%sa 'picked' leaf in %s names subject '%s', which the export does not carry"
 				% [prefix, where, subject_ref])
 		return problems
-	var declared := _dialog_decisions(doc)
+	var declared: Dictionary = _reader.decisions().get(subject_ref, {})
 	var decision := str(row.get("decision", ""))
 	if not declared.has(decision):
-		problems.append("%sa 'picked' leaf in %s names decision '%s', which the dialog of '%s' does not declare"
+		problems.append("%sa 'picked' leaf in %s names decision '%s', which '%s' does not declare"
 				% [prefix, where, decision, subject_ref])
 		return problems
 	if not (declared[decision] as Array).has(str(row.get("option", ""))):
@@ -925,38 +931,13 @@ func _picked_declaration_problems(row: Dictionary, where: String,
 	return problems
 
 
-## A subject document's authored dialog decisions, read from
-## its dialog section (the decisions/options tables ride the
-## section; the lifted `dialog` key stays the lines list):
-## {decision id: [option ids, in authored order]}. An empty
-## Dictionary when the subject declares no decisions.
-func _dialog_decisions(doc: Dictionary) -> Dictionary:
-	var declared: Dictionary = {}
-	var sections: Dictionary = doc.get("sections", {})
-	var dialog: Dictionary = sections.get("dialog", {})
-	var data: Dictionary = dialog.get("data", {})
-	for entry in (data.get("decisions", []) as Array):
-		if typeof(entry) == TYPE_DICTIONARY:
-			var id := str((entry as Dictionary).get("id", ""))
-			if not id.is_empty() and not declared.has(id):
-				declared[id] = []
-	for entry in (data.get("options", []) as Array):
-		if typeof(entry) == TYPE_DICTIONARY:
-			var row: Dictionary = entry
-			var decision := str(row.get("decision", ""))
-			var id := str(row.get("id", ""))
-			if declared.has(decision) and not id.is_empty():
-				(declared[decision] as Array).append(id)
-	return declared
-
-
 ## The load-time mirror of the evaluator: the same shape rules
 ## plus the catalog checks the design assigns to validation —
 ## every flag and stage a tree names exists, every relation
 ## and interaction exists, every decision and option a
-## {picked:} leaf names is declared in its subject's dialog,
-## and no {key:} leaf names a defined condition (conditions
-## do not build on other conditions).
+## {picked:} leaf names stands in the data document's
+## decision-name index, and no {key:} leaf names a defined
+## condition (conditions do not build on other conditions).
 ## (The subject-end checks on history leaves — the named
 ## subjects exist and sit at the relation's declared ends —
 ## are DepthDriver's `dd check` half of the bargain: the

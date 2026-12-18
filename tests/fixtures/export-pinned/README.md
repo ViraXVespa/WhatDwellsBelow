@@ -5,15 +5,13 @@ This folder is a **test fixture** for the export reader
 siblings, this tree is a **real DepthDriver export**: it was produced
 by the DepthDriver this repo carries itself — the carried
 DepthDriver at
-`ad880872f702f4e46b9b5f57bb8d8e13fc9501ee` (DepthDriver main;
-DepthDriver 0.2.0) — from a scratch
-store built for this purpose. That sha is the producing commit's
-rewritten counterpart under the 2026-12-15 G-3 history scrub:
-the export was produced at
-da29bc762d77ddd5d0a97bf768b88602a23fedb7, which the scrub
-rewrote as the sha above (the mapping stands in the scrub's
-commit-map, preserved in its mirror records); the provenance
-check reads the current-history sha. It is **not** game content: the three
+`ee59ed175bc947820106eb738aa2832119fd9542` (DepthDriver main) —
+from a scratch store built for this purpose, regenerated
+2026-12-18 so the data document carries the decision-name
+index DepthDriver's data export gained with its issue #1911
+(the regeneration before this one, at the scrub-rewritten
+ad880872f702f4e46b9b5f57bb8d8e13fc9501ee, predates the index;
+the provenance check reads the current-history sha). It is **not** game content: the three
 subjects (`pin-check-lantern`, `pin-check-token`,
 `pin-check-keeper`) exist only to exercise the producer's
 machinery, nothing in the running game loads this tree except the
@@ -50,6 +48,12 @@ guaranteed shapes:
   `pin-check-picked`, whose whole tree is a bare `picked` leaf
   (DepthDriver PR #326) naming the keeper's decision and its
   `light-it` option.
+- The data document's `decisions` key — the decision-name index
+  (DepthDriver issue #1911): the keeper appears under its
+  `npc/pin-check-keeper` name with `tend-the-lantern` and its
+  three option ids, names only, so the game's condition layer
+  can confirm a `picked` leaf's target in the one document it
+  already loads.
 
 To regenerate (when the submodule's DepthDriver moves, in a scratch
 directory — never

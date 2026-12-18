@@ -297,19 +297,33 @@ this doc's tree-format question waited on):
   (roadmap 3.3); the runtime never displays it. A bare
   string line is its own text key (the older shape the
   export contract carries).
-- **The honest gap, recorded as DepthDriver feedback.**
-  DepthDriver's landed dialog model has no authored
-  choice/branch structure — no choice rows, no
-  next-pointers — so branching today is exactly the
-  condition-selected lines above; the branching trees this
-  doc settles narratively wait on a DepthDriver-side choice
-  format. The runtime keeps the game's side of that future
-  ready without inventing the format: choices a player
-  makes are recorded as facts (`chose:` keys read them) by
-  whatever presents them. Also recorded: the npc type labels
-  the dialog `key` column "Text key", which sits against
-  the junction's never-authored rule — the runtime reads it
-  as the line id, and the label is DepthDriver's to settle.
+- **Authored decisions, landed since.** DepthDriver's
+  dialogue-choices design gives a conversation authored
+  decision points: `decisions` and `options` tables on the
+  dialog step — and the same tables on a story scene's
+  script step — under the settled vocabulary (decision,
+  option, picked). The game presents a decision's eligible
+  options after its anchor line, records a pick as a
+  (subject, decision, option) fact in the dialogue store,
+  and the evaluator answers the `picked` condition leaf
+  from those records; a choice leads onward through lines
+  whose `when` names a condition testing what was picked —
+  there are no next-pointers, by design. The interim
+  `chose:` keys keep their spelling and stay blind to
+  authored picks, so conditions move between the routes one
+  at a time, at the game's pace. A `picked` leaf's
+  declarations are confirmed against the **decision-name
+  index** the data export carries (DepthDriver issue
+  #1911): every authoring subject's decision names and
+  option names in the one data document, covering scene
+  decisions exactly as it covers dialog ones, so the leaf
+  keeps one dialect and its targets are confirmed without
+  opening subject files. The full tables — an option's
+  wording, check marker, consequence tag, icon — ride the
+  subject documents, where the presentation reads them.
+  The "Text key" label recorded here earlier as feedback
+  was settled DepthDriver-side: the column is the line's
+  id, and its label says so now.
 
 ## Settled: the demo cast carries and grows
 
@@ -360,16 +374,15 @@ her subject is created during the game's DD configuration:
   it is not built ahead of them.
 - **New cast beyond the carried three.** Who else the
   narrative needs, hub or dungeon, is Vira's to design.
-- **The branching tree format's specifics.** Partly
-  settled by the landed runtime (see "the runtime's
-  game-side shape" above): condition trees are
-  DepthDriver's interaction-history design, branch state is
-  the story store's facts, and lines branch by condition
-  selection. What remains open is the authored choice
-  structure — how a line offers choices and where a choice
-  leads, as DepthDriver-side content — which is
-  DepthDriver-side design work, recorded as feedback in
-  the DD-integration roadmap's dependency list.
+- **The branching tree format's specifics.** Settled by
+  the landed runtime (see "the runtime's game-side shape"
+  above): condition trees are DepthDriver's
+  interaction-history design, branch state is the story
+  store's facts, lines branch by condition selection, and
+  the authored choice structure — how a line offers
+  choices and where a choice leads — is DepthDriver's
+  dialogue-choices design, adopted by the runtime
+  including its decision-name index.
 - **The story/errand seam.** Quests are a rework of the
   rolled-errand model (`design/systems/quests.md`);
   authored story content and rolled errands must agree on

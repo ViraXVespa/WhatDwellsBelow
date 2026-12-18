@@ -219,6 +219,11 @@ class TestPinnedFixture(unittest.TestCase):
         self.assertEqual(records["pin-check-lantern"]["links"],
                          [{"rel": "wards", "id": "pin-check-token",
                            "strength": 3}])
+        # The decision-name index (DepthDriver issue #1911).
+        self.assertEqual(data["decisions"],
+                         {"npc/pin-check-keeper":
+                          {"tend-the-lantern":
+                           ["light-it", "leave-it", "douse-it"]}})
 
 
 def _godot_binary():
