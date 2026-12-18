@@ -6,7 +6,7 @@ Smithing is a **standalone making skill** with its own
 progression — one of the nine skills in the landscape the skills
 door doc states (`design/systems/skills.md`). It is not a
 discipline of any other skill, and no progression is shared with
-another skill.
+another skill (codemap row: CM-systems-smithing).
 
 ## Settled: split identity — the forge rolls gear, Smithing makes metalwork
 

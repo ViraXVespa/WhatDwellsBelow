@@ -2,14 +2,16 @@
 
 Status: not started.
 
-Procedural floor generation and streaming at full-game breadth.
+Procedural floor generation and streaming at full-game breadth
+(codemap row: CM-systems-dungeon-generation).
 Settled stance: **port with rework** — a working generator with
 streaming is worth porting; the rework is the finite descent below,
 biome breadth, and DepthDriver tilesets instead of one-complex
 scope.
 
 Dungeon spaces are **code-built** (generated content), per the
-hybrid stance in `design/architecture.md` §12 — decided, not open.
+hybrid stance in `design/architecture.md` §12 — decided, not open
+(codemap row: CM-systems-dungeon-entry).
 
 ## Settled: a finite biome descent; the cycle is the endgame mode
 

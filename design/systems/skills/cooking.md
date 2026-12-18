@@ -5,7 +5,8 @@ Status: not started.
 Cooking is a **standalone making skill**: it has its own
 progression, like every other skill. The skill landscape as a
 whole is introduced in the skills door
-(`design/systems/skills.md`).
+(`design/systems/skills.md`) (codemap row:
+CM-systems-skills-cooking).
 
 An earlier framing of Cooking as a discipline of a Crafting
 umbrella was corrected by Vira on 2026-12-07 and is **not** the
@@ -21,10 +22,12 @@ Decided (Vira, 2026-12-07, design inbox and skills talk-through):
   ingredients for Cooking. The catch → ingredient → meal chain is
   a designed link between the two systems, not a coincidence of
   item lists. Fishing's side of the link is designed in
-  `design/systems/skills/fishing.md`.
+  `design/systems/skills/fishing.md` (codemap row:
+  CM-systems-skills-fishing).
 - **Farming feeds Cooking too:** the produce Farming grows is the
   other ingredient source (designed in
-  `design/systems/skills/farming.md`). Cooking sits downstream of
+  `design/systems/skills/farming.md`) (codemap row:
+  CM-systems-skills-farming). Cooking sits downstream of
   one gathering skill and one production skill.
 - Cooking has **no tool+kit pairing of its own**: the gathering
   tool+kit pairings and their per-run lock are an inventory

@@ -2,7 +2,8 @@
 
 Status: not started.
 
-In-run and per-run progression: how XP is earned, what a run's end
+In-run and per-run progression (codemap row:
+CM-systems-progression): how XP is earned, what a run's end
 does to it, the combat skills and weapon proficiencies, the XP
 curve, and the stat layer that telemetry and achievements read.
 Cross-run growth is designed separately in

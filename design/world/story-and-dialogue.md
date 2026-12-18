@@ -6,7 +6,8 @@ The full game **tells a story** — this is new scope. The
 demo had flavor lines only: story cutscenes and dialogue
 trees were explicit non-goals there. This doc owns the
 story's shape, the dialogue system that delivers it, and
-the mysteries the narrative is built on. **The story
+the mysteries the narrative is built on (codemap row:
+CM-world-story-and-dialogue). **The story
 itself — its answers, its beats, its cast beyond the
 carried three — is Vira's**, recorded here as she settles
 it; this doc settles the frame it must fit.
@@ -231,7 +232,7 @@ itself settled in `design/systems/localization.md`):
   referenced by its stable key.** Trees and pools hold
   keys and structure; the words live in the string tables.
   No dialogue text is baked into art, and none is embedded
-  in code.
+  in code (codemap row: CM-systems-loc).
 - This is what makes the accepted line-count cost
   tractable: a branch added in the source language enters
   the same pipeline (source strings out, translated sets

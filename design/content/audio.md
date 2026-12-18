@@ -2,7 +2,8 @@
 
 Status: not started.
 
-Music and sound for the full game. Settled stance: **rebuild
+Music and sound for the full game (codemap row: CM-content-audio).
+Settled stance: **rebuild
 around DepthDriver** — the demo's audio set is placeholder-grade
 (two music tracks and generation-era SFX names), DepthDriver's
 catalogue carries a `sound` action, and the demo never wired it:

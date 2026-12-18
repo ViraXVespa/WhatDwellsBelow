@@ -2,7 +2,8 @@
 
 Status: not started.
 
-How the full game is lit. Nothing about the approach is settled yet:
+How the full game is lit (codemap row: CM-graphics). Nothing about
+the approach is settled yet:
 Vira has decided the lighting is **evaluated, not carried over** — the
 demo's system is recorded below as the baseline reference, and one
 evaluation at DepthDriver-integration time decides what the full game

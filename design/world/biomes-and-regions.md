@@ -7,7 +7,8 @@ each**, boss placement, the endgame cycle — is settled in
 `design/systems/dungeon-generation.md` and is not restated
 here. This doc owns **the biomes themselves**: what a biome
 is, how the twenty are ordered, what differs from one to the
-next, and how the player enters and returns to them. The
+next, and how the player enters and returns to them (codemap
+row: CM-world-biomes-and-regions). The
 demo had no biomes at all — one underground complex — so
 nearly everything here is new scope; more biomes were an
 explicit demo non-goal.
