@@ -10,11 +10,23 @@
 # workstation judges with — and no job installs a published
 # copy (issue #806). The version each job reports is the
 # partner's core dist's, which is the coupled tree's version.
+#
+# Trigger discipline (issue #1010): the pull_request
+# trigger names no branch filter, so a stacked pull
+# request (one based on another pull request's branch)
+# draws the full run set by design; the push trigger
+# names this tree's default branch (main),
+# discovered when this file was generated, so a push
+# to any other branch draws no run here and a pull
+# request head draws exactly one run set. Regenerate
+# (`gameright setup ci --force`) if the default branch
+# is renamed.
 name: GameRight checks
 
 on:
   pull_request:
   push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -22,7 +34,6 @@ permissions:
 
 jobs:
   roadmap:
-    if: github.event_name != 'push' || github.ref_name == github.event.repository.default_branch
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -38,7 +49,7 @@ jobs:
           path: .coupling/GameRight
       - name: Install gameright (coupled tree)
         run: |
-          python3 tools/coupling.py setup --partner-path .coupling/GameRight --current --no-config
+          python3 tools/coupling.py setup --partner-path .coupling/GameRight --partner gameright --current --no-config
       - name: Report the installed gameright version
         run: |
           version=$(python3 -m pip show gameright | sed -n 's/^Version: //p')
@@ -53,7 +64,6 @@ jobs:
           gameright doc roadmap check --root .
 
   floor-check:
-    if: github.event_name != 'push' || github.ref_name == github.event.repository.default_branch
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -69,7 +79,7 @@ jobs:
           path: .coupling/GameRight
       - name: Install gameright (coupled tree)
         run: |
-          python3 tools/coupling.py setup --partner-path .coupling/GameRight --current --no-config
+          python3 tools/coupling.py setup --partner-path .coupling/GameRight --partner gameright --current --no-config
       - name: Report the installed gameright version
         run: |
           version=$(python3 -m pip show gameright | sed -n 's/^Version: //p')
@@ -108,7 +118,7 @@ jobs:
           path: .coupling/GameRight
       - name: Install gameright (coupled tree)
         run: |
-          python3 tools/coupling.py setup --partner-path .coupling/GameRight --current --no-config
+          python3 tools/coupling.py setup --partner-path .coupling/GameRight --partner gameright --current --no-config
       - name: Report the installed gameright version
         run: |
           version=$(python3 -m pip show gameright | sed -n 's/^Version: //p')
