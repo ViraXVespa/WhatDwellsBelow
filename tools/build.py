@@ -73,7 +73,7 @@ def godot_binary(explicit):
     raise BuildError(
         "no Godot binary found: pass --godot or set GODOT_BIN "
         "(the pipeline doc, protocol/itch-ship-pipeline.md, says "
-        "where the pinned 4.7.2 binary lives)"
+        "where the pinned 4.8 binary lives)"
     )
 
 
@@ -83,8 +83,8 @@ def godot_version(godot):
     )
     if out.returncode != 0:
         raise BuildError(f"the Godot binary at {godot} did not answer --version")
-    # "4.7.2.stable.official.ed1daf0bf" -> the templates folder is
-    # named "4.7.2.stable": the version triple plus the channel.
+    # "4.8.stable.official.6b1d9928d" -> the templates folder is
+    # named "4.8.stable": the version triple plus the channel.
     fields = out.stdout.strip().split(".")
     if len(fields) < 4:
         raise BuildError(f"unreadable Godot version string: {out.stdout.strip()!r}")

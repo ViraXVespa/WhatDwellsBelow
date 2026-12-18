@@ -24,7 +24,7 @@ backend = "sqlite"
 
 [export]
 target = "godot"
-godot_version = "4.7"    # the engine this game builds on (project.godot)
+godot_version = "4.8"    # the engine this game builds on (project.godot)
 canvas_px = 128          # size the game draws one frame or icon at
 source_px = 256          # size pictures are made at, before the finish pass (128/256 suit pixel art; raise both for painted or HD art)
 pixels_per_metre = 128

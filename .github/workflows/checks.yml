@@ -3,7 +3,7 @@ name: Godot — checks suite
 # Every PR runs the repo's test suite through its own door (README,
 # "Tests"): the Python suite in tests/, which drives the GDScript
 # behaviour checks (tests/*_check.gd) itself whenever GODOT_BIN
-# points at a Godot 4.7.2 binary. Until this workflow existed, no
+# points at a Godot 4.8 binary. Until this workflow existed, no
 # workflow referenced the check suite at all (issue #158) — CI
 # proved the game starts (boot smoke), never that it works.
 # The Godot download mirrors boot-smoke.yml: the pinned release,
@@ -21,9 +21,9 @@ jobs:
     name: Checks suite (Python + GDScript behaviour checks)
     runs-on: ubuntu-latest
     env:
-      GODOT_VERSION: 4.7.2-stable
-      GODOT_ZIP: Godot_v4.7.2-stable_linux.x86_64.zip
-      GODOT_BIN_NAME: Godot_v4.7.2-stable_linux.x86_64
+      GODOT_VERSION: 4.8-stable
+      GODOT_ZIP: Godot_v4.8-stable_linux.x86_64.zip
+      GODOT_BIN_NAME: Godot_v4.8-stable_linux.x86_64
     steps:
       # Step order follows issue #154's discipline (independent
       # steps shortest-first): the steps are a dependent chain —
