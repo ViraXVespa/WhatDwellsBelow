@@ -28,18 +28,18 @@ The Godot editor binary does not carry the export templates; they
 are a separate download of the same release, and an export without
 them fails. On this VM they were installed 2026-12-08:
 
-- Source: the official Godot 4.7.2-stable release,
-  `Godot_v4.7.2-stable_export_templates.tpz`, verified against the
+- Source: the official Godot 4.8-stable release,
+  `Godot_v4.8-stable_export_templates.tpz`, verified against the
   release's `SHA512-SUMS.txt` before use (the first download failed
   its checksum and was discarded; the verified file's SHA-512 is
   recorded in the PR that landed this pipeline).
 - Installed to the per-user templates folder the editor reads:
-  `~/.local/share/godot/export_templates/4.7.2.stable/`
+  `~/.local/share/godot/export_templates/4.8.stable/`
   (the `.tpz` is a zip; its `templates/` folder's contents go there,
   including `version.txt`).
 - The install lives under the home directory on purpose: it
   survives this VM's replacements, like the editor binary itself
-  (`~/.local/share/godot/Godot_v4.7.2-stable_linux.x86_64`).
+  (`~/.local/share/godot/Godot_v4.8-stable_linux.x86_64`).
 
 On any new build machine, repeat: download the templates `.tpz`
 for the pinned Godot version, verify its SHA-512, unpack into the

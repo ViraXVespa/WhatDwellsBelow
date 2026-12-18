@@ -26,11 +26,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
-      GODOT_VERSION: 4.7.2-stable
-      GODOT_ZIP: Godot_v4.7.2-stable_linux.x86_64.zip
-      GODOT_BIN_NAME: Godot_v4.7.2-stable_linux.x86_64
-      TEMPLATES_TPZ: Godot_v4.7.2-stable_export_templates.tpz
-      TEMPLATES_DIR: 4.7.2.stable
+      GODOT_VERSION: 4.8-stable
+      GODOT_ZIP: Godot_v4.8-stable_linux.x86_64.zip
+      GODOT_BIN_NAME: Godot_v4.8-stable_linux.x86_64
+      TEMPLATES_TPZ: Godot_v4.8-stable_export_templates.tpz
+      TEMPLATES_DIR: 4.8.stable
     steps:
       # Dependent chain, in order (issue #154): the checkout
       # precedes the downloads (actions/checkout cleans the
