@@ -115,11 +115,15 @@ upstream as **GameRight #339**). `.github/workflows/gameright.yml`
 therefore carries three hand-owned deviations from a fresh
 generation:
 
-- the **load-graph job is removed**: the doors/routes surface is
-  declined on the record of issue #135, and this tree declares
-  no doors for load-graph to check. If #135's revisit triggers
-  are ever met and doors are adopted, the job comes back by
-  regeneration, and this record is updated in the same PR.
+- the **load-graph job is removed** — RETIRED 2026-12-18: the
+  doors/routes surface is declined on the record of issue
+  #135, and this tree declares no doors for load-graph to
+  check; the current generator no longer emits the job for a
+  tree that declares no doors, so the removal is the
+  generation's own shape now and the hand edit is gone by
+  regeneration. If #135's revisit triggers are ever met and
+  doors are adopted, the job comes back by regeneration, and
+  this record is updated in the same PR.
 - the **file-cap job is removed**: superseded by the caps
   ratchet above, for the baseline reason given there.
 - the **script-cap job is removed**: the same ground as
@@ -151,6 +155,20 @@ shape is the coupling's business, not the drift check's. A
 bare `gameright setup ci --check` cannot express the recorded
 exceptions, which is why the check lives in a tool of this
 repo's own; the coupling that forces it is #339 upstream.
+
+**The 2026-12-18 regeneration.** The generator moved on
+GameRight's main after the 0.3.4 regeneration (the drift
+read on main stood at 4: the gameright.yml preamble, its
+floor-check and roadmap jobs, and the autorender file), so
+the pair was regenerated again from the coupled current
+GameRight tree and the standing removals re-applied —
+file-cap and script-cap out, the rest as generated. The
+autorender file's regenerated form carries the generator's
+current trigger discipline (the push trigger names the
+default branch) and its landing-cure delivery (a render that
+cannot push to the protected branch lands by pull request
+instead). Judged locally against the current GameRight
+checkout — not the stale sibling — drift reads 0.
 
 **The generated-CI reconciliation landed (issue #186,
 2026-12-16).** The pair (gameright.yml,
