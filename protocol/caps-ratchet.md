@@ -58,6 +58,34 @@ itself — the gap is the instruments' (a first-class size
 allowance is theirs to grow), and the separate file is this
 tree's answer until then.
 
+## The baseline the gate reads (issue #375)
+
+A gate that reads its baseline from the tree it judges can be
+satisfied by that tree: grow a file, re-mint its baseline (or
+add its allowance) in the same PR, and the old gate went
+green. So on a pull request the ratchet runs with
+`--base-ref`: the baseline and the allowances are read **as
+they stand on the base ref**, and the PR's files are judged
+against those. The checkout's own declaration files are read
+only to judge their changes as their own act:
+
+- an entry that shrank, or an entry or allowance that left,
+  is **banking** — reported as progress, and it takes effect
+  when it lands on the base;
+- an entry added or grown, or an allowance path added, is a
+  **raise** — refused, unless the declaration file carries
+  its record: a comment line of the form
+  `# raise: <path> — <reason> (issue #NNN)`, the local form of
+  GameRight's `--allow-raise` / `--raise-issue` discipline
+  (the reason and the issue, recorded beside the raise).
+
+A re-mint inside a PR therefore moves nothing for that PR:
+the gate never sees it. It takes effect when it lands on the
+base, where the next PR is judged against it. The local form
+(no `--base-ref`) still judges against the checkout, for a
+seat measuring its own tree; the gate's CI form is the
+base-ref one.
+
 ## Why a ratchet tool at all
 
 gameright 0.2.0's file-cap has no baseline mode: it judges every

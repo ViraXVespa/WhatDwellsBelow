@@ -28,17 +28,28 @@ design/caps-baseline.txt, the measured over-cap list from the
   would fork the pattern. The readers for both declaration
   files live in tools/caps_files.py.
 
+Judged against the base ref (--base-ref, issue #375): the
+baseline and allowances are read as they stand on that ref,
+never from the checkout under judgement — a PR cannot mint
+the baseline it is judged against. The checkout's own
+declaration changes are judged as their own act (the
+machinery lives in tools/caps_declarations.py): shrinking or
+leaving is banking; an entry or allowance added or grown is
+a raise, refused unless the declaration file carries its
+'# raise:' record. A re-mint inside a PR moves nothing for
+that PR; it takes effect when it lands on the base.
+
 Run it with the coupled gameright installed, the way
 .github/workflows/caps.yml does:
 
     python3 tools/caps_ratchet.py [--root .]
-    python3 tools/caps_ratchet.py --write-baseline   # re-mint the
-        baseline from the current tree (after a sweep lands, or
-        when a baselined file is deliberately re-measured)
+    python3 tools/caps_ratchet.py --root . --base-ref origin/main
+    python3 tools/caps_ratchet.py --write-baseline
+        # re-mint the baseline from the current tree
 
-Exit codes: 0 pass, 1 ratchet failure, 2 the check itself could
-not run (gameright missing, instruments errored, baseline
-unreadable) — a check that examined nothing never reports PASS.
+Exit codes: 0 pass, 1 ratchet failure, 2 the check itself
+could not run — a check that examined nothing never reports
+PASS.
 """
 
 import argparse
@@ -46,6 +57,11 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from caps_declarations import (  # noqa: E402
+    DeclarationError,
+    judge_declarations,
+    mint_baseline,
+)
 from caps_files import (  # noqa: E402
     is_coupled_path,
     parse_over,
@@ -56,23 +72,6 @@ from caps_files import (  # noqa: E402
 )
 
 BASELINE_REL = "design/caps-baseline.txt"
-
-BASELINE_HEADER = """\
-# Caps baseline — issue #157 step 2. One line per file over the
-# 10,000-byte floor declared in design/routes.yaml:
-# <bytes> TAB <path>, sorted by path.
-#
-# Measured {when} with gameright {version} over tree {tree}.
-# The ratchet (tools/caps_ratchet.py) fails on a file over the
-# floor that is not listed here, and on a listed file that has
-# grown past its recorded size; shrinking or dropping off the
-# list is sweep progress. The sweep direction is down: entries
-# leave this file as files are split, and nothing new joins it —
-# a new over-floor file belongs in a split, not in this list.
-# Re-mint after a sweep lands:
-#   python3 tools/caps_ratchet.py --write-baseline
-"""
-
 
 def _instruments():
     """(file_cap, script_cap) from the installed gameright, or None."""
@@ -165,8 +164,22 @@ def main(argv=None):
         action="store_true",
         help="re-mint design/caps-baseline.txt from the current tree",
     )
+    parser.add_argument(
+        "--base-ref",
+        default=None,
+        help="judge against this git ref's baseline and "
+        "allowances (the CI form on a pull request)",
+    )
     args = parser.parse_args(argv)
     root = Path(args.root).resolve()
+
+    if args.write_baseline and args.base_ref:
+        print(
+            "caps ratchet could not run: --write-baseline re-mints "
+            "from the checkout and takes no --base-ref."
+        )
+        print("RESULT FAIL error=mode-conflict")
+        return 2
 
     try:
         measured = measure(root)
@@ -183,40 +196,28 @@ def main(argv=None):
         print("RESULT FAIL error=gameright-missing")
         return 2
     over, dupes, strays, fields = measured
-    try:
-        allowed = read_size_allow(root)
-    except (OSError, ValueError) as exc:
-        print(f"caps ratchet could not run: {exc}")
-        print("RESULT FAIL error=size-allow-unreadable")
-        return 2
+
+    decl_failures, decl_progress = [], []
+    baseline = None
+    if args.base_ref:
+        try:
+            baseline, allowed, decl_failures, decl_progress = (
+                judge_declarations(root, args.base_ref)
+            )
+        except DeclarationError as exc:
+            print(f"caps ratchet could not run: {exc}")
+            print(f"RESULT FAIL error={exc.code}")
+            return 2
+    else:
+        try:
+            allowed = read_size_allow(root)
+        except (OSError, ValueError) as exc:
+            print(f"caps ratchet could not run: {exc}")
+            print("RESULT FAIL error=size-allow-unreadable")
+            return 2
 
     if args.write_baseline:
-        import datetime
-        import importlib.metadata
-        import subprocess
-
-        version = importlib.metadata.version("gameright")
-        try:
-            tree = subprocess.run(
-                ["git", "rev-parse", "HEAD"],
-                cwd=root, capture_output=True, text=True, check=True,
-            ).stdout.strip()
-        except (OSError, subprocess.CalledProcessError):
-            tree = "working tree (no git HEAD)"
-        baseline_path = root / BASELINE_REL
-        body = "".join(
-            f"{over[p]}\t{p}\n" for p in sorted(over) if p not in allowed
-        )
-        baseline_path.write_text(
-            BASELINE_HEADER.format(
-                when=datetime.date.today().isoformat(),
-                version=version,
-                tree=tree,
-            )
-            + body,
-            encoding="utf-8",
-        )
-        minted = len([p for p in over if p not in allowed])
+        minted = mint_baseline(root, over, allowed)
         print(
             f"wrote {BASELINE_REL}: {minted} over-cap file(s), "
             f"{len(dupes)} dupe row(s), {len(strays)} stray(s)"
@@ -224,24 +225,27 @@ def main(argv=None):
         print(f"RESULT PASS action=write-baseline over={minted}")
         return 0
 
-    baseline_path = root / BASELINE_REL
-    if not baseline_path.is_file():
-        print(
-            f"caps ratchet could not run: {BASELINE_REL} is missing — "
-            "the baseline is the ratchet's other input; mint it with "
-            "--write-baseline from a measured tree."
-        )
-        print("RESULT FAIL error=baseline-missing")
-        return 2
-    try:
-        baseline = read_baseline(baseline_path)
-    except (OSError, ValueError) as exc:
-        print(f"caps ratchet could not run: {exc}")
-        print("RESULT FAIL error=baseline-unreadable")
-        return 2
+    if baseline is None:
+        baseline_path = root / BASELINE_REL
+        if not baseline_path.is_file():
+            print(
+                f"caps ratchet could not run: {BASELINE_REL} is missing — "
+                "the baseline is the ratchet's other input; mint it with "
+                "--write-baseline from a measured tree."
+            )
+            print("RESULT FAIL error=baseline-missing")
+            return 2
+        try:
+            baseline = read_baseline(baseline_path)
+        except (OSError, ValueError) as exc:
+            print(f"caps ratchet could not run: {exc}")
+            print("RESULT FAIL error=baseline-unreadable")
+            return 2
 
     failures, progress = diff_baseline(root, baseline, over, dupes, strays,
                                        allowed)
+    failures = decl_failures + failures
+    progress = decl_progress + progress
     for line in failures:
         print("FAIL\t" + line)
     for line in progress:

@@ -6,8 +6,11 @@ over-cap file fails, a baselined file that grew fails, a dupe or
 stray row fails, and shrinkage / dropping under the floor /
 removal are progress, never failures. The baseline reader takes
 exactly the minted format and refuses a malformed line. The
-drift splitter takes a generated workflow apart into preamble +
-job blocks the way the check compares them.
+declaration diff (issue #375) judges a PR's own baseline and
+allowance changes against the base declarations: banking is
+progress, and a raise stands only with its recorded reason and
+issue. The drift splitter takes a generated workflow apart
+into preamble + job blocks the way the check compares them.
 """
 
 import importlib.util
@@ -26,6 +29,8 @@ def _load(name, rel):
 
 
 caps = _load("caps_ratchet", "tools/caps_ratchet.py")
+decl = _load("caps_declarations", "tools/caps_declarations.py")
+files = _load("caps_files", "tools/caps_files.py")
 drift = _load("ci_drift_check", "tools/ci_drift_check.py")
 
 
@@ -106,6 +111,101 @@ class RatchetDiffTests(unittest.TestCase):
             ["STRAY\telsewhere/c.gd"],
         )
         self.assertEqual(len(failures), 2)
+
+
+class RaiseRecordTests(unittest.TestCase):
+    def test_reads_a_recorded_raise(self):
+        records = files.parse_raise_records(
+            "# raise: game/a.gd — the boss table is generated "
+            "(issue #999)\n12000\tgame/a.gd\n",
+            "baseline",
+        )
+        self.assertEqual(
+            records, {"game/a.gd": ("the boss table is generated", 999)}
+        )
+
+    def test_ignores_other_comments(self):
+        records = files.parse_raise_records(
+            "# Caps baseline — one line per file.\n# Re-mint:\n"
+            "#   python3 tools/caps_ratchet.py --write-baseline\n",
+            "baseline",
+        )
+        self.assertEqual(records, {})
+
+    def test_refuses_a_record_without_reason_or_issue(self):
+        with self.assertRaises(ValueError):
+            files.parse_raise_records("# raise: game/a.gd\n", "baseline")
+        with self.assertRaises(ValueError):
+            files.parse_raise_records(
+                "# raise: game/a.gd — no issue named\n", "baseline"
+            )
+
+
+class DeclarationDiffTests(unittest.TestCase):
+    """The PR's own declaration changes, judged against the base
+    declarations (issue #375): banking is progress, a raise
+    stands only with its record."""
+
+    def diff(self, base_b, base_a, pr_b, pr_a, b_raises=None, a_raises=None):
+        return decl.diff_declarations(
+            base_b, base_a, pr_b, pr_a, b_raises or {}, a_raises or {}
+        )
+
+    def test_unchanged_declarations_are_silent(self):
+        failures, progress = self.diff(
+            {"game/a.gd": 12000}, {"tools/coupling.py"},
+            {"game/a.gd": 12000}, {"tools/coupling.py"},
+        )
+        self.assertEqual(failures, [])
+        self.assertEqual(progress, [])
+
+    def test_re_minted_baseline_does_not_acquit_growth(self):
+        # The PR grew the entry to match a grown file: the entry's
+        # own raise is refused without a record.
+        failures, _ = self.diff(
+            {"game/a.gd": 12000}, set(), {"game/a.gd": 13000}, set()
+        )
+        self.assertEqual(len(failures), 1)
+        self.assertIn("BASELINE RAISE", failures[0])
+
+    def test_new_entry_without_record_fails(self):
+        failures, _ = self.diff({}, set(), {"game/a.gd": 12000}, set())
+        self.assertEqual(len(failures), 1)
+        self.assertIn("BASELINE RAISE", failures[0])
+
+    def test_recorded_raise_stands_as_progress(self):
+        failures, progress = self.diff(
+            {"game/a.gd": 12000}, set(), {"game/a.gd": 13000}, set(),
+            b_raises={"game/a.gd": ("generated table", 999)},
+        )
+        self.assertEqual(failures, [])
+        self.assertEqual(len(progress), 1)
+        self.assertIn("RAISE RECORDED", progress[0])
+        self.assertIn("issue #999", progress[0])
+
+    def test_shrunk_and_removed_entries_are_progress(self):
+        failures, progress = self.diff(
+            {"game/a.gd": 12000, "game/b.gd": 11000}, set(),
+            {"game/a.gd": 11000}, set(),
+        )
+        self.assertEqual(failures, [])
+        self.assertEqual(len(progress), 2)
+
+    def test_added_allowance_without_record_fails(self):
+        failures, _ = self.diff(
+            {}, {"tools/coupling.py"}, {}, {"tools/coupling.py", "game/big.gd"}
+        )
+        self.assertEqual(len(failures), 1)
+        self.assertIn("ALLOWANCE RAISE", failures[0])
+
+    def test_recorded_allowance_stands_and_removal_is_progress(self):
+        failures, progress = self.diff(
+            {}, {"tools/coupling.py", "game/old.gd"}, {},
+            {"tools/coupling.py", "game/new.gd"},
+            a_raises={"game/new.gd": ("carried byte-identically", 998)},
+        )
+        self.assertEqual(failures, [])
+        self.assertEqual(len(progress), 2)
 
 
 class DriftSplitTests(unittest.TestCase):
