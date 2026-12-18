@@ -36,12 +36,27 @@ jobs:
       # precedes the downloads (actions/checkout cleans the
       # workspace), the templates install consumes the verified
       # download, and each later step consumes the earlier ones.
+      # The cache restore (issue #162 S7) stands in the
+      # downloads' place in the chain — it writes both archives
+      # into the workspace, so it follows the checkout — and the
+      # sums file is fetched fresh on every run: cached archives
+      # are verified against it exactly as downloaded ones are.
       - uses: actions/checkout@v4
+      - name: Restore the Godot zip and templates from cache
+        id: godot-cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ${{ env.GODOT_ZIP }}
+            ${{ env.TEMPLATES_TPZ }}
+          key: godot-${{ env.GODOT_VERSION }}-linux-x86_64-with-templates
       - name: Download and verify Godot ${{ env.GODOT_VERSION }}
         run: |
           set -euo pipefail
           base="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}"
-          curl -fsSL -o "$GODOT_ZIP" "$base/$GODOT_ZIP"
+          if [ "${{ steps.godot-cache.outputs.cache-hit }}" != "true" ]; then
+            curl -fsSL -o "$GODOT_ZIP" "$base/$GODOT_ZIP"
+          fi
           curl -fsSL -o SHA512-SUMS.txt "$base/SHA512-SUMS.txt"
           grep "$GODOT_ZIP" SHA512-SUMS.txt | sha512sum -c -
           unzip -q "$GODOT_ZIP"
@@ -52,7 +67,9 @@ jobs:
         run: |
           set -euo pipefail
           base="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}"
-          curl -fsSL -o "$TEMPLATES_TPZ" "$base/$TEMPLATES_TPZ"
+          if [ "${{ steps.godot-cache.outputs.cache-hit }}" != "true" ]; then
+            curl -fsSL -o "$TEMPLATES_TPZ" "$base/$TEMPLATES_TPZ"
+          fi
           grep "$TEMPLATES_TPZ" SHA512-SUMS.txt | sha512sum -c -
           dest="$HOME/.local/share/godot/export_templates/$TEMPLATES_DIR"
           mkdir -p "$dest"

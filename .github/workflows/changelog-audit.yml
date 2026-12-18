@@ -20,8 +20,22 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
+      # The shallowest fetch the tool actually needs (issue
+      # #162 S7, verified against tools/changelog.py): check-push
+      # diffs the push's two endpoints, before..after — two
+      # commits and their trees, no merge-base. The checkout
+      # carries 'after'; 'before' is fetched on its own, one
+      # deep. If that fetch cannot answer (an endpoint the
+      # server will not serve by SHA), the branch is fetched in
+      # full, so the audit's ground is never weaker than the
+      # full-history form it replaces. A branch-creating push
+      # has no 'before' — the tool answers it without git, and
+      # the fetch is skipped.
+      - name: Fetch the push's first endpoint
+        if: github.event.before != '0000000000000000000000000000000000000000'
+        run: |
+          git fetch --no-tags --depth=1 origin "${{ github.event.before }}" || \
+            git fetch --no-tags origin "+refs/heads/main:refs/remotes/origin/main"
       - name: Audit the push for its changelog entry
         id: audit
         run: |

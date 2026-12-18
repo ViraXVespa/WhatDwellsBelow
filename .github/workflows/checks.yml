@@ -30,8 +30,18 @@ jobs:
       # the checkout must precede the download (actions/checkout
       # cleans the workspace; see boot-smoke.yml's note, proved on
       # PR #155), and the suite consumes both the tree and the
-      # verified binary. Keep this order.
+      # verified binary. Keep this order. The cache restore
+      # (issue #162 S7) stands in the download's place in the
+      # chain, and the sums file is fetched fresh on every run —
+      # the cached zip is verified against it exactly as a
+      # downloaded one is.
       - uses: actions/checkout@v4
+      - name: Restore the Godot zip from cache
+        id: godot-cache
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.GODOT_ZIP }}
+          key: godot-${{ env.GODOT_VERSION }}-linux-x86_64
       # The coupling's CI form (protocol/coupling.md): the
       # DepthDriver partner checked out at its main, transiently,
       # so the suite's provenance checks read the real tree.
@@ -47,7 +57,9 @@ jobs:
         run: |
           set -euo pipefail
           base="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}"
-          curl -fsSL -o "$GODOT_ZIP" "$base/$GODOT_ZIP"
+          if [ "${{ steps.godot-cache.outputs.cache-hit }}" != "true" ]; then
+            curl -fsSL -o "$GODOT_ZIP" "$base/$GODOT_ZIP"
+          fi
           curl -fsSL -o SHA512-SUMS.txt "$base/SHA512-SUMS.txt"
           grep "$GODOT_ZIP" SHA512-SUMS.txt | sha512sum -c -
           unzip -q "$GODOT_ZIP"
