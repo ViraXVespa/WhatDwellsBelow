@@ -1,7 +1,7 @@
 extends SceneTree
 
 ## Hub construction + guild upgrades check (design/world/
-## hub.md; design/systems/economy.md). Headless and
+## hub.md, CM-world-hub; design/systems/economy.md). Headless and
 ## deterministic: run with
 ##   godot --headless --script tests/hub_construction_check.gd
 ## Exit code 0 and "WDB HUB CHECK OK" on success.

@@ -2,8 +2,8 @@ extends SceneTree
 
 ## Behavioural check for the ability-set swap (design/systems/
 ## input.md — the full gameplay map and Vira's 2026-12-14
-## set-swap ruling; design/systems/combat.md — the equipped
-## special). Split out of combat_check.gd, which sits at its
+## set-swap ruling; design/systems/combat.md, CM-systems-combat
+## — the equipped special). Split out of combat_check.gd, which sits at its
 ## caps baseline (the shot_artifact_check precedent).
 ##
 ## The ruling, case by case: the swap changes the LB/RB

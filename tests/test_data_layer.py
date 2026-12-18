@@ -1,4 +1,5 @@
-"""Tests for the game-side data layer (roadmap item 2.2).
+"""Tests for the game-side data layer (design/architecture.md
+§3, CM-systems-game-data; roadmap item 2.2).
 
 The layer's discipline is mechanical: per-subject files and named
 sets under declared schemas, validated by tools/validate_data.py

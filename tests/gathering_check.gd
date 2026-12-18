@@ -1,7 +1,10 @@
 extends SceneTree
 
 ## Gathering mechanics check (design/systems/skills.md and the
-## four gathering skill docs). Headless and deterministic:
+## four gathering skill docs — fishing.md, woodcutting.md,
+## mining.md, foraging.md; CM-systems-skills-fishing,
+## CM-systems-woodcutting, CM-systems-mining,
+## CM-systems-skills-foraging). Headless and deterministic:
 ## run with
 ##   godot --headless --script tests/gathering_check.gd
 ## Exit code 0 and "WDB GATHERING CHECK OK" on success.

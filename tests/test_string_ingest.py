@@ -1,5 +1,6 @@
 """Tests for tools/ingest_strings.py — the subject-string ingest
-(roadmap item 3.3; the text-key junction in
+(design/systems/localization.md, CM-systems-loc; roadmap item
+3.3; the text-key junction in
 design/content/content-pipeline.md).
 
 Two halves, matching how this repo verifies everything else:

@@ -1,5 +1,6 @@
 """Checks for the export contract and the single export reader
-(roadmap items 1.3 + 1.4; design/content/content-pipeline.md).
+(roadmap items 1.3 + 1.4; design/content/content-pipeline.md,
+CM-content).
 
 The contract is settled: three documents — the index
 (`dd.export.index/1`), one subject document per exported subject
