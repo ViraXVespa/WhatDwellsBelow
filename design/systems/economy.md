@@ -3,7 +3,8 @@
 Status: not started.
 
 Currencies, resources, vendors, and sinks at full-game depth:
-what the player earns, what it is for, and where it drains away.
+what the player earns, what it is for, and where it drains away
+(codemap row: CM-systems-economy).
 The economy feeds hub growth (`design/world/hub.md`) and the
 forge (`design/systems/inventory-and-gear.md`), and it is bounded
 by the progression shape in `design/systems/progression.md` and

@@ -2,7 +2,8 @@
 
 Status: not started.
 
-The combat core: feel, hits, and weapons. Settled stance: **port with
+The combat core: feel, hits, and weapons (codemap row:
+CM-systems-combat). Settled stance: **port with
 rework** — the demo's tuned feel is the game's identity and is expensive
 to rediscover; the rework is DepthDriver-fed data and full-game scale.
 

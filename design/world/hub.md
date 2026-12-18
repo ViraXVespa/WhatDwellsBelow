@@ -8,14 +8,15 @@ grown. The demo's hub was Placeholdia, a static camp; its unit
 structure carries (below), and the rework is the growth
 dimension the demo explicitly excluded. The hub is an
 **authored scene** (a structured space), per the hybrid stance
-in `design/architecture.md` §12 — decided, not open.
+in `design/architecture.md` §12 — decided, not open (codemap
+row: CM-ui-spaces).
 
 This doc owns the place: its units, its growth shape, and its
 surfaces. What growth costs belongs to
 `design/systems/economy.md`; what growth means across a
 campaign belongs to `design/systems/meta-progression.md`;
 which character the growth belongs to is settled in
-`design/systems/save.md`.
+`design/systems/save.md` (codemap row: CM-world-hub).
 
 ## Settled: Vylenheim is a growing guild foothold, per character
 

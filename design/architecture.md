@@ -28,9 +28,9 @@ Design docs never name code file paths; they reference codemap rows in
   second content pipeline and no bridge format; the demo ran three
   pipelines in parallel and only the legacy one ever carried content —
   that ambiguity does not get inherited.
-- A single reader consumes the export. No system reads content from
-  anywhere else, and no art is referenced by ad-hoc paths the way the
-  demo's shipped sprites were.
+- A single reader consumes the export (codemap row: CM-content). No
+  system reads content from anywhere else, and no art is referenced by
+  ad-hoc paths the way the demo's shipped sprites were.
 - DepthDriver is a submodule of this repo (added when the build starts),
   editable in place so real-use issues can be fixed on the spot; those
   fixes land back in DepthDriver through DepthDriver's own PR process.
@@ -42,8 +42,8 @@ Design docs never name code file paths; they reference codemap rows in
   subjects; tuning a subject is a `dd` MCP call, not a repo hop.
 - **Gamewide data, and anything not tied to a specific subject, lives in
   this repo** as per-subject data files with a schema and a lookup
-  command — never as giant code-as-data tables of the kind the demo's
-  balance schemas became.
+  command (codemap row: CM-systems-game-data) — never as giant
+  code-as-data tables of the kind the demo's balance schemas became.
 - If a piece of data's home is unclear, the test is attachment: is it
   about a DepthDriver subject, or about the game? The doc that introduces
   the data names which side it lands on and why.

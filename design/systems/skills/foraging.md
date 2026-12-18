@@ -5,7 +5,8 @@ Status: not started.
 Foraging is a **standalone gathering skill** — a dungeon gather
 system, practised in the dungeon alongside the other gathering
 skills, with its own progression. The skill landscape as a whole
-is introduced in the skills door (`design/systems/skills.md`).
+is introduced in the skills door (`design/systems/skills.md`)
+(codemap row: CM-systems-skills-foraging).
 
 ## Settled: Foraging is the fourth gathering skill
 

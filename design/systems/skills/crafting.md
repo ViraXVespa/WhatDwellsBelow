@@ -5,7 +5,8 @@ Status: not started.
 Crafting is a **standalone making skill**: it has its own
 progression, like every other skill. The skill landscape as a
 whole is introduced in the skills door
-(`design/systems/skills.md`).
+(`design/systems/skills.md`) (codemap row:
+CM-systems-skills-crafting).
 
 An earlier framing of Crafting as an umbrella skill over
 disciplines (Smithing, Cooking, Kit-making) was corrected by Vira
@@ -73,7 +74,8 @@ Decided (Vira, 2026-12-07, design inbox and skills talk-through):
 
 - The gathering equipment splits across two making skills:
   **Smithing makes the gathering tools** (its list is designed in
-  `design/systems/skills/smithing.md`), and **Crafting makes the
+  `design/systems/skills/smithing.md`) (codemap row:
+  CM-systems-smithing), and **Crafting makes the
   kits** that pair with them. Neither skill does the other's half
   of the pair.
 
