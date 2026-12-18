@@ -8,6 +8,11 @@ name: Caps ratchet
 # baselined file that grew past its recorded size fails, and so
 # do new duplicate basenames and scripts outside the declared
 # code roots. The baseline is the sweep list: it only shrinks.
+# On a pull request the baseline and allowances are read from
+# the base ref, not the checkout (issue #375): a PR cannot mint
+# the baseline it is judged against, and its own declaration
+# changes are judged as their own act — a raise stands only
+# with its recorded reason and issue, or it is refused.
 # See protocol/caps-ratchet.md.
 #
 # The gameright tooling runs from the coupled GameRight tree
@@ -45,8 +50,14 @@ jobs:
           git config coupling.depthdriver.path "$GITHUB_WORKSPACE/.coupling/DepthDriver"
           git config coupling.gameright.path "$GITHUB_WORKSPACE/.coupling/GameRight"
           python3 tools/coupling.py setup --no-config --current
-      - name: Run the caps ratchet against the baseline
-        run: python3 tools/caps_ratchet.py --root .
+      - name: Run the caps ratchet against the base baseline
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            git fetch --no-tags --depth=1 origin "+refs/heads/${{ github.base_ref }}:refs/remotes/origin/${{ github.base_ref }}"
+            python3 tools/caps_ratchet.py --root . --base-ref "origin/${{ github.base_ref }}"
+          else
+            python3 tools/caps_ratchet.py --root .
+          fi
 
   contracts:
     # The CLI contracts check (issue #186): the generated pair no
