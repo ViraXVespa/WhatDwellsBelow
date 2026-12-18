@@ -6,7 +6,7 @@ Woodcutting is a **standalone gathering skill** with its own
 progression — one of the four gathering skills in the landscape
 the skills door doc states (`design/systems/skills.md`). It is a
 dungeon gather system: the player takes it into the dungeon with
-a tool and its paired kit.
+a tool and its paired kit (codemap row: CM-systems-woodcutting).
 
 ## Settled
 

@@ -6,7 +6,8 @@ Farming is a **standalone production skill** — the landscape's
 one production skill, with its own progression, like every other
 skill. Unlike the gathering skills it is not practised in the
 dungeon: it works at the hub. The skill landscape as a whole is
-introduced in the skills door (`design/systems/skills.md`).
+introduced in the skills door (`design/systems/skills.md`)
+(codemap row: CM-systems-skills-farming).
 
 ## Settled: Farming grows resources for Cooking and Crafting, on a clock, at Vylenheim
 
