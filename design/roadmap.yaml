@@ -562,3 +562,8 @@ items:
     milestone: M4
     issue: 167
     status: planned
+  - id: credit-splash
+    title: The credit splash and boot sequence, built to the ported design
+    milestone: M7
+    issue: 392
+    status: planned
