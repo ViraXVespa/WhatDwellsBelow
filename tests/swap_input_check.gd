@@ -1,7 +1,8 @@
 extends SceneTree
 
 ## Behavioural check for the set-swap input (design/systems/
-## input.md — Vira's 2026-12-14 set-swap ruling, card 3).
+## input.md, CM-systems-input — Vira's 2026-12-14 set-swap
+## ruling, card 3).
 ## Split out of input_service_check.gd, which sits at its caps
 ## baseline (the shot_artifact_check precedent).
 ##

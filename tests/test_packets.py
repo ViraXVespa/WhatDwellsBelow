@@ -1,4 +1,6 @@
-"""Tests for the state-packet artifacts (roadmap item 8.1).
+"""Tests for the state-packet artifacts
+(design/systems/state-packets.md, CM-systems-state-packets;
+roadmap item 8.1).
 
 The packet contract's mechanical half: the schema at
 playtest/packets/packet.schema.json, the golden fixtures beside it,

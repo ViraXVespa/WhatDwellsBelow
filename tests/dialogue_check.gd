@@ -1,7 +1,8 @@
 extends SceneTree
 
 ## Story state + dialogue runtime check
-## (design/world/story-and-dialogue.md; DepthDriver's
+## (design/world/story-and-dialogue.md,
+## CM-world-story-and-dialogue; DepthDriver's
 ## docs/design/interaction-history.md). Headless and
 ## deterministic: run with
 ##   godot --headless --script tests/dialogue_check.gd

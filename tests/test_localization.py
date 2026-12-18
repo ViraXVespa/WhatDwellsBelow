@@ -1,4 +1,5 @@
-"""Checks for the localization string layer (design/systems/localization.md).
+"""Checks for the localization string layer
+(design/systems/localization.md, CM-systems-loc).
 
 Two halves, matching how this repo verifies everything else:
 

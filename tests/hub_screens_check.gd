@@ -2,7 +2,8 @@ extends SceneTree
 
 ## Behavioural check for the hub screens (design/ui/menus-and-hud.md,
 ## the closed menu inventory; design/systems/quests.md;
-## design/ui/character-creation.md; design/world/hub.md):
+## design/ui/character-creation.md; design/world/hub.md;
+## CM-ui-menus-and-hud, CM-ui-spaces):
 ## the notice board over the quest store, the character roster
 ## home over RosterService, and the title screen's completed
 ## inventory.

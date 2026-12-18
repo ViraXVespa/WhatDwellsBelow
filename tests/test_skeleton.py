@@ -1,4 +1,6 @@
-"""Structural checks for the Godot project skeleton.
+"""Structural checks for the Godot project skeleton
+(CM-systems-boot, CM-ui-spaces, CM-systems-dungeon-entry,
+CM-content-depthdriver).
 
 These tests guard the skeleton's load-bearing shapes — the project
 boots from the boot scene, the hybrid scene split holds (authored

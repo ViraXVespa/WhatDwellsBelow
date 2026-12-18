@@ -2,7 +2,9 @@ extends SceneTree
 
 ## Making skills check (design/systems/skills.md and the four
 ## making skill docs — crafting.md, smithing.md, cooking.md,
-## alchemy.md). Headless and deterministic: run with
+## alchemy.md; CM-systems-smithing, CM-systems-skills-crafting,
+## CM-systems-skills-cooking, CM-systems-skills-alchemy).
+## Headless and deterministic: run with
 ##   godot --headless --script tests/making_check.gd
 ## Exit code 0 and "WDB MAKING CHECK OK" on success.
 ##

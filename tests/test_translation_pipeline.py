@@ -1,4 +1,6 @@
-"""Tests for the automated translation pipeline (roadmap item 3.2).
+"""Tests for the automated translation pipeline
+(design/systems/localization.md, CM-systems-loc; roadmap item
+3.2).
 
 Run from the repo root:  python3 -m unittest discover -s tests
 

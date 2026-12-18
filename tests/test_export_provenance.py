@@ -1,6 +1,8 @@
-"""The produced fixture's provenance (split out of
-tests/test_export_reader.py, which sits at its caps baseline —
-the split is this repo's standing answer to a file at its line).
+"""The produced fixture's provenance for the single export
+reader (design/content/content-pipeline.md, CM-content),
+split out of tests/test_export_reader.py, which sits at its
+caps baseline — the split is this repo's standing answer to a
+file at its line).
 
 The fixture in tests/fixtures/export-pinned is a real DepthDriver
 export, produced at the commit its README names. Under the
