@@ -4,7 +4,8 @@ Status: not started.
 
 This is the **door doc for the skill system**: it states the
 skill landscape and the rules true of skills as a whole, and
-points to the individual doc for each skill. Open the skill's
+points to the individual doc for each skill (codemap row:
+CM-systems-skills). Open the skill's
 own doc for its design; this doc owns only the landscape and the
 shared rules.
 

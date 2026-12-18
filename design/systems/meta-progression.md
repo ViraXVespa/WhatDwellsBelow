@@ -3,7 +3,8 @@
 Status: not started.
 
 Cross-run permanent growth: what the player keeps and builds
-across runs. **New for the full game** — this was an explicit
+across runs (codemap row: CM-systems-meta-progression). **New
+for the full game** — this was an explicit
 demo non-goal, so there is no demo system to port; this is
 fresh design.
 

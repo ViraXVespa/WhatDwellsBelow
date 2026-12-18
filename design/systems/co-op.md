@@ -13,7 +13,7 @@ the flow legs and session scoping in
 `design/systems/progression.md`, the spawn ecology in
 `design/systems/enemy-ai.md`, the save shape in
 `design/systems/save.md` — and this doc states the co-op law
-those docs are implemented under.
+those docs are implemented under (codemap row: CM-systems-co-op).
 
 ## Settled: co-op lives in the run — the host model is runs only
 

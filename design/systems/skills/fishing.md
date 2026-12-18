@@ -6,7 +6,8 @@ Fishing is a **standalone gathering skill** — one of the four
 gathering skills the player takes into the dungeon with a tool
 and its paired kit. It has its own progression, like every other
 skill. The skill landscape as a whole is introduced in the
-skills door (`design/systems/skills.md`).
+skills door (`design/systems/skills.md`) (codemap row:
+CM-systems-skills-fishing).
 
 ## Settled: Fishing is a system, and it feeds Cooking
 
@@ -43,7 +44,8 @@ Decided (Vira, 2026-12-07, design inbox):
   water is not a feature of this system: it is a requirement
   folded into the dungeon-generation retune at DepthDriver
   integration time, recorded in
-  `design/systems/dungeon-generation.md`. This doc states the
+  `design/systems/dungeon-generation.md` (codemap row:
+  CM-systems-dungeon-generation). This doc states the
   need; the retune owns the placement.
 - Fishing's equipment — the tool and its paired Tackle Box — and
   the rule that the tool+kit loadout is locked before a run are

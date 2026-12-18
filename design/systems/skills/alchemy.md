@@ -5,7 +5,8 @@ Status: not started.
 Alchemy is a **standalone making skill** — one of the nine
 skills, with its own progression, like every other skill. The
 skill landscape as a whole is introduced in the skills door
-(`design/systems/skills.md`).
+(`design/systems/skills.md`) (codemap row:
+CM-systems-skills-alchemy).
 
 ## Settled: Alchemy crafts the potions
 
