@@ -45,6 +45,16 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+          # The pip cache (issue #162 S7): the coupling install
+          # below downloads the partners' dependencies from PyPI
+          # on every run. The cache is keyed on the partners' own
+          # dependency declarations, checked out above — when a
+          # partner's dependencies move, the key moves with them.
+          cache: pip
+          cache-dependency-path: |
+            .coupling/GameRight/pyproject.toml
+            .coupling/GameRight/packages/*/pyproject.toml
+            .coupling/DepthDriver/pyproject.toml
       - name: Couple the partners
         run: |
           git config coupling.depthdriver.path "$GITHUB_WORKSPACE/.coupling/DepthDriver"
@@ -83,6 +93,16 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+          # The pip cache (issue #162 S7): the coupling install
+          # below downloads the partners' dependencies from PyPI
+          # on every run. The cache is keyed on the partners' own
+          # dependency declarations, checked out above — when a
+          # partner's dependencies move, the key moves with them.
+          cache: pip
+          cache-dependency-path: |
+            .coupling/GameRight/pyproject.toml
+            .coupling/GameRight/packages/*/pyproject.toml
+            .coupling/DepthDriver/pyproject.toml
       - name: Couple the partners
         run: |
           git config coupling.depthdriver.path "$GITHUB_WORKSPACE/.coupling/DepthDriver"

@@ -32,13 +32,26 @@ jobs:
       # downloaded binary (proved by a failed run of the swapped
       # order on PR #155). The four steps are a dependent chain:
       # the import consumes both the tree and $GODOT_BIN, and the
-      # smoke consumes the import. Keep this order.
+      # smoke consumes the import. Keep this order. The cache
+      # restore (issue #162 S7) stands in the download's place in
+      # the chain: it writes the zip into the workspace, so it
+      # follows the checkout for the same reason, and the sums
+      # file is fetched fresh on every run — the cached zip is
+      # verified against it exactly as a downloaded one is.
       - uses: actions/checkout@v4
+      - name: Restore the Godot zip from cache
+        id: godot-cache
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.GODOT_ZIP }}
+          key: godot-${{ env.GODOT_VERSION }}-linux-x86_64
       - name: Download and verify Godot ${{ env.GODOT_VERSION }}
         run: |
           set -euo pipefail
           base="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}"
-          curl -fsSL -o "$GODOT_ZIP" "$base/$GODOT_ZIP"
+          if [ "${{ steps.godot-cache.outputs.cache-hit }}" != "true" ]; then
+            curl -fsSL -o "$GODOT_ZIP" "$base/$GODOT_ZIP"
+          fi
           curl -fsSL -o SHA512-SUMS.txt "$base/SHA512-SUMS.txt"
           grep "$GODOT_ZIP" SHA512-SUMS.txt | sha512sum -c -
           unzip -q "$GODOT_ZIP"
