@@ -11,6 +11,16 @@
 # a new over-floor file belongs in a split, not in this list.
 # Re-mint after a sweep lands:
 #   python3 tools/caps_ratchet.py --write-baseline
+#
+# Recorded raises (issue #375's form — a raise stands only
+# with its record):
+# raise: tests/dialogue_check.gd — codemap citation added to the suite header (issue #373)
+# raise: tests/gathering_check.gd — codemap citations added to the suite header (issue #373)
+# raise: tests/hub_construction_check.gd — codemap citation added to the suite header (issue #373)
+# raise: tests/hub_screens_check.gd — codemap citations added to the suite header (issue #373)
+# raise: tests/making_check.gd — codemap citations added to the suite header (issue #373)
+# raise: tests/test_data_layer.py — codemap citation added to the suite header (issue #373)
+# raise: tests/test_translation_pipeline.py — codemap citation added to the suite header (issue #373)
 23963	game/combat/player_combat.gd
 12922	game/debug/step_ops.gd
 15669	game/enemies/enemy_brain.gd
@@ -42,16 +52,16 @@
 14728	game/ui/recap.gd
 16909	tests/bug_report_check.gd
 15644	tests/combat_check.gd
-36737	tests/dialogue_check.gd
+36769	tests/dialogue_check.gd
 27622	tests/enemy_ai_check.gd
 11811	tests/export_reader_check.gd
 25526	tests/flow_service_check.gd
-18686	tests/gathering_check.gd
-16067	tests/hub_construction_check.gd
-21397	tests/hub_screens_check.gd
+18848	tests/gathering_check.gd
+16081	tests/hub_construction_check.gd
+21435	tests/hub_screens_check.gd
 18630	tests/input_service_check.gd
 38036	tests/inventory_service_check.gd
-24060	tests/making_check.gd
+24169	tests/making_check.gd
 30794	tests/pause_menu_check.gd
 18225	tests/progression_service_check.gd
 29292	tests/quest_service_check.gd
@@ -59,12 +69,12 @@
 19632	tests/roster_service_check.gd
 14368	tests/save_service_check.gd
 10270	tests/shot_protocol_check.gd
-12150	tests/test_data_layer.py
+12200	tests/test_data_layer.py
 13566	tests/test_dialogue.py
 12997	tests/test_export_reader.py
 11308	tests/test_inventory_system.py
 10137	tests/test_quest_system.py
-12213	tests/test_translation_pipeline.py
+12261	tests/test_translation_pipeline.py
 19291	tools/changelog.py
 14017	tools/ingest_strings.py
 19837	tools/translate.py
