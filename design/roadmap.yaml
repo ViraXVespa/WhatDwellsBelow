@@ -53,6 +53,9 @@ milestones:
   M9:
     title: "Post-sprint: the public face (Marketing items)"
     stretch: true
+  M0:
+    title: "Standing: repo machinery — CI, gates, and doc-system health"
+    stretch: true
 
 items:
   - id: design-pass
@@ -535,4 +538,27 @@ items:
     title: Repo social preview image (from the key art)
     milestone: M9
     issue: 134
+    status: planned
+  - id: ci-health
+    title: "CI health: the audit family — caps gate, autorender form, test selection, check reporting"
+    milestone: M0
+    issue: 375
+    status: planned
+  - id: changelog-mechanics
+    title: "Changelog mechanics: the two-mode amendment and the workflow fold"
+    milestone: M0
+    issue: 168
+    status: planned
+  - id: census-adoptions
+    title: "Census adoptions: caps, changelog, ship, codemap — homebrew retires as the GameRight native lands"
+    milestone: M0
+    manual: >-
+      A desk programme, not one issue: its four stages land as their own
+      issues and PRs in sequence (caps, changelog, ship, codemap); the hub's
+      continuity carries the sequence.
+    status: planned
+  - id: dialogue-reconciliation
+    title: Dialogue condition-layer reconciliation with DepthDriver's landed tree design
+    milestone: M4
+    issue: 167
     status: planned
