@@ -8,6 +8,14 @@ name: Godot — checks suite
 # proved the game starts (boot smoke), never that it works.
 # The Godot download mirrors boot-smoke.yml: the pinned release,
 # verified against the release's SHA512 checksums.
+#
+# Reporting is by suite (issue #374): tools/run_checks.py runs
+# each test module as its own invocation and reports every
+# suite's verdict on the run's face — a line per suite in the
+# log and a table in the job summary naming the failing
+# suites — where the old single discover run landed every
+# failure in one aggregate log. The job's name, and so its
+# check context, is unchanged.
 
 on:
   pull_request:
@@ -66,5 +74,5 @@ jobs:
           chmod +x "$GODOT_BIN_NAME"
           echo "GODOT_BIN=$PWD/$GODOT_BIN_NAME" >> "$GITHUB_ENV"
           "./$GODOT_BIN_NAME" --version
-      - name: Run the test suite
-        run: python3 -m unittest discover -s tests
+      - name: Run the test suite, reported by suite
+        run: python3 tools/run_checks.py
