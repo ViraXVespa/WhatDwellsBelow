@@ -84,11 +84,14 @@ def godot_version(godot):
     if out.returncode != 0:
         raise BuildError(f"the Godot binary at {godot} did not answer --version")
     # "4.8.stable.official.6b1d9928d" -> the templates folder is
-    # named "4.8.stable": the version triple plus the channel.
+    # named "4.8.stable": the version and the channel, everything
+    # before "official". (Taking a fixed count of fields worked
+    # for 4.7.2 by luck — its patch number filled the count —
+    # and named a folder that does not exist for 4.8.)
     fields = out.stdout.strip().split(".")
-    if len(fields) < 4:
+    if "official" not in fields or fields.index("official") < 2:
         raise BuildError(f"unreadable Godot version string: {out.stdout.strip()!r}")
-    return ".".join(fields[:4])
+    return ".".join(fields[: fields.index("official")])
 
 
 def check_templates(godot):
