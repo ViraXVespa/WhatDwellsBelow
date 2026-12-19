@@ -16,9 +16,21 @@ name: Godot — checks suite
 # suites — where the old single discover run landed every
 # failure in one aggregate log. The job's name, and so its
 # check context, is unchanged.
+#
+# What runs is selected (issue #372, protocol/test-selection.md):
+# on a pull request the job first reads the change set's
+# selection from GameRight's carried instrument
+# (gameright prove affected-tests, coupled the generated
+# job's way, read by tools/check_selection.py) and runs what
+# the verdict names — the whole suite when the instrument
+# says full, the selected suites when it names a subset. On a
+# push to main the whole suite runs unconditionally: the
+# default branch is where the whole tree is verified.
 
 on:
   pull_request:
+    branches: [main]
+  push:
     branches: [main]
 
 permissions:
@@ -34,8 +46,8 @@ jobs:
       GODOT_BIN_NAME: Godot_v4.8-stable_linux.x86_64
     steps:
       # Step order follows issue #154's discipline (independent
-      # steps shortest-first): the steps are a dependent chain —
-      # the checkout must precede the download (actions/checkout
+      # steps shortest-first): the steps are a dependent chain — the
+      # checkout must precede the download (actions/checkout
       # cleans the workspace; see boot-smoke.yml's note, proved on
       # PR #155), and the suite consumes both the tree and the
       # verified binary. Keep this order. The cache restore
@@ -43,13 +55,14 @@ jobs:
       # chain, and the sums file is fetched fresh on every run —
       # the cached zip is verified against it exactly as a
       # downloaded one is.
+      #
+      # Full history: the selection reads the change set as a
+      # three-dot diff against origin/<base ref> — a genuine
+      # read of git history, as in the generated affected-tests
+      # job.
       - uses: actions/checkout@v4
-      - name: Restore the Godot zip from cache
-        id: godot-cache
-        uses: actions/cache@v4
         with:
-          path: ${{ env.GODOT_ZIP }}
-          key: godot-${{ env.GODOT_VERSION }}-linux-x86_64
+          fetch-depth: 0
       # The coupling's CI form (protocol/coupling.md): the
       # DepthDriver partner checked out at its main, transiently,
       # so the suite's provenance checks read the real tree.
@@ -61,6 +74,53 @@ jobs:
           ref: main
           path: .coupling/DepthDriver
           fetch-depth: 0
+      # The selection's provisioning (pull requests only): the
+      # GameRight partner coupled exactly as the generated
+      # affected-tests job couples it, so the selection this job
+      # consumes is read by the same install the generated job
+      # reports.
+      - uses: actions/checkout@v4
+        if: github.event_name == 'pull_request'
+        with:
+          repository: ViraXVespa/GameRight
+          ref: main
+          path: .coupling/GameRight
+      - uses: actions/setup-python@v5
+        if: github.event_name == 'pull_request'
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: tools/coupling.py
+      - name: Install gameright (coupled tree)
+        if: github.event_name == 'pull_request'
+        run: |
+          python3 tools/coupling.py setup --partner-path .coupling/GameRight --partner gameright --current --no-config
+      - name: Report the installed gameright version
+        if: github.event_name == 'pull_request'
+        run: |
+          version=$(python3 -m pip show gameright | sed -n 's/^Version: //p')
+          if [ -z "$version" ]; then
+            echo "The installed gameright version could not be named; a selection that cannot name the version it judges with must not pass."
+            exit 1
+          fi
+          echo "gameright $version"
+          echo "gameright $version" >> "$GITHUB_STEP_SUMMARY"
+      - name: Read the change set's selection
+        id: selection
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: origin/${{ github.base_ref }}
+        run: |
+          python3 tools/check_selection.py --base "$BASE_REF" \
+            --verdict-file "$RUNNER_TEMP/selection-verdict.txt" \
+            --modules-file "$RUNNER_TEMP/selected-modules.txt"
+          echo "verdict=$(cat "$RUNNER_TEMP/selection-verdict.txt")" >> "$GITHUB_OUTPUT"
+      - name: Restore the Godot zip from cache
+        id: godot-cache
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.GODOT_ZIP }}
+          key: godot-${{ env.GODOT_VERSION }}-linux-x86_64
       - name: Download and verify Godot ${{ env.GODOT_VERSION }}
         run: |
           set -euo pipefail
@@ -74,5 +134,20 @@ jobs:
           chmod +x "$GODOT_BIN_NAME"
           echo "GODOT_BIN=$PWD/$GODOT_BIN_NAME" >> "$GITHUB_ENV"
           "./$GODOT_BIN_NAME" --version
+      - name: Run the selected suites, reported by suite
+        if: github.event_name == 'pull_request' && steps.selection.outputs.verdict == 'subset'
+        run: |
+          mapfile -t modules < "$RUNNER_TEMP/selected-modules.txt"
+          if [ "${#modules[@]}" -eq 0 ]; then
+            echo "The selection is empty: no suite in this tree speaks to this change set, and the always-run set (design/affected.yaml) stands empty beside it. The selection's own verdict, read above, is this run's test verdict; the whole suite runs on the push to main."
+            {
+              echo "## Checks suite — selection empty"
+              echo ""
+              echo "The carried selection named no suite for this change set; the whole suite runs on the push to main."
+            } >> "$GITHUB_STEP_SUMMARY"
+          else
+            python3 tools/run_checks.py "${modules[@]}"
+          fi
       - name: Run the test suite, reported by suite
+        if: github.event_name != 'pull_request' || steps.selection.outputs.verdict == 'full'
         run: python3 tools/run_checks.py

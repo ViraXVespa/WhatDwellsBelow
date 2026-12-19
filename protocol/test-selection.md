@@ -1,100 +1,147 @@
 # Test selection
 
-Status: **recorded — issue #372's record half, 2026-12-18.** This
-doc is where the tree says how its tests are chosen: which runs
-are full, which are selected, and why. It records the state as it
-stands. The gating half of #372 — making the selection act on
-what runs — is staged behind the regenerated GameRight CI form
-(GameRight #1010, GameRight #1012) and is not built here; #372
-keeps its blocked label for that half.
+Status: **standing record — issue #372, settled by plan step 50
+(2026-12-19).** This doc is where the tree says how its tests
+are chosen: which runs are full, which are selected, and why.
+It supersedes the 2026-12-18 record half (PR #383), which
+described a tree whose only selection was evidence; the
+selection is consumed now, and this doc describes the tree as
+it stands.
 
-## What runs on a pull request
+## The selection
 
-Every workflow that runs on a PR runs on **every** PR. No
-workflow in `.github/workflows/` carries a `paths:` filter, and
-no job's condition reads the content of the change. The PR set:
+The selection is GameRight's carried instrument,
+`gameright prove affected-tests` — never a local selector.
+Given a pull request's change set (a three-dot diff against
+`origin/<base ref>`), it derives the suites the change
+touches from the tree's own structure and declaration:
 
-- **`checks.yml`** — the full suite, unconditionally:
-  `python3 -m unittest discover -s tests` — all 31 Python suites
-  in `tests/`, which drive the 23 GDScript behaviour checks
-  (`tests/*_check.gd`) themselves when `GODOT_BIN` is set. This
-  is the run the selection exists to make cheaper, and today it
-  is spent in full on every PR regardless of what the PR touches.
-- **`boot-smoke.yml`** — the game boots, on every PR.
-- **`caps.yml`** — the caps ratchet and the hand-owned contracts
-  job, on every PR.
-- **`changelog-pr.yml`** — the PR carries its changelog entry,
-  on every PR.
-- **`gameright-drift.yml`** — the generated-CI drift read, on
-  every PR.
-- **`gameright.yml`** — the generated checks: `roadmap` and
-  `floor-check` on every PR, and `affected-tests` (below).
+- **The derivation** is the tree's Python import graph: a
+  changed module selects the suites that reach it through
+  the graph, each named with its derivation — the changed
+  file and the import chain reaching it — so the selection
+  can be judged, not trusted. A changed suite selects
+  itself.
+- **The declaration** is `design/affected.yaml`: the scope
+  (`test_roots: [tests]`) and the always-run set — suites
+  whose verdict depends on the tree as a whole, unioned into
+  every PR selection. It names one today:
+  `tests/test_skeleton.py`, which guards the project's
+  load-bearing shapes (the boot seam, the authored/code
+  scene split, the coupled-not-submodule stance) that any
+  change can quietly break and no import chain reaches.
+  The declaration's remaining answers stand at the
+  instrument's defaults: `.github/workflows/`,
+  `pyproject.toml`, `setup.cfg` and the declaration itself
+  are full triggers (a change to any selects the whole
+  suite); words and generated surfaces (`docs/`, `*.md`,
+  `changelog/`) select nothing of their own.
+- **The safe default** is the instrument's, and it is the
+  load-bearing fact about this tree: a full trigger, an
+  unmapped path, or a code change no suite imports selects
+  the **whole suite**. The game's code is GDScript, which no
+  Python suite imports — so every game-code change is
+  unmapped, and the instrument's verdict for it is the full
+  suite, by its own derivation, read from its own output.
+  Selection narrows only what it can map: Python modules and
+  the suites themselves, and words-only changes down to the
+  always-run set.
 
-Off the PR path, for completeness: pushes to main run
-`changelog-audit.yml`, `changelog-release.yml`,
-`gameright-autorender.yml`, and `gameright.yml`'s roadmap and
-floor-check jobs; `export-smoke.yml` runs on a weekly schedule
-and by manual dispatch. The export smoke is selected by the
-calendar, not by the change — it is not test selection and is
-not counted as any.
+## What runs where
 
-## The one selection that exists
+- **Pull requests — the Checks suite job consumes the
+  verdict.** `.github/workflows/checks.yml` couples
+  GameRight the generated job's way, reads the selection
+  with `tools/check_selection.py` (which runs the instrument
+  `--pr`, without `--run`, and reads `full_suite` and
+  `selected` out of its RESULT line), and runs what the
+  verdict names through the tree's own runner
+  (`tools/run_checks.py`, the by-suite reporting of issue
+  #374): the whole suite on a full verdict, the selected
+  suites on a subset. An empty selection — no suite speaks
+  to the change and the always-run set beside it — runs
+  nothing and says so on the job's face; the selection's own
+  verdict is that run's test verdict. A selection that
+  cannot be read (instrument missing, failed, or verdictless)
+  fails the job: a gate that cannot read its selection does
+  not pass as if it had. The job's name — and so the
+  `Checks suite (Python + GDScript behaviour checks)`
+  context branch protection requires — is unchanged, and it
+  judges on every PR; only its content is selected.
+- **Pull requests — the generated affected-tests job
+  stands as the selection's evidence.** The generated job
+  in `gameright.yml` runs the same selection with `--run`
+  and reports it on the PR. Its run of a selected subset
+  duplicates the subset the Checks job runs — a bounded
+  redundancy, named here rather than hidden: the generated
+  file is the generator's, and the job is the selection's
+  public track record, the form in which the verdict and
+  its derivations stand on the PR beside the gate that
+  consumed them.
+- **Pushes to main — the whole suite, unconditionally.**
+  The same Checks job runs on `push` to main with no
+  selection read at all: the default branch is where the
+  whole tree is verified. This is the placement the carried
+  form prescribes (GameRight's setup record: the scoping is
+  a pull-request property; non-PR events run the check in
+  full) — the full run did not disappear, it moved to where
+  its verdict covers everything the PR path sampled.
+- **Everything else is unchanged.** The boot smoke, caps,
+  contracts, changelog, drift, roadmap and floor-check jobs
+  run on every PR as before; no workflow carries a `paths:`
+  filter. The weekly export smoke is selected by the
+  calendar, not by the change, and is not test selection.
 
-The `affected-tests` job in `gameright.yml` (landed with the
-gameright 0.3.4 regeneration, PR #371) is a real selection:
+## The codemap-keyed leg — the named gap
 
-- It runs on pull requests only, from a full-history checkout,
-  and reads the change set as a three-dot diff against
-  `origin/<base ref>`.
-- It runs `gameright prove affected-tests --root . --base
-  "$BASE_REF" --pr --run`: the tool names the tests the change
-  set affects and runs them, and the job reports the selection
-  and its result on the PR.
+Plan step 48 named the fuller form: selection keying on the
+codemap's paths, failures reporting by CM- row. That leg
+does **not** land here, and no local substitute stands in
+its place. The carried codemap-keyed machinery — the prove
+umbrella's cases and their reached set — reads a code map
+in GameRight's own grammar, `design/code-map.md`, and this
+tree's codemap stands in its own form at
+`design/codemap.md` (the CM- rows the suites cite), on the
+record of issue #135 and the carry-over settlement: the
+conversion was deliberately not taken, and its stated
+revival trigger is GameRight's checker learning this tree's
+format. Read first-hand at this step, the instruments say
+so themselves: `gameright prove coverage` on this tree
+reports "no code map read (design/code-map.md)… Coverage is
+unverified", and `gameright doc code-map check` fails with
+`error=missing-code-map`. Until the upstream checker learns
+the tree's format, a change's codemap rows cannot key the
+selection; the import-graph selection above is what the
+carried form offers this tree, and it is consumed whole.
+The gap is named here and on issue #372's record; the cure
+is upstream's, and this step builds nothing toward it
+locally.
 
-That is evidence, not effect. **Nothing consumes the verdict.**
-No job declares a `needs:` on it, `checks.yml` has no condition
-that reads it, and branch protection does not know its name.
-The selected tests run twice over — once inside the selection
-job, once inside the full suite — and the full suite's cost is
-paid in full either way.
-
-## Why the full run stays unconditional, for now
-
-Plainly: the gate is not wired because the wiring belongs to
-the generated CI, and the generated CI's form is itself under
-cure upstream. `gameright.yml` is generated by
-`gameright setup ci`; the two defects standing against its
-current form — the duplicate `roadmap` context on every PR head
-(GameRight #1010) and the auto-render job's shape against a
-protected main (GameRight #1012) — are cured in the generator,
-and this tree's workflows take the regenerated form when it
-lands. Hand-wiring a `needs:` gate into the generated pair
-ahead of that regeneration would build the gate on a form
-already slated to be replaced.
-
-Until then the disposition is deliberate, and its cost is named
-rather than hidden: **every PR pays the full suite.** What the
-interim buys is the selection's evidence accruing on real PRs —
-when the gate lands, it lands on a selection with a track
-record, not on a hope.
+A second, smaller upstream defect stands on the same
+record: the instrument's module-form `always_run`
+resolution is broken on GameRight main
+(`prove/affected.py` calls `test_module` without importing
+it — a NameError for any adopter who declares a module
+name). The declaration therefore names its always-run
+suite in the grammar's file form, which resolves; the
+defect is named for the upstream cure, not worked around
+with anything of this tree's.
 
 ## What is not claimed
 
-- No path filters exist anywhere in this tree's workflows.
-- No PR-time job is skipped, shortened, or gated by what the
-  change touches.
-- The weekly export smoke is a schedule, not a selection.
+- No path filters exist anywhere in this tree's workflows;
+  the narrowing is the instrument's derivation, not a
+  trigger list.
+- No PR-time job outside the Checks suite is skipped,
+  shortened, or gated by what the change touches.
+- Game-code changes do not get cheaper PRs under this
+  settlement: the instrument maps none of them, and its
+  safe default spends the full suite on each. What the
+  settlement buys is the words-and-Python surface's cost,
+  the always-run floor under every PR, and a full run whose
+  standing moved to the branch it verifies.
 
-## The staged half
-
-When the regenerated CI form lands (GameRight #1010, #1012),
-#372's remaining half is: the affected-tests result gates the
-full suite's redundancy on the PRs where it can — the full
-suite stands down where the selection and its run already cover
-the change, and runs where they do not. This doc is updated in
-that act; until then it describes a tree whose only selection
-is evidence.
-
-The doors refusal at #135 stands with its revisit triggers and
-is not reopened by this record: a repo can refuse doors and
-still say how its tests are chosen. This doc is that saying.
+The doors refusal at #135 stands with its revisit triggers
+and is not reopened by this record: a repo can refuse doors
+and still say how its tests are chosen. This doc is that
+saying.

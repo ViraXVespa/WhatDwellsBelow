@@ -40,6 +40,29 @@ class SuiteDiscoveryTests(unittest.TestCase):
             )
 
 
+class ChosenModulesTests(unittest.TestCase):
+    DISCOVERED = ["tests.test_alpha", "tests.test_beta", "tests.test_zeta"]
+
+    def test_no_request_runs_everything_discovered(self):
+        modules, unknown = runner.chosen_modules(self.DISCOVERED, [])
+        self.assertEqual(modules, self.DISCOVERED)
+        self.assertEqual(unknown, [])
+
+    def test_a_request_runs_named_modules_in_discovery_order(self):
+        modules, unknown = runner.chosen_modules(
+            self.DISCOVERED, ["tests.test_zeta", "tests.test_alpha"]
+        )
+        self.assertEqual(modules, ["tests.test_alpha", "tests.test_zeta"])
+        self.assertEqual(unknown, [])
+
+    def test_an_unknown_name_is_named_not_dropped(self):
+        modules, unknown = runner.chosen_modules(
+            self.DISCOVERED, ["tests.test_alpha", "tests.test_missing"]
+        )
+        self.assertEqual(modules, ["tests.test_alpha"])
+        self.assertEqual(unknown, ["tests.test_missing"])
+
+
 class SummarizeTests(unittest.TestCase):
     def test_all_pass_reports_no_failures(self):
         failures, line = runner.summarize(
