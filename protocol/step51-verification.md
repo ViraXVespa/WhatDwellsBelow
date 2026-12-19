@@ -193,6 +193,36 @@ derivation and the suites actually run, quoted from the
 job's log — is appended to this addendum as its completion
 note, in the same PR, once the run lands.
 
+Completion note — the live exercise has landed. This PR's
+Checks job (run 50470897070, judged by the live install,
+gameright 0.3.8) took the subset path end to end. Its
+selection step, from the job's log:
+
+```
+RESULT PASS selected=['tests.test_skeleton'] derivations="{'tests.test_skeleton': 'always-run: its verdict depends on the tree as a whole'}" full_suite=False changed="['changelog/unreleased/next-step51-selection-reread.md', 'protocol/step51-verification.md']" judged_by=gameright-prove judge_version=0.3.8
+RESULT PASS verdict=subset selected=1
+```
+
+and its run step ("Run the selected suites, reported by
+suite") in full:
+
+```
+PASS	tests.test_skeleton
+RESULT PASS suites=1 failures=0
+```
+
+The whole suite did not run on this PR; the one suite the
+verdict named ran and passed, and the job read green. Two
+things this settles beyond the local reads: the live
+`--pr` form — the form the Checks job consumes — unions
+the always-run suite into `selected`, as the record states
+(the `--run` line observed on PR #423, which did not, is a
+difference between the instrument's modes, and the
+consumption form is the one verified here); and the live
+judge prints the one-name `selected` unquoted, the adapter
+reads it, and the subset path the record describes is the
+path this PR's gate actually took.
+
 ### Failure naming — the report names the suite; no link in the chain names its row
 
 A deliberately failing suite, staged in a scratch tree with
