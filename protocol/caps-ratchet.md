@@ -1,11 +1,14 @@
-# The caps ratchet
+# The caps protocol
 
-Status: **built — issue #157 step 2, 2026-12-10.** The cutter
-layer the harness audit found unscoped, adopted in the phased
-shape #157's decision records: measure a baseline, wire the caps
-as a ratchet over it, and let the chartered Cutter desk work the
-sweep list. The full BOT.md constitution stays unadopted until
-its revisit trigger (the start of the Queue E generation phase).
+Status: **native — issue #396 (plan step 49, caps half),
+2026-12-18.** The caps layer runs on GameRight's own baselines
+ratchet: the instruments judge against baselines they mint and
+keep themselves. This supersedes the local ratchet built under
+issue #157 step 2 (2026-12-10), which stood in for the baseline
+mode gameright 0.2.0 lacked (the gap was GameRight #338, now
+landed). The #157 settlement stands underneath the adoption
+unchanged: measure a baseline, wire the caps as a ratchet over
+it, and let the chartered Cutter desk work the sweep list.
 
 ## The pieces
 
@@ -13,98 +16,133 @@ its revisit trigger (the start of the Queue E generation phase).
   read: `code_roots` (game, tests, tools, dd_testbed) and
   `file_types` (python and gdscript, each capped at the
   **10,000-byte floor**). Without it, GameRight's defaults point
-  at `scripts/` and `tools/data/`, which hold none of this tree's
-  code — file-cap examined zero files here until the declaration
-  existed. gdscript's one known duplicate basename, `hub.gd`, is
-  allowed by name in the declaration; any other dupe fails.
-- **`design/caps-baseline.txt`** — the measured baseline: every
-  file over the floor with its size when measured (58 files at
-  adoption: 48 gdscript, 10 python). This is the sweep list, in
-  sweep order (largest first is the order the Cutter desk works;
-  the file itself is path-sorted for reviewable diffs).
-- **`tools/caps_ratchet.py`** — the gate. It runs
-  `gameright prove file-cap` and `prove script-cap` in-process
-  and diffs their rows against the baseline. It **fails** on: a
-  file over the floor that is not in the baseline; a baselined
-  file that has grown past its recorded size; a duplicate
-  basename the instruments report; a `.gd` file outside the
-  declared code roots (script-cap's stray rule). It **reports as
-  progress**, never failure: a baselined file that shrank, dropped
-  under the floor, or was removed.
-- **`.github/workflows/caps.yml`** — the ratchet wired into CI
-  on every PR, running the gameright tooling from the coupled
-  GameRight tree (the coupling's CI form, `protocol/coupling.md`)
-  as the generated workflows now do. The same workflow carries
-  the hand-owned **contracts job** (issue #186, below): the
-  generated pair no longer emits a contracts job for a tree
-  that declares no doors, and the check is wanted, so it lives
-  here, on the same provisioning.
+  at `scripts/` and `tools/data/`, which hold none of this
+  tree's code — file-cap examined zero files here until the
+  declaration existed. gdscript's one known duplicate basename,
+  `hub.gd`, is allowed by name in the declaration and carried
+  as a baselined dupe in the script-cap baseline; any other
+  dupe fails.
+- **`design/file-cap-baseline.json`** — the file-cap baseline,
+  minted by the check's own `--save-baseline`, never
+  hand-authored: 59 standing entries at adoption, every file
+  over the floor with its measured size. This is the sweep
+  list.
+- **`design/script-cap-baseline.json`** — the script-cap
+  baseline, minted the same way: 48 standing entries plus the
+  one baselined dupe (`hub.gd`) at adoption.
+- **`.github/workflows/caps.yml`** — hand-owned (see the
+  deviations below). Its caps job runs the two native commands;
+  the same workflow carries the hand-owned **contracts job**
+  (issue #186, below).
 
-One file stands outside the size judgement by name:
-`tools/coupling.py`, allowed in `design/caps-allowances.txt`,
-the ratchet's own input file. It is the house coupling
+## How judging works
+
+The standing form judges the tree in front of the check:
+`gameright prove baselines` reads both baselines and classifies
+each as CURRENT, BANKABLE, RAISE, DEFECT, or UNJUDGED; the two
+cap checks fail on a file over the floor that is not in the
+baseline, a baselined file grown past its recorded size without
+its recorded raise, a duplicate basename the baseline does not
+carry, and a `.gd` file outside the declared code roots
+(script-cap's stray rule).
+
+The pull-request form is the change form:
+`--change-base origin/main` reads the baseline **as it stands
+on the base ref** and judges the PR's own baseline changes as
+claims against it. A gate that reads its baseline from the
+tree it judges can be satisfied by that tree — grow a file,
+re-mint its baseline in the same PR, and the old gate went
+green — so the change form is the CI form, exactly as it was
+under the local ratchet (the issue #375 discipline, carried by
+the instruments now). Under it:
+
+- an entry that shrank, dropped under the floor, or left is
+  **banking** — reported as progress (BANKABLE), never taxed,
+  and it takes effect when the baseline re-derives at landing;
+- an entry added or grown is a **raise** — refused, unless the
+  save that minted it carried the pair
+  `--allow-raise "<reason>" --raise-issue "#NNN"`. The record
+  lives **on the entry itself**, in its `raises` list
+  (`from`, `to`, `reason`, `issue`), and `--baseline-base`
+  audits the chain byte-exact from the ref value to the
+  standing value.
+
+The seven raise records the #375 discipline kept as
+`# raise:` comments in the retired text baseline are carried
+into the JSON entries' `raises` lists by this adoption, with
+their `from`/`to` taken from PR #398's diff (all seven are
+issue #373's codemap-citation raises) — the discipline's
+records did not vanish with the file that held them.
+
+**Landing derivation.** A baseline is a derived file: when a
+landing changes what it records, it is re-derived from the
+landed tree by the checks' own saves — there is no baselines
+job in the generated CI, deliberately (GameRight #873: the
+baselines re-derive at landing, and `gameright prove baselines`
+is the read that classifies what a landing left). Today the
+derivation rides the generated pair's landing machinery; under
+the course-correction plan's steps 9–10 it becomes the
+commit-time mechanism the plan carries — the pre-commit hook
+that regenerates a tree's generated files from their sources,
+riding the same commit (GameRight #1213) — while CI stands
+verify-only and authors nothing. The discipline is the same
+under either mechanism: entries only shrink, except by a
+recorded raise.
+
+**The sweep direction is down.** Cap values are the floor the
+#157 decision set: when a baselined file is split, re-mint the
+baseline with the checks' own saves in the same PR and the
+entry leaves the list. Nothing new joins the baseline; a new
+over-floor file belongs in a split, not in a raise.
+
+## coupling.py is baselined debt (the Author's ruling, #396)
+
+One file once stood outside the size judgement by name:
+`tools/coupling.py`, allowed in the retired
+`design/caps-allowances.txt`. It is the house coupling
 pattern's one moving part, carried byte-identically by every
-coupled repo — its size is the pattern's, and trimming it to
-fit the floor would fork the coupling. The allowance is not a
-baseline entry (nothing new joins the baseline; the sweep
-doctrine stands untouched) and it is not sweepable: it leaves
-only when the pattern's own file shrinks under the floor or
-the coupling retires. The ratchet reports it as ALLOWED. The
-allowance lives in its own file rather than in
-`design/routes.yaml` for a mechanical reason: the
-instruments' routes reader rejects keys it does not know, so
-a `size_allow` key beside `dupe_allow` would break file-cap
-itself — the gap is the instruments' (a first-class size
-allowance is theirs to grow), and the separate file is this
-tree's answer until then.
+coupled repo — its size is the pattern's. The caps Gather put
+three shapes to the Author: accept it as baselined debt, keep
+a local exemption layer (the retirement would fail), or grow
+a first-class allowance in GameRight first (the desk's
+recommendation). **Her ruling (2026-12-18): accept
+coupling.py as baselined debt.** It stands in
+`design/file-cap-baseline.json` as an ordinary entry at its
+measured size and is judged like everything else; the
+allowance file retired with this adoption, and the
+recommendation stands on the record as considered and not
+taken. This retires the tree's standing "never judged"
+treatment of the coupling pattern's size — a recorded
+discipline change, made here on purpose.
 
-## The baseline the gate reads (issue #375)
+## What retired in this adoption
 
-A gate that reads its baseline from the tree it judges can be
-satisfied by that tree: grow a file, re-mint its baseline (or
-add its allowance) in the same PR, and the old gate went
-green. So on a pull request the ratchet runs with
-`--base-ref`: the baseline and the allowances are read **as
-they stand on the base ref**, and the PR's files are judged
-against those. The checkout's own declaration files are read
-only to judge their changes as their own act:
+- `design/caps-baseline.txt` and `design/caps-allowances.txt`
+  — the text baseline and the allowance file.
+- `tools/caps_ratchet.py`, `tools/caps_declarations.py`,
+  `tools/caps_files.py` — the local gate and its declaration
+  machinery; the instruments carry the discipline natively.
+- `tests/test_caps_ratchet.py` — its caps portions retired
+  with their subject. Its drift-splitter tests were never caps
+  debt and moved, unchanged in substance, to
+  `tests/test_ci_drift_check.py`.
 
-- an entry that shrank, or an entry or allowance that left,
-  is **banking** — reported as progress, and it takes effect
-  when it lands on the base;
-- an entry added or grown, or an allowance path added, is a
-  **raise** — refused, unless the declaration file carries
-  its record: a comment line of the form
-  `# raise: <path> — <reason> (issue #NNN)`, the local form of
-  GameRight's `--allow-raise` / `--raise-issue` discipline
-  (the reason and the issue, recorded beside the raise).
+## The ruleset's record lives here (the shape-(A) call)
 
-A re-mint inside a PR therefore moves nothing for that PR:
-the gate never sees it. It takes effect when it lands on the
-base, where the next PR is judged against it. The local form
-(no `--base-ref`) still judges against the checkout, for a
-seat measuring its own tree; the gate's CI form is the
-base-ref one.
-
-## Why a ratchet tool at all
-
-gameright 0.2.0's file-cap has no baseline mode: it judges every
-file against the cap absolutely, so wiring it raw would be red
-from the day it landed and stay red while the sweep works —
-a gate that is always red is a gate nobody reads. The gap is
-filed upstream as **GameRight #338** (a `--baseline` mode for
-file-cap/script-cap). If that lands, this tool retires in favour
-of the instrument's own mode; until then the diff lives here,
-computed in the job, on the record — not faked by raising the
-floor to fit the tree.
-
-The sweep direction is **down**. Cap values are the floor the
-decision set, not the demo's numbers copied blind and not a
-ratchet parked above the largest file: when a baselined file is
-split, re-mint the baseline (`python3 tools/caps_ratchet.py
---write-baseline`, with the coupled gameright installed) in the
-same PR, and the entry leaves the list. Nothing new joins the
-baseline; a new over-floor file belongs in a split.
+This adoption does **not** declare `design/prove_rules.yaml`.
+Declaring it makes a fresh `gameright setup ci` generation add
+the **`prove` umbrella job** — the diff-driven prove surface
+over the tree's ruleset — which is plan step 48/50's surface,
+not this adoption's. The desk's call was shape (A): the
+declaration waits until step 48/50 lands it together with its
+surface; this adoption neither grows the drift check's
+exemption set to smuggle the job in early (shape B, not taken)
+nor absorbs the prove surface ahead of step 48's manifest and
+step 50's settlement (shape C, not taken). Until then, the
+ruleset's record is this document — file-cap and script-cap,
+each judged in the change form against `origin/main` — and the
+change-base anchor itself is carried as command flags in
+caps.yml's caps job.
 
 ## The generated-CI deviations (recorded, deliberate)
 
@@ -112,24 +150,42 @@ Declaring `design/routes.yaml` makes `gameright setup ci`
 detect the routing surfaces for this tree because the
 generator couples them to the file's mere presence (filed
 upstream as **GameRight #339**). `.github/workflows/gameright.yml`
-therefore carries three hand-owned deviations from a fresh
-generation:
+therefore carries recorded deviations from a fresh generation,
+guarded by `.github/workflows/gameright-drift.yml` and
+`tools/ci_drift_check.py` (the exemption set there —
+`{"load-graph", "file-cap", "script-cap"}` — is unchanged by
+this adoption):
 
-- the **load-graph job is removed** — RETIRED 2026-12-18: the
-  doors/routes surface is declined on the record of issue
-  #135, and this tree declares no doors for load-graph to
-  check; the current generator no longer emits the job for a
-  tree that declares no doors, so the removal is the
-  generation's own shape now and the hand edit is gone by
-  regeneration. If #135's revisit triggers are ever met and
-  doors are adopted, the job comes back by regeneration, and
-  this record is updated in the same PR.
-- the **file-cap job is removed**: superseded by the caps
-  ratchet above, for the baseline reason given there.
-- the **script-cap job is removed**: the same ground as
-  file-cap — run raw it judges absolutely (48 files over the
-  floor) while the ratchet's baseline discipline already
-  governs script sizes.
+- the **load-graph job is removed** — RETIRED as a hand edit
+  2026-12-18: the doors/routes surface is declined on the
+  record of issue #135, this tree declares no doors for
+  load-graph to check, and the current generator no longer
+  emits the job for a tree that declares no doors, so the
+  removal is the generation's own shape now. If #135's revisit
+  triggers are ever met and doors are adopted, the job comes
+  back by regeneration, and this record is updated in the
+  same PR.
+- the **file-cap and script-cap jobs are removed**: the caps
+  are judged from the hand-owned caps.yml instead, on the
+  ground of **GameRight #1289** — the generated script-cap job
+  judges the transient `.coupling` checkout the coupling
+  provisioning leaves in the tree (the partner's own `.gd`
+  files enter its cap, dupe, and stray judgements), so the
+  generated form cannot judge a coupled Godot tree until the
+  instrument excludes the coupling tree. On the same ground,
+  caps.yml's caps job judges a pristine `git worktree` of the
+  head commit rather than the workspace itself: script-cap
+  scans the whole tree, and the coupling checkout is
+  provisioning, not tree content. When #1289 cures, the
+  generated jobs return by regeneration, the drift exemption
+  set shrinks to `{"load-graph"}` in that act, and caps.yml's
+  caps job retires.
+- the **baselines trailing note**: with standing baselines in
+  the tree, a fresh generation's gameright.yml carries the
+  generator's note about them (GameRight #873's text) in its
+  trailing notes. This adoption syncs the installed file's
+  trailing notes to the fresh generation's text — a notes-only
+  sync; the jobs stand as recorded above.
 - the **version-report step names the coupled dist** —
   RETIRED 2026-12-17: the generator emitted `pip show .`,
   which reads the package rooted at this tree — and this
@@ -142,33 +198,33 @@ generation:
   by regeneration in the 0.3.4 adoption, as this record
   promised it would.
 
-`.github/workflows/gameright-drift.yml` keeps the rest honest:
-`tools/ci_drift_check.py` regenerates both workflows in a
-scratch copy on every PR with the coupled gameright and fails
-on any check-surface difference beyond the three removals —
-the preamble, every kept job's steps, the auto-render file's
-render step, and the generator's trailing notes must match a
-fresh generation exactly. Provisioning steps (partner
-checkouts, the coupling install, the version report) are
-normalized away in both texts before comparison: provisioning
-shape is the coupling's business, not the drift check's. A
-bare `gameright setup ci --check` cannot express the recorded
-exceptions, which is why the check lives in a tool of this
-repo's own; the coupling that forces it is #339 upstream.
+The drift check keeps the rest honest: it regenerates both
+workflows in a scratch copy on every PR with the coupled
+gameright and fails on any check-surface difference beyond
+the recorded removals — the preamble, every kept job's steps,
+the auto-render file's render step, and the generator's
+trailing notes must match a fresh generation exactly.
+Provisioning steps (partner checkouts, the coupling install,
+the version report) are normalized away in both texts before
+comparison: provisioning shape is the coupling's business, not
+the drift check's. A bare `gameright setup ci --check` cannot
+express the recorded exceptions, which is why the check lives
+in a tool of this repo's own; the coupling that forces it is
+#339 upstream.
 
 **The 2026-12-18 regeneration.** The generator moved on
-GameRight's main after the 0.3.4 regeneration (the drift
-read on main stood at 4: the gameright.yml preamble, its
-floor-check and roadmap jobs, and the autorender file), so
-the pair was regenerated again from the coupled current
-GameRight tree and the standing removals re-applied —
-file-cap and script-cap out, the rest as generated. The
-autorender file's regenerated form carries the generator's
-current trigger discipline (the push trigger names the
-default branch) and its landing-cure delivery (a render that
-cannot push to the protected branch lands by pull request
-instead). Judged locally against the current GameRight
-checkout — not the stale sibling — drift reads 0.
+GameRight's main after the 0.3.4 regeneration (the drift read
+on main stood at 4: the gameright.yml preamble, its floor-check
+and roadmap jobs, and the autorender file), so the pair was
+regenerated again from the coupled current GameRight tree and
+the standing removals re-applied — file-cap and script-cap
+out, the rest as generated. The autorender file's regenerated
+form carries the generator's current trigger discipline (the
+push trigger names the default branch) and its landing-cure
+delivery (a render that cannot push to the protected branch
+lands by pull request instead). Judged locally against the
+current GameRight checkout — not the stale sibling — drift
+reads 0.
 
 **The generated-CI reconciliation landed (issue #186,
 2026-12-16).** The pair (gameright.yml,
@@ -188,15 +244,17 @@ rulings) — stored statuses were synced from the board, and
 clean (10 milestones, 50 items, 0 problems).
 
 **The contracts check's home (issue #186's desk call,
-2026-12-16).** The coupled generation no longer emits a
-contracts job for a tree that declares no doors, yet
-`gameright prove contracts` passes against this tree (150
-commands, 0 problems) and the check is wanted. The decision:
-it lives as a **hand-owned job in `.github/workflows/caps.yml`**,
-beside the ratchet, on the same coupling provisioning. The
-alternatives were weighed and set aside: declaring doors this
-tree does not have, so a generator would emit the job, bends
-the declaration to the tool; and a separate new workflow would
-duplicate the coupling provisioning a third time for one job.
-If doors are ever adopted (#135's revisit), the generated job
-returns by regeneration and this job retires in the same PR.
+2026-12-16).** The coupled generation emits no contracts job
+for a tree that declares no doors, yet `gameright prove
+contracts` passes against this tree (150 commands, 0 problems)
+and the check is wanted. The decision: it lives as a
+**hand-owned job in `.github/workflows/caps.yml`**, beside the
+caps job, on the same coupling provisioning. The alternatives
+were weighed and set aside: declaring doors this tree does not
+have, so a generator would emit the job, bends the declaration
+to the tool; and a separate new workflow would duplicate the
+coupling provisioning a third time for one job. If doors are
+ever adopted (#135's revisit), the generated job returns by
+regeneration and this job retires in the same PR. This
+adoption keeps the decision and the home; only the caps job
+beside it changed form.

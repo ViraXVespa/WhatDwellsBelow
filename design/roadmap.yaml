@@ -580,7 +580,7 @@ items:
     title: The credit splash and boot sequence, built to the ported design
     milestone: M7
     issue: 392
-    status: planned
+    status: pending-verification
   - id: ground-up-reassessment
     title: "Ground-up reassessment: the tree's standing systems re-graded (2026-12-18)"
     milestone: M0

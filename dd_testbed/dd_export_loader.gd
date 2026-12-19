@@ -78,7 +78,11 @@ func load_export(p_export_dir: String, p_art_dir: String) -> Dictionary:
 		if not records.has(sid):
 			incomplete.append("%s is in the index but not in data.json — the data export was not regenerated after it." % sid)
 	for sid in records.keys():
-		if not subjects.has(sid):
+		# A record whose id the index names was exported as a subject —
+		# if its document failed to load, that is corruption, already
+		# named in problems, not a completeness gap a fresh data export
+		# could fix. Only a record the index never names is incomplete.
+		if not subjects.has(sid) and not order.has(sid):
 			incomplete.append("%s is in data.json but was never exported as a subject." % sid)
 	return {"ok": problems.is_empty(), "problems": problems, "incomplete": incomplete,
 			"subjects": subjects, "records": records, "order": order}
@@ -131,8 +135,14 @@ func load_texture(path: String) -> Texture2D:
 ## in index order — the variant candidates for that slot.
 func layer_candidates(data: Dictionary, slot: String) -> Array[String]:
 	var out: Array[String] = []
+	var subjects: Dictionary = data["subjects"]
 	for sid in data["order"]:
-		var doc: Dictionary = data["subjects"][sid]
+		# A row whose document failed to load is in the order and already
+		# named in problems. Skipping it keeps the candidates that do
+		# exist; reading it as a Dictionary aborts the call (issue #1386).
+		if not subjects.has(sid):
+			continue
+		var doc: Dictionary = subjects[sid]
 		if art_exists(layer_art_path(doc, slot)):
 			out.append(str(sid))
 	return out

@@ -955,6 +955,84 @@
         "status": "draft",
         "value_hash": "cd4268eba3e0589d"
       },
+      "fs_gate.click_fullscreen_to_hide_browser": {
+        "engine": "offline",
+        "source_hash": "a2acbf0ea2664099",
+        "status": "draft",
+        "value_hash": "4f304688773f90f5"
+      },
+      "fs_gate.confirms_the_focused_button": {
+        "engine": "offline",
+        "source_hash": "33ef559e14fc4038",
+        "status": "draft",
+        "value_hash": "179f3470b1dd6e3f"
+      },
+      "fs_gate.continues": {
+        "engine": "offline",
+        "source_hash": "d83696c88df7a505",
+        "status": "draft",
+        "value_hash": "073329679fdd2353"
+      },
+      "fs_gate.enter_fullscreen": {
+        "engine": "offline",
+        "source_hash": "4a56b3cb60089384",
+        "status": "draft",
+        "value_hash": "97db4ca91b51d080"
+      },
+      "fs_gate.fullscreen": {
+        "engine": "offline",
+        "source_hash": "c461dbb2bab7d8bc",
+        "status": "draft",
+        "value_hash": "e465af8a9d91bc5a"
+      },
+      "fs_gate.fullscreen_install": {
+        "engine": "offline",
+        "source_hash": "d830385e48a8d9e9",
+        "status": "draft",
+        "value_hash": "fd410c6440269459"
+      },
+      "fs_gate.fullscreen_on_iphone": {
+        "engine": "offline",
+        "source_hash": "616b62b0b21c9187",
+        "status": "draft",
+        "value_hash": "ab04a0aac64cc397"
+      },
+      "fs_gate.iphone_safari_cannot_hide": {
+        "engine": "offline",
+        "source_hash": "7644a1ed9e2a1e76",
+        "status": "draft",
+        "value_hash": "77ac4b5ad84150a4"
+      },
+      "fs_gate.play_fullscreen": {
+        "engine": "offline",
+        "source_hash": "b611dbe0612a033a",
+        "status": "draft",
+        "value_hash": "02656f15cf357053"
+      },
+      "fs_gate.rotate_the_device_to_landscape": {
+        "engine": "offline",
+        "source_hash": "b2376cc9b5b4adb6",
+        "status": "draft",
+        "value_hash": "1607371a8f5d1ab2"
+      },
+      "fs_gate.safari_cannot_open_add_to": {
+        "engine": "offline",
+        "source_hash": "5668869855d82ae9",
+        "status": "draft",
+        "value_hash": "8d038c6b01cb942d"
+      },
+      "fs_gate.tap_fullscreen_to_hide_the": {
+        "engine": "offline",
+        "source_hash": "a5ef86e8e7523740",
+        "status": "draft",
+        "value_hash": "b6d058e889924f55"
+      },
+      "fs_gate.try_fullscreen": {
+        "engine": "offline",
+        "source_hash": "a825a918bc66050f",
+        "status": "draft",
+        "value_hash": "4ac4b9f0cb31a762"
+      },
       "game.tagline": {
         "engine": "offline",
         "source_hash": "bfb541c26aab845d",
@@ -2094,6 +2172,30 @@
         "source_hash": "9c4585cead29a985",
         "status": "draft",
         "value_hash": "b717e5eb889a378b"
+      },
+      "splash.credit_line": {
+        "engine": "offline",
+        "source_hash": "d3449b77a7e5c225",
+        "status": "draft",
+        "value_hash": "c30d67ae4c5bb3b5"
+      },
+      "splash.production": {
+        "engine": "offline",
+        "source_hash": "d2362c0952189756",
+        "status": "draft",
+        "value_hash": "7ee42fabf06f1643"
+      },
+      "splash.shamelessly": {
+        "engine": "offline",
+        "source_hash": "81a5b3236c765aa4",
+        "status": "draft",
+        "value_hash": "57567985b58738de"
+      },
+      "splash.to_continue": {
+        "engine": "offline",
+        "source_hash": "ec4ab28828b3abfd",
+        "status": "draft",
+        "value_hash": "410fe133f0ee75b3"
       },
       "subject.pin-check-keeper.dialog.pitch": {
         "engine": "offline",
@@ -3213,6 +3315,84 @@
         "status": "draft",
         "value_hash": "cd4268eba3e0589d"
       },
+      "fs_gate.click_fullscreen_to_hide_browser": {
+        "engine": "offline",
+        "source_hash": "a2acbf0ea2664099",
+        "status": "draft",
+        "value_hash": "4f304688773f90f5"
+      },
+      "fs_gate.confirms_the_focused_button": {
+        "engine": "offline",
+        "source_hash": "33ef559e14fc4038",
+        "status": "draft",
+        "value_hash": "179f3470b1dd6e3f"
+      },
+      "fs_gate.continues": {
+        "engine": "offline",
+        "source_hash": "d83696c88df7a505",
+        "status": "draft",
+        "value_hash": "073329679fdd2353"
+      },
+      "fs_gate.enter_fullscreen": {
+        "engine": "offline",
+        "source_hash": "4a56b3cb60089384",
+        "status": "draft",
+        "value_hash": "97db4ca91b51d080"
+      },
+      "fs_gate.fullscreen": {
+        "engine": "offline",
+        "source_hash": "c461dbb2bab7d8bc",
+        "status": "draft",
+        "value_hash": "e465af8a9d91bc5a"
+      },
+      "fs_gate.fullscreen_install": {
+        "engine": "offline",
+        "source_hash": "d830385e48a8d9e9",
+        "status": "draft",
+        "value_hash": "fd410c6440269459"
+      },
+      "fs_gate.fullscreen_on_iphone": {
+        "engine": "offline",
+        "source_hash": "616b62b0b21c9187",
+        "status": "draft",
+        "value_hash": "ab04a0aac64cc397"
+      },
+      "fs_gate.iphone_safari_cannot_hide": {
+        "engine": "offline",
+        "source_hash": "7644a1ed9e2a1e76",
+        "status": "draft",
+        "value_hash": "77ac4b5ad84150a4"
+      },
+      "fs_gate.play_fullscreen": {
+        "engine": "offline",
+        "source_hash": "b611dbe0612a033a",
+        "status": "draft",
+        "value_hash": "02656f15cf357053"
+      },
+      "fs_gate.rotate_the_device_to_landscape": {
+        "engine": "offline",
+        "source_hash": "b2376cc9b5b4adb6",
+        "status": "draft",
+        "value_hash": "1607371a8f5d1ab2"
+      },
+      "fs_gate.safari_cannot_open_add_to": {
+        "engine": "offline",
+        "source_hash": "5668869855d82ae9",
+        "status": "draft",
+        "value_hash": "8d038c6b01cb942d"
+      },
+      "fs_gate.tap_fullscreen_to_hide_the": {
+        "engine": "offline",
+        "source_hash": "a5ef86e8e7523740",
+        "status": "draft",
+        "value_hash": "b6d058e889924f55"
+      },
+      "fs_gate.try_fullscreen": {
+        "engine": "offline",
+        "source_hash": "a825a918bc66050f",
+        "status": "draft",
+        "value_hash": "4ac4b9f0cb31a762"
+      },
       "game.tagline": {
         "engine": "offline",
         "source_hash": "bfb541c26aab845d",
@@ -4352,6 +4532,30 @@
         "source_hash": "9c4585cead29a985",
         "status": "draft",
         "value_hash": "b717e5eb889a378b"
+      },
+      "splash.credit_line": {
+        "engine": "offline",
+        "source_hash": "d3449b77a7e5c225",
+        "status": "draft",
+        "value_hash": "c30d67ae4c5bb3b5"
+      },
+      "splash.production": {
+        "engine": "offline",
+        "source_hash": "d2362c0952189756",
+        "status": "draft",
+        "value_hash": "7ee42fabf06f1643"
+      },
+      "splash.shamelessly": {
+        "engine": "offline",
+        "source_hash": "81a5b3236c765aa4",
+        "status": "draft",
+        "value_hash": "57567985b58738de"
+      },
+      "splash.to_continue": {
+        "engine": "offline",
+        "source_hash": "ec4ab28828b3abfd",
+        "status": "draft",
+        "value_hash": "410fe133f0ee75b3"
       },
       "subject.pin-check-keeper.dialog.pitch": {
         "engine": "offline",
@@ -5471,6 +5675,84 @@
         "status": "draft",
         "value_hash": "cd4268eba3e0589d"
       },
+      "fs_gate.click_fullscreen_to_hide_browser": {
+        "engine": "offline",
+        "source_hash": "a2acbf0ea2664099",
+        "status": "draft",
+        "value_hash": "4f304688773f90f5"
+      },
+      "fs_gate.confirms_the_focused_button": {
+        "engine": "offline",
+        "source_hash": "33ef559e14fc4038",
+        "status": "draft",
+        "value_hash": "179f3470b1dd6e3f"
+      },
+      "fs_gate.continues": {
+        "engine": "offline",
+        "source_hash": "d83696c88df7a505",
+        "status": "draft",
+        "value_hash": "073329679fdd2353"
+      },
+      "fs_gate.enter_fullscreen": {
+        "engine": "offline",
+        "source_hash": "4a56b3cb60089384",
+        "status": "draft",
+        "value_hash": "97db4ca91b51d080"
+      },
+      "fs_gate.fullscreen": {
+        "engine": "offline",
+        "source_hash": "c461dbb2bab7d8bc",
+        "status": "draft",
+        "value_hash": "e465af8a9d91bc5a"
+      },
+      "fs_gate.fullscreen_install": {
+        "engine": "offline",
+        "source_hash": "d830385e48a8d9e9",
+        "status": "draft",
+        "value_hash": "fd410c6440269459"
+      },
+      "fs_gate.fullscreen_on_iphone": {
+        "engine": "offline",
+        "source_hash": "616b62b0b21c9187",
+        "status": "draft",
+        "value_hash": "ab04a0aac64cc397"
+      },
+      "fs_gate.iphone_safari_cannot_hide": {
+        "engine": "offline",
+        "source_hash": "7644a1ed9e2a1e76",
+        "status": "draft",
+        "value_hash": "77ac4b5ad84150a4"
+      },
+      "fs_gate.play_fullscreen": {
+        "engine": "offline",
+        "source_hash": "b611dbe0612a033a",
+        "status": "draft",
+        "value_hash": "02656f15cf357053"
+      },
+      "fs_gate.rotate_the_device_to_landscape": {
+        "engine": "offline",
+        "source_hash": "b2376cc9b5b4adb6",
+        "status": "draft",
+        "value_hash": "1607371a8f5d1ab2"
+      },
+      "fs_gate.safari_cannot_open_add_to": {
+        "engine": "offline",
+        "source_hash": "5668869855d82ae9",
+        "status": "draft",
+        "value_hash": "8d038c6b01cb942d"
+      },
+      "fs_gate.tap_fullscreen_to_hide_the": {
+        "engine": "offline",
+        "source_hash": "a5ef86e8e7523740",
+        "status": "draft",
+        "value_hash": "b6d058e889924f55"
+      },
+      "fs_gate.try_fullscreen": {
+        "engine": "offline",
+        "source_hash": "a825a918bc66050f",
+        "status": "draft",
+        "value_hash": "4ac4b9f0cb31a762"
+      },
       "game.tagline": {
         "engine": "offline",
         "source_hash": "bfb541c26aab845d",
@@ -6610,6 +6892,30 @@
         "source_hash": "9c4585cead29a985",
         "status": "draft",
         "value_hash": "b717e5eb889a378b"
+      },
+      "splash.credit_line": {
+        "engine": "offline",
+        "source_hash": "d3449b77a7e5c225",
+        "status": "draft",
+        "value_hash": "c30d67ae4c5bb3b5"
+      },
+      "splash.production": {
+        "engine": "offline",
+        "source_hash": "d2362c0952189756",
+        "status": "draft",
+        "value_hash": "7ee42fabf06f1643"
+      },
+      "splash.shamelessly": {
+        "engine": "offline",
+        "source_hash": "81a5b3236c765aa4",
+        "status": "draft",
+        "value_hash": "57567985b58738de"
+      },
+      "splash.to_continue": {
+        "engine": "offline",
+        "source_hash": "ec4ab28828b3abfd",
+        "status": "draft",
+        "value_hash": "410fe133f0ee75b3"
       },
       "subject.pin-check-keeper.dialog.pitch": {
         "engine": "offline",
@@ -7729,6 +8035,84 @@
         "status": "draft",
         "value_hash": "cd4268eba3e0589d"
       },
+      "fs_gate.click_fullscreen_to_hide_browser": {
+        "engine": "offline",
+        "source_hash": "a2acbf0ea2664099",
+        "status": "draft",
+        "value_hash": "4f304688773f90f5"
+      },
+      "fs_gate.confirms_the_focused_button": {
+        "engine": "offline",
+        "source_hash": "33ef559e14fc4038",
+        "status": "draft",
+        "value_hash": "179f3470b1dd6e3f"
+      },
+      "fs_gate.continues": {
+        "engine": "offline",
+        "source_hash": "d83696c88df7a505",
+        "status": "draft",
+        "value_hash": "073329679fdd2353"
+      },
+      "fs_gate.enter_fullscreen": {
+        "engine": "offline",
+        "source_hash": "4a56b3cb60089384",
+        "status": "draft",
+        "value_hash": "97db4ca91b51d080"
+      },
+      "fs_gate.fullscreen": {
+        "engine": "offline",
+        "source_hash": "c461dbb2bab7d8bc",
+        "status": "draft",
+        "value_hash": "e465af8a9d91bc5a"
+      },
+      "fs_gate.fullscreen_install": {
+        "engine": "offline",
+        "source_hash": "d830385e48a8d9e9",
+        "status": "draft",
+        "value_hash": "fd410c6440269459"
+      },
+      "fs_gate.fullscreen_on_iphone": {
+        "engine": "offline",
+        "source_hash": "616b62b0b21c9187",
+        "status": "draft",
+        "value_hash": "ab04a0aac64cc397"
+      },
+      "fs_gate.iphone_safari_cannot_hide": {
+        "engine": "offline",
+        "source_hash": "7644a1ed9e2a1e76",
+        "status": "draft",
+        "value_hash": "77ac4b5ad84150a4"
+      },
+      "fs_gate.play_fullscreen": {
+        "engine": "offline",
+        "source_hash": "b611dbe0612a033a",
+        "status": "draft",
+        "value_hash": "02656f15cf357053"
+      },
+      "fs_gate.rotate_the_device_to_landscape": {
+        "engine": "offline",
+        "source_hash": "b2376cc9b5b4adb6",
+        "status": "draft",
+        "value_hash": "1607371a8f5d1ab2"
+      },
+      "fs_gate.safari_cannot_open_add_to": {
+        "engine": "offline",
+        "source_hash": "5668869855d82ae9",
+        "status": "draft",
+        "value_hash": "8d038c6b01cb942d"
+      },
+      "fs_gate.tap_fullscreen_to_hide_the": {
+        "engine": "offline",
+        "source_hash": "a5ef86e8e7523740",
+        "status": "draft",
+        "value_hash": "b6d058e889924f55"
+      },
+      "fs_gate.try_fullscreen": {
+        "engine": "offline",
+        "source_hash": "a825a918bc66050f",
+        "status": "draft",
+        "value_hash": "4ac4b9f0cb31a762"
+      },
       "game.tagline": {
         "engine": "offline",
         "source_hash": "bfb541c26aab845d",
@@ -8868,6 +9252,30 @@
         "source_hash": "9c4585cead29a985",
         "status": "draft",
         "value_hash": "b717e5eb889a378b"
+      },
+      "splash.credit_line": {
+        "engine": "offline",
+        "source_hash": "d3449b77a7e5c225",
+        "status": "draft",
+        "value_hash": "c30d67ae4c5bb3b5"
+      },
+      "splash.production": {
+        "engine": "offline",
+        "source_hash": "d2362c0952189756",
+        "status": "draft",
+        "value_hash": "7ee42fabf06f1643"
+      },
+      "splash.shamelessly": {
+        "engine": "offline",
+        "source_hash": "81a5b3236c765aa4",
+        "status": "draft",
+        "value_hash": "57567985b58738de"
+      },
+      "splash.to_continue": {
+        "engine": "offline",
+        "source_hash": "ec4ab28828b3abfd",
+        "status": "draft",
+        "value_hash": "410fe133f0ee75b3"
       },
       "subject.pin-check-keeper.dialog.pitch": {
         "engine": "offline",
@@ -9987,6 +10395,84 @@
         "status": "draft",
         "value_hash": "cd4268eba3e0589d"
       },
+      "fs_gate.click_fullscreen_to_hide_browser": {
+        "engine": "offline",
+        "source_hash": "a2acbf0ea2664099",
+        "status": "draft",
+        "value_hash": "4f304688773f90f5"
+      },
+      "fs_gate.confirms_the_focused_button": {
+        "engine": "offline",
+        "source_hash": "33ef559e14fc4038",
+        "status": "draft",
+        "value_hash": "179f3470b1dd6e3f"
+      },
+      "fs_gate.continues": {
+        "engine": "offline",
+        "source_hash": "d83696c88df7a505",
+        "status": "draft",
+        "value_hash": "073329679fdd2353"
+      },
+      "fs_gate.enter_fullscreen": {
+        "engine": "offline",
+        "source_hash": "4a56b3cb60089384",
+        "status": "draft",
+        "value_hash": "97db4ca91b51d080"
+      },
+      "fs_gate.fullscreen": {
+        "engine": "offline",
+        "source_hash": "c461dbb2bab7d8bc",
+        "status": "draft",
+        "value_hash": "e465af8a9d91bc5a"
+      },
+      "fs_gate.fullscreen_install": {
+        "engine": "offline",
+        "source_hash": "d830385e48a8d9e9",
+        "status": "draft",
+        "value_hash": "fd410c6440269459"
+      },
+      "fs_gate.fullscreen_on_iphone": {
+        "engine": "offline",
+        "source_hash": "616b62b0b21c9187",
+        "status": "draft",
+        "value_hash": "ab04a0aac64cc397"
+      },
+      "fs_gate.iphone_safari_cannot_hide": {
+        "engine": "offline",
+        "source_hash": "7644a1ed9e2a1e76",
+        "status": "draft",
+        "value_hash": "77ac4b5ad84150a4"
+      },
+      "fs_gate.play_fullscreen": {
+        "engine": "offline",
+        "source_hash": "b611dbe0612a033a",
+        "status": "draft",
+        "value_hash": "02656f15cf357053"
+      },
+      "fs_gate.rotate_the_device_to_landscape": {
+        "engine": "offline",
+        "source_hash": "b2376cc9b5b4adb6",
+        "status": "draft",
+        "value_hash": "1607371a8f5d1ab2"
+      },
+      "fs_gate.safari_cannot_open_add_to": {
+        "engine": "offline",
+        "source_hash": "5668869855d82ae9",
+        "status": "draft",
+        "value_hash": "8d038c6b01cb942d"
+      },
+      "fs_gate.tap_fullscreen_to_hide_the": {
+        "engine": "offline",
+        "source_hash": "a5ef86e8e7523740",
+        "status": "draft",
+        "value_hash": "b6d058e889924f55"
+      },
+      "fs_gate.try_fullscreen": {
+        "engine": "offline",
+        "source_hash": "a825a918bc66050f",
+        "status": "draft",
+        "value_hash": "4ac4b9f0cb31a762"
+      },
       "game.tagline": {
         "engine": "offline",
         "source_hash": "bfb541c26aab845d",
@@ -11126,6 +11612,30 @@
         "source_hash": "9c4585cead29a985",
         "status": "draft",
         "value_hash": "b717e5eb889a378b"
+      },
+      "splash.credit_line": {
+        "engine": "offline",
+        "source_hash": "d3449b77a7e5c225",
+        "status": "draft",
+        "value_hash": "c30d67ae4c5bb3b5"
+      },
+      "splash.production": {
+        "engine": "offline",
+        "source_hash": "d2362c0952189756",
+        "status": "draft",
+        "value_hash": "7ee42fabf06f1643"
+      },
+      "splash.shamelessly": {
+        "engine": "offline",
+        "source_hash": "81a5b3236c765aa4",
+        "status": "draft",
+        "value_hash": "57567985b58738de"
+      },
+      "splash.to_continue": {
+        "engine": "offline",
+        "source_hash": "ec4ab28828b3abfd",
+        "status": "draft",
+        "value_hash": "410fe133f0ee75b3"
       },
       "subject.pin-check-keeper.dialog.pitch": {
         "engine": "offline",
@@ -12245,6 +12755,84 @@
         "status": "draft",
         "value_hash": "cd4268eba3e0589d"
       },
+      "fs_gate.click_fullscreen_to_hide_browser": {
+        "engine": "offline",
+        "source_hash": "a2acbf0ea2664099",
+        "status": "draft",
+        "value_hash": "4f304688773f90f5"
+      },
+      "fs_gate.confirms_the_focused_button": {
+        "engine": "offline",
+        "source_hash": "33ef559e14fc4038",
+        "status": "draft",
+        "value_hash": "179f3470b1dd6e3f"
+      },
+      "fs_gate.continues": {
+        "engine": "offline",
+        "source_hash": "d83696c88df7a505",
+        "status": "draft",
+        "value_hash": "073329679fdd2353"
+      },
+      "fs_gate.enter_fullscreen": {
+        "engine": "offline",
+        "source_hash": "4a56b3cb60089384",
+        "status": "draft",
+        "value_hash": "97db4ca91b51d080"
+      },
+      "fs_gate.fullscreen": {
+        "engine": "offline",
+        "source_hash": "c461dbb2bab7d8bc",
+        "status": "draft",
+        "value_hash": "e465af8a9d91bc5a"
+      },
+      "fs_gate.fullscreen_install": {
+        "engine": "offline",
+        "source_hash": "d830385e48a8d9e9",
+        "status": "draft",
+        "value_hash": "fd410c6440269459"
+      },
+      "fs_gate.fullscreen_on_iphone": {
+        "engine": "offline",
+        "source_hash": "616b62b0b21c9187",
+        "status": "draft",
+        "value_hash": "ab04a0aac64cc397"
+      },
+      "fs_gate.iphone_safari_cannot_hide": {
+        "engine": "offline",
+        "source_hash": "7644a1ed9e2a1e76",
+        "status": "draft",
+        "value_hash": "77ac4b5ad84150a4"
+      },
+      "fs_gate.play_fullscreen": {
+        "engine": "offline",
+        "source_hash": "b611dbe0612a033a",
+        "status": "draft",
+        "value_hash": "02656f15cf357053"
+      },
+      "fs_gate.rotate_the_device_to_landscape": {
+        "engine": "offline",
+        "source_hash": "b2376cc9b5b4adb6",
+        "status": "draft",
+        "value_hash": "1607371a8f5d1ab2"
+      },
+      "fs_gate.safari_cannot_open_add_to": {
+        "engine": "offline",
+        "source_hash": "5668869855d82ae9",
+        "status": "draft",
+        "value_hash": "8d038c6b01cb942d"
+      },
+      "fs_gate.tap_fullscreen_to_hide_the": {
+        "engine": "offline",
+        "source_hash": "a5ef86e8e7523740",
+        "status": "draft",
+        "value_hash": "b6d058e889924f55"
+      },
+      "fs_gate.try_fullscreen": {
+        "engine": "offline",
+        "source_hash": "a825a918bc66050f",
+        "status": "draft",
+        "value_hash": "4ac4b9f0cb31a762"
+      },
       "game.tagline": {
         "engine": "offline",
         "source_hash": "bfb541c26aab845d",
@@ -13384,6 +13972,30 @@
         "source_hash": "9c4585cead29a985",
         "status": "draft",
         "value_hash": "b717e5eb889a378b"
+      },
+      "splash.credit_line": {
+        "engine": "offline",
+        "source_hash": "d3449b77a7e5c225",
+        "status": "draft",
+        "value_hash": "c30d67ae4c5bb3b5"
+      },
+      "splash.production": {
+        "engine": "offline",
+        "source_hash": "d2362c0952189756",
+        "status": "draft",
+        "value_hash": "7ee42fabf06f1643"
+      },
+      "splash.shamelessly": {
+        "engine": "offline",
+        "source_hash": "81a5b3236c765aa4",
+        "status": "draft",
+        "value_hash": "57567985b58738de"
+      },
+      "splash.to_continue": {
+        "engine": "offline",
+        "source_hash": "ec4ab28828b3abfd",
+        "status": "draft",
+        "value_hash": "410fe133f0ee75b3"
       },
       "subject.pin-check-keeper.dialog.pitch": {
         "engine": "offline",
@@ -14503,6 +15115,84 @@
         "status": "draft",
         "value_hash": "cd4268eba3e0589d"
       },
+      "fs_gate.click_fullscreen_to_hide_browser": {
+        "engine": "offline",
+        "source_hash": "a2acbf0ea2664099",
+        "status": "draft",
+        "value_hash": "4f304688773f90f5"
+      },
+      "fs_gate.confirms_the_focused_button": {
+        "engine": "offline",
+        "source_hash": "33ef559e14fc4038",
+        "status": "draft",
+        "value_hash": "179f3470b1dd6e3f"
+      },
+      "fs_gate.continues": {
+        "engine": "offline",
+        "source_hash": "d83696c88df7a505",
+        "status": "draft",
+        "value_hash": "073329679fdd2353"
+      },
+      "fs_gate.enter_fullscreen": {
+        "engine": "offline",
+        "source_hash": "4a56b3cb60089384",
+        "status": "draft",
+        "value_hash": "97db4ca91b51d080"
+      },
+      "fs_gate.fullscreen": {
+        "engine": "offline",
+        "source_hash": "c461dbb2bab7d8bc",
+        "status": "draft",
+        "value_hash": "e465af8a9d91bc5a"
+      },
+      "fs_gate.fullscreen_install": {
+        "engine": "offline",
+        "source_hash": "d830385e48a8d9e9",
+        "status": "draft",
+        "value_hash": "fd410c6440269459"
+      },
+      "fs_gate.fullscreen_on_iphone": {
+        "engine": "offline",
+        "source_hash": "616b62b0b21c9187",
+        "status": "draft",
+        "value_hash": "ab04a0aac64cc397"
+      },
+      "fs_gate.iphone_safari_cannot_hide": {
+        "engine": "offline",
+        "source_hash": "7644a1ed9e2a1e76",
+        "status": "draft",
+        "value_hash": "77ac4b5ad84150a4"
+      },
+      "fs_gate.play_fullscreen": {
+        "engine": "offline",
+        "source_hash": "b611dbe0612a033a",
+        "status": "draft",
+        "value_hash": "02656f15cf357053"
+      },
+      "fs_gate.rotate_the_device_to_landscape": {
+        "engine": "offline",
+        "source_hash": "b2376cc9b5b4adb6",
+        "status": "draft",
+        "value_hash": "1607371a8f5d1ab2"
+      },
+      "fs_gate.safari_cannot_open_add_to": {
+        "engine": "offline",
+        "source_hash": "5668869855d82ae9",
+        "status": "draft",
+        "value_hash": "8d038c6b01cb942d"
+      },
+      "fs_gate.tap_fullscreen_to_hide_the": {
+        "engine": "offline",
+        "source_hash": "a5ef86e8e7523740",
+        "status": "draft",
+        "value_hash": "b6d058e889924f55"
+      },
+      "fs_gate.try_fullscreen": {
+        "engine": "offline",
+        "source_hash": "a825a918bc66050f",
+        "status": "draft",
+        "value_hash": "4ac4b9f0cb31a762"
+      },
       "game.tagline": {
         "engine": "offline",
         "source_hash": "bfb541c26aab845d",
@@ -15642,6 +16332,30 @@
         "source_hash": "9c4585cead29a985",
         "status": "draft",
         "value_hash": "b717e5eb889a378b"
+      },
+      "splash.credit_line": {
+        "engine": "offline",
+        "source_hash": "d3449b77a7e5c225",
+        "status": "draft",
+        "value_hash": "c30d67ae4c5bb3b5"
+      },
+      "splash.production": {
+        "engine": "offline",
+        "source_hash": "d2362c0952189756",
+        "status": "draft",
+        "value_hash": "7ee42fabf06f1643"
+      },
+      "splash.shamelessly": {
+        "engine": "offline",
+        "source_hash": "81a5b3236c765aa4",
+        "status": "draft",
+        "value_hash": "57567985b58738de"
+      },
+      "splash.to_continue": {
+        "engine": "offline",
+        "source_hash": "ec4ab28828b3abfd",
+        "status": "draft",
+        "value_hash": "410fe133f0ee75b3"
       },
       "subject.pin-check-keeper.dialog.pitch": {
         "engine": "offline",
@@ -16761,6 +17475,84 @@
         "status": "draft",
         "value_hash": "cd4268eba3e0589d"
       },
+      "fs_gate.click_fullscreen_to_hide_browser": {
+        "engine": "offline",
+        "source_hash": "a2acbf0ea2664099",
+        "status": "draft",
+        "value_hash": "4f304688773f90f5"
+      },
+      "fs_gate.confirms_the_focused_button": {
+        "engine": "offline",
+        "source_hash": "33ef559e14fc4038",
+        "status": "draft",
+        "value_hash": "179f3470b1dd6e3f"
+      },
+      "fs_gate.continues": {
+        "engine": "offline",
+        "source_hash": "d83696c88df7a505",
+        "status": "draft",
+        "value_hash": "073329679fdd2353"
+      },
+      "fs_gate.enter_fullscreen": {
+        "engine": "offline",
+        "source_hash": "4a56b3cb60089384",
+        "status": "draft",
+        "value_hash": "97db4ca91b51d080"
+      },
+      "fs_gate.fullscreen": {
+        "engine": "offline",
+        "source_hash": "c461dbb2bab7d8bc",
+        "status": "draft",
+        "value_hash": "e465af8a9d91bc5a"
+      },
+      "fs_gate.fullscreen_install": {
+        "engine": "offline",
+        "source_hash": "d830385e48a8d9e9",
+        "status": "draft",
+        "value_hash": "fd410c6440269459"
+      },
+      "fs_gate.fullscreen_on_iphone": {
+        "engine": "offline",
+        "source_hash": "616b62b0b21c9187",
+        "status": "draft",
+        "value_hash": "ab04a0aac64cc397"
+      },
+      "fs_gate.iphone_safari_cannot_hide": {
+        "engine": "offline",
+        "source_hash": "7644a1ed9e2a1e76",
+        "status": "draft",
+        "value_hash": "77ac4b5ad84150a4"
+      },
+      "fs_gate.play_fullscreen": {
+        "engine": "offline",
+        "source_hash": "b611dbe0612a033a",
+        "status": "draft",
+        "value_hash": "02656f15cf357053"
+      },
+      "fs_gate.rotate_the_device_to_landscape": {
+        "engine": "offline",
+        "source_hash": "b2376cc9b5b4adb6",
+        "status": "draft",
+        "value_hash": "1607371a8f5d1ab2"
+      },
+      "fs_gate.safari_cannot_open_add_to": {
+        "engine": "offline",
+        "source_hash": "5668869855d82ae9",
+        "status": "draft",
+        "value_hash": "8d038c6b01cb942d"
+      },
+      "fs_gate.tap_fullscreen_to_hide_the": {
+        "engine": "offline",
+        "source_hash": "a5ef86e8e7523740",
+        "status": "draft",
+        "value_hash": "b6d058e889924f55"
+      },
+      "fs_gate.try_fullscreen": {
+        "engine": "offline",
+        "source_hash": "a825a918bc66050f",
+        "status": "draft",
+        "value_hash": "4ac4b9f0cb31a762"
+      },
       "game.tagline": {
         "engine": "offline",
         "source_hash": "bfb541c26aab845d",
@@ -17900,6 +18692,30 @@
         "source_hash": "9c4585cead29a985",
         "status": "draft",
         "value_hash": "b717e5eb889a378b"
+      },
+      "splash.credit_line": {
+        "engine": "offline",
+        "source_hash": "d3449b77a7e5c225",
+        "status": "draft",
+        "value_hash": "c30d67ae4c5bb3b5"
+      },
+      "splash.production": {
+        "engine": "offline",
+        "source_hash": "d2362c0952189756",
+        "status": "draft",
+        "value_hash": "7ee42fabf06f1643"
+      },
+      "splash.shamelessly": {
+        "engine": "offline",
+        "source_hash": "81a5b3236c765aa4",
+        "status": "draft",
+        "value_hash": "57567985b58738de"
+      },
+      "splash.to_continue": {
+        "engine": "offline",
+        "source_hash": "ec4ab28828b3abfd",
+        "status": "draft",
+        "value_hash": "410fe133f0ee75b3"
       },
       "subject.pin-check-keeper.dialog.pitch": {
         "engine": "offline",
@@ -19019,6 +19835,84 @@
         "status": "draft",
         "value_hash": "cd4268eba3e0589d"
       },
+      "fs_gate.click_fullscreen_to_hide_browser": {
+        "engine": "offline",
+        "source_hash": "a2acbf0ea2664099",
+        "status": "draft",
+        "value_hash": "4f304688773f90f5"
+      },
+      "fs_gate.confirms_the_focused_button": {
+        "engine": "offline",
+        "source_hash": "33ef559e14fc4038",
+        "status": "draft",
+        "value_hash": "179f3470b1dd6e3f"
+      },
+      "fs_gate.continues": {
+        "engine": "offline",
+        "source_hash": "d83696c88df7a505",
+        "status": "draft",
+        "value_hash": "073329679fdd2353"
+      },
+      "fs_gate.enter_fullscreen": {
+        "engine": "offline",
+        "source_hash": "4a56b3cb60089384",
+        "status": "draft",
+        "value_hash": "97db4ca91b51d080"
+      },
+      "fs_gate.fullscreen": {
+        "engine": "offline",
+        "source_hash": "c461dbb2bab7d8bc",
+        "status": "draft",
+        "value_hash": "e465af8a9d91bc5a"
+      },
+      "fs_gate.fullscreen_install": {
+        "engine": "offline",
+        "source_hash": "d830385e48a8d9e9",
+        "status": "draft",
+        "value_hash": "fd410c6440269459"
+      },
+      "fs_gate.fullscreen_on_iphone": {
+        "engine": "offline",
+        "source_hash": "616b62b0b21c9187",
+        "status": "draft",
+        "value_hash": "ab04a0aac64cc397"
+      },
+      "fs_gate.iphone_safari_cannot_hide": {
+        "engine": "offline",
+        "source_hash": "7644a1ed9e2a1e76",
+        "status": "draft",
+        "value_hash": "77ac4b5ad84150a4"
+      },
+      "fs_gate.play_fullscreen": {
+        "engine": "offline",
+        "source_hash": "b611dbe0612a033a",
+        "status": "draft",
+        "value_hash": "02656f15cf357053"
+      },
+      "fs_gate.rotate_the_device_to_landscape": {
+        "engine": "offline",
+        "source_hash": "b2376cc9b5b4adb6",
+        "status": "draft",
+        "value_hash": "1607371a8f5d1ab2"
+      },
+      "fs_gate.safari_cannot_open_add_to": {
+        "engine": "offline",
+        "source_hash": "5668869855d82ae9",
+        "status": "draft",
+        "value_hash": "8d038c6b01cb942d"
+      },
+      "fs_gate.tap_fullscreen_to_hide_the": {
+        "engine": "offline",
+        "source_hash": "a5ef86e8e7523740",
+        "status": "draft",
+        "value_hash": "b6d058e889924f55"
+      },
+      "fs_gate.try_fullscreen": {
+        "engine": "offline",
+        "source_hash": "a825a918bc66050f",
+        "status": "draft",
+        "value_hash": "4ac4b9f0cb31a762"
+      },
       "game.tagline": {
         "engine": "offline",
         "source_hash": "bfb541c26aab845d",
@@ -20158,6 +21052,30 @@
         "source_hash": "9c4585cead29a985",
         "status": "draft",
         "value_hash": "b717e5eb889a378b"
+      },
+      "splash.credit_line": {
+        "engine": "offline",
+        "source_hash": "d3449b77a7e5c225",
+        "status": "draft",
+        "value_hash": "c30d67ae4c5bb3b5"
+      },
+      "splash.production": {
+        "engine": "offline",
+        "source_hash": "d2362c0952189756",
+        "status": "draft",
+        "value_hash": "7ee42fabf06f1643"
+      },
+      "splash.shamelessly": {
+        "engine": "offline",
+        "source_hash": "81a5b3236c765aa4",
+        "status": "draft",
+        "value_hash": "57567985b58738de"
+      },
+      "splash.to_continue": {
+        "engine": "offline",
+        "source_hash": "ec4ab28828b3abfd",
+        "status": "draft",
+        "value_hash": "410fe133f0ee75b3"
       },
       "subject.pin-check-keeper.dialog.pitch": {
         "engine": "offline",
