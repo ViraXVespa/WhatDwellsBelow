@@ -296,10 +296,6 @@
     ]
   },
   {
-    "path": "tools/changelog.py",
-    "bytes": 19197
-  },
-  {
     "path": "tools/coupling.py",
     "bytes": 15577
   },

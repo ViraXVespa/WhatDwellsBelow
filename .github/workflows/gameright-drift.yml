@@ -1,8 +1,8 @@
 name: GameRight drift check
 
-# Hand-owned companion to the generated GameRight workflows
-# (gameright.yml, gameright-autorender.yml). Those files are the
-# tool's own generation; this workflow checks them against a
+# Hand-owned companion to the generated GameRight workflow
+# (gameright.yml). That file is the
+# tool's own generation; this workflow checks it against a
 # fresh generation on every PR, so a check surface the tree
 # gained or lost without a regeneration fails loudly here
 # instead of silently ageing (issue #159).
@@ -14,13 +14,17 @@ name: GameRight drift check
 # doors/routes surface is declined on the record of #135), the
 # generated file-cap job is removed (superseded by the baseline
 # ratchet in caps.yml), and the generated script-cap job is
-# removed on the same ground. The tool regenerates both
-# workflows in a scratch copy with the coupled gameright and
-# judges the check surface exactly — preamble, kept jobs, the
-# auto-render file — while normalizing provisioning steps away:
+# removed on the same ground. The tool regenerates the checks
+# workflow in a scratch copy with the coupled gameright and
+# judges the check surface exactly — preamble, kept jobs —
+# while normalizing provisioning steps away:
 # provisioning shape is the coupling's business, not the drift
-# check's. The deviations are recorded in
-# protocol/caps-ratchet.md.
+# check's. It also judges an absence: the auto-render workflow
+# (gameright-autorender.yml) is retired here (plan step 52,
+# issue #376 — generation rides the commit through the
+# commit-time hook, and the bot workflow a fresh generation
+# no longer produces must not stand). The deviations are
+# recorded in protocol/caps-ratchet.md.
 #
 # The gameright tooling runs from the coupled GameRight tree
 # (protocol/coupling.md, the CI form): the partner is checked
