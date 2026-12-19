@@ -1,19 +1,43 @@
-name: Caps ratchet
+name: Caps and contracts
 
-# The caps layer (issue #157, step 2): GameRight's file-cap and
-# script-cap instruments, judged against the tree's measured
-# baseline in design/caps-baseline.txt by tools/caps_ratchet.py.
-# A file over the 10,000-byte floor (declared in
-# design/routes.yaml) that is not in the baseline fails, a
-# baselined file that grew past its recorded size fails, and so
-# do new duplicate basenames and scripts outside the declared
-# code roots. The baseline is the sweep list: it only shrinks.
-# On a pull request the baseline and allowances are read from
-# the base ref, not the checkout (issue #375): a PR cannot mint
-# the baseline it is judged against, and its own declaration
-# changes are judged as their own act — a raise stands only
-# with its recorded reason and issue, or it is refused.
-# See protocol/caps-ratchet.md.
+# The caps layer, in its native form (issue #396, plan step 49):
+# GameRight's own file-cap and script-cap instruments judge this
+# tree against their own baselines — design/file-cap-baseline.json
+# and design/script-cap-baseline.json — minted by the checks' own
+# saves. The local ratchet (tools/caps_ratchet.py) that stood in
+# for the instruments' missing baseline mode (GameRight #338, now
+# landed) is retired, and with it design/caps-baseline.txt and
+# design/caps-allowances.txt: tools/coupling.py stands in the
+# file-cap baseline as ordinary baselined debt, by the Author's
+# ruling on issue #396 — the allowance is gone, and the file is
+# judged like everything else. On a pull request the checks run
+# with --change-base origin/main: the baseline is read as it
+# stands on the base ref and the PR's own baseline changes are
+# judged as claims against it, so a PR cannot mint the baseline
+# that acquits it (the issue #375 discipline, carried by the
+# instruments). A raise stands only with its recorded reason and
+# issue, kept on the baseline entry itself. See
+# protocol/caps-ratchet.md.
+#
+# This workflow is hand-owned, and so are the caps jobs in it:
+# the generated file-cap and script-cap jobs stay removed from
+# .github/workflows/gameright.yml (tools/ci_drift_check.py's
+# exemption set is unchanged) because the generated script-cap
+# job judges the transient .coupling checkout the coupling
+# provisioning leaves in the tree (GameRight #1289). When #1289
+# cures, the generated jobs return by regeneration and this
+# workflow's caps job retires in the same act. On the same
+# ground, the caps job below judges a pristine git worktree of
+# the head commit rather than the workspace itself: script-cap
+# scans the whole tree, and the coupling checkout is
+# provisioning, not tree content.
+#
+# The same workflow carries the hand-owned contracts job
+# (issue #186): the generated pair emits no contracts job for a
+# tree that declares no doors, but `gameright prove contracts`
+# passes against this tree and the check is wanted — so it lives
+# here, on the same coupling provisioning. The decision is
+# recorded in protocol/caps-ratchet.md.
 #
 # The gameright tooling runs from the coupled GameRight tree
 # (protocol/coupling.md, the CI form): the partner is checked
@@ -31,12 +55,12 @@ jobs:
   caps:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      # Full history on purpose: --change-base reads the baseline
+      # as it stands at origin/main, a genuine read of git
+      # history, so this job keeps the full checkout.
       - uses: actions/checkout@v4
         with:
-          repository: ViraXVespa/DepthDriver
-          ref: main
-          path: .coupling/DepthDriver
+          fetch-depth: 0
       - uses: actions/checkout@v4
         with:
           repository: ViraXVespa/GameRight
@@ -46,37 +70,30 @@ jobs:
         with:
           python-version: "3.12"
           # The pip cache (issue #162 S7): the coupling install
-          # below downloads the partners' dependencies from PyPI
-          # on every run. The cache is keyed on the partners' own
-          # dependency declarations, checked out above — when a
+          # below downloads the partner's dependencies from PyPI
+          # on every run. The cache is keyed on the partner's own
+          # dependency declarations, checked out above — when the
           # partner's dependencies move, the key moves with them.
           cache: pip
           cache-dependency-path: |
             .coupling/GameRight/pyproject.toml
             .coupling/GameRight/packages/*/pyproject.toml
-            .coupling/DepthDriver/pyproject.toml
-      - name: Couple the partners
+      - name: Install gameright (coupled tree)
         run: |
-          git config coupling.depthdriver.path "$GITHUB_WORKSPACE/.coupling/DepthDriver"
-          git config coupling.gameright.path "$GITHUB_WORKSPACE/.coupling/GameRight"
-          python3 tools/coupling.py setup --no-config --current
-      - name: Run the caps ratchet against the base baseline
+          python3 tools/coupling.py setup --partner-path .coupling/GameRight --partner gameright --current --no-config
+      - name: Judge the caps in a pristine worktree of the head commit
         run: |
+          judged="$RUNNER_TEMP/judged-tree"
+          git worktree add --detach "$judged" HEAD
           if [ "${{ github.event_name }}" = "pull_request" ]; then
-            git fetch --no-tags --depth=1 origin "+refs/heads/${{ github.base_ref }}:refs/remotes/origin/${{ github.base_ref }}"
-            python3 tools/caps_ratchet.py --root . --base-ref "origin/${{ github.base_ref }}"
+            gameright prove file-cap --root "$judged" --change-base origin/main
+            gameright prove script-cap --root "$judged" --change-base origin/main
           else
-            python3 tools/caps_ratchet.py --root .
+            gameright prove file-cap --root "$judged"
+            gameright prove script-cap --root "$judged"
           fi
 
   contracts:
-    # The CLI contracts check (issue #186): the generated pair no
-    # longer emits a contracts job for a tree that declares no
-    # doors, but `gameright prove contracts` passes against this
-    # tree (144 commands) and the check is wanted — so it lives
-    # here, hand-owned, beside the ratchet, on the same coupling
-    # provisioning. The decision is recorded in
-    # protocol/caps-ratchet.md.
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

@@ -63,6 +63,15 @@ jobs:
         run: |
           gameright doc roadmap check --root .
 
+  # No baselines job, deliberately (issue #873): the prove size
+  # baselines (design/file-cap-baseline.json, design/docs-baseline.json,
+  # design/script-cap-baseline.json) are derived from the landed tree's
+  # measurements and its recorded claims, so no PR-time job taxes a
+  # change for a branch copy's freshness — the change is judged against
+  # the base's baselines plus its own claims (the checks'
+  # --change-base form), and the landing machinery re-derives the
+  # baselines from the landed tree (the auto-render).
+
   floor-check:
     runs-on: ubuntu-latest
     steps:
