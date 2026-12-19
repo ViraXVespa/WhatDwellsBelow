@@ -44,26 +44,6 @@ window/handheld/orientation="landscape"
 ; service fills the InputMap from it at boot, so no game action is
 ; declared here. The engine's built-in ui_* actions stand; the
 ; table's fixed menu rows are ensured alongside them at boot.
-;
-; The one binding declared here is the engine's own fullscreen
-; toggle (the Godot 4.8 adoption, WDB #402): Alt+Enter, the
-; engine's default, recorded as the project's own binding per
-; the 4.8 migration guide ("remove custom fullscreen toggle
-; implementations and change the binding of the
-; ui_toggle_fullscreen action in the Input Map instead"). It is
-; not a game action and the bind table does not carry it — the
-; table's stock has no modified-key vocabulary, and the Input
-; Map is the engine's home for a built-in action's binding. The
-; macOS Ctrl+Cmd+F chord belongs to the engine's
-; platform-conditional default and is not serialized here:
-; project bindings are not platform-conditional, and no macOS
-; build ships (the export presets are Windows and Linux).
-
-ui_toggle_fullscreen={
-"deadzone": 0.5,
-"events": [Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":-1,"window_id":0,"alt_pressed":true,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":4194309,"physical_keycode":0,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null)
-]
-}
 
 [rendering]
 

@@ -17,7 +17,10 @@ extends RefCounted
 ## and the menu rows below). kb rows bind by physical position
 ## (WASD stays put on AZERTY); "letter" rows bind by the key's
 ## printed label (P / F / T mnemonics stay on P / F / T), with the
-## letter-fit fallback in letter_fit.gd. Axis rows are
+## letter-fit fallback in letter_fit.gd. "alt_kb" rows bind by
+## keycode with Alt held — the chord vocabulary, present for the
+## one engine row whose binding is a chord (ui_toggle_fullscreen
+## in MENU below); play rows do not use it. Axis rows are
 ## [axis, sign].
 ##
 ## The gamepad map is the canonical reference (input.md): the
@@ -80,6 +83,19 @@ const ROWS: Array = [
 ## with the game, so no rebinding can lock a player out. Space is
 ## stripped from ui_accept / ui_select at registration: Space never
 ## confirms in menus.
+##
+## The last row is the engine's own fullscreen toggle (Godot
+## 4.8's built-in, adopted WDB #402): Alt+Enter is the engine's
+## default, restated here so the binding stands as the project's
+## record and is ensured at boot like the other ui_* rows — the
+## 4.8 migration guide's rebind act, in the home this table
+## gives engine actions (project.godot declares none, by tested
+## rule). The macOS Ctrl+Cmd+F chord is the engine's
+## platform-conditional default and is not carried: the table
+## has no platform axis, and no macOS build ships (the export
+## presets are Windows and Linux). MENU rows are ensured, never
+## saved or migrated — bind_migrate iterates ROWS only — so this
+## row takes no LAYOUT bump: LAYOUT versions the saved pools.
 const MENU: Array = [
 	{"id": "ui_accept", "kb": [KEY_ENTER, KEY_KP_ENTER], "pad": [JOY_BUTTON_A]},
 	{"id": "ui_cancel", "kb": [KEY_ESCAPE, KEY_BACKSPACE], "pad": [JOY_BUTTON_B]},
@@ -89,6 +105,7 @@ const MENU: Array = [
 	{"id": "ui_down", "kb": [KEY_DOWN, KEY_S], "pad": [JOY_BUTTON_DPAD_DOWN]},
 	{"id": "page_prev", "kb": [KEY_Q], "axis": [[JOY_AXIS_TRIGGER_LEFT, 1.0]]},
 	{"id": "page_next", "kb": [KEY_E], "axis": [[JOY_AXIS_TRIGGER_RIGHT, 1.0]]},
+	{"id": "ui_toggle_fullscreen", "alt_kb": [KEY_ENTER]},
 ]
 
 ## The table's layout version. A change to any default above bumps
@@ -146,6 +163,11 @@ static func stock(r: Dictionary, pool: String) -> Array:
 			var lk := InputEventKey.new()
 			lk.keycode = k as Key
 			out.append(lk)
+		for k: int in r.get("alt_kb", []):
+			var ak := InputEventKey.new()
+			ak.keycode = k as Key
+			ak.alt_pressed = true
+			out.append(ak)
 		for b: int in r.get("mouse", []):
 			var m := InputEventMouseButton.new()
 			m.button_index = b as MouseButton
