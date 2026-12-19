@@ -35,8 +35,37 @@ import re
 import subprocess
 import sys
 
-SELECTED_RE = re.compile(r"selected=(\[[^\]]*\])")
-FULL_RE = re.compile(r"full_suite=(True|False)")
+# The RESULT line's own grammar — gameright's contract
+# formatter (format_result/_field_value in gameright.core.
+# contract) — is key=value fields joined by single spaces,
+# where a value whose text holds whitespace or a double
+# quote is wrapped in double quotes, its own double quotes
+# first flattened to single ones. So a quoted value never
+# contains a double quote and a bare value never contains
+# a space, and the fields read by walking that form: each
+# value is taken whole — quoted to its closing quote, bare
+# to the next space — before the next field begins. A list
+# field feels the rule directly: its text is the Python
+# spelling of the list, which holds a space exactly when
+# it names two or more entries, so `selected` prints bare
+# for zero or one name and quoted for two or more. A reader
+# that takes only the bare spelling reads only the small
+# subsets (the step-51 re-read's finding, PR #424).
+FIELD_RE = re.compile(r'([A-Za-z_][\w-]*)=("[^"]*"|\S+)')
+
+
+def _result_fields(line):
+    """The RESULT line's fields as a name -> text dict,
+    walked in the line's own grammar (see FIELD_RE above).
+    A quoted value's wrapping quotes come off; the text
+    inside is the value as the instrument spelled it."""
+    fields = {}
+    for match in FIELD_RE.finditer(line):
+        value = match.group(2)
+        if value.startswith('"'):
+            value = value[1:-1]
+        fields[match.group(1)] = value
+    return fields
 
 
 def parse_result(stdout):
@@ -53,16 +82,16 @@ def parse_result(stdout):
     )
     if line is None:
         return None
-    full = FULL_RE.search(line)
-    if full is None:
+    fields = _result_fields(line)
+    full = fields.get("full_suite")
+    if full not in ("True", "False"):
         return None
-    if full.group(1) == "True":
+    if full == "True":
         return "full", []
-    named = SELECTED_RE.search(line)
-    if named is None:
+    if "selected" not in fields:
         return None
     try:
-        selected = ast.literal_eval(named.group(1))
+        selected = ast.literal_eval(fields["selected"])
     except (SyntaxError, ValueError):
         return None
     if not isinstance(selected, list) or not all(
