@@ -59,6 +59,15 @@ with the tree's engine named, followed by the export proof this
 doc's "Proving a build" section shapes (both presets, the
 exported Linux boot against the source control line).
 
+**The engine-target ruling (the Author, 2026-12-19): "Our tools
+should target 4.8 with existing 4.7.2 stuff as a legacy support
+option."** Recorded on GameRight #1321/#1322 as the cure's
+specification, and it governs the re-proof's expectation: the
+named-engine check targets 4.8 by rule, and 4.7.2 stands as an
+explicitly selected legacy option — never a silent default or a
+sort-order accident. (This tree's own engine is 4.8; the frozen
+demo's 4.7.2 is that tree's business, not this one's.)
+
 ## Pieces
 
 | Piece | Where |
