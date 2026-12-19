@@ -112,9 +112,14 @@ func set_setting(key: String, value: Variant) -> bool:
 ## Apply the loaded settings at boot (boot-and-flow.md: boot is
 ## construct services → load the profile and apply settings →
 ## title). The language goes through the localization door; the
-## display mode goes to the display server when there is a real
-## one (a headless run records it as the effective value and moves
-## on). Zoom, HUD scale, and sprite filter are consumed by the
+## stored display mode — the boot preference — goes to the
+## display server when there is a real one (a headless run
+## records it as the effective value and moves on). After boot
+## the engine's built-in fullscreen toggle owns the window
+## (ui_toggle_fullscreen, Alt+Enter — the Godot 4.8 adoption,
+## WDB #402: first party over a toggle of our own), and
+## display_mode() reconciles the record with the window it
+## moves. Zoom, HUD scale, and sprite filter are consumed by the
 ## camera, HUD, and rendering when those are built — this service
 ## is their one source, via the getters below. Returns the
 ## effective settings the boot applied.
@@ -124,13 +129,42 @@ func apply_boot_settings() -> Dictionary:
 	var effective := settings()
 	if _loc != null:
 		_loc.load_locale(str(effective.get("language", "en")))
-	if DisplayServer.get_name() != "headless":
-		match str(effective.get("display_mode", "windowed")):
-			"fullscreen":
-				DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
-			_:
-				DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+	_apply_window_mode(str(effective.get("display_mode", "windowed")))
 	return effective
+
+
+## Change the display mode through the one door: persist it
+## (the stored value is the preference the next boot applies)
+## and put it on the window now — the demo's live-apply rule,
+## carried. Toggling after that is the engine's; this service
+## keeps no toggle of its own.
+func set_display_mode(mode: String) -> bool:
+	if not set_setting("display_mode", mode):
+		return false
+	_apply_window_mode(mode)
+	return true
+
+
+## Put a mode on the window when there is a real one; a headless
+## run records the value and moves on.
+func _apply_window_mode(mode: String) -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	match mode:
+		"fullscreen":
+			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
+		_:
+			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+
+
+## The live window's mode as a settings value, on a real
+## display server.
+func _live_display_mode() -> String:
+	var mode := DisplayServer.window_get_mode()
+	if mode == DisplayServer.WINDOW_MODE_FULLSCREEN \
+			or mode == DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN:
+		return "fullscreen"
+	return "windowed"
 
 
 func camera_zoom() -> float:
@@ -145,8 +179,21 @@ func sprite_filter() -> String:
 	return str(get_setting("sprite_filter"))
 
 
+## The current display mode. On a real display the window is
+## the truth — the engine's toggle moves it without asking this
+## service — so this reads the live window mode and reconciles
+## the stored record to it: the record and the window cannot
+## stand diverged in any reader's hands (the settings page, the
+## bug report's state dump). Headless there is no window to
+## read, and the stored value is the effective one, exactly as
+## the boot application treats it.
 func display_mode() -> String:
-	return str(get_setting("display_mode"))
+	if DisplayServer.get_name() == "headless":
+		return str(get_setting("display_mode"))
+	var live := _live_display_mode()
+	if _loaded and live != str(get_setting("display_mode")):
+		set_setting("display_mode", live)
+	return live
 
 
 func problems() -> Array[String]:
