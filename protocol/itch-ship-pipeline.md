@@ -12,6 +12,53 @@ primary development focus, but an Xbox package is a separate store
 pipeline and is not part of this one. There is no web build, ever
 (`design/architecture.md` section 6).
 
+## The carried ship form — adoption attempted (2026-12-19)
+
+The census adoption sequence's ship item (carried by step 58 of
+the course-correction plan) names GameRight's carried ship form —
+`gameright ship check` / `gameright ship export` — as this
+pipeline's replacement, and `tools/build.py` retires when that
+form is adopted and proved. The adoption's first act stands: the
+ship target is declared in `design/routes.yaml` (`ship: target:
+itch, preset: "Windows Desktop", channel: windows`), and the
+file's header now states both its layers (caps and ship) openly.
+
+The proof stops on the carried form's own machinery — two
+defects in GameRight, found by running its check against this
+tree (GameRight 0.3.8):
+
+- **Its Godot version parse refuses this tree's engine.**
+  `gameright ship check` with the tree's engine named
+  (`GODOT_BIN` at the pinned Godot 4.8 binary) reads: *"unreadable
+  Godot version string: '4.8.stable.official.6b1d9928d'"*. The
+  ship group's templates-version parse requires the first three
+  dot-fields of the binary's `--version` to be digits — the
+  4.7.2 three-part shape. Godot 4.8's version is two-part
+  (`4.8.stable.…`), so the parse refuses it, and the same parse
+  gates `ship export`'s preflight: the carried form cannot
+  export this tree on the engine the tree declares
+  (`project.godot`'s `config/features` names 4.8).
+- **Its pinned-install resolution picks the older engine.** Run
+  bare, the same check PASSes — against
+  `Godot_v4.7.2-stable_linux.x86_64`, with 4.7.2's templates: the
+  deps finder's home glob (`Godot_v*-stable_linux.x86_64`)
+  resolves sorted-first, and this machine carries both pinned
+  engines (4.7.2 stands for the frozen demo). That PASS proves a
+  build this tree does not ship; the 4.8 project exported by the
+  4.7.2 binary is not this pipeline's build, so no export was run
+  on it as evidence.
+
+So the leg stops where the census discipline says it stops:
+nothing retires over an unproved replacement. `tools/build.py`
+stands as the build tool, `export-smoke.yml` stands on it
+unchanged, and this doc's account of the pipeline below remains
+the standing form. The declaration in `design/routes.yaml` needs
+no further change when the carried form is cured — the tree is
+ready for the re-proof, which is a `gameright ship check` run
+with the tree's engine named, followed by the export proof this
+doc's "Proving a build" section shapes (both presets, the
+exported Linux boot against the source control line).
+
 ## Pieces
 
 | Piece | Where |

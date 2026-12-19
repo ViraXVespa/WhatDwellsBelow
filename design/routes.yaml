@@ -1,10 +1,18 @@
-# The caps layer's declaration (issue #157, step 2): where this
-# tree's code lives, and the file types GameRight's cap instruments
-# (`gameright prove file-cap` / `prove script-cap`) check there.
+# This file declares the tree's layout to GameRight's tools, in
+# two layers:
 #
-# This file exists for the caps layer only. The doors half of the
-# routes system — one door per design doc, checked by
-# `prove load-graph` — stays declined on the record of issue #135
+# - The caps layer (issue #157, step 2): where this tree's code
+#   lives, and the file types GameRight's cap instruments
+#   (`gameright prove file-cap` / `prove script-cap`) check there.
+# - The ship layer (the census adoption sequence's ship item,
+#   carried by step 58 of the course-correction plan): the tree's
+#   release target, declared in the `ship:` section at the foot
+#   of this file and read by `gameright ship check` /
+#   `ship export` (protocol/itch-ship-pipeline.md).
+#
+# The doors half of the routes system — one door per design doc,
+# checked by `prove load-graph` — stays declined on the record of
+# issue #135
 # (no settled door taxonomy here; its revisit triggers stand), so
 # no doors are declared and load-graph is not wired into CI: a
 # fresh `gameright setup ci` generation adds jobs for any tree
@@ -57,3 +65,18 @@ file_types:
 # The allowance it once stood under (design/caps-allowances.txt)
 # retired with the native caps adoption, on the Author's ruling
 # on issue #396 (2026-12-18): coupling.py is baselined debt.
+
+# The ship layer's declaration: the tree's release target, read
+# by GameRight's carried ship form (`gameright ship check` proves
+# the target ready; `gameright ship export` builds it). The
+# target is the Windows build on itch.io
+# (protocol/itch-ship-pipeline.md): the "Windows Desktop" preset
+# is the ship preset, and `windows` is the itch channel /
+# platform label the upload takes. The "Linux (proof)" preset is
+# not declared here — it is pipeline proof only, run by name
+# (`gameright ship export --preset "Linux (proof)"`), and never
+# shipped.
+ship:
+  target: itch
+  preset: "Windows Desktop"
+  channel: windows
