@@ -215,9 +215,9 @@ source of truth; the block below is generated from it by
 ![roadmap](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ViraXVespa/WhatDwellsBelow/main/roadmap-badge.json)
 
 <!-- roadmap:begin -->
-**16 of 53 pieces done (30%), and 14 stretch items beyond the plan.**
+**17 of 53 pieces done (32%), and 14 stretch items beyond the plan.**
 
-███░░░░░░░ 30%
+███░░░░░░░ 32%
 
 - M1 — Landed prep: design, build queues, DD setup, ship tooling: 13 of 13 done (Done)
 - M2 — The gate: DepthDriver readiness declaration (owned by the DepthDriver repo): 0 of 1 done (In Progress)
@@ -226,7 +226,7 @@ source of truth; the block below is generated from it by
 - M4 — Generation, core tier: Queue E checklist Steps 0-7 (core): 1 of 10 done (In Progress)
 - M5 — Generation, bonus tier: simplest-first after core: 0 of 6 done (Audited)
 - M6 — Game minimums: real floors, playable creation, run-end loss: 0 of 3 done (Audited)
-- M7 — The ship: 0.1.0 goes live January 1, 2027: 0 of 9 done (Audited)
+- M7 — The ship: 0.1.0 goes live January 1, 2027: 1 of 9 done (In Progress)
 - M8 — After the deadline: incorporation, polish, media refresh: 1 of 3 done (In Progress)
 - M9 — Post-sprint: the public face (Marketing items): 0 of 0 done (Stretch)
 - M0 — Standing: repo machinery — CI, gates, and doc-system health: 0 of 0 done (Stretch)

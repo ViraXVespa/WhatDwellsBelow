@@ -15,19 +15,29 @@ generated job judges absolutely and fails this tree on files
 the baseline carries).
 
 This check keeps the drift read exact about the check surface
-and silent about provisioning. It regenerates both workflows
-with the coupled gameright (protocol/coupling.md's CI form)
-in a scratch copy, and normalizes provisioning steps away in
-both texts before comparing: a step is provisioning
-when it checks a partner out under .coupling/, installs via
-tools/coupling.py or pip, or reports the installed version. What is judged exactly is the
-check surface — gameright.yml's preamble and every kept job's
-steps, the auto-render file's render step, and the generator's
-trailing notes, compared as file-level text. The three
-exempted jobs must be ABSENT; an extra job, a missing kept
-job, or one changed check-surface line is drift and fails —
-the #159 requirement. The deviations are recorded here and in
-protocol/caps-ratchet.md.
+and silent about provisioning. It regenerates the checks
+workflow with the coupled gameright (protocol/coupling.md's
+CI form) in a scratch copy, and normalizes provisioning
+steps away before comparing: a step is provisioning when it
+checks a partner out under .coupling/, installs via
+tools/coupling.py or pip, or reports the installed
+version. What is judged exactly is the check surface —
+gameright.yml's preamble, every kept job's steps, and the
+generator's trailing notes, compared as file-level text.
+The three exempted jobs must be ABSENT; an extra job, a
+missing kept job, or one changed check-surface line is
+drift and fails — the #159 requirement. The deviations
+are recorded here and in protocol/caps-ratchet.md.
+
+The auto-render workflow is retired since plan step 52
+(issue #376): the tree adopted commit-time generation
+(GameRight #1213 — surfaces regenerate at commit time
+through the hook `gameright setup hooks` installs and
+ride the same commit; CI checks and never authors).
+The generator emits it only under
+`setup ci --auto-render`; the adoption withdrew the
+opt-in a standing file was. Its ABSENCE is judged
+here, as an extra job is.
 
 Run as .github/workflows/gameright-drift.yml does:
 `python3 tools/ci_drift_check.py [--root .]`
@@ -131,13 +141,9 @@ def split_workflow(text):
     return preamble, jobs, "\n".join(tails)
 
 
-def normalize_whole(text):
-    """The auto-render file under the same normalization."""
-    return "\n".join(strip_provisioning(text.split("\n"))).rstrip("\n")
-
-
 def regenerate(root):
-    """Fresh (gameright.yml, autorender) texts, or None."""
+    """The fresh gameright.yml text, or None (generated
+    without --auto-render; step 52 retired that file)."""
     scratch = Path(tempfile.mkdtemp(prefix="wdb-drift-"))
     try:
         tree = scratch / "tree"
@@ -151,7 +157,7 @@ def regenerate(root):
         proc = subprocess.run(
             [
                 sys.executable, "-m", "gameright", "setup", "ci",
-                "--force", "--auto-render", "--root", str(tree),
+                "--force", "--root", str(tree),
             ],
             capture_output=True,
             text=True,
@@ -160,10 +166,7 @@ def regenerate(root):
             print(proc.stdout)
             print(proc.stderr, file=sys.stderr)
             return None
-        return (
-            (tree / WORKFLOW_REL).read_text(encoding="utf-8"),
-            (tree / AUTORENDER_REL).read_text(encoding="utf-8"),
-        )
+        return (tree / WORKFLOW_REL).read_text(encoding="utf-8")
     finally:
         shutil.rmtree(scratch, ignore_errors=True)
 
@@ -185,20 +188,19 @@ def main(argv=None):
         print("RESULT FAIL error=gameright-missing")
         return 2
 
-    fresh = regenerate(root)
-    if fresh is None:
+    fresh_workflow = regenerate(root)
+    if fresh_workflow is None:
         print("drift check could not run: the regeneration failed (above).")
         print("RESULT FAIL error=regeneration")
         return 2
-    fresh_workflow, fresh_autorender = fresh
 
     failures = []
-    installed_autorender = (root / AUTORENDER_REL).read_text(encoding="utf-8")
-    if normalize_whole(installed_autorender) != normalize_whole(fresh_autorender):
+    if (root / AUTORENDER_REL).is_file():
         failures.append(
-            f"{AUTORENDER_REL} differs from a fresh generation on "
-            "its check surface — regenerate with `gameright setup "
-            "ci --force --auto-render`"
+            f"{AUTORENDER_REL} stands in the tree, but the "
+            "auto-render workflow is retired here (plan step 52, "
+            "issue #376) — remove it, or re-open that record "
+            "deliberately"
         )
 
     installed_workflow = (root / WORKFLOW_REL).read_text(encoding="utf-8")
@@ -225,8 +227,7 @@ def main(argv=None):
             if name not in installed_jobs:
                 failures.append(
                     f"{WORKFLOW_REL} is missing the generated {name!r} "
-                    "job — regenerate with `gameright setup ci --force "
-                    "--auto-render`"
+                    "job — regenerate with `gameright setup ci --force`"
                 )
             elif installed_jobs[name] != expected[name]:
                 failures.append(
