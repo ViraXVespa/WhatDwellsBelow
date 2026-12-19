@@ -144,8 +144,7 @@ func _graphics_rows() -> void:
 	mode_row.adjust.connect(func(direction: int) -> void:
 		var index := DISPLAY_MODES.find(_settings.display_mode())
 		index = wrapi(index + direction, 0, DISPLAY_MODES.size())
-		_settings.set_setting("display_mode", DISPLAY_MODES[index])
-		_apply_display_mode(DISPLAY_MODES[index])
+		_settings.set_display_mode(DISPLAY_MODES[index])
 		refresh())
 	_rows.add_child(mode_row)
 	var filter_row := _value_row(_loc.text("settings.sprite_filter"),
@@ -182,19 +181,6 @@ func _controls_rows() -> void:
 		row.setup(_input.label(action), _input.prompts().chip(action))
 		row.set_display_only()
 		_rows.add_child(row)
-
-
-## Display applies without restart (the demo's live-apply rule,
-## carried); headless runs record the value and move on, exactly
-## as the settings service's boot application does.
-func _apply_display_mode(mode: String) -> void:
-	if DisplayServer.get_name() == "headless":
-		return
-	match mode:
-		"fullscreen":
-			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
-		_:
-			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
 
 
 # --- Report Bug ---------------------------------------------------------
