@@ -220,8 +220,9 @@ by declaration) — is discharged by this adoption; its residue, the
 tree's own mode choice, stands open as recorded above.
 
 The local tooling (`tools/changelog.py`, `tools/changelog_render.py`)
-and its suites stand until the retirement act that follows this
-one; the carried behaviour is judged by GameRight's own changelog
+and its suites stood until the retirement act that followed this
+one, which removed them (issue #396, the adoption's third act);
+the carried behaviour is judged by GameRight's own changelog
 suites, not by a local copy.
 
 ## Decided

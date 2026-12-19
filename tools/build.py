@@ -28,10 +28,13 @@ the tool adds nothing, patches nothing, and stages nothing into the
 project. What the tree holds — the ingested DepthDriver export
 included — is what the export packs.
 
-The version defaults to the changelog scheme (tools/changelog.py):
+The version defaults to the changelog scheme, which GameRight's
+carried changelog capability keeps (protocol/changelog-mechanics.md):
 version.json once a release has stamped it; before the first
-release, the derived next version. --version overrides for a
-one-off proof build without touching either.
+release, the carried check's suggested next version (its `next`
+advice — the releaser names the version at assembly, so the
+suggestion only advises). --version overrides for a one-off
+proof build without touching either.
 
 The Godot binary is --godot, else $GODOT_BIN, else `godot` on PATH.
 
@@ -52,7 +55,6 @@ ROOT = Path(__file__).resolve().parent.parent
 PRESETS_FILE = ROOT / "export_presets.cfg"
 BUILD_DIR = ROOT / "build"
 VERSION_FILE = ROOT / "version.json"
-CHANGELOG_TOOL = ROOT / "tools" / "changelog.py"
 
 DEFAULT_PRESET = "Windows Desktop"
 
@@ -146,18 +148,33 @@ def build_version(explicit):
     stamped = data.get("version", "0.0.0")
     if stamped != "0.0.0":
         return stamped
+    gameright = shutil.which("gameright")
+    if gameright is None:
+        raise BuildError(
+            "version.json is unstamped and the carried changelog "
+            "capability (gameright doc changelog next) is not on "
+            "PATH to suggest the next version: install GameRight "
+            "or pass --version"
+        )
     out = subprocess.run(
-        [sys.executable, str(CHANGELOG_TOOL), "next-version"],
+        [gameright, "doc", "changelog", "next", "--root", str(ROOT)],
         capture_output=True,
         text=True,
         cwd=ROOT,
     )
-    if out.returncode != 0:
-        raise BuildError(
-            "could not derive the next version from the changelog "
-            f"scheme: {out.stderr.strip() or out.stdout.strip()}"
-        )
-    return out.stdout.strip()
+    # `next` is advice, not a verdict to gate on: its RESULT line
+    # carries the suggested version even when the run reports
+    # standing problems, so the version is read from that line
+    # rather than from the exit code.
+    for line in out.stdout.splitlines():
+        if line.startswith("RESULT"):
+            for token in line.split():
+                if token.startswith("version="):
+                    return token.split("=", 1)[1]
+    raise BuildError(
+        "could not read a suggested next version from the carried "
+        f"changelog check: {out.stderr.strip() or out.stdout.strip()}"
+    )
 
 
 def run(step, cmd):
@@ -178,7 +195,7 @@ def main(argv=None):
     parser.add_argument("--version", default=None,
                         help="version for the output names (default: the "
                              "changelog scheme — version.json, else the "
-                             "derived next version)")
+                             "carried check's suggested next version)")
     parser.add_argument("--godot", default=None,
                         help="Godot binary (default: $GODOT_BIN, else godot on PATH)")
     parser.add_argument("--zip", action="store_true",
