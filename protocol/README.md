@@ -13,7 +13,7 @@ decisions, not by drift, the same way the root seed did.
 | Doc | Covers | Status |
 |---|---|---|
 | (root) `AGENTS.md` | The settled rules: doc locations, codemap references, architecture bans, data placement, versioning, working shape. | seed — in place |
-| `changelog-mechanics.md` | How changes are recorded and versions are cut: entry files riding in each PR, versions derived from entries plus the latest tag, releases as tags on merge commits. Implemented by `tools/changelog.py` and the `changelog-*` CI workflows; the entry guide is `design/changelog/README.md`. | settled — in force |
+| `changelog-mechanics.md` | How changes are recorded and versions are cut, on GameRight's carried changelog capability (issue #396): entry files riding in each PR under `changelog/unreleased/`, the version named by the releaser at assembly into the root `CHANGELOG.md`, releases as tags on merge commits. Judged by `gameright doc changelog` — the generated `changelog` job on PRs, the hand-owned push audit and release-tag workflows beside it; the scheme's local record is `changelog/README.md`. The doc also records the 2026-12-07 settlement it descends from and decision #3's supersession. | carried — in force 2026-12-18 |
 | `dd-integration-roadmap.md` | The tracked roadmap for integrating DepthDriver into the game: sequenced items with owners, dependencies, and states, from the integration spike to the first build and the itch.io pipeline. Kept current by the PRs that land its items. | living — updated by landing PRs |
 | `telemetry-cloudflare-setup.md` | The live Cloudflare telemetry receiving setup (Worker endpoint contract, anonymity rules, D1 schema, read-back route, client guidance) — the contract the Phase 8.3 telemetry implementation is built against. The telemetry decision itself stays deferred to the 8.3 playtester design (`design/systems/state-packets.md`); this doc is infrastructure, filed 2026-12-07 at Vira's direction. | built + verified 2026-12-07 |
 | `shot-protocol.md` | The game-side half of GameRight's shot protocol: the `--gameright-shot-*` flag family, scene routing over the real flow legs, save isolation, the return contract, and the step-op vocabulary (with the ops that refuse plainly until their content exists). The driver itself lives in GameRight. | settled — implemented 2026-12-07 |
@@ -27,15 +27,16 @@ decisions, not by drift, the same way the root seed did.
 
 ## Queued protocol work
 
-- **Changelog mechanics — done.** The demo's changelog discipline (a
-  plain-words entry per change) carries over, with its CI reworked to
-  avoid the two issues Vira outlined on 2026-12-07 (no post-merge
-  version commit; no forced merge style). The settled scheme is in
-  `changelog-mechanics.md` and is implemented: entry files in
-  `design/changelog/unreleased/`, the validator/release tool
-  `tools/changelog.py`, and CI that checks entries on PRs, audits
-  direct pushes to main, and places the release tag when a release PR
-  merges. This repo's versioning starts at 0.1.0 (see root
+- **Changelog mechanics — done, and since carried.** The demo's
+  changelog discipline (a plain-words entry per change) carried over
+  under the scheme settled 2026-12-07, and on 2026-12-18 the tree
+  adopted GameRight's carried changelog capability in its place
+  (issue #396): the entries stand in `changelog/unreleased/`, the
+  record in the root `CHANGELOG.md`, judged by
+  `gameright doc changelog`, with CI that checks entries on PRs,
+  audits direct pushes to main, and places the release tag when a
+  release PR merges. The local tool's retirement follows in its own
+  act. This repo's versioning starts at 0.1.0 (see root
   `AGENTS.md`).
 - **Gates and checks for this repo.** The demo's prove/gates discipline
   is a keeper, sized down for a fresh repo. What the gates are, and how
