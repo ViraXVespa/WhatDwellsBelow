@@ -1,7 +1,8 @@
 extends SceneTree
 
 ## Behavioural check for the GameRight shot protocol's game-side
-## half (protocol/shot-protocol.md): the flag family's parsing
+## half (protocol/shot-protocol.md, CM-systems-shot-protocol):
+## the flag family's parsing
 ## edge cases (defaults, clamps, the seed convention, the scene
 ## mapping and its plain refusals), ref resolution over a node
 ## tree, the texts collection, the capture image pipeline, the

@@ -76,13 +76,20 @@ flow legs, never a test scene.
   placeholder floor (design/systems/dungeon-generation.md defers the
   generator); a dungeon capture is an honest picture of that
   placeholder, and the `sweep` op refuses (below).
-- `splash` / `fs_gate` — **refused plainly**: this game's design
-  ditched both screens by name (design/systems/boot-and-flow.md —
-  no splash routing, no web fullscreen gate; there is no web
-  target). The handler prints
+- `splash` / `fs_gate` — **refused plainly**: both screens exist
+  (the credit splash and the web fullscreen gate, built to
+  design/content/audio-visual-splash.md, codemap row
+  CM-ui-splash), but they are stages of flow's boot sequence
+  (boot → gate → splash → title), not scenes on flow's legs —
+  the handler drives the legs over spaces, and the boot sequence
+  has already played by the time it composes. The handler prints
   `SHOT: ok=false err=no_such_scene scene=<name> …` and exits 1.
-  Faking a capture of a screen the game does not have is not an
-  option; the refusal is the protocol working as intended.
+  Faking a capture by re-presenting a boot stage out of sequence
+  is not an option; the refusal is the protocol working as
+  intended. (Until the screens were built, this refusal stood on
+  the 2026-12-07 ground that the design had ditched both by
+  name; the refusal stands — its ground is the routing, not the
+  screens' existence.)
 
 ## Isolation
 

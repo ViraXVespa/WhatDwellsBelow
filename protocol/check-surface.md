@@ -1,0 +1,112 @@
+# The check surface — the manifest
+
+Status: **recorded — plan step 48 (issue #394), 2026-12-19.**
+Codemap row: CM-tooling-repo-checks.
+
+The single manifest of what judges this tree. Before this record,
+the surface stood spread across nine workflow files, a suite
+runner, and a set of local gates with no one place naming the
+whole of it (issue #394, item W3). The generated workflow set is
+the manifest's spine; every deviation from it is named here as a
+decision on the record, and the drift check (A9) guards the rest.
+
+Maintenance rule: a change that adds, removes, or moves a check
+amends this manifest in the same act. The suite set under B1 is
+taken from the runner's own discovery at each amendment, never
+hand-kept — a hand-kept list is how a manifest goes stale.
+
+## A. CI jobs — the workflows
+
+| # | Check | Defined in | Trigger | Judges |
+|---|---|---|---|---|
+| A1 | Boot smoke | .github/workflows/boot-smoke.yml, job `boot` ("Boot smoke") | pull_request to main | The game still boots: Godot 4.8-stable downloaded and SHA512-verified, the project imports headlessly, and the boot smoke through game/main.gd's seam prints `WDB BOOT OK … data_problems=0`. |
+| A2 | Caps (native baselines) | .github/workflows/caps.yml, job `caps`; protocol/caps-ratchet.md | pull_request (any base); workflow_dispatch | File and script sizes against GameRight's native baselines ratchet: `gameright prove file-cap` / `script-cap` (coupled GameRight) judge a pristine git worktree of the head commit — never the workspace, which carries the transient coupling checkout (see D2) — with `--change-base origin/main` on pull requests, against design/file-cap-baseline.json and design/script-cap-baseline.json over the declaration in design/routes.yaml. A raise stands only with its reason and issue recorded on the baseline entry. |
+| A3 | CLI contracts | .github/workflows/caps.yml, job `contracts`; `python3 -m gameright prove contracts` (coupled GameRight) | pull_request; workflow_dispatch | The tree's CLI contracts against GameRight's contract surface. A recorded placement (issue #186): the generated pair emits no contracts job for a tree that declares no doors, but the check passes against this tree and is wanted — so it stands hand-owned here, coupling both partners. |
+| A4 | Checks suite | .github/workflows/checks.yml, job `checks` ("Checks suite (Python + GDScript behaviour checks)"); tools/run_checks.py | pull_request to main | The whole test suite, by suite — see B1. Couples DepthDriver transiently at main (full history) so the provenance and testbed checks read the real tree; Godot 4.8 verified as in A1 and passed to the suites as GODOT_BIN. |
+| A5 | Changelog (carried) | .github/workflows/gameright.yml, job `changelog`; `gameright doc changelog check --diff … --base-ref …` (coupled GameRight) | pull_request only | A change set's changelog entry under the carried GameRight capability: exactly one new entry in the root pool (changelog/unreleased/, 171 entries standing), judged against CHANGELOG.md's seed and the tag chain, in the sequential derivation (no changelog/mode stands). The pool's move to root and this job's arrival are the changelog adoption's acts (PRs #415, #414); the local tool's PR check retired with the move. |
+| A6 | Roadmap check | .github/workflows/gameright.yml, job `roadmap`; `gameright doc roadmap check --root .` (coupled GameRight) | pull_request; push to main; workflow_dispatch | design/roadmap.yaml's consistency — milestones, items, and their board references read clean. |
+| A7 | Floor-check | .github/workflows/gameright.yml, job `floor-check`; `gameright prove floor-check --root .` | pull_request; push to main; workflow_dispatch | The language-version floors (the tree's declared minimums against what the code uses). |
+| A8 | Affected-tests | .github/workflows/gameright.yml, job `affected-tests`; `gameright prove affected-tests --root . --base <base> --pr --run` | pull_request; push to main; workflow_dispatch | Which suites a change touches, by the generated selection — run and reported, and per protocol/test-selection.md and issue #372 its verdict is consumed by nothing: the full suite (A4) runs unconditionally. Plan step 50 settles its consumption with the codemap-keyed selection it gates. |
+| A9 | Drift check | .github/workflows/gameright-drift.yml, job `drift`; tools/ci_drift_check.py | pull_request; workflow_dispatch | The generated workflows (gameright.yml and gameright-autorender.yml) against a fresh generation, provisioning steps normalized away: an extra job, a missing kept job, or one changed check-surface line is drift. The three exempted jobs (load-graph, file-cap, script-cap) must be ABSENT. Couples both partners. |
+| A10 | Changelog push audit | .github/workflows/changelog-audit.yml, job `audit` ("Push audit"); `gameright doc changelog check --range <before>..<after>` (coupled GameRight) | push to main | The same entry discipline after the fact, over the pushed range, in the carried form on GameRight's audit pattern (re-pointed by PR #414 from the local tool's check-push); a failure opens a tracking issue naming the push and fails the run. |
+| A11 | Release tag | .github/workflows/changelog-release.yml, job `tag` ("Place the release tag"); the carried check in release mode | pull_request closed (merged) | NOT a judge — release mechanics standing on the check surface: GameRight's release-tag pattern (placed by PR #414): the carried check runs over the merged PR's diff, and only a passing verdict in release mode places the `v<version>` tag on the merge commit (never moving an existing tag) and reports ships; a check that produces no verdict fails the run as a named state. Listed so the manifest names it as mechanics, not as a check. |
+| A12 | Export smoke | .github/workflows/export-smoke.yml, job `export-smoke` ("Export smoke (both presets, exported boot matches source)"); tools/build.py | schedule (weekly, Mon 06:00 UTC); workflow_dispatch | Both export presets (Linux (proof), Windows Desktop) export through tools/build.py with checksum-verified Godot and templates, and the exported Linux build boots with the source tree's control line — the exported boot matches source. Not a PR gate. |
+| A13 | Auto-render | .github/workflows/gameright-autorender.yml, job `autorender`; `python3 -m gameright.core.cisetup autorender` (coupled GameRight) | push to main; workflow_dispatch | NOT a judge — a generator standing on the surface: re-renders the generated surfaces and commits changes back. Its authoring role is the one retirement the settlement records (GameRight #1213: CI verifies, it does not author; generation rides the commit). This tree's adoption of the commit-time mechanism is plan step 52 — see D4. |
+
+## B. The suite runner's set
+
+| # | Check | Defined in | Trigger | Judges |
+|---|---|---|---|---|
+| B1 | Checks suite, by suite | tools/run_checks.py; the suites under tests/ | A4 in CI; by hand as `python3 tools/run_checks.py` | Each tests/test_*.py module as its own unittest invocation, in sorted order, every suite running even when an earlier one fails; the RESULT line and the job-summary table name every failing suite (issue #374). The Python suites in turn drive the tests/*_check.gd GDScript behaviour checks headlessly under Godot (each Python wrapper imports or launches its GDScript half — e.g. test_shot_protocol.py runs shot_protocol_check.gd and shot_artifact_check.gd), so the GDScript set is inside this entry, not a separate CI surface. A runner that examined nothing reports FAIL, never PASS (exit 2 on no suites). |
+
+The set at this record, from the runner's own discovery
+(`sorted(Path(tests_dir).glob("test_*.py"))`): **32 Python
+suites** — test_ability_sets, test_bug_report, test_changelog,
+test_changelog_assemble, test_checks_runner, test_ci_drift_check,
+test_combat, test_data_layer, test_dialogue, test_enemy_ai,
+test_export_provenance, test_export_reader, test_flow_system,
+test_gathering, test_hub_construction, test_hub_screens,
+test_input_system, test_inventory_system, test_localization,
+test_making, test_menus, test_packets, test_progression_system,
+test_quest_system, test_recap_system, test_roster_system,
+test_save_system, test_shot_protocol, test_skeleton,
+test_string_ingest, test_testbed_delivery,
+test_translation_pipeline — driving **23 GDScript checks**:
+ability_sets_check, bug_report_check, combat_check,
+dialogue_check, enemy_ai_check, export_reader_check,
+flow_service_check, gathering_check, hub_construction_check,
+hub_screens_check, input_service_check, inventory_service_check,
+loc_service_check, making_check, pause_menu_check,
+progression_service_check, quest_service_check, recap_check,
+roster_service_check, save_service_check, shot_artifact_check,
+shot_protocol_check, swap_input_check.
+
+One member of the set carries a history this manifest records:
+tests/test_testbed_delivery.py's freshness half once read a
+source path that does not exist in this tree and so skipped
+unconditionally — a proof proving nothing. PR #406 cured it: the
+suite now resolves the coupled DepthDriver tree the delivery's
+own way (the CI form's transient .coupling/DepthDriver first, in
+test_export_provenance's candidate order; tools/setup_testbed.py's
+finder otherwise) and the comparison set is the delivery's own
+shipped-set definition. Where no coupled tree stands, the suite
+skips — and the skip states on its face that the freshness proof
+did not run.
+
+## C. Local gates — tools whose judging runs by hand or inside the suites
+
+| # | Check | Defined in | Trigger | Judges |
+|---|---|---|---|---|
+| C1 | Data validation | tools/validate_data.py | By hand; pinned against the real tree by tests/test_data_layer.py (inside B1) | The per-subject data files and named sets under data/ against their declared schemas (design/architecture.md §3; codemap CM-systems-game-data names it the validator). |
+| C2 | Packet validation | tools/validate_packets.py | By hand; pinned by tests/test_packets.py (inside B1) | State packets against playtest/packets/packet.schema.json — schema plus per-kind/per-phase rules, the version refusal, the latest-packet view (CM-systems-state-packets). |
+| C3 | Translation check | tools/translate.py (`--check` form) | By hand; pinned by tests/test_translation_pipeline.py (inside B1) | The nine language tables' sync with the source keys — drafts for missing keys, orphans removed and reported, placeholder-token parity per key. |
+| C4 | String-ingest check | tools/ingest_strings.py (`--check` form) | By hand; pinned by tests/test_string_ingest.py (inside B1) | The text-key junction: a derived `subject.*` key missing from the source table or holding different wording is dangling; a `subject.*` key no export entry derives is orphaned. |
+| C5 | Changelog validate / next-version | tools/changelog.py (validate, next-version subcommands) | By hand | Single entry files' well-formedness, and the derived next version from the latest v* tag plus the largest pending bump. The tool's CI forms retired with the pool's move (PR #414) — the carried check (A5, A10, A11) judges in CI now; the tool stands for hand use until the adoption's PR 3 retires it, and its two suites (inside B1) retire with it. |
+| C6 | Caps, local form | `gameright prove file-cap` / `script-cap` (coupled GameRight), no --change-base | By hand (the CI form is A2) | The same baselines ratchet judged against the checkout's own tree; baselines are re-minted only by the checks' own `--save-baseline`, with a raise's reason and issue recorded on the entry (protocol/caps-ratchet.md). |
+| C7 | Drift check, local form | tools/ci_drift_check.py (`--root .`) | By hand (the CI form is A9) | The same generated-workflow comparison, run in a local tree with the coupling provisioned. |
+
+## D. Absent by design — recorded, so the manifest names the absences too
+
+| # | Absent check | Record |
+|---|---|---|
+| D1 | load-graph job (generated set) | Absent from gameright.yml: the doors/routes surface is declined on the record of issue #135; design/routes.yaml exists here for the caps layer only. The drift check (A10) requires its absence. |
+| D2 | The generated file-cap and script-cap jobs | Absent from gameright.yml: the generated script-cap job judges the transient .coupling checkout the coupling provisioning leaves in the tree (GameRight #1289). Their work stands in caps.yml's hand-owned caps job (A2), which judges a pristine worktree instead. When #1289 cures, the generated jobs return by regeneration and caps.yml's caps job retires in the same act. The drift check requires their absence until then. |
+| D3 | A workflows-freshness job in gameright.yml | Deliberately none (issue #738, recorded in gameright.yml's own tail note): no PR-time job taxes a change for the committed generated copies' freshness; the landing machinery regenerates and verifies. |
+| D4 | A pre-commit hook | None exists: .githooks/ carries only post-checkout and post-merge, both coupling advancement, both always exit 0. Generation at commit time (the GameRight #1213 settlement — generated files ride the same commit, CI checks and never authors) has no local hook home yet; plan step 52 is this tree's adoption of the mechanism step 9 carries, and issue #376's witness completes there. Named here so the absence stands as step 52's open item, not a fresh discovery. |
+| D5 | A shot tool of this tree's own | None exists: the shot driver is GameRight's (`gameright shot`, external), and only its game-side half (CM-systems-shot-protocol) lives here. Named because a manifest of the check surface that omits it would read as if the surface were whole. |
+
+## Count
+
+21 entries as listed: 13 CI jobs (A1–A13, of which A11 and A13
+are named as non-judging mechanics/generator, not checks), 1
+suite-runner entry (B1, carrying 32 Python suites and the 23
+GDScript checks they drive), and 7 local-gate entries (C1–C7, of
+which C6 and C7 are the hand-run local forms of A2 and A10, and
+C1–C5 judge only by hand or as pinned inside B1's suites). Plus 5
+absent-by-design records (D1–D5), not counted as checks.
+
+Three coupling shapes stand across the surface, and the entries
+name each job's own: checks.yml couples DepthDriver alone;
+caps.yml's caps job couples GameRight while its contracts job
+couples both partners; gameright.yml couples GameRight per job;
+the drift job couples both.

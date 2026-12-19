@@ -1,7 +1,8 @@
 extends SceneTree
 
 ## Behavioural check for the shot protocol artifact
-## (game/debug/shot_protocol.json — GameRight's emitted registry
+## (protocol/shot-protocol.md, CM-systems-shot-protocol;
+## game/debug/shot_protocol.json — GameRight's emitted registry
 ## surface, GameRight #284/#477): the artifact loads clean, its
 ## spellings steer the parse, and a renamed spelling table —
 ## standing in for the next protocol rename — steers it instead.

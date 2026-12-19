@@ -1,5 +1,6 @@
 """Structural and behavioural checks for the delivered DepthDriver
-testbed (roadmap item 4.1).
+testbed (design/content/content-pipeline.md,
+CM-content-depthdriver; roadmap item 4.1).
 
 The structural half guards the settled shape: the testbed copy the
 setup step (tools/setup_testbed.py) delivered into dd_testbed/ is

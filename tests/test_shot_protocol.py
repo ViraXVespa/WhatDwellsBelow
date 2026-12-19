@@ -1,5 +1,6 @@
 """Structural and behavioural checks for the GameRight shot
-protocol's game-side half (protocol/shot-protocol.md).
+protocol's game-side half (protocol/shot-protocol.md,
+CM-systems-shot-protocol).
 
 The structural half guards the settled shape: the handler lives
 behind the Dbg door in the separated debug area (live code names

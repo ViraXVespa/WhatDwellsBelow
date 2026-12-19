@@ -33,7 +33,10 @@ demo's App happened.
 | **UI/modal coordination** | The modal discipline menus live under — discharged **by flow**, which owns the stack (see *The modal stack* below). Menus register their layers here; nothing else keeps a "a menu is up" flag. This is a named responsibility on the roster, not a tenth state owner beside flow. |
 
 Boot is: construct the services (the composer) → load the profile and
-apply settings → title. There is no other boot path.
+apply settings → flow's boot sequence (the web fullscreen gate where
+a web build runs, then the credit splash) → title. There is no other
+boot path. The sequence's stages are the splash design's (codemap
+row: CM-ui-splash); flow owns their presentation.
 
 ## Settled: zero autoloads
 
@@ -151,10 +154,19 @@ name:
   *Replacement:* the save service's own API, called at flow seams.
 - **One-line delegates in a state file.** *Replacement:* no facade at
   all.
-- **The web fullscreen gate and splash routing** in boot — there is
-  no web target. (The gate's *focus discipline* — first focus stays
-  on the card's button — survives as a general menu law in
-  `design/ui/menus-and-hud.md`.)
+- **The web fullscreen gate and splash routing** in boot — ditched
+  here in 2026-12-07, when there was no web target; the ditching
+  stands **reversed** by the splash settlement: both screens are
+  built (the credit splash and the web gate, to
+  `design/content/audio-visual-splash.md`, codemap row:
+  CM-ui-splash) and flow's boot sequence presents them — gate,
+  then splash, then title. What survives of the original entry is
+  its caution: the gate and the splash are boot stages owned by
+  flow, not routing targets — no leg routes to them, and the shot
+  handler refuses them on exactly that ground
+  (`protocol/shot-protocol.md`). (The gate's *focus discipline* —
+  first focus stays on the card's button — survives as a general
+  menu law in `design/ui/menus-and-hud.md`.)
 - **Smoke-host scenes inside the game tree** — the harness drives
   from outside, through launch flags, as the skeleton already does.
 

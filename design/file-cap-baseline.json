@@ -245,7 +245,15 @@
   },
   {
     "path": "tests/shot_protocol_check.gd",
-    "bytes": 10270
+    "bytes": 10299,
+    "raises": [
+      {
+        "from": 10270,
+        "to": 10299,
+        "reason": "Step 48: the suite's citation header names its codemap row (CM-systems-shot-protocol)",
+        "issue": "#394"
+      }
+    ]
   },
   {
     "path": "tests/test_data_layer.py",

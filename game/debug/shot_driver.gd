@@ -37,11 +37,13 @@ func begin() -> void:
 	var input_service: Object = host.get("_input")
 	var live_save: Object = host.get("_save")
 	# Refused scenes answer in the protocol's own terms and stop:
-	# this game ditched the splash screen and the web fullscreen
-	# gate by name (design/systems/boot-and-flow.md).
+	# the splash screen and the web fullscreen gate are stages of
+	# flow's boot sequence, not scenes on flow's legs, so no route
+	# to them exists for the driver to drive
+	# (protocol/shot-protocol.md).
 	if ShotArgs.scene_refused(scene):
 		printerr("SHOT: ok=false err=no_such_scene scene=%s reason=%s" % [
-			scene, "this game has no %s screen (ditched by design)" % scene])
+			scene, "%s is a boot-sequence stage, not a routable scene" % scene])
 		tree.quit(1)
 		return
 	if int(_cfg["width"]) > 0 and int(_cfg["height"]) > 0:
