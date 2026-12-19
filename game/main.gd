@@ -3,8 +3,8 @@ extends Node
 ## Boot (design/systems/boot-and-flow.md, CM-systems-boot).
 ##
 ## The boot scene is a composer, not a hub: it constructs the domain
-## services, hands each one only what it owns, and starts the flow at
-## the main menu. Services are passed down through setup() calls —
+## services, hands each one only what it owns, and starts the flow's
+## boot sequence. Services are passed down through setup() calls —
 ## there is no App autoload and no global state bag (architecture §1).
 
 var _loc: LocService
@@ -28,6 +28,9 @@ var _audio: AudioService
 var _flow: FlowService
 var _pause: PauseMenu
 var _dialogue_box: DialogueBox
+## The boot sequence's spaces, in the order the boot smoke
+## walked them (only filled under the boot-smoke flag).
+var _smoke_sequence: Array[String] = []
 
 
 func _ready() -> void:
@@ -197,7 +200,17 @@ func _ready() -> void:
 	_dialogue_box = DialogueBox.new()
 	_dialogue_box.setup(_flow, _loc, _dialogue)
 	add_child(_dialogue_box)
-	_flow.show_main_menu()
+	# The boot sequence (design/content/audio-visual-splash.md,
+	# CM-ui-splash): the fullscreen gate (web builds only) and
+	# the credit splash stand between boot and the title. Under
+	# the boot-smoke flag the sequence is walked, not waited
+	# out: each screen is driven through its own seam as it is
+	# presented (deferred, so the show completes first), and
+	# the walk records the spaces it passed through.
+	if CliArgs.has("--wdb-boot-smoke"):
+		_flow.fs_gate_presented.connect(_boot_smoke_gate)
+		_flow.splash_presented.connect(_boot_smoke_splash)
+	_flow.show_boot_sequence()
 	if CliArgs.has("--wdb-boot-smoke"):
 		_boot_smoke()
 	if CliArgs.has("--wdb-data-selftest"):
@@ -217,6 +230,19 @@ func _ready() -> void:
 	_bug_report.begin_session(self, shot != null)
 
 
+## The boot smoke's walk of the boot sequence: the gate is
+## continued and the splash skipped through their own seams,
+## deferred so each show lands before its screen is driven.
+func _boot_smoke_gate(screen: FsGateScreen) -> void:
+	_smoke_sequence.append("fs_gate")
+	screen.continue_now.call_deferred()
+
+
+func _boot_smoke_splash(screen: SplashScreen) -> void:
+	_smoke_sequence.append("splash")
+	screen.skip.call_deferred()
+
+
 ## Headless boot verification: after the first frames, report the
 ## skeleton's vital signs and quit. The dev harness in
 ## WhatDwellsBelow-tools drives the game from outside; this flag is the
@@ -224,7 +250,9 @@ func _ready() -> void:
 func _boot_smoke() -> void:
 	await get_tree().process_frame
 	await get_tree().process_frame
-	var visited: Array[String] = [_flow.current_space()]
+	var visited: Array[String] = []
+	visited.append_array(_smoke_sequence)
+	visited.append(_flow.current_space())
 	# Walk the flow the way the game moves: the character creator
 	# within the title family, then the full leg set — title → hub,
 	# hub → dungeon, next floor, run end, any → title — against a
