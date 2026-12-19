@@ -95,9 +95,11 @@ checks the artifacts it promised. Output lands in `build/`:
   the folder's contents zipped, which is the unit an itch upload
   takes.
 
-The version in the names comes from the changelog scheme
-(`tools/changelog.py`): `version.json` once a release has stamped
-it, and before the first release the derived next version
+The version in the names comes from the changelog scheme —
+GameRight's carried changelog capability
+(`gameright doc changelog`; `protocol/changelog-mechanics.md`):
+`version.json` once a release has stamped it, and before the
+first release the carried check's suggested next version
 (today: 0.1.0). `--version` overrides for a one-off proof build.
 
 A build contains exactly the tree's content (roadmap item 11.1's
