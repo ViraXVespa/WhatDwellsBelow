@@ -6,8 +6,9 @@ These tests guard the skeleton's load-bearing shapes — the project
 boots from the boot scene, the hybrid scene split holds (authored
 spaces exist as scenes; the dungeon floor has NO scene, it is built in
 code), the string data parses, the subject schema parses, and
-DepthDriver is pinned as a submodule — so a later change that quietly
-breaks one fails here instead of at first-build time.
+DepthDriver stands coupled beside the tree, never a submodule —
+so a later change that quietly breaks one fails here instead of
+at first-build time.
 """
 
 import json

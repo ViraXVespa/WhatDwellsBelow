@@ -3,16 +3,17 @@ testbed (roadmap item 4.1).
 
 The structural half guards the settled shape: the testbed copy the
 setup step (tools/setup_testbed.py) delivered into dd_testbed/ is
-present and complete, it still matches the pinned submodule's
-testbed file for file (a stale or hand-edited copy fails here —
-refreshing is re-running the step, never editing the copy), the
-sample art the step draws is in place, and none of the testbed's
-global class names collide with the game's own. The behavioural
-half runs the testbed's own headless self-check (when a Godot
-binary is available): TESTBED OK against the bundled sample is
-the delivery's proof.
+present and complete, it still matches the coupled DepthDriver
+tree's testbed file for file (a stale or hand-edited copy fails
+here — refreshing is re-running the step, never editing the
+copy), the sample art the step draws is in place, and none of the
+testbed's global class names collide with the game's own. The
+behavioural half runs the testbed's own headless self-check (when
+a Godot binary is available): TESTBED OK against the bundled
+sample is the delivery's proof.
 """
 
+import importlib.util
 import os
 import re
 import shutil
@@ -22,7 +23,56 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 TESTBED = ROOT / "dd_testbed"
-SOURCE = ROOT / "tools" / "depthdriver" / "depthdriver" / "godot" / "testbed"
+
+
+def _load(name, rel):
+    spec = importlib.util.spec_from_file_location(name, ROOT / rel)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def _coupled_testbed_source():
+    """The testbed source the delivery step copies from, or None
+    when no coupled DepthDriver tree stands beside this clone.
+
+    The tree is resolved the delivery's own way: the CI form's
+    transient tree (.coupling/DepthDriver, protocol/coupling.md)
+    stands first — the candidate order test_export_provenance.py
+    established for reading the coupled tree — and the delivery
+    tool's own resolution (tools/setup_testbed.py's coupled-tree
+    finder: this clone's git config, else the sibling directory
+    coupling.toml declares) answers otherwise. The source inside
+    the tree is the delivery's own layout: DepthDriver's delivery
+    code names depthdriver/godot/testbed as what it copies."""
+    setup_testbed = _load("setup_testbed", "tools/setup_testbed.py")
+    candidates = [ROOT / ".coupling" / "DepthDriver",
+                  setup_testbed._coupled_tree(ROOT)]
+    for tree in candidates:
+        source = tree / "depthdriver" / "godot" / "testbed"
+        if source.is_dir():
+            return source
+    return None
+
+
+SOURCE = _coupled_testbed_source()
+
+
+def _shipped_files(source):
+    """The files the delivery places, by the delivery's own
+    definition: everything under the source except a folder's
+    project.godot (never copied — a project file inside the host
+    project reads as a nested project and the host's import scan
+    ignores the folder holding it), the delivery's manifest, and
+    interpreter caches."""
+    for path in sorted(source.rglob("*")):
+        if not path.is_file():
+            continue
+        if "__pycache__" in path.parts:
+            continue
+        if path.name in ("project.godot", ".dd-testbed.json"):
+            continue
+        yield path
 
 
 def _class_names(folder):
@@ -64,19 +114,36 @@ class TestTestbedShape(unittest.TestCase):
                          f"class names declared by both the testbed "
                          f"and the game: {shared}")
 
+    def test_no_project_file_inside_the_copy(self):
+        # The delivery never places a project.godot: inside the
+        # host project it would read as a nested project, and the
+        # host's import scan ignores the whole folder holding it —
+        # every testbed class would silently leave the class
+        # cache. A copy carrying one did not come from the step.
+        nested = [p.relative_to(TESTBED).as_posix()
+                  for p in sorted(TESTBED.rglob("project.godot"))]
+        self.assertEqual(nested, [],
+                         f"dd_testbed/ carries a nested project "
+                         f"file: {nested}")
 
-@unittest.skipIf(not SOURCE.is_dir(),
-                 "DepthDriver submodule not checked out")
+
 class TestTestbedFreshness(unittest.TestCase):
-    def test_copy_matches_the_pinned_testbed(self):
-        # Every file the pinned DepthDriver ships for the testbed
-        # must be in the copy, byte for byte. (The sample art is
-        # the one exception the other way: the step draws it, so
-        # it exists only in the copy.)
+    def test_copy_matches_the_coupled_testbed(self):
+        # Every file the coupled DepthDriver ships for the
+        # testbed must be in the copy, byte for byte. (The sample
+        # art is the one exception the other way: the step draws
+        # it, so it exists only in the copy.) An uncoupled clone
+        # skips, naming why — test_export_provenance.py's settled
+        # convention for checks that read the coupled tree — and
+        # the skip says on its face that the proof did not run; a
+        # coupled clone must find the tree and judge against it.
+        if SOURCE is None:
+            self.skipTest(
+                "no coupled DepthDriver checkout stands beside "
+                "this clone (protocol/coupling.md), so the "
+                "testbed freshness proof did not run")
         stale = []
-        for source in sorted(SOURCE.rglob("*")):
-            if not source.is_file():
-                continue
+        for source in _shipped_files(SOURCE):
             rel = source.relative_to(SOURCE)
             placed = TESTBED / rel
             if not placed.is_file() or placed.read_bytes() != source.read_bytes():

@@ -26,7 +26,7 @@ Decided (Vira, 2026-12-06, audit decision 1; `design/architecture.md`
   the way the demo's shipped sprites were.
 - A content need DepthDriver cannot yet meet is a **DepthDriver
   gap**, raised as DepthDriver feedback through DepthDriver's own
-  process (see the submodule rules below). It is never a reason to
+  process (see the coupling rules below). It is never a reason to
   start a side pipeline, hand-place an asset, or add a fallback
   path in the game. That discipline is the point: in the demo,
   every workaround became a pipeline, and the pipelines are why
@@ -201,31 +201,38 @@ So the reader keeps two failure kinds apart:
 
 ### Keeping the two in step
 
-The pin belongs to this repo (above), and the contract moves
-only through it. A DepthDriver-side contract change reaches this
-game as part of a **pin move**: the change that moves the pin
-reviews this section against DepthDriver's export doc and
-schemas, and updates the reader and its fixtures in the same
-change if the contract moved. If the two statements of the
+There is no pin to move: the contract travels with the coupled
+tree (above), and this game consumes the tree as it stands. A
+DepthDriver-side contract change reaches this game as the
+coupled tree **advances** to include it: the change that takes
+the advance reviews this section against DepthDriver's export
+doc and schemas, and updates the reader and its fixtures in the
+same change if the contract moved. If the two statements of the
 contract are ever found to disagree, that is a defect to fix in
 whichever side drifted — never a discrepancy to code around.
 
-## Settled: the submodule arrangement
+## Settled: the coupling arrangement
 
 Decided (Vira, 2026-12-06 / 2026-12-07; `design/architecture.md`
-§2):
+§2), and settled in its present form when the submodule
+arrangement was superseded: there is no pin — a gitlink is a pin
+in effect, and the pin is abolished.
 
-- DepthDriver is a **submodule of this repo** (added when the
-  build starts), **editable in place** so issues found in real use
-  can be worked on where they are found.
-- **The pin belongs to this repo.** Moving the pin is a deliberate
-  change here, reviewed like any other; the submodule never drifts
-  forward on its own.
+- DepthDriver is a **coupled sibling checkout** of this repo: a
+  live checkout beside this one, **editable in place** — in its
+  own tree — so issues found in real use can be worked on where
+  they are found.
+- **The tree is the version.** No version is named anywhere and
+  nothing is pinned: the coupled tree advances as DepthDriver's
+  own work lands, this repo's hooks advance the checkout on
+  every pull, and the tooling this repo consumes from it runs
+  from that tree.
 - **Fixes land upstream, through DepthDriver's own PR process.**
   An in-place edit is a working convenience, not a fork: the game
-  repo never patches its vendored copy as a permanent state and
+  repo never patches a vendored copy as a permanent state and
   never carries a local DepthDriver divergence. When a fix lands
-  in DepthDriver, the pin moves to include it.
+  in DepthDriver, the coupled tree carries it here on its next
+  advance.
 - The same rule covers gaps, not just bugs: something the game
   needs DepthDriver to do is DepthDriver feedback (see the
   paperdoll testbed, below), not a silent game-side workaround.
@@ -241,7 +248,7 @@ history says only "the store changed", so the readable history is
 carried separately, by the mechanism DepthDriver's storage design
 provides (DepthDriver `docs/STORAGE.md`, "The readable
 changelog"): the backend keeps an append-only change record of
-every save — subject records and marks alike — and the pinned
+every save — subject records and marks alike — and the coupled
 DepthDriver renders it as deterministic markdown in
 `depthdriver/changelog/`, one file per month.
 
@@ -470,10 +477,11 @@ this side of the integration:
   DepthDriver** — not rewritten or forked game-side. Its
   delivery into the running project is by **copy or link, as a
   setup step** (decided, Vira, 2026-12-07): the testbed is not
-  loaded from inside the submodule, whose tree the engine does
-  not scan. A project setup step copies or links the testbed
-  out of the submodule into the game tree; the step runs at
-  project setup and again whenever the submodule pin moves, and
+  loaded from inside the coupled tree, whose tree the engine
+  does not scan. A project setup step copies or links the
+  testbed out of the coupled DepthDriver checkout into the game
+  tree; the step runs at project setup and again whenever the
+  coupled tree has advanced past the delivered copy, and
   the copy in the game tree is the one that runs — the game
   tree owns that copy. Refreshing it is re-running the step,
   never hand-editing the copy; changes to the testbed itself
@@ -585,7 +593,7 @@ Decided (Vira, 2026-12-07):
   DepthDriver style-lock material: it now sits in the store's
   style references (`depthdriver/style/refs/`) and the
   game-wide style lock names it.
-- The feedback loop is the submodule rule, applied generally:
+- The feedback loop is the coupling rule, applied generally:
   what the field test exposes — bugs, gaps, friction — goes back
   to DepthDriver through its own process. The field test only
   tests anything if its findings land there.

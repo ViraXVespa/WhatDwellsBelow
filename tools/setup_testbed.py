@@ -4,9 +4,10 @@
 Roadmap item 4.1 (protocol/dd-integration-roadmap.md), under the
 settled testbed section of design/content/content-pipeline.md: the
 portable Godot testbed is a DepthDriver deliverable, and this game
-is its first consumer. It is not loaded from inside the submodule
-(the engine does not scan that tree); a project setup step copies
-it out of the submodule into the game tree, and the copy in the
+is its first consumer. It is not loaded from inside the coupled
+tree (the engine does not scan that tree); a project setup step
+copies it out of the coupled DepthDriver checkout into the game
+tree, and the copy in the
 game tree is the one that runs — the game tree owns the copy.
 
     python3 tools/setup_testbed.py [--root DIR] [--force]
