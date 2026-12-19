@@ -1,4 +1,5 @@
-"""Tests for the workflow splitter in tools/ci_drift_check.py.
+"""Tests for the workflow splitter in tools/ci_drift_check.py
+(protocol/check-surface.md, CM-tooling-repo-checks).
 
 The drift splitter takes a generated workflow apart into
 preamble + job blocks the way the check compares them:

@@ -221,7 +221,7 @@ in effect, and the pin is abolished.
 - DepthDriver is a **coupled sibling checkout** of this repo: a
   live checkout beside this one, **editable in place** — in its
   own tree — so issues found in real use can be worked on where
-  they are found.
+  they are found (codemap row: CM-content-depthdriver).
 - **The tree is the version.** No version is named anywhere and
   nothing is pinned: the coupled tree advances as DepthDriver's
   own work lands, this repo's hooks advance the checkout on

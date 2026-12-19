@@ -27,7 +27,7 @@ demo's App happened.
 | **game-data** | The game-repo data layer: per-subject files, schemas, and lookup (`design/systems/data-model.md`). |
 | **export reader** | The single door through which DepthDriver export content enters the game (`design/content/content-pipeline.md`). |
 | **save** | The profile/character/run stores, their schema versions, migrations, and atomic writes (`design/systems/save.md`). |
-| **settings/profile** | The profile's settings and their application — including applying saved display/UI settings at boot, which was an App chore in the demo and belongs here so it never lands in the boot scene by default. |
+| **settings/profile** | The profile's settings and their application — including applying saved display/UI settings at boot, which was an App chore in the demo and belongs here so it never lands in the boot scene by default (codemap row: CM-systems-settings-profile). |
 | **run/campaign** | The campaign session and its run state (see *Run state* below). |
 | **audio** | Music and sound state and playback (direction in `design/content/audio.md`). |
 | **UI/modal coordination** | The modal discipline menus live under — discharged **by flow**, which owns the stack (see *The modal stack* below). Menus register their layers here; nothing else keeps a "a menu is up" flag. This is a named responsibility on the roster, not a tenth state owner beside flow. |
@@ -99,8 +99,9 @@ Decided (Vira, 2026-12-07, flow/UI talk-through):
 
 - Run state lives in the **run/campaign service's session object**,
   **created when a character is chosen and destroyed at
-  return-to-title or character switch**. It is handed to spaces
-  through the same `setup()` injection as every other service.
+  return-to-title or character switch** (codemap row:
+  CM-systems-campaign). It is handed to spaces through the same
+  `setup()` injection as every other service.
 - Scoped this way, two characters' runs can never alias — which
   matters now that one profile holds multiple characters, each with
   its own campaign (`design/systems/save.md`). The resumable run a
@@ -118,8 +119,9 @@ Decided (Vira, 2026-12-07, flow/UI talk-through):
   changes normal play is a `--wdb-*` debug feature; the tools harness
   already drives the game through exactly this seam.
 - **The Dbg shim principle carries**: live code never names debug
-  code. One door, and in release builds the door opens onto nothing.
-  This is the mechanism that enforces the architecture's separation
+  code. One door, and in release builds the door opens onto nothing
+  (codemap row: CM-systems-shot-protocol). This is the mechanism
+  that enforces the architecture's separation
   rule (the playtester and harness live in a separated non-shipping
   area) from the game side.
 
