@@ -93,6 +93,7 @@ are recorded in this section only:
 | `architecture.md` | The settled architecture rules every system is designed under. |
 | `codemap.md` | The one mapping from design areas to code; the only place code locations are named. |
 | `changelog/` | The repo's change history: one plain-words entry per change in `changelog/unreleased/`, assembled into one file per release. The entry guide is `changelog/README.md`; the mechanics are settled in `protocol/changelog-mechanics.md`. |
+| `reassessment.md` | The standing record of the ground-up reassessment (2026-12-18): the game tree's graded inventory under the cornerstone's absence and the #135 refusal, with the outcome recorded against each item as the correction landed. |
 
 ## Overview
 
