@@ -7,11 +7,12 @@
 # `prove load-graph` — stays declined on the record of issue #135
 # (no settled door taxonomy here; its revisit triggers stand), so
 # no doors are declared and load-graph is not wired into CI: a
-# fresh `gameright setup ci` generation adds contracts, load-graph
-# and file-cap jobs for any tree carrying this file, and the
-# generated workflow here hand-removes the load-graph job (and
-# the raw file-cap job — see below) on that record. The coupling
-# is filed upstream as GameRight #339.
+# fresh `gameright setup ci` generation adds jobs for any tree
+# carrying this file, and the generated workflow here hand-removes
+# the jobs this tree does not carry (the load-graph job, and the
+# file-cap and script-cap jobs) on the records in
+# protocol/caps-ratchet.md. The coupling is filed upstream as
+# GameRight #339.
 #
 # code_roots names the directories that hold this repo's own code.
 # Undeclared, the instruments would look in scripts/ and
@@ -23,21 +24,25 @@ code_roots: [game, tests, tools, dd_testbed]
 # file_types names the types file-cap caps under the code roots,
 # each with its own byte limit. Both of this tree's code types are
 # declared at the 10,000-byte floor — the cap the #157 decision
-# sets, with the measured baseline (design/caps-baseline.txt) as
-# the sweep list: the ratchet in tools/caps_ratchet.py, wired by
-# .github/workflows/caps.yml, fails on a file over the floor that
-# is not in the baseline and on a baselined file that has grown
-# past its recorded size. The sweep direction is down: as files
-# are split, baseline entries drop off, and nothing new joins the
-# list. (file-cap itself has no baseline mode in gameright 0.2.0;
-# that gap is filed upstream as GameRight #338, and the generated
-# CI's raw file-cap job is removed in favour of the ratchet job
-# for the same reason.)
+# sets. The instruments judge against their own baselines
+# (design/file-cap-baseline.json and design/script-cap-baseline.json,
+# minted by the checks' own saves): a file over the floor that is
+# not in the baseline fails, and so does a baselined file that has
+# grown past its recorded size without its recorded raise. The
+# baselines are the sweep list: the sweep direction is down — as
+# files are split, baseline entries drop off, and nothing new
+# joins the list except by a recorded raise. (The local ratchet
+# that stood in for the instruments' baseline mode —
+# tools/caps_ratchet.py over design/caps-baseline.txt — retired
+# in the native caps adoption, issue #396, once GameRight #338's
+# baseline mode landed; protocol/caps-ratchet.md is the current
+# record.)
 #
 # gdscript's one known duplicate basename is allowed by name:
 # hub.gd (game/services/hub.gd | game/spaces/hub.gd), recorded in
-# the #157 baseline measurement. Any other duplicate basename,
-# in either type, fails the ratchet.
+# the #157 baseline measurement; the script-cap baseline also
+# carries it as a baselined dupe. Any other duplicate basename,
+# in either type, fails the checks.
 file_types:
   python:
     extensions: [.py]
@@ -46,8 +51,9 @@ file_types:
     extensions: [.gd]
     limit: 10000
     dupe_allow: [hub.gd]
-# One file stands over the floor by allowance, not by baseline:
-# tools/coupling.py, named in design/caps-allowances.txt (the
-# ratchet's own input — the allowance cannot live here, because
-# the instruments' routes reader rejects keys it does not know;
-# protocol/caps-ratchet.md records it).
+# tools/coupling.py stands over the floor as baselined debt, not
+# by allowance: it is an ordinary entry in
+# design/file-cap-baseline.json, judged like everything else.
+# The allowance it once stood under (design/caps-allowances.txt)
+# retired with the native caps adoption, on the Author's ruling
+# on issue #396 (2026-12-18): coupling.py is baselined debt.

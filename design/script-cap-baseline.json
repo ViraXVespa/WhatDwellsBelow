@@ -1,0 +1,241 @@
+[
+  {
+    "path": "game/combat/player_combat.gd",
+    "bytes": 23959
+  },
+  {
+    "path": "game/debug/step_ops.gd",
+    "bytes": 12922
+  },
+  {
+    "path": "game/enemies/enemy_brain.gd",
+    "bytes": 15669
+  },
+  {
+    "path": "game/enemies/spawn_ecology.gd",
+    "bytes": 15534
+  },
+  {
+    "path": "game/gathering/gather_node.gd",
+    "bytes": 10470
+  },
+  {
+    "path": "game/hub/hub_record.gd",
+    "bytes": 10474
+  },
+  {
+    "path": "game/inventory/gear_record.gd",
+    "bytes": 11163
+  },
+  {
+    "path": "game/inventory/roll_engine.gd",
+    "bytes": 11467
+  },
+  {
+    "path": "game/main.gd",
+    "bytes": 63570
+  },
+  {
+    "path": "game/making/recipe_record.gd",
+    "bytes": 10480
+  },
+  {
+    "path": "game/menus/pages/page_inventory.gd",
+    "bytes": 17049
+  },
+  {
+    "path": "game/menus/pages/page_settings.gd",
+    "bytes": 13087
+  },
+  {
+    "path": "game/quests/quest_generator.gd",
+    "bytes": 19162
+  },
+  {
+    "path": "game/quests/quest_record.gd",
+    "bytes": 11715
+  },
+  {
+    "path": "game/services/bug_report.gd",
+    "bytes": 18767
+  },
+  {
+    "path": "game/services/dialogue.gd",
+    "bytes": 32966
+  },
+  {
+    "path": "game/services/export_reader.gd",
+    "bytes": 19200
+  },
+  {
+    "path": "game/services/flow.gd",
+    "bytes": 32162
+  },
+  {
+    "path": "game/services/game_data.gd",
+    "bytes": 52158
+  },
+  {
+    "path": "game/services/gathering.gd",
+    "bytes": 23295
+  },
+  {
+    "path": "game/services/hub.gd",
+    "bytes": 29650
+  },
+  {
+    "path": "game/services/inventory.gd",
+    "bytes": 63330
+  },
+  {
+    "path": "game/services/making.gd",
+    "bytes": 30983
+  },
+  {
+    "path": "game/services/progression.gd",
+    "bytes": 25427
+  },
+  {
+    "path": "game/services/quests.gd",
+    "bytes": 21751
+  },
+  {
+    "path": "game/services/roster.gd",
+    "bytes": 16608
+  },
+  {
+    "path": "game/services/save.gd",
+    "bytes": 20550
+  },
+  {
+    "path": "game/services/story.gd",
+    "bytes": 42293
+  },
+  {
+    "path": "game/ui/recap.gd",
+    "bytes": 14728
+  },
+  {
+    "path": "tests/bug_report_check.gd",
+    "bytes": 16581
+  },
+  {
+    "path": "tests/combat_check.gd",
+    "bytes": 15644
+  },
+  {
+    "path": "tests/dialogue_check.gd",
+    "bytes": 36769,
+    "raises": [
+      {
+        "from": 36737,
+        "to": 36769,
+        "reason": "codemap citation added to the suite header",
+        "issue": "#373"
+      }
+    ]
+  },
+  {
+    "path": "tests/enemy_ai_check.gd",
+    "bytes": 27622
+  },
+  {
+    "path": "tests/export_reader_check.gd",
+    "bytes": 11811
+  },
+  {
+    "path": "tests/flow_service_check.gd",
+    "bytes": 25526
+  },
+  {
+    "path": "tests/gathering_check.gd",
+    "bytes": 18848,
+    "raises": [
+      {
+        "from": 18686,
+        "to": 18848,
+        "reason": "codemap citations added to the suite header",
+        "issue": "#373"
+      }
+    ]
+  },
+  {
+    "path": "tests/hub_construction_check.gd",
+    "bytes": 16081,
+    "raises": [
+      {
+        "from": 16067,
+        "to": 16081,
+        "reason": "codemap citation added to the suite header",
+        "issue": "#373"
+      }
+    ]
+  },
+  {
+    "path": "tests/hub_screens_check.gd",
+    "bytes": 21435,
+    "raises": [
+      {
+        "from": 21397,
+        "to": 21435,
+        "reason": "codemap citations added to the suite header",
+        "issue": "#373"
+      }
+    ]
+  },
+  {
+    "path": "tests/input_service_check.gd",
+    "bytes": 18630
+  },
+  {
+    "path": "tests/inventory_service_check.gd",
+    "bytes": 38036
+  },
+  {
+    "path": "tests/making_check.gd",
+    "bytes": 24169,
+    "raises": [
+      {
+        "from": 24060,
+        "to": 24169,
+        "reason": "codemap citations added to the suite header",
+        "issue": "#373"
+      }
+    ]
+  },
+  {
+    "path": "tests/pause_menu_check.gd",
+    "bytes": 30794
+  },
+  {
+    "path": "tests/progression_service_check.gd",
+    "bytes": 18225
+  },
+  {
+    "path": "tests/quest_service_check.gd",
+    "bytes": 29292
+  },
+  {
+    "path": "tests/recap_check.gd",
+    "bytes": 17140
+  },
+  {
+    "path": "tests/roster_service_check.gd",
+    "bytes": 19632
+  },
+  {
+    "path": "tests/save_service_check.gd",
+    "bytes": 14368
+  },
+  {
+    "path": "tests/shot_protocol_check.gd",
+    "bytes": 10270
+  },
+  {
+    "dupe": "hub.gd",
+    "paths": [
+      "game/services/hub.gd",
+      "game/spaces/hub.gd"
+    ]
+  }
+]
