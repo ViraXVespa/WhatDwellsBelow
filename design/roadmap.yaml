@@ -43,7 +43,7 @@ deadline: 2027-01-01
 milestones:
   M1: "Landed prep: design, build queues, DD setup, ship tooling"
   M2: "The gate: DepthDriver readiness declaration (owned by the DepthDriver repo)"
-  M3: "Pin move at the readiness signal (issue #111)"
+  M3: "The readiness-signal pickup: contract, fixtures, and ingest against the coupled DepthDriver"
   MT: "The contest test set: contest characters in WDB style, in-engine"
   M4: "Generation, core tier: Queue E checklist Steps 0-7 (core)"
   M5: "Generation, bonus tier: simplest-first after core"
@@ -185,23 +185,27 @@ items:
       smokes cleared again - in full, no compression. Everything from M3 on
       waits on this signal.
   - id: pin-move
-    title: Pin move to the readiness-signal DepthDriver
+    title: Pin move — superseded by the coupling (the Author's 2026-12-11 ruling)
     milestone: M3
     issue: 111
     status: done
     needs: M2 - the readiness declaration
     want: >-
-      Issue #111, run by protocol/pin-move-checklist.md (8 steps). The current
-      pin predates the completed DD roadmap and the option-wording change.
+      Issue #111, closed as superseded: the pin this item tracked was
+      abolished on the Author's ruling (2026-12-11) and replaced by the
+      coupling (#169 / PR #170) — the game stays current with DepthDriver
+      continuously, on pull. The currency this item existed to move is
+      discharged by that arrangement, not by a pin move.
   - id: contract-review
-    title: Export contract review at the new pin
+    title: Export contract review at the readiness signal
     milestone: M3
-    manual: "rides the pin move (#111) and the coupling build (PR #187); the hub reviews it in its own flow"
+    manual: >-
+      rides the coupling build (PR #187); the hub reviews it in its own flow
     status: planned
     needs: M2 - the readiness declaration
     want: >-
       The export contract (integration roadmap 1.3/1.4) reviewed against the
-      new pin's EXPORT.md and schemas.
+      coupled DepthDriver's EXPORT.md and schemas.
   - id: fixture-regeneration
     title: Fixture regeneration and testbed re-delivery
     milestone: M3
@@ -209,8 +213,8 @@ items:
     status: planned
     needs: M2 - the readiness declaration
     want: >-
-      The pinned fixture export is regenerated from the new pin, the testbed
-      re-delivered, and the store template refreshed.
+      The fixture export is regenerated from the coupled DepthDriver, the
+      testbed re-delivered, and the store template refreshed.
   - id: option-text-ingest
     title: Option-text ingest pickup
     milestone: M3
@@ -225,7 +229,7 @@ items:
     milestone: MT
     manual: "owned by DD HQ and tracked on DepthDriver's board; kept by hand here"
     status: planned
-    needs: M3 - pin move landed, then dd-serving-layer - the studio on its new serving layer
+    needs: M3 - the readiness-signal pickup landed, then dd-serving-layer - the studio on its new serving layer
     want: >-
       The DD-side half of the test set: the contest characters
       generated through DepthDriver as WDB-artstyle-consistent versions
@@ -236,7 +240,7 @@ items:
     milestone: MT
     issue: 149
     status: planned
-    needs: testset-dd-generation - the generated set delivered through the new pin's export
+    needs: testset-dd-generation - the generated set delivered through the coupled export
     want: >-
       Issue #149: the generated contest characters implemented
       in-engine - imported through the DD export seam and present in the
@@ -257,7 +261,7 @@ items:
     milestone: M4
     issue: 189
     status: planned
-    needs: M3 - pin move landed, then dd-serving-layer - the studio on its new serving layer
+    needs: M3 - the readiness-signal pickup landed, then dd-serving-layer - the studio on its new serving layer
     want: >-
       Checklist Step 0 (4 core entries): a DD export exercised on the game's
       real store at the first flow.
@@ -266,7 +270,7 @@ items:
     milestone: M4
     issue: 99
     status: planned
-    needs: M3 - pin move landed, then dd-serving-layer - the studio on its new serving layer
+    needs: M3 - the readiness-signal pickup landed, then dd-serving-layer - the studio on its new serving layer
     want: >-
       Issue #99; checklist Step 1 core entries (icons in subject batches, per
       the variant-spread rule).
@@ -275,7 +279,7 @@ items:
     milestone: M4
     issue: 100
     status: planned
-    needs: M3 - pin move landed, then dd-serving-layer - the studio on its new serving layer
+    needs: M3 - the readiness-signal pickup landed, then dd-serving-layer - the studio on its new serving layer
     want: >-
       Issue #100; armor overlay pieces per checklist entries 2.16-2.18.
   - id: gen-dungeon-biome
@@ -283,7 +287,7 @@ items:
     milestone: M4
     issue: 101
     status: planned
-    needs: M3 - pin move landed, then dd-serving-layer - the studio on its new serving layer
+    needs: M3 - the readiness-signal pickup landed, then dd-serving-layer - the studio on its new serving layer
     want: >-
       Issue #101; biome 1 sheets and props, plus the Bitter DD music subject
       (the file itself is already carried).
@@ -292,7 +296,7 @@ items:
     milestone: M4
     issue: 102
     status: planned
-    needs: M3 - pin move landed, then dd-serving-layer - the studio on its new serving layer
+    needs: M3 - the readiness-signal pickup landed, then dd-serving-layer - the studio on its new serving layer
     want: >-
       Issue #102; includes Ikael's npc subject, carrying her personality notes
       into her record.
@@ -301,7 +305,7 @@ items:
     milestone: M4
     issue: 103
     status: planned
-    needs: M3 - pin move landed, then dd-serving-layer - the studio on its new serving layer
+    needs: M3 - the readiness-signal pickup landed, then dd-serving-layer - the studio on its new serving layer
     want: >-
       Issue #103; the two locked bodies restyled to the fidelity lock, the
       female character's established traits preserved. Dispel's seppuku set is
@@ -311,7 +315,7 @@ items:
     milestone: M4
     issue: 190
     status: planned
-    needs: M3 - pin move landed, then dd-serving-layer - the studio on its new serving layer
+    needs: M3 - the readiness-signal pickup landed, then dd-serving-layer - the studio on its new serving layer
     want: >-
       Checklist Step 6 core entries; the full category is bonus tier (M5).
   - id: gen-story-core
@@ -319,7 +323,7 @@ items:
     milestone: M4
     issue: 191
     status: planned
-    needs: M3 - pin move landed, then dd-serving-layer - the studio on its new serving layer
+    needs: M3 - the readiness-signal pickup landed, then dd-serving-layer - the studio on its new serving layer
     want: >-
       Checklist Step 7 core entry.
   - id: mystery-lines
@@ -510,15 +514,15 @@ items:
     milestone: M3
     manual: "owned by the DepthDriver repo (DepthDriver #710/#712); the game side keeps it by hand"
     status: planned
-    needs: pin-move - the readiness-signal pin landed
+    needs: dd-readiness - the readiness declaration landed
     want: >-
       DepthDriver's studio moves off its hand-rolled server onto an
       established web framework: the framework evaluation and the migration
       itself, tracked in DepthDriver issue #710 and owned by the DepthDriver
-      repo. It lands after the pin move and before any Queue E generation, so
-      the checklist stress-tests the NEW serving layer, not the hand-rolled
-      one (Vira's correction, 2026-12-09). This item only tracks the
-      predecessor; the work itself is DD-side.
+      repo. It lands after the readiness-signal pickup and before any Queue E
+      generation, so the checklist stress-tests the NEW serving layer, not the
+      hand-rolled one (Vira's correction, 2026-12-09). This item only tracks
+      the predecessor; the work itself is DD-side.
   - id: key-art
     title: "Key art: one designated public image for the itch page and every share link"
     milestone: M9
@@ -543,7 +547,13 @@ items:
     title: "CI health: the audit family — caps gate, autorender form, test selection, check reporting"
     milestone: M0
     issue: 375
-    status: planned
+    status: done
+    want: >-
+      Issue #375: the caps gate's recorded-raise discipline — a raise stands
+      only with its recorded declaration, judged against the PR's own base —
+      landed (PR #384). The audit family this item was filed under stands on
+      its own items now: test selection (#372), the autorender witness (#376),
+      check reporting (#374, closed), duplicate contexts (#377, closed).
   - id: changelog-mechanics
     title: "Changelog mechanics: the two-mode amendment and the workflow fold"
     milestone: M0
@@ -556,14 +566,100 @@ items:
       A desk programme, not one issue: its four stages land as their own
       issues and PRs in sequence (caps, changelog, ship, codemap); the hub's
       continuity carries the sequence.
-    status: planned
+    status: in-progress
   - id: dialogue-reconciliation
     title: Dialogue condition-layer reconciliation with DepthDriver's landed tree design
     milestone: M4
     issue: 167
-    status: planned
+    status: done
+    want: >-
+      Issue #167: the story service reads DepthDriver's decision-name index
+      through the export reader (PR #385) — the dialogue condition layer
+      reconciled with DD's landed tree design.
   - id: credit-splash
     title: The credit splash and boot sequence, built to the ported design
     milestone: M7
     issue: 392
     status: planned
+  - id: ground-up-reassessment
+    title: "Ground-up reassessment: the tree's standing systems re-graded (2026-12-18)"
+    milestone: M0
+    issue: 396
+    status: planned
+    want: >-
+      Issue #396: every standing system in the tree graded against live
+      evidence — what stands, what re-derives, what re-earns, what retires.
+      Its items move under the course-correction plan's game-tree steps
+      (47-52, with the census sequence at 58); this item is the board's record
+      of that programme.
+  - id: codemap-joins
+    title: Codemap joins and the check-surface manifest
+    milestone: M0
+    issue: 394
+    status: planned
+    want: >-
+      Issue #394: the codemap joins the board and CI (or a join is refused on
+      the record, in the #135 form), the check surface gains its single
+      manifest, the codemap's header is made true, and the blocked-label
+      population is cured against the native relations. Carried by plan step
+      48.
+  - id: suite-citations
+    title: "Codemap citations: design docs and suites cite their rows"
+    milestone: M0
+    issue: 373
+    status: planned
+    want: >-
+      Issue #373: the citation discipline re-earned — design docs stand 39 of
+      41 citing, suites 47 of 55. The remainder is the eight gap suites, which
+      gain their citations when step 48's codemap rows land. Verified at plan
+      step 51.
+  - id: test-selection
+    title: "Test selection: the affected-tests settlement"
+    milestone: M0
+    issue: 372
+    status: planned
+    want: >-
+      Issue #372: the record half stands (protocol/test-selection.md — the
+      full suite runs unconditionally, and the generated affected-tests
+      verdict is consumed by nothing); the gating half is settled at plan step
+      50, with the codemap-keyed selection it waits on.
+  - id: autorender-witness
+    title: "Generated files at commit time: the autorender witness"
+    milestone: M0
+    issue: 376
+    status: planned
+    want: >-
+      Issue #376: the tree's adoption of the generated-files principle (GR
+      #1213) — generated files regenerate at commit time and ride the same
+      commit; CI checks and never authors. Completes as plan step 52, when the
+      carrying step names the consumer mechanism.
+  - id: testbed-freshness
+    title: Testbed freshness proof, made live
+    milestone: M0
+    issue: 405
+    status: planned
+    want: >-
+      Issue #405: the delivered testbed's freshness check read a source path
+      that does not exist, so it always skipped; the cure points it at the
+      source the delivery tool actually resolves, and corrects the
+      abolished-pin prose in the surfaces that carry it.
+  - id: changelog-theatre
+    title: "Changelog theatre: the workflow fold and the audit's fate"
+    milestone: M0
+    issue: 160
+    status: planned
+    want: >-
+      Issue #160: the changelog PR check leaves its hand-owned workflow for
+      the generated one in step 49's changelog adoption (the fold). The push
+      audit's fate and the release tagger's park stand open on the issue's
+      face after the adoption lands.
+  - id: itch-page-pass
+    title: Itch page pass for the Jan 1 release
+    milestone: M7
+    issue: 148
+    status: planned
+    want: >-
+      Issues #148 and #151 as one edit (Marketing executes): the Vestige term
+      swap and the scope/build framing (#148), and the demo-era world/mechanic
+      specifics still live on the page (#151). Serves the ship; the page goes
+      public only at go-live.
