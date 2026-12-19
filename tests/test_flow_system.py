@@ -49,9 +49,10 @@ class TestRosterServices(unittest.TestCase):
                         "FlowService"):
             self.assertIn(service + ".new()", main, service)
         # Boot order (boot-and-flow.md): construct -> load profile
-        # and apply settings -> title.
+        # and apply settings -> the boot sequence (gate, splash,
+        # title — audio-visual-splash.md).
         self.assertLess(main.index("apply_boot_settings()"),
-                        main.index("show_main_menu()"))
+                        main.index("show_boot_sequence()"))
 
 
 class TestFlowShape(unittest.TestCase):
