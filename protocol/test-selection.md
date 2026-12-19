@@ -127,6 +127,43 @@ suite in the grammar's file form, which resolves; the
 defect is named for the upstream cure, not worked around
 with anything of this tree's.
 
+## The eight named gaps — the disposition record
+
+Step 47's suites half (issue #373) left eight suite files as
+named gaps — suites proving surfaces no codemap row covered
+yet. Their disposition as a set stood only on that issue's
+face; it stands here now, each entry read back against the
+tree.
+
+Cited at step 48 (PR #417), in the step-47 header form,
+against the rows that step created or extended:
+
+- `tests/shot_artifact_check.gd` — CM-systems-shot-protocol
+- `tests/shot_protocol_check.gd` — CM-systems-shot-protocol
+- `tests/test_shot_protocol.py` — CM-systems-shot-protocol
+- `tests/test_checks_runner.py` — CM-tooling-repo-checks
+- `tests/test_testbed_delivery.py` — CM-content-depthdriver
+
+Retired with their subjects:
+
+- `tests/test_caps_ratchet.py` — retired in PR #410 (step
+  49's caps adoption) with its subject, the local caps
+  ratchet. Its drift-splitter tests moved to
+  `tests/test_ci_drift_check.py`, which cites
+  CM-tooling-repo-checks (its header landed in PR #423).
+- `tests/test_changelog.py` — retired in PR #416 (step 49's
+  changelog adoption) with its subject, the local changelog
+  tool.
+- `tests/test_changelog_assemble.py` — retired in PR #416,
+  the same subject.
+
+Step 51's verification (§2 of protocol/step51-verification.md)
+read the result back: 53 suite files present, every one
+citing after PR #423, and the three retired files verified
+absent with their subjects. This section is the disposition
+list's standing home; issue #373's face carries the pointer
+here.
+
 ## What is not claimed
 
 - No path filters exist anywhere in this tree's workflows;

@@ -1,0 +1,18 @@
+# Declared deviations of this tree's generated CI workflow
+# (GameRight #846's form): the generated checks workflow
+# (.github/workflows/gameright.yml) deliberately differs from a
+# fresh generation in the jobs declared below, and the drift
+# and generated-surfaces reads judge the file against the
+# render as deviated. The standing record of the practice is
+# protocol/check-surface.md (rows A9 and D2) and the header of
+# .github/workflows/caps.yml.
+
+[[deviation]]
+job = "file-cap"
+action = "removed"
+reason = "The file-cap check runs in this tree's own caps.yml, which judges a pristine git worktree of the head commit rather than the workspace, because the generated job's provisioning leaves the transient .coupling checkout in the tree for the check to judge (GameRight #1289). When #1289 cures, the generated job returns by regeneration and this declaration leaves in the same act."
+
+[[deviation]]
+job = "script-cap"
+action = "removed"
+reason = "The script-cap check runs in this tree's own caps.yml, which judges a pristine git worktree of the head commit rather than the workspace, because the generated script-cap job judges the transient .coupling checkout the coupling provisioning leaves in the tree (GameRight #1289). When #1289 cures, the generated job returns by regeneration and this declaration leaves in the same act."
