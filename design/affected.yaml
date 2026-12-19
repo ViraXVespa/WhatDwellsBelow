@@ -1,0 +1,29 @@
+# The affected-tests declaration (issue #372, plan step 50):
+# this tree's own answers to GameRight's carried selection
+# (gameright prove affected-tests), in the routes subset
+# shape the instrument reads. protocol/test-selection.md is
+# the standing record this declaration serves.
+#
+# test_roots governs the selection's scope rather than
+# leaving it to discovery's fallback: this tree's suites
+# stand in tests/.
+test_roots: [tests]
+# always_run names the suites whose verdict depends on the
+# tree as a whole, unioned into every pull-request
+# selection: the skeleton suite guards the project's
+# load-bearing shapes — the boot seam, the authored/code
+# scene split, the coupled-not-submodule stance — which any
+# change can quietly break and no import chain reaches.
+# The entry stands in file form, not module form: the
+# instrument's module-form resolution is broken on
+# GameRight main (affected.py calls test_module without
+# importing it — a NameError for any adopter who declares a
+# module name; named on issue #372's record for the upstream
+# cure). The file form is the grammar's own other spelling
+# and resolves.
+always_run: [tests/test_skeleton.py]
+# full_triggers and no_tests stand at the instrument's
+# defaults by their absence here: .github/workflows/,
+# pyproject.toml, setup.cfg and this file select the whole
+# suite; words and generated surfaces (docs/, *.md,
+# changelog/) select nothing of their own.

@@ -103,7 +103,7 @@ GitHub account and can opt in to email updates on their report;
 everything else goes through itch** (comments for
 feedback/discussion, devlogs for announcements). This closes
 the open design point this section previously carried; the
-mechanism is the demo's, restored (CM-ui-report-bug):
+mechanism is the demo's, restored (codemap row: CM-ui-report-bug):
 
 - **The form lives in Settings** (title and pause): an optional
   one-line summary (the report's title), Door and Job pickers,
