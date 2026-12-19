@@ -1,4 +1,5 @@
-"""Tests for tools/run_checks.py (issue #374).
+"""Tests for tools/run_checks.py (protocol/check-surface.md,
+CM-tooling-repo-checks; issue #374).
 
 The runner's reporting core: suite discovery names the
 modules discover would load, the result line names every

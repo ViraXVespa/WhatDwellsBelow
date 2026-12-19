@@ -18,8 +18,12 @@ extends RefCounted
 ## not the protocol's spellings.
 ##
 ## Scenes: GameRight's scene mapping sends only dungeon, camp,
-## title, splash, fs_gate. splash and fs_gate are screens this
-## game ditched by name — the driver refuses them plainly rather
+## title, splash, fs_gate. splash and fs_gate are stages of
+## flow's boot sequence (boot → gate → splash → title, built
+## under CM-ui-splash) — screens this game has, but not scenes
+## the driver can route to: the handler drives flow's legs over
+## spaces, and the boot sequence has already played by the time
+## the driver composes. The driver refuses them plainly rather
 ## than faking a capture (see the protocol doc).
 
 const ARTIFACT_PATH := "res://game/debug/shot_protocol.json"
