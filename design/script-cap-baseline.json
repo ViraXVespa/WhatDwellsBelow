@@ -33,7 +33,15 @@
   },
   {
     "path": "game/main.gd",
-    "bytes": 63570
+    "bytes": 64762,
+    "raises": [
+      {
+        "from": 63570,
+        "to": 64762,
+        "reason": "boot sequence: the gate and splash shows in flow, the boot call and smoke walk in main (credit splash build)",
+        "issue": "#392"
+      }
+    ]
   },
   {
     "path": "game/making/recipe_record.gd",
@@ -69,7 +77,15 @@
   },
   {
     "path": "game/services/flow.gd",
-    "bytes": 32162
+    "bytes": 33585,
+    "raises": [
+      {
+        "from": 32162,
+        "to": 33585,
+        "reason": "boot sequence: the gate and splash shows in flow, the boot call and smoke walk in main (credit splash build)",
+        "issue": "#392"
+      }
+    ]
   },
   {
     "path": "game/services/game_data.gd",
