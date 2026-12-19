@@ -19,6 +19,15 @@ provisioning are the workflow's, as before). Exit code: 0
 when every suite passes, 1 when any fails, 2 when the suite
 directory holds nothing to run — a runner that examined
 nothing never reports PASS.
+
+Named modules on the command line run exactly those suites,
+in discovery order: the selection's consumption form (issue
+#372, protocol/test-selection.md) — the checks workflow reads
+the change set's selection with tools/check_selection.py and
+hands the selected modules here, so a selected run reports
+in this same by-suite shape. A name discovery does not know
+is a refusal (exit 2), never a silent pass over a smaller
+set than the selection named.
 """
 
 import os
@@ -35,6 +44,22 @@ def suite_modules(tests_dir):
         f"tests.{path.stem}"
         for path in sorted(Path(tests_dir).glob("test_*.py"))
     ]
+
+
+def chosen_modules(discovered, requested):
+    """(modules, unknown) for a run: no request runs everything
+    discovered; a request runs exactly the discovered modules it
+    names, in discovery order, and names what it could not find —
+    a selection that names a suite this tree does not carry is a
+    defect to refuse, not a smaller set to pass quietly."""
+    if not requested:
+        return list(discovered), []
+    wanted = set(requested)
+    known = set(discovered)
+    return (
+        [module for module in discovered if module in wanted],
+        [module for module in requested if module not in known],
+    )
 
 
 def run_suite(root, module):
@@ -80,11 +105,24 @@ def summary_markdown(results):
 
 
 def main(argv=None):
+    requested = list(sys.argv[1:] if argv is None else argv)
     root = Path(__file__).resolve().parent.parent
-    modules = suite_modules(root / "tests")
-    if not modules:
+    discovered = suite_modules(root / "tests")
+    if not discovered:
         print("checks runner could not run: no tests/test_*.py under tests/")
         print("RESULT FAIL error=no-suites")
+        return 2
+    modules, unknown = chosen_modules(discovered, requested)
+    if unknown:
+        print(
+            "checks runner could not run: unknown suite module(s): "
+            + ", ".join(unknown)
+        )
+        print("RESULT FAIL error=unknown-suites")
+        return 2
+    if requested and not modules:
+        print("checks runner could not run: the request named no discovered suite")
+        print("RESULT FAIL error=empty-request")
         return 2
     results = []
     for module in modules:
