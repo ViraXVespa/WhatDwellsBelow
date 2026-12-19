@@ -249,5 +249,5 @@ Full roadmap: [ROADMAP.md](ROADMAP.md)
   that sequences the work from here to the first build. The
   repo-root `AGENTS.md` is the entry point.
 - **Changes** are recorded one plain-words entry per change in
-  `design/changelog/unreleased/`, assembled into one file per
-  release; the guide is `design/changelog/README.md`.
+  `changelog/unreleased/`, assembled into the root `CHANGELOG.md`
+  at release; the guide is `changelog/README.md`.
