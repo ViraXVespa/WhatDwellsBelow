@@ -2,7 +2,8 @@
 
 Status: not started.
 
-Carrying, gear, rolls, affixes, and the forge. Settled stance: **carry
+Carrying, gear, rolls, affixes, and the forge (codemap row:
+CM-systems-inventory-and-gear). Settled stance: **carry
 over with rework** — the gear-board and roll/affix machinery works; the
 rework is the rarity cap, sink depth, and DepthDriver-fed item content.
 (Item *content* — the item classes themselves as DepthDriver subjects —
