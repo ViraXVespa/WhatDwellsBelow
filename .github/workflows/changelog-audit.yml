@@ -5,6 +5,18 @@ name: Changelog — push audit
 # changes arrived without their entry, the run fails on main and a
 # tracking issue naming the push is opened; the remedy is a follow-up
 # PR adding the missing entry. See protocol/changelog-mechanics.md.
+#
+# The check is GameRight's carried form — `gameright doc changelog
+# check` over the push's range, GameRight's own changelog-audit
+# workflow being the pattern — running from the coupled GameRight
+# tree (protocol/coupling.md, the CI form): the partner is checked
+# out at its main and installed editable into the job's Python; no
+# published copy is installed anywhere in this workflow. The audit
+# runs on every push and judges the pushed tree's changelog state,
+# never the head commit's message, which the pusher controls: a push
+# that arrived through a PR carries its entry in its change set (the
+# PR gate required it), so the audit passes on that state; a direct
+# push without its entry fails.
 
 on:
   push:
@@ -20,34 +32,72 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      # The shallowest fetch the tool actually needs (issue
-      # #162 S7, verified against tools/changelog.py): check-push
-      # diffs the push's two endpoints, before..after — two
-      # commits and their trees, no merge-base. The checkout
-      # carries 'after'; 'before' is fetched on its own, one
-      # deep. If that fetch cannot answer (an endpoint the
-      # server will not serve by SHA), the branch is fetched in
-      # full, so the audit's ground is never weaker than the
-      # full-history form it replaces. A branch-creating push
-      # has no 'before' — the tool answers it without git, and
-      # the fetch is skipped.
-      - name: Fetch the push's first endpoint
-        if: github.event.before != '0000000000000000000000000000000000000000'
+      - uses: actions/checkout@v4
+        with:
+          repository: ViraXVespa/GameRight
+          ref: main
+          path: .coupling/GameRight
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            .coupling/GameRight/pyproject.toml
+            .coupling/GameRight/packages/*/pyproject.toml
+      - name: Install gameright (coupled tree)
         run: |
-          git fetch --no-tags --depth=1 origin "${{ github.event.before }}" || \
-            git fetch --no-tags origin "+refs/heads/main:refs/remotes/origin/main"
+          python3 tools/coupling.py setup --partner-path .coupling/GameRight --partner gameright --current --no-config
+      # The checkout is shallow; the audit's range needs the push's
+      # before commit (a two-commit diff — its tree, not a merge
+      # base) and the v* tags the check's base-version fallback
+      # reads. Fetch the before sha directly; if the server will
+      # not serve it, deepen the branch fetch until it lands,
+      # unshallowing as the last resort. This step never fails the
+      # job: a before commit that truly cannot be fetched is the
+      # audit step's unreadable-range failure, exactly as before.
+      - name: Fetch the push range's base commit and the release tags
+        env:
+          BEFORE: ${{ github.event.before }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          if [ "$BEFORE" = "0000000000000000000000000000000000000000" ]; then
+            echo "New ref or unparseable range — nothing to fetch."
+            exit 0
+          fi
+          git fetch --no-tags --depth=1 origin "+refs/tags/v*:refs/tags/v*"
+          if ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            git fetch --no-tags --depth=1 origin "$BEFORE" || true
+          fi
+          depth=32
+          while ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null; do
+            if [ "$depth" -gt 4096 ]; then
+              git fetch --no-tags --unshallow origin "+refs/heads/$BRANCH:refs/remotes/origin/$BRANCH" || true
+              break
+            fi
+            git fetch --no-tags --deepen=$depth origin "+refs/heads/$BRANCH:refs/remotes/origin/$BRANCH" || true
+            depth=$((depth * 2))
+          done
+          if git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            echo "Base commit $BEFORE is present for the audit range."
+          else
+            echo "Base commit $BEFORE could not be fetched; the audit step will report the unreadable range."
+          fi
       - name: Audit the push for its changelog entry
         id: audit
-        run: |
-          set +e
-          python3 tools/changelog.py check-push \
-            --before "${{ github.event.before }}" \
-            --after "${{ github.event.after }}"
-          echo "exit_code=$?" >> "$GITHUB_OUTPUT"
-      - name: Open a tracking issue if the audit failed
-        if: steps.audit.outputs.exit_code != '0'
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+        run: |
+          if [ "$BEFORE" = "0000000000000000000000000000000000000000" ]; then
+            echo "New ref or unparseable range — nothing to audit."
+            exit 0
+          fi
+          gameright doc changelog check --root . \
+            --range "$BEFORE..$AFTER" --base-ref "$BEFORE"
+      - name: Open a tracking issue if the audit failed
+        if: failure() && steps.audit.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
           PUSH_SHA: ${{ github.event.after }}
         run: |
           marker="changelog-audit:${PUSH_SHA}"
@@ -61,11 +111,7 @@ jobs:
             --title "Changelog audit: push ${PUSH_SHA} arrived without its entry" \
             --body "A push to main landed changes with no changelog entry (or a malformed one). The push audit in the \`changelog-audit\` workflow failed for commit ${PUSH_SHA}.
 
-          The remedy is a small follow-up PR that adds the missing entry file to \`design/changelog/unreleased/\` — see \`design/changelog/README.md\` for the format. The derived version is unaffected; the entry joins the unreleased pool like any other.
+          The remedy is a small follow-up PR that adds the missing entry file to \`changelog/unreleased/\` — see \`changelog/README.md\` for the format. The entry joins the unreleased pool like any other.
 
           <!-- ${marker} -->"
-      - name: Fail the run if the audit failed
-        if: steps.audit.outputs.exit_code != '0'
-        run: |
-          echo "Push audit failed: this push arrived without a valid changelog entry."
           exit 1
