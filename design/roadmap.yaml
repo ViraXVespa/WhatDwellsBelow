@@ -566,4 +566,4 @@ items:
     title: The credit splash and boot sequence, built to the ported design
     milestone: M7
     issue: 392
-    status: planned
+    status: pending-verification

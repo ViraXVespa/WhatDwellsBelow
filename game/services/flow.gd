@@ -27,10 +27,17 @@ signal modal_stack_changed(depth: int)
 ## The run-end leg's recap is up (the screen itself, so smokes and
 ## checks can drive its skip/confirm seam, as the demo's did).
 signal recap_presented(screen: RecapScreen)
+## The boot sequence's screens, as they are presented (the
+## screens themselves, so the boot smoke can walk the sequence
+## through their own skip/continue seams — the recap pattern).
+signal fs_gate_presented(screen: FsGateScreen)
+signal splash_presented(screen: SplashScreen)
 
 const MENU_SCENE := "res://game/spaces/main_menu.tscn"
 const HUB_SCENE := "res://game/spaces/hub.tscn"
 const CHARACTER_SCENE := "res://game/spaces/character_creator.tscn"
+const SPLASH_SCENE := "res://game/spaces/splash.tscn"
+const FS_GATE_SCENE := "res://game/spaces/fs_gate.tscn"
 
 ## The closed leg set (boot-and-flow.md): exactly these five.
 const LEG_TITLE_TO_HUB := "title_to_hub"
@@ -291,6 +298,37 @@ func problems() -> Array[String]:
 # (design/ui/character-creation.md: title → characters → creator is
 # one flow family), reached and left within the title's orbit, so
 # it is shown, not legged to. Everything else moves by legs, below.
+
+## The boot sequence (design/content/audio-visual-splash.md,
+## CM-ui-splash): boot → splash → title, with the web fullscreen
+## gate inserted before the splash when it still wants to show
+## (web builds only, once per browser session; desktop and Xbox
+## feature-tag builds skip the gate). Boot calls this; each
+## screen's finish hands to the next show. show_main_menu()
+## below stays the title's own show — the legs, the smokes, and
+## the shot driver reach it as they always have.
+func show_boot_sequence() -> void:
+	if FsGateScreen.wants_to_show():
+		show_fs_gate()
+	else:
+		show_splash()
+
+
+func show_fs_gate() -> void:
+	var gate := _instantiate(FS_GATE_SCENE) as FsGateScreen
+	gate.finished.connect(show_splash)
+	_install("fs_gate", gate)
+	fs_gate_presented.emit(gate)
+	space_changed.emit("fs_gate")
+
+
+func show_splash() -> void:
+	var splash := _instantiate(SPLASH_SCENE) as SplashScreen
+	splash.finished.connect(show_main_menu)
+	_install("splash", splash)
+	splash_presented.emit(splash)
+	space_changed.emit("splash")
+
 
 func show_main_menu() -> void:
 	_install("main_menu", _instantiate(MENU_SCENE))
