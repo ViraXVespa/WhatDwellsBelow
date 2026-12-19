@@ -19,6 +19,15 @@ Rules that apply to every doc here (from Vira's design-doc notes):
 - A design choice that is Vira's and unmade stays an open question in the
   doc. It is never filled in by assumption.
 
+## This index and the citation practice
+
+Every doc in this index cites the codemap row that owns its subject.
+The index itself cites none: it designs no system and names no row, so
+it stands outside the citation practice by its function — the desk's
+recorded call (2026-12-18), whose home is this section. A read-back of
+the practice counts the index as outside it on this statement, not as
+a gap.
+
 ## What does not live here
 
 - **Agent protocol** — how agents work in this repo lives in

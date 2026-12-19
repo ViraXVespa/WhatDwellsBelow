@@ -20,8 +20,10 @@ map the citations point at, not a citing doc.
 form (the parenthetical `(codemap row: CM-…)` and the sentence
 form `Codemap row: CM-…` both stand in the tree). The one
 non-citer is `design/README.md`, the design index, which stands
-outside the practice by the desk's recorded call (issue #373,
-2026-12-18). Every cited ID resolves against the codemap's 52
+outside the practice by the desk's recorded call (2026-12-18) —
+the call's home is the index itself (design/README.md, "This
+index and the citation practice"). Every cited ID resolves
+against the codemap's 52
 rows; no citation names a row that does not exist. Cross-check:
 the same instrument reads the desk's step-47 landing count
 (39 of 41, the splash doc then uncited) one landing earlier —
