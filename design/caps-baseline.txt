@@ -21,6 +21,8 @@
 # raise: tests/making_check.gd — codemap citations added to the suite header (issue #373)
 # raise: tests/test_data_layer.py — codemap citation added to the suite header (issue #373)
 # raise: tests/test_translation_pipeline.py — codemap citation added to the suite header (issue #373)
+# raise: game/main.gd — boot calls the boot sequence and the boot smoke walks it (issue #392)
+# raise: game/services/flow.gd — the boot sequence shows: gate, splash, and the title handover (issue #392)
 23963	game/combat/player_combat.gd
 12922	game/debug/step_ops.gd
 15669	game/enemies/enemy_brain.gd
@@ -29,7 +31,7 @@
 10474	game/hub/hub_record.gd
 11163	game/inventory/gear_record.gd
 11467	game/inventory/roll_engine.gd
-63570	game/main.gd
+64762	game/main.gd
 10480	game/making/recipe_record.gd
 17049	game/menus/pages/page_inventory.gd
 13600	game/menus/pages/page_settings.gd
@@ -38,7 +40,7 @@
 18767	game/services/bug_report.gd
 32966	game/services/dialogue.gd
 22433	game/services/export_reader.gd
-32162	game/services/flow.gd
+33585	game/services/flow.gd
 52158	game/services/game_data.gd
 23295	game/services/gathering.gd
 29650	game/services/hub.gd
