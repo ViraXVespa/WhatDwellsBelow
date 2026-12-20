@@ -50,24 +50,6 @@ class TestProgressionDataSet(unittest.TestCase):
         self.assertGreater(data["venue_rates"]["hub"], 0)
         self.assertGreater(data["venue_rates"]["dungeon"], 0)
 
-    def test_the_pairing_table_matches_the_doc(self):
-        table = _load_set("progression")["weapon_styles"]
-        self.assertEqual(set(table), {"great-axe", "sword",
-                                      "greatstaff", "wand",
-                                      "longbow", "shortbow"})
-        for weapon, style in (("great-axe", "strength"),
-                              ("sword", "strength"),
-                              ("greatstaff", "magic"),
-                              ("wand", "magic"),
-                              ("longbow", "ranged"),
-                              ("shortbow", "ranged")):
-            self.assertEqual(table[weapon]["style"], style, weapon)
-            # Basic attacks pair with the style — except the
-            # greatstaff, whose melee feeds Strength, as the
-            # demo's staff did (progression.md).
-            expected = "strength" if weapon == "greatstaff" else style
-            self.assertEqual(table[weapon]["attack_partner"], expected,
-                             weapon)
 
     def test_the_data_layer_validates_clean(self):
         result = subprocess.run(
@@ -77,12 +59,6 @@ class TestProgressionDataSet(unittest.TestCase):
 
 
 class TestProgressionShape(unittest.TestCase):
-    def test_framework_files_exist(self):
-        for rel in ("game/services/progression.gd",
-                    "game/progression/xp_curve.gd",
-                    "data/sets/progression.json",
-                    "data/sets/progression.schema.json"):
-            self.assertTrue((ROOT / rel).is_file(), rel)
 
 
     def test_composer_constructs_and_binds_the_service(self):

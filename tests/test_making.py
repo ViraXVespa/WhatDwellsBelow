@@ -50,11 +50,6 @@ def _recipes():
 
 
 class TestMakingShape(unittest.TestCase):
-    def test_core_files_exist(self):
-        for rel in ("game/making/recipe_record.gd",
-                    "game/services/making.gd",
-                    "data/sets/recipes.schema.json"):
-            self.assertTrue((ROOT / rel).exists(), rel)
 
 
     def test_one_fixture_recipe_per_making_skill(self):

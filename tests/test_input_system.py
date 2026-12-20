@@ -84,14 +84,6 @@ class TestBindTableShape(unittest.TestCase):
 
 
 class TestInputCodeShape(unittest.TestCase):
-    def test_input_service_and_facades_exist(self):
-        for path in ("game/services/input.gd",
-                     "game/input/bind_table.gd", "game/input/binds.gd",
-                     "game/input/bind_pool.gd", "game/input/bind_migrate.gd",
-                     "game/input/letter_fit.gd", "game/input/pad.gd",
-                     "game/input/prompts.gd", "game/input/look.gd",
-                     "game/input/capture.gd"):
-            self.assertTrue((ROOT / path).is_file(), path)
 
 
     def test_input_layer_loads_nothing_above_it(self):

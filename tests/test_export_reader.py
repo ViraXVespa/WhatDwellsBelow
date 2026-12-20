@@ -105,15 +105,6 @@ class TestPinAndStoreSetup(unittest.TestCase):
         self.assertIn('backend = "sqlite"', text)
         self.assertIn('schema = "dd.config/1"', text)
 
-    def test_store_config_files_exist(self):
-        # The content folder dd init laid down: types, recipes, style,
-        # and the Build list it generated. (The SQLite database file
-        # itself is created by DepthDriver on the first subject save —
-        # reads never create it — so it is not part of this check.)
-        for rel in ("depthdriver/types", "depthdriver/recipes",
-                    "depthdriver/style/checks.yaml", "depthdriver/BUILD.md",
-                    "depthdriver/lists.yaml"):
-            self.assertTrue((ROOT / rel).exists(), rel)
 
 
 class TestExportFixture(unittest.TestCase):

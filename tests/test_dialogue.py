@@ -53,20 +53,6 @@ def _json(path):
 
 
 class TestDialogueShape(unittest.TestCase):
-    def test_core_files_exist(self):
-        for rel in ("game/services/story.gd",
-                    "game/services/dialogue.gd",
-                    "game/menus/dialogue_box.gd",
-                    "tests/dialogue_check.gd",
-                    "tests/fixtures/saves/golden/story/v1.json",
-                    "tests/fixtures/saves/golden/dialogue/v1.json",
-                    "tests/fixtures/saves/golden/dialogue/v2.json",
-                    "tests/fixtures/export-pinned/npc/pin-check-keeper.json",
-                    "tests/fixtures/export-dialogue/index.json",
-                    "tests/fixtures/export-dialogue/data.json",
-                    "tests/fixtures/export-dialogue/npc/fixture-keeper.json",
-                    "tests/fixtures/export-dialogue/npc/fixture-silent.json"):
-            self.assertTrue((ROOT / rel).exists(), rel)
 
     def test_story_service_is_the_facts_owner(self):
         story = _read("game/services/story.gd")

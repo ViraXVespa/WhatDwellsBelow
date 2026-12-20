@@ -46,9 +46,6 @@ def _read(rel):
 
 
 class TestCombatShape(unittest.TestCase):
-    def test_core_files_exist(self):
-        for rel in CORE_FILES:
-            self.assertTrue((ROOT / rel).exists(), rel)
 
 
     def test_attack_definitions_cover_the_nine_types(self):

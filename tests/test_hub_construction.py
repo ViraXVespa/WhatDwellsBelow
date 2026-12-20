@@ -57,11 +57,6 @@ def _inventory_upgrades():
 
 
 class TestHubGrowthShape(unittest.TestCase):
-    def test_core_files_exist(self):
-        for rel in ("game/hub/hub_record.gd",
-                    "game/services/hub.gd",
-                    "data/sets/hub_growth.schema.json"):
-            self.assertTrue((ROOT / rel).exists(), rel)
 
 
     def test_construction_entries_carry_the_settled_fields(self):

@@ -29,12 +29,6 @@ def _read(rel):
 
 
 class TestHubScreenFiles(unittest.TestCase):
-    def test_screen_files_exist(self):
-        for screen in SCREENS:
-            self.assertTrue(
-                (ROOT / ("game/menus/%s.gd" % screen)).is_file(), screen)
-            self.assertTrue(
-                (ROOT / ("game/menus/%s.tscn" % screen)).is_file(), screen)
 
     def test_screens_compose_the_chrome(self):
         for screen in SCREENS:

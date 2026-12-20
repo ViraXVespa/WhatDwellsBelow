@@ -28,16 +28,6 @@ def _read(rel):
 
 
 class TestShotProtocolShape(unittest.TestCase):
-    def test_handler_files_exist(self):
-        for rel in ("game/cli_args.gd", "game/dbg.gd",
-                    "game/debug/shot_args.gd", "game/debug/shot_protocol.json",
-                    "game/debug/shot_driver.gd",
-                    "game/debug/shot_capture.gd", "game/debug/shot_pose.gd",
-                    "game/debug/step_ref.gd", "game/debug/step_texts.gd",
-                    "game/debug/step_input.gd", "game/debug/step_ops.gd",
-                    "game/debug/step_runner.gd",
-                    "protocol/shot-protocol.md"):
-            self.assertTrue((ROOT / rel).is_file(), rel)
 
     def test_live_code_names_only_the_doors(self):
         # The Dbg principle: the composer asks the doors; only

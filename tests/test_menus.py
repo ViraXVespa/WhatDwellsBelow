@@ -44,18 +44,7 @@ def _read(rel):
 
 
 class TestChromeExists(unittest.TestCase):
-    def test_chrome_component_files_exist(self):
-        for rel in CHROME:
-            self.assertTrue((ROOT / rel).is_file(), rel)
 
-    def test_shell_and_page_files_exist(self):
-        self.assertTrue((ROOT / "game/menus/pause_menu.gd").is_file())
-        self.assertTrue((ROOT / "game/menus/pause_menu.tscn").is_file())
-        for page in PAGES:
-            self.assertTrue(
-                (ROOT / ("game/menus/pages/page_%s.gd" % page)).is_file(), page)
-            self.assertTrue(
-                (ROOT / ("game/menus/pages/page_%s.tscn" % page)).is_file(), page)
 
     def test_frame_is_engine_drawn(self):
         # Bucket (b): the frame is geometry drawn by the engine —

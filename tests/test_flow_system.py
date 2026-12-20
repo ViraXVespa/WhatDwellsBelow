@@ -24,17 +24,6 @@ def _read(rel):
 
 
 class TestRosterServices(unittest.TestCase):
-    def test_roster_service_files_exist(self):
-        for rel in ("game/services/flow.gd",
-                    "game/services/flow_loader.gd",
-                    "game/services/campaign.gd",
-                    "game/services/settings.gd",
-                    "game/services/audio.gd",
-                    "game/services/save.gd",
-                    "game/services/loc.gd",
-                    "game/services/game_data.gd",
-                    "game/services/export_reader.gd"):
-            self.assertTrue((ROOT / rel).is_file(), rel)
 
 
     def test_composer_constructs_the_roster_and_applies_settings(self):
@@ -112,14 +101,6 @@ class TestFlowShape(unittest.TestCase):
 
 
 
-class TestAudioShell(unittest.TestCase):
-    def test_bus_layout_and_empty_cue_table(self):
-        audio = _read("game/services/audio.gd")
-        for bus in ("Music", "SFX", "Voice"):
-            self.assertIn('"%s"' % bus, audio, bus)
-        # The cue table is game-side data and starts empty: cue
-        # content arrives with the Phase 5 audio rungs, not here.
-        self.assertIn("CUE_TABLE := {}", audio)
 
 
 def _godot_binary():

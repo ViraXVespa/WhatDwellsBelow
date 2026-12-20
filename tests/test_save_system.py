@@ -111,10 +111,6 @@ class TestGoldenSaves(unittest.TestCase):
 
 
 class TestPlaytestFixtures(unittest.TestCase):
-    def test_the_three_fixtures_exist_in_the_non_shipping_area(self):
-        for fixture in ("fresh", "progressed", "campaign"):
-            self.assertTrue((FIXTURES / fixture).is_dir(), fixture)
-        self.assertTrue(str(FIXTURES).startswith(str(ROOT / "playtest")))
 
     def test_fresh_fixture_holds_no_store_files(self):
         store_files = [p for p in (FIXTURES / "fresh").rglob("*.json")]

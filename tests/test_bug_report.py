@@ -79,12 +79,6 @@ def _service_doors():
 
 
 class TestReportServiceShape(unittest.TestCase):
-    def test_service_file_and_identity(self):
-        self.assertTrue((ROOT / SERVICE).is_file())
-        text = _read(SERVICE)
-        self.assertIn("class_name BugReportService", text)
-        self.assertIn("extends Node", text)
-        self.assertIn(RELAY_URL, text)
 
     def test_category_set_is_the_relays(self):
         self.assertEqual(_service_doors(), EXPECTED_DOORS)

@@ -41,11 +41,6 @@ def _set():
 
 
 class TestGatheringShape(unittest.TestCase):
-    def test_core_files_exist(self):
-        for rel in ("game/gathering/gather_node.gd",
-                    "game/services/gathering.gd",
-                    "data/sets/gathering.schema.json"):
-            self.assertTrue((ROOT / rel).exists(), rel)
 
 
     def test_one_fixture_family_per_skill(self):

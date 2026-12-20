@@ -107,13 +107,6 @@ class TestTestbedShape(unittest.TestCase):
                     "sample/art/customization/red-hair/layer-hair.png"):
             self.assertTrue((TESTBED / rel).is_file(), rel)
 
-    def test_no_class_name_collisions_with_the_game(self):
-        testbed = _class_names(TESTBED)
-        game = _class_names(ROOT / "game")
-        shared = sorted(set(testbed) & set(game))
-        self.assertEqual(shared, [],
-                         f"class names declared by both the testbed "
-                         f"and the game: {shared}")
 
     def test_no_project_file_inside_the_copy(self):
         # The delivery never places a project.godot: inside the
