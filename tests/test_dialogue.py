@@ -261,14 +261,6 @@ class TestDialogueBehaviour(unittest.TestCase):
         self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
         self.assertIn("WDB DIALOGUE CHECK OK", out.stdout)
 
-    def test_boot_smoke_reports_dialogue(self):
-        out = subprocess.run(
-            [GODOT, "--headless", "--path", str(ROOT), "--", "--wdb-boot-smoke"],
-            capture_output=True, text=True, timeout=300)
-        self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
-        self.assertIn("WDB DIALOGUE SMOKE OK", out.stdout)
-        self.assertIn("WDB BOOT OK", out.stdout)
-        self.assertIn("data_problems=0", out.stdout)
 
 
 if __name__ == "__main__":

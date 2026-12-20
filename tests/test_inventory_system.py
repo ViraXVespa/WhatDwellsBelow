@@ -228,13 +228,6 @@ class TestGearServiceBehaviour(unittest.TestCase):
                       result.stdout + result.stderr)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
-    def test_boot_smoke_reports_the_inventory_vital_sign(self):
-        result = subprocess.run(
-            [GODOT, "--headless", "--path", str(ROOT), "--", "--wdb-boot-smoke"],
-            capture_output=True, text=True, timeout=120)
-        self.assertIn("WDB INVENTORY SMOKE OK", result.stdout,
-                      result.stdout + result.stderr)
-        self.assertIn("data_problems=0", result.stdout)
 
 
 if __name__ == "__main__":

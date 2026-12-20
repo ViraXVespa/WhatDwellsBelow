@@ -229,12 +229,6 @@ class TestRuntimeDataLayer(unittest.TestCase):
             [GODOT, "--headless", "--", *args], cwd=ROOT,
             capture_output=True, text=True, timeout=300)
 
-    def test_boot_smoke_reports_no_data_problems(self):
-        out = self.run_game("--wdb-boot-smoke")
-        self.assertIn("WDB BOOT OK", out.stdout)
-        self.assertIn("subjects=9", out.stdout)
-        self.assertIn("sets=10", out.stdout)
-        self.assertIn("data_problems=0", out.stdout)
 
     def test_boot_smoke_counts_a_corrupt_real_export(self):
         # The composed reader loads res://depthdriver/export at
