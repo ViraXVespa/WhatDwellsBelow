@@ -9,10 +9,10 @@ lookup seam whose required-data door fails loud.
 
 The Python tests pin the validator against the real tree and
 against broken fixtures. The Godot tests (skipped when no Godot
-binary is available) pin the runtime side: the boot smoke reports
-data_problems=0 over the seeded data, and the data self-test seam
-in game/main.gd shows the lookup hit, the loud misses, and the
-normal empty answer for an absent subject.
+binary is available) pin the runtime side: a corrupt real
+export lands in the boot smoke's data_problems count, and the
+data self-test seam in game/main.gd shows the lookup hit, the
+loud misses, and the normal empty answer for an absent subject.
 """
 
 import importlib.util
@@ -60,13 +60,22 @@ class TestRealTreeValidates(unittest.TestCase):
         self.assertEqual(validate_data.validate_tree(ROOT), [])
 
     def test_seeded_subjects_are_the_combat_doc_weapon_types(self):
+        # A derivation-agreement guard, not a freeze: the seeded
+        # subjects and the combat set's weapon types are the
+        # combat doc's settled nine in two data forms, and the
+        # expected set is derived from the combat set itself —
+        # the duplication is named here (data/subjects/ seeds
+        # against data/sets/combat.json's weapons) and retires
+        # the act either form stops carrying the nine (test
+        # census, 2026-12-20).
+        combat = json.loads(
+            (ROOT / "data" / "sets" / "combat.json")
+            .read_text(encoding="utf-8"))
         subjects = {
             p.stem for p in (ROOT / "data" / "subjects").glob("*.json")
             if not p.name.startswith("_") and p.name != "subject.schema.json"
         }
-        self.assertEqual(subjects, {
-            "great-axe", "greatstaff", "longbow", "sword", "wand",
-            "shortbow", "shield", "tome", "quiver"})
+        self.assertEqual(subjects, set(combat["weapons"]))
 
 
 

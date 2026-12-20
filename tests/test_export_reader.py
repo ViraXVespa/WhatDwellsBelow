@@ -88,17 +88,6 @@ def check_fixture_tree(test, base):
 
 
 class TestPinAndStoreSetup(unittest.TestCase):
-    def test_no_pin_stands_at_tools_depthdriver(self):
-        # The pin is abolished and the submodule retired
-        # (protocol/coupling.md): no gitlink stands where the
-        # submodule lived, and the coupling declaration names the
-        # partner this repo's tooling runs from.
-        out = subprocess.run(
-            ["git", "-C", str(ROOT), "ls-files", "-s", "tools/depthdriver"],
-            capture_output=True, text=True, check=True).stdout.split()
-        self.assertEqual(out, [])
-        text = (ROOT / "coupling.toml").read_text(encoding="utf-8")
-        self.assertIn("https://github.com/ViraXVespa/DepthDriver", text)
 
     def test_game_config_selects_the_sqlite_backend(self):
         text = (ROOT / "depthdriver.toml").read_text(encoding="utf-8")

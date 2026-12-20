@@ -1,9 +1,10 @@
 """Structural and behavioural checks for the flow layer.
 
 The structural half guards the settled shape of
-design/systems/boot-and-flow.md in code: the closed service roster
-exists as services, the leg layer and modal stack live on flow, the
-campaign session is its own object, and no autoload has appeared.
+design/systems/boot-and-flow.md in code: the composer constructs
+the roster and applies settings, the closed leg set is named, the
+leg layer and modal stack live on flow, and the campaign session
+is its own object.
 The behavioural half runs tests/flow_service_check.gd under Godot
 (when a binary is available): the leg walk with its step
 discipline, the modal stack, the session lifecycle, settings over

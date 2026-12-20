@@ -5,7 +5,8 @@ CM-systems-shot-protocol).
 The structural half guards the settled shape: the handler lives
 behind the Dbg door in the separated debug area (live code names
 only the doors), the harness data the driver reads from this tree
-exists and parses, and the protocol doc is in place. The
+parses, and the protocol artifact is the spellings' single
+source. The
 behavioural half runs tests/shot_protocol_check.gd under Godot
 (when a binary is available): flag parsing edge cases, ref
 resolution, the texts collection, the capture pipeline, the save

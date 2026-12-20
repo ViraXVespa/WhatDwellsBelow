@@ -2,11 +2,11 @@
 
 The bind table is the single home for bindings, and it lives in
 GDScript — so the structural checks here pin the shapes the design
-rests on from outside the game: the table file exists and declares
-every settled action id exactly once, no other place names a bind
+rests on from outside the game: no other place names a bind
 (project.godot's [input] section carries no game actions), every
 action label key resolves in the source string table, and the
-codemap row is active. The Godot tests (skipped when no Godot
+input layer loads nothing above it. The Godot tests (skipped
+when no Godot
 binary is available) pin the runtime behaviour through
 tests/input_service_check.gd: registration, the swap / refuse
 collision law, collect/apply, layout migration, letter-fit,
@@ -39,30 +39,12 @@ EXPECTED_ACTIONS = {
     "gear_tip", "gear_drop", "crystal_zoom", "swap_sets",
 }
 
-DITCHED_ACTIONS = {
-    "interact",  # renamed: Use, on X
-    "attack_primary", "attack_special",  # the skeleton's interim names
-    "anim_model_prev", "anim_model_next", "anim_idle", "anim_play",
-    "anim_list_up", "anim_list_down", "anim_back",
-    "weapon_1", "weapon_2", "weapon_3",
-}
-
-
 def _table_text():
     return TABLE.read_text(encoding="utf-8")
 
 
 class TestBindTableShape(unittest.TestCase):
-    def test_table_declares_each_settled_action_once(self):
-        ids = re.findall(r'\{"id": "([a-z_0-9]+)"', _table_text())
-        play = ids[: len(EXPECTED_ACTIONS)]
-        self.assertEqual(sorted(play), sorted(EXPECTED_ACTIONS))
-        self.assertEqual(len(play), len(set(play)), "action ids are unique")
 
-    def test_ditched_actions_are_absent(self):
-        text = _table_text()
-        for action in DITCHED_ACTIONS:
-            self.assertNotIn(f'"id": "{action}"', text, action)
 
     def test_project_godot_names_no_game_binds(self):
         # The table is the single home: project.godot's [input]

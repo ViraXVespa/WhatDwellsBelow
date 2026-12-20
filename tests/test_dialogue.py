@@ -14,15 +14,15 @@ their golden saves (checksummed by test_save_system), the
 export reader exposes the export's catalogs, the pinned
 fixture carries the real condition the evaluator is proven
 against, the hand-made dialogue fixture carries the
-selection matrix, flow and main wire the services the way
-the domain-store pattern settles, and the codemap row is
-active. The Godot tests (skipped when no Godot binary is
+selection matrix, and flow and main wire the services the way
+the domain-store pattern settles. The Godot tests (skipped
+when no Godot binary is
 available) pin the runtime behaviour through
 tests/dialogue_check.gd: the evaluator's truth table over
 the pinned condition, the doors' loud refusals, the golden
 loads, the selection sequence end-to-end, the game keys
 against the live services, and the dialogue box on flow's
-modal stack — plus the boot smoke's dialogue section. Roadmap item 1.7
+modal stack. Roadmap item 1.7
 adds the authored-decisions adoption: the pinned fixture
 gains an npc whose dialog section carries decisions/options
 tables and a catalog condition built on the {picked:} leaf;

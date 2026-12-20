@@ -2,8 +2,7 @@
 (design/systems/enemy-ai.md, CM-systems-enemy-ai).
 
 The structural half pins the settled shapes from outside the
-game: the library's files exist under game/enemies/, the
-codemap row is active, the behaviour block's primitive and
+game: the behaviour block's primitive and
 role vocabularies in code are exactly the doc's (six roles;
 Summoner is not one of them), the enemy_tuning set carries the
 ecology's caps/budget/placement discipline and pack templates

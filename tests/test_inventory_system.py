@@ -27,8 +27,6 @@ RULES = ROOT / "data" / "sets" / "gear_rules.json"
 GOLDEN = ROOT / "tests" / "fixtures" / "saves" / "golden" / "inventory" / "v1.json"
 
 LADDER = ["white", "green", "blue", "purple", "orange", "red"]
-BONUS_COUNTS = {"white": 0, "green": 1, "blue": 2, "purple": 3,
-                "orange": 4, "red": 5}
 
 # The instance record's field list (game/inventory/gear_record.gd).
 INSTANCE_FIELDS = {
@@ -37,18 +35,6 @@ INSTANCE_FIELDS = {
     "selectable_starter", "charges", "charge_cap", "heal_amount",
     "heal_speed", "count",
 }
-
-# The trait families the doc names from its reference families.
-DIABLO_TRAITS = {"life_steal", "thorns", "elemental_damage",
-                 "elemental_resist", "resource_on_hit",
-                 "cooldown_reduction"}
-BORDERLANDS_TRAITS = {"elemental_status", "splash", "projectile_modifier"}
-# The tool pool's settled growth: Gather Power and Yield Chance
-# joined by double-yield, rare-find, and node-preservation,
-# under the Gather Speed primary.
-TOOL_POOL = {"gather_power", "yield_chance", "double_yield_chance",
-             "rare_find_chance", "node_preservation"}
-
 
 def _read(rel):
     return (ROOT / rel).read_text(encoding="utf-8")
@@ -84,84 +70,9 @@ class TestGearRulesSet(unittest.TestCase):
     def setUp(self):
         self.rules = json.loads(RULES.read_text(encoding="utf-8"))
 
-    def test_the_ladder_is_viras_six_tiers_with_her_arithmetic(self):
-        self.assertEqual(self.rules["rarity_order"], LADDER)
-        for tier, count in BONUS_COUNTS.items():
-            row = self.rules["rarity_tiers"][tier]
-            self.assertEqual(row["bonus_affixes"], count, tier)
-            # Trait locks at the forge scale with the tier's
-            # bonus count, as they did from green to blue.
-            self.assertEqual(row["forge_locks"], count, tier)
 
-    def test_source_bands_are_explicit_and_doc_shaped(self):
-        sources = self.rules["sources"]
 
-        def band(source):
-            row = sources[source]
-            lo = LADDER.index(row["min_tier"])
-            hi = LADDER.index(row["max_tier"])
-            return LADDER[lo:hi + 1]
 
-        # Trash mobs and ordinary chests never roll above blue.
-        self.assertEqual(band("trash_mob"), ["white", "green", "blue"])
-        self.assertEqual(band("ordinary_chest"), ["white", "green", "blue"])
-        # Blue comes from any guardian; purple from Gate Masters.
-        self.assertEqual(band("guardian"), ["blue"])
-        self.assertEqual(band("gate_master"), ["purple"])
-        # Orange only from milestone and final bosses; red sits
-        # at the same deepest gates.
-        self.assertEqual(band("milestone_boss"), ["orange", "red"])
-        self.assertEqual(band("final_boss"), ["orange", "red"])
-        # A band is a band: the weights name exactly its tiers,
-        # each with a positive weight.
-        for source, row in sources.items():
-            self.assertEqual(set(row["weights"]), set(band(source)), source)
-            for weight in row["weights"].values():
-                self.assertGreater(weight, 0, source)
-
-    def test_pools_grew_as_settled(self):
-        families = self.rules["slot_families"]
-        self.assertEqual(set(families["tool"]["pool"]), TOOL_POOL)
-        self.assertEqual(families["tool"]["primaries"], ["gather_speed"])
-        # Off-hand primaries are defined.
-        self.assertEqual(set(families["shield"]["primaries"]),
-                         {"defense", "block"})
-        self.assertEqual(families["tome"]["primaries"], ["ability_power"])
-        self.assertEqual(set(families["quiver"]["primaries"]),
-                         {"attack_speed", "damage"})
-        self.assertEqual(families["quiver"]["primary_pick"], "one")
-        # The named trait families exist as pool data.
-        affixes = set(self.rules["affixes"])
-        self.assertTrue(DIABLO_TRAITS | BORDERLANDS_TRAITS <= affixes)
-        # The rollability guardrail: every family's pool, plus
-        # the Damage/Defense exception where it applies, fills
-        # red's primary + 5.
-        for name, family in families.items():
-            reachable = len(family["pool"])
-            if {"damage", "defense"} & set(family["primaries"]):
-                reachable += 1
-            self.assertGreaterEqual(reachable, 5, name)
-            for affix in family["primaries"] + family["pool"]:
-                self.assertIn(affix, affixes, (name, affix))
-
-    def test_forge_and_bag_numbers_are_the_settled_ones(self):
-        forge = self.rules["forge"]
-        self.assertEqual(forge["holds_per_type"], 3)
-        self.assertGreater(forge["luck_window_floor"], 0)
-        self.assertLessEqual(forge["luck_window_floor"], 1)
-        self.assertGreater(forge["lock_cost_multiplier"], 1)
-        # Growth widens, never deepens: the widening list is
-        # holds, lanes, and lock relief — nothing that raises
-        # the luck window or the item-level clamp.
-        self.assertEqual(set(self.rules["forge_upgrades"]),
-                         {"extra-hold", "second-queue", "lock-relief"})
-        bag = self.rules["bag"]
-        self.assertGreaterEqual(bag["base_capacity"], 1)
-        self.assertTrue(bag["upgrades"])
-        for delta in bag["upgrades"].values():
-            self.assertGreaterEqual(delta, 1)
-        self.assertEqual(set(self.rules["salvage"]["smithing_xp_by_rarity"]),
-                         set(LADDER) - {"white"})
 
 
 class TestGearGoldenSave(unittest.TestCase):

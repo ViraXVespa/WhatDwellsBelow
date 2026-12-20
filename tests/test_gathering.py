@@ -7,10 +7,10 @@ game: the gathering set carries one fixture family per
 gathering skill in the settled shapes (hit families with the
 demo's mining/woodcutting reference numbers, the fishing catch
 table quality-weighted and grade-gated, the forage patch), the
-shared rate profile and the depth grade bands, the settled
-tool+kit pairings, the codemap rows active, and the mechanics'
-seams present in code (the loadout lock and its skill gate,
-the three work doors, the material landing, the quest note).
+shared rate profile and the depth grade bands, and the
+mechanics' seams present in code (the loadout lock and its
+skill gate, the three work doors, the material landing, the
+quest note).
 The Godot tests (skipped when no Godot binary is available)
 pin the runtime behaviour through tests/gathering_check.gd:
 per-hit yields and depletion, the secondary rate, tool-family

@@ -2,8 +2,7 @@
 CM-systems-combat).
 
 The structural half pins the settled shapes from outside the
-game: the combat core's files exist under game/combat/, the
-codemap row is active, the combat set carries attack
+game: the combat set carries attack
 definitions for all nine weapon/off-hand types (a primary for
 every main hand and none for an off-hand, at least one special
 each, specials costing mana with the doc's shared windup),

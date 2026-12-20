@@ -3,8 +3,8 @@
 The structural half guards the settled shape of
 design/ui/character-creation.md's flow family in code: the roster
 is profile-level plumbing over the save service (create / list /
-select / delete), selection opens the campaign session through
-the flow layer's lifecycle, and no autoload has appeared. The
+select / delete), and selection opens the campaign session
+through the flow layer's lifecycle. The
 behavioural half runs tests/roster_service_check.gd under Godot
 (when a binary is available): round-trips through real stores,
 record validation, suggested names, no aliasing between two

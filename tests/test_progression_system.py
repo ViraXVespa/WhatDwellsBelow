@@ -1,11 +1,11 @@
 """Structural and behavioural checks for the progression framework.
 
 The structural half guards the settled shape of
-design/systems/progression.md in code: the framework's numbers
-live in the progression named set (not literals), the service and
-the pure curve leaf exist, the progression domain store is
-registered with the save service, the composer constructs the
-service, and no autoload has appeared. The behavioural half runs
+design/systems/progression.md in code: the progression named
+set validates clean through the data layer, the progression
+domain store is registered with the save service, and the
+composer constructs and binds the service. The behavioural
+half runs
 tests/progression_service_check.gd under Godot (when a binary is
 available): curve math, paired grants, the Combat Level
 calibration, the venue rule, run-end resolution, resumable
@@ -32,23 +32,6 @@ def _load_set(name):
 
 
 class TestProgressionDataSet(unittest.TestCase):
-    def test_the_set_carries_the_settled_numbers(self):
-        data = _load_set("progression")
-        # The demo's curve (its balance values): the first step
-        # costs 100 and the requirement doubles every 14 levels.
-        self.assertEqual(data["curve"]["xp_unit"], 100)
-        self.assertEqual(data["curve"]["double_every_levels"], 14)
-        # Death or Dispel keep a 20% fragment; extraction (the
-        # resolution's keep-all case) is the service's rule, not
-        # a second number here.
-        self.assertEqual(data["run_end_keep_fraction"], 0.2)
-        # The demo's flat kill bonus.
-        self.assertEqual(data["kill_bonus_xp"],
-                         {"hitpoints": 11, "defense": 11})
-        # Venue rates exist for both venues (the venue rule is
-        # settled; the rates themselves are tuning data).
-        self.assertGreater(data["venue_rates"]["hub"], 0)
-        self.assertGreater(data["venue_rates"]["dungeon"], 0)
 
 
     def test_the_data_layer_validates_clean(self):

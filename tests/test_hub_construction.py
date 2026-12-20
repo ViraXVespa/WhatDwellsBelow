@@ -9,7 +9,7 @@ two milestone shapes the landed systems can read, effects
 as data in the closed vocabulary — every inventory_upgrade
 effect naming a real gear-rules upgrade), the guild track
 priced in Soulshards on its own terms, the hub domain
-store has its golden save, the codemap row is active, and
+store has its golden save, and
 the systems' seams are present in code (the build and
 purchase doors and their checks, the award door, the
 inventory doors construction moves through). The Godot

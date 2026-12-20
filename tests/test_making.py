@@ -10,7 +10,7 @@ taught by drops and dialogue, Crafting's kit recipes drop;
 the pickaxe's Mining gate as data; the three gathering kits
 as Crafting outputs matching the gathering set's pairings;
 Alchemy's potion and refill pair), the recipes domain store
-has its golden save, the codemap rows are active, and the
+has its golden save, and the
 systems' seams are present in code (the teach doors, the
 craft door, discovery, the inventory doors making moves
 through). The Godot tests (skipped when no Godot binary is
