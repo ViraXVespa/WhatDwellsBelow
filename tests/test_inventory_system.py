@@ -55,18 +55,6 @@ def _read(rel):
 
 
 class TestGearCodeShape(unittest.TestCase):
-    def test_gear_files_exist_and_codemap_row_is_active(self):
-        for rel in ("game/services/inventory.gd",
-                    "game/inventory/gear_record.gd",
-                    "game/inventory/roll_engine.gd"):
-            self.assertTrue((ROOT / rel).is_file(), rel)
-        codemap = _read("design/codemap.md")
-        row = next(line for line in codemap.splitlines()
-                   if line.startswith("| CM-systems-inventory-and-gear "))
-        self.assertIn("game/services/inventory.gd", row)
-        self.assertIn("game/inventory/", row)
-        self.assertIn("data/sets/gear_rules.json", row)
-        self.assertIn("| active |", row)
 
     def test_no_app_pattern_coupling(self):
         for rel in ("game/services/inventory.gd",

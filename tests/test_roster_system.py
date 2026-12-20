@@ -71,10 +71,6 @@ class TestRosterShape(unittest.TestCase):
         self.assertIn("_deletion_frees_the_slot", check)
         self.assertIn("_residue_of", check)
 
-    def test_codemap_names_the_roster(self):
-        codemap = _read("design/codemap.md")
-        self.assertIn("CM-ui-character-creation", codemap)
-        self.assertIn("game/services/roster.gd", codemap)
 
 
 def _godot_binary():

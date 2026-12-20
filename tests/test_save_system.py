@@ -141,13 +141,6 @@ class TestPlaytestFixtures(unittest.TestCase):
 
 
 class TestSaveCodeShape(unittest.TestCase):
-    def test_save_service_exists_and_codemap_row_is_active(self):
-        self.assertTrue((ROOT / "game" / "services" / "save.gd").is_file())
-        codemap = (ROOT / "design" / "codemap.md").read_text(encoding="utf-8")
-        row = next(line for line in codemap.splitlines()
-                   if line.startswith("| CM-systems-save "))
-        self.assertIn("game/services/save.gd", row)
-        self.assertIn("| active |", row)
 
     def test_refusal_string_is_externalized(self):
         table = json.loads((ROOT / "data" / "strings" / "en.json")

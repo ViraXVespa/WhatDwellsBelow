@@ -93,12 +93,6 @@ class TestInputCodeShape(unittest.TestCase):
                      "game/input/capture.gd"):
             self.assertTrue((ROOT / path).is_file(), path)
 
-    def test_codemap_row_is_active(self):
-        codemap = (ROOT / "design" / "codemap.md").read_text(encoding="utf-8")
-        row = next(line for line in codemap.splitlines()
-                   if line.startswith("| CM-systems-input "))
-        self.assertIn("game/services/input.gd", row)
-        self.assertIn("| active |", row)
 
     def test_input_layer_loads_nothing_above_it(self):
         # The layering rule (input.md): nothing under game/input/

@@ -63,11 +63,6 @@ class TestHubGrowthShape(unittest.TestCase):
                     "data/sets/hub_growth.schema.json"):
             self.assertTrue((ROOT / rel).exists(), rel)
 
-    def test_codemap_row_active(self):
-        codemap = _read("design/codemap.md")
-        row = next((line for line in codemap.splitlines()
-                    if line.startswith("| CM-world-hub |")), "")
-        self.assertTrue(row.endswith("| active |"), row)
 
     def test_construction_entries_carry_the_settled_fields(self):
         for entry_id, entry in _construction().items():

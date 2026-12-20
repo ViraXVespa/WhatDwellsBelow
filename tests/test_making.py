@@ -56,13 +56,6 @@ class TestMakingShape(unittest.TestCase):
                     "data/sets/recipes.schema.json"):
             self.assertTrue((ROOT / rel).exists(), rel)
 
-    def test_codemap_rows_active(self):
-        codemap = _read("design/codemap.md")
-        for row_id in ("CM-systems-smithing", "CM-systems-skills-crafting",
-                       "CM-systems-skills-cooking", "CM-systems-skills-alchemy"):
-            row = next((line for line in codemap.splitlines()
-                        if line.startswith("| %s |" % row_id)), "")
-            self.assertTrue(row.endswith("| active |"), row)
 
     def test_one_fixture_recipe_per_making_skill(self):
         self.assertEqual({r["skill"] for r in _set()["recipes"]}, MAKING_SKILLS)

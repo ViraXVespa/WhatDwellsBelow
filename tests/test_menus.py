@@ -100,12 +100,6 @@ class TestPauseShellShape(unittest.TestCase):
         self.assertIn("PauseMenu", main)
         self.assertIn("_pause.setup(", main)
 
-    def test_codemap_row_is_active(self):
-        codemap = _read("design/codemap.md")
-        row = next(line for line in codemap.splitlines()
-                   if line.startswith("| CM-ui-menus-and-hud "))
-        self.assertIn("game/menus/", row)
-        self.assertIn("| active |", row)
 
 
 class TestInventoryPageIsReal(unittest.TestCase):

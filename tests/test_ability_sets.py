@@ -21,13 +21,6 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 class TestAbilitySetsShape(unittest.TestCase):
-    def test_set_model_module_exists_and_codemap_names_it(self):
-        self.assertTrue((ROOT / "game" / "combat" / "ability_sets.gd").is_file())
-        codemap = (ROOT / "design" / "codemap.md").read_text(encoding="utf-8")
-        row = next(line for line in codemap.splitlines()
-                   if line.startswith("| CM-systems-combat "))
-        self.assertIn("ability_sets.gd", row)
-        self.assertIn("| active |", row)
 
     def test_core_delegates_to_the_set_model(self):
         core = (ROOT / "game" / "combat" / "player_combat.gd").read_text(

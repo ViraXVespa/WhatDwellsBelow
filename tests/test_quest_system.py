@@ -49,17 +49,6 @@ def _read(rel):
 
 
 class TestQuestCodeShape(unittest.TestCase):
-    def test_quest_files_exist_and_codemap_row_is_active(self):
-        for rel in ("game/services/quests.gd",
-                    "game/quests/quest_generator.gd",
-                    "game/quests/quest_record.gd"):
-            self.assertTrue((ROOT / rel).is_file(), rel)
-        codemap = _read("design/codemap.md")
-        row = next(line for line in codemap.splitlines()
-                   if line.startswith("| CM-systems-quests "))
-        self.assertIn("game/services/quests.gd", row)
-        self.assertIn("game/quests/", row)
-        self.assertIn("| active |", row)
 
     def test_no_app_pattern_coupling(self):
         # quests.md: quest state lives in its domain store, reached

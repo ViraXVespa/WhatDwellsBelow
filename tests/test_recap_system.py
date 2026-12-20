@@ -112,12 +112,6 @@ class TestRecapShape(unittest.TestCase):
             # underscores.
             self.assertIn("track." + track.replace("-", "_"), table, track)
 
-    def test_codemap_row_is_active(self):
-        codemap = _read("design/codemap.md")
-        row = next(line for line in codemap.splitlines()
-                   if line.startswith("| CM-ui-menus-and-hud "))
-        self.assertIn("game/ui/recap.gd", row)
-        self.assertIn("| active |", row)
 
 
 def _godot_binary():

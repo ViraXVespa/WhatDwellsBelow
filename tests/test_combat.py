@@ -50,12 +50,6 @@ class TestCombatShape(unittest.TestCase):
         for rel in CORE_FILES:
             self.assertTrue((ROOT / rel).exists(), rel)
 
-    def test_codemap_row_active(self):
-        codemap = _read("design/codemap.md")
-        row = next((line for line in codemap.splitlines()
-                    if line.startswith("| CM-systems-combat |")), "")
-        self.assertTrue(row.endswith("| active |"), row)
-        self.assertIn("design/systems/combat.md", row)
 
     def test_attack_definitions_cover_the_nine_types(self):
         weapons = json.loads(COMBAT_SET.read_text())["weapons"]

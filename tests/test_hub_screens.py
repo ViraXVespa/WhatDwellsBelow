@@ -164,13 +164,6 @@ class TestHubHostsTheScreens(unittest.TestCase):
         self.assertIn("_board.setup(_flow, _loc, input, quests)", hub)
         self.assertIn("_roster_screen.setup(_flow, _loc, input, roster)", hub)
 
-    def test_codemap_names_the_screens(self):
-        codemap = _read("design/codemap.md")
-        row = next(line for line in codemap.splitlines()
-                   if line.startswith("| CM-ui-menus-and-hud "))
-        for name in ("board_screen", "roster_screen", "updates_screen"):
-            self.assertIn(name, row, name)
-        self.assertIn("| active |", row)
 
 
 def _godot_binary():

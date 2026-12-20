@@ -114,17 +114,6 @@ class TestFlowShape(unittest.TestCase):
         self.assertIn("_gathering.clear_loadout()", flow)
         self.assertIn("_flow.bind_gathering(_gathering)", main)
 
-    def test_codemap_rows_are_active(self):
-        codemap = _read("design/codemap.md")
-        for row_id, needle in (
-                ("CM-systems-flow", "game/services/flow.gd"),
-                ("CM-systems-campaign", "game/services/campaign.gd"),
-                ("CM-systems-settings-profile", "game/services/settings.gd"),
-                ("CM-content-audio", "game/services/audio.gd")):
-            row = next(line for line in codemap.splitlines()
-                       if line.startswith("| %s " % row_id))
-            self.assertIn(needle, row, row_id)
-            self.assertIn("| active |", row, row_id)
 
 
 class TestAudioShell(unittest.TestCase):

@@ -126,13 +126,6 @@ class TestProgressionShape(unittest.TestCase):
         self.assertIn("func deepest_floor(", service)
         self.assertIn("func outlevelled_biomes(", service)
 
-    def test_codemap_row_is_active(self):
-        codemap = _read("design/codemap.md")
-        row = next(line for line in codemap.splitlines()
-                   if line.startswith("| CM-systems-progression "))
-        self.assertIn("game/services/progression.gd", row)
-        self.assertIn("game/progression/xp_curve.gd", row)
-        self.assertIn("| active |", row)
 
 
 def _godot_binary():

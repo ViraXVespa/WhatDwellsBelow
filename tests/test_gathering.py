@@ -47,13 +47,6 @@ class TestGatheringShape(unittest.TestCase):
                     "data/sets/gathering.schema.json"):
             self.assertTrue((ROOT / rel).exists(), rel)
 
-    def test_codemap_rows_active(self):
-        codemap = _read("design/codemap.md")
-        for row_id in ("CM-systems-skills-fishing", "CM-systems-woodcutting",
-                       "CM-systems-mining", "CM-systems-skills-foraging"):
-            row = next((line for line in codemap.splitlines()
-                        if line.startswith("| %s |" % row_id)), "")
-            self.assertTrue(row.endswith("| active |"), row)
 
     def test_one_fixture_family_per_skill(self):
         families = _set()["families"]

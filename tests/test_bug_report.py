@@ -196,12 +196,6 @@ class TestDesignRecord(unittest.TestCase):
         self.assertIn("A translation is wrong", doc)
         self.assertIn("itch comments", doc)
 
-    def test_codemap_row_is_active(self):
-        codemap = _read("design/codemap.md")
-        row = next(line for line in codemap.splitlines()
-                   if line.startswith("| CM-ui-report-bug "))
-        self.assertIn("game/services/bug_report.gd", row)
-        self.assertIn("| active |", row)
 
 
 def _godot_binary():

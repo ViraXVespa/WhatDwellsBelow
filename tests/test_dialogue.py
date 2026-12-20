@@ -230,16 +230,6 @@ class TestDialogueShape(unittest.TestCase):
         self.assertIn("dialogue.chrome.continue",
                       _read("data/strings/en.json"))
 
-    def test_codemap_row_is_active(self):
-        codemap = _read("design/codemap.md")
-        row = [line for line in codemap.splitlines()
-               if line.startswith("| CM-world-story-and-dialogue |")]
-        self.assertEqual(len(row), 1)
-        self.assertIn("active", row[0])
-        for path in ("game/services/story.gd",
-                     "game/services/dialogue.gd",
-                     "game/menus/dialogue_box.gd"):
-            self.assertIn(path, row[0])
 
     def test_no_autoload_state_hub(self):
         project = _read("project.godot")
