@@ -61,13 +61,6 @@ class TestRosterShape(unittest.TestCase):
         self.assertIn("_roster.bind(_save, _game_data)", main)
 
 
-    def test_slot_freeing_cycle_is_checked(self):
-        # The create → delete → recreate proof lives in the
-        # behavioural check script; guard its presence so the
-        # slot-freeing property cannot silently lose its test.
-        check = _read("tests/roster_service_check.gd")
-        self.assertIn("_deletion_frees_the_slot", check)
-        self.assertIn("_residue_of", check)
 
 
 

@@ -3,9 +3,9 @@
 The structural half pins the settled shapes from outside the
 game: the domain store is registered by the quest service (not
 the core roster), the canonical event vocabulary is exactly the
-doc's, the tuning set carries the shipped offer parameters with
-placeholder (empty) pools and weights for the nine starter
-templates, every starter template's title key resolves in the
+doc's, the tuning set declares the content pools and the
+weights for the nine starter templates, every starter
+template's title key resolves in the
 source string table, and the quests store has its golden save.
 The Godot tests (skipped when no Godot binary is available) pin
 the runtime behaviour through tests/quest_service_check.gd: the
@@ -111,12 +111,14 @@ class TestQuestTuningSet(unittest.TestCase):
         self.assertEqual(set(self.tuning["template_weights"]),
                          STARTER_TEMPLATES)
 
-    def test_pools_are_the_declared_set_and_empty_placeholders(self):
-        # DD content does not flow yet: every pool ships empty,
-        # so the roll honestly produces no offers.
+    def test_pools_are_the_declared_set(self):
+        # The declared pool set is the standing contract. The
+        # pools' fill is DepthDriver content's arrival, which
+        # this test does not assert either way — the earlier
+        # form also asserted every pool empty, a commemoration
+        # of the pre-content state that would have failed as
+        # noise the day content flowed (test census, 2026-12-20).
         self.assertEqual(set(self.tuning["pools"]), POOL_NAMES)
-        for name, entries in self.tuning["pools"].items():
-            self.assertEqual(entries, [], name)
 
     def test_depth_bands_cover_the_descent(self):
         bands = self.tuning["depth_bands"]
