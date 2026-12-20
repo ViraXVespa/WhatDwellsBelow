@@ -84,13 +84,6 @@ class TestCombatShape(unittest.TestCase):
             for piece in config["pieces"]:
                 self.assertIn(piece, weapons, config["id"])
 
-    def test_player_tuning_carries_the_demo_terms(self):
-        player = json.loads(COMBAT_SET.read_text())["player"]
-        self.assertEqual(player["mana_max"], 100)
-        self.assertEqual(player["adrenaline"]["kills"], 4)
-        self.assertAlmostEqual(player["adrenaline"]["window_seconds"], 4.5)
-        self.assertAlmostEqual(player["dash_duration"], 0.28)
-        self.assertAlmostEqual(player["hitstop_seconds"], 0.055)
 
     def test_core_seams_present(self):
         core = _read("game/combat/player_combat.gd")

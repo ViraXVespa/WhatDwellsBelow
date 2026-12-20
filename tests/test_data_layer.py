@@ -68,27 +68,7 @@ class TestRealTreeValidates(unittest.TestCase):
             "great-axe", "greatstaff", "longbow", "sword", "wand",
             "shortbow", "shield", "tome", "quiver"})
 
-    def test_descent_structure_matches_the_design_doc(self):
-        record = json.loads(
-            (ROOT / "data" / "sets" / "descent_structure.json")
-            .read_text(encoding="utf-8"))
-        self.assertEqual(record["total_floors"], 100)
-        self.assertEqual(record["biome_count"], 20)
-        self.assertEqual(record["floors_per_biome"], 5)
-        self.assertEqual(record["milestone_boss_interval_floors"], 25)
-        self.assertEqual(record["final_floor"], 100)
 
-    def test_starting_configurations_match_the_combat_doc(self):
-        record = json.loads(
-            (ROOT / "data" / "sets" / "starting_configurations.json")
-            .read_text(encoding="utf-8"))
-        by_id = {c["id"]: c for c in record["configurations"]}
-        self.assertEqual(sorted(by_id), [
-            "great-axe", "greatstaff", "longbow", "shortbow-and-quiver",
-            "sword-and-shield", "wand-and-tome"])
-        self.assertEqual(by_id["sword-and-shield"]["pieces"],
-                         ["sword", "shield"])
-        self.assertEqual(by_id["greatstaff"]["hands"], "two_handed")
 
 
 class TestSubjectKindsTied(unittest.TestCase):

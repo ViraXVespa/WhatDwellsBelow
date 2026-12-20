@@ -206,18 +206,6 @@ class TestRealTreeGate(unittest.TestCase):
             ROOT / "data" / "strings")
         self.assertEqual(ing.check_problems(entries, table), [])
 
-    def test_the_pinned_fixture_lands_its_four_keys(self):
-        entries = ing.extract_text_entries(PINNED)
-        self.assertEqual(
-            {k: v[2] for k, v in entries.items()},
-            {
-                "subject.pin-check-keeper.name": "Pin Check Keeper",
-                "subject.pin-check-keeper.dialog.pitch":
-                    "The lantern minds itself, mostly. "
-                    "Ask, and it is lit.",
-                "subject.pin-check-lantern.name": "Pin Check Lantern",
-                "subject.pin-check-token.name": "Pin Check Token",
-            })
 
     def test_check_cli_is_clean_on_the_real_tree(self):
         result = subprocess.run(

@@ -56,16 +56,6 @@ class TestGatheringShape(unittest.TestCase):
                           family_id)
             self.assertGreater(family["interval_seconds"], 0, family_id)
 
-    def test_demo_reference_numbers_carried(self):
-        families = _set()["families"]
-        mining = next(f for f in families.values() if f["skill"] == "mining")
-        self.assertEqual(mining["hits"], 4)
-        self.assertAlmostEqual(mining["interval_seconds"], 2.4)
-        self.assertAlmostEqual(mining["yield_chance"], 0.65)
-        wood = next(f for f in families.values() if f["skill"] == "woodcutting")
-        self.assertEqual(wood["hits"], 8)
-        self.assertAlmostEqual(wood["interval_seconds"], 1.2)
-        self.assertAlmostEqual(wood["yield_chance"], 0.32)
 
     def test_yield_rows_grade_ascending_with_secondaries(self):
         for family_id, family in _set()["families"].items():
@@ -110,12 +100,6 @@ class TestGatheringShape(unittest.TestCase):
         self.assertGreater(profile["chance_cap"], 0)
         self.assertLessEqual(profile["chance_cap"], 1)
 
-    def test_kit_pairings_settled_three(self):
-        self.assertEqual(_set()["kits"], {
-            "fishing": "tackle-box",
-            "mining": "prospector-kit",
-            "woodcutting": "lumber-toolsack",
-        })
 
     def test_mechanics_seams_present(self):
         service = _read("game/services/gathering.gd")

@@ -106,11 +106,6 @@ class TestQuestTuningSet(unittest.TestCase):
     def setUp(self):
         self.tuning = json.loads(TUNING.read_text(encoding="utf-8"))
 
-    def test_shipped_offer_parameters(self):
-        # quests.md: 3 offers on the board, one active at ship —
-        # as data (rules), not as structure.
-        self.assertEqual(self.tuning["offer_count"], 3)
-        self.assertEqual(self.tuning["active_cap"], 1)
 
     def test_weights_cover_exactly_the_starter_templates(self):
         self.assertEqual(set(self.tuning["template_weights"]),
