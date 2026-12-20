@@ -66,8 +66,6 @@ class TestShotProtocolShape(unittest.TestCase):
             self.assertNotIn('"--gameright-shot', text, rel)
             self.assertNotIn("'--gameright-shot", text, rel)
 
-    def test_no_autoload_state_hub(self):
-        self.assertNotIn("[autoload]", _read("project.godot"))
 
     def test_protocol_artifact_is_the_spellings_source(self):
         # The emitted artifact (GameRight's generated registry

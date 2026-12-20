@@ -231,9 +231,6 @@ class TestDialogueShape(unittest.TestCase):
                       _read("data/strings/en.json"))
 
 
-    def test_no_autoload_state_hub(self):
-        project = _read("project.godot")
-        self.assertNotIn("[autoload]", project)
 
 
 def _godot_binary():

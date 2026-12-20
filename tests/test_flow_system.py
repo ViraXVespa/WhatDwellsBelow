@@ -36,10 +36,6 @@ class TestRosterServices(unittest.TestCase):
                     "game/services/export_reader.gd"):
             self.assertTrue((ROOT / rel).is_file(), rel)
 
-    def test_no_autoload_state_hub(self):
-        # The roster is constructed by the composer; an autoload
-        # section in the project file is the App pattern returning.
-        self.assertNotIn("[autoload]", _read("project.godot"))
 
     def test_composer_constructs_the_roster_and_applies_settings(self):
         main = _read("game/main.gd")

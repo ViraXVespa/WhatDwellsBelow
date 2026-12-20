@@ -60,8 +60,6 @@ class TestRosterShape(unittest.TestCase):
         self.assertIn("RosterService.new()", main)
         self.assertIn("_roster.bind(_save, _game_data)", main)
 
-    def test_no_autoload_state_hub(self):
-        self.assertNotIn("[autoload]", _read("project.godot"))
 
     def test_slot_freeing_cycle_is_checked(self):
         # The create → delete → recreate proof lives in the

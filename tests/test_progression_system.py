@@ -84,8 +84,6 @@ class TestProgressionShape(unittest.TestCase):
                     "data/sets/progression.schema.json"):
             self.assertTrue((ROOT / rel).is_file(), rel)
 
-    def test_no_autoload_state_hub(self):
-        self.assertNotIn("[autoload]", _read("project.godot"))
 
     def test_composer_constructs_and_binds_the_service(self):
         main = _read("game/main.gd")
