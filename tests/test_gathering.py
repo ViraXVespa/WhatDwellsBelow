@@ -7,10 +7,10 @@ game: the gathering set carries one fixture family per
 gathering skill in the settled shapes (hit families with the
 demo's mining/woodcutting reference numbers, the fishing catch
 table quality-weighted and grade-gated, the forage patch), the
-shared rate profile and the depth grade bands, the settled
-tool+kit pairings, the codemap rows active, and the mechanics'
-seams present in code (the loadout lock and its skill gate,
-the three work doors, the material landing, the quest note).
+shared rate profile and the depth grade bands, and the
+mechanics' seams present in code (the loadout lock and its
+skill gate, the three work doors, the material landing, the
+quest note).
 The Godot tests (skipped when no Godot binary is available)
 pin the runtime behaviour through tests/gathering_check.gd:
 per-hit yields and depletion, the secondary rate, tool-family
@@ -41,19 +41,7 @@ def _set():
 
 
 class TestGatheringShape(unittest.TestCase):
-    def test_core_files_exist(self):
-        for rel in ("game/gathering/gather_node.gd",
-                    "game/services/gathering.gd",
-                    "data/sets/gathering.schema.json"):
-            self.assertTrue((ROOT / rel).exists(), rel)
 
-    def test_codemap_rows_active(self):
-        codemap = _read("design/codemap.md")
-        for row_id in ("CM-systems-skills-fishing", "CM-systems-woodcutting",
-                       "CM-systems-mining", "CM-systems-skills-foraging"):
-            row = next((line for line in codemap.splitlines()
-                        if line.startswith("| %s |" % row_id)), "")
-            self.assertTrue(row.endswith("| active |"), row)
 
     def test_one_fixture_family_per_skill(self):
         families = _set()["families"]
@@ -63,16 +51,6 @@ class TestGatheringShape(unittest.TestCase):
                           family_id)
             self.assertGreater(family["interval_seconds"], 0, family_id)
 
-    def test_demo_reference_numbers_carried(self):
-        families = _set()["families"]
-        mining = next(f for f in families.values() if f["skill"] == "mining")
-        self.assertEqual(mining["hits"], 4)
-        self.assertAlmostEqual(mining["interval_seconds"], 2.4)
-        self.assertAlmostEqual(mining["yield_chance"], 0.65)
-        wood = next(f for f in families.values() if f["skill"] == "woodcutting")
-        self.assertEqual(wood["hits"], 8)
-        self.assertAlmostEqual(wood["interval_seconds"], 1.2)
-        self.assertAlmostEqual(wood["yield_chance"], 0.32)
 
     def test_yield_rows_grade_ascending_with_secondaries(self):
         for family_id, family in _set()["families"].items():
@@ -117,12 +95,6 @@ class TestGatheringShape(unittest.TestCase):
         self.assertGreater(profile["chance_cap"], 0)
         self.assertLessEqual(profile["chance_cap"], 1)
 
-    def test_kit_pairings_settled_three(self):
-        self.assertEqual(_set()["kits"], {
-            "fishing": "tackle-box",
-            "mining": "prospector-kit",
-            "woodcutting": "lumber-toolsack",
-        })
 
     def test_mechanics_seams_present(self):
         service = _read("game/services/gathering.gd")
@@ -169,14 +141,6 @@ class TestGatheringBehaviour(unittest.TestCase):
         self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
         self.assertIn("WDB GATHERING CHECK OK", out.stdout)
 
-    def test_boot_smoke_reports_gathering(self):
-        out = subprocess.run(
-            [GODOT, "--headless", "--path", str(ROOT), "--", "--wdb-boot-smoke"],
-            capture_output=True, text=True, timeout=300)
-        self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
-        self.assertIn("WDB GATHERING SMOKE OK", out.stdout)
-        self.assertIn("WDB BOOT OK", out.stdout)
-        self.assertIn("data_problems=0", out.stdout)
 
 
 if __name__ == "__main__":

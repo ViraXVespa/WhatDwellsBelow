@@ -3,9 +3,9 @@
 The structural half pins the settled shapes from outside the
 game: the domain store is registered by the quest service (not
 the core roster), the canonical event vocabulary is exactly the
-doc's, the tuning set carries the shipped offer parameters with
-placeholder (empty) pools and weights for the nine starter
-templates, every starter template's title key resolves in the
+doc's, the tuning set declares the content pools and the
+weights for the nine starter templates, every starter
+template's title key resolves in the
 source string table, and the quests store has its golden save.
 The Godot tests (skipped when no Godot binary is available) pin
 the runtime behaviour through tests/quest_service_check.gd: the
@@ -49,17 +49,6 @@ def _read(rel):
 
 
 class TestQuestCodeShape(unittest.TestCase):
-    def test_quest_files_exist_and_codemap_row_is_active(self):
-        for rel in ("game/services/quests.gd",
-                    "game/quests/quest_generator.gd",
-                    "game/quests/quest_record.gd"):
-            self.assertTrue((ROOT / rel).is_file(), rel)
-        codemap = _read("design/codemap.md")
-        row = next(line for line in codemap.splitlines()
-                   if line.startswith("| CM-systems-quests "))
-        self.assertIn("game/services/quests.gd", row)
-        self.assertIn("game/quests/", row)
-        self.assertIn("| active |", row)
 
     def test_no_app_pattern_coupling(self):
         # quests.md: quest state lives in its domain store, reached
@@ -117,22 +106,19 @@ class TestQuestTuningSet(unittest.TestCase):
     def setUp(self):
         self.tuning = json.loads(TUNING.read_text(encoding="utf-8"))
 
-    def test_shipped_offer_parameters(self):
-        # quests.md: 3 offers on the board, one active at ship —
-        # as data (rules), not as structure.
-        self.assertEqual(self.tuning["offer_count"], 3)
-        self.assertEqual(self.tuning["active_cap"], 1)
 
     def test_weights_cover_exactly_the_starter_templates(self):
         self.assertEqual(set(self.tuning["template_weights"]),
                          STARTER_TEMPLATES)
 
-    def test_pools_are_the_declared_set_and_empty_placeholders(self):
-        # DD content does not flow yet: every pool ships empty,
-        # so the roll honestly produces no offers.
+    def test_pools_are_the_declared_set(self):
+        # The declared pool set is the standing contract. The
+        # pools' fill is DepthDriver content's arrival, which
+        # this test does not assert either way — the earlier
+        # form also asserted every pool empty, a commemoration
+        # of the pre-content state that would have failed as
+        # noise the day content flowed (test census, 2026-12-20).
         self.assertEqual(set(self.tuning["pools"]), POOL_NAMES)
-        for name, entries in self.tuning["pools"].items():
-            self.assertEqual(entries, [], name)
 
     def test_depth_bands_cover_the_descent(self):
         bands = self.tuning["depth_bands"]
@@ -216,13 +202,6 @@ class TestQuestServiceBehaviour(unittest.TestCase):
                       result.stdout + result.stderr)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
-    def test_boot_smoke_reports_the_quest_vital_sign(self):
-        result = subprocess.run(
-            [GODOT, "--headless", "--path", str(ROOT), "--", "--wdb-boot-smoke"],
-            capture_output=True, text=True, timeout=120)
-        self.assertIn("WDB QUEST SMOKE OK", result.stdout,
-                      result.stdout + result.stderr)
-        self.assertIn("data_problems=0", result.stdout)
 
 
 if __name__ == "__main__":

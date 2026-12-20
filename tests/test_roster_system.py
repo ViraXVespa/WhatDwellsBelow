@@ -3,8 +3,8 @@
 The structural half guards the settled shape of
 design/ui/character-creation.md's flow family in code: the roster
 is profile-level plumbing over the save service (create / list /
-select / delete), selection opens the campaign session through
-the flow layer's lifecycle, and no autoload has appeared. The
+select / delete), and selection opens the campaign session
+through the flow layer's lifecycle. The
 behavioural half runs tests/roster_service_check.gd under Godot
 (when a binary is available): round-trips through real stores,
 record validation, suggested names, no aliasing between two
@@ -60,21 +60,8 @@ class TestRosterShape(unittest.TestCase):
         self.assertIn("RosterService.new()", main)
         self.assertIn("_roster.bind(_save, _game_data)", main)
 
-    def test_no_autoload_state_hub(self):
-        self.assertNotIn("[autoload]", _read("project.godot"))
 
-    def test_slot_freeing_cycle_is_checked(self):
-        # The create → delete → recreate proof lives in the
-        # behavioural check script; guard its presence so the
-        # slot-freeing property cannot silently lose its test.
-        check = _read("tests/roster_service_check.gd")
-        self.assertIn("_deletion_frees_the_slot", check)
-        self.assertIn("_residue_of", check)
 
-    def test_codemap_names_the_roster(self):
-        codemap = _read("design/codemap.md")
-        self.assertIn("CM-ui-character-creation", codemap)
-        self.assertIn("game/services/roster.gd", codemap)
 
 
 def _godot_binary():

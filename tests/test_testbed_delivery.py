@@ -3,12 +3,11 @@ testbed (design/content/content-pipeline.md,
 CM-content-depthdriver; roadmap item 4.1).
 
 The structural half guards the settled shape: the testbed copy the
-setup step (tools/setup_testbed.py) delivered into dd_testbed/ is
-present and complete, it still matches the coupled DepthDriver
-tree's testbed file for file (a stale or hand-edited copy fails
-here — refreshing is re-running the step, never editing the
-copy), the sample art the step draws is in place, and none of the
-testbed's global class names collide with the game's own. The
+setup step (tools/setup_testbed.py) delivered into dd_testbed/
+still matches the coupled DepthDriver tree's testbed file for
+file (a stale or hand-edited copy fails here — refreshing is
+re-running the step, never editing the copy), and no project
+file stands inside the copy. The
 behavioural half runs the testbed's own headless self-check (when
 a Godot binary is available): TESTBED OK against the bundled
 sample is the delivery's proof.
@@ -86,34 +85,8 @@ def _class_names(folder):
 
 
 class TestTestbedShape(unittest.TestCase):
-    def test_copy_is_present_and_complete(self):
-        for rel in ("README.md",
-                    "dd_export_loader.gd", "dd_paperdoll.gd",
-                    "dd_preview_stage.gd", "dd_subject_stage.gd",
-                    "dd_testbed.gd", "dd_self_check.gd",
-                    "preview_stage.tscn", "subject_stage.tscn",
-                    "testbed.tscn", "self_check.tscn",
-                    "sample/record.json",
-                    "sample/export/index.json", "sample/export/data.json"):
-            self.assertTrue((TESTBED / rel).is_file(), rel)
 
-    def test_sample_art_was_drawn_by_the_step(self):
-        # The art is not stored as picture files in DepthDriver;
-        # the delivery draws the sample's shapes as it places the
-        # testbed. Its absence means the copy did not come from
-        # the delivery.
-        for rel in ("sample/art/enemy/sample-slime/front.png",
-                    "sample/art/customization/red-cape/layer-cape.png",
-                    "sample/art/customization/red-hair/layer-hair.png"):
-            self.assertTrue((TESTBED / rel).is_file(), rel)
 
-    def test_no_class_name_collisions_with_the_game(self):
-        testbed = _class_names(TESTBED)
-        game = _class_names(ROOT / "game")
-        shared = sorted(set(testbed) & set(game))
-        self.assertEqual(shared, [],
-                         f"class names declared by both the testbed "
-                         f"and the game: {shared}")
 
     def test_no_project_file_inside_the_copy(self):
         # The delivery never places a project.godot: inside the

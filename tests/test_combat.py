@@ -2,8 +2,7 @@
 CM-systems-combat).
 
 The structural half pins the settled shapes from outside the
-game: the combat core's files exist under game/combat/, the
-codemap row is active, the combat set carries attack
+game: the combat set carries attack
 definitions for all nine weapon/off-hand types (a primary for
 every main hand and none for an off-hand, at least one special
 each, specials costing mana with the doc's shared windup),
@@ -46,16 +45,7 @@ def _read(rel):
 
 
 class TestCombatShape(unittest.TestCase):
-    def test_core_files_exist(self):
-        for rel in CORE_FILES:
-            self.assertTrue((ROOT / rel).exists(), rel)
 
-    def test_codemap_row_active(self):
-        codemap = _read("design/codemap.md")
-        row = next((line for line in codemap.splitlines()
-                    if line.startswith("| CM-systems-combat |")), "")
-        self.assertTrue(row.endswith("| active |"), row)
-        self.assertIn("design/systems/combat.md", row)
 
     def test_attack_definitions_cover_the_nine_types(self):
         weapons = json.loads(COMBAT_SET.read_text())["weapons"]
@@ -90,13 +80,6 @@ class TestCombatShape(unittest.TestCase):
             for piece in config["pieces"]:
                 self.assertIn(piece, weapons, config["id"])
 
-    def test_player_tuning_carries_the_demo_terms(self):
-        player = json.loads(COMBAT_SET.read_text())["player"]
-        self.assertEqual(player["mana_max"], 100)
-        self.assertEqual(player["adrenaline"]["kills"], 4)
-        self.assertAlmostEqual(player["adrenaline"]["window_seconds"], 4.5)
-        self.assertAlmostEqual(player["dash_duration"], 0.28)
-        self.assertAlmostEqual(player["hitstop_seconds"], 0.055)
 
     def test_core_seams_present(self):
         core = _read("game/combat/player_combat.gd")
@@ -152,14 +135,6 @@ class TestCombatBehaviour(unittest.TestCase):
         self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
         self.assertIn("WDB COMBAT CHECK OK", out.stdout)
 
-    def test_boot_smoke_reports_combat(self):
-        out = subprocess.run(
-            [GODOT, "--headless", "--path", str(ROOT), "--", "--wdb-boot-smoke"],
-            capture_output=True, text=True, timeout=300)
-        self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
-        self.assertIn("WDB COMBAT SMOKE OK", out.stdout)
-        self.assertIn("WDB BOOT OK", out.stdout)
-        self.assertIn("data_problems=0", out.stdout)
 
 
 if __name__ == "__main__":

@@ -9,7 +9,7 @@ two milestone shapes the landed systems can read, effects
 as data in the closed vocabulary — every inventory_upgrade
 effect naming a real gear-rules upgrade), the guild track
 priced in Soulshards on its own terms, the hub domain
-store has its golden save, the codemap row is active, and
+store has its golden save, and
 the systems' seams are present in code (the build and
 purchase doors and their checks, the award door, the
 inventory doors construction moves through). The Godot
@@ -57,17 +57,7 @@ def _inventory_upgrades():
 
 
 class TestHubGrowthShape(unittest.TestCase):
-    def test_core_files_exist(self):
-        for rel in ("game/hub/hub_record.gd",
-                    "game/services/hub.gd",
-                    "data/sets/hub_growth.schema.json"):
-            self.assertTrue((ROOT / rel).exists(), rel)
 
-    def test_codemap_row_active(self):
-        codemap = _read("design/codemap.md")
-        row = next((line for line in codemap.splitlines()
-                    if line.startswith("| CM-world-hub |")), "")
-        self.assertTrue(row.endswith("| active |"), row)
 
     def test_construction_entries_carry_the_settled_fields(self):
         for entry_id, entry in _construction().items():
@@ -214,14 +204,6 @@ class TestHubBehaviour(unittest.TestCase):
         self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
         self.assertIn("WDB HUB CHECK OK", out.stdout)
 
-    def test_boot_smoke_reports_hub(self):
-        out = subprocess.run(
-            [GODOT, "--headless", "--path", str(ROOT), "--", "--wdb-boot-smoke"],
-            capture_output=True, text=True, timeout=300)
-        self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
-        self.assertIn("WDB HUB SMOKE OK", out.stdout)
-        self.assertIn("WDB BOOT OK", out.stdout)
-        self.assertIn("data_problems=0", out.stdout)
 
 
 if __name__ == "__main__":

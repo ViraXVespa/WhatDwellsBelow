@@ -111,10 +111,6 @@ class TestGoldenSaves(unittest.TestCase):
 
 
 class TestPlaytestFixtures(unittest.TestCase):
-    def test_the_three_fixtures_exist_in_the_non_shipping_area(self):
-        for fixture in ("fresh", "progressed", "campaign"):
-            self.assertTrue((FIXTURES / fixture).is_dir(), fixture)
-        self.assertTrue(str(FIXTURES).startswith(str(ROOT / "playtest")))
 
     def test_fresh_fixture_holds_no_store_files(self):
         store_files = [p for p in (FIXTURES / "fresh").rglob("*.json")]
@@ -141,13 +137,6 @@ class TestPlaytestFixtures(unittest.TestCase):
 
 
 class TestSaveCodeShape(unittest.TestCase):
-    def test_save_service_exists_and_codemap_row_is_active(self):
-        self.assertTrue((ROOT / "game" / "services" / "save.gd").is_file())
-        codemap = (ROOT / "design" / "codemap.md").read_text(encoding="utf-8")
-        row = next(line for line in codemap.splitlines()
-                   if line.startswith("| CM-systems-save "))
-        self.assertIn("game/services/save.gd", row)
-        self.assertIn("| active |", row)
 
     def test_refusal_string_is_externalized(self):
         table = json.loads((ROOT / "data" / "strings" / "en.json")

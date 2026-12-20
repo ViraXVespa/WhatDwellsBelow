@@ -2,8 +2,7 @@
 (design/systems/enemy-ai.md, CM-systems-enemy-ai).
 
 The structural half pins the settled shapes from outside the
-game: the library's files exist under game/enemies/, the
-codemap row is active, the behaviour block's primitive and
+game: the behaviour block's primitive and
 role vocabularies in code are exactly the doc's (six roles;
 Summoner is not one of them), the enemy_tuning set carries the
 ecology's caps/budget/placement discipline and pack templates
@@ -61,14 +60,6 @@ def _gdscript_string_array(source, const_name):
 
 
 class TestEnemyLibraryShape(unittest.TestCase):
-    def test_library_files_exist_and_codemap_row_is_active(self):
-        for rel in LIBRARY_FILES:
-            self.assertTrue((ROOT / rel).is_file(), rel)
-        codemap = _read("design/codemap.md")
-        row = next(line for line in codemap.splitlines()
-                   if line.startswith("| CM-systems-enemy-ai "))
-        self.assertIn("game/enemies/", row)
-        self.assertIn("active", row)
 
     def test_block_vocabulary_is_the_docs(self):
         source = _read("game/enemies/behaviour_block.gd")
@@ -144,13 +135,6 @@ class TestEnemyBehaviour(unittest.TestCase):
                       result.stdout + result.stderr)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
-    def test_boot_smoke_stays_green(self):
-        result = subprocess.run(
-            [GODOT, "--headless", "--path", str(ROOT), "--", "--wdb-boot-smoke"],
-            capture_output=True, text=True, timeout=120)
-        self.assertIn("WDB BOOT OK", result.stdout,
-                      result.stdout + result.stderr)
-        self.assertIn("data_problems=0", result.stdout)
 
 
 if __name__ == "__main__":

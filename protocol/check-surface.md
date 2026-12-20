@@ -46,7 +46,7 @@ hand-kept — a hand-kept list is how a manifest goes stale.
 | B1 | Checks suite, by suite | tools/run_checks.py; the suites under tests/ | A4 in CI; by hand as `python3 tools/run_checks.py` (named modules run exactly those, in discovery order) | Each tests/test_*.py module as its own unittest invocation, in sorted order, every suite running even when an earlier one fails; the RESULT line and the job-summary table name every failing suite (issue #374). The named-modules form is A4's consumption shape: the selection's suites run through this same runner and reporting (issue #372). The Python suites in turn drive the tests/*_check.gd GDScript behaviour checks headlessly under Godot (each Python wrapper imports or launches its GDScript half — e.g. test_shot_protocol.py runs shot_protocol_check.gd and shot_artifact_check.gd), so the GDScript set is inside this entry, not a separate CI surface. A runner that examined nothing reports FAIL, never PASS (exit 2 on no suites). |
 
 The set at this record, from the runner's own discovery
-(`sorted(Path(tests_dir).glob("test_*.py"))`): **31 Python
+(`sorted(Path(tests_dir).glob("test_*.py"))`): **30 Python
 suites** — test_ability_sets, test_bug_report,
 test_check_selection, test_checks_runner, test_ci_drift_check,
 test_combat, test_data_layer, test_dialogue, test_enemy_ai,
@@ -55,7 +55,7 @@ test_gathering, test_hub_construction, test_hub_screens,
 test_input_system, test_inventory_system, test_localization,
 test_making, test_menus, test_packets, test_progression_system,
 test_quest_system, test_recap_system, test_roster_system,
-test_save_system, test_shot_protocol, test_skeleton,
+test_save_system, test_shot_protocol,
 test_string_ingest, test_testbed_delivery,
 test_translation_pipeline — driving **23 GDScript checks**:
 ability_sets_check, bug_report_check, combat_check,

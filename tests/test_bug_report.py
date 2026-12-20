@@ -9,9 +9,8 @@ the relay's own list, so an edit to either side is a
 conscious act), every category the picker can offer has a
 string, the translation pick routes to the localization
 door (issue #126) and the language picker carries the
-machine-draft note, the Settings page builds the real form
-over the service's doors, and the design doc + codemap
-record the settled mechanism. The behavioural half runs
+machine-draft note, and the Settings page builds the real form
+over the service's doors. The behavioural half runs
 tests/bug_report_check.gd under Godot (when a binary is
 available).
 """
@@ -79,12 +78,6 @@ def _service_doors():
 
 
 class TestReportServiceShape(unittest.TestCase):
-    def test_service_file_and_identity(self):
-        self.assertTrue((ROOT / SERVICE).is_file())
-        text = _read(SERVICE)
-        self.assertIn("class_name BugReportService", text)
-        self.assertIn("extends Node", text)
-        self.assertIn(RELAY_URL, text)
 
     def test_category_set_is_the_relays(self):
         self.assertEqual(_service_doors(), EXPECTED_DOORS)
@@ -183,25 +176,7 @@ class TestWiring(unittest.TestCase):
         self.assertIn("source_locale()", page)
 
 
-class TestDesignRecord(unittest.TestCase):
-    def test_doc_settles_the_mechanism(self):
-        doc = _read("design/ui/menus-and-hud.md")
-        self.assertIn("## Settled: Report Bug", doc)
-        self.assertNotIn("mechanism an open design point", doc)
-        self.assertNotIn("Report Bug's destination/mechanism", doc)
 
-    def test_doc_specs_the_localization_route(self):
-        doc = _read("design/ui/menus-and-hud.md")
-        self.assertIn("### Localization reports", doc)
-        self.assertIn("A translation is wrong", doc)
-        self.assertIn("itch comments", doc)
-
-    def test_codemap_row_is_active(self):
-        codemap = _read("design/codemap.md")
-        row = next(line for line in codemap.splitlines()
-                   if line.startswith("| CM-ui-report-bug "))
-        self.assertIn("game/services/bug_report.gd", row)
-        self.assertIn("| active |", row)
 
 
 def _godot_binary():

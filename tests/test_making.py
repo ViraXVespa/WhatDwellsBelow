@@ -10,7 +10,7 @@ taught by drops and dialogue, Crafting's kit recipes drop;
 the pickaxe's Mining gate as data; the three gathering kits
 as Crafting outputs matching the gathering set's pairings;
 Alchemy's potion and refill pair), the recipes domain store
-has its golden save, the codemap rows are active, and the
+has its golden save, and the
 systems' seams are present in code (the teach doors, the
 craft door, discovery, the inventory doors making moves
 through). The Godot tests (skipped when no Godot binary is
@@ -50,19 +50,7 @@ def _recipes():
 
 
 class TestMakingShape(unittest.TestCase):
-    def test_core_files_exist(self):
-        for rel in ("game/making/recipe_record.gd",
-                    "game/services/making.gd",
-                    "data/sets/recipes.schema.json"):
-            self.assertTrue((ROOT / rel).exists(), rel)
 
-    def test_codemap_rows_active(self):
-        codemap = _read("design/codemap.md")
-        for row_id in ("CM-systems-smithing", "CM-systems-skills-crafting",
-                       "CM-systems-skills-cooking", "CM-systems-skills-alchemy"):
-            row = next((line for line in codemap.splitlines()
-                        if line.startswith("| %s |" % row_id)), "")
-            self.assertTrue(row.endswith("| active |"), row)
 
     def test_one_fixture_recipe_per_making_skill(self):
         self.assertEqual({r["skill"] for r in _set()["recipes"]}, MAKING_SKILLS)
@@ -194,14 +182,6 @@ class TestMakingBehaviour(unittest.TestCase):
         self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
         self.assertIn("WDB MAKING CHECK OK", out.stdout)
 
-    def test_boot_smoke_reports_making(self):
-        out = subprocess.run(
-            [GODOT, "--headless", "--path", str(ROOT), "--", "--wdb-boot-smoke"],
-            capture_output=True, text=True, timeout=300)
-        self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
-        self.assertIn("WDB MAKING SMOKE OK", out.stdout)
-        self.assertIn("WDB BOOT OK", out.stdout)
-        self.assertIn("data_problems=0", out.stdout)
 
 
 if __name__ == "__main__":

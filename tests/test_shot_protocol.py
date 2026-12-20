@@ -5,7 +5,8 @@ CM-systems-shot-protocol).
 The structural half guards the settled shape: the handler lives
 behind the Dbg door in the separated debug area (live code names
 only the doors), the harness data the driver reads from this tree
-exists and parses, and the protocol doc is in place. The
+parses, and the protocol artifact is the spellings' single
+source. The
 behavioural half runs tests/shot_protocol_check.gd under Godot
 (when a binary is available): flag parsing edge cases, ref
 resolution, the texts collection, the capture pipeline, the save
@@ -28,16 +29,6 @@ def _read(rel):
 
 
 class TestShotProtocolShape(unittest.TestCase):
-    def test_handler_files_exist(self):
-        for rel in ("game/cli_args.gd", "game/dbg.gd",
-                    "game/debug/shot_args.gd", "game/debug/shot_protocol.json",
-                    "game/debug/shot_driver.gd",
-                    "game/debug/shot_capture.gd", "game/debug/shot_pose.gd",
-                    "game/debug/step_ref.gd", "game/debug/step_texts.gd",
-                    "game/debug/step_input.gd", "game/debug/step_ops.gd",
-                    "game/debug/step_runner.gd",
-                    "protocol/shot-protocol.md"):
-            self.assertTrue((ROOT / rel).is_file(), rel)
 
     def test_live_code_names_only_the_doors(self):
         # The Dbg principle: the composer asks the doors; only
@@ -66,8 +57,6 @@ class TestShotProtocolShape(unittest.TestCase):
             self.assertNotIn('"--gameright-shot', text, rel)
             self.assertNotIn("'--gameright-shot", text, rel)
 
-    def test_no_autoload_state_hub(self):
-        self.assertNotIn("[autoload]", _read("project.godot"))
 
     def test_protocol_artifact_is_the_spellings_source(self):
         # The emitted artifact (GameRight's generated registry

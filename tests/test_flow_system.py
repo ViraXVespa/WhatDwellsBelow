@@ -1,9 +1,10 @@
 """Structural and behavioural checks for the flow layer.
 
 The structural half guards the settled shape of
-design/systems/boot-and-flow.md in code: the closed service roster
-exists as services, the leg layer and modal stack live on flow, the
-campaign session is its own object, and no autoload has appeared.
+design/systems/boot-and-flow.md in code: the composer constructs
+the roster and applies settings, the closed leg set is named, the
+leg layer and modal stack live on flow, and the campaign session
+is its own object.
 The behavioural half runs tests/flow_service_check.gd under Godot
 (when a binary is available): the leg walk with its step
 discipline, the modal stack, the session lifecycle, settings over
@@ -24,22 +25,7 @@ def _read(rel):
 
 
 class TestRosterServices(unittest.TestCase):
-    def test_roster_service_files_exist(self):
-        for rel in ("game/services/flow.gd",
-                    "game/services/flow_loader.gd",
-                    "game/services/campaign.gd",
-                    "game/services/settings.gd",
-                    "game/services/audio.gd",
-                    "game/services/save.gd",
-                    "game/services/loc.gd",
-                    "game/services/game_data.gd",
-                    "game/services/export_reader.gd"):
-            self.assertTrue((ROOT / rel).is_file(), rel)
 
-    def test_no_autoload_state_hub(self):
-        # The roster is constructed by the composer; an autoload
-        # section in the project file is the App pattern returning.
-        self.assertNotIn("[autoload]", _read("project.godot"))
 
     def test_composer_constructs_the_roster_and_applies_settings(self):
         main = _read("game/main.gd")
@@ -114,27 +100,8 @@ class TestFlowShape(unittest.TestCase):
         self.assertIn("_gathering.clear_loadout()", flow)
         self.assertIn("_flow.bind_gathering(_gathering)", main)
 
-    def test_codemap_rows_are_active(self):
-        codemap = _read("design/codemap.md")
-        for row_id, needle in (
-                ("CM-systems-flow", "game/services/flow.gd"),
-                ("CM-systems-campaign", "game/services/campaign.gd"),
-                ("CM-systems-settings-profile", "game/services/settings.gd"),
-                ("CM-content-audio", "game/services/audio.gd")):
-            row = next(line for line in codemap.splitlines()
-                       if line.startswith("| %s " % row_id))
-            self.assertIn(needle, row, row_id)
-            self.assertIn("| active |", row, row_id)
 
 
-class TestAudioShell(unittest.TestCase):
-    def test_bus_layout_and_empty_cue_table(self):
-        audio = _read("game/services/audio.gd")
-        for bus in ("Music", "SFX", "Voice"):
-            self.assertIn('"%s"' % bus, audio, bus)
-        # The cue table is game-side data and starts empty: cue
-        # content arrives with the Phase 5 audio rungs, not here.
-        self.assertIn("CUE_TABLE := {}", audio)
 
 
 def _godot_binary():

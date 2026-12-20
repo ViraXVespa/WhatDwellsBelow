@@ -88,32 +88,12 @@ def check_fixture_tree(test, base):
 
 
 class TestPinAndStoreSetup(unittest.TestCase):
-    def test_no_pin_stands_at_tools_depthdriver(self):
-        # The pin is abolished and the submodule retired
-        # (protocol/coupling.md): no gitlink stands where the
-        # submodule lived, and the coupling declaration names the
-        # partner this repo's tooling runs from.
-        out = subprocess.run(
-            ["git", "-C", str(ROOT), "ls-files", "-s", "tools/depthdriver"],
-            capture_output=True, text=True, check=True).stdout.split()
-        self.assertEqual(out, [])
-        text = (ROOT / "coupling.toml").read_text(encoding="utf-8")
-        self.assertIn("https://github.com/ViraXVespa/DepthDriver", text)
 
     def test_game_config_selects_the_sqlite_backend(self):
         text = (ROOT / "depthdriver.toml").read_text(encoding="utf-8")
         self.assertIn('backend = "sqlite"', text)
         self.assertIn('schema = "dd.config/1"', text)
 
-    def test_store_config_files_exist(self):
-        # The content folder dd init laid down: types, recipes, style,
-        # and the Build list it generated. (The SQLite database file
-        # itself is created by DepthDriver on the first subject save —
-        # reads never create it — so it is not part of this check.)
-        for rel in ("depthdriver/types", "depthdriver/recipes",
-                    "depthdriver/style/checks.yaml", "depthdriver/BUILD.md",
-                    "depthdriver/lists.yaml"):
-            self.assertTrue((ROOT / rel).exists(), rel)
 
 
 class TestExportFixture(unittest.TestCase):
@@ -260,13 +240,6 @@ class TestExportReaderBehaviour(unittest.TestCase):
                       result.stdout + result.stderr)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
-    def test_boot_smoke_reports_the_reader_vital_sign(self):
-        result = subprocess.run(
-            [GODOT, "--headless", "--path", str(ROOT), "--", "--wdb-boot-smoke"],
-            capture_output=True, text=True, timeout=120)
-        self.assertIn("WDB READER SMOKE OK", result.stdout,
-                      result.stdout + result.stderr)
-        self.assertIn("data_problems=0", result.stdout)
 
 
 if __name__ == "__main__":

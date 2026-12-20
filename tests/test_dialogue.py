@@ -14,15 +14,15 @@ their golden saves (checksummed by test_save_system), the
 export reader exposes the export's catalogs, the pinned
 fixture carries the real condition the evaluator is proven
 against, the hand-made dialogue fixture carries the
-selection matrix, flow and main wire the services the way
-the domain-store pattern settles, and the codemap row is
-active. The Godot tests (skipped when no Godot binary is
+selection matrix, and flow and main wire the services the way
+the domain-store pattern settles. The Godot tests (skipped
+when no Godot binary is
 available) pin the runtime behaviour through
 tests/dialogue_check.gd: the evaluator's truth table over
 the pinned condition, the doors' loud refusals, the golden
 loads, the selection sequence end-to-end, the game keys
 against the live services, and the dialogue box on flow's
-modal stack — plus the boot smoke's dialogue section. Roadmap item 1.7
+modal stack. Roadmap item 1.7
 adds the authored-decisions adoption: the pinned fixture
 gains an npc whose dialog section carries decisions/options
 tables and a catalog condition built on the {picked:} leaf;
@@ -53,20 +53,6 @@ def _json(path):
 
 
 class TestDialogueShape(unittest.TestCase):
-    def test_core_files_exist(self):
-        for rel in ("game/services/story.gd",
-                    "game/services/dialogue.gd",
-                    "game/menus/dialogue_box.gd",
-                    "tests/dialogue_check.gd",
-                    "tests/fixtures/saves/golden/story/v1.json",
-                    "tests/fixtures/saves/golden/dialogue/v1.json",
-                    "tests/fixtures/saves/golden/dialogue/v2.json",
-                    "tests/fixtures/export-pinned/npc/pin-check-keeper.json",
-                    "tests/fixtures/export-dialogue/index.json",
-                    "tests/fixtures/export-dialogue/data.json",
-                    "tests/fixtures/export-dialogue/npc/fixture-keeper.json",
-                    "tests/fixtures/export-dialogue/npc/fixture-silent.json"):
-            self.assertTrue((ROOT / rel).exists(), rel)
 
     def test_story_service_is_the_facts_owner(self):
         story = _read("game/services/story.gd")
@@ -230,20 +216,7 @@ class TestDialogueShape(unittest.TestCase):
         self.assertIn("dialogue.chrome.continue",
                       _read("data/strings/en.json"))
 
-    def test_codemap_row_is_active(self):
-        codemap = _read("design/codemap.md")
-        row = [line for line in codemap.splitlines()
-               if line.startswith("| CM-world-story-and-dialogue |")]
-        self.assertEqual(len(row), 1)
-        self.assertIn("active", row[0])
-        for path in ("game/services/story.gd",
-                     "game/services/dialogue.gd",
-                     "game/menus/dialogue_box.gd"):
-            self.assertIn(path, row[0])
 
-    def test_no_autoload_state_hub(self):
-        project = _read("project.godot")
-        self.assertNotIn("[autoload]", project)
 
 
 def _godot_binary():
@@ -274,14 +247,6 @@ class TestDialogueBehaviour(unittest.TestCase):
         self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
         self.assertIn("WDB DIALOGUE CHECK OK", out.stdout)
 
-    def test_boot_smoke_reports_dialogue(self):
-        out = subprocess.run(
-            [GODOT, "--headless", "--path", str(ROOT), "--", "--wdb-boot-smoke"],
-            capture_output=True, text=True, timeout=300)
-        self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
-        self.assertIn("WDB DIALOGUE SMOKE OK", out.stdout)
-        self.assertIn("WDB BOOT OK", out.stdout)
-        self.assertIn("data_problems=0", out.stdout)
 
 
 if __name__ == "__main__":

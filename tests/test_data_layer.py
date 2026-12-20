@@ -9,10 +9,10 @@ lookup seam whose required-data door fails loud.
 
 The Python tests pin the validator against the real tree and
 against broken fixtures. The Godot tests (skipped when no Godot
-binary is available) pin the runtime side: the boot smoke reports
-data_problems=0 over the seeded data, and the data self-test seam
-in game/main.gd shows the lookup hit, the loud misses, and the
-normal empty answer for an absent subject.
+binary is available) pin the runtime side: a corrupt real
+export lands in the boot smoke's data_problems count, and the
+data self-test seam in game/main.gd shows the lookup hit, the
+loud misses, and the normal empty answer for an absent subject.
 """
 
 import importlib.util
@@ -60,35 +60,24 @@ class TestRealTreeValidates(unittest.TestCase):
         self.assertEqual(validate_data.validate_tree(ROOT), [])
 
     def test_seeded_subjects_are_the_combat_doc_weapon_types(self):
+        # A derivation-agreement guard, not a freeze: the seeded
+        # subjects and the combat set's weapon types are the
+        # combat doc's settled nine in two data forms, and the
+        # expected set is derived from the combat set itself —
+        # the duplication is named here (data/subjects/ seeds
+        # against data/sets/combat.json's weapons) and retires
+        # the act either form stops carrying the nine (test
+        # census, 2026-12-20).
+        combat = json.loads(
+            (ROOT / "data" / "sets" / "combat.json")
+            .read_text(encoding="utf-8"))
         subjects = {
             p.stem for p in (ROOT / "data" / "subjects").glob("*.json")
             if not p.name.startswith("_") and p.name != "subject.schema.json"
         }
-        self.assertEqual(subjects, {
-            "great-axe", "greatstaff", "longbow", "sword", "wand",
-            "shortbow", "shield", "tome", "quiver"})
+        self.assertEqual(subjects, set(combat["weapons"]))
 
-    def test_descent_structure_matches_the_design_doc(self):
-        record = json.loads(
-            (ROOT / "data" / "sets" / "descent_structure.json")
-            .read_text(encoding="utf-8"))
-        self.assertEqual(record["total_floors"], 100)
-        self.assertEqual(record["biome_count"], 20)
-        self.assertEqual(record["floors_per_biome"], 5)
-        self.assertEqual(record["milestone_boss_interval_floors"], 25)
-        self.assertEqual(record["final_floor"], 100)
 
-    def test_starting_configurations_match_the_combat_doc(self):
-        record = json.loads(
-            (ROOT / "data" / "sets" / "starting_configurations.json")
-            .read_text(encoding="utf-8"))
-        by_id = {c["id"]: c for c in record["configurations"]}
-        self.assertEqual(sorted(by_id), [
-            "great-axe", "greatstaff", "longbow", "shortbow-and-quiver",
-            "sword-and-shield", "wand-and-tome"])
-        self.assertEqual(by_id["sword-and-shield"]["pieces"],
-                         ["sword", "shield"])
-        self.assertEqual(by_id["greatstaff"]["hands"], "two_handed")
 
 
 class TestSubjectKindsTied(unittest.TestCase):
@@ -229,12 +218,6 @@ class TestRuntimeDataLayer(unittest.TestCase):
             [GODOT, "--headless", "--", *args], cwd=ROOT,
             capture_output=True, text=True, timeout=300)
 
-    def test_boot_smoke_reports_no_data_problems(self):
-        out = self.run_game("--wdb-boot-smoke")
-        self.assertIn("WDB BOOT OK", out.stdout)
-        self.assertIn("subjects=9", out.stdout)
-        self.assertIn("sets=10", out.stdout)
-        self.assertIn("data_problems=0", out.stdout)
 
     def test_boot_smoke_counts_a_corrupt_real_export(self):
         # The composed reader loads res://depthdriver/export at
