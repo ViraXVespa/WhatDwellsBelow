@@ -25,12 +25,11 @@ touches from the tree's own structure and declaration:
 - **The declaration** is `design/affected.yaml`: the scope
   (`test_roots: [tests]`) and the always-run set — suites
   whose verdict depends on the tree as a whole, unioned into
-  every PR selection. It names one today:
-  `tests/test_skeleton.py`, which guards the project's
-  load-bearing shapes (the boot seam, the authored/code
-  scene split, the coupled-not-submodule stance) that any
-  change can quietly break and no import chain reaches.
-  The declaration's remaining answers stand at the
+  every PR selection. It names none today: its one member,
+  `tests/test_skeleton.py`, retired in the test census act
+  (2026-12-20) — its guards were the census's clear class,
+  and no standing suite's verdict depends on the tree as a
+  whole. The declaration's remaining answers stand at the
   instrument's defaults: `.github/workflows/`,
   `pyproject.toml`, `setup.cfg` and the declaration itself
   are full triggers (a change to any selects the whole
@@ -122,10 +121,12 @@ record: the instrument's module-form `always_run`
 resolution is broken on GameRight main
 (`prove/affected.py` calls `test_module` without importing
 it — a NameError for any adopter who declares a module
-name). The declaration therefore names its always-run
-suite in the grammar's file form, which resolves; the
-defect is named for the upstream cure, not worked around
-with anything of this tree's.
+name). While the declaration named an always-run suite it
+named it in the grammar's file form, which resolves; since
+the test census act (2026-12-20) retired that suite the
+always-run set stands empty, and the defect stands named
+for the upstream cure, no longer worked around by anything
+of this tree's because nothing here needs the form.
 
 ## The eight named gaps — the disposition record
 
