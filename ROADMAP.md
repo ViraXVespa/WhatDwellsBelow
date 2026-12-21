@@ -120,7 +120,7 @@ A fussy estimation: it counts pieces, not difficulty.
 
 **needs content-freeze**
 
-28. **Export and build via tools/build.py** — needs content-freeze (`export-build`): Produces WhatDwellsBelow-0.1.0-windows.zip, with the tool's artifact verification.
+28. **Export and build via `gameright ship export`** — needs content-freeze (`export-build`): Produces the Windows upload zip, with the ship form's artifact verification.
 
 **needs export-build**
 

@@ -420,13 +420,13 @@ items:
     want: >-
       Generation stops; the tree is the ship candidate.
   - id: export-build
-    title: Export and build via tools/build.py
+    title: Export and build via `gameright ship export`
     milestone: M7
-    manual: "run by tools/build.py at ship time under the ship pipeline (#110); kept by hand"
+    manual: "run by `gameright ship export` at ship time under the ship pipeline (#110); kept by hand"
     status: planned
     needs: content-freeze
     want: >-
-      Produces WhatDwellsBelow-0.1.0-windows.zip, with the tool's artifact
+      Produces the Windows upload zip, with the ship form's artifact
       verification.
   - id: windows-run-check
     title: Windows run-check on Vira's laptop

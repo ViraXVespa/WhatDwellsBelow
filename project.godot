@@ -5,7 +5,8 @@
 ; target, gamepad is the first-class input, and there is NO web target
 ; (no Pages build, no compatibility layer). Distribution via itch.io
 ; runs through the ship pipeline (protocol/itch-ship-pipeline.md):
-; export presets live in export_presets.cfg, builds in tools/build.py.
+; export presets live in export_presets.cfg, builds run through
+; GameRight's carried ship form (`gameright ship export`).
 
 config_version=5
 

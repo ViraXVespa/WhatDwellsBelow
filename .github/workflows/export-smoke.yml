@@ -8,9 +8,10 @@ name: Godot — export smoke
 #
 # The job installs the export templates (checksum-verified, like
 # the editor), takes the source tree's boot-smoke line as the
-# control, exports both presets through tools/build.py, boots the
-# exported Linux build through the same seam, and passes only when
-# the exported boot line matches the control exactly.
+# control, exports both presets through GameRight's carried ship
+# form (`gameright ship export`), boots the exported Linux build
+# through the same seam, and passes only when the exported boot
+# line matches the control exactly.
 
 on:
   schedule:
@@ -42,6 +43,26 @@ jobs:
       # sums file is fetched fresh on every run: cached archives
       # are verified against it exactly as downloaded ones are.
       - uses: actions/checkout@v4
+      # The carried ship form is GameRight's, installed from the
+      # coupled tree exactly as the judging workflows install it
+      # (caps.yml's form): partner checkout, setup-python with the
+      # pip cache keyed on the partner's declarations, then the
+      # coupling install puts `gameright` on PATH.
+      - uses: actions/checkout@v4
+        with:
+          repository: ViraXVespa/GameRight
+          ref: main
+          path: .coupling/GameRight
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            .coupling/GameRight/pyproject.toml
+            .coupling/GameRight/packages/*/pyproject.toml
+      - name: Install gameright (coupled tree)
+        run: |
+          python3 tools/coupling.py setup --partner-path .coupling/GameRight --partner gameright --current --no-config
       - name: Restore the Godot zip and templates from cache
         id: godot-cache
         uses: actions/cache@v4
@@ -85,7 +106,7 @@ jobs:
           echo "$out" | grep -E "^WDB BOOT OK " > control.txt
           cat control.txt
       - name: Export the Linux (proof) preset
-        run: python3 tools/build.py --preset "Linux (proof)" --zip
+        run: gameright ship export --preset "Linux (proof)" --zip
       - name: Exported Linux build boots with the control line
         run: |
           set -euo pipefail
@@ -95,7 +116,7 @@ jobs:
           echo "$out" | grep -E "^WDB BOOT OK " > exported.txt
           diff control.txt exported.txt
       - name: Export the Windows Desktop preset
-        run: python3 tools/build.py --preset "Windows Desktop" --zip
+        run: gameright ship export --preset "Windows Desktop" --zip
       - name: Keep the built zips
         uses: actions/upload-artifact@v4
         with:
