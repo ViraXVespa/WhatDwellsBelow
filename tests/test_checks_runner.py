@@ -66,35 +66,46 @@ class ChosenModulesTests(unittest.TestCase):
 class SummarizeTests(unittest.TestCase):
     def test_all_pass_reports_no_failures(self):
         failures, line = runner.summarize(
-            [("tests.test_a", True, ""), ("tests.test_b", True, "")]
+            [("tests.test_a", True, "", 0.5), ("tests.test_b", True, "", 1.5)]
         )
         self.assertEqual(failures, [])
-        self.assertEqual(line, "RESULT PASS suites=2 failures=0")
+        self.assertEqual(
+            line,
+            "RESULT PASS suites=2 failures=0 "
+            "durations=tests.test_a:0.5s,tests.test_b:1.5s",
+        )
 
     def test_failures_are_named_on_the_result_line(self):
         failures, line = runner.summarize(
             [
-                ("tests.test_a", True, ""),
-                ("tests.test_b", False, "boom"),
-                ("tests.test_c", False, "bang"),
+                ("tests.test_a", True, "", 0.5),
+                ("tests.test_b", False, "boom", 1.5),
+                ("tests.test_c", False, "bang", 2.5),
             ]
         )
         self.assertEqual(failures, ["tests.test_b", "tests.test_c"])
         self.assertIn("RESULT FAIL suites=3 failures=2", line)
         self.assertIn("failing=tests.test_b,tests.test_c", line)
 
+    def test_every_suite_duration_is_on_the_result_line(self):
+        _, line = runner.summarize(
+            [("tests.test_a", True, "", 12.34), ("tests.test_b", True, "", 0.04)]
+        )
+        self.assertIn("tests.test_a:12.3s", line)
+        self.assertIn("tests.test_b:0.0s", line)
+
 
 class SummaryMarkdownTests(unittest.TestCase):
     def test_failing_suites_lead_the_summary(self):
         md = runner.summary_markdown(
-            [("tests.test_a", True, ""), ("tests.test_b", False, "boom")]
+            [("tests.test_a", True, "", 0.5), ("tests.test_b", False, "boom", 1.5)]
         )
         self.assertIn("Failing: `tests.test_b`", md)
-        self.assertIn("| `tests.test_a` | PASS |", md)
-        self.assertIn("| `tests.test_b` | **FAIL** |", md)
+        self.assertIn("| `tests.test_a` | PASS | 0.5s |", md)
+        self.assertIn("| `tests.test_b` | **FAIL** | 1.5s |", md)
 
     def test_clean_summary_names_no_failures(self):
-        md = runner.summary_markdown([("tests.test_a", True, "")])
+        md = runner.summary_markdown([("tests.test_a", True, "", 0.5)])
         self.assertNotIn("Failing:", md)
 
 
