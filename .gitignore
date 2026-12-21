@@ -21,7 +21,7 @@ __pycache__/
 /_logs/*
 !/_logs/.gdignore
 
-# Build output (tools/build.py; protocol/itch-ship-pipeline.md);
+# Build output (`gameright ship export`; protocol/itch-ship-pipeline.md);
 # the .gdignore keeps Godot from importing the built binaries.
 # Mirrors the _logs/ pattern above.
 /build/*

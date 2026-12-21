@@ -91,21 +91,26 @@ autorender workflow is retired; the drift check judges a
 standing autorender file as drift. Record:
 `protocol/check-surface.md`.
 
-## Ship — declared; the carried proof stands blocked (step 58)
+## Ship — adopted (declared step 58; re-proof landed step 79, 2026-12-21)
 
 The ship target is declared in the ship layer of
 `design/routes.yaml`: itch, the `Windows Desktop` preset, the
 `windows` channel. The carried form is `gameright ship check` /
-`gameright ship export`. Its proof on this tree stops on two
-defects in GameRight's ship machinery, found 2026-12-19 and
-recorded in full in `protocol/itch-ship-pipeline.md`: the
-ship group's Godot version parse refuses a two-part version
-string (this tree's engine is Godot 4.8), and the deps finder's
-pinned-install resolution picks the older of this machine's
-two pinned engines. Until the carried form proves on this
-tree's engine, `tools/build.py` stands as the build tool and
-`.github/workflows/export-smoke.yml` stands on it unchanged —
-nothing retires over an unproved replacement. The declaration
-needs no change when the cure lands; the re-proof is
-`gameright ship check` with the tree's engine named, then the
-two-preset export proof the pipeline doc shapes.
+`gameright ship export`. Its first proof on this tree stopped
+on two defects in GameRight's ship machinery, found 2026-12-19
+and recorded in `protocol/itch-ship-pipeline.md`: the ship
+group's Godot version parse refused a two-part version string
+(this tree's engine is Godot 4.8), and the deps finder's
+pinned-install resolution picked the older of this machine's
+two pinned engines (GameRight #1321, #1322). The cure landed
+upstream 2026-12-21 (GameRight PR #1667), and the re-proof ran
+the same day (issue #438): `gameright ship check` with the
+tree's engine named PASSes on the cured parse (resolved 4.8
+matches the declared 4.8), both presets exported through
+`gameright ship export`, and the exported Linux build's boot
+line is identical to the source control line
+(`data_problems=0`). On that proof `tools/build.py` retired
+and `.github/workflows/export-smoke.yml` re-pointed at the
+ship form, in the same PR — the standing arrangement this
+section previously recorded (build.py stands until the carried
+form proves) is discharged.

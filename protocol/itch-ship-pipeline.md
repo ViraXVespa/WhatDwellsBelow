@@ -1,79 +1,78 @@
 # The itch.io ship pipeline
 
 Status: built and proven on the current tree 2026-12-08 (roadmap
-item 11.2). The pipeline — presets, build tool, this doc — is in
-place; completing/verifying the itch page setup and uploading are
-release-time steps, listed at the end so release day is
-mechanical. (Vira, 2026-12-08: the page's visibility is
-**public**, and part of its setup already exists — see step 3.)
+item 11.2); since 2026-12-21 the pipeline runs on GameRight's
+carried ship form, re-proven on this tree's engine that day (see
+"The carried ship form" below). The pipeline — presets, ship
+form, this doc — is in place; completing/verifying the itch page
+setup and uploading are release-time steps, listed at the end so
+release day is mechanical. (Vira, 2026-12-08: the page's
+visibility is **public**, and part of its setup already exists —
+see step 3.)
 
 The ship target is a **Windows build on itch.io**. Xbox is the
 primary development focus, but an Xbox package is a separate store
 pipeline and is not part of this one. There is no web build, ever
 (`design/architecture.md` section 6).
 
-## The carried ship form — adoption attempted (2026-12-19)
+## The carried ship form — adopted (2026-12-21)
 
 The census adoption sequence's ship item (carried by step 58 of
 the course-correction plan) names GameRight's carried ship form —
 `gameright ship check` / `gameright ship export` — as this
-pipeline's replacement, and `tools/build.py` retires when that
-form is adopted and proved. The adoption's first act stands: the
-ship target is declared in `design/routes.yaml` (`ship: target:
-itch, preset: "Windows Desktop", channel: windows`), and the
-file's header now states both its layers (caps and ship) openly.
+pipeline's replacement, and `tools/build.py` was to retire when
+that form was adopted and proved. The adoption's first act stood in
+2026-12-19: the ship target is declared in `design/routes.yaml`
+(`ship: target: itch, preset: "Windows Desktop", channel:
+windows`), and the file's header states both its layers (caps
+and ship) openly.
 
-The proof stops on the carried form's own machinery — two
-defects in GameRight, found by running its check against this
-tree (GameRight 0.3.8):
-
-- **Its Godot version parse refuses this tree's engine.**
-  `gameright ship check` with the tree's engine named
-  (`GODOT_BIN` at the pinned Godot 4.8 binary) reads: *"unreadable
-  Godot version string: '4.8.stable.official.6b1d9928d'"*. The
-  ship group's templates-version parse requires the first three
-  dot-fields of the binary's `--version` to be digits — the
-  4.7.2 three-part shape. Godot 4.8's version is two-part
-  (`4.8.stable.…`), so the parse refuses it, and the same parse
-  gates `ship export`'s preflight: the carried form cannot
-  export this tree on the engine the tree declares
-  (`project.godot`'s `config/features` names 4.8).
-- **Its pinned-install resolution picks the older engine.** Run
-  bare, the same check PASSes — against
-  `Godot_v4.7.2-stable_linux.x86_64`, with 4.7.2's templates: the
-  deps finder's home glob (`Godot_v*-stable_linux.x86_64`)
-  resolves sorted-first, and this machine carries both pinned
-  engines (4.7.2 stands for the frozen demo). That PASS proves a
-  build this tree does not ship; the 4.8 project exported by the
-  4.7.2 binary is not this pipeline's build, so no export was run
-  on it as evidence.
-
-So the leg stops where the census discipline says it stops:
-nothing retires over an unproved replacement. `tools/build.py`
-stands as the build tool, `export-smoke.yml` stands on it
-unchanged, and this doc's account of the pipeline below remains
-the standing form. The declaration in `design/routes.yaml` needs
-no further change when the carried form is cured — the tree is
-ready for the re-proof, which is a `gameright ship check` run
-with the tree's engine named, followed by the export proof this
-doc's "Proving a build" section shapes (both presets, the
-exported Linux boot against the source control line).
+The proof then stopped on two defects in the carried form's own
+machinery, found by running its check against this tree
+(GameRight 0.3.8): its Godot version parse refused this tree's
+two-part 4.8 version string, and its deps finder's
+pinned-install resolution picked the older of this machine's two
+pinned engines (4.7.2, the frozen demo's), so a bare check
+PASSed against an engine this tree does not ship. Both defects
+were filed upstream (GameRight #1321, #1322) under the
+engine-target ruling below, and the leg stopped where the census
+discipline says it stops: nothing retires over an unproved
+replacement.
 
 **The engine-target ruling (the Author, 2026-12-19): "Our tools
 should target 4.8 with existing 4.7.2 stuff as a legacy support
 option."** Recorded on GameRight #1321/#1322 as the cure's
-specification, and it governs the re-proof's expectation: the
-named-engine check targets 4.8 by rule, and 4.7.2 stands as an
-explicitly selected legacy option — never a silent default or a
-sort-order accident. (This tree's own engine is 4.8; the frozen
-demo's 4.7.2 is that tree's business, not this one's.)
+specification: the named-engine check targets 4.8 by rule, and
+4.7.2 stands as an explicitly selected legacy option — never a
+silent default or a sort-order accident. (This tree's own engine
+is 4.8; the frozen demo's 4.7.2 is that tree's business, not this
+one's.)
+
+The cure landed upstream 2026-12-21 (GameRight PR #1667, closing
+#1321 and #1322): the ship check reads Godot 4.8's two-part
+version string, and every ship path compares the resolved engine
+against the tree's declared engine before it passes or exports —
+proved upstream by the disagreement exercise on this house's
+real binaries (the 4.7.2 binary against a 4.8 declaration refused
+on all consuming paths, the mirror refused likewise). The
+re-proof on this tree ran the same day (the step-79 batch, issue
+#438) and is recorded under "Proving a build" below: `gameright
+ship check` with the tree's engine named PASSes on the cured
+parse, both presets exported through `gameright ship export`,
+and the exported Linux build's boot line is identical to the
+source control line. The retirement condition this doc carried —
+nothing retires over an unproved replacement — is satisfied by
+that proof: `tools/build.py` is retired, `export-smoke.yml`
+stands re-pointed at the ship form, and this doc's account of
+the pipeline below is the standing form in the carried form's
+terms.
 
 ## Pieces
 
 | Piece | Where |
 |---|---|
 | Export presets | `export_presets.cfg` (repo root): "Windows Desktop" (ship) and "Linux (proof)" (pipeline proof only, never shipped) |
-| Build tool | `tools/build.py` |
+| Build tool | GameRight's carried ship form: `gameright ship check` / `gameright ship export` (the local `tools/build.py` retired 2026-12-21, on the re-proof recorded below) |
 | Export templates | per-machine install, NOT in the repo — see below |
 | Game icon | `icon.ico` (repo root), derived from `assets/branding/logo_grok.png` — see below |
 | Build output | `build/` (gitignored; only its `.gdignore` is committed) |
@@ -99,8 +98,9 @@ them fails. On this VM they were installed 2026-12-08:
 
 On any new build machine, repeat: download the templates `.tpz`
 for the pinned Godot version, verify its SHA-512, unpack into the
-same per-user folder. `tools/build.py` refuses in plain words when
-the templates for the binary's version are not installed.
+same per-user folder. `gameright ship check` refuses in plain
+words when the templates for the binary's version are not
+installed — run it before an export on any new machine.
 
 ## The presets
 
@@ -137,26 +137,28 @@ the preset points at `res://icon.ico` either way.
 ## Building
 
 ```
-python3 tools/build.py                 # Windows build
-python3 tools/build.py --zip           # …plus the upload zip
-python3 tools/build.py --preset "Linux (proof)" --zip
+gameright ship export                            # the declared ship preset (Windows Desktop)
+gameright ship export --zip                      # …plus the upload zip
+gameright ship export --preset "Linux (proof)" --zip
 ```
 
-The tool imports the project headlessly, exports the preset, and
-checks the artifacts it promised. Output lands in `build/`:
+The ship form checks the tree's declared engine against the
+resolved binary, imports the project headlessly, exports the
+preset, verifies the artifacts it promised, and stamps the
+export folder with the version. Output lands in `build/`:
 
-- `build/WhatDwellsBelow-<version>-windows/What Dwells Below.exe`
-  plus its `.pck` beside it;
+- `build/WhatDwellsBelow-windows/What Dwells Below.exe` plus its
+  `.pck` beside it (the Linux preset's folder is
+  `build/WhatDwellsBelow-linux/`);
 - with `--zip`, `build/WhatDwellsBelow-<version>-windows.zip` —
-  the folder's contents zipped, which is the unit an itch upload
-  takes.
+  the export folder's contents zipped, which is the unit an itch
+  upload takes.
 
-The version in the names comes from the changelog scheme —
-GameRight's carried changelog capability
-(`gameright doc changelog`; `protocol/changelog-mechanics.md`):
-`version.json` once a release has stamped it, and before the
-first release the carried check's suggested next version
-(today: 0.1.0). `--version` overrides for a one-off proof build.
+The version comes from the changelog scheme — GameRight's
+carried changelog capability (`gameright doc changelog`;
+`protocol/changelog-mechanics.md`): the derived next version
+(today: 0.1.2), stamped into the export folder as `version.json`
+by the export itself.
 
 A build contains exactly the tree's content (roadmap item 11.1's
 rule): the tool adds nothing and stages nothing into the project.
@@ -169,15 +171,15 @@ A Windows `.exe` cannot run on this Linux VM, so the proof has two
 halves:
 
 1. The Windows export completes and its artifacts are real
-   (`.exe` + `.pck`, sane sizes) — checked by `tools/build.py`
-   itself on every run.
+   (`.exe` + `.pck`, sane sizes) — checked by `gameright ship
+   export` itself on every run.
 2. The same tree exported with the Linux (proof) preset *runs*:
    boot it headlessly through the game's own boot-smoke seam and
    require the OK line with zero data problems —
 
    ```
-   python3 tools/build.py --preset "Linux (proof)"
-   build/WhatDwellsBelow-<version>-linux/what-dwells-below.x86_64 \
+   gameright ship export --preset "Linux (proof)"
+   build/WhatDwellsBelow-linux/what-dwells-below.x86_64 \
        --headless -- --wdb-boot-smoke
    # expect: WDB BOOT OK ... data_problems=0
    ```
@@ -211,6 +213,26 @@ the Windows `.exe` running — that needs a Windows machine
 (Vira's laptop), and the icon's visual embedding rides along
 with that check at release time.
 
+**Re-proof run (2026-12-21, the carried ship form; the step-79
+batch, issue #438).** With the upstream cure landed (GameRight
+PR #1667), `gameright ship check` with the tree's engine named
+(`GODOT_BIN` at the pinned Godot 4.8 binary) reads: *"engine:
+resolved 4.8 matches the tree's declared 4.8"* — RESULT PASS.
+Both presets then exported through `gameright ship export`
+(version 0.1.2, the carried derivation): `What Dwells Below.exe`
+104,424,448 bytes + `.pck` 82,827,084 bytes for Windows; the
+Linux proof build's boot line is byte-identical to the source
+control line — `WDB BOOT OK spaces=splash,main_menu,
+character_creator,hub,dungeon,dungeon,hub,main_menu strings=393
+subjects=9 sets=10 exports=2 data_problems=0` — the counts moved
+since 2026-12-08 (strings 262 → 393) with the tree's ingests,
+and the exported build carries all of them. On this proof
+`tools/build.py` retired and `export-smoke.yml` re-pointed at
+the ship form, in the same change. What remains NOT proven is
+unchanged from 2026-12-08: the Windows `.exe` running — that
+needs a Windows machine (Vira's laptop), and the icon's visual
+embedding rides along with that check at release time.
+
 ## Release time: the itch steps (not done by this pipeline)
 
 The changelog scheme decides *when*: a release whose entries
@@ -219,7 +241,7 @@ include a `ship: yes` rebuilds and uploads (see
 and tagged:
 
 1. Build the upload unit from the tagged tree:
-   `python3 tools/build.py --zip`.
+   `gameright ship export --zip`.
 2. Sign in to itch.io in the browser. The account login is in the
    Secure Vault (verified 2026-12-07); there is no API key or
    butler install in this pipeline — the browser upload is the
