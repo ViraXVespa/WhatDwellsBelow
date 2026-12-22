@@ -85,7 +85,7 @@ game, and nothing has been released — the version is pre-0.1.0.
 
 In place and covered by the test suite:
 
-- A Godot 4.7 project that boots to the title screen, with the
+- A Godot 4.8 project that boots to the title screen, with the
   hybrid scene structure (authored menu / hub / character-creator
   scenes; the dungeon floor built in code) and a closed roster of
   domain services instead of a state hub.
