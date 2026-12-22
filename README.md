@@ -19,9 +19,12 @@ account needed, and you can opt in to email updates on your report.
 announcements land in the itch devlogs. Player questions are
 answered in the [FAQ](https://github.com/ViraXVespa/WhatDwellsBelow/wiki).
 
+**New to the repo?** [What is WhatDwellsBelow?](docs/what-is-whatdwellsbelow.md)
+— what this project is, in one page.
+
 ---
 
-A dungeon-delving extraction RPG, rebuilt from scratch in Godot 4.7.
+A dungeon-delving extraction RPG, rebuilt from scratch in Godot 4.8.
 
 You are a delver employed by a trusted guild. Again and again you
 descend into a shifting underground complex — fight, gather, and try
