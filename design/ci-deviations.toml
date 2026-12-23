@@ -6,6 +6,14 @@
 # render as deviated. The standing record of the practice is
 # protocol/check-surface.md (rows A9 and D2) and the header of
 # .github/workflows/caps.yml.
+#
+# The same register carries the tree's remainder records
+# (GameRight #1734's form): the hand-owned workflows that
+# stand outside the generated set and interact with it, one
+# entry per file — its class in this tree's own words and
+# what stands there and why. The drift read judges them
+# beside the deviations: each named file must stand in the
+# tree, and a record whose file has gone is a stale finding.
 
 [[deviation]]
 job = "file-cap"
@@ -16,3 +24,28 @@ reason = "The file-cap check runs in this tree's own caps.yml, which judges a pr
 job = "script-cap"
 action = "removed"
 reason = "The script-cap check runs in this tree's own caps.yml, which judges a pristine git worktree of the head commit rather than the workspace, because the generated script-cap job judges the transient .coupling checkout the coupling provisioning leaves in the tree (GameRight #1289). When #1289 cures, the generated job returns by regeneration and this declaration leaves in the same act."
+
+[[remainder]]
+file = ".github/workflows/boot-smoke.yml"
+kind = "Godot provisioning, hand-carried"
+reason = "The pinned Godot release download, its SHA512 verification against the release's own checksums and the archive cache stand in this workflow by hand rather than generated — the one carried form this tree's three Godot workflows share (boot-smoke.yml, checks.yml, export-smoke.yml), named here once per file as the register's shape requires. The generator emits no Godot provisioning, so the form is the tree's own; this file carries the Boot smoke context on pull requests."
+
+[[remainder]]
+file = ".github/workflows/checks.yml"
+kind = "Godot provisioning, hand-carried"
+reason = "The pinned Godot release download, its SHA512 verification against the release's own checksums and the archive cache stand in this workflow by hand rather than generated — the one carried form this tree's three Godot workflows share (boot-smoke.yml, checks.yml, export-smoke.yml), named here once per file as the register's shape requires. The generator emits no Godot provisioning, so the form is the tree's own; this file carries the Checks suite context on pull requests and pushes to main."
+
+[[remainder]]
+file = ".github/workflows/export-smoke.yml"
+kind = "Godot provisioning, hand-carried"
+reason = "The pinned Godot release download, its SHA512 verification against the release's own checksums, the archive cache and the export-templates install stand in this workflow by hand rather than generated — the one carried form this tree's three Godot workflows share (boot-smoke.yml, checks.yml, export-smoke.yml), named here once per file as the register's shape requires. The generator emits no Godot provisioning, so the form is the tree's own; this file runs the export smoke on a weekly schedule and on dispatch, never in the pull-request battery."
+
+[[remainder]]
+file = ".github/workflows/changelog-audit.yml"
+kind = "push trigger class"
+reason = "Fires on pushes to main — an event the generated checks workflow's pull-request battery never scopes — and carries the push-side changelog audit (the carried entry check over a direct push's own range, opening a tracking issue when entries are missing) as its own trigger class outside the generated set. Its standing as this class is the push audit's disposition on issue #160."
+
+[[remainder]]
+file = ".github/workflows/changelog-release.yml"
+kind = "merged-close trigger class"
+reason = "Fires on a pull request's close and acts only when it merged — an event outside the pull-request battery — and carries the release tagger: the v<version> tag placed on a release merge commit and its ships report. The tagger stands in this class as its park, the tag capability kept one step away rather than deleted, as the ship plan requires and issue #160's disposition records."
