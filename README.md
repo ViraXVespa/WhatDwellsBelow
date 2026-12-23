@@ -10,7 +10,7 @@ grows with your character: a forge, a vendor, a farm, a notice
 board, and a very long way down still to go.
 
 **Play it:** [viraxvespa.itch.io/wdb](https://viraxvespa.itch.io/wdb)
-— **0.1.0 lands January 1, 2027.** Pay what you want (default $5).
+— **0.1.0 lands March 1, 2027.** Pay what you want (default $5).
 Gamepad recommended; keyboard and mouse work too.
 
 **Found a bug?** Use the in-game Report Bug (Settings) — no GitHub
@@ -209,7 +209,7 @@ might too.
 The program from here to the release — the contest is
 the immediate goal, the **Dec 19 livestream** is when Vira's first
 entry gets reviewed, and the game ships on itch.io on
-**January 1, 2027** —
+**March 1, 2027** —
 lives in [`design/roadmap.yaml`](design/roadmap.yaml), the single
 source of truth; the block below is generated from it by
 `gameright doc roadmap render`, and the full roadmap is
@@ -229,7 +229,7 @@ source of truth; the block below is generated from it by
 - M4 — Generation, core tier: Queue E checklist Steps 0-7 (core): 1 of 10 done (In Progress)
 - M5 — Generation, bonus tier: simplest-first after core: 0 of 6 done (Audited)
 - M6 — Game minimums: real floors, playable creation, run-end loss: 0 of 3 done (Audited)
-- M7 — The ship: 0.1.0 goes live January 1, 2027: 1 of 9 done (In Progress)
+- M7 — The ship: 0.1.0 goes live March 1, 2027: 1 of 9 done (In Progress)
 - M8 — After the deadline: incorporation, polish, media refresh: 1 of 3 done (In Progress)
 - M9 — Post-sprint: the public face (Marketing items): 0 of 0 done (Stretch)
 - M0 — Standing: repo machinery — CI, gates, and doc-system health: 0 of 0 done (Stretch)

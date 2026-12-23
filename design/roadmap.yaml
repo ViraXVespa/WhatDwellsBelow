@@ -6,14 +6,16 @@
 # `gameright doc roadmap check` catch a stale render.
 #
 # The deadline this roadmap runs against: the game ships on
-# itch.io on January 1, 2027 (2027-01-01). The Dec 19 livestream
+# itch.io on March 1, 2027 (2027-03-01). The Dec 19 livestream
 # is when Vira's first contest entry gets reviewed
 # (retargeted 2026-12-09: the contest is the immediate
 # goal, and the contest project is DepthDriver's initial test
 # area — the contest test set, milestone MT; retargeted
 # again 2026-12-11: the release moves from Dec 19 to Jan 1 —
 # the livestream reviews the entries, but the game no longer
-# ships during it). The 48-hour window that opened 2026-12-08
+# ships during it; retargeted again 2026-12-23: the release
+# moves from Jan 1 to Mar 1 on the Author's ruling — the date
+# moved for a better product). The 48-hour window that opened 2026-12-08
 # is retired as the pacing driver. The
 # start: / deadline: fields below carry the dates natively
 # (roadmap model v3, adopted with the GameRight 0.1.5 pin move)
@@ -38,7 +40,7 @@
 # count as done.
 
 start: 2026-12-08
-deadline: 2027-01-01
+deadline: 2027-03-01
 
 milestones:
   M1: "Landed prep: design, build queues, DD setup, ship tooling"
@@ -48,7 +50,7 @@ milestones:
   M4: "Generation, core tier: Queue E checklist Steps 0-7 (core)"
   M5: "Generation, bonus tier: simplest-first after core"
   M6: "Game minimums: real floors, playable creation, run-end loss"
-  M7: "The ship: 0.1.0 goes live January 1, 2027"
+  M7: "The ship: 0.1.0 goes live March 1, 2027"
   M8: "After the deadline: incorporation, polish, media refresh"
   M9:
     title: "Post-sprint: the public face (Marketing items)"
@@ -479,7 +481,7 @@ items:
     needs: tag-010 - everything else in the ship pipeline already done
     want: >-
       The only act left for the release moment: the itch page's publish /
-      visibility flip, thrown on release day, January 1, 2027. Freeze,
+      visibility flip, thrown on release day, March 1, 2027. Freeze,
       build, run-check, upload, page, and tag all finish before release
       day; nothing else about the release is in flight when it lands.
   - id: gameright-incorporation
@@ -654,7 +656,7 @@ items:
       audit's fate and the release tagger's park stand open on the issue's
       face after the adoption lands.
   - id: itch-page-pass
-    title: Itch page pass for the Jan 1 release
+    title: Itch page pass for the Mar 1 release
     milestone: M7
     issue: 148
     status: planned
