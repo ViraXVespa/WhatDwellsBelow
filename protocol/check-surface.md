@@ -90,6 +90,7 @@ did not run.
 | C5 | Changelog check / next, hand form | The carried capability (gameright doc changelog check / next, coupled GameRight) | By hand (the CI forms are A5, A10, A11) | Single entries' and the whole pool's well-formedness under the carried grammar, and the next version the chain derives. The local tool that once held this row (tools/changelog.py) retired with the adoption (PR #416), its two suites with it; the hand form is the carried command's, as the CI forms are. |
 | C6 | Caps, local form | `gameright prove file-cap` / `script-cap` (coupled GameRight), no --change-base | By hand (the CI form is A2) | The same baselines ratchet judged against the checkout's own tree; baselines are re-minted only by the checks' own `--save-baseline`, with a raise's reason and issue recorded on the entry (protocol/caps-ratchet.md). |
 | C7 | Drift check, local form | tools/ci_drift_check.py (`--root .`) | By hand (the CI form is A9) | The same generated-workflow comparison, run in a local tree with the coupling provisioned. |
+| C8 | Platform sweep | design/platform_cases.yaml; tests/platform_checks.py; `gameright prove platform` (coupled GameRight, GameRight #2291) | On demand, on Linux, Windows and macOS | The game imports and boots headlessly with `data_problems=0`, both export presets build through `gameright ship export`, and on Linux and Windows the exported build for that platform boots with the source tree's line. Needs Godot 4.8 and its export templates. Not a PR gate. |
 
 ## D. Absent by design — recorded, so the manifest names the absences too
 
@@ -103,13 +104,14 @@ did not run.
 
 ## Count
 
-21 entries as listed: 13 CI entries (A1–A13, of which A11 is
+22 entries as listed: 13 CI entries (A1–A13, of which A11 is
 named as non-judging mechanics, not a check, and A13 is the
 auto-render's retirement record — 12 workflows stand), 1
 suite-runner entry (B1, carrying 31 Python suites and the 23
-GDScript checks they drive), and 7 local-gate entries (C1–C7, of
-which C6 and C7 are the hand-run local forms of A2 and A9, and
-C1–C5 judge only by hand or as pinned inside B1's suites). Plus 5
+GDScript checks they drive), and 8 local-gate entries (C1–C8, of
+which C6 and C7 are the hand-run local forms of A2 and A9,
+C1–C5 judge only by hand or as pinned inside B1's suites, and
+C8 is the on-demand platform sweep). Plus 5
 absent-by-design records (D1–D5), not counted as checks.
 
 Three coupling shapes stand across the surface, and the entries
