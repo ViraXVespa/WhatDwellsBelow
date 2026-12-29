@@ -10,9 +10,10 @@ the instrument over the pull request's change set (--pr, and
 deliberately no --run: the run is the runner's,
 tools/run_checks.py, so a selected run reports in the same
 by-suite shape as a full one) and reads the verdict out of
-the instrument's own RESULT line — its full_suite and
-selected fields — into the two files the checks workflow
-consumes:
+the instrument's own output — the RESULT line's full_suite
+field and selected count, and the selected modules from the
+derivation lines above it, the list held against the count —
+into the two files the checks workflow consumes:
 
 - the verdict file: one line, `full` or `subset`;
 - the modules file: the selected suite modules, one per line.
@@ -23,14 +24,14 @@ consumes:
   by the verdict file, never by the list's length.
 
 A read that cannot name its verdict — the instrument
-missing, a non-zero exit, no RESULT line, an unparseable
-selected field — is a FAIL on this adapter's own RESULT line,
+missing, a non-zero exit, no RESULT line, an unreadable
+selected count, a body that disagrees with its count — is
+a FAIL on this adapter's own RESULT line,
 never a silent default to either side: a gate that cannot
 read its selection must not pass as if it had.
 """
 
 import argparse
-import ast
 import re
 import subprocess
 import sys
@@ -47,11 +48,20 @@ import sys
 # to the next space — before the next field begins. A list
 # field feels the rule directly: its text is the Python
 # spelling of the list, which holds a space exactly when
-# it names two or more entries, so `selected` prints bare
-# for zero or one name and quoted for two or more. A reader
-# that takes only the bare spelling reads only the small
-# subsets (the step-51 re-read's finding, PR #424).
+# it names two or more entries, so the suites fields print
+# bare for zero or one name and quoted for two or more. A
+# reader that takes only the bare spelling reads only the
+# small subsets (the step-51 re-read's finding, PR #424).
 FIELD_RE = re.compile(r'([A-Za-z_][\w-]*)=("[^"]*"|\S+)')
+
+# A selected module's line in the instrument's body: two
+# spaces, the module's dotted name, an em dash, and the
+# derivation the instrument derived it by. The body's other
+# indented lines name themselves otherwise — a run plan's
+# `suite:` line, a full verdict's `derivation:` line — and
+# carry a colon in their first token, which a module name
+# never does, so the name's own shape tells the lines apart.
+MODULE_LINE_RE = re.compile(r"^  ([A-Za-z_][\w.]*\w) — ")
 
 
 def _result_fields(line):
@@ -69,13 +79,25 @@ def _result_fields(line):
 
 
 def parse_result(stdout):
-    """(verdict, modules) from the instrument's RESULT line.
+    """(verdict, modules) from the instrument's output.
 
     verdict is "full" or "subset"; modules is the selected
-    suite list for a subset, [] for a full verdict (the full
-    list the instrument prints beside full_suite=True is its
-    own bookkeeping, not a run list). None when the line
-    cannot be read as a verdict at all."""
+    suite list for a subset, [] for a full verdict (the body
+    lines beside full_suite=True name the whole suite; that
+    list is the instrument's own bookkeeping, not a run
+    list). None when the output cannot be read as a verdict
+    at all.
+
+    The RESULT line carries the verdict's fields: full_suite
+    names the side, and selected counts the selection — the
+    instrument's settled form (GR #1554) puts the count on
+    the RESULT line, never the list; the list itself stands
+    in the body lines above, each selected module named
+    with its derivation. The read takes the modules from
+    those lines and holds them against the count: a body
+    that disagrees with its own RESULT count is no verdict,
+    by the same fail-closed doctrine as any other unreadable
+    shape."""
     line = next(
         (ln for ln in stdout.splitlines() if ln.startswith("RESULT ")),
         None,
@@ -88,17 +110,18 @@ def parse_result(stdout):
         return None
     if full == "True":
         return "full", []
-    if "selected" not in fields:
-        return None
     try:
-        selected = ast.literal_eval(fields["selected"])
-    except (SyntaxError, ValueError):
+        count = int(fields["selected"])
+    except (KeyError, ValueError):
         return None
-    if not isinstance(selected, list) or not all(
-        isinstance(name, str) for name in selected
-    ):
+    modules = [
+        match.group(1)
+        for ln in stdout.splitlines()
+        if (match := MODULE_LINE_RE.match(ln))
+    ]
+    if len(modules) != count:
         return None
-    return "subset", selected
+    return "subset", modules
 
 
 def main(argv=None):
