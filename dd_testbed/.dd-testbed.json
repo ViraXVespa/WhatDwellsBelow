@@ -1,8 +1,8 @@
 {
  "dd_version": "0.3.0",
  "files": {
-  "README.md": "7c85e4bbe7dacd855f21e299dc1fff6afcd76cbddc2b67933ed0e49e495ef7c3",
-  "dd_export_loader.gd": "7a97820e2f151838aa661f5dedaf9dc5b03e96276c025063d51ad1a0ae382d48",
+  "README.md": "a066d88b6d956956b3d3f82ad0949fde61bf0161c4c81604a66b84f572540813",
+  "dd_export_loader.gd": "d6eb45b96bfcf7db9cde074b0de9e6d1f26e104a2aff0a9cac9af9c55737976e",
   "dd_export_loader.gd.uid": "98d8a381d956e6f881ba0d6eae41f44fd4ddf37bcb1132caf70bbeb41718a844",
   "dd_paperdoll.gd": "8df9cdf72000784b79dad1f9bb25200f4cf414aee57850856ef2eb99696827f8",
   "dd_paperdoll.gd.uid": "2fc66bc51f84fa588559bb43c3ed9bfd30a63729af73f3458ae4585b5320ac67",
