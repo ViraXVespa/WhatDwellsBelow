@@ -133,7 +133,7 @@ def find_godot():
         os.environ.get("GODOT_BIN"),
         "godot",
         str(Path.home() / ".local" / "share" / "godot"
-            / "Godot_v4.7.2-stable_linux.x86_64"),
+            / "Godot_v4.8-stable_linux.x86_64"),
     ]
     for candidate in candidates:
         if not candidate:
