@@ -257,7 +257,7 @@
   },
   {
     "path": "tests/test_data_layer.py",
-    "bytes": 11312,
+    "bytes": 11310,
     "raises": [
       {
         "from": 12150,
@@ -269,11 +269,11 @@
   },
   {
     "path": "tests/test_dialogue.py",
-    "bytes": 11591
+    "bytes": 11589
   },
   {
     "path": "tests/test_export_reader.py",
-    "bytes": 11308
+    "bytes": 11306
   },
   {
     "path": "tests/test_translation_pipeline.py",

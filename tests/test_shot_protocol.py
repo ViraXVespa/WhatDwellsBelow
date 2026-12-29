@@ -127,7 +127,7 @@ def _godot_binary():
     candidates = [
         os.environ.get("GODOT_BIN"),
         str(Path.home() / ".local" / "share" / "godot"
-            / "Godot_v4.7.2-stable_linux.x86_64"),
+            / "Godot_v4.8-stable_linux.x86_64"),
         shutil.which("godot"),
     ]
     for candidate in candidates:

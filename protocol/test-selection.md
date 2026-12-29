@@ -52,8 +52,12 @@ touches from the tree's own structure and declaration:
   verdict.** `.github/workflows/checks.yml` couples
   GameRight the generated job's way, reads the selection
   with `tools/check_selection.py` (which runs the instrument
-  `--pr`, without `--run`, and reads `full_suite` and
-  `selected` out of its RESULT line), and runs what the
+  `--pr`, without `--run`, and reads the verdict out of its
+  output: `full_suite` and the `selected` count from its
+  RESULT line — the instrument's settled form (GR #1554)
+  carries the count there, never the list — and the selected
+  modules from the derivation lines above it, the list held
+  against the count), and runs what the
   verdict names through the tree's own runner
   (`tools/run_checks.py`, the by-suite reporting of issue
   #374): the whole suite on a full verdict, the selected

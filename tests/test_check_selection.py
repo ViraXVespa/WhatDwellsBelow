@@ -2,25 +2,26 @@
 CM-tooling-repo-checks; issue #372).
 
 The adapter reads the carried selection's verdict out of the
-instrument's RESULT line. These tests pin that read against
-recorded RESULT lines: a full verdict (whose own selected
-list names the whole suite and must not be mistaken for a
-run list), a subset, an empty selection, and the unreadable
+instrument's output. These tests pin that read against the
+instrument's settled form (GR #1554): the RESULT line carries
+full_suite and the selected count — never the list — and the
+selected modules stand in the body lines above it, each named
+with its derivation. The read takes the modules from those
+lines and holds them against the count. A full verdict (whose
+body names the whole suite and must not be mistaken for a run
+list), a subset, an empty selection, and the unreadable
 shapes — no RESULT line, no full_suite field, a selected
-field that is not a list of names — each of which must read
-as no verdict, never as a default to either side. The
-instrument runs themselves are the workflow's proof, not
-these tests'.
+field that is not a count, a body that disagrees with its
+count — each read as their verdict or as no verdict, never as
+a default to either side. The instrument runs themselves are
+the workflow's proof, not these tests'.
 
-The lines spelled in the instrument's own printed form (the
-*_PRINTED fixtures) pin the line's quoting grammar: the
-formatter wraps a value in double quotes exactly when its
-text holds whitespace, so a selected list of two or more
-names — whose spelling holds ", " — prints quoted, and the
-read must take that spelling too (the step-51 re-read's
-finding, PR #424: the read once took only the bare
-spelling, and every subset of two or more suites read as
-no verdict).
+The fixtures are spelled as the live judge prints them
+(recorded from a real run of `gameright prove affected-tests
+--pr`): the header's selection figure, one indented line per
+selected module with its derivation, the run plan's own
+indented lines (a `suite:` line is not a module line), and
+the RESULT line closing the output.
 """
 
 import sys
@@ -31,141 +32,99 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
 import check_selection
 
 
-FULL_LINE = (
-    "RESULT PASS selected=['tests.test_combat', 'tests.test_skeleton'] "
-    "derivations={'tests.test_combat': 'unmapped change: game/x.gd'} "
-    "full_suite=True changed=['game/x.gd'] judged_by=gameright-prove"
+SUBSET_OUTPUT = (
+    "affected: 2 changed file(s), 2 of 30 test(s) selected "
+    "(PR selection: affected + always-run).\n"
+    "  tests.test_combat — the changed file is itself a test\n"
+    "  tests.test_menus — the changed file is itself a test\n"
+    "affected: run plan — 1 of 1 suite(s) run (1 selected by "
+    "the change, 0 always-run).\n"
+    "  suite: tests — selected by the change\n"
+    "affected: precision — 1 of 1 selected suite(s) touch the "
+    "change; coverage — 1 of 1 touched suite(s) run.\n"
+    "RESULT PASS selected=2 full_suite=False changed=2 "
+    "suites=['tests'] suites_affected=['tests'] "
+    "suites_always=[] suites_touched=['tests'] "
+    "precision=\"[1, 1]\" coverage=\"[1, 1]\" "
+    "judged_by=gameright-prove judge_version=0.3.9"
 )
-SUBSET_LINE = (
-    "RESULT PASS selected=['tests.test_combat'] "
-    "derivations={'tests.test_combat': 'the changed file is itself a test'} "
-    "full_suite=False changed=['tests/test_combat.py'] judged_by=gameright-prove"
+FULL_OUTPUT = (
+    "affected: 1 changed file(s), 2 of 2 test(s) selected "
+    "(the whole suite) (PR selection: affected + always-run).\n"
+    "  tests.test_combat — unmapped change: game/x.gd\n"
+    "  tests.test_menus — unmapped change: game/x.gd\n"
+    "RESULT PASS selected=2 full_suite=True changed=1 "
+    "judged_by=gameright-prove judge_version=0.3.9"
 )
-EMPTY_LINE = (
-    "RESULT PASS selected=[] derivations={} "
-    "full_suite=False changed=['protocol/test-selection.md'] "
-    "judged_by=gameright-prove"
-)
-# The instrument's own printed form: a value whose text
-# holds whitespace prints wrapped in double quotes, so the
-# two-or-more-name selected lists below print quoted, the
-# one-name list bare, and derivations/changed follow the
-# same rule. Spelled as the live judge prints them (the
-# step-51 addendum quotes a line of this shape verbatim).
-SUBSET_ONE_PRINTED = (
-    "RESULT PASS selected=['tests.test_skeleton'] "
-    "derivations=\"{'tests.test_skeleton': 'always-run: its "
-    "verdict depends on the tree as a whole'}\" "
-    "full_suite=False changed=['protocol/test-selection.md'] "
-    "judged_by=gameright-prove judge_version=0.3.8"
-)
-SUBSET_TWO_PRINTED = (
-    "RESULT PASS "
-    "selected=\"['tests.test_combat', 'tests.test_skeleton']\" "
-    "derivations=\"{'tests.test_combat': 'the changed file is "
-    "itself a test', 'tests.test_skeleton': 'always-run: its "
-    "verdict depends on the tree as a whole'}\" "
-    "full_suite=False changed=['tests/test_combat.py'] "
-    "judged_by=gameright-prove judge_version=0.3.8"
-)
-SUBSET_THREE_PRINTED = (
-    "RESULT PASS "
-    "selected=\"['tests.test_combat', 'tests.test_menus', "
-    "'tests.test_skeleton']\" "
-    "derivations=\"{'tests.test_combat': 'the changed file is "
-    "itself a test', 'tests.test_menus': 'the changed file is "
-    "itself a test', 'tests.test_skeleton': 'always-run: its "
-    "verdict depends on the tree as a whole'}\" "
-    "full_suite=False "
-    "changed=\"['tests/test_combat.py', 'tests/test_menus.py']\" "
-    "judged_by=gameright-prove judge_version=0.3.8"
-)
-FULL_PRINTED = (
-    "RESULT PASS "
-    "selected=\"['tests.test_combat', 'tests.test_menus', "
-    "'tests.test_skeleton']\" "
-    "derivations=\"{'tests.test_combat': 'unmapped change: "
-    "game/services/save.gd'}\" "
-    "full_suite=True changed=['game/services/save.gd'] "
-    "judged_by=gameright-prove judge_version=0.3.8"
+EMPTY_OUTPUT = (
+    "affected: 1 changed file(s), 0 of 30 test(s) selected "
+    "(PR selection: affected + always-run).\n"
+    "  (no unit tests touch this change; the guards and the "
+    "always-run set are its verdict)\n"
+    "RESULT PASS selected=0 full_suite=False changed=1 "
+    "suites=[] suites_affected=[] suites_always=[] "
+    "suites_touched=[] judged_by=gameright-prove "
+    "judge_version=0.3.9"
 )
 
 
 class TestParseResult(unittest.TestCase):
-    def test_full_verdict_ignores_the_whole_suite_list(self):
-        self.assertEqual(
-            check_selection.parse_result(FULL_LINE), ("full", [])
-        )
-
     def test_subset_verdict_names_the_selected_modules(self):
         self.assertEqual(
-            check_selection.parse_result(SUBSET_LINE),
-            ("subset", ["tests.test_combat"]),
+            check_selection.parse_result(SUBSET_OUTPUT),
+            ("subset", ["tests.test_combat", "tests.test_menus"]),
+        )
+
+    def test_full_verdict_ignores_the_whole_suite_list(self):
+        self.assertEqual(
+            check_selection.parse_result(FULL_OUTPUT), ("full", [])
         )
 
     def test_empty_selection_is_a_subset_of_none(self):
         self.assertEqual(
-            check_selection.parse_result(EMPTY_LINE), ("subset", [])
-        )
-
-    def test_the_verdict_line_is_found_among_other_output(self):
-        stdout = "affected: 1 changed file(s)\n" + SUBSET_LINE + "\n"
-        self.assertEqual(
-            check_selection.parse_result(stdout),
-            ("subset", ["tests.test_combat"]),
+            check_selection.parse_result(EMPTY_OUTPUT), ("subset", [])
         )
 
     def test_no_result_line_is_no_verdict(self):
-        self.assertIsNone(check_selection.parse_result("affected: none\n"))
+        self.assertIsNone(
+            check_selection.parse_result("affected: none\n")
+        )
 
     def test_no_full_suite_field_is_no_verdict(self):
-        line = "RESULT PASS selected=[] changed=[] judged_by=gameright-prove"
+        line = "RESULT PASS selected=0 changed=1 judged_by=gameright-prove"
         self.assertIsNone(check_selection.parse_result(line))
 
-    def test_unparseable_selected_field_is_no_verdict(self):
-        line = "RESULT PASS selected=[unquoted] full_suite=False changed=[]"
+    def test_a_list_selected_field_is_no_verdict(self):
+        # The pre-#1554 spelling: the list on the RESULT line.
+        # The settled form carries the count there; a list in
+        # its place is a line this read does not know.
+        stdout = (
+            "  tests.test_combat — the changed file is itself a test\n"
+            "RESULT PASS selected=['tests.test_combat'] "
+            "full_suite=False changed=1 judged_by=gameright-prove"
+        )
+        self.assertIsNone(check_selection.parse_result(stdout))
+
+    def test_no_selected_field_is_no_verdict(self):
+        line = "RESULT PASS full_suite=False changed=1"
         self.assertIsNone(check_selection.parse_result(line))
 
-    def test_non_name_selected_entries_are_no_verdict(self):
-        line = "RESULT PASS selected=[1, 2] full_suite=False changed=[]"
-        self.assertIsNone(check_selection.parse_result(line))
-
-    def test_one_name_subset_in_the_printed_form(self):
-        self.assertEqual(
-            check_selection.parse_result(SUBSET_ONE_PRINTED),
-            ("subset", ["tests.test_skeleton"]),
+    def test_a_body_short_of_its_count_is_no_verdict(self):
+        stdout = (
+            "  tests.test_combat — the changed file is itself a test\n"
+            "RESULT PASS selected=2 full_suite=False changed=1 "
+            "judged_by=gameright-prove"
         )
+        self.assertIsNone(check_selection.parse_result(stdout))
 
-    def test_two_name_subset_in_the_printed_form(self):
-        self.assertEqual(
-            check_selection.parse_result(SUBSET_TWO_PRINTED),
-            ("subset", ["tests.test_combat", "tests.test_skeleton"]),
+    def test_a_body_beyond_its_count_is_no_verdict(self):
+        stdout = (
+            "  tests.test_combat — the changed file is itself a test\n"
+            "  tests.test_menus — the changed file is itself a test\n"
+            "RESULT PASS selected=1 full_suite=False changed=1 "
+            "judged_by=gameright-prove"
         )
-
-    def test_larger_subset_in_the_printed_form(self):
-        self.assertEqual(
-            check_selection.parse_result(SUBSET_THREE_PRINTED),
-            (
-                "subset",
-                [
-                    "tests.test_combat",
-                    "tests.test_menus",
-                    "tests.test_skeleton",
-                ],
-            ),
-        )
-
-    def test_full_verdict_in_the_printed_form(self):
-        self.assertEqual(
-            check_selection.parse_result(FULL_PRINTED), ("full", [])
-        )
-
-    def test_quoted_unparseable_selected_is_no_verdict(self):
-        line = (
-            'RESULT PASS selected="[unquoted]" '
-            "full_suite=False changed=[]"
-        )
-        self.assertIsNone(check_selection.parse_result(line))
+        self.assertIsNone(check_selection.parse_result(stdout))
 
 
 if __name__ == "__main__":

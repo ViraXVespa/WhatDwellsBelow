@@ -159,10 +159,10 @@ DepthDriver; delete its marked block in `.git/hooks/pre-commit`
 to stop.
 
 Tests are the Python suite in `tests/` (the Godot behaviour checks
-run when `GODOT_BIN` points at a Godot 4.7.2 binary):
+run when `GODOT_BIN` points at a Godot 4.8 binary):
 
 ```
-GODOT_BIN=<path to Godot 4.7.2> python3 -m unittest discover -s tests
+GODOT_BIN=<path to Godot 4.8> python3 -m unittest discover -s tests
 ```
 
 ## Direction (settled)
