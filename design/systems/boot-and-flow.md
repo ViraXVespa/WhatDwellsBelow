@@ -30,6 +30,7 @@ demo's App happened.
 | **settings/profile** | The profile's settings and their application — including applying saved display/UI settings at boot, which was an App chore in the demo and belongs here so it never lands in the boot scene by default (codemap row: CM-systems-settings-profile). |
 | **run/campaign** | The campaign session and its run state (see *Run state* below). |
 | **audio** | Music and sound state and playback (direction in `design/content/audio.md`). |
+| **bug-report** | Outbound player reports to the relay — the payload, the state report, the crash marker, and the send (`design/systems/bug-report.md`). A leaf service that owns no game state; rostered 2026-12-29, when its design record landed — it stood composed in code from the Report Bug build without a roster row, and this amendment is the roster law's own cure for that omission. |
 | **UI/modal coordination** | The modal discipline menus live under — discharged **by flow**, which owns the stack (see *The modal stack* below). Menus register their layers here; nothing else keeps a "a menu is up" flag. This is a named responsibility on the roster, not a tenth state owner beside flow. |
 
 Boot is: construct the services (the composer) → load the profile and
