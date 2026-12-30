@@ -36,9 +36,14 @@ code_roots: [game, tests, tools, dd_testbed]
 # (design/file-cap-baseline.json and design/script-cap-baseline.json,
 # minted by the checks' own saves): a file over the floor that is
 # not in the baseline fails, and so does a baselined file that has
-# grown past its recorded size without its recorded raise. The
+# grown past its recorded size without its recorded raise. That
+# judging runs in the weekly sweep's act alone — the size
+# system's only running form under the Author's rulings
+# (2026-12-29, 2026-12-30); no size check runs in a pull
+# request's course or in a local gate in this tree. The
 # baselines are the sweep list: the sweep direction is down — as
-# files are split, baseline entries drop off, and nothing new
+# files are split, baseline entries drop off at the sweep's
+# re-save, and nothing new
 # joins the list except by a recorded raise. (The local ratchet
 # that stood in for the instruments' baseline mode —
 # tools/caps_ratchet.py over design/caps-baseline.txt — retired

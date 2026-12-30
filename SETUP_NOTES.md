@@ -24,10 +24,14 @@ surface, which is the map of what judges this tree.
 ## Caps — adopted (PR #410)
 
 File and script sizes are judged by GameRight's native
-baselines ratchet: `gameright prove file-cap` /
+baselines ratchet — in the weekly sweep's act alone, the size
+system's only running form (the Author's rulings, 2026-12-29
+and 2026-12-30: no size check runs in a pull request's course
+or in a local gate): `gameright prove file-cap` /
 `gameright prove script-cap` against the check-minted baselines
 `design/file-cap-baseline.json` and
-`design/script-cap-baseline.json`. The declaration the
+`design/script-cap-baseline.json`, run whole-tree on
+workflow_dispatch through caps.yml's caps job. The declaration the
 instruments read is the caps layer of `design/routes.yaml`.
 Retired with the adoption: `tools/caps_ratchet.py` and its
 companions, `design/caps-baseline.txt`,
