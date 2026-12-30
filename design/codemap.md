@@ -79,7 +79,7 @@ written or its code lands, whichever comes first.
 
 | ID | Area | Design doc | Code | Status |
 |---|---|---|---|---|
-| CM-systems-boot | systems | design/systems/boot-and-flow.md | game/main.gd, game/main.tscn | active |
+| CM-systems-boot | systems | design/systems/boot-and-flow.md | game/main.gd, game/smoke_walk.gd, game/main.tscn | active |
 | CM-systems-flow | systems | design/systems/boot-and-flow.md | game/services/flow.gd (the closed leg set over spaces, the modal stack, the campaign session lifecycle); game/services/flow_loader.gd (the flow-owned loader/transition overlay: weighted milestones, never-backwards bar) | active |
 | CM-systems-campaign | systems | design/systems/boot-and-flow.md | game/services/campaign.gd (the campaign session: live run/campaign state scoped per character, created at character choice, destroyed at title) | active |
 | CM-systems-settings-profile | systems | design/systems/boot-and-flow.md | game/services/settings.gd (the settings/profile service: a facade over the profile store; loads and applies settings at boot) | active |
