@@ -17,6 +17,7 @@ BOOT = re.compile(r"^WDB BOOT OK .* data_problems=0\s*$", re.M)
 EXPORTED = {
     "linux": ("Linux (proof)", "what-dwells-below.x86_64"),
     "win32": ("Windows Desktop", "What Dwells Below.exe"),
+    "darwin": ("macOS", "What Dwells Below.app/Contents/MacOS/What Dwells Below"),
 }
 
 
@@ -74,7 +75,7 @@ class BootAndExport(unittest.TestCase):
         os.environ["GODOT_BIN"] = godot
         _run(godot, "--headless", "--import")
         control = _boot(godot)
-        for preset in ("Linux (proof)", "Windows Desktop"):
+        for preset in ("Linux (proof)", "Windows Desktop", "macOS"):
             out = _run(sys.executable, "-m", "gameright", "ship", "export",
                        "--root", ".", "--preset", preset)
             self.assertIn("RESULT PASS", out, out[-3000:])

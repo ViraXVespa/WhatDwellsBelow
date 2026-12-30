@@ -3,13 +3,13 @@
 # the sweep as C8. No per-change check runs these cases.
 
 scope:
-  linux: "headless boot, both export presets, and the exported Linux build's boot"
-  windows: "headless boot, both export presets, and the exported Windows build's boot"
-  macos: "headless boot and both export presets; no macOS preset stands, so no exported build boots here"
+  linux: "headless boot, all three export presets, and the exported Linux build's boot"
+  windows: "headless boot, all three export presets, and the exported Windows build's boot"
+  macos: "headless boot, all three export presets, and the exported macOS build's boot"
 
 cases:
   boot-and-export:
     covers: [CM-systems-boot, CM-tooling-repo-checks]
-    why: "the game boots clean and both export presets build on this platform"
+    why: "the game boots clean and every export preset builds on this platform"
     needs: [godot]
     tests: [tests/platform_checks.py]
