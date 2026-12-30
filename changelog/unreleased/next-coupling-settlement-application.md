@@ -1,0 +1,5 @@
+bump: patch
+ship: no
+kind: changed
+
+This repo's application of the Author's integration settlement stands recorded on protocol/coupling.md: the decision (2026-12-30, verbatim: "A — the idea kept whole; accretions retired." — the pricing stood on DepthDriver #2112's face) keeps the pull-carry coupling and the nested working repo whole, and this repo's accretions retire — the coupling setup act stands performed (both prescribed venvs stand as editable views; the coupled venv is the consumption of record; per-act GameRight venvs and other checkouts' gameright are retired for this repo's work), the carrier runs in its manual form on this host (the git wrapper's hooksPath quarantine is named a house-machinery matter, not worked around, and no second carrier is built), the GameRight sibling's behind-and-dirty state is named as its owner's remainder, and the in-place form (a fix made in the coupled GameRight repo, landing through GameRight's own doors) stands as the default with routing reserved for named exceptions.
