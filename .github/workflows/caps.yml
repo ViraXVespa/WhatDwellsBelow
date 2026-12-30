@@ -10,14 +10,24 @@ name: Caps and contracts
 # design/caps-allowances.txt: tools/coupling.py stands in the
 # file-cap baseline as ordinary baselined debt, by the Author's
 # ruling on issue #396 — the allowance is gone, and the file is
-# judged like everything else. On a pull request the checks run
-# with --change-base origin/main: the baseline is read as it
-# stands on the base ref and the PR's own baseline changes are
-# judged as claims against it, so a PR cannot mint the baseline
-# that acquits it (the issue #375 discipline, carried by the
-# instruments). A raise stands only with its recorded reason and
-# issue, kept on the baseline entry itself. See
-# protocol/caps-ratchet.md.
+# judged like everything else. A raise stands only with its
+# recorded reason and issue, kept on the baseline entry itself.
+# See protocol/caps-ratchet.md.
+#
+# The size system's only running form is the weekly sweep (the
+# Author's rulings: baselines are the weekly sweep's alone,
+# 2026-12-29; "There shouldn't be any size checks outside of the
+# weekly sweeps.", 2026-12-30). No size check runs in a pull
+# request's course or in a local gate in this tree: on a pull
+# request the caps job below stands in the course, reports its
+# context, and judges nothing — its judging steps are gated off
+# the pull-request event. The judges run whole-tree, in the
+# pristine-worktree form below, only on workflow_dispatch: the
+# weekly sweep's chartered act, which banks what landings left
+# on their records. The change form the job once ran on pull
+# requests (--change-base origin/main, the issue #375 discipline)
+# does not run anywhere now; a PR carries size measurement on
+# its record, never a baseline re-save and never a size verdict.
 #
 # This workflow is hand-owned, and so are the caps jobs in it:
 # the generated file-cap and script-cap jobs stay removed from
@@ -55,18 +65,27 @@ jobs:
   caps:
     runs-on: ubuntu-latest
     steps:
-      # Full history on purpose: --change-base reads the baseline
-      # as it stands at origin/main, a genuine read of git
-      # history, so this job keeps the full checkout.
       - uses: actions/checkout@v4
+      - name: The size judges stand down in a pull request's course
+        if: github.event_name == 'pull_request'
+        run: |
+          echo "No size check runs in a pull request's course (the Author's rulings, 2026-12-29 and 2026-12-30): the weekly sweep is the size system's only running form. This job reports its context and judges nothing; the judges run whole-tree on workflow_dispatch, the sweep's chartered act."
+          echo "No size check runs in a pull request's course — the weekly sweep is the size system's only running form." >> "$GITHUB_STEP_SUMMARY"
+      # Full history on purpose: the whole-tree judging reads the
+      # tree's history, so the sweep's form keeps the full
+      # checkout.
+      - uses: actions/checkout@v4
+        if: github.event_name != 'pull_request'
         with:
           fetch-depth: 0
       - uses: actions/checkout@v4
+        if: github.event_name != 'pull_request'
         with:
           repository: ViraXVespa/GameRight
           ref: main
           path: .coupling/GameRight
       - uses: actions/setup-python@v5
+        if: github.event_name != 'pull_request'
         with:
           python-version: "3.12"
           # The pip cache (issue #162 S7): the coupling install
@@ -79,19 +98,16 @@ jobs:
             .coupling/GameRight/pyproject.toml
             .coupling/GameRight/packages/*/pyproject.toml
       - name: Install gameright (coupled tree)
+        if: github.event_name != 'pull_request'
         run: |
           python3 tools/coupling.py setup --partner-path .coupling/GameRight --partner gameright --current --no-config
       - name: Judge the caps in a pristine worktree of the head commit
+        if: github.event_name != 'pull_request'
         run: |
           judged="$RUNNER_TEMP/judged-tree"
           git worktree add --detach "$judged" HEAD
-          if [ "${{ github.event_name }}" = "pull_request" ]; then
-            gameright prove file-cap --root "$judged" --change-base origin/main
-            gameright prove script-cap --root "$judged" --change-base origin/main
-          else
-            gameright prove file-cap --root "$judged"
-            gameright prove script-cap --root "$judged"
-          fi
+          gameright prove file-cap --root "$judged"
+          gameright prove script-cap --root "$judged"
 
   contracts:
     runs-on: ubuntu-latest

@@ -1,9 +1,18 @@
 # The caps protocol
 
 Status: **native — issue #396 (plan step 49, caps half),
-2026-12-18.** The caps layer runs on GameRight's own baselines
-ratchet: the instruments judge against baselines they mint and
-keep themselves. This supersedes the local ratchet built under
+2026-12-18; the course stand-down landed 2026-12-30.** The caps
+layer runs on GameRight's own baselines ratchet: the instruments
+judge against baselines they mint and keep themselves. **Since
+the Author's rulings — baselines are the weekly sweep's alone
+(2026-12-29) and "There shouldn't be any size checks outside of
+the weekly sweeps." (2026-12-30) — the weekly sweep is the size
+system's only running form in this tree: no size check runs in
+a pull request's course or in a local gate, a PR carries size
+measurement on its record alone, and banking is the weekly
+act's. The sibling legs stand in GameRight (GR #2868) and
+DepthDriver (DD #3167); this document's statements are read
+under the ruling throughout.** This supersedes the local ratchet built under
 issue #157 step 2 (2026-12-10), which stood in for the baseline
 mode gameright 0.2.0 lacked (the gap was GameRight #338, now
 landed). The #157 settlement stands underneath the adoption
@@ -31,13 +40,16 @@ it, and let the chartered Cutter desk work the sweep list.
   baseline, minted the same way: 48 standing entries plus the
   one baselined dupe (`hub.gd`) at adoption.
 - **`.github/workflows/caps.yml`** — hand-owned (see the
-  deviations below). Its caps job runs the two native commands;
-  the same workflow carries the hand-owned **contracts job**
+  deviations below). Its caps job runs the two native commands
+  on workflow_dispatch alone — the weekly sweep's act; on a
+  pull request it stands in the course and judges nothing. The
+  same workflow carries the hand-owned **contracts job**
   (issue #186, below).
 
 ## How judging works
 
-The standing form judges the tree in front of the check:
+The standing form judges the tree in front of the check, and
+it runs only in the weekly sweep's act:
 `gameright prove baselines` reads both baselines and classifies
 each as CURRENT, BANKABLE, RAISE, DEFECT, or UNJUDGED; the two
 cap checks fail on a file over the floor that is not in the
@@ -46,15 +58,15 @@ its recorded raise, a duplicate basename the baseline does not
 carry, and a `.gd` file outside the declared code roots
 (script-cap's stray rule).
 
-The pull-request form is the change form:
-`--change-base origin/main` reads the baseline **as it stands
-on the base ref** and judges the PR's own baseline changes as
-claims against it. A gate that reads its baseline from the
-tree it judges can be satisfied by that tree — grow a file,
-re-mint its baseline in the same PR, and the old gate went
-green — so the change form is the CI form, exactly as it was
-under the local ratchet (the issue #375 discipline, carried by
-the instruments now). Under it:
+The pull-request change form stood down under the ruling and
+runs nowhere now. Its discipline is kept here as the record of
+what the sweep's banking answers to: `--change-base origin/main`
+read the baseline **as it stands on the base ref** and judged
+the PR's own baseline changes as claims against it, so a PR
+could not mint the baseline that acquitted it (the issue #375
+discipline, carried by the instruments then). A PR today
+carries only measurement — a landing's new sizes stand on its
+record for the sweep to bank. Under the discipline:
 
 - an entry that shrank, dropped under the floor, or left is
   **banking** — reported as progress (BANKABLE), never taxed,
@@ -74,26 +86,23 @@ their `from`/`to` taken from PR #398's diff (all seven are
 issue #373's codemap-citation raises) — the discipline's
 records did not vanish with the file that held them.
 
-**Landing derivation.** A baseline is a derived file: when a
-landing changes what it records, it is re-derived from the
-landed tree by the checks' own saves — there is no baselines
-job in the generated CI, deliberately (GameRight #873: the
-baselines re-derive at landing, and `gameright prove baselines`
-is the read that classifies what a landing left). Today the
-derivation rides the generated pair's landing machinery; under
-the course-correction plan's steps 9–10 it becomes the
-commit-time mechanism the plan carries — the pre-commit hook
-that regenerates a tree's generated files from their sources,
-riding the same commit (GameRight #1213) — while CI stands
-verify-only and authors nothing. The discipline is the same
-under either mechanism: entries only shrink, except by a
-recorded raise.
+**Landing derivation.** A baseline is a derived file, and its
+derivation is the weekly sweep's act alone: the sweep re-derives
+from the landed tree by the checks' own saves, banking what the
+landings' records carry — no PR re-saves a baseline in its
+course, and there is no baselines job in the generated CI,
+deliberately (GameRight #873's ground, carried into the
+ruling's form). `gameright prove baselines` is the read that
+classifies what a landing left, and it runs in the sweep's
+pass over the standing tree. The discipline the sweep banks
+under: entries only shrink, except by a recorded raise.
 
 **The sweep direction is down.** Cap values are the floor the
-#157 decision set: when a baselined file is split, re-mint the
-baseline with the checks' own saves in the same PR and the
-entry leaves the list. Nothing new joins the baseline; a new
-over-floor file belongs in a split, not in a raise.
+#157 decision set: when a baselined file is split, the split's
+landing record carries the new measure and the weekly sweep's
+re-save takes the entry off the list — never the split's own
+PR. Nothing new joins the baseline; a new over-floor file
+belongs in a split, not in a raise.
 
 ## coupling.py is baselined debt (the Author's ruling, #396)
 
@@ -140,9 +149,10 @@ exemption set to smuggle the job in early (shape B, not taken)
 nor absorbs the prove surface ahead of step 48's manifest and
 step 50's settlement (shape C, not taken). Until then, the
 ruleset's record is this document — file-cap and script-cap,
-each judged in the change form against `origin/main` — and the
-change-base anchor itself is carried as command flags in
-caps.yml's caps job.
+each judged whole-tree in the weekly sweep's act alone — and
+caps.yml's caps job is that act's standing route (its
+workflow_dispatch form); in a pull request's course the job
+stands and judges nothing.
 
 ## The generated-CI deviations (recorded, deliberate)
 
@@ -176,7 +186,10 @@ this adoption):
   caps.yml's caps job judges a pristine `git worktree` of the
   head commit rather than the workspace itself: script-cap
   scans the whole tree, and the coupling checkout is
-  provisioning, not tree content. When #1289 cures, the
+  provisioning, not tree content. Since the Author's size
+  rulings (2026-12-29, 2026-12-30), that judging runs only in
+  the weekly sweep's dispatch act; in a pull request's course
+  the job stands down and judges nothing. When #1289 cures, the
   generated jobs return by regeneration, the drift exemption
   set shrinks to `{"load-graph"}` in that act, and caps.yml's
   caps job retires.
