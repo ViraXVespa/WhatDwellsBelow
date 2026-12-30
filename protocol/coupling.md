@@ -97,3 +97,48 @@ the one-time config suffices as written. Worktrees of the hub
 clone resolve partners by the same defaults from the hub clone's
 directory level — run `setup` and `status` from the hub clone
 itself, where the siblings stand.
+
+## The settlement applied (2026-12-30)
+
+The Author's decision on the integration pricing (2026-12-30,
+verbatim: "A — the idea kept whole; accretions retired." — the
+pricing stood on DepthDriver #2112's face) settles the house
+coupling pattern this repo shares: the pull-carry and the
+nested working repo stand as the design, and the accretions
+retire. This repo's application, stated on its own record:
+
+- **The idea kept whole.** The pull-carry coupling and the
+  nested working repo stand as this repo's GameRight
+  integration. No pin, no submodule, and no installed copy
+  returns.
+- **The setup act stands performed (2026-12-30).**
+  `tools/coupling.py setup` ran from the hub clone, and both
+  prescribed venvs now stand as editable views:
+  `~/.venvs/gr-hub-status` views the GameRight tree and
+  `~/.venvs/depthdriver` views the DepthDriver tree. This
+  repo's consumption of record is the coupled venv. The desk's
+  side channels — per-act GameRight venvs, and invoking another
+  checkout's gameright for this repo's work — are retired as of
+  this statement. CI's per-run `.coupling/` form is unchanged;
+  it was never a side channel.
+- **The carrier's standing form on this host.** The host git
+  wrapper pins `core.hooksPath` to `/dev/null` (the Environment
+  note above), so the `.githooks` shims never fire here and
+  setup's config writes do not stand. Until that quarantine is
+  cured host-side — a house-machinery matter, named here and
+  not worked around repo-side — the advance runs in its manual
+  form: `tools/coupling.py advance` carried in the desk's pull
+  acts. No second carrier is built.
+- **The sibling-state remainder.** The GameRight sibling
+  stands behind its main and dirty with the GameRight desk's
+  staged, unlanded work. That work is the tree owner's: this
+  record does not carry it, and does not wait on it in prose.
+  When the sibling stands clean on its main, the carrier
+  carries it, and the venv view is current by construction
+  from that act. The state, when it matters, is read by
+  `tools/coupling.py status`.
+- **The in-place form is the default.** A seat of this desk
+  fixing a GameRight issue works in the coupled GameRight repo
+  and lands the fix through GameRight's own doors. Routing a
+  fix to the GameRight desk is reserved for named exceptions,
+  stated on the record that routes it.
