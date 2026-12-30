@@ -428,8 +428,8 @@ items:
     status: planned
     needs: content-freeze
     want: >-
-      Produces the Windows upload zip, with the ship form's artifact
-      verification.
+      Produces the Windows and macOS upload zips, with the ship form's
+      artifact verification.
   - id: windows-run-check
     title: Windows run-check on Vira's laptop
     milestone: M7

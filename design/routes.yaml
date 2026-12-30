@@ -77,10 +77,15 @@ file_types:
 # target is the Windows build on itch.io
 # (protocol/itch-ship-pipeline.md): the "Windows Desktop" preset
 # is the ship preset, and `windows` is the itch channel /
-# platform label the upload takes. The "Linux (proof)" preset is
-# not declared here — it is pipeline proof only, run by name
-# (`gameright ship export --preset "Linux (proof)"`), and never
-# shipped.
+# platform label the upload takes. The declaration names one
+# target — the carried form's shape — and the macOS build ships
+# beside the declared one (issue #460, the Author's ruling
+# 2026-12-30): its "macOS" preset is a ship preset, exported by
+# name (`gameright ship export --preset "macOS"`), and `macos`
+# is the platform label its upload takes. The "Linux (proof)"
+# preset is not declared here — it is pipeline proof only, run
+# by name (`gameright ship export --preset "Linux (proof)"`), and
+# never shipped.
 ship:
   target: itch
   preset: "Windows Desktop"
