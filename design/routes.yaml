@@ -36,9 +36,14 @@ code_roots: [game, tests, tools, dd_testbed]
 # (design/file-cap-baseline.json and design/script-cap-baseline.json,
 # minted by the checks' own saves): a file over the floor that is
 # not in the baseline fails, and so does a baselined file that has
-# grown past its recorded size without its recorded raise. The
+# grown past its recorded size without its recorded raise. That
+# judging runs in the weekly sweep's act alone — the size
+# system's only running form under the Author's rulings
+# (2026-12-29, 2026-12-30); no size check runs in a pull
+# request's course or in a local gate in this tree. The
 # baselines are the sweep list: the sweep direction is down — as
-# files are split, baseline entries drop off, and nothing new
+# files are split, baseline entries drop off at the sweep's
+# re-save, and nothing new
 # joins the list except by a recorded raise. (The local ratchet
 # that stood in for the instruments' baseline mode —
 # tools/caps_ratchet.py over design/caps-baseline.txt — retired
@@ -72,10 +77,15 @@ file_types:
 # target is the Windows build on itch.io
 # (protocol/itch-ship-pipeline.md): the "Windows Desktop" preset
 # is the ship preset, and `windows` is the itch channel /
-# platform label the upload takes. The "Linux (proof)" preset is
-# not declared here — it is pipeline proof only, run by name
-# (`gameright ship export --preset "Linux (proof)"`), and never
-# shipped.
+# platform label the upload takes. The declaration names one
+# target — the carried form's shape — and the macOS build ships
+# beside the declared one (issue #460, the Author's ruling
+# 2026-12-30): its "macOS" preset is a ship preset, exported by
+# name (`gameright ship export --preset "macOS"`), and `macos`
+# is the platform label its upload takes. The "Linux (proof)"
+# preset is not declared here — it is pipeline proof only, run
+# by name (`gameright ship export --preset "Linux (proof)"`), and
+# never shipped.
 ship:
   target: itch
   preset: "Windows Desktop"
